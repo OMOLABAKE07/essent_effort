@@ -1,0 +1,287 @@
+<template>
+  <div class="main-card card">
+    <form @submit.prevent="createSchool"  v-if="has_permission('core.structure.school.create')">
+      <VueElementLoading
+        :active="loading"
+        spinner="line-scale"
+        color="var(--primary)"
+      />
+      <div class="card-body">
+        <!-- <div class="alert alert-danger" v-if="errorMsg != ''">
+          <li v-if="errorMsg.hasOwnProperty('school_abbreviation')">{{errorMsg.school_abbreviation[0]}}</li>
+          <h6>{{ errorMsg }}</h6>
+        </div> -->
+        <div class="row" v-if="form_visibity">
+          <div class="col-md-6 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text"> School Name</span>
+              </div>
+              <input
+                type="text"
+                class="form-control"
+                v-model="form.school_name"
+                required
+              />
+            </div>
+            <small class="text-danger">{{errorMsg.school_name}}</small>
+
+          </div>
+          <div class="col-md-6 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">School Email</span>
+              </div>
+              <input
+                type="email"
+                class="form-control"
+                v-model="form.school_email"
+              />
+            </div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Phone Number</span>
+              </div>
+              <input
+                type="text"
+                class="form-control"
+                v-model="form.school_phone"
+              />
+            </div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">School Type</span>
+              </div>
+              <select
+                class="form-control custom-select"
+                v-model="form.school_type_id"
+              >
+                <option value="">-- choose --</option>
+                <option :value="sch_type.id" v-for="sch_type in school_type" :key="sch_type.id">{{ sch_type.type }}</option>
+              </select>
+            </div>
+            <small class="text-danger">{{errorMsg.school_type_id}}</small>
+
+          </div>
+          <div class="col-md-6 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">School Admission Type</span>
+              </div>
+              <select class="form-control custom-select" v-model="form.school_admission_category_id">
+                <option value="">-- choose --</option>
+                <option :value="sch_cat.id" v-for="sch_cat in school_adm_cat" :key="sch_cat.id">{{ sch_cat.school_category }}</option>
+              </select>
+            </div>
+            <small class="text-danger">{{errorMsg.school_admission_category_id}}</small>
+
+          </div>
+          
+          <div class="col-md-6 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text" v-if="lgaLoading == true">
+                  <i class="fa fa-spinner fa-pulse fa-1x"></i>
+                </span>
+                <span class="input-group-text" v-else>School L.G.A</span>
+              </div>
+              <select
+                class="form-control custom-select"
+                v-model="form.state_lga_id"
+              >
+                <option value="">-- choose --</option>
+                <option v-for="lga in lgas" :key="lga.id" :value="lga.id">
+                  {{ lga.lganame }}
+                </option>
+              </select>
+            </div>
+            <small class="text-danger">{{errorMsg.state_lga_id}}</small>
+
+          </div>
+          <div class="col-md-6 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Status</span>
+              </div>
+              <select class="form-control custom-select" v-model="form.status" required>
+                <option value="">-- choose --</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">School Category</span>
+              </div>
+              <select
+                class="form-control custom-select"
+                v-model="form.school_category"
+                required
+              >
+                <option value="">-- choose --</option>
+                <option value="public">Public</option>
+                <option value="private">Private</option>
+              </select>
+            </div>
+
+          </div>
+          <!-- <div class="col-md-12 mb-3" v-if="form.school_category=='private'">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">School Abbreviation</span>
+              </div>
+              <input
+                class="form-control custom-select"
+                v-model="form.school_abbreviation"
+                required
+                type="text"
+              />
+            </div>
+            <small class="text-danger">{{errorMsg.school_abbreviation}}</small>
+          </div> -->
+
+          <div class="col-md-6 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Address</span>
+              </div>
+              <textarea v-model="form.address" class="form-control" required> </textarea>
+            </div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Is Flagship School ?</span>
+              </div>
+               <select
+                class="form-control custom-select"
+                v-model="form.is_model"
+                required
+              >
+                <option value="">-- choose --</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+            <small class="text-danger">{{errorMsg.is_model}}</small>
+
+          </div>
+
+          <div class="d-block text-right card-footer col-md-12">
+            <button
+              type="button"
+              class="mr-2 btn btn-link btn-sm"
+              @click="closeMe"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary btn-sm">
+              Create School
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+    <div class="alert alert-danger" v-else>
+      <p>You do not have permission for this</p>
+    </div>
+  </div>
+</template>
+
+<script>
+import toastr from "toastr";
+import VuePerfectScrollbar from "vue-perfect-scrollbar";
+import VueElementLoading from "vue-element-loading";
+export default {
+  props: {
+    my_modal: Object,
+  },
+  components: {
+    VuePerfectScrollbar,
+    VueElementLoading,
+  },
+  data() {
+    return {
+      loading: false,
+      form_visibity: true,
+      school_type:{},
+      school_adm_cat: {},
+      form: {},
+      lgaOrigin: {},
+      lgaLoading: {},
+      lgas: {},
+      errorMsg: "",
+    };
+  },
+  methods: {
+    closeMe() {
+      this.my_modal.hide("create-school");
+    },
+    getSchoolType() {
+      axios
+        .get(this.route('core.structure.school.type'))
+        .then((res) => {
+          this.school_type = res.data.data;
+        })
+        .catch((err) => {});
+    },
+    createSchool() {
+      this.loading = true;
+      axios
+        .post(this.route('core.structure.school.create'), this.form)
+        .then((res) => {
+          if(res.data.status){
+            toastr.success("School Created Successfully");
+            this.closeMe();
+            this.$emit("school-created");
+          }
+        })
+        .catch((err) => {
+          this.errorMsg = err.response.data.errors
+          this.$swal("Error", err.response.data.message, "error");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+
+    
+     fetchMoestLgas() {
+      this.lgaLoading = true;
+      axios
+        .get(route("api.get_moest_lga"))
+        .then((res) => {
+          this.lgas = res.data;
+        })
+        .catch((err) => {})
+        .finally(() => {
+          this.lgaLoading = false;
+        });
+    },
+  getSchoolAdmissionCategory() {
+      axios
+        .get(this.route('core.structure.school.get_school_admission_category'))
+        .then((res) => {
+          this.school_adm_cat = res.data.data;
+         
+        })
+        .catch((err) => {});
+  },
+  },
+  mounted() {
+    this.getSchoolType();
+    this.fetchMoestLgas();
+    this.getSchoolAdmissionCategory();
+  },
+};
+</script>
+
+<style>
+</style>

@@ -1,0 +1,1568 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "BECE result API",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/import_student_from_edutams": {
+            "post": {
+                "tags": [
+                    "EDUTAMS"
+                ],
+                "summary": "Import Student From Edutams",
+                "description": "this will import all jss3 student from edutams",
+                "operationId": "importStudent",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "school_code",
+                                    "public_key",
+                                    "student_data"
+                                ],
+                                "properties": {
+                                    "school_code": {
+                                        "type": "text",
+                                        "example": "KI00432P"
+                                    },
+                                    "public_key": {
+                                        "type": "text",
+                                        "example": "PUB_9934UIDNDFG_NSJHDHJBSJCHBSBJHCS89756BHSJXXB"
+                                    },
+                                    "student_data": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "lname": {
+                                                    "type": "string",
+                                                    "example": "kodaolu"
+                                                },
+                                                "fname": {
+                                                    "type": "string",
+                                                    "example": "idris"
+                                                },
+                                                "mname": {
+                                                    "type": "string",
+                                                    "example": "Olamilekan"
+                                                },
+                                                "dob": {
+                                                    "type": "string",
+                                                    "example": "1960-03-12"
+                                                },
+                                                "sex": {
+                                                    "type": "string",
+                                                    "example": "male"
+                                                },
+                                                "image": {
+                                                    "type": "string",
+                                                    "example": "https://edutams.tasued.edu.ng/images/tams.jpeg"
+                                                },
+                                                "address": {
+                                                    "type": "string",
+                                                    "example": "Ijebu-Ode Ogun State"
+                                                }
+                                            },
+                                            "type": "object",
+                                            "format": "query"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Student Imported",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Student Imported",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid Credentials Provided",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "No Active Bece Admission"
+                    },
+                    "404": {
+                        "description": "Resource Not Found"
+                    }
+                }
+            }
+        },
+        "/api/login_from_edutams": {
+            "post": {
+                "tags": [
+                    "EDUTAMS"
+                ],
+                "summary": "This will Log SPA in from Edutams Portal",
+                "description": "this will login SPA from edutams",
+                "operationId": "loginFromEdutamsPortal",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "school_code",
+                                    "public_key",
+                                    "student_data"
+                                ],
+                                "properties": {
+                                    "school_code": {
+                                        "type": "text",
+                                        "example": "KI00432P"
+                                    },
+                                    "public_key": {
+                                        "type": "text",
+                                        "example": "PUB_9934UIDNDFG_NSJHDHJBSJCHBSBJHCS89756BHSJXXB"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Login Successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Student Imported",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid Credentials Provided",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "SPA Account has not been created, Contact your zonal cordinator"
+                    },
+                    "404": {
+                        "description": "Resource Not Found"
+                    }
+                }
+            }
+        },
+        "/api/verify_school": {
+            "post": {
+                "tags": [
+                    "EDUTAMS"
+                ],
+                "summary": "This will verify school from Edutams Portal",
+                "description": "this will verify_school school from edutams",
+                "operationId": "verifySchoolFromEdutamsPortal",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "school_code"
+                                ],
+                                "properties": {
+                                    "school_code": {
+                                        "type": "text",
+                                        "example": "KI00432P"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "School Data",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "School Data",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Incorrect School Code Supplied",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Incorrect School Code Supplied"
+                    },
+                    "404": {
+                        "description": "Resource Not Found"
+                    }
+                }
+            }
+        },
+        "/api/bece_reg_schools": {
+            "post": {
+                "tags": [
+                    "BECE"
+                ],
+                "summary": "This return all registered school for bece",
+                "description": "This return all registered school for bece",
+                "operationId": "registered school for bece",
+                "responses": {
+                    "201": {
+                        "description": "Login Successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Student Imported",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "text",
+                                            "example": "true"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "prev_sch_id": {
+                                                        "type": "string",
+                                                        "example": "1893"
+                                                    },
+                                                    "id": {
+                                                        "type": "string",
+                                                        "example": "1893"
+                                                    },
+                                                    "school_name": {
+                                                        "type": "string",
+                                                        "example": "AJUWON HIGH SCHOOL (JUNIOR), IJU AJUWON"
+                                                    },
+                                                    "school_email": {
+                                                        "type": "string",
+                                                        "example": "ajuwonhighschjnr05@ogunstate.gov.ng"
+                                                    },
+                                                    "school_phone": {
+                                                        "type": "string",
+                                                        "example": "08034824449"
+                                                    },
+                                                    "school_logo": {
+                                                        "type": "string",
+                                                        "example": "https://ogsera.ogunstate.gov.ng/storage/school_logo/logo_1843.png"
+                                                    },
+                                                    "school_code": {
+                                                        "type": "string",
+                                                        "example": "K12009OH"
+                                                    },
+                                                    "school_category": {
+                                                        "type": "string",
+                                                        "example": "public"
+                                                    },
+                                                    "school_type_id": {
+                                                        "type": "string",
+                                                        "example": "2"
+                                                    },
+                                                    "school_admission_category_id": {
+                                                        "type": "string",
+                                                        "example": "3"
+                                                    },
+                                                    "state_lga_id": {
+                                                        "type": "string",
+                                                        "example": "570"
+                                                    },
+                                                    "is_model": {
+                                                        "type": "string",
+                                                        "example": "no"
+                                                    },
+                                                    "address": {
+                                                        "type": "string",
+                                                        "example": "Ajuwon Akute Road, Iju Ajuwon"
+                                                    },
+                                                    "school_location": {
+                                                        "type": "string",
+                                                        "example": "rural"
+                                                    },
+                                                    "public_key": {
+                                                        "type": "string",
+                                                        "example": "PUB_8976834IJDHSDSH09876"
+                                                    }
+                                                },
+                                                "type": "object",
+                                                "format": "query"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid Credentials Provided",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "SPA Account has not been created, Contact your zonal cordinator"
+                    },
+                    "404": {
+                        "description": "Resource Not Found"
+                    }
+                }
+            }
+        },
+        "/api/bece_registered_student": {
+            "post": {
+                "tags": [
+                    "BECE"
+                ],
+                "summary": "This return all registered students for bece",
+                "description": "This return all registered students for bece",
+                "operationId": "registered students for bece",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "school_code",
+                                    "public_key"
+                                ],
+                                "properties": {
+                                    "school_code": {
+                                        "type": "text",
+                                        "example": "KI00432P"
+                                    },
+                                    "public_key": {
+                                        "type": "text",
+                                        "example": "PUB_9934UIDNDFG_NSJHDHJBSJCHBSBJHCS89756BHSJXXB"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Login Successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Student Imported",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "text",
+                                            "example": "true"
+                                        },
+                                        "school": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "prev_sch_id": {
+                                                        "type": "string",
+                                                        "example": "1893"
+                                                    },
+                                                    "id": {
+                                                        "type": "string",
+                                                        "example": "1893"
+                                                    },
+                                                    "school_name": {
+                                                        "type": "string",
+                                                        "example": "AJUWON HIGH SCHOOL (JUNIOR), IJU AJUWON"
+                                                    },
+                                                    "school_email": {
+                                                        "type": "string",
+                                                        "example": "ajuwonhighschjnr05@ogunstate.gov.ng"
+                                                    },
+                                                    "school_phone": {
+                                                        "type": "string",
+                                                        "example": "08034824449"
+                                                    },
+                                                    "school_logo": {
+                                                        "type": "string",
+                                                        "example": "https://ogsera.ogunstate.gov.ng/storage/school_logo/logo_1843.png"
+                                                    },
+                                                    "school_code": {
+                                                        "type": "string",
+                                                        "example": "K12009OH"
+                                                    },
+                                                    "school_category": {
+                                                        "type": "string",
+                                                        "example": "public"
+                                                    },
+                                                    "school_type_id": {
+                                                        "type": "string",
+                                                        "example": "2"
+                                                    },
+                                                    "school_admission_category_id": {
+                                                        "type": "string",
+                                                        "example": "3"
+                                                    },
+                                                    "state_lga_id": {
+                                                        "type": "string",
+                                                        "example": "570"
+                                                    },
+                                                    "is_model": {
+                                                        "type": "string",
+                                                        "example": "no"
+                                                    },
+                                                    "address": {
+                                                        "type": "string",
+                                                        "example": "Ajuwon Akute Road, Iju Ajuwon"
+                                                    },
+                                                    "school_location": {
+                                                        "type": "string",
+                                                        "example": "rural"
+                                                    },
+                                                    "public_key": {
+                                                        "type": "string",
+                                                        "example": "PUB_8976834IJDHSDSH09876"
+                                                    }
+                                                },
+                                                "type": "object",
+                                                "format": "query"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid Credentials Provided",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "SPA Account has not been created, Contact your zonal cordinator"
+                    },
+                    "404": {
+                        "description": "Resource Not Found"
+                    }
+                }
+            }
+        },
+        "/api/student-result/{bece_id}": {
+            "get": {
+                "tags": [
+                    "BECE"
+                ],
+                "summary": "This return all registered students for bece",
+                "description": "This return all registered students for bece",
+                "operationId": "resultStudents",
+                "parameters": [
+                    {
+                        "name": "bece_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Login Successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Student Imported",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "text",
+                                            "example": "true"
+                                        },
+                                        "school": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "prev_sch_id": {
+                                                        "type": "string",
+                                                        "example": "1893"
+                                                    },
+                                                    "id": {
+                                                        "type": "string",
+                                                        "example": "1893"
+                                                    },
+                                                    "school_name": {
+                                                        "type": "string",
+                                                        "example": "AJUWON HIGH SCHOOL (JUNIOR), IJU AJUWON"
+                                                    },
+                                                    "school_email": {
+                                                        "type": "string",
+                                                        "example": "ajuwonhighschjnr05@ogunstate.gov.ng"
+                                                    },
+                                                    "school_phone": {
+                                                        "type": "string",
+                                                        "example": "08034824449"
+                                                    },
+                                                    "school_logo": {
+                                                        "type": "string",
+                                                        "example": "https://ogsera.ogunstate.gov.ng/storage/school_logo/logo_1843.png"
+                                                    },
+                                                    "school_code": {
+                                                        "type": "string",
+                                                        "example": "K12009OH"
+                                                    },
+                                                    "school_category": {
+                                                        "type": "string",
+                                                        "example": "public"
+                                                    },
+                                                    "school_type_id": {
+                                                        "type": "string",
+                                                        "example": "2"
+                                                    },
+                                                    "school_admission_category_id": {
+                                                        "type": "string",
+                                                        "example": "3"
+                                                    },
+                                                    "state_lga_id": {
+                                                        "type": "string",
+                                                        "example": "570"
+                                                    },
+                                                    "is_model": {
+                                                        "type": "string",
+                                                        "example": "no"
+                                                    },
+                                                    "address": {
+                                                        "type": "string",
+                                                        "example": "Ajuwon Akute Road, Iju Ajuwon"
+                                                    },
+                                                    "school_location": {
+                                                        "type": "string",
+                                                        "example": "rural"
+                                                    },
+                                                    "public_key": {
+                                                        "type": "string",
+                                                        "example": "PUB_8976834IJDHSDSH09876"
+                                                    }
+                                                },
+                                                "type": "object",
+                                                "format": "query"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid Credentials Provided",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "SPA Account has not been created, Contact your zonal cordinator"
+                    },
+                    "404": {
+                        "description": "Resource Not Found"
+                    }
+                }
+            }
+        },
+        "/api/students/{school_code}": {
+            "get": {
+                "tags": [
+                    "BECE"
+                ],
+                "summary": "This return all students results",
+                "description": "This return all students results",
+                "operationId": "allResultStudents",
+                "parameters": [
+                    {
+                        "name": "school_code",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Student Imported",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "text",
+                                            "example": "true"
+                                        },
+                                        "school": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "prev_sch_id": {
+                                                        "type": "string",
+                                                        "example": "1893"
+                                                    },
+                                                    "id": {
+                                                        "type": "string",
+                                                        "example": "1893"
+                                                    },
+                                                    "school_name": {
+                                                        "type": "string",
+                                                        "example": "AJUWON HIGH SCHOOL (JUNIOR), IJU AJUWON"
+                                                    },
+                                                    "school_email": {
+                                                        "type": "string",
+                                                        "example": "ajuwonhighschjnr05@ogunstate.gov.ng"
+                                                    },
+                                                    "school_phone": {
+                                                        "type": "string",
+                                                        "example": "08034824449"
+                                                    },
+                                                    "school_logo": {
+                                                        "type": "string",
+                                                        "example": "https://ogsera.ogunstate.gov.ng/storage/school_logo/logo_1843.png"
+                                                    },
+                                                    "school_code": {
+                                                        "type": "string",
+                                                        "example": "HKOIDW"
+                                                    },
+                                                    "school_category": {
+                                                        "type": "string",
+                                                        "example": "public"
+                                                    },
+                                                    "school_type_id": {
+                                                        "type": "string",
+                                                        "example": "2"
+                                                    },
+                                                    "school_admission_category_id": {
+                                                        "type": "string",
+                                                        "example": "3"
+                                                    },
+                                                    "state_lga_id": {
+                                                        "type": "string",
+                                                        "example": "570"
+                                                    },
+                                                    "is_model": {
+                                                        "type": "string",
+                                                        "example": "no"
+                                                    },
+                                                    "address": {
+                                                        "type": "string",
+                                                        "example": "Ajuwon Akute Road, Iju Ajuwon"
+                                                    },
+                                                    "school_location": {
+                                                        "type": "string",
+                                                        "example": "rural"
+                                                    },
+                                                    "public_key": {
+                                                        "type": "string",
+                                                        "example": "PUB_8976834IJDHSDSH09876"
+                                                    }
+                                                },
+                                                "type": "object",
+                                                "format": "query"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid Credentials Provided",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "SPA Account has not been created, Contact your zonal cordinator"
+                    },
+                    "404": {
+                        "description": "Resource Not Found"
+                    }
+                }
+            }
+        },
+        "/api/student/{bece_code}": {
+            "get": {
+                "tags": [
+                    "BECE"
+                ],
+                "summary": "This return all students results",
+                "description": "This return all students results",
+                "operationId": "allResultStudent",
+                "parameters": [
+                    {
+                        "name": "bece_code",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Student Imported",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "text",
+                                            "example": "true"
+                                        },
+                                        "message": {
+                                            "type": "text",
+                                            "example": "Data Retrieved"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "firstname": {
+                                                        "type": "string",
+                                                        "example": "Idris"
+                                                    },
+                                                    "lastname": {
+                                                        "type": "string",
+                                                        "example": "Kodaolu"
+                                                    },
+                                                    "studentnumber": {
+                                                        "type": "string",
+                                                        "example": "BECE_2022_0000201"
+                                                    },
+                                                    "schoolnumber": {
+                                                        "type": "string",
+                                                        "example": "HKOIDW"
+                                                    },
+                                                    "gebder": {
+                                                        "type": "string",
+                                                        "example": "male"
+                                                    },
+                                                    "lga": {
+                                                        "type": "string",
+                                                        "example": "ogun state"
+                                                    }
+                                                },
+                                                "type": "object",
+                                                "format": "query"
+                                            }
+                                        },
+                                        "summary": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "firstname": {
+                                                        "type": "string",
+                                                        "example": "Idris"
+                                                    },
+                                                    "lastname": {
+                                                        "type": "string",
+                                                        "example": "Kodaolu"
+                                                    },
+                                                    "studentnumber": {
+                                                        "type": "string",
+                                                        "example": "BECE_2022_0000201"
+                                                    },
+                                                    "schoolnumber": {
+                                                        "type": "string",
+                                                        "example": "HKOIDW"
+                                                    },
+                                                    "gebder": {
+                                                        "type": "string",
+                                                        "example": "male"
+                                                    },
+                                                    "lga": {
+                                                        "type": "string",
+                                                        "example": "ogun state"
+                                                    }
+                                                },
+                                                "type": "object",
+                                                "format": "query"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid Credentials Provided",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "SPA Account has not been created, Contact your zonal cordinator"
+                    },
+                    "404": {
+                        "description": "Resource Not Found"
+                    }
+                }
+            }
+        },
+        "/api/schools/{lga}": {
+            "get": {
+                "tags": [
+                    "BECE"
+                ],
+                "summary": "This return all bece schools",
+                "description": "This return all bece schools",
+                "operationId": "allBeceSchool",
+                "parameters": [
+                    {
+                        "name": "lga",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Student Imported",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "text",
+                                            "example": "true"
+                                        },
+                                        "message": {
+                                            "type": "text",
+                                            "example": "Data Retrieved"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "firstname": {
+                                                        "type": "string",
+                                                        "example": "Idris"
+                                                    },
+                                                    "lastname": {
+                                                        "type": "string",
+                                                        "example": "Kodaolu"
+                                                    },
+                                                    "studentnumber": {
+                                                        "type": "string",
+                                                        "example": "BECE_2022_0000201"
+                                                    },
+                                                    "schoolnumber": {
+                                                        "type": "string",
+                                                        "example": "HKOIDW"
+                                                    },
+                                                    "gebder": {
+                                                        "type": "string",
+                                                        "example": "male"
+                                                    },
+                                                    "lga": {
+                                                        "type": "string",
+                                                        "example": "ogun state"
+                                                    }
+                                                },
+                                                "type": "object",
+                                                "format": "query"
+                                            }
+                                        },
+                                        "summary": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "firstname": {
+                                                        "type": "string",
+                                                        "example": "Idris"
+                                                    },
+                                                    "lastname": {
+                                                        "type": "string",
+                                                        "example": "Kodaolu"
+                                                    },
+                                                    "studentnumber": {
+                                                        "type": "string",
+                                                        "example": "BECE_2022_0000201"
+                                                    },
+                                                    "schoolnumber": {
+                                                        "type": "string",
+                                                        "example": "HKOIDW"
+                                                    },
+                                                    "gebder": {
+                                                        "type": "string",
+                                                        "example": "male"
+                                                    },
+                                                    "lga": {
+                                                        "type": "string",
+                                                        "example": "ogun state"
+                                                    }
+                                                },
+                                                "type": "object",
+                                                "format": "query"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid Credentials Provided",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "SPA Account has not been created, Contact your zonal cordinator"
+                    },
+                    "404": {
+                        "description": "Resource Not Found"
+                    }
+                }
+            }
+        },
+        "/api/school/{school_code}": {
+            "get": {
+                "tags": [
+                    "BECE"
+                ],
+                "summary": "This return all bece school",
+                "description": "This return all bece school",
+                "operationId": "beceSchool",
+                "parameters": [
+                    {
+                        "name": "school_code",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Student Imported",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "text",
+                                            "example": "true"
+                                        },
+                                        "message": {
+                                            "type": "text",
+                                            "example": "Data Retrieved"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "firstname": {
+                                                        "type": "string",
+                                                        "example": "Idris"
+                                                    },
+                                                    "lastname": {
+                                                        "type": "string",
+                                                        "example": "Kodaolu"
+                                                    },
+                                                    "studentnumber": {
+                                                        "type": "string",
+                                                        "example": "BECE_2022_0000201"
+                                                    },
+                                                    "schoolnumber": {
+                                                        "type": "string",
+                                                        "example": "HKOIDW"
+                                                    },
+                                                    "gebder": {
+                                                        "type": "string",
+                                                        "example": "male"
+                                                    },
+                                                    "lga": {
+                                                        "type": "string",
+                                                        "example": "ogun state"
+                                                    }
+                                                },
+                                                "type": "object",
+                                                "format": "query"
+                                            }
+                                        },
+                                        "summary": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "firstname": {
+                                                        "type": "string",
+                                                        "example": "Idris"
+                                                    },
+                                                    "lastname": {
+                                                        "type": "string",
+                                                        "example": "Kodaolu"
+                                                    },
+                                                    "studentnumber": {
+                                                        "type": "string",
+                                                        "example": "BECE_2022_0000201"
+                                                    },
+                                                    "schoolnumber": {
+                                                        "type": "string",
+                                                        "example": "HKOIDW"
+                                                    },
+                                                    "gebder": {
+                                                        "type": "string",
+                                                        "example": "male"
+                                                    },
+                                                    "lga": {
+                                                        "type": "string",
+                                                        "example": "ogun state"
+                                                    }
+                                                },
+                                                "type": "object",
+                                                "format": "query"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid Credentials Provided",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "SPA Account has not been created, Contact your zonal cordinator"
+                    },
+                    "404": {
+                        "description": "Resource Not Found"
+                    }
+                }
+            }
+        },
+        "/api/ce_completed_registered_student": {
+            "post": {
+                "tags": [
+                    "BECE"
+                ],
+                "summary": "This return all registered students that has completed there form for bece",
+                "description": "This return all registered students for bece",
+                "operationId": "Student that has completed there registration",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "school_code",
+                                    "public_key"
+                                ],
+                                "properties": {
+                                    "school_code": {
+                                        "type": "text",
+                                        "example": "KI00432P"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Login Successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Student Imported",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "text",
+                                            "example": "true"
+                                        },
+                                        "school": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "prev_sch_id": {
+                                                        "type": "string",
+                                                        "example": "1893"
+                                                    },
+                                                    "id": {
+                                                        "type": "string",
+                                                        "example": "1893"
+                                                    },
+                                                    "school_name": {
+                                                        "type": "string",
+                                                        "example": "AJUWON HIGH SCHOOL (JUNIOR), IJU AJUWON"
+                                                    },
+                                                    "school_email": {
+                                                        "type": "string",
+                                                        "example": "ajuwonhighschjnr05@ogunstate.gov.ng"
+                                                    },
+                                                    "school_phone": {
+                                                        "type": "string",
+                                                        "example": "08034824449"
+                                                    },
+                                                    "school_logo": {
+                                                        "type": "string",
+                                                        "example": "https://ogsera.ogunstate.gov.ng/storage/school_logo/logo_1843.png"
+                                                    },
+                                                    "school_code": {
+                                                        "type": "string",
+                                                        "example": "K12009OH"
+                                                    },
+                                                    "school_category": {
+                                                        "type": "string",
+                                                        "example": "public"
+                                                    },
+                                                    "school_type_id": {
+                                                        "type": "string",
+                                                        "example": "2"
+                                                    },
+                                                    "school_admission_category_id": {
+                                                        "type": "string",
+                                                        "example": "3"
+                                                    },
+                                                    "state_lga_id": {
+                                                        "type": "string",
+                                                        "example": "570"
+                                                    },
+                                                    "is_model": {
+                                                        "type": "string",
+                                                        "example": "no"
+                                                    },
+                                                    "address": {
+                                                        "type": "string",
+                                                        "example": "Ajuwon Akute Road, Iju Ajuwon"
+                                                    },
+                                                    "school_location": {
+                                                        "type": "string",
+                                                        "example": "rural"
+                                                    },
+                                                    "public_key": {
+                                                        "type": "string",
+                                                        "example": "PUB_8976834IJDHSDSH09876"
+                                                    }
+                                                },
+                                                "type": "object",
+                                                "format": "query"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid Credentials Provided",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "SPA Account has not been created, Contact your zonal cordinator"
+                    },
+                    "404": {
+                        "description": "Resource Not Found"
+                    }
+                }
+            }
+        },
+        "/api/ogsera/bece/subjects": {
+            "get": {
+                "tags": [
+                    "BECE"
+                ],
+                "summary": "This returns all active bece subjects",
+                "description": "This returns all active bece subjects",
+                "operationId": "Bece Subjects",
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "text",
+                                            "example": "true"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "number",
+                                                        "example": "1"
+                                                    },
+                                                    "subject_code": {
+                                                        "type": "string",
+                                                        "example": "Eng"
+                                                    },
+                                                    "subject_name": {
+                                                        "type": "string",
+                                                        "example": "ENGLISH STUDIES"
+                                                    }
+                                                },
+                                                "type": "object",
+                                                "format": "query"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid Credentials Provided",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Resource Not Found"
+                    }
+                }
+            }
+        },
+        "/api/ogsera/bece/activeAdmission": {
+            "get": {
+                "tags": [
+                    "BECE"
+                ],
+                "summary": "This return active admission for bece",
+                "description": "This return active admission  for bece",
+                "operationId": "Bece Active Admision",
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "text",
+                                            "example": "true"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "number",
+                                                        "example": "4"
+                                                    },
+                                                    "admission_name": {
+                                                        "type": "string",
+                                                        "example": "Test"
+                                                    },
+                                                    "apptype_id": {
+                                                        "type": "number",
+                                                        "example": "2"
+                                                    },
+                                                    "session_id": {
+                                                        "type": "number",
+                                                        "example": "7"
+                                                    },
+                                                    "session": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "number",
+                                                                "example": "7"
+                                                            },
+                                                            "session_name": {
+                                                                "type": "text",
+                                                                "example": "2021/2022"
+                                                            },
+                                                            "status": {
+                                                                "type": "text",
+                                                                "example": "active"
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "format": "query"
+                                                    }
+                                                },
+                                                "type": "object",
+                                                "format": "query"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid Credentials Provided",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Resource Not Found"
+                    }
+                }
+            }
+        },
+        "/api/ogsera/bece/submitObjSCores": {
+            "post": {
+                "tags": [
+                    "BECE"
+                ],
+                "summary": "Uploading Bece CBT Result",
+                "description": "This will upload bece cbt result for bece Applicants. Post all students with respective results",
+                "operationId": "submitObjSCores",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "data"
+                                ],
+                                "properties": {
+                                    "data": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "applicant_no": {
+                                                    "type": "text",
+                                                    "example": "BECE_2022_4_2090006"
+                                                },
+                                                "admission_id": {
+                                                    "type": "number",
+                                                    "example": "4"
+                                                },
+                                                "objective_result": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "subject_id": {
+                                                                "type": "number",
+                                                                "example": "1"
+                                                            },
+                                                            "score": {
+                                                                "type": "number",
+                                                                "example": "20"
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "format": "query"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object",
+                                            "format": "query"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Upload completed",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Upload completed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid Credentials Provided",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Resource Not Found"
+                    }
+                }
+            }
+        },
+        "/api/ogsera/ce/updateCE": {
+            "post": {
+                "tags": [
+                    "BECE"
+                ],
+                "summary": "Update Common Entrance Result",
+                "description": "This will update common entrance result. You are required to post CE form numbers and Scores",
+                "operationId": "updateCE",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "data"
+                                ],
+                                "properties": {
+                                    "data": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "ce_form_number": {
+                                                    "type": "text",
+                                                    "example": "OG-BECE-002"
+                                                },
+                                                "score": {
+                                                    "type": "number",
+                                                    "example": "30"
+                                                }
+                                            },
+                                            "type": "object",
+                                            "format": "query"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Update Successfull",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Update Successfull",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid Credentials Provided",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Resource Not Found"
+                    }
+                }
+            }
+        }
+    }
+}

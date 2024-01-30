@@ -1,0 +1,117 @@
+<template>
+  <div>
+    <div>
+      <VueElementLoading
+        :active="downloadLoading"
+        spinner="line-scale"
+        color="var(--primary)"
+      />
+      <div>
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">LGA</th>
+              <th scope="col">Number Of Candidates</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- <tr v-for="(staff, index) in viewTeaching.data" :key='index'>
+                            <th scope="row">{{ index + 1 }}</th>
+                            <td>{{ staff.lname }}</td>
+                            <td>{{ staff.fname }}</td>
+                            <td>{{ staff.mname }}</td>
+                            <td>{{ staff.sex }}</td>
+                            <td>{{ staff.phone }}</td>
+                            <td>{{ staff.email }}</td>
+                            <td>
+                                <inertia-link type="button" target="_blank" class="btn btn-primary btn-sm"
+                                    :href="`/profile/${staff.user_id}`">
+                                    View Profile
+                                </inertia-link>
+                            </td>
+                        </tr> -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <!-- <div class="pagination_style">
+                <pagination class="pagination_style" :links="viewTeaching.links"
+                    v-on:fetchDataFrom="getNextPage($event)"></pagination>
+            </div> -->
+    </div>
+  </div>
+</template>
+  
+<script>
+import VueElementLoading from "vue-element-loading";
+import VueMask from "v-mask";
+import toastr from "toastr";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+import Pagination from "@/Layout/Components/Pagination";
+
+export default {
+  props: ["subject_id", "sess_id"],
+  // props:[
+  //     'my_modal','searchResult','searchFilter','searchType'
+  // ],
+  components: {
+    VueMask,
+    VueElementLoading,
+    "font-awesome-icon": FontAwesomeIcon,
+    Pagination,
+  },
+  data() {
+    return {
+      loading: false,
+      users: "",
+      my_modal: Object,
+      filters: {},
+      downloadData: {},
+      downloadLoading: false,
+    };
+  },
+
+  methods: {
+    closeMe() {
+      this.my_modal.hide("show_data");
+    },
+    getNextPage(k) {
+      this.getTeachersStaffs(k);
+    },
+
+    getTotalCandidates(url = false) {
+      this.loading3 = true;
+      this.filters.school_id = this.user_data;
+
+      let uri = url ? url : "/datacollection/admin/school/getTeachersTypes";
+      axios({
+        url: uri,
+        method: "post",
+        data: {
+          filters: this.filters,
+        },
+      })
+        .then((res) => {
+          this.viewTeaching = res.data.viewTeaching;
+        })
+        .catch((err) => {})
+        .finally(() => {
+          this.loading3 = false;
+        });
+    },
+  },
+
+  created() {},
+
+  mounted() {
+    this.getTotalCandidates();
+  },
+};
+</script>
+  
+<style>
+</style>
+  

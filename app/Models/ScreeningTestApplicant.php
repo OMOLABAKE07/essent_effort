@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+class ScreeningTestApplicant extends Model
+{
+    use HasFactory;
+
+    protected $guarded = [];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+
+    public function admission(): BelongsTo
+    {
+        return $this->belongsTo(Admission::class);
+    }
+
+
+    public function school_choice_one(): HasOne
+    {
+        return $this->hasOne(School::class, 'id', 'sch_choice_one');
+    }
+
+
+    public function school_choice_two(): HasOne
+    {
+        return $this->hasOne(School::class, 'id', 'sch_choice_two');
+    }
+
+
+    public function school_choice_three(): HasOne
+    {
+        return $this->hasOne(School::class, 'id', 'sch_choice_three');
+    }
+
+
+    public function admitted_school(): HasOne
+    {
+        return $this->hasOne(School::class, 'id', 'admitted_school_id');
+    }
+
+
+
+    public function prev_school(): BelongsTo
+    {
+        return $this->belongsTo(School::class, 'prev_sch_id', 'id');
+    }
+
+
+    public function prev_school_lga(): BelongsTo
+    {
+        return $this->belongsTo(StateLga::class, 'prev_sch_lga_id', 'id');
+    }
+
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::updated(function ($applicant) {
+            $admission = Admission::without(['admissionSchoolCutoff'])
+                ->where('apptype_id', 1)
+                ->where('id', $applicant->admission_id)->lockForUpdate()->first();
+
+            if (empty($applicant->form_number) || $applicant->form_number = "") {
+                $appCount = $admission->app_counter + 1;
+                $appType = $admission->apptype_id;
+                // $session = substr($admission->session->session_name, 0, 4);
+                $session = explode("/", $admission->session->session_name)[1];
+                $applicant->form_number = 'ST_' . $session . '_' . $appType . '_' . sprintf("%07d", $appCount);
+                $applicant->save();
+
+                $admission->app_counter = $appCount;
+                $admission->save();
+            }
+        });
+
+        static::created(function ($applicant) {
+
+            $admission = Admission::without(['admissionSchoolCutoff'])
+                ->where('apptype_id', 1)
+                ->where('id', $applicant->admission_id)->lockForUpdate()->first();
+
+            if (empty($applicant->form_number) || $applicant->form_number = "") {
+                $appCount = $admission->app_counter + 1;
+                $appType = $admission->apptype_id;
+                // $session = substr($admission->session->session_name, 0, 4);
+                $session = explode("/", $admission->session->session_name)[1];
+                $applicant->form_number = 'ST_' . $session . '_' . $appType . '_' . sprintf("%07d", $appCount);
+                $applicant->save();
+
+                $admission->app_counter = $appCount;
+                $admission->save();
+            }
+        });
+    }
+}

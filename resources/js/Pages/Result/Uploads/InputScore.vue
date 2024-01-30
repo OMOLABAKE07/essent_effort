@@ -1,0 +1,320 @@
+<template>
+    <div class="main-card card">
+        <VueElementLoading spinner="line-scale" color="var(--primary)" />
+        <div class="row">
+            <div class="col-md-12">
+                <!-- <VueElementLoading :active="Loading" spinner="line-scale" color="var(--primary)" /> -->
+                <table class="table table-sm table-striped table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th width="5%" rowspan="2">#</th>
+                            <th width="20%" rowspan="2">Student Info</th>
+                            <th width="15%" v-for="ca in caType" :key="ca.display_name" :colspan="getColspan(ca)">
+                                {{ ca.display_name }}
+                                <!-- {{ ca.entities.entity1.display_name }} -->
+                            </th>
+                            <th width="15%" rowspan="2">Exam Score <span v-if="settings.exam_max_score !== undefined">({{
+                                settings.exam_max_score }})</span></th>
+                            <th width="10%" rowspan="2">Action</th>
+                        </tr>
+                        <tr>
+                            <template v-for="ca in caType">
+                                <th v-for="entity in ca.entities" :key="entity.display_name">
+                                    {{ entity.display_name }}
+                                    <span v-if="entity.max_score !== undefined">({{ entity.max_score }})</span>
+                                </th>
+                            </template>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(all, index) in students" :key="all.id">
+                            <td>{{ index + 1 }}</td>
+                            <td>
+                                {{ all.fullname }}
+                            </td>
+                            <template v-for="(ca, caIndex) in caType">
+                                <td v-for="(entity, ind) in ca.entities" :key="entity.display_name + ind">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" :key="index" :id="'index' + index" v-model="all['ca_details'][caIndex]['entities'][ind]['score']
+                                            " @input="validateScore(index, caIndex, ind, $event.target.value)" />
+                                    </div>
+                                    <p v-if="caScoreErrors[index] && caScoreErrors[index][caIndex]" style="color: red">
+                                        Invalid score
+                                    </p>
+                                </td>
+                            </template>
+                            <td>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" :key="index" :id="'index' + index"
+                                        v-model="all['examScores']"
+                                        @input="validateExamScore(index, $event.target.value)" />
+                                </div>
+                                <p v-if="examScoreErrors[index]" style="color: red">
+                                    Invalid score
+                                </p>
+                            </td>
+                            <td>
+                                <div>
+                                    <button class="btn btn-md btn-success" type="button" tabindex="0"
+                                        @click="saveResults(index)">
+                                        <span v-if="all.loading">
+                                            <i class="fa fa-spinner fa-spin"></i>
+                                        </span>
+                                        <span v-else>Save</span>
+                                    </button>
+
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</template>
+<script>
+import VueElementLoading from "vue-element-loading";
+import toastr from "toastr";
+import swal from "sweetalert";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import VuePerfectScrollbar from "vue-perfect-scrollbar";
+import Spinner from "vue-spinkit";
+import {
+    faTrashAlt,
+    faCheck,
+    faCalendarAlt,
+    faAngleDown,
+    faAngleUp,
+    faTh,
+    faQrcode,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+
+library.add(
+    faTrashAlt,
+    faCheck,
+    faAngleDown,
+    faAngleUp,
+    faTh,
+    faCalendarAlt,
+    faQrcode
+);
+
+export default {
+    props: {
+        my_modal: Object,
+        allocation: Object,
+        filter: Object
+    },
+    components: {
+        VuePerfectScrollbar,
+        "font-awesome-icon": FontAwesomeIcon,
+        Spinner,
+        VueElementLoading,
+    },
+    metaInfo() {
+        return {
+            title: "EDUMOEST - Result Upload",
+        };
+    },
+    mounted() {
+        this.reloadData();
+        // this.propsActiveSesTerm = this.$page.props.session_term_id
+    },
+    layout: (h, page) => h(Main, [page]),
+    data() {
+        return {
+            caScore: "",
+            students: [],
+
+            caType: {},
+            caScores: [],
+            caScoreErrors: [],
+            examScores: [],
+            examScoreErrors: [],
+            settings: {},
+            loading: false,
+        };
+    },
+
+    // filters: {
+    //   ca1Count(caCount, index) {
+    //     var scoreCount = 0;
+    //     if (caCount.length > 0) {
+    //       caCount.forEach((cas) => {
+    //         if (cas.ca == null) {
+    //           scoreCount = 0;
+    //         } else {
+    //           scoreCount++;
+    //           // var ca = JSON.parse(cas.ca)
+    //           // if (ca[index].entities.entity1.score != undefined){
+    //           //     scoreCount++;
+    //           // }
+    //         }
+    //       });
+    //       return scoreCount;
+    //     } else {
+    //       return 0;
+    //     }
+    //   },
+    // },
+    methods: {
+        getColspan(ca) {
+            // console.log(typeof(ca));
+            return Object.keys(ca.entities).length;
+        },
+
+
+        saveResults(index) {
+            const student = this.students[index];
+            const hasFilledCAScores = this.caScores[index].some(score => score !== "");
+            // const hasFilledCAScores = Array.isArray(this.caScores[index]) && this.caScores[index].some(score => score !== "");
+
+            const hasFilledExamScore = this.examScores[index] !== "";
+
+            if (!hasFilledCAScores && !hasFilledExamScore) {
+
+                toastr.error("Please enter at least one CA score and the Exam score.");
+                return;
+            }
+
+
+            student.loading = true;
+            const resultsData = {
+                student: student,
+                progId: this.filter.progId,
+                sessTerm: this.filter.sessTermId,
+            };
+
+            this.loading = true;
+
+            axios
+                .post(
+                    route("result.admin.uploads.manual.upload"),
+                    resultsData
+                )
+                .then((res) => {
+                    student.loading = false;
+                    toastr["success"]("Saved successfully", "Success");
+                    this.$emit("input-score");
+
+                })
+                .catch((err) => {
+                    student.loading = false;
+                    if (err.response && err.response.status === 400) {
+                        toastr.error("You can only save the Exam score if at least one of the CA scores is filled.");
+                    } else {
+                        toastr.error("An error occurred while saving the results.");
+                    }
+                })
+                .finally(() => {
+                    student.loading = false;
+                });
+        },
+        // result.admin.uploads.marks_configuration
+        getCaConfig() {
+            axios
+                .post(route("result.admin.uploads.marks_configuration"), {
+                    progId: this.filter.progId,
+                    sessTerm: this.filter.sessTermId,
+                })
+                .then((res) => {
+                    this.settings = res.data[0];
+                    this.caType = JSON.parse(res.data[0].ca_content);
+
+                    this.students = this.allocation.students.map((student) => ({
+                        ...student,
+                        ca_details: student.ca_details ? student.ca_details : JSON.parse(JSON.stringify(this.caType)),
+                        loading: false,
+                    }));
+
+                    // Initialize arrays for each student's scores and errors
+                    this.caScores = new Array(this.allocation.students.length)
+                        .fill([])
+                        .map(() => new Array(this.caType.length).fill(""));
+                    this.caScoreErrors = new Array(this.allocation.students.length)
+                        .fill([])
+                        .map(() => new Array(this.caType.length).fill(false));
+
+                    // this.$emit("input-scores", response.data);
+                })
+                .catch((err) => {
+                    // Handle error
+                });
+        },
+
+        validateScore(studentIndex, caIndex, ind, value) {
+            value = value.replace(/[^0-9.]/g, "");
+
+            const maxScore = Number(this.caType[caIndex].entities[ind].max_score);
+            if (value > maxScore) {
+                this.caScoreErrors[studentIndex][caIndex] = true;
+                this.students[studentIndex]['ca_details'][caIndex]['entities'][ind]['score'] = "";
+            } else {
+                this.caScoreErrors[studentIndex][caIndex] = false;
+            }
+
+        },
+
+
+        validateExamScore(studentIndex, value) {
+            value = value.replace(/[^0-9.]/g, "");
+
+            this.students[studentIndex]['examScores'] = value;
+
+            const examMaxScore = parseFloat(this.settings.exam_max_score);
+            this.examScores[studentIndex] = value;
+
+            if (value === "") {
+                this.examScoreErrors[studentIndex] = false;
+                return;
+            }
+
+            const parsedValue = parseFloat(value);
+
+            if (isNaN(parsedValue) || parsedValue < 0 || parsedValue > examMaxScore) {
+                this.examScoreErrors[studentIndex] = true;
+                this.students[studentIndex]['examScores'] = "";
+            } else {
+                this.examScoreErrors[studentIndex] = false;
+            }
+        },
+
+
+
+        closeMe() {
+            this.my_modal.hide("input-score");
+        },
+    },
+
+    watch: {
+        "filter.progId": function () {
+            this.getCaConfig();
+        },
+    },
+    mounted: function () {
+        this.getCaConfig();
+        this.students = this.allocation.students;
+
+        this.students.forEach((student, index) => {
+            student.ca_details = JSON.parse(student.ca_details)
+        });
+        // this.students.forEach((student, index) => {
+        //   student.ca_details = student.ca_details
+        // });
+    },
+};
+</script>
+<style scoped>
+.profile {
+    color: #16181b !important;
+}
+
+.profile:hover {
+    text-decoration: none !important;
+}
+
+.img {
+    width: 40px;
+    height: 40px;
+}</style>

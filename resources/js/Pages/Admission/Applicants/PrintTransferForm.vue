@@ -1,0 +1,456 @@
+<template>
+  <div>
+    <page-title
+      :heading="heading"
+      :subheading="subheading"
+      :icon="icon"
+    ></page-title>
+    <transition name="fade" mode="out-in">
+      <div class="padding-print row">
+        <div class="col-sm-12">
+          <div class="mb-3 card">
+            <div class="card-header-tab card-header">
+              <div
+                class="card-header-title font-size-lg text-capitalize font-weight-normal"
+              >
+                <i class="header-icon lnr-dice mr-3 text-muted opacity-6"> </i>
+                Print Form
+              </div>
+              <div class="ml-auto pr-3">
+                <button
+                  class="btn btn-secondary"
+                  @click="printSection('printArea')"
+                >
+                  <i class="fas fa-print"></i> Print Form
+                </button>
+              </div>
+            </div>
+            <div class="card-body">
+              <VueElementLoading
+                :active="loading"
+                spinner="line-scale"
+                color="var(--primary)"
+              />
+              <div class="container p-2" id="printArea">
+                <div class="row">
+                  <div class="col-sm-1">
+                    <div class="logo">
+                      <img
+                        src="https://ogsera.ogunstate.gov.ng/assets/web_assets/img/Ogun.png"
+                        alt=""
+                        height="120px"
+                      />
+                    </div>
+                  </div>
+                  <div class="col-sm-11">
+                    <div class="first-text text-center">
+                      <h3 style="color: green; font-weight: bold">
+                        MINISTRY OF EDUCATION, SCIENCE & TECHNOLOGY, OGUN STATE
+                      </h3>
+                      <p class="others">
+                        APPLICATION FOR SCREENING TEST INTO ANY OF OGUN STATE
+                        FLAGSHIP SCHOOLS FOR <br />
+                        2021/2022 ACADEMIC SESSION
+                      </p>
+                      <p class="others">SCREENING TEST APPLICATION FORM</p>
+                    </div>
+                  </div>
+                  <div class="col-sm-12">
+                    <h3 class="info pt-2">A. General Information</h3>
+                    <p>
+                      Please note that this form is not a guarantee of admission
+                      into any of the Ogun State Flagship Schools but your
+                      eligibility for writing the screening test. Therefore
+                      ensure that you fill appropriately and submit after
+                      completion. Ensure that you enter your preferred school of
+                      choice and other available options to allow shedding of
+                      candidates. Your proposed school will automatically serve
+                      as your Examination Centre. Candidates are to give full,
+                      correct and detailed information where necessary.
+                      Otherwise, the application will be invalid.
+                    </p>
+                    <h3 class="info pt-2">B. Candidate`s Personal Details</h3>
+                    <table class="table table-hover table-bordered table-sm">
+                      <tbody>
+                        <tr>
+                          <td rowspan="7" width="20%">
+                            <img
+                              :src="form.image"
+                              alt="img logo"
+                              height="200px"
+                              width="200px"
+                            />
+                          </td>
+                          <td colspan="2">
+                            <b>Surname Name :</b>
+                            {{ form.lname | capitalize }} &nbsp;
+                            <b>First Name :</b>{{ form.fname }} &nbsp;
+                            <b>Middle Name :</b>{{ form.mname }}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td width="50%">
+                            <b>Date of Birth :</b>
+                            {{ form.dob }}
+                          </td>
+                          <td width="50%">
+                            <b> Gender :</b>
+                            {{ form.gender }}
+                          </td>
+                        </tr>
+                        <!-- <tr>
+                          <td>
+                            <b>State Of Origin :</b>
+                            {{ form.lgas.state.stname }}
+                          </td>
+                          <td>
+                            <b>LGA of Origin:</b>
+                            {{ form.lgas.lganame }}
+                          </td>
+                        </tr> -->
+                        <tr>
+                          <td colspan="2">
+                            <b>Residence Address :</b>
+                            {{ form.address }}
+                          </td>
+                        </tr>
+                        <!-- <tr>
+                          <td>
+                            <b>Parent Full Name :</b>
+                            {{ form.p_full_name }}
+                          </td>
+                          <td>
+                            <b>Disability :</b>
+                            {{ form.physical_challeng }}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>
+                            <b>Parent Address :</b>
+                            {{ form.p_address }}
+                          </td>
+                          <td>
+                            <b>Parent Phone Number :</b>
+                            {{ form.p_phone }}
+                          </td>
+                        </tr> -->
+                        <tr>
+                          <td colspan="2">
+                            <b>Candidate Signature / Date :</b>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <!-- <h3 class="info pt-2">C. Primary School Attended</h3>
+                    <table class="table table-hover table-bordered table-sm">
+                      <tbody>
+                        <tr>
+                          <td colspan="2">
+                            <b>School Name :</b>
+                            {{ form.prev_sch_name }} ({{
+                              form.prev_sch_category
+                            }})
+                          </td>
+                        </tr>
+                        <tr>
+                          <td colspan="2">
+                            <b>School Address :</b>
+                            {{ form.prev_sch_address }}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>
+                            <b>School State / LGA:</b>
+                            {{ form.prev_sch_lgas.state.stname }} /
+                            {{ form.prev_sch_lgas.lganame }}
+                          </td>
+                          <td>
+                            <b>Year Admitted To Primary One :</b>
+                            {{ form.prev_sch_year_one }}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>
+                            <b>Present Class :</b>
+                            {{ form.prev_sch_cur_class }}
+                          </td>
+                          <td>
+                            <b>Name of Head Teacher:</b>
+                            {{ form.prev_sch_head_teacher }}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td colspan="2">
+                            <b>Signature, Stamp and Date :</b>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table> -->
+
+                    <h3 class="info pt-2">C. Applicant School Choice</h3>
+                    <table class="table table-hover table-bordered table-sm">
+                      <thead>
+                        <tr>
+                          <th>School Info</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>
+                            <div class="widget-content p-0">
+                              <div class="widget-content-wrapper">
+                                <div class="widget-content-left mr-3">
+                                  <img
+                                    width="42"
+                                    height="50"
+                                    :src="form.school_logo"
+                                    alt=""
+                                    class="rounded"
+                                  />
+                                </div>
+                                <div class="widget-content-left">
+                                  <div class="widget-heading">
+                                    {{ form.school_name }}
+                                  </div>
+                                  <div class="widget-subheading">
+                                    {{ form.lga_name }}
+                                  </div>
+                                  <div class="widget-subheading">
+                                    {{ form.s_type }} ({{
+                                      form.school_category
+                                    }})
+                                  </div>
+                                </div>
+                                <div class="widget-content-right">
+                                  <div class="badge badge-danger">
+                                    {{ form.school_code }}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <hr
+                  class="border-bottom my-5"
+                  style="
+                    border-bottom: 3px solid dashed;
+                    margin: 5rem 0px !important;
+                  "
+                />
+                <!-- <div class="row head">
+                  <div class="col-sm-1">
+                    <div class="logo">
+                      <img
+                        src="https://ogsera.ogunstate.gov.ng/assets/web_assets/img/Ogun.png"
+                        alt=""
+                        height="120px"
+                      />
+                    </div>
+                  </div>
+                  <div class="col-sm-11">
+                    <div class="first-text text-center">
+                      <h3 style="color: green; font-weight: bold">
+                        MINISTRY OF EDUCATION, SCIENCE & TECHNOLOGY, OGUN STATE
+                      </h3>
+                      <p class="others">
+                        APPLICATION FOR SCREENING TEST INTO ANY OF OGUN
+                        STATE FLAGSHIP SCHOOLS FOR <br />
+                        2021/2022 ACADEMIC SESSION
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <table class="table table-hover table-bordered table-sm">
+                  <tbody>
+                    <tr>
+                      <td rowspan="6" width="22%">
+                        <img
+                          :src="form.image"
+                          alt="img logo"
+                          height="200px"
+                          width="200px"
+                        />
+                      </td>
+                      <td>
+                        <b>Examination No. :</b>
+                        {{ form.form_number }}
+                      </td>
+                      <td>
+                        <b>Candidate Name:</b>
+                        {{ form.lname }} {{ form.fname }}
+                        {{ form.mname }}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td colspan="2">
+                        <b>Name Of Screening Center :</b>
+                        {{ form.school_choice_one.school_name }}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <b>Date Of Screening :</b>
+                        Saturday, 17th July 2021
+                        <b>Time :</b> 8:00 am Prompt.
+                      </td>
+                      <td>
+                        <b>State Of origin :</b>
+                        <span style="font-weight: normal">{{
+                          form.lgas.state.stname
+                        }}</span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <b>Name of Head Teacher:</b>
+                        {{ form.prev_sch_head_teacher }}
+                      </td>
+                      <td>
+                        <b>Phone Number :</b>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td colspan="2">
+                        <b>Signature Stamp and Date :</b>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <h5 style="text-align: center color:red" class="centre">
+                  Please note that your 1st choice of school will automatically
+                  serve as your Examination Center.
+                </h5> -->
+              </div>
+            </div>
+
+            <div class="d-block text-center card-footer clearfix"></div>
+          </div>
+        </div>
+      </div>
+    </transition>
+  </div>
+</template>
+
+<script>
+import Main from "@/Layout/Wrappers/baseLayout";
+import PageTitle from "@/Layout/Components/PageTitle";
+import toastr from "toastr";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { ToggleButton } from "vue-js-toggle-button";
+import VueElementLoading from "vue-element-loading";
+
+import {
+  faAngleDown,
+  faArrowLeft,
+  faPrint,
+  faArrowRight,
+  faAngleUp,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+
+library.add(faAngleDown, faArrowLeft, faArrowRight, faAngleUp);
+export default {
+  props: ["application_id"],
+  components: {
+    PageTitle,
+    ToggleButton,
+    "font-awesome-icon": FontAwesomeIcon,
+    VueElementLoading,
+    faPrint,
+  },
+  data: () => ({
+    loading: false,
+    heading: "",
+    subheading: ".",
+    icon: "pe-7s-plane icon-gradient bg-tempting-azure",
+    form: {},
+  }),
+  layout: (h, page) => h(Main, [page]),
+  methods: {
+    getApplicantDetails() {
+      this.loading = true;
+      axios
+        .post(route("admission.form.applicant_details2"), {
+          id: this.application_id,
+        })
+        .then((res) => {
+          this.form = res.data;
+          this.heading = res.data.apptype_name + " Application Form";
+        })
+        .catch((err) => {
+          this.$swal("Error", "Network Issue.Pls try again ", "error");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+
+    printSection(id) {
+      this.$htmlToPaper(id);
+    },
+  },
+  mounted() {
+    this.getApplicantDetails();
+  },
+};
+</script>
+
+<style scoped>
+.info {
+  font-size: 18px !important;
+}
+
+.logo {
+  /* text-align: center; */
+  margin-top: 10px;
+  display: inline;
+}
+
+.first-text {
+  text-align: center;
+  display: inline;
+}
+
+.others {
+  font-size: 16px;
+}
+
+@media print {
+  .general {
+    font-size: 20px !important;
+    font-weight: bold;
+  }
+
+  .primary {
+    padding-top: 0px !important;
+  }
+
+  .head {
+    padding-top: 10px;
+  }
+
+  .others {
+    font-weight: bold !important;
+    font-size: 20px;
+  }
+
+  .centre {
+    font-weight: bold;
+    padding-top: 10px;
+  }
+  h3 {
+    font-size: 19px;
+  }
+  .others {
+    font-size: 16px;
+  }
+  .padding-print {
+    padding: 13px !important;
+  }
+}
+</style>

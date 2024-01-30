@@ -1,0 +1,499 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Carbon\Carbon;
+use App\Models\Bece;
+use App\Models\User;
+use Inertia\Inertia;
+use App\Models\Applicant;
+use App\Models\ClassSchool;
+use App\Models\PaymentName;
+use Illuminate\Support\Str;
+use App\Models\Registration;
+use Illuminate\Http\Request;
+use App\Models\NewTransaction;
+use App\Models\PaymentSchedule;
+use App\Models\DataUpdaterequest;
+use App\Models\NewBece;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
+use PDF;
+
+class EdutamsDataUpdateRequestController extends Controller
+{
+	/**
+	 * Display a listing of the resource.
+	 *
+	 * @return \Illuminate\Http\Response
+	 */
+	public function index()
+	{
+		return Inertia::render("DataUpdateRequest/Index");
+	}
+	public function clientIndex()
+	{
+		return Inertia::render("DataUpdateRequest/Client/Index");
+	}
+
+
+	public function get_paginated_records(Request $request)
+	{
+		$data = DataUpdaterequest::with(['lga', 'school']);
+		if ($request->has('filters') && isset($request->filters['status'])) {
+			$data->where('status', $request->filters['status']);
+		}
+
+		if ($request->has('filters') && isset($request->filters['lga'])) {
+			$data->where('data_update_requests.lga_id', $request->filters['lga']);
+		}
+		if ($request->has('filters') && isset($request->filters['session_id'])) {
+			$data->where('session_id', $request->filters['session_id']);
+		}
+		if ($request->has('filters') && isset($request->filters['search'])) {
+			$searchData = $request->filters['search'];
+			$data->where(function ($query) use ($searchData) {
+				$query->where('lname', 'LIKE', "%$searchData%")
+					->orWhere('fname', 'LIKE', "%$searchData%")
+					->orWhere('mname', 'LIKE', "%$searchData%")
+					->orWhere('email', 'LIKE', "%$searchData%")
+					->orWhere('userid', 'LIKE', "%$searchData%");
+			});
+		}
+		$data = $data->orderBy('created_at', 'desc')->paginate(40);
+		return response($data, 200);
+	}
+
+	public function analytics(Request $request){
+		$analytics = DataUpdaterequest::selectRaw('COUNT(*) as total_applicants,
+				SUM(CASE WHEN status= "processing" THEN 1 ELSE 0 END) as total_processing_applicants,
+				SUM(CASE WHEN status= "declined" THEN 1 ELSE 0 END) as total_declined_applicants,
+				SUM(CASE WHEN status= "approved" THEN 1 ELSE 0 END) as total_approved_applicants');
+			if ($request->has('filters')) {
+				if (!is_null($request->input('filters.session_id'))) {
+					$analytics->where('session_id',$request->input('filters.session_id'));
+				}
+			}
+			return $analytics->first();
+	}
+
+	public function reverse($id){
+		$data = DataUpdaterequest::where('id',$id)->first();
+		if (empty($data)) {
+			return response()->json(['message' => 'Record not found'], 400);
+		}
+		$data->status = 'processing';
+		$data->save();
+		return response()->json(['message' => 'Action Sucessfull'], 200);
+	}
+
+	public function change_status(Request $request)
+	{
+		$data = DataUpdaterequest::with('school')->where([
+			'id' => $request->id
+		])->first();
+
+		$messg = auth()->user()->fname . auth()->user()->lname . " Changed Data update request status of " . $data->school->school_name . " to " . $request->status;
+		if ($request->status == "approved") {
+
+
+
+			$prevClassProgramme = $data->initial_data['userRecords']['user_class_programme_id'];
+			$data->status = "approved";
+			$data->save();
+			$post_data = $data->fresh();
+			//Connect to Edutams Basic using webhook url
+			if (!is_null($data->webhook_url)) {
+				try {
+					$getSchoolInfo = Http::withHeaders([
+						'Content-Type' => 'application/json',
+						'Accept' => 'application/json, text/plain, */*'
+					])->post($data->webhook_url, $post_data->toArray());
+					// $data=json_decode($getSchoolInfo->body(), true);
+				} catch (\Throwable $th) {
+					$data = DataUpdaterequest::where([
+						'id' => $request->id
+					])->first()->update([
+						'status' => 'processing'
+					]);
+					return response()->json($th->getMessage(), 400);
+				}
+			}
+
+			$updateUserRecord = User::with('student')->where('userid', $post_data->userid)->first();
+			$updateUserRecord->fname = $post_data->fname;
+			$updateUserRecord->lname = $post_data->lname;
+			$updateUserRecord->mname = $post_data->mname;
+			$updateUserRecord->sex = $post_data->sex;
+			$updateUserRecord->address = $post_data->address;
+			$updateUserRecord->lga_id = $post_data->lga_id;
+			$updateUserRecord->religion = $post_data->religion;
+			if(!empty($post_data->image)){
+				$updateUserRecord->image = $post_data->image ;
+			}
+			$updateUserRecord->save();
+			$updateUserRecord->fresh();
+			$applicant = Applicant::where('learner_id', $updateUserRecord->userid)->first();
+			$applicant->fname = $updateUserRecord->fname;
+		    $applicant->lname = $updateUserRecord->lname;
+			$applicant->mname = $updateUserRecord->mname;
+			$applicant->gender = $updateUserRecord->gender;
+			$applicant->dob = $updateUserRecord->dob;
+			$applicant->address = $updateUserRecord->address;
+			$applicant->lga_id = $updateUserRecord->lga_id;
+
+			if(!empty($post_data->image)){
+				$applicant->image = $updateUserRecord->image;
+			}
+
+	    $applicant->save();
+		$class_school = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
+				->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+				->select('class_schools.*')
+				->where(['cp.id' => $post_data->class_programme_id, 'class_schools.school_id' => $updateUserRecord->student->school_id])->first();
+
+
+			$updateStudentClass = Registration::join('session_terms as st', 'st.id', 'registrations.session_term_id')
+				->where([
+					'st.session_id' => $post_data->session_id,
+					'user_id' => $updateUserRecord->id,
+					'school_id' => $updateUserRecord->student->school_id
+				])
+				// ->first();
+				->update([
+					'class_school_id' => $class_school->id
+				]);
+
+		} else {
+			$data->declination_message = $request->message;
+			$data->status = "declined";
+			$data->save();
+			$post_data = $data->fresh();
+
+		    if(!empty($data->webhook_url)){
+			    //Connect to Edutams Basic using webhook url
+    			try {
+    				$getSchoolInfo = Http::withHeaders([
+    					'Content-Type' => 'application/json',
+    					'Accept' => 'application/json, text/plain, */*'
+    				])->post($data->webhook_url, $post_data->toArray());
+    				// $data=json_decode($getSchoolInfo->body(), true);
+    			} catch (\Throwable $th) {
+    				// dd($th->getMessage());
+    				$data = DataUpdaterequest::where([
+    					'id' => $request->id
+    				])->first()->update([
+    					'status' => 'processing',
+    					'declination_message' => ''
+    				]);
+    				return response()->json($th->getMessage(), 400);
+    			}
+			}
+
+
+			return true;
+		}
+
+		activity()->log($messg);
+
+		return true;
+	}
+
+
+    public function payment_receipt($transaction_id)
+    {
+
+
+        $data = DataUpdaterequest::leftJoin('schools', 'schools.id', 'data_update_requests.school_id')
+			->join('users', 'users.userid', 'data_update_requests.userid')
+            ->join('new_transactions', 'new_transactions.paid_for', 'users.id')
+            ->where('transaction_reference_id', $transaction_id)
+            ->where('new_transactions.status', 'approved')
+            ->first();
+
+        $pdf = PDF::chunkLoadView('<html-separator/>', 'ce_payment_receipt', ['data' => $data]);
+        return $pdf->stream('document.pdf');
+    }
+
+	public function get_paginated_records_client(Request $request)
+	{
+	    try{
+
+
+		$school_id = $request->user()->teacher->school->id;
+		if (is_null($school_id)) {
+			return response()->json(['message' => 'Only SPA can Access This Page', 'status' => false], 500);
+		} else {
+			$data = DataUpdaterequest::with(['lga', 'school'])
+				// ->join('students as s', 's.school_id', 'data_update_requests.school_id')
+				->where('data_update_requests.school_id', $school_id);
+			if ($request->has('filters') && isset($request->filters['status'])) {
+				$data->where('status', $request->filters['status']);
+			}
+			$data = $data->select('data_update_requests.*', 'data_update_requests.id as dup_id')->orderBy('data_update_requests.created_at', 'desc')->paginate(40);
+			return response()->json(['data' => $data, 'status' => true], 200);
+		}
+	    }catch(\Exception $e){
+	        return $e;
+	    }
+	}
+
+	public function get_payment_schedule_for_change_of_data(Request $request)
+	{
+		$activeSesId = getActiveSessionTerm()->session_id;
+		$payment_schedule = PaymentName::join('payment_schedules', 'payment_names.id', '=', 'payment_schedules.payment_name_id')
+			->where('code', 'change_of_data_fee')
+			->where('payment_schedules.session_id', $activeSesId)->select('payment_schedules.*', 'payment_names.*', 'payment_schedules.id as schedule_id', 'payment_names.id as pay_name_id')
+			->first();
+		return response()->json(['status' => true, 'data' =>  $payment_schedule], 200);
+	}
+
+	public function getClasses($school_id)
+	{
+
+		$data =  ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
+			->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+			->join('programmes', 'cp.programme_id', 'programmes.id')
+			->join('classes as c', 'c.id', 'cp.classes_id')
+			->select('c.name', 'cd.name as armname', 'class_schools.id as id', 'programmes.name as prog_name', 'cp.id as class_programme_id')
+			->where(['class_schools.school_id' => $school_id, 'cd.name' => 'A'])->orderBy('class_schools.id')->get();
+
+		return $data;
+	}
+
+	public function change_request_edit(Request $request)
+	{
+		$school_id = $request->user()->teacher->school->id;
+		$path = 'avatars/dataupdate/';
+		$data = DataUpdaterequest::with('school')->where([
+			'id' => $request->data["id"],
+		])->first();
+
+		$base64_image = $request->data["image"]??null;
+        if (!check_base64_image($base64_image)) {
+           	return response()->json(['status' => false, 'message' => "Image should be in base 64 format"], 500);
+        }
+		// $messg = auth()->user()->fname . auth()->user()->lname . " Changed Data update request status of " . $data->school->school_name . " to " . $request->status;
+		$data->update([
+			'fname' =>  $request->data["fname"],
+			'mname' =>  $request->data["mname"],
+			'lname' => $request->data["lname"],
+			'sex' =>  $request->data["sex"],
+			'dob' =>  $request->data["dob"],
+			'address' =>  $request->data["address"],
+			'lga_id' =>  $request->data["lga_id"],
+			'religion' =>  $request->data["religion"],
+			'class_programme_id' =>  $request->data["class_programme_id"],
+			'class_name' =>  $request->data["class_name"],
+			'change_of_data_prove' => $this->fileUpload($request->data["file"], $path),
+			'image' => (!$base64_image) ? "https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png" : uploadAvater($base64_image, $path, $data->reference_id??uniqid())
+		]);
+
+		if ($data) {
+			return response()->json(['status' => true, 'message' => "Change Of Data Requested Successfully"], 200);
+		} else {
+			return response()->json(['status' => false, 'message' => "Unable To Update Data"], 500);
+		}
+	}
+
+	public function fileUpload($file){
+        $page_link = uniqid();
+		$imageName = "";
+		$data = explode(',', $file)[1];
+		$data = base64_decode($data);
+		$path = storage_path('app/public/images/');
+		$extension = explode('/', explode(':', substr($file, 0, strpos($file, ';')))[1])[1];
+		$filename = $page_link . '.' . $extension;
+		//  check if file storage path already exists. If No, create a new one
+		if (!File::isDirectory($path)) {
+			File::makeDirectory($path, 0777, true, true);
+		}
+		//  save file in file storage path
+		file_put_contents($path . $filename, $data);
+		return url('/') . '/storage/images/' . $filename;
+		// $value->imgdat = $filename;
+	}
+
+	/**
+	 * Show the form for editing the specified resource.
+	 *
+	 * @param  int  $id
+	 * @return \Illuminate\Http\Response
+	 */
+	public function get_learner_with_lin(Request $request)
+	{
+		$school_id = $request->user()->teacher->school->id;
+		$student = User::with('userGuardian')
+			->join('students as s', 's.user_id', 'users.id')
+			->join('schools as sch', 'sch.id', 's.school_id')
+			->leftJoin('registrations as r', function ($join) {
+				$join->on('r.user_id', '=', 's.user_id')
+					->orderBy('r.registration_date', 'desc')->limit(1);
+			})
+			->leftJoin('class_schools', 'class_schools.id', 'r.class_school_id')
+			->leftJoin('class_descriptions', 'class_schools.class_description_id', 'class_descriptions.id')
+			->leftJoin('class_programmes', 'class_programmes.id', 'class_descriptions.class_programme_id')
+			->leftJoin('classes', 'classes.id', 'class_programmes.classes_id')
+			->where('users.userid', $request->lin)
+			->where('sch.id', $school_id)
+			->select('sch.address as school_address', 'sch.*', 'users.*', 'users.id as user_id', 's.*', 'r.*', 'classes.name as class_name', 'class_descriptions.name as class_desc')
+			->first();
+
+		if (is_null($student)) {
+			return response()->json(['status' => false, 'message' => "Student with  $request->lin LIN Does not Exist In This School"], 500);
+		} else {
+			return response()->json(['status' => true, 'data' => $student], 200);
+		}
+	}
+
+	/**
+	 * Update the specified resource in storage.
+	 *
+	 * @param  \Illuminate\Http\Request  $request
+	 * @param  int  $id
+	 * @return \Illuminate\Http\Response
+	 */
+	public function make_payment(Request $request)
+	{
+		try {
+			// 3f4a8909-0e16-4e7b-b56d-fccb3eaae73e
+			$activeSesId = getActiveSessionTerm()->session_id;
+			$payment_schedule = PaymentName::join('payment_schedules', 'payment_names.id', '=', 'payment_schedules.payment_name_id')
+				->where('code', 'change_of_data_fee')
+				->where('payment_schedules.session_id', $activeSesId)->select('payment_schedules.*', 'payment_names.*', 'payment_schedules.id as schedule_id', 'payment_names.id as pay_name_id')
+				->first();
+			if (!is_null($payment_schedule)) {
+				$userInfo = Auth::user();
+				$transaction_reference_id = Str::random(12) . time();
+				$batch_id =  $batch_id = Str::random(12) . time();
+
+				$transaction =  NewTransaction::create([
+					'transaction_reference_id' => $transaction_reference_id,
+					'user_id' => $userInfo->id,
+					'paid_for' => $request->selectedApplicant['user_id'],
+					'transaction_description' => 'Payment for Change Of Data',
+					'expected_amount' => $request->payment_schedule['amount'],
+					'amount_paid' => $request->payment_schedule['amount'],
+					'batch_id' => $batch_id,
+					'payment_schedule_id' =>  $payment_schedule->schedule_id,
+					'transaction_date' => Carbon::now()
+				]);
+				$data = [];
+				$data['pay_type'] = 'change_of_data_fee' . $userInfo->lname . "|" . $userInfo->fname . "|" .  $request->payment_schedule['amount'];
+				$data['public_key'] = config('autocredit.keys.public');
+				$data['private_key'] = config('autocredit.keys.private');
+				$data['customer'] = Auth::user();
+				$data['tranaction'] = $transaction;
+				return response()->json(['status' => true, 'data' =>   $data], 200);
+			} else {
+				return response()->json(['message' => 'Payment Schedule Not Set For Data Update,Contact Ministry', 'status' => false], 500);
+			}
+		} catch (\Exception $e) {
+			return $e->getMessage();
+		}
+	}
+	public function callback_autocredit(Request $request)
+	{
+		// dd($request->learner_info());
+		$activeSesId = getActiveSessionTerm()->session_id;
+		$school_id = $request->user()->teacher->school->id;
+
+		$record = NewTransaction::where('transaction_reference_id', $request->request_id)->first();
+		if (empty($record)) {
+			return response()->json(['message' => 'Transaction does not exist', 'status' => false], 500);
+		}
+
+		$user = User::with('student', 'registration')
+			->where('id', $record->paid_for)->first();
+		$userRegistration = Registration::join('class_schools', 'class_schools.id', 'registrations.class_school_id')
+			->join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
+			->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+			->join('programmes as p', 'p.id', 'cp.programme_id')
+			->join('classes as c', 'c.id', 'cp.classes_id')
+			->where('registrations.user_id', $user->id)
+			->select('c.name as class_name', 'p.name as programme_name', 'cp.id as class_programme_id')
+			->orderBy('registrations.id', 'asc')
+			->get();
+
+		$user->class_name = $userRegistration[count($userRegistration) - 1]->class_name;
+		$user->user_class_programme_id = $userRegistration[count($userRegistration) - 1]->class_programme_id;
+		// $user->user_class_programme_id = $userRegistration[count($userRegistration)-1]->class_programme_id;
+		// $user->class_name = $userRegistration[count($userRegistration)-1]->class_name;
+		$data = [
+			'userRecords' => $user,
+			'relatedClassess' => $userRegistration
+		];
+		if (empty($user)) {
+			return response()->json(['message' => 'User does not exist', 'status' => false], 500);
+		}
+		$payment = verifyAutocreditPayment($record);
+		$status = ($payment && $payment['status']) ?? false;
+		if ($status == false) {
+			NewTransaction::where('transaction_reference_id', $request->request_id)->update([
+				'status' => 'declined',
+				'raw_response' => $payment
+			]);
+			return response()->json(['message' => 'Payment failed', 'status' => false], 500);
+		} else {
+			if ($payment['data']['amount'] < $record->expected_amount) {
+				NewTransaction::where('transaction_reference_id', $request->request_id)->update([
+					'status' => 'declined',
+				]);
+				return response()->json(['message' => '', 'status' => false], 500);
+			}
+
+			NewTransaction::where('transaction_reference_id', $request->request_id)->update([
+				'status' => 'approved',
+				'raw_response' => $payment
+			]);
+			$data = DataUpdaterequest::create(
+				[
+					'initial_data' => $data,
+					'school_id' => $school_id,
+					'userid' => $user->userid,
+					'status' => 'processing',
+					'declination_message' => '',
+					'class_name' => $user->class_name,
+					'class_programme_id' => $user->user_class_programme_id,
+					'session_id' => $activeSesId
+				]
+			);
+			$data->fresh();
+		}
+
+
+		return $record;
+	}
+
+	public function pay_history(Request $request)
+	{
+		$school_id = $request->user()->teacher->school->id;
+		$transaction = NewTransaction::join('students as s', 's.user_id', 'new_transactions.paid_for')
+		    ->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+            ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+			->where('s.school_id', $school_id)
+			->where('pn.code', "change_of_data_fee")
+			->select('*', 'new_transactions.status as status')
+			->orderBy('new_transactions.created_at', 'desc')
+			->paginate(50);
+		if (is_null($transaction)) {
+			return response()->json(['message' => 'Something went wrong!!!', 'status' => false], 500);
+		} else {
+			return response()->json(['data' => $transaction, 'status' => false], 200);
+		}
+	}
+
+
+
+	/**
+	 * Remove the specified resource from storage.
+	 *
+	 * @param  int  $id
+	 * @return \Illuminate\Http\Response
+	 */
+	public function destroy($id)
+	{
+		//
+	}
+}

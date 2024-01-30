@@ -1,0 +1,450 @@
+<template>
+    <div>
+      <!-- <page-title
+        :heading="heading"
+        :subheading="subheading"
+        :icon="icon"
+      ></page-title> -->
+      <transition name="fade" mode="out-in">
+        <div class="row">
+          <div class="col-sm-12">
+            <div class="mb-3 card">
+              <div class="card-header-tab card-header">
+                <div
+                  class="
+                    card-header-title
+                    font-size-lg
+                    text-capitalize
+                    font-weight-normal
+                  "
+                >
+                  <i class="header-icon lnr-dice mr-3 text-muted opacity-6"></i>
+                  Catchment Area and school Quota Management for Junior and Combined Schools
+                  {{
+                    school_admission.session &&
+                    school_admission.session.session_name +
+                      " " +
+                      school_admission.apptype.apptype_name +
+                      " " +
+                      school_admission.admission_name
+                  }}
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="row mb-3">
+                  <!-- <div class="col-md-3 mb-2">
+                    <div class="input-group">
+                      <div class="input-group-prepend">
+                        <span class="input-group-text">Admissions</span>
+                      </div>
+                      <select
+                        class="form-control custom-select"
+                        v-model="filters.admission_id"
+                        @change="getPaginatedSchools(filters)"
+                      >
+                        <option value="">--select admission--</option>
+                        <option
+                          v-for="adm in admissions"
+                          :value="adm.id"
+                          :key="adm.id"
+                        >
+                          {{
+                            adm.session &&
+                            adm.session.session_name +
+                              " " +
+                              adm.admission_name +
+                              " " +
+                              adm.admission_name
+                          }}
+                        </option>
+                      </select>
+                    </div>
+                  </div> -->
+                  <div class="col-md-4 mb-2">
+                    <div class="input-group">
+                      <div class="input-group-prepend">
+                        <span class="input-group-text">School LGA</span>
+                      </div>
+                      <select
+                        class="form-control custom-select"
+                        v-model="filters.lga"
+                        @change="getPaginatedSchools(filters)"
+                      >
+                        <option value="">--Choose LGA--</option>
+                        <option v-for="lga in lgas" :value="lga.id" :key="lga.id">
+                          {{ lga.lganame }}
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-md-4 mb-2">
+                    <div class="input-group">
+                      <div class="input-group-prepend">
+                        <span class="input-group-text">School category</span>
+                      </div>
+                      <select
+                        class="form-control custom-select"
+                        v-model="filters.school_category"
+                        @change="getPaginatedSchools(filters)"
+                      >
+                        <option value="">--Choose--</option>
+                        <option value="public">Public</option>
+                        <option value="private">Private</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-md-3 mb-2">
+                    <div class="input-group">
+                      <div class="input-group-prepend">
+                        <span class="input-group-text">Search</span>
+                      </div>
+                      <input
+                        type="text"
+                        v-model="filters.search"
+                        class="form-control"
+                      />
+                    </div>
+                  </div>
+                  <div class="col-md-1 mb-2">
+                    <button
+                      @click="getPaginatedSchools(filters)"
+                      type="button"
+                      class="btn btn-success"
+                    >
+                      Search
+                    </button>
+                  </div>
+                </div>
+                <div class="">
+                  <VueElementLoading
+                    :active="loading"
+                    spinner="line-scale"
+                    color="var(--primary)"
+                  />
+                  <div
+                    class="table-responsive"
+                    v-if="all_jnr_schools.data.length"
+                  >
+                    <table
+                      class="
+                        table table-sm table-striped table-bordered table-hover
+                      "
+                    >
+                      <thead>
+                        <tr>
+                          <th width="5%">#</th>
+                          <th width="45%">Basic Info</th>
+                          <!-- <th width="10%">Placable Quota</th> -->
+                          <th width="35%">Secondary schools</th>
+                          <th width="5%">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr
+                          v-for="(data, index) in all_jnr_schools.data"
+                          :key="index"
+                        >
+                          <td>{{ index + 1 }}</td>
+                          <td>
+                            <div class="widget-content p-0">
+                              <div class="widget-content-wrapper">
+                                <div class="widget-content-left mr-3">
+                                  <img
+                                    width="42"
+                                    height="50"
+                                    :src="data.school_logo"
+                                    alt=""
+                                    class="rounded"
+                                  />
+                                </div>
+                                <div class="widget-content-left">
+                                  <div class="widget-heading">
+                                    {{ data.school_name }}
+                                  </div>
+                                  <div class="widget-subheading">
+                                    {{ data.lga.lganame + " LGA" }} ({{
+                                      data.school_category
+                                    }})
+                                  </div>
+                                </div>
+                                <div class="widget-content-right">
+                                  <div class="badge badge-danger">
+                                    {{ data.school_code }}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                          <!-- <td>{{ data.quota ?? 0 }}</td> -->
+                          <td>
+                            <div v-if="data.catchment_bece_seconadry_schools.length">
+                              <span
+                                class="badge badge-dark m-1"
+                                v-for="(
+                                  sc, i
+                                ) in data.catchment_bece_seconadry_schools"
+                                :key="i"
+                              >
+                                {{ sc.school_name + " - " + sc.school_code }}
+                              </span>
+                            </div>
+                            <div class="alert alert-danger" v-else>
+                              <p>Secondary School not set</p>
+                            </div>
+                          </td>
+                          <td>
+                            <div class="btn-actions-pane-right actions-icon-btn">
+                              <b-dropdown
+                                toggle-class="btn-icon btn-icon-only"
+                                variant="link"
+                                right
+                                v-if="school_admission.status == 'active'"
+                              >
+                                <span slot="button-content">
+                                  <font-awesome-icon icon="th" />
+                                </span>
+                                <div v-if="data.is_special == 'no'">
+                                  <button
+                                    type="button"
+                                    tabindex="0"
+                                    class="dropdown-item"
+                                    @click="
+                                      current = data;
+                                      $bvModal.show('add');
+                                      
+                                    "
+                                  >
+                                    <i class="dropdown-icon lnr-inbox"></i>
+                                    <span>Set Cachment Areas</span>
+                                  </button>
+                                </div>
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  v-if="data.is_special == 'yes'"
+                                  @click="
+                                    $bvModal.show('add-special');
+                                    current = data;
+                                  "
+                                >
+                                  <i class="dropdown-icon lnr-inbox"></i>
+                                  <span>Special School Catchment</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="
+                                    $bvModal.show('set-quota');
+                                    current = data;
+                                  "
+                                >
+                                  <i class="dropdown-icon lnr-inbox"></i>
+                                  <span>Set Placement Quota</span>
+                                </button>
+                              </b-dropdown>
+                              <span class="badge badge-danger" v-else>
+                                Inactive
+                              </span>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="alert alert-info shadow-sm" v-else>
+                    <h4>No records found</h4>
+                  </div>
+                </div>
+              </div>
+              <div class="card-footer">
+                <pagination
+                  :links="all_jnr_schools.links"
+                  v-on:fetchDataFrom="getNextPage($event)"
+                ></pagination>
+              </div>
+            </div>
+          </div>
+        </div>
+      </transition>
+      <!-- MODAL -->
+      <b-modal id="add" size="lg" hide-footer title="Add Secondary School">
+        <Create
+          :my_modal="this.$bvModal"
+          :current="current"
+          :lgas="lgas"
+          :catchement_schools="lgas"
+          @created="getPaginatedSchools(filters)"
+        />
+      </b-modal>
+      <!-- Special cachment -->
+      <b-modal id="add-special" size="lg" hide-footer title="Add Flagship School">
+        <SpecialPlacement
+          :my_modal="this.$bvModal"
+          :current="current"
+          :lgas="lgas"
+          @created="getPaginatedSchools(filters)"
+        />
+      </b-modal>
+
+      <b-modal id="set-quota" size="md" hide-footer title="Set placement Quota">
+        <SetQuota
+          :my_modal="this.$bvModal"
+          :current="[current, school_admission]"
+          @created="getPaginatedSchools(filters)"
+        />
+      </b-modal>
+    </div>
+  </template>
+
+  <script>
+//   import Main from "@/Layout/Wrappers/baseLayout";
+//   import PageTitle from "@/Layout/Components/PageTitle";
+  import { library } from "@fortawesome/fontawesome-svg-core";
+  import Pagination from "@/Layout/Components/Pagination";
+  import Create from "./Partials/Create";
+  import SpecialPlacement from "./Partials/SpecialPlacement";
+  // import Edit from "./Partials/Edit";
+  import SetQuota from "./Partials/SetQuota";
+  import VueElementLoading from "vue-element-loading";
+  import toastr from "toastr";
+
+  import {
+    faTrashAlt,
+    faCheck,
+    faCalendarAlt,
+    faAngleDown,
+    faAngleUp,
+    faTh,
+    faQrcode,
+  } from "@fortawesome/free-solid-svg-icons";
+  import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+
+  library.add(
+    faTrashAlt,
+    faCheck,
+    faAngleDown,
+    faAngleUp,
+    faTh,
+    faCalendarAlt,
+    faQrcode
+  );
+
+  export default {
+    components: {
+    //   PageTitle,
+      Pagination,
+      "font-awesome-icon": FontAwesomeIcon,
+      Create,
+      SetQuota,
+      SpecialPlacement,
+      VueElementLoading,
+    },
+
+    data() {
+      return {
+        all_jnr_schools: { data: [] },
+        current: {},
+        filters: {},
+        lgas: {},
+        analyticsLoading: false,
+        admissions: {},
+        school_admission: {},
+        loading: false,
+        session_term: [],
+        currentLink: "",
+        lgas: [],
+      };
+    },
+    methods: {
+      getAllBecePlacememtAdmission() {
+        this.loading = true;
+        this.loading_text = "fetching Admissions please wait..";
+        axios
+          .get(this.route('admission.getBeceAdmissions'))
+          .then((res) => {
+            this.admissions = res.data;
+          })
+          .catch((err) => {})
+          .finally(() => {
+            this.loading = false;
+            this.loading_text = "";
+          });
+      },
+       
+      getPaginatedSchools(filters = null, url = false) {
+        this.loading = true;
+        let uri = url
+          ? url
+          : this.route(
+              "learners_enrollment.bece.admin.setup.catchment_area.get_all_paginated_schools"
+            );
+        axios
+          .post(uri, { filters: filters })
+          .then((res) => {
+            
+            this.all_jnr_schools = res.data.data;
+            this.school_admission = res.data.admission;
+            this.loading = false;
+  
+          })
+          .catch((err) => {
+            this.loading = false;
+          })
+          .finally(() => {
+            this.loading = false;
+          });
+      },
+
+      fetchMoestLgas() {
+        let url = this.route("api.get_moest_lga");
+        axios.get(url).then((res) => {
+          this.lgas = res.data;
+        });
+      },
+
+      // method to get the next page of items
+      getNextPage(k) {
+        this.getPaginatedSchools(this.filters, k);
+        this.currentLink = k;
+      },
+
+      getSessionTerm() {
+        let url = this.route("api.get_session_term");
+        axios.get(url).then((res) => {
+          this.session_term = res.data.data;
+          res.data.data.forEach((element) => {
+            if (element.status == "active")
+              this.filters.session_term_id = element.id;
+          });
+        });
+      },
+
+      removeSubject(secId, pryId) {
+        let payload = { secId, pryId };
+        this.loading = true;
+        axios
+          .post(this.route("placements.admin.remove.school"), payload)
+          .then((res) => {
+            toastr.success("School removed successful");
+            this.getPaginatedSchools(this.filters, this.currentLink);
+            this.loading = false;
+          })
+          .catch((err) => {
+            toastr.error("Unable to remove school");
+            this.loading = false;
+          });
+      },
+    },
+    computed: {},
+    mounted() {
+      this.fetchMoestLgas();
+      this.getAllBecePlacememtAdmission();
+      this.getPaginatedSchools(this.filters);
+      this.getSessionTerm();
+    },
+    // layout: (h, page) => h(Main, [page]),
+  };
+  </script>

@@ -1,0 +1,897 @@
+<template>
+  <div>
+    <page-title
+      :heading="heading"
+      :subheading="subheading"
+      :icon="icon"
+    ></page-title>
+    <div class="main-card mb-3 card shadow">
+      <div class="card-body">
+        <div class="row mb-4">
+          <div class="col-md-3">
+            <div class="card mb-3 widget-content">
+              <div class="widget-content-wrapper d-flex">
+                <div>
+                  <div>
+                    <h2 style="font-weight: 600; font-size: 14px">
+                      <b>70%</b>
+                    </h2>
+                  </div>
+                  <div class="widget-heading">
+                    <h6
+                      class="font-weight-bolder"
+                      style="font-weight: 600; font-size: 12px"
+                    >
+                      Concept Understanding
+                    </h6>
+                  </div>
+                </div>
+                <div>
+                  <div
+                    class="bg-success text-center w-50 p-3 img-fluid ml-auto"
+                    style="border-radius: 2px !important"
+                  >
+                    <img src="./brain_head.png" alt="brain" class="img-fluid" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card mb-3 widget-content">
+              <div class="widget-content-wrapper d-flex">
+                <div>
+                  <div>
+                    <h2 style="font-weight: 600; font-size: 14px">
+                      <b>50%</b>
+                    </h2>
+                  </div>
+                  <div class="widget-heading">
+                    <h6
+                      class="font-weight-bolder"
+                      style="font-weight: 600; font-size: 12px"
+                    >
+                      Retention Rate
+                    </h6>
+                  </div>
+                </div>
+                <div>
+                  <div
+                    class="bg-primary text-center w-50 p-3 img-fluid ml-auto"
+                    style="border-radius: 2px !important"
+                  >
+                    <img src="./Group_img.png" alt="brain" class="img-fluid" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="card mb-3 widget-content">
+              <div class="widget-content-wrapper d-flex">
+                <div>
+                  <div>
+                    <h2 style="font-weight: 600; font-size: 14px">
+                      <b>110</b>
+                    </h2>
+                  </div>
+                  <div class="widget-heading">
+                    <h6
+                      class="font-weight-bolder"
+                      style="font-weight: 600; font-size: 12px"
+                    >
+                      No. Of Note Read
+                    </h6>
+                  </div>
+                </div>
+                <div>
+                  <div
+                    class="bg-info text-center w-50 p-3 img-fluid ml-auto"
+                    style="border-radius: 2px !important"
+                  >
+                    <img
+                      src="./Group_img_two.png"
+                      alt="brain"
+                      class="img-fluid"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card mb-3 widget-content">
+              <div class="widget-content-wrapper d-flex">
+                <div>
+                  <div>
+                    <h2 style="font-weight: 600; font-size: 14px">
+                      <b>1250</b>
+                    </h2>
+                  </div>
+                  <div class="widget-heading">
+                    <h6
+                      class="font-weight-bolder"
+                      style="font-weight: 600; font-size: 12px"
+                    >
+                      No. Of Assessment Taken
+                    </h6>
+                  </div>
+                </div>
+                <div>
+                  <div
+                    class="bg-warning text-center w-50 p-3 img-fluid ml-auto"
+                    style="border-radius: 2px !important"
+                  >
+                    <img src="./rocket.png" alt="brain" class="img-fluid" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-3 mb-2">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Term</span>
+              </div>
+              <select class="form-control custom-select">
+                <option value="">-- Select Term --</option>
+                <!-- v-model="filter.sessTermId" -->
+                <!-- <option
+                  v-for="term in sesTermAll"
+                  :key="term.id"
+                  :value="term.id"
+                >
+                  {{ term.term_name }}
+                </option> -->
+              </select>
+            </div>
+          </div>
+          <div class="col-md-3 mb-2">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text" v-if="getClassesLoading == true">
+                  <i class="fa fa-spinner fa-pulse fa-1x"></i>
+                </span>
+                <span class="input-group-text" v-else>Class</span>
+              </div>
+              <select class="form-control custom-select">
+                <!-- v-model="filter.classDescId"
+                @change="getSubject(filter.classDescId)" -->
+                <option value="">-- Select Class --</option>
+                <!-- <option
+                  v-for="class_desc in class_descriptions"
+                  :key="class_desc.id"
+                  :value="class_desc.id"
+                >
+                  {{ class_desc.name }}
+                </option> -->
+              </select>
+            </div>
+          </div>
+          <div class="col-md-3 mb-2">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text" v-if="getSubjectLoading == true">
+                  <i class="fa fa-spinner fa-pulse fa-1x"></i>
+                </span>
+                <span class="input-group-text" v-else>Subject</span>
+              </div>
+              <select class="form-control custom-select">
+                <!-- v-model="filter.subjectId" -->
+                <option value="">-- Select Subject --</option>
+                <!-- <option
+                  v-for="subj in subjects"
+                  :key="subj.subject_id"
+                  :value="subj.subject_id"
+                >
+                  {{ subj.subject_name }}
+                </option> -->
+              </select>
+            </div>
+          </div>
+          <div class="col-md-2 mb-2">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text" v-if="getSubjectLoading == true">
+                  <i class="fa fa-spinner fa-pulse fa-1x"></i>
+                </span>
+                <span class="input-group-text" v-else>Week</span>
+              </div>
+              <select class="form-control custom-select">
+                <!-- v-model="filter.subjectId" -->
+                <option value="">-- Select Subject --</option>
+                <!-- <option
+                  v-for="subj in subjects"
+                  :key="subj.subject_id"
+                  :value="subj.subject_id"
+                >
+                  {{ subj.subject_name }}
+                </option> -->
+              </select>
+            </div>
+          </div>
+          <div class="col-md-1 mb-2 d-flex align-items-center">
+            <button class="btn btn-sm btn-alternate btn-block">FETCH</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <div
+              class="main-card mb-3 card"
+              style="border: 1px solid #d2d3d4 !important"
+            >
+              <div class="card-body">
+                <div class="mt-3">
+                  <div class="row mb-1">
+                    <div class="col-md-6 mb-2">
+                      <div class="brownish p-2">
+                        <span
+                          >No. of Content &nbsp; :
+                          <span class="ml-auto ml-3">10</span></span
+                        >
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                      <div class="brownish p-2">
+                        <span>No of Student That Accessed Note  : 54</span>
+                      </div>
+                    </div>
+                    <!-- <div class="col-md-2"></div> -->
+                    <div class="col-md-6 mb-2">
+                      <div class="brownish p-2">
+                        <span
+                          >No of Assessment taken &nbsp; :
+                          <span class="ml-auto ml-3">250</span></span
+                        >
+                      </div>
+                    </div>
+                    <!-- <div class="col-md-6 mb-2">
+                      <div class="brownish p-2">
+                        <span
+                          >No of student taken note readed&nbsp; &nbsp; :
+                          <span class="ml-auto ml-3">10</span></span
+                        >
+                      </div>
+                    </div> -->
+                  </div>
+
+                  <div class="border-top">
+                    <div class="row mt-3">
+                      <div class="col-md-8">
+                        <div class="card">
+                          <div class="card-body">
+                            <h5 class="card-title">
+                              <strong>Concept Understanding </strong>
+                            </h5>
+                            <div
+                              class="widget-chart-wrapper widget-chart-wrapper-lg opacity-10 m-0"
+                            >
+                              <!-- <VueElementLoading
+                                :active="loading"
+                                spinner="line-scale"
+                                color="var(--primary)"
+                              /> -->
+                              <BarChat
+                                :chartdata="chartdata"
+                                :options="chatoptions"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="card">
+                          <div class="card-body">
+                            <div class="row">
+                              <div class="col-md-12 mx-auto text-center">
+                                <div class="border-bottom">
+                                  <span
+                                    class="d-block mb-2"
+                                    style="
+                                      color: #000000;
+                                      font-size: 11px;
+                                      font-weight: 500;
+                                    "
+                                    >Top Learners</span
+                                  >
+                                  <h3
+                                    style="
+                                      color: #000000;
+                                      font-size: 15px;
+                                      font-weight: 600;
+                                    "
+                                  >
+                                    <strong>15%</strong>
+                                  </h3>
+                                </div>
+                                <div class="border-bottom mt-2 mb-2">
+                                  <span
+                                    class="d-block mb-2"
+                                    style="
+                                      color: #000000;
+                                      font-size: 11px;
+                                      font-weight: 500;
+                                    "
+                                    >Average learners</span
+                                  >
+                                  <h3
+                                    style="
+                                      color: #000000;
+                                      font-size: 15px;
+                                      font-weight: 600;
+                                    "
+                                  >
+                                    <strong>56%</strong>
+                                  </h3>
+                                </div>
+                                <div class="border-bottom mt-2 mb-2">
+                                  <span
+                                    class="d-block mb-2"
+                                    style="
+                                      color: #000000;
+                                      font-size: 11px;
+                                      font-weight: 500;
+                                    "
+                                    >Struggle Learner</span
+                                  >
+                                  <h3
+                                    style="
+                                      color: #000000;
+                                      font-size: 15px;
+                                      font-weight: 600;
+                                    "
+                                  >
+                                    <strong>29%</strong>
+                                  </h3>
+                                </div>
+                                <div>
+                                  <button
+                                    class="btn btn-success btn-alternate-success btn-block border-0 border-0"
+                                    style="background: #0a6914 !important"
+                                  >
+                                    Download
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div
+              class="main-card mb-3 card"
+              style="border: 1px solid #d2d3d4 !important"
+            >
+              <div class="card-body">
+                <div class="row mb-1">
+                  <!-- <div class="col-md-6 col-sm-6 mb-2">
+                    <div class="brownish p-2">
+                      <span
+                        >No. of Content &nbsp; :
+                        <span class="ml-auto ml-3">10</span></span
+                      >
+                    </div>
+                  </div> -->
+                  <!-- <div class="col-md-6 col-sm-6 mb-2">
+                    <div class="brownish p-2">
+                      <span>No. of Note Read : 30</span>
+                    </div>
+                  </div> -->
+                  <!-- <div class="col-md-2"></div> -->
+                  <div class="col-md-6 mb-2">
+                    <div class="brownish p-2">
+                      <span
+                        >No. of Assessment &nbsp; :
+                        <span class="ml-auto ml-3">300</span></span
+                      >
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-2">
+                    <div class="brownish p-2">
+                      <span
+                        >No of Student That Took Assessment &nbsp; :
+                        <span class="ml-auto ml-3">54</span></span
+                      >
+                    </div>
+                  </div>
+                </div>
+                <div class="border-top">
+                  <div class="row mt-3">
+                    <div class="col-md-8">
+                      <div class="card">
+                        <div class="card-body">
+                          <h5 class="card-title">
+                            <strong>Retention Rate</strong>
+                          </h5>
+                          <div
+                            class="widget-chart-wrapper widget-chart-wrapper-lg opacity-10 m-0"
+                          >
+                            <!-- <VueElementLoading
+                              :active="loading"
+                              spinner="line-scale"
+                              color="var(--primary)"
+                            /> -->
+                            <BarChat
+                              :chartdata="chartdata"
+                              :options="chatoptions"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="card">
+                        <div class="card-body">
+                          <div class="row">
+                            <div class="col-md-12 mx-auto text-center">
+                              <div class="border-bottom">
+                                <span
+                                  class="d-block mb-2"
+                                  style="
+                                    color: #000000;
+                                    font-size: 11px;
+                                    font-weight: 500;
+                                  "
+                                  >Top Learners</span
+                                >
+                                <h3
+                                  style="
+                                    color: #000000;
+                                    font-size: 15px;
+                                    font-weight: 600;
+                                  "
+                                >
+                                  <strong>10%</strong>
+                                </h3>
+                              </div>
+                              <div class="border-bottom mt-2 mb-2">
+                                <span
+                                  class="d-block mb-2"
+                                  style="
+                                    color: #000000;
+                                    font-size: 11px;
+                                    font-weight: 500;
+                                  "
+                                  >Average learners</span
+                                >
+                                <h3
+                                  style="
+                                    color: #000000;
+                                    font-size: 15px;
+                                    font-weight: 600;
+                                  "
+                                >
+                                  <strong>61%</strong>
+                                </h3>
+                              </div>
+                              <div class="border-bottom mt-2 mb-2">
+                                <span
+                                  class="d-block mb-2"
+                                  style="
+                                    color: #000000;
+                                    font-size: 11px;
+                                    font-weight: 500;
+                                  "
+                                  >Struggle Learner</span
+                                >
+                                <h3
+                                  style="
+                                    color: #000000;
+                                    font-size: 15px;
+                                    font-weight: 600;
+                                  "
+                                >
+                                  <strong>29%</strong>
+                                </h3>
+                              </div>
+                              <div>
+                                <button
+                                  class="btn btn-success btn-alternate-success btn-block border-0"
+                                  style="background: #0a6914 !important"
+                                >
+                                  Download
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="scroll-area-lg mt-3"
+          style="overflow-x: scroll !important; height: 1000px"
+        >
+          <VueElementLoading
+            :active="schemeLoading"
+            spinner="line-scale"
+            color="var(--primary)"
+          />
+          <div class="row">
+            <div class="col-md-12">
+              <div class="col-md-3 mb-2 ml-auto">
+                <div class="input-group">
+                  <div class="input-group-prepend">
+                    <span
+                      class="input-group-text"
+                      v-if="getClassesLoading == true"
+                    >
+                      <i class="fa fa-spinner fa-pulse fa-1x"></i>
+                    </span>
+                    <span class="input-group-text" v-else>Filter Days</span>
+                  </div>
+                  <select class="form-control custom-select">
+                    <!-- v-model="filter.classDescId"
+                @change="getSubject(filter.classDescId)" -->
+                    <option value="">-- Select days --</option>
+                    <!-- <option
+                  v-for="class_desc in class_descriptions"
+                  :key="class_desc.id"
+                  :value="class_desc.id"
+                >
+                  {{ class_desc.name }}
+                </option> -->
+                  </select>
+                </div>
+              </div>
+              <div class="mb-3 card card-body shadow-none table-responsive-lg">
+                <div class="row no-gutters">
+                  <div class="col-md-6">
+                    <table
+                      class="table table-responsive-sm table-sm scheme-table table-striped table-bordered table-hover"
+                    >
+                      <thead>
+                        <tr>
+                          <th width="3%" rowspan="2">Content</th>
+                          <th width="3%" rowspan="2">
+                            <span
+                              class="bg-success badge badge-pill badge-success p-2"
+                              >Concept Understanding</span
+                            >
+                          </th>
+                          <th width="3%" rowspan="2">Top Learners</th>
+                          <th width="3%" rowspan="2">Average learners</th>
+                          <th width="3%" rowspan="2">Struggle Learner</th>
+                        </tr>
+                      </thead>
+                    </table>
+                  </div>
+                  <div class="col-md-6">
+                    <table
+                      class="table table-responsive-sm table-sm scheme-table table-striped table-bordered table-hover"
+                    >
+                      <thead>
+                        <tr style="background: #f5e4c1 !important">
+                          <th width="3%" rowspan="2">
+                            <span
+                              class="bg-warning badge badge-pill badge-success p-2"
+                              >Retention Rate</span
+                            >
+                          </th>
+                          <th width="3%" rowspan="2">Top Learners</th>
+                          <th width="3%" rowspan="2">Average learners</th>
+                          <th width="3%" rowspan="2">Struggle Learner</th>
+                        </tr>
+                      </thead>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Update scheme of work modal  here -->
+  </div>
+</template>
+
+<script>
+import Main from "@/Layout/Wrappers/baseLayout";
+import PageTitle from "@/Layout/Components/PageTitle";
+import VueElementLoading from "vue-element-loading";
+import toastr from "toastr";
+import swal from "sweetalert";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import Spinner from "vue-spinkit";
+import BarChat from "../../../Charts/chart";
+import {
+  faTrashAlt,
+  faCheck,
+  faCalendarAlt,
+  faAngleDown,
+  faAngleUp,
+  faTh,
+  faQrcode,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+
+library.add(
+  faTrashAlt,
+  faCheck,
+  faAngleDown,
+  faAngleUp,
+  faTh,
+  faCalendarAlt,
+  faQrcode
+);
+
+export default {
+  components: {
+    PageTitle,
+    "font-awesome-icon": FontAwesomeIcon,
+    VueElementLoading,
+    Spinner,
+    BarChat,
+  },
+  metaInfo() {
+    return {
+      title: "Scheme Of Work",
+    };
+  },
+  layout: (h, page) => h(Main, [page]),
+  data() {
+    return {
+      heading: "Class Analytic",
+      subheading: "Manage Class Analytic",
+      icon: "vsm-icon pe-7s-menu",
+      schemeLoading: false,
+      school_programmes: {},
+      getClassesLoading: false,
+      getSubjectLoading: false,
+      scheme: {},
+      term: [],
+      classes: {},
+      subjects: {},
+      currentScheme: {},
+      prog_classes: [],
+      current: [],
+      subschid: this.$cookies.get("current_sub_school"),
+      filter: {
+        classDescId: "",
+        term_id: "",
+        subjectId: "",
+        progId: "",
+        sessTermId: "",
+      },
+      sesTermAll: "",
+      class_descriptions: {},
+      selectedTerm: "",
+      selectedClass: "",
+      selectedSubj: "",
+      selectedProg: "",
+      groupedScheme: {},
+      topicFilter: {},
+      chatoptions: {
+        layout: {
+          padding: {
+            left: 0,
+            right: 8,
+            top: 0,
+            bottom: 0,
+          },
+        },
+        scales: {
+          yAxes: [
+            {
+              ticks: {
+                display: true,
+                beginAtZero: true,
+              },
+              gridLines: {
+                display: true,
+              },
+            },
+          ],
+          xAxes: [
+            {
+              ticks: {
+                display: true,
+              },
+              gridLines: {
+                display: true,
+              },
+            },
+          ],
+        },
+        legend: {
+          display: true,
+        },
+        responsive: true,
+        maintainAspectRatio: true,
+      },
+      chartdata: {
+        labels: ["topic1", "topic2", "topic3"],
+        datasets: [
+         
+          {
+            label: "Topic",
+            backgroundColor: "RGBA(0,254,0,0.32)",
+            borderColor: "RGBA(0,254,0,1)",
+            borderWidth: 1,
+            hoverBackgroundColor: "RGBA(225,0,0,0.23)",
+            hoverBorderColor: "RGBA(0,255,0,0.99)",
+            borderCapStyle: "round",
+            data: [40, 20, 12],
+          }
+        ],
+      },
+      // chartOptions: {
+      //   responsive: true,
+      // },
+      //  {
+      //       label: "SubTopic",
+      //       backgroundColor: "RGBA(0,254,0,0.32)",
+      //       borderColor: "RGBA(0,254,0,1)",
+      //       borderWidth: 1,
+      //       hoverBackgroundColor: "RGBA(225,0,0,0.23)",
+      //       hoverBorderColor: "RGBA(0,255,0,0.99)",
+      //       borderCapStyle: "round",
+      //       data: [40, 20, 12],
+      //     },
+    };
+  },
+  methods: {
+    // //func to get scheme
+    // getScheme(filters = null, url = false) {
+    //   this.schemeLoading = true;
+    //   this.getData();
+    //   let uri = url
+    //     ? url
+    //     : this.route("digital_class.scheme_of_work.get_scheme_of_work");
+    //   axios
+    //     .post(uri, { filters: filters })
+    //     .then((res) => {
+    //       this.groupedScheme = res.data;
+    //       this.schemeLoading = false;
+    //     })
+    //     .catch((err) => {
+    //       // swal("Error", this.getMessage('failedMessage'), "error");
+    //       this.schemeLoading = false;
+    //     })
+    //     .finally(() => {
+    //       this.schemeLoading = false;
+    //     });
+    // },
+    // fetchScheme() {
+    //   this.getScheme(this.filter);
+    // },
+    //show edit scheme modal
+    // Get all Term
+    getAllTerm() {
+      this.loading = true;
+      axios
+        .get(this.route("api.get_term"))
+        .then((res) => {
+          this.sesTermAll = res.data;
+        })
+        .catch((err) => {
+          this.$swal("Error", "Error", "error");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+    getClasses() {
+      this.filter.classDescId = "";
+      this.getClassesLoading = true;
+
+      axios
+        .get("/api/classes/" + this.filter.progId)
+        .then((res) => {
+          this.class_descriptions = res.data.data;
+        })
+        .catch((err) => {
+          swal("Error", this.getMessage("failedMessage"), "error");
+        })
+        .finally(() => {
+          this.getClassesLoading = false;
+        });
+    },
+
+    // getSubject() {
+    //   this.filter.subjectId = "";
+    //   this.getSubjectLoading = true;
+    //   axios
+    //     .get("/api/programme-subject/" + this.filter.progId)
+    //     .then((res) => {
+    //       this.subjects = res.data.data;
+    //     })
+    //     .catch((err) => {
+    //       //   swal("Error", this.getMessage("failedMessage"), "error");
+    //     })
+    //     .finally(() => {
+    //       this.getSubjectLoading = false;
+    //     });
+    // },
+
+    getData() {
+      this.selectedTerm = this.sesTermAll.filter(
+        (e) => e.id == this.filter.sessTermId
+      );
+      this.selectedSubj = this.subjects.filter(
+        (e) => e.id == this.filter.subjectId
+      );
+      this.selectedClass = this.class_descriptions.filter(
+        (e) => e.id == this.filter.classDescId
+      );
+      this.selectedProg = this.school_programmes.filter(
+        (e) => e.id == this.filter.progId
+      );
+    },
+
+    checkDropdownsFilled() {
+      if (
+        this.selectedTerm !== "" &&
+        this.selectedClass !== "" &&
+        this.selectedSubj !== ""
+      ) {
+        this.allDropdownsFilled = true;
+      } else {
+        this.allDropdownsFilled = false;
+      }
+    },
+
+    reloadData() {
+      this.getAllTerm();
+      this.getSchoolProgrammes();
+    },
+
+    getWeeks() {
+      this.loading = true;
+      axios
+        .get(this.route("digital_class.scheme_of_work.get_weeks"))
+        .then((res) => {
+          this.schemeWeeks = res.data;
+        })
+        .catch((err) => {
+          this.$swal("Error", "Error", "error");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+  },
+
+  watch: {
+    "filter.progId": function () {
+      this.getClasses();
+    },
+
+    selectedTerm: "checkDropdownsFilled",
+    selectedProg: "checkDropdownsFilled",
+    selectedClass: "checkDropdownsFilled",
+    selectedSubj: "checkDropdownsFilled",
+  },
+  mounted: function () {
+    this.reloadData();
+    this.filter.sessTermId = this.$page.props.active_session.term_id;
+    this.checkDropdownsFilled();
+    this.getWeeks();
+  },
+};
+</script>
+
+<style scoped>
+.brownish {
+  background: #f5e4c1 !important;
+  color: #a65a3a !important;
+  border-radius: 5px !important;
+  font-size: 14px !important;
+}
+</style>

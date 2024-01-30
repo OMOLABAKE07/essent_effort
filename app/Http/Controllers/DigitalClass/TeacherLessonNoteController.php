@@ -1,0 +1,328 @@
+<?php
+
+namespace App\Http\Controllers\DigitalClass;
+
+use App\Http\Controllers\Controller;
+use App\Models\ClassProgramme;
+use App\Models\ClassSchool;
+use App\Models\LessonNote;
+use App\Models\Programme;
+use App\Models\ProgrammeSubject;
+use App\Models\Quiz;
+use App\Models\QuizAnswer;
+use App\Models\QuizQuestion;
+use App\Models\SchemeOfWork;
+use App\Models\Term;
+use App\Models\Week;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Mpdf\Tag\Select;
+
+class TeacherLessonNoteController extends Controller
+{
+    public function index()
+    {
+        return Inertia::render('DigitalClass/StudentLessonNote/Teacher/Index');
+    }
+
+    public function topic(Request $request)
+    {
+        $weekId = $request->input('weekId');
+        $sessTermId = $request->input('sessTermId');
+        $classDescId = $request->input('classDescId');
+        $progId = $request->input('progId');
+        $subjectId = $request->input('subjectId');
+
+        return Inertia::render('DigitalClass/StudentLessonNote/Teacher/Topic', [
+            'weekId' => $weekId,
+            'sessTermId' => $sessTermId,
+            'classDescId' => $classDescId,
+            'progId' => $progId,
+            'subjectId' => $subjectId,
+        ]);
+
+    }
+
+    public function viewContent($scheme_of_work_id)
+    {
+        // dd();
+        // $active_session_term = getActiveSessionTerm();
+        // $user = Auth::user();
+        // $user_id = $user->id;
+        $lesson_note = DB::table('lesson_notes as ln')
+            ->join('scheme_of_works as sw', 'ln.scheme_of_work_id', '=', 'sw.id')
+            ->join('class_programmes as cp', 'cp.id', '=', 'sw.class_programme_id')
+            ->join('class_descriptions as cd', 'cd.class_programme_id', '=', 'cp.id')
+            ->select('sw.*', 'sw.topic', 'sw.subtopic', 'sw.subject_id', 'ln.*', "cd.id as class_description_id", 'cp.programme_id as prog_ig')
+            ->where('ln.scheme_of_work_id', $scheme_of_work_id)
+            ->orderBy('sw.id')
+            ->first();
+            // dd($lesson_note);
+        // Decode the content JSON and access the URLs
+        $content = json_decode($lesson_note->content);
+        if (is_object($content) && property_exists($content, 'word')) {
+            $wordContent = $content->word;
+        } else {
+            // Use a default value if 'word' property is not present
+            $wordContent = $content; 
+        }
+        // dd($lesson_note);
+        return Inertia::render('DigitalClass/StudentLessonNote/Teacher/ViewContent',
+        [
+            'scheme_of_work_id' => $scheme_of_work_id,
+            'lesson_note' => $lesson_note,
+            'content' => $wordContent,
+        ]);
+    }
+
+    public function get_all_term()
+    {
+        return response()->json(Term::where('status', 'active')->orderBy('id', 'asc')->get(), 200);
+    }
+
+    public function getAllProgrammes($term_id)
+    {
+        $user_id = Auth::user()->id;
+        $get_programmes = DB::table('subject_teachers as st')
+            ->join('session_terms as sesst', 'st.session_term_id', '=', 'sesst.id')
+            ->join('class_schools as cs', 'st.class_school_id', '=', 'cs.id')
+            ->join('class_descriptions as cd', 'cs.class_description_id', '=', 'cd.id')
+            ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
+            ->join('programmes as pr', 'cp.programme_id', '=', 'pr.id')
+            ->where('st.user_id', $user_id)
+            ->where('sesst.term_id', $term_id)->distinct()
+            ->select('pr.*', 'pr.id as prog_id')
+            ->get();
+        // dd($get_programmes);
+
+
+        // $data =  Programme::all();
+        return response()->json(['status' => true, 'data' => $get_programmes]);
+    }
+
+    public function getClassesOnly($programme_id)
+    {
+        $user_id = Auth::user()->id;
+        $get_classess = DB::table('subject_teachers as st')
+            ->join('session_terms as sesst', 'st.session_term_id', '=', 'sesst.id')
+            ->join('class_schools as cs', 'st.class_school_id', '=', 'cs.id')
+            ->join('class_descriptions as cd', 'cs.class_description_id', '=', 'cd.id')
+            ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
+            ->join('programmes as pr', 'cp.programme_id', '=', 'pr.id')
+            ->join('classes as cl', 'cp.classes_id', '=', 'cl.id')
+            ->where('st.user_id', $user_id)
+            ->where('cp.programme_id', $programme_id)
+            ->distinct()
+            ->select('cl.id', 'cl.division_id', 'cl.name', 'pr.id as prog_id', 'cl.id as class_id')
+            ->orderBy('cl.name')
+            ->get();
+
+        // $data =  Programme::all();
+        return response()->json(['status' => true, 'data' => $get_classess]);
+    }
+
+    public function getProgrammeSubject($programme_id)
+    {
+        $user_id = Auth::user()->id;
+        $get_subjects = DB::table('subject_teachers as st')
+            ->join('subjects as sub', 'st.subject_id', '=', 'sub.id')
+            ->join('session_terms as sesst', 'st.session_term_id', '=', 'sesst.id')
+            ->join('class_schools as cs', 'st.class_school_id', '=', 'cs.id')
+            ->join('class_descriptions as cd', 'cs.class_description_id', '=', 'cd.id')
+            ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
+            ->join('programmes as pr', 'cp.programme_id', '=', 'pr.id')
+            ->join('classes as cl', 'cp.classes_id', '=', 'cl.id')
+            ->where('st.user_id', $user_id)
+            ->where('cp.programme_id', $programme_id)
+            ->distinct()
+            ->select('sub.*', 'pr.id as prog_id', 'cl.id as class_id', 'sub.id as sub_id')
+            ->groupBy('sub.id')
+            ->get();
+
+        // dd($get_subjects);
+
+        return response()->json(['status' => true, 'data' => $get_subjects]);
+    }
+
+    public function getSchemeOfWork(Request $request)
+    {
+        try {
+
+
+            $class_prog_id = ClassProgramme::where([
+                'classes_id' => $request->input('filters.classDescId'),
+                'programme_id' => $request->input('filters.progId')
+            ])->first()->id;
+
+
+        } 
+        catch (\Exception $e) {
+            return $e->getMessage();
+        }
+
+        $weeks = Week::get();
+        foreach ($weeks as $key => $week) {
+            $scheme = SchemeOfWork::
+            where([
+                'class_programme_id' => $class_prog_id,
+                'term_id' => $request->input('filters.sessTermId'),
+                'subject_id' => $request->input('filters.subjectId'),
+                'week_id' => $week->id
+            ]);
+
+            // $week->quiz = count($scheme->get());
+            $week->sub_topic_count = count($scheme->get());
+            $week->topic_count = count($scheme->groupBy('topic_reference_id')->get());
+             // Get the count of quizzes using the scheme_of_work_id field
+            $quizCount = Quiz::whereIn('scheme_of_work_id', $scheme->pluck('id'))->count();
+            $week->quiz_count = $quizCount;
+            
+        }
+        return $weeks;
+        
+
+
+    }
+
+
+
+    public function getTopic(Request $request)
+    {
+
+        // Retrieve parameters from the request
+        $weekId = $request->input('weekId');
+        $sessTermId = $request->input('sessTermId');
+        $classDescId = $request->input('classDescId');
+        $progId = $request->input('progId');
+        $subjectId = $request->input('subjectId');
+
+        $class_prog_id = ClassProgramme::where([
+            'classes_id' => $classDescId,
+            'programme_id' => $progId
+        ])->first()->id;
+   
+        $topic_lessons = DB::table('scheme_of_works as scheme')
+        ->join('weeks as wk', 'scheme.week_id', '=', 'wk.id')
+        ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', '=', 'scheme.id')
+        ->leftJoin('quizzes as qz', 'qz.scheme_of_work_id', '=', 'scheme.id') 
+        ->where('class_programme_id', $class_prog_id)
+        ->where('subject_id', $subjectId,)
+        ->where('term_id', $sessTermId)
+        ->where('week_id',$weekId)
+        ->Select('scheme.*', 
+            'ln.*', 
+            'scheme.id as scheme_of_work_id', 
+            'wk.*',
+            DB::raw('COUNT(qz.id) as quiz_count'
+            // DB::raw('SUM(COALESCE(1, 0)) as total_quiz_count'
+        ))->groupBy('scheme.id')->get();
+        // Calculate the sum of quiz counts
+
+        // dd($topic_lessons);
+
+        return $topic_lessons;
+    }
+    public function showQuizReport(Request $request)
+    {
+        $weekId = $request->input('weekId');
+        $sessTermId = $request->input('sessTermId');
+        $classDescId = $request->input('classDescId');
+        $progId = $request->input('progId');
+        $subjectId = $request->input('subjectId');
+        $topic = $request->input('topic');
+      
+        return Inertia::render('DigitalClass/StudentLessonNote/Teacher/ShowQuizReport', 
+        [
+           'weekId' =>  $weekId, 
+           'sessTermId' =>  $sessTermId, 
+           'classDescId' =>  $classDescId, 
+           'progId' =>  $progId, 
+           'subjectId' =>  $subjectId, 
+           'topic' =>  $topic, 
+        ]);
+    }
+
+    public function get_quiz_assesment(Request $request, $weekId, $topic)
+    {
+        // dd($topic);
+        $sessTermId = $request->input('sessTermId');
+        $classDescId = $request->input('classDescId');
+        $progId = $request->input('progId');
+        $subjectId = $request->input('subjectId');
+        // $topic = $request->input('topic');
+
+        $class_prog_id = ClassProgramme::where([
+            'classes_id' => $classDescId,
+            'programme_id' => $progId
+        ])->first()->id;
+        // dd($sessTermId); 
+        $scheme = SchemeOfWork::where('class_programme_id', $class_prog_id)
+        ->where('subject_id', $subjectId,)
+        ->where('term_id', $sessTermId)
+        ->where('week_id',$weekId)
+        ->where('topic',$topic );
+        $teacherQuizProps = Quiz::whereIn('scheme_of_work_id',$scheme->pluck('id')->toArray())
+                ->with(['questions.style', 'questions.answer'])->get();
+                // $teacherQuizProps->each(function ($quizProp) use ($scheme) {
+                //     $quizProp->sub_topic = $scheme->pluck('subtopic')->toArray();
+                // });
+                $quizSubtopics = [];
+                foreach ($teacherQuizProps as $quiz) {
+                    $scheme = $scheme->where('id', $quiz->scheme_of_work_id)->first();
+                    $quizSubtopics[$quiz->id] = $scheme ? $scheme->subtopic : null;
+                }
+                foreach ($teacherQuizProps as $quiz) {
+                    $quiz->subtopic = $quizSubtopics[$quiz->id];
+                }
+                // dd( $teacherQuizProps);
+        return response()->json(['data' => $teacherQuizProps],200);
+        // return response()->json(['data' => $teacherQuizProps],200);
+    }
+
+    public function fetchWeekForTeacher(Request $request)
+    {
+        // $data = Week::join('scheme_of_works as sw', 'sw.week_id', '=', 'weeks.id')->get();
+        // dd($data);
+        // return $data;
+
+        // Retrieve parameters from the request
+        // $weekId = $weekId;
+        $weekId = $request->input('weekId');
+        $sessTermId = $request->input('sessTermId');
+        $classDescId = $request->input('classDescId');
+        $progId = $request->input('progId');
+        $subjectId = $request->input('subjectId');
+
+        $class_prog_id = ClassProgramme::where([
+            'classes_id' => $classDescId,
+            'programme_id' => $progId
+        ])->first()->id;
+   
+        $data = DB::table('scheme_of_works as scheme')
+        ->join('weeks as wk', 'scheme.week_id', '=', 'wk.id')
+        ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', '=', 'scheme.id')
+        ->leftJoin('quizzes as qz', 'qz.scheme_of_work_id', '=', 'scheme.id') 
+        ->where('class_programme_id', $class_prog_id)
+        ->where('subject_id', $subjectId,)
+        ->where('term_id', $sessTermId)
+        ->where('week_id',$weekId)
+        ->Select('scheme.*', 
+            'ln.*', 
+            'scheme.id as scheme_of_work_id', 
+            'wk.*',
+        )
+        ->groupBy('scheme.topic')
+        ->orderBy('week_id', 'desc')
+        ->get();
+
+        // dd($data);
+
+        return $data;
+    }
+    public function analytic(Request $request)
+    {
+        return Inertia::render('DigitalClass/StudentLessonNote/Teacher/Analytic');
+    }
+}

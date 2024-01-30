@@ -1,0 +1,419 @@
+<template>
+  <div>
+    <div class="content">
+        <form @submit.prevent="getTransferHistory">
+            <div class="row mb-3 p-3">
+                <div class="col-md-4 mb-2">
+                  <div class="input-group">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text">Session Term</span>
+                    </div>
+                    <select
+                      class="form-control custom-select"
+                      v-model="filters.session_term_id"
+                    >
+                      <option value="">--select--</option>
+                      <option v-for="item in session_term" :key="item.id" :value="item.id">{{ item.session_name }} {{ item.term_name }}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-4"  v-if="$page.props.auth.user.user_type_id == 1">
+                  <div class="input-group">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text">LGA</span>
+                    </div>
+                    <select
+                      class="form-control custom-select"
+                      v-model="filters.lga"
+                      @change="
+                        getSchool(filters);
+                      "
+                    >
+                      <option value="">-- choose one --</option>
+                      <option
+                        v-for="(lg, index) in localGovt"
+                        :key="index"
+                        :value="lg.id"
+                      >
+                        {{ lg.lganame }}
+                      </option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-4" v-if="$page.props.auth.user.user_type_id == 1">
+                  <div class="input-group">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text">School Type</span>
+                    </div>
+                    <select
+                      class="form-control custom-select"
+                      v-model="filters.school_type_id"
+
+                    >
+                      <option value="">-- choose type --</option>
+                      <option
+                        v-for="(typ, index) in school_type"
+                        :key="index"
+                        :value="typ.id"
+                        @change="
+                        getSchool(filters);
+                      "
+                      >
+                        {{ typ.type }}
+                      </option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-6 mb-2" v-if="
+                    $page.props.auth.user.user_type_id == 1 &&
+                    (
+                      filters.lga != null ||
+                      filters.school_type != null)
+                  ">
+                         <v-select label="school_name"  v-model="filters.school_id" :options="schools" @change="getAnalytics();getTransferHistory()" ></v-select>
+                </div>
+                <div class="col-md-6">
+                  <div class="input-group">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text">Search School</span>
+                    </div>
+                    <input
+                      type="text"
+                      v-model="filters.search"
+                      class="form-control"
+                      id=""
+                      placeholder="Search by school name, school_code"
+                    />
+                    <div class="input-group-append">
+                        <button class="btn btn-primary" >
+                                Search
+                        </button>
+                    </div>
+                  </div>
+                </div>
+            </div>
+        </form>
+      <div class="main-card mb-3 card">
+        <div class="card-header">
+          <i class="header-icon lnr-laptop-phone icon-gradient bg-plum-plate"></i>
+          Transfer &nbsp; <b-badge href="#" variant="info" id="subTchManager" pill><i class="fa fa-question" aria-hidden="true"></i></b-badge>
+        </div>
+        <b-popover :target="'subTchManager'"
+                  :placement="'right'"
+                  title="Quick Transfer"
+                  triggers="hover focus"
+                  :content="'Kindly, Transfer student from your school to another school with ease'">
+        </b-popover>
+
+        <div class="card-body">
+          <div class="row justify-content-center">
+            <div class="col-md-12">
+              <VueElementLoading
+                    :active="loading"
+                    spinner="line-scale"
+                    color="var(--primary)"
+              />
+              <table class="table table-hover">
+                  <thead>
+                      <th>#</th>
+                      <th>User Details</th>
+                      <th>Transfer To</th>
+                      <th>Class</th>
+                      <th>Session</th>
+                      <th>From Status</th>
+                      <th>To Status</th>
+                      <th>Action</th>
+                  </thead>
+                  <tbody>
+                      <tr v-for="(user, index) in quickTransfer.data" :key="index">
+                          <td>{{ index+1 }} </td>
+                          <td>
+                            <div class="widget-content p-0">
+                                <div class="widget-content-wrapper">
+                                    <div class="widget-content-left mr-3">
+                                    <img width="42" height="50" :src="user.user && user.user.image" alt="" class="rounded" />
+                                    </div>
+                                    <div class="widget-content-left">
+                                    <div class="widget-heading">{{ user.user && (user.user.lname + ' ' + user.user.fname + ' ' + user.user.mname) }}</div>
+                                    <div class="widget-subheading">
+                                        {{user.user && user.user.sex }} {{user.user && user.user.religion}}
+                                    </div>
+                                    </div>
+                                    <div class="widget-content-right">
+                                    <div class="badge badge-danger">{{ user.user && user.user.userid }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div class="widget-content p-0">
+                                <div class="widget-content-wrapper">
+                                    <div class="widget-content-left mr-3">
+                                    <img width="42" height="50" :src="user.school && user.school.school_logo" alt="" class="rounded" />
+                                    </div>
+                                    <div class="widget-content-left">
+                                    <div class="widget-heading">{{ user.school && user.school.school_name }}</div>
+                                    <div class="widget-subheading">
+                                        {{ user.school && user.school.lga.lganame +' LGA'}}
+                                    </div>
+                                    <div class="widget-subheading">
+                                        {{ user.school && user.school.school_type.type }} ({{user.school && user.school.school_category}})
+                                    </div>
+                                    </div>
+                                    <div class="widget-content-right">
+                                    <div class="badge badge-danger">{{user.school && user.school.school_code}}</div>
+                                    </div>
+                                </div>
+                            </div>
+                          </td>
+                          <td>
+                             {{user.class_school && user.class_school.class_description[0].class_programme[0].classess[0].name}}  {{user.class_school && user.class_school.class_description[0].name}}
+                          </td>
+                          <td>
+                              {{user.session_term && user.session_term.session.session_name}}({{user.session_term && user.session_term.term.term_name}})
+                          </td>
+                          <td>
+                              <span class="badge" :class="{'badge-info':user.from_status == 'pending', 'badge-danger' : user.from_status == 'declined', 'badge-success' : user.from_status == 'released'}"  >
+                                  {{user.from_status}}
+                              </span>
+                          </td>
+                          <td>
+                              <span class="badge" :class="{'badge-info':user.to_status == 'pending', 'badge-danger' : user.to_status == 'declined', 'badge-success' : user.to_status == 'accept'}"  >
+                                  {{user.to_status}}
+                              </span>
+                          </td>
+                          <td>
+                              <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
+                                  <b-dropdown
+                                  toggle-class="btn-icon btn-icon-only"
+                                  variant="link"
+                                  right
+                                  >
+                                  <span slot="button-content">
+                                      <font-awesome-icon icon="th" />
+                                  </span>
+                                  <div v-if="user.from_status == 'pending'">
+                                      <button
+                                      type="button"
+                                      tabindex="0"
+                                      class="dropdown-item"
+                                      @click="releaseStudent(user);"
+                                      >
+                                      <i
+                                          class="pe-7s-note icon-gradient bg-grow-early mr-2"
+                                      ></i>
+                                      <span>Release Student</span>
+                                      </button>
+                                  </div>
+                                  </b-dropdown>
+                              </div>
+                          </td>
+
+                      </tr>
+                  </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer"></div>
+      </div>
+    </div>
+     <!-- Add student to  class -->
+    <b-modal id="make-transfer" size="lg" hide-footer title="Make Transfer">
+      <Transfer :my_modal="this.$bvModal" :school_id="$page.props.auth.school.id" @transfer-created="getQuickTransferHistory()" />
+    </b-modal>
+    <!-- END Add student to  class -->
+  </div>
+</template>
+
+<script>
+import Transfer from './Transfer';
+import toastr from "toastr";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import VueElementLoading from "vue-element-loading";
+import vSelect from 'vue-select'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+export default {
+    components : {
+        Transfer,
+        toastr,
+         "font-awesome-icon": FontAwesomeIcon,
+         VueElementLoading,
+         'v-select': vSelect,
+    },
+    data: () => ({
+    heading: " OUTWARD STUDENT TRANSFER",
+    subheading: "Transfer Student to other schools",
+    icon: "pe-7s-user icon-gradient bg-tempting-azure",
+    loading: false,
+    quickTransfer: {data:[]},
+    currentTab: 'tab1',
+    my_modal: Object,
+    session_term : {},
+    filters : {
+        school_category : "private"
+    },
+    school_adm_cat: {},
+    school_type: {},
+    schools : [],
+    localGovt : {},
+
+
+  }),
+  methods: {
+    getTransferHistory(){
+        var school_id = this.filters.school_id && this.filters.school_id.id > 0 ?  this.filters.school_id.id : this.$page.props.auth.school.id;
+        // console.log('my ',this.filters);
+        if(school_id > 0){
+      this.loading = true;
+        let url = this.route("transfer.outward_history", {school_id : school_id });
+        axios.post(url, this.filters)
+        .then(res => {
+           this.quickTransfer = res.data.data
+            this.loading = false;
+
+        }).catch(err => {
+            this.loading = false;
+            toastr.error("Unable to create student");
+        }).finally(() => {this.loading = false})
+        }
+    },
+    getSessionTerm(){
+      let url = this.route('api.get_session_term');
+        axios.get(url)
+        .then(res => {
+            this.session_term = res.data.data;
+            res.data.data.forEach(element => {
+              if(element.status == 'active')
+              this.filters.session_term_id = element.id;
+            });
+
+        })
+    },
+    deleteTransfer(data){
+        this.loading = true;
+
+        this.$swal({
+        icon: "warning",
+        title: "Delete Transfer",
+        text: "Are you sure you want to Perform this operation ?",
+        type: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes Continue!",
+        cancelButtonText: "No, Exit!",
+        cancelButtonColor: "#d92550",
+        showCloseButton: true,
+        showLoaderOnConfirm: true,
+        }).then((result) => {
+          if (result.value) {
+            this.loading = true;
+                let url = this.route("quick_transfer.delete", {id : data.id });
+                 axios.get(url)
+                    .then(res => {
+                        this.loading = false;
+                        toastr.success("Transfer Record deleted Successfully");
+                        this.getQuickTransferHistory()
+                    }).catch(err => {
+                        this.loading = false;
+                        toastr.error("Unable to create student");
+                    }).finally(() => {this.loading = false})
+            } else {
+              this.$swal("Cancelled", "Operation Cancelled", "info");
+              this.loading = false;
+            }
+          });
+
+    },
+    releaseStudent(data){
+         this.$swal({
+        icon: "warning",
+        title: "Release Student",
+        text: "Are you sure you want to Perform this operation ?",
+        type: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes Continue!",
+        cancelButtonText: "No, Exit!",
+        cancelButtonColor: "#d92550",
+        showCloseButton: true,
+        showLoaderOnConfirm: true,
+        }).then((result) => {
+          if (result.value) {
+            this.loading = true;
+                let url = this.route("transfer.releaseStudent", {school_id : this.$page.props.auth.school.id });
+                 axios.post(url, data)
+                    .then(res => {
+                        this.loading = false;
+                        toastr.success("Transfer Updated Successfully");
+                        this.getTransferHistory()
+                    }).catch(err => {
+                        this.loading = false;
+                        toastr.error("Unable to create student");
+                    }).finally(() => {this.loading = false})
+            } else {
+              this.$swal("Cancelled", "Operation Cancelled", "info");
+              this.loading = false;
+            }
+          });
+    },
+
+    getSchoolType() {
+      var url = this.route("core.structure.school.type");
+      axios
+        .get(url)
+        .then((res) => {
+          this.school_type = res.data.data;
+        })
+        .catch((err) => {});
+    },
+
+    getSchoolAdmissionCategory() {
+      var url = this.route(
+        "core.structure.school.get_school_admission_category"
+      );
+      axios
+        .get(url)
+        .then((res) => {
+          this.school_adm_cat = res.data.data;
+        })
+        .catch((err) => {});
+    },
+    fetchMoestLgas() {
+      let url = this.route("api.get_moest_lga");
+      axios.get(url).then((res) => {
+        this.localGovt = res.data;
+      });
+    },
+    getAnalytics(){
+        if(this.filters.session_term_id)
+        this.$emit('filters', this.filters)
+    },
+    getSchool(filters=null){
+      if(filters !=null) filters.school_type=filters.school_type_id
+
+      this.loading = true
+      let uri = this.route('core.structure.school.get')
+      axios
+        .post(uri, { filters: filters })
+        .then((res) => {
+          this.schools = res.data.data;
+        })
+        .catch((err) => {
+        })
+        .finally(() => {
+          this.loading = false
+        })
+    },
+  },
+  mounted() {
+    this. getTransferHistory()
+    this.getSessionTerm();
+    this.getSchoolType();
+      this.getSchoolAdmissionCategory();
+      this.fetchMoestLgas();
+  },
+}
+</script>
+
+<style>
+
+</style>

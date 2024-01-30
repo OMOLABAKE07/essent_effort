@@ -1,0 +1,195 @@
+<template>
+  <div>
+    <page-title
+      :heading="heading"
+      :subheading="subheading"
+      :icon="icon"
+    ></page-title>
+
+    <div class="row" v-if="$page.props.auth.user.user_type_id == 1">
+      <div class="col-12">
+        <SchoolAnalyticsTiles2 />
+      </div>
+      <div class="col-md-6 col-sm-12">
+        <SearchUser />
+      </div>
+      <div class="col-md-6 col-sm-12">
+        <SearchSchool />
+      </div>
+      <div class="col-lg-12 col-xl-6">
+        <SchoolLgaAnalyticsGraph />
+      </div>
+      <div class="col-lg-12 col-xl-6">
+        <LgaStudentGraph />
+      </div>
+      <div class="col-lg-12 col-xl-6">
+        <StudentTeacherRatioGraph />
+      </div>
+      <div class="col-lg-12 col-xl-6">
+        <!-- <StudentTeacherDoughnutGraph /> -->
+        <ClassStudentRatio />
+      </div>
+    </div>
+
+    <div class="row" v-if="$page.props.auth.user.user_type_id == 3">
+      <div class="col-md-7">
+        <div
+          class="col-md-12 mb-4"
+          v-if="
+            $page.props.class_teacher_allocation.length > 0 ||
+            $page.props.is_subject_teacher ||
+            $page.props.auth.user.teacher.is_school_admin == 'yes' ||
+            $page.props.is_current_school_head
+          "
+        >
+          <TeachersQuickLinks />
+        </div>
+        <div class="col-md-12 mb-4">
+          <ClassStudentGraph />
+        </div>
+      </div>
+      <div class="col-md-5">
+        <div class="col-md-12 mb-4" v-if="$page.props.is_subject_teacher">
+          <StudentSubjectRegistration />
+        </div>
+        <div class="col-md-12 mb-4">
+          <ActivityLogWidget />
+        </div>
+      </div>
+    </div>
+    <div class="row" v-if="$page.props.auth.user.user_type_id == 6">
+      <div class="col-12">
+        <AgentAdmission />
+      </div>
+    </div>
+	<div class="row" v-if="$page.props.auth.user.user_type_id == 7">
+      <div class="col-12">
+        <OgunTeachDashboard />
+      </div>
+    </div>
+    <div
+      class="row"
+      v-if="
+        5 == $page.props.auth.user.user_type_id ||
+        $page.props.auth.user.user_type_id == 6
+      "
+    >
+      <div class="col-12">
+        <AgentAdmission />
+      </div>
+    </div>
+    <!-- create Application modal -->
+    <!--<b-modal id="add-school-info" size="md" hide-footer title="Complete School Information">-->
+    <!--  <school-info :my_modal="this.$bvModal" :data="current" />-->
+    <!--</b-modal>-->
+  </div>
+</template>
+
+<script>
+import Main from "@/Layout/Wrappers/baseLayout";
+import PageTitle from "@/Layout/Components/PageTitle";
+import Sparkline from "vue-sparklines";
+import SchoolAnalyticsTiles2 from "./Partials/SchoolAnalyticsTiles2.vue";
+import SearchUser from "./Partials/SearchUser.vue";
+import SearchSchool from "./Partials/SearchSchool.vue";
+import SchoolLgaAnalyticsGraph from "./Partials/SchoolLgaAnalyticsGraph";
+import LgaStudentGraph from "./Partials/LgaStudentGraph";
+import ClassStudentGraph from "./Partials/ClassStudentGraph";
+import SchoolInfo from "./Partials/SchoolInfo";
+import TeacherDashboard from "./Partials/TeacherDashboard";
+import StudentTeacherDoughnutGraph from "./Partials/StudentTeachersDoughnutGraph.vue";
+import StudentTeacherRatioGraph from "./Partials/StudentTeacherRatioGraph";
+import VueCircle from "vue2-circle-progress";
+import VueElementLoading from "vue-element-loading";
+import QuickLinks from "./Partials/QuickLinks";
+import TeachersQuickLinks from "./Partials/TeachersQuickLinks.vue";
+import StudentSubjectRegistration from "./Partials/StudentSubjectRegistration.vue";
+import ActivityLogWidget from "../Core/ActivityLog/widget.vue";
+import AgentAdmission from "./Partials/AgentAdmission";
+import OgunTeachDashboard from "./Partials/OgunTeachDashboard";
+import ClassStudentRatio from "../Analytics/StateWild/ClassStudentRatio";
+import { library } from "@fortawesome/fontawesome-svg-core";
+
+import {
+  faAngleDown,
+  faArrowLeft,
+  faArrowRight,
+  faAngleUp,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+library.add(faAngleDown, faArrowLeft, faArrowRight, faAngleUp);
+export default {
+  components: {
+    PageTitle,
+    VueElementLoading,
+    SchoolInfo,
+    "font-awesome-icon": FontAwesomeIcon,
+    VueCircle,
+    LgaStudentGraph,
+    StudentTeacherDoughnutGraph,
+    ClassStudentGraph,
+    Sparkline,
+    SchoolAnalyticsTiles2,
+    StudentTeacherRatioGraph,
+    SchoolLgaAnalyticsGraph,
+    QuickLinks,
+    TeacherDashboard,
+    TeachersQuickLinks,
+    StudentSubjectRegistration,
+    ActivityLogWidget,
+    AgentAdmission,
+    ClassStudentRatio,
+    SearchUser,
+    SearchSchool,
+	OgunTeachDashboard
+  },
+  data: () => ({
+    heading: "Dashboard",
+    subheading: "",
+    icon: "pe-7s-graph icon-gradient bg-ripe-malin",
+    current: {},
+  }),
+  methods: {
+    // checkIfSchoolRecordIsComplete(){
+    //   var isSchoolAdmin = this.$page.props.auth.roles.includes("school_admin");
+    //   var check = this.$page.props.auth.school
+    //     if(isSchoolAdmin && (!check.longitude || !check.latitude || !check.	wards)){
+    //       this.$bvModal.show('add-school-info');
+    //     }
+    // }
+  },
+  mounted() {
+    // this.checkIfSchoolRecordIsComplete()
+  },
+  layout: (h, page) => h(Main, [page]),
+};
+</script>
+
+<style scope>
+.analytics-circle {
+  width: 78px;
+  border-radius: 50%;
+  background: gray;
+  height: 76px;
+}
+/* .btn-primary {
+    background: blue;
+  } */
+
+.fixed_height {
+  height: 360px;
+}
+
+.card-big {
+  background: rgba(0, 0, 255, 0.801);
+}
+
+@media screen and (max-width: 700px) {
+  .fixed_height {
+    height: auto;
+  }
+  .analytics-circle {
+    margin: 0 auto;
+  }
+}
+</style>

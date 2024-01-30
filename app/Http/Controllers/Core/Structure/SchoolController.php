@@ -1,0 +1,2023 @@
+<?php
+
+namespace App\Http\Controllers\Core\Structure;
+
+use PDF;
+use Carbon\Carbon;
+use App\Jobs\QueJob;
+use App\Models\User;
+use Inertia\Inertia;
+use Ramsey\Uuid\Uuid;
+use App\Models\School;
+use App\Models\Classes;
+use App\Models\Session;
+use App\Models\Student;
+use App\Models\Teacher;
+use App\Models\ClassTeacher;
+use App\Models\StateLga;
+use App\Models\Admission;
+use App\Models\SchoolType;
+use App\Models\ClassSchool;
+use App\Models\Registration;
+use Illuminate\Http\Request;
+use App\Mail\SendKeysToAdmin;
+use App\Models\ClassProgramme;
+use App\Models\ClassDescription;
+use App\Models\SchoolCertificate;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Models\AdmissionBeceResult;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use App\Models\AdmissionSchoolCutOff;
+use App\Models\Alumni;
+use App\Models\Applicant;
+use App\Models\Appointment;
+use App\Models\Attendance\Attendance;
+use App\Models\Attendance\AttendanceAffectivePsychomotor;
+use App\Models\Award;
+use App\Models\AwardWinners;
+use App\Models\Bece;
+use App\Models\BeceExamResult;
+use App\Models\BecePlacement;
+use App\Models\BestSchoolAward;
+use App\Models\BroadsheetPublish;
+use App\Models\CourseRegistration;
+use App\Models\DataUpdaterequest;
+use App\Models\PaymentSlot;
+use App\Models\Placement;
+use App\Models\PlacementQuota;
+use App\Models\PosTransactionVerification;
+use App\Models\QuickTransfer;
+use App\Models\Quota;
+use App\Models\Result;
+use App\Models\ResultComment;
+use App\Models\ResultsPublish;
+use Illuminate\Support\Facades\Cache;
+use App\Models\SchoolAdmissionCategory;
+use App\Models\SchoolBuildings;
+use App\Models\SchoolInfastructure;
+use App\Models\SchoolProgrammeSubject;
+use App\Models\SchoolQuoter;
+use App\Models\SchoolResultPromotion;
+use App\Models\SchoolTransfer;
+use App\Models\SchScriptDistribution;
+use App\Models\SessionTerm;
+use App\Models\SpaScriptDistribution;
+use App\Models\StaffTransfer;
+use App\Models\StudentBecePlacement;
+use App\Models\StudentNumberManager;
+use App\Models\StudentPlacement;
+use App\Models\SubjectTeacher;
+use App\Models\TeacherSchool;
+use App\Models\Transfer;
+use App\Models\TransferPlacement;
+use Illuminate\Support\Facades\Storage;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Color;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Style\Protection;
+use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
+use Illuminate\Support\Facades\Response;
+
+class SchoolController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        return Inertia::render('Core/Structure/School/Index');
+    }
+
+	public function analysis()
+    {
+        return Inertia::render('Core/Structure/School/Analytics');
+    }
+
+	public function getAnalysis (Request $request){
+
+		$session_term = SessionTerm::where('session_id', $request->session_id)->first();
+
+		if (empty($session_term)) {
+			return response()->json(['message' => 'Invalid Session Id' ],500);
+		}
+		$schoolTypeId = ($request->school_type == 'Primary Schools') ? '= 1' : ($request->school_type == 'Secondary Schools' ? '> 1' : '');
+
+		$analysis = DB::select("SELECT s.id, s.school_name, s.school_code, sl.lganame,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 1 THEN 1 ELSE 0 END) AS tot_kg1,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 3 THEN 1 ELSE 0 END) AS tot_nur1,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 4 THEN 1 ELSE 0 END) AS tot_nur2,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 5 THEN 1 ELSE 0 END) AS tot_pry1,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 6 THEN 1 ELSE 0 END) AS tot_pry2,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 7 THEN 1 ELSE 0 END) AS tot_pry3,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 8 THEN 1 ELSE 0 END) AS tot_pry4,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 9 THEN 1 ELSE 0 END) AS tot_pry5,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 10 THEN 1 ELSE 0 END) AS tot_pry6,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 11 THEN 1 ELSE 0 END) AS tot_jss1,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 12 THEN 1 ELSE 0 END) AS tot_jss2,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 13 THEN 1 ELSE 0 END) AS tot_jss3,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 14 THEN 1 ELSE 0 END) AS tot_sss1,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 15 THEN 1 ELSE 0 END) AS tot_sss2,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 16 THEN 1 ELSE 0 END) AS tot_sss3
+		FROM schools s
+		JOIN state_lgas sl ON s.state_lga_id = sl.id
+		JOIN registrations r ON r.school_id = s.id
+		JOIN class_schools cs ON r.class_school_id = cs.id
+		JOIN class_descriptions cd ON cs.class_description_id = cd.id
+		JOIN class_programmes cp ON cd.class_programme_id = cp.id
+		JOIN classes c ON cp.classes_id = c.id
+		WHERE  s.school_type_id {$schoolTypeId}  AND r.session_term_id = $session_term->id
+		GROUP BY s.id ORDER BY s.school_name"
+		);
+
+
+		return $analysis;
+	}
+
+	public function generateanalysiscsv(Request $request){
+
+		$session_term = SessionTerm::where('session_id',$request->filters['session_id'])->first();
+
+		if (empty($session_term)) {
+			return response()->json(['message' => 'Invalid Session Id' ],500);
+		}
+		$schoolTypeId = ( $request->filters['school_type'] == 'Primary Schools') ? '= 1' : ($request->filters['school_type'] == 'Secondary Schools' ? '> 1' : '');
+
+		$analysis = DB::select("SELECT s.id, s.school_name, s.school_code, sl.lganame,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 1 THEN 1 ELSE 0 END) AS tot_kg1,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 3 THEN 1 ELSE 0 END) AS tot_nur1,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 4 THEN 1 ELSE 0 END) AS tot_nur2,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 5 THEN 1 ELSE 0 END) AS tot_pry1,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 6 THEN 1 ELSE 0 END) AS tot_pry2,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 7 THEN 1 ELSE 0 END) AS tot_pry3,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 8 THEN 1 ELSE 0 END) AS tot_pry4,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 9 THEN 1 ELSE 0 END) AS tot_pry5,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 10 THEN 1 ELSE 0 END) AS tot_pry6,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 11 THEN 1 ELSE 0 END) AS tot_jss1,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 12 THEN 1 ELSE 0 END) AS tot_jss2,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 13 THEN 1 ELSE 0 END) AS tot_jss3,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 14 THEN 1 ELSE 0 END) AS tot_sss1,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 15 THEN 1 ELSE 0 END) AS tot_sss2,
+		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 16 THEN 1 ELSE 0 END) AS tot_sss3
+		FROM schools s
+		JOIN state_lgas sl ON s.state_lga_id = sl.id
+		JOIN registrations r ON r.school_id = s.id
+		JOIN class_schools cs ON r.class_school_id = cs.id
+		JOIN class_descriptions cd ON cs.class_description_id = cd.id
+		JOIN class_programmes cp ON cd.class_programme_id = cp.id
+		JOIN classes c ON cp.classes_id = c.id
+		WHERE  s.school_type_id {$schoolTypeId} AND r.session_term_id = $session_term->id
+		GROUP BY s.id ORDER BY s.school_name"
+		);
+
+		$csvData = $this->generateCSV($analysis);
+
+            // Set the file name and headers
+            $filename = 'data.csv';
+            $headers = array(
+                'Content-Type' => 'text/csv',
+                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            );
+
+            // Generate the response with the file and headers
+            return Response::make($csvData, 200, $headers);
+	}
+	private function generateCSV($results)
+    {
+        $keys = [];
+        foreach ($results[0] as $key => $value) {
+            if ($key !== 'lganame' && $key !== 'school_code' && $key !== 'school_name' && $key !== 'id') {
+                array_push($keys, $key);
+            }
+        }
+        // return $results;
+        $output = fopen('php://temp', 'w');
+        // Write the header row
+        fputcsv($output, [
+            'School Students Analysis'
+        ]);
+        $head = ['School Name', 'School Code' , 'Local Government'];
+        $header = array_merge($head, $keys);
+        fputcsv($output, $header); // Replace with your column names
+        // Write the data rows
+        $data = [];
+        foreach ($results as $result) {
+            foreach ($keys as $key) {
+                array_push($data, $result->$key);
+            }
+        }
+        foreach ($results as $index => $item) {
+            $rowData = [
+                $item->school_name,
+                $item->school_code,
+                $item->lganame,
+            ];
+            $rowData = array_merge($rowData, array_slice($data, $index * count($keys), count($keys)));
+
+            fputcsv($output, $rowData);
+        }
+        rewind($output);
+        $csvData = stream_get_contents($output);
+        fclose($output);
+
+        return $csvData;
+    }
+    public function school_quota()
+    {
+        return Inertia::render('Core/Structure/School/Quota');
+    }
+
+
+    public function school_quota_placed($school_id, $session_id)
+    {
+        $placement = StudentPlacement::join('users as u', 'student_placements.user_id', 'u.id')
+            ->where('student_placements.school_placed', $school_id)
+            ->where('student_placements.session_id', $session_id);
+
+        return response()->json(['status' => true, 'data' => $placement->paginate(40)]);
+    }
+
+
+
+    public function adminIndex()
+    {
+        return Inertia::render('Core/Structure/School/AdminIndex');
+    }
+
+
+    public function adminResult()
+    {
+        return Inertia::render('Core/Structure/School/AdminResult');
+    }
+
+    public function getClasses(Request $request)
+    {
+
+
+        $where = [];
+        $schoolTypeCode = "";
+        if ($request->division_id) {
+            switch ($request->division_id) {
+                case 1:
+                    $schoolTypeCode = "PRY";
+                    break;
+                case 2:
+                    $schoolTypeCode = "J_SEC";
+                    break;
+                case 3:
+                    $schoolTypeCode = "S_SEC";
+                    break;
+                default:
+                    $schoolTypeCode = "CMB_SEC";
+                    break;
+            }
+            $schoolTypeId = SchoolType::where('id', $request->division_id)->first();
+        }
+
+        $classes =  Classes::where('id', '!=', '');
+
+        if ($request->division_id) {
+            if ($schoolTypeCode == "CMB_SEC") {
+                $classes->where(function ($whr) {
+                    $whr->orWhere('school_type_code', "J_SEC");
+                    $whr->orWhere('school_type_code', "S_SEC");
+                });
+                $classes->orWhere('school_type_code', "S_SEC");
+            } else {
+                $classes->where('school_type_code',  $schoolTypeCode);
+            }
+        }
+
+        return $classes->get();
+    }
+
+    public function getFlagshipSchoolsForCe()
+    {
+        return  School::where(['status' => 'active', 'is_model' => 'yes', 'school_category' => 'public'])
+            ->whereIn('school_admission_category', [1, 3])->get();
+    }
+
+
+    public function get_schools(Request $request)
+    {
+
+        $schools = School::select('id', 'school_name');
+
+        if ($request->user()->ministry_staff) {
+
+            switch ($request->user()->ministry_staff->ministry_staff_category) {
+                case 'subeb':
+                    $schools->where('schools.school_type_id',  1);
+                    break;
+                case 'tescom':
+                    $schools->where('schools.school_type_id', '>', 1);
+                    break;
+
+                default:
+                    # code...
+                    break;
+            }
+        }
+
+        if ($request->has('filters')) {
+            if (!is_null($request->input('filters.lga'))) {
+                $schools->where('state_lga_id', $request->input('filters.lga'));
+            }
+
+            if (!is_null($request->input('filters.school_category'))) {
+                $schools->where('school_category', $request->input('filters.school_category'));
+            }
+
+            if (!is_null($request->input('filters.school_type'))) {
+                $schools->where('school_type_id', $request->input('filters.school_type'));
+            }
+        }
+        if (request()->input("filters.sch_choice")) {
+            $schools->where('is_model', 'yes');
+        }
+        return response()->json(['status' => true, 'data' => $schools->get()]);
+    }
+
+
+    public function get_bece_school(Request $request)
+    {
+
+        $schools = School::select('id', 'school_name');
+        $schools->whereIn('schools.school_type_id',  [1, 4]);
+        if ($request->has('filters')) {
+            if (!is_null($request->input('filters.lga'))) {
+                $schools->where('state_lga_id', $request->input('filters.lga'));
+            }
+
+            if (!is_null($request->input('filters.school_category'))) {
+                $schools->where('school_category', $request->input('filters.school_category'));
+            }
+
+            if (!is_null($request->input('filters.school_type'))) {
+                $schools->where('school_type_id', $request->input('filters.school_type'));
+            }
+        }
+        if (request()->input("filters.sch_choice")) {
+            $schools->where('is_model', 'yes');
+        }
+        return response()->json(['status' => true, 'data' => $schools->get()]);
+    }
+
+
+
+    public function upload_logo(Request $request, $shoool_id)
+    {
+        $path = 'school_logo/';
+        $school = School::where('id', $shoool_id)->first();
+        $logo_name = 'logo_' . $school->id;
+        $school->school_logo = uploadAvater($request->image, $path, $logo_name);
+        $school->save();
+        return response()->json(['status' => true, 'data' => 'Logo uploaded successfully']);
+    }
+
+
+    public function upload_stamp(Request $request, $shoool_id)
+    {
+        $path = 'school_stamp/';
+        $school = School::where('id', $shoool_id)->first();
+        $logo_name = 'school_stamp_' . $school->id;
+        $school->stamp = uploadAvater($request->image, $path, $logo_name, true);
+
+
+        $school->save();
+        return response()->json(['status' => true, 'data' => 'Stamp uploaded successfully']);
+    }
+
+
+    /**
+     * this is to get paginated schools
+     *
+     * @param Request $request
+     * @return void
+     */
+    public function get_paginated_schools(Request $request)
+    {
+        $school = DB::table('schools')
+            ->leftJoin('school_certificates as sc', 'sc.school_id', 'schools.id')
+            ->select('schools.*', 'sc.id as cert_id', 'schools.address as sch_addr', 'schools.id AS schid', 'school_types.type',  'users.*',  'state_lgas.lganame')
+            ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
+            ->join('school_admission_categories', 'schools.school_admission_category_id', '=', 'school_admission_categories.id')
+            ->join('state_lgas', 'schools.state_lga_id', '=', 'state_lgas.id')
+            ->leftJoin('teachers', function ($join) {
+                $join->on('teachers.school_id', '=', 'schools.id')
+                    ->where('teachers.is_school_admin', '=', 'yes')->limit(1);
+            })
+            ->leftJoin('users', 'teachers.user_id', '=', 'users.id')
+            ->orderBy('school_name', 'asc');
+
+        if ($request->user()->ministry_staff) {
+
+            switch ($request->user()->ministry_staff->ministry_staff_category) {
+                case 'subeb':
+                    $school->where('schools.school_type_id',  1);
+                    break;
+                case 'tescom':
+                    $school->where('schools.school_type_id', '>', 1);
+                    break;
+
+                default:
+                    # code...
+                    break;
+            }
+        }
+
+        // Restric query if auth user is zonal officer
+        if ($request->user()->ministry_staff && $request->user()->ministry_staff->staff_type == 'zonal') {
+            $school->where('state_lga_id', $request->user()->ministry_staff->zonal_lga_id);
+        }
+
+        if ($request->has('filters')) {
+            if (!is_null($request->input('filters.lga'))) {
+                $school->where('state_lgas.id', $request->input('filters.lga'));
+            }
+
+            if (!is_null($request->input('filters.school_type_id'))) {
+                $school->where('school_type_id', $request->input('filters.school_type_id'));
+            }
+
+            if (!is_null($request->input('filters.school_category'))) {
+                $school->where('schools.school_category', $request->input('filters.school_category'));
+            }
+
+            if (!is_null($request->input('filters.search'))) {
+                $school->where(function ($query) use ($request) {
+                    $query->orWhere('school_name', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('school_email', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('school_code', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('school_phone', 'like', '%' . $request->input('filters.search') . '%');
+                });
+            }
+        }
+
+        $data = $school->paginate(20);
+        return response()->json(['status' => true, 'data' => $data]);
+    }
+    /**
+     * this is to get paginated schools
+     *
+     * @param Request $request
+     * @return void
+     */
+    public function quota_paginated(Request $request)
+    {
+        $school =  DB::table('schools')
+            ->join('admission_school_cut_offs as asc', 'asc.school_id', 'schools.id')
+            ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
+            ->join('school_admission_categories', 'schools.school_admission_category_id', '=', 'school_admission_categories.id')
+            ->join('state_lgas', 'schools.state_lga_id', '=', 'state_lgas.id')
+            ->join('admissions as a', 'asc.admission_id', 'a.id')
+            ->join('placement_quotas as pq', function ($q) {
+                $q->on('pq.session_id', 'a.session_id');
+                $q->on('asc.school_id',  'pq.school_id');
+            })
+            ->join('student_placements as sp', function ($q) {
+                $q->on('sp.school_placed', 'pq.school_id');
+                $q->on('sp.session_id', 'pq.session_id');
+            })
+            ->select('asc.cutoff', 'schools.*', 'schools.address as sch_addr', 'schools.id AS schid', 'school_types.type', 'state_lgas.lganame', 'pq.quota')
+            ->selectRaw('COUNT(sp.user_id) as total_placed')
+            ->where(['is_model' => 'yes']);
+
+        if (!is_null($request->input('filters.admission_id'))) {
+            $school->where('asc.admission_id', $request->input('filters.admission_id'));
+        } else {
+            $school->where('asc.admission_id', $this->getActiveScreeningTestAdmission()->id);
+        }
+
+        $school->groupBy('schools.id')
+            ->orderBy('school_name', 'asc');
+
+
+        // Restric query if auth user is zonal officer
+        if ($request->user()->ministry_staff && $request->user()->ministry_staff->staff_type == 'zonal') {
+            $school->where('state_lga_id', $request->user()->ministry_staff->zonal_lga_id);
+        }
+
+        if ($request->has('filters')) {
+            if (!is_null($request->input('filters.lga'))) {
+                $school->where('state_lgas.id', $request->input('filters.lga'));
+            }
+
+            if (!is_null($request->input('filters.school_type_id'))) {
+                $school->where('school_type_id', $request->input('filters.school_type_id'));
+            }
+
+            if (!is_null($request->input('filters.school_category'))) {
+                $school->where('schools.school_category', $request->input('filters.school_category'));
+            }
+
+            if (!is_null($request->input('filters.search'))) {
+                $school->where(function ($query) use ($request) {
+                    $query->orWhere('school_name', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('school_email', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('school_code', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('school_phone', 'like', '%' . $request->input('filters.search') . '%');
+                });
+            }
+        }
+
+        $data = $school->paginate(50);
+        return response()->json(['status' => true, 'data' => $data]);
+    }
+
+    private function getActiveScreeningTestAdmission()
+    {
+        return Admission::where('apptype_id', 1)->orderBy('id', 'desc')->first();
+    }
+
+    public function getOpenedAdmissions($apptype_id = 1)
+    {
+        $admission = Admission::join('sessions', 'sessions.id', 'admissions.session_id')
+            ->join('apptypes', 'apptypes.id', 'admissions.apptype_id')
+            ->where('apptype_id', $apptype_id)
+            ->select('sessions.*', 'apptypes.*', 'admissions.*')
+            ->get();
+
+        return  $admission;
+    }
+
+
+
+    public function set_cut_off(Request $request, $school_id)
+    {
+        $data = AdmissionSchoolCutOff::firstOrNew([
+            'school_id' => $school_id,
+            'admission_id' => $this->getActiveScreeningTestAdmission()->id
+        ]);
+        $data->cutoff = $request->cutoff;
+        $data->save();
+
+        $data = School::where('id', $school_id)->first();
+        $messg = auth()->user()->fname . auth()->user()->lname . " Set" . $request->cutoff . " as Cut off mark for " . $data->school_name;
+        activity()->log($messg);
+        return response()->json(['status' => true, 'message' => "Cut Off Set Successfully"]);
+    }
+
+    public function get_primary_schools($lga_id, $school_type_id)
+    {
+        $school = DB::table('schools')
+            ->select('schools.*')
+            ->where('school_type_id', $school_type_id)
+            ->where('state_lga_id', $lga_id)
+            ->where('school_category', 'private')
+            ->orderBy('school_name', 'asc');
+
+
+        $data = $school->get();
+        return response()->json(['status' => true, 'data' => $data]);
+    }
+
+    public function get_schools_student_count(Request $request)
+    {
+        $active =  getActiveSessionTerm()->id;
+        $where = "";
+
+        if ($request->has('filters')) {
+            if (!is_null($request->input('filters.lga'))) {
+                $where .= " AND sch.state_lga_id = " . $request->filters['lga'];
+            }
+
+            if (!is_null($request->input('filters.school_type_id'))) {
+                $where .= " AND sch.school_type_id =" . $request->input('filters.school_type_id');
+            }
+
+            if (!is_null($request->input('filters.school_category'))) {
+                $where .= " AND sch.school_category = '" . $request->input('filters.school_category') . "'";
+            }
+
+            if (!is_null($request->input('filters.search'))) {
+                $search = $request->input('filters.search');
+                $where .= " AND (school_name LIKE '%$search%'
+                            OR school_email LIKE '%$search%'
+                            OR school_code LIKE '%$search%'
+                            OR school_phone LIKE '%$search%'
+                            )";
+            }
+        }
+        $select = " COUNT(r.id) AS TOTAL_REG_STUDENT,
+                    COUNT(IF(c.name = 'CRECHE 1', 1, NULL)) as CRECHE1,
+                    COUNT(IF(c.name = 'CRECHE 2', 1, NULL)) as CRECHE2,
+                    COUNT(IF(c.name = 'KG 1', 1, NULL)) as KG1,
+                    COUNT(IF(c.name = 'KG 1', 1, NULL)) as KG2,
+                    COUNT(IF(c.name = 'PRY 1', 1, NULL)) as PRY1,
+                    COUNT(IF(c.name = 'PRY 2', 1, NULL)) as PRY2,
+                    COUNT(IF(c.name = 'PRY 3', 1, NULL)) as PRY3,
+                    COUNT(IF(c.name = 'PRY 4', 1, NULL)) as PRY4,
+                    COUNT(IF(c.name = 'PRY 5', 1, NULL)) as PRY5,
+                    COUNT(IF(c.name = 'PRY 6', 1, NULL)) as PRY6,
+                    COUNT(IF(c.name = 'JSS 1', 1, NULL)) as JSS1,
+                    COUNT(IF(c.name = 'JSS 2', 1, NULL)) as JSS2,
+                    COUNT(IF(c.name = 'JSS 3', 1, NULL)) as JSS3,
+                    COUNT(IF(c.name = 'SSS 1', 1, NULL)) as SSS1,
+                    COUNT(IF(c.name = 'SSS 2', 1, NULL)) as SSS2,
+                    COUNT(IF(c.name = 'SSS 3', 1, NULL)) as SSS3";
+        if (!is_null($request->input('filters.school_type_id'))) {
+            $where .= " AND sch.school_type_id =" . $request->input('filters.school_type_id');
+
+            if ($request->input('filters.school_type_id') == 1) {
+                $select = " COUNT(r.id) AS TOTAL_REG_STUDENT,
+                    COUNT(IF(c.name = 'CRECHE 1', 1, NULL)) as CRECHE1,
+                    COUNT(IF(c.name = 'CRECHE 2', 1, NULL)) as CRECHE2,
+                    COUNT(IF(c.name = 'KG 1', 1, NULL)) as KG1,
+                    COUNT(IF(c.name = 'KG 1', 1, NULL)) as KG2,
+                    COUNT(IF(c.name = 'PRY 1', 1, NULL)) as PRY1,
+                    COUNT(IF(c.name = 'PRY 2', 1, NULL)) as PRY2,
+                    COUNT(IF(c.name = 'PRY 3', 1, NULL)) as PRY3,
+                    COUNT(IF(c.name = 'PRY 4', 1, NULL)) as PRY4,
+                    COUNT(IF(c.name = 'PRY 5', 1, NULL)) as PRY5,
+                    COUNT(IF(c.name = 'PRY 6', 1, NULL)) as PRY6";
+            }
+
+            if ($request->input('filters.school_type_id') == 2) {
+                $select =   "COUNT(r.id) AS TOTAL_REG_STUDENT,
+                            COUNT(IF(c.name = 'JSS 1', 1, NULL)) as JSS1,
+                            COUNT(IF(c.name = 'JSS 2', 1, NULL)) as JSS2,
+                            COUNT(IF(c.name = 'JSS 3', 1, NULL)) as JSS3";
+            }
+            if ($request->input('filters.school_type_id') == 3) {
+                $select =   "COUNT(r.id) AS TOTAL_REG_STUDENT,
+                            COUNT(IF(c.name = 'SSS 1', 1, NULL)) as SSS1,
+                            COUNT(IF(c.name = 'SSS 2', 1, NULL)) as SSS2,
+                            COUNT(IF(c.name = 'SSS 3', 1, NULL)) as SSS3";
+            }
+
+            if ($request->input('filters.school_type_id') == 4) {
+                $select = " COUNT(r.id) AS TOTAL_REG_STUDENT,
+                COUNT(IF(c.name = 'JSS 1', 1, NULL)) as JSS1,
+                COUNT(IF(c.name = 'JSS 2', 1, NULL)) as JSS2,
+                COUNT(IF(c.name = 'JSS 3', 1, NULL)) as JSS3,
+                COUNT(IF(c.name = 'SSS 1', 1, NULL)) as SSS1,
+                COUNT(IF(c.name = 'SSS 2', 1, NULL)) as SSS2,
+                COUNT(IF(c.name = 'SSS 3', 1, NULL)) as SSS3";
+            }
+        }
+        $school = DB::select(" SELECT
+                (SELECT COUNT(t.user_id) FROM teachers t where t.school_id = sch.id) as TOTAL_TEACHER,
+                school_name, school_email, school_code, school_phone,
+                st.type, school_logo, school_type_id, c.id as class_id, sch.id as school_id,
+                    COUNT(r.id) AS TOTAL_REG_STUDENT,
+                    $select
+                    FROM schools sch
+                    JOIN school_types st ON st.id = sch.school_type_id
+                    LEFT JOIN registrations r ON sch.id = r.school_id
+                    LEFT JOIN class_schools cs ON r.class_school_id = cs.id
+                    LEFT JOIN class_descriptions cd ON cs.class_description_id = cd.id
+                    LEFT JOIN class_programmes cp ON cd.class_programme_id = cp.id
+                    LEFT JOIN classes c ON cp.classes_id = c.id
+                    where sch.id != ''
+                    $where
+                    GROUP BY sch.id LIMIT 500");
+        return response()->json(['status' => true, 'data' => $school]);
+    }
+
+    public function getStdInfo(Request $request)
+    {
+
+        $classes = Registration::without(['subjects', 'user', 'class_school', 'session_term', 'school'])
+            ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+            ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+            ->join('classes as c', 'c.id', 'cp.classes_id')
+            ->where('c.name', $request->class_name)
+            ->where([
+                'registrations.school_id' => $request->school_id,
+                'registrations.session_term_id' => $request->session_term_id
+            ])
+            ->select(
+                'cd.name as desc_name',
+                'c.name as class_name',
+                'cs.id',
+                DB::raw('COUNT(registrations.user_id) as studentCount')
+            )
+            ->groupBy('cd.name')->get();
+
+        foreach ($classes as $cls) {
+            $cls->teacher = ClassTeacher::join('users as u', 'u.id', 'class_teachers.user_id')
+                ->select('u.*', 'u.id as user_id')
+                ->where([
+                    'class_school_id' => $cls->id,
+                    'session_term_id' => $request->session_term_id
+                ])->first();
+        }
+        return $classes;
+    }
+
+    public function get_student_result_count(Request $request)
+    {
+        $active =  getActiveSessionTerm()->id;
+        $where = "";
+
+        if ($request->has('filters')) {
+            if (!is_null($request->input('filters.lga'))) {
+                $where .= " AND sch.state_lga_id = " . $request->filters['lga'];
+            }
+
+            if (!is_null($request->input('filters.school_type_id'))) {
+                $where .= " AND sch.school_type_id =" . $request->input('filters.school_type_id');
+            }
+
+            if (!is_null($request->input('filters.school_category'))) {
+                $where .= " AND sch.school_category = '" . $request->input('filters.school_category') . "'";
+            }
+            if (!is_null($request->input('filters.ses_term_id'))) {
+                $active = $request->input('filters.ses_term_id');
+                // $where .= " AND r.session_term_id = '".$request->input('filters.ses_term_id')."'";
+            }
+
+            if (!is_null($request->input('filters.search'))) {
+                $search = $request->input('filters.search');
+                $where .= " AND (school_name LIKE '%$search%'
+                            OR school_email LIKE '%$search%'
+                            OR school_code LIKE '%$search%'
+                            OR school_phone LIKE '%$search%'
+                            )";
+            }
+        }
+        $select = " COUNT(r.id) AS TOTAL_REG_STUDENT,
+                    COUNT(IF(c.name = 'CRECHE 1', 1, NULL)) as CRECHE1,
+                    COUNT(IF(c.name = 'CRECHE 2', 1, NULL)) as CRECHE2,
+                    COUNT(IF(c.name = 'KG 1', 1, NULL)) as KG1,
+                    COUNT(IF(c.name = 'KG 1', 1, NULL)) as KG2,
+                    COUNT(IF(c.name = 'PRY 1', 1, NULL)) as PRY1,
+                    COUNT(IF(c.name = 'PRY 2', 1, NULL)) as PRY2,
+                    COUNT(IF(c.name = 'PRY 3', 1, NULL)) as PRY3,
+                    COUNT(IF(c.name = 'PRY 4', 1, NULL)) as PRY4,
+                    COUNT(IF(c.name = 'PRY 5', 1, NULL)) as PRY5,
+                    COUNT(IF(c.name = 'PRY 6', 1, NULL)) as PRY6,
+                    COUNT(IF(c.name = 'JSS 1', 1, NULL)) as JSS1,
+                    COUNT(IF(c.name = 'JSS 2', 1, NULL)) as JSS2,
+                    COUNT(IF(c.name = 'JSS 3', 1, NULL)) as JSS3,
+                    COUNT(IF(c.name = 'SSS 1', 1, NULL)) as SSS1,
+                    COUNT(IF(c.name = 'SSS 2', 1, NULL)) as SSS2,
+                    COUNT(IF(c.name = 'SSS 3', 1, NULL)) as SSS3";
+        if (!is_null($request->input('filters.school_type_id'))) {
+            $where .= " AND sch.school_type_id =" . $request->input('filters.school_type_id');
+
+            if ($request->input('filters.school_type_id') == 1) {
+                $select = " COUNT(r.id) AS TOTAL_REG_STUDENT,
+                    COUNT(IF(c.name = 'CRECHE 1', 1, NULL)) as CRECHE1,
+                    COUNT(IF(c.name = 'CRECHE 2', 1, NULL)) as CRECHE2,
+                    COUNT(IF(c.name = 'KG 1', 1, NULL)) as KG1,
+                    COUNT(IF(c.name = 'KG 1', 1, NULL)) as KG2,
+                    COUNT(IF(c.name = 'PRY 1', 1, NULL)) as PRY1,
+                    COUNT(IF(c.name = 'PRY 2', 1, NULL)) as PRY2,
+                    COUNT(IF(c.name = 'PRY 3', 1, NULL)) as PRY3,
+                    COUNT(IF(c.name = 'PRY 4', 1, NULL)) as PRY4,
+                    COUNT(IF(c.name = 'PRY 5', 1, NULL)) as PRY5,
+                    COUNT(IF(c.name = 'PRY 6', 1, NULL)) as PRY6";
+            }
+
+            if ($request->input('filters.school_type_id') == 2) {
+                $select =   "COUNT(r.id) AS TOTAL_REG_STUDENT,
+                            COUNT(IF(c.name = 'JSS 1', 1, NULL)) as JSS1,
+                            COUNT(IF(c.name = 'JSS 2', 1, NULL)) as JSS2,
+                            COUNT(IF(c.name = 'JSS 3', 1, NULL)) as JSS3";
+            }
+            if ($request->input('filters.school_type_id') == 3) {
+                $select =   "COUNT(r.id) AS TOTAL_REG_STUDENT,
+                            COUNT(IF(c.name = 'SSS 1', 1, NULL)) as SSS1,
+                            COUNT(IF(c.name = 'SSS 2', 1, NULL)) as SSS2,
+                            COUNT(IF(c.name = 'SSS 3', 1, NULL)) as SSS3";
+            }
+
+            if ($request->input('filters.school_type_id') == 4) {
+                $select = " COUNT(r.id) AS TOTAL_REG_STUDENT,
+                COUNT(IF(c.name = 'JSS 1', 1, NULL)) as JSS1,
+                COUNT(IF(c.name = 'JSS 2', 1, NULL)) as JSS2,
+                COUNT(IF(c.name = 'JSS 3', 1, NULL)) as JSS3,
+                COUNT(IF(c.name = 'SSS 1', 1, NULL)) as SSS1,
+                COUNT(IF(c.name = 'SSS 2', 1, NULL)) as SSS2,
+                COUNT(IF(c.name = 'SSS 3', 1, NULL)) as SSS3";
+            }
+        }
+
+        $school = DB::select(" SELECT
+                school_name, school_email, school_code, school_phone,
+                st.type, school_logo, school_type_id,
+                    COUNT(r.id) AS TOTAL_REG_STUDENT,
+                    $select
+                    FROM schools sch
+                    JOIN school_types st ON st.id = sch.school_type_id
+                    LEFT JOIN results_publishes r ON sch.id = r.school_id and r.school_id = sch.id and r.session_term_id = $active
+                    LEFT JOIN class_programmes cp ON r.class_programme_id = cp.id
+                    LEFT JOIN classes c ON cp.classes_id = c.id
+                    where sch.id != ''
+                    $where
+                    GROUP BY sch.id LIMIT 200");
+        return response()->json(['status' => true, 'data' => $school]);
+    }
+
+    public function get_student_result_analytics(Request $request)
+    {
+        $active =  getActiveSessionTerm()->id;
+        $where = "";
+
+        if ($request->has('filters')) {
+            if (!is_null($request->input('filters.lga'))) {
+                $where .= " AND s.state_lga_id = " . $request->filters['lga'];
+            }
+
+            if (!is_null($request->input('filters.school_type_id'))) {
+                $where .= " AND s.school_type_id =" . $request->input('filters.school_type_id');
+            }
+
+            if (!is_null($request->input('filters.school_category'))) {
+                $where .= " AND s.school_category = '" . $request->input('filters.school_category') . "'";
+            }
+
+            if (!is_null($request->input('filters.search'))) {
+                $search = $request->input('filters.search');
+                $where .= " AND (school_name LIKE '%$search%'
+                            OR school_email LIKE '%$search%'
+                            OR school_code LIKE '%$search%'
+                            OR school_phone LIKE '%$search%'
+                            )";
+            }
+        }
+
+
+        $school = DB::select("
+                            SELECT type, s.school_type_id, COUNT(rp.id) as resultUploaded,
+                            COUNT(IF(rp.spa_publish = 'yes',1,NULL)) as spaResultPublished,
+                            COUNT(IF(rp.head_of_school_publish = 'yes',1,NULL)) as headResultPublished,
+                            COUNT(s.id) as schoolCount  FROM `schools` s
+                            LEFT JOIN results_publishes rp ON rp.school_id = s.id
+                            LEFT JOIN school_types st ON st.id = s.school_type_id
+                            where s.id != ''
+                            $where
+                            GROUP BY s.school_type_id");
+
+        foreach ($school as $key => $sch) {
+            $classCount = ClassSchool::join('schools as s', 's.id', 'class_schools.school_id')
+                ->where('school_type_id', $sch->school_type_id);
+
+            if (!is_null($request->input('filters.school_category'))) {
+                $classCount->where('s.school_category', $request->input('filters.school_category'));
+            }
+
+            if (!is_null($request->input('filters.lga'))) {
+                $classCount->where('s.state_lga_id', $request->input('filters.lga'));
+            }
+
+
+            $sch->school_type_count = $classCount->count();
+        }
+        return response()->json(['status' => true, 'data' => $school]);
+    }
+
+    public function get_school_type(Request $request)
+    {
+        $data = SchoolType::query();
+        if ($request->user()->ministry_staff) {
+            switch ($request->user()->ministry_staff->ministry_staff_category) {
+                case 'subeb':
+                    $data->where('id',  1);
+                    break;
+                case 'tescom':
+                    $data->where('id', '>', 1);
+                    break;
+
+                default:
+                    # code...
+                    break;
+            }
+        }
+        return response()->json(['status' => true, 'data' => $data->get()]);
+    }
+
+    public function get_school_admission_category()
+    {
+        $data = SchoolAdmissionCategory::all();
+        return response()->json(['status' => true, 'data' => $data]);
+    }
+
+
+    public function get_school_lga_analytics(Request $request)
+    {
+        $where = "";
+        if ($request->has('school_category')) {
+            $where .= " AND s.school_category = '$request->school_category' ";
+        }
+        // if($school_type_id && $school_type_id > 0){
+        //     $where .= " AND s.school_type_id = $school_type_id ";
+        // }
+
+        if ($request->user()->ministry_staff) {
+
+            switch ($request->user()->ministry_staff->ministry_staff_category) {
+                case 'subeb':
+                    // $school->where('schools.school_type_id',  1);
+                    $where .= " AND s.school_type_id = 1 ";
+                    break;
+                case 'tescom':
+                    $where .= " AND s.school_type_id > 1 ";
+                    // $school->where('schools.school_type_id', '>', 1);
+                    break;
+
+                default:
+                    # code...
+                    break;
+            }
+
+            if ($request->user()->ministry_staff->staff_type == 'zonal') {
+                $where .= " AND s.state_lga_id = {$request->user()->ministry_staff->zonal_lga_id} ";
+            }
+        }
+
+        $state_id = config('moest.state_id');
+
+        $lgas = DB::select("SELECT sl.lganame,
+        COUNT(s.id) AS TOTAL,
+        IF((SUM(s.school_type_id = 4) IS NULL), 0, SUM(s.school_type_id = 4)) AS COMBINE_TOTAL,
+        IF((SUM(s.school_type_id = 4 AND school_category = 'public') IS NULL), 0, SUM(s.school_type_id = 4 AND school_category = 'public')) AS COMBINE_PUBLIC,
+        IF((SUM(s.school_type_id = 4 AND school_category = 'private') IS NULL), 0, SUM(s.school_type_id = 4 AND school_category = 'private')) AS COMBINE_PRIVATE,
+
+        IF((SUM(s.school_type_id = 1) IS NULL), 0, SUM(s.school_type_id = 1)) AS PRIMARY_TOTAL,
+        IF((SUM(s.school_type_id = 1 AND school_category = 'public') IS NULL), 0, SUM(s.school_type_id = 1 AND school_category = 'public')) AS PRIMARY_PUBLIC,
+        IF((SUM(s.school_type_id = 1 AND school_category = 'private') IS NULL), 0, SUM(s.school_type_id = 1 AND school_category = 'private')) AS PRIMARY_PRIVATE,
+
+        IF((SUM(s.school_type_id = 2) IS NULL), 0, SUM(s.school_type_id = 2)) AS JUNIOR_TOTAL,
+        IF((SUM(s.school_type_id = 2 AND school_category = 'public') IS NULL), 0, SUM(s.school_type_id = 2 AND school_category = 'public')) AS JUNIOR_PUBLIC,
+        IF((SUM(s.school_type_id = 2 AND school_category = 'private') IS NULL), 0, SUM(s.school_type_id = 2 AND school_category = 'private')) AS JUNIOR_PRIVATE,
+
+        IF((SUM(s.school_type_id = 3) IS NULL), 0, SUM(s.school_type_id = 3)) AS SENIOR_TOTAL,
+        IF((SUM(s.school_type_id = 3 AND school_category = 'public') IS NULL), 0, SUM(s.school_type_id = 3 AND school_category = 'public')) AS SENIOR_PUBLIC,
+        IF((SUM(s.school_type_id = 3 AND school_category = 'private') IS NULL), 0, SUM(s.school_type_id = 3 AND school_category = 'private')) AS SENIOR_PRIVATE
+
+        FROM state_lgas sl
+        LEFT JOIN schools s ON sl.id = s.state_lga_id $where
+        WHERE sl.state_id = $state_id
+        GROUP BY  sl.lganame ORDER BY sl.lganame ASC");
+
+        $data['TOTAL'] = array_map('intval', array_column($lgas, 'TOTAL'));
+        $data['COMBINE_TOTAL'] = array_map('intval', array_column($lgas, 'COMBINE_TOTAL'));
+        $data['COMBINE_PUBLIC'] = array_map('intval', array_column($lgas, 'COMBINE_PUBLIC'));
+        $data['COMBINE_PRIVATE'] = array_map('intval', array_column($lgas, 'COMBINE_PRIVATE'));
+
+        $data['PRIMARY_TOTAL'] = array_map('intval', array_column($lgas, 'PRIMARY_TOTAL'));
+        $data['PRIMARY_PUBLIC'] = array_map('intval', array_column($lgas, 'PRIMARY_PUBLIC'));
+        $data['PRIMARY_PRIVATE'] = array_map('intval', array_column($lgas, 'PRIMARY_PRIVATE'));
+
+        $data['JUNIOR_TOTAL'] = array_map('intval', array_column($lgas, 'JUNIOR_TOTAL'));
+        $data['JUNIOR_PUBLIC'] = array_map('intval', array_column($lgas, 'JUNIOR_PUBLIC'));
+        $data['JUNIOR_PRIVATE'] = array_map('intval', array_column($lgas, 'JUNIOR_PRIVATE'));
+
+        $data['SENIOR_TOTAL'] = array_map('intval', array_column($lgas, 'SENIOR_TOTAL'));
+        $data['SENIOR_PUBLIC'] = array_map('intval', array_column($lgas, 'SENIOR_PUBLIC'));
+        $data['SENIOR_PRIVATE'] = array_map('intval', array_column($lgas, 'SENIOR_PRIVATE'));
+
+        $data['LGA'] = array_column($lgas, 'lganame');
+        return response()->json(['status' => true, 'data' => $data]);
+    }
+
+
+    public function get_school_analytics(Request $request)
+    {
+        $analytics = School::select(DB::raw("COUNT(id) AS total_school,
+                        SUM(school_category = 'public') AS total_public,
+                        SUM(school_category = 'private') AS total_private,
+                        SUM(school_category = 'private' AND school_abbreviation IS NOT NULL) AS total_active_private,
+                        SUM(school_type_id = 1) AS total_primary,
+                        SUM(school_type_id = 1 AND school_category = 'public') AS total_primary_public,
+                        SUM(school_type_id = 1 AND school_category = 'private') AS total_primary_private,
+                        SUM(school_type_id = 1 AND school_category = 'private' AND school_abbreviation IS NOT NULL) AS total_primary_private_active,
+                        SUM(school_type_id = 2) AS total_junior,
+                        SUM(school_type_id = 2 AND school_category = 'public') AS total_junior_public,
+                        SUM(school_type_id = 2 AND school_category = 'private') AS total_junior_private,
+                        SUM(school_type_id = 2 AND school_category = 'private' AND school_abbreviation IS NOT NULL) AS total_junior_private_active,
+                        SUM(school_type_id = 3) AS total_senior,
+                        SUM(school_type_id = 3 AND school_category = 'public') AS total_senior_public,
+                        SUM(school_type_id = 3 AND school_category = 'private') AS total_senior_private,
+                        SUM(school_type_id = 3 AND school_category = 'private' AND school_abbreviation IS NOT NULL) AS total_senior_private_active,
+                        SUM(school_type_id = 4) AS total_combine,
+                        SUM(school_type_id = 4 AND school_category = 'public') AS total_combine_public,
+                        SUM(school_type_id = 4 AND school_category = 'private') AS total_combine_private,
+                        SUM(school_type_id = 4 AND school_category = 'private' AND school_abbreviation IS NOT NULL) AS total_combine_private_active,
+
+
+                        SUM(is_model = 'yes') AS total_model,
+                        SUM(is_model = 'no') AS total_non_model"));
+        $analytics->where('schools.status', 'active');
+        if ($request->user()->ministry_staff) {
+
+            switch ($request->user()->ministry_staff->ministry_staff_category) {
+                case 'subeb':
+                    $analytics->where('schools.school_type_id',  1);
+                    break;
+                case 'tescom':
+
+                    $analytics->where('schools.school_type_id', '>', 1);
+                    break;
+
+                default:
+                    # code...
+                    break;
+            }
+
+            if ($request->user()->ministry_staff->staff_type == 'zonal') {
+                $analytics->where('schools.state_lga_id', $request->user()->ministry_staff->zonal_lga_id);
+            }
+        }
+
+        if ($request->has('filters')) {
+            if (!is_null($request->input('filters.lga'))) {
+                $analytics->where('state_lga_id', $request->input('filters.lga'));
+            }
+        }
+        $data = $analytics->first();
+        return response()->json(['status' => true, 'data' => $data]);
+    }
+
+    /**
+     * Create School.
+     *
+     * @param  \App\Models\School  $school
+     * @return \Illuminate\Http\Response
+     */
+    public function create_school(Request $request)
+    {
+        $request->validate([
+            'school_name' => 'required',
+            // 'school_email' => 'required',
+            // 'school_phone' => 'required',
+            'school_type_id' => 'required',
+            'school_admission_category_id' => 'required',
+            'state_lga_id' => 'required',
+            // 'status' => 'required',
+            'is_model' => 'required',
+        ]);
+
+        $school = School::create($request->all());
+        return response()->json(['status' => true, 'data' => $school]);
+    }
+
+    public function create_abbreviation(Request $request)
+    {
+        $duplicate = School::where('school_abbreviation', $request->school_abbreviation)->first();
+        $school_details = $request->schoolDetails;
+        if ($duplicate) return response('Duplicate entry detected', 405);
+
+        $abbreviation = strtolower($this->RemoveSpecialChar($request->school_abbreviation));
+
+        $response = Http::withHeaders([
+            "access-control-allow-credentials" => "false",
+            "access-control-allow-headers" => "status,content-type,server,x-powered-by,access-control-allow-origin,date",
+            "access-control-allow-methods" => "GET, HEAD, POST, PUT, DELETE, CONNECT, OPTIONS, TRACE, PATCH",
+            "access-control-allow-origin" => "*",
+        ])
+            ->post('https://edutams.net/api/edutams/register_schools', [
+                'tenant_name' => $school_details['school_name'],
+                'tenant_short_name' => $abbreviation,
+                'admin_email' => $school_details['email'],
+                'admin_phone' => $school_details['phone'],
+                'admin_lname' => $school_details['lname'],
+                'admin_fname' => $school_details['fname'],
+                'address' => $school_details['sch_addr'] == NULL ? 'Ogun state'  : $school_details['sch_addr'],
+                'lga_id' => $school_details['state_lga_id'],
+                'state' => 27,
+                'school_type' => $school_details['school_type_id'],
+                'school_code' => $school_details['school_code']
+            ]);
+        $api_response = $response->json();
+
+        if (is_null($api_response)) {
+            $error_response = Http::withHeaders([
+                "access-control-allow-credentials" => "false",
+                "access-control-allow-headers" => "status,content-type,server,x-powered-by,access-control-allow-origin,date",
+                "access-control-allow-methods" => "GET, HEAD, POST, PUT, DELETE, CONNECT, OPTIONS, TRACE, PATCH",
+                "access-control-allow-origin" => "*",
+            ])->post('https://edutams.net/api/edutams/delete_tenant', ['tenant_short_name' => $abbreviation]);
+
+            if ($error_response->json()) {
+                return response('Unable to create Moest Profile', 420);
+            }
+        }
+
+        if ($api_response && $api_response['status'] === true) {
+            $this->class_info_create($school_details['schid']);
+            $data = School::where('id', request()->id)->update([
+                'school_abbreviation' => $abbreviation
+            ]);
+            return response('Moest profile created successfully', 200);
+        }
+        return response('Error creating Moest profile', 420);
+
+        // else {
+        //     return response('Error creating Moest profile', 400);
+        // }
+    }
+
+
+    public function downloadCsv(Request $request)
+    {
+        $state_lga = StateLga::where('id', $request->input("form.state_lga_id"))->first()->lganame;
+        //  declare a new spreadsheet class
+        $spreadsheet = new Spreadsheet();
+        $security = $spreadsheet->getSecurity();
+
+        $security->setLockWindows(true);
+        $security->setLockStructure(true);
+        $security->setWorkbookPassword("!24434#");
+
+        //  set workbook metadata
+        $spreadsheet->getProperties()
+            ->setCreator($state_lga . ' School Upload')
+            ->setLastModifiedBy($state_lga . " Admin")
+            ->setTitle("School List for " . $state_lga)
+            ->setSubject("school")
+            ->setManager("8ukkjkii")
+            ->setDescription("Generated Registered school for " . $state_lga)
+            ->setKeywords("office 2007 openxml '.$state_lga. ' Teachers List ")
+            ->setCategory("Uploadable School format ");
+
+
+        //  get active sheet from the spreadsheet class
+        $sheet = $spreadsheet->getActiveSheet();
+
+        $sheet->protectCells('A1:E4', 'Dipo');     //  protect cell A1 to F7 with password to avoid editing
+        $sheet->getProtection()->setSheet(true);    //  prevent all other cells from being editable
+
+        $sheet->getStyle('B5:E14')->getProtection()->setLocked(Protection::PROTECTION_UNPROTECTED);    //  make cell B5 to F107 (100) editable
+        $sheet->getColumnDimension('F')->setVisible(false);    // Hide column L (this holds the values of School title, file type)
+        $sheet->getColumnDimension('G')->setVisible(false);    // Hide column M (this holds the values of School title and file type)
+        //  $data = ['male', 'female', 'other','male', 'female', 'other','male', 'female', 'other','male', 'female', 'other','male', ];
+        // $strings = implode(",",$data);
+        // loop to set validation on sex input in cells F8 to F107 and make sure it only contains male or female sex specifications
+        for ($cell = 5; $cell <= 14; $cell++) {
+            $validation = $sheet->getCell('D' . $cell)->getDataValidation();
+            $validation->setType(DataValidation::TYPE_LIST);
+            $validation->setErrorStyle(DataValidation::STYLE_STOP);
+            $validation->setAllowBlank(false);
+            $validation->setShowInputMessage(true);
+            $validation->setShowErrorMessage(true);
+            $validation->setShowDropDown(true);
+            $validation->setErrorTitle('Model type Input error');
+            $validation->setError('Value is not in list.');
+            $validation->setPromptTitle('Pick from list');
+            $validation->setPrompt('Please pick a value from the drop-down list.');
+            $validation->setFormula1('"yes, no"');
+        }
+
+        // Array containing different fomatting for cells
+        $styleArray = [
+            'font' => [
+                'bold' => true,
+            ]
+        ];
+        $sheet->getStyle('A2:E4')->applyFromArray($styleArray);
+
+        $sheet->mergeCells('A1:E1');
+
+        $sheet->getStyle('A1:E1')->getFont()->getColor()->setARGB(Color::COLOR_WHITE);
+        $sheet->getStyle('A1:E1')->getFill()->setFillType(Fill::FILL_SOLID);
+        $sheet->getStyle('A1:E1')->getFill()->getStartColor()->setARGB('FF0000');
+        $sheet->getStyle('A1:D4')->getAlignment()->setWrapText(true);
+
+        $sheet->getRowDimension('1')->setRowHeight(30);
+        //  set non editable data to merged cells starting from cell A1
+        $sheet->setCellValue('A1', 'This excel sheet can only accomodate 100 schools at a time. Download another worksheet to add more schools');
+        $sheet->mergeCells('A2:E2');
+        $sheet->setCellValue('A2', 'School Registration for ' . $state_lga);
+        $sheet->mergeCells('A3:E3');
+        $sheet->setCellValue('A3', '');
+        $sheet->setCellValue('A4', '#');
+        $sheet->getColumnDimension('A')->setWidth(4);
+
+        // auto generate serial numbers and fill into column A, starting from cell A8
+        $number = 0;
+        for ($cell = 5; $cell <= 14; $cell++) {
+            $sheet->setCellValue('A' . $cell, $number += 1);
+        }
+
+
+        $sheet->setCellValue('B4', 'School Name');
+        $sheet->getColumnDimension('B')->setWidth(13);
+        $sheet->setCellValue('C4', 'Email');
+        $sheet->getColumnDimension('C')->setWidth(20);
+        $sheet->setCellValue('D4', 'Model');
+        $sheet->getColumnDimension('D')->setWidth(20);
+        $sheet->setCellValue('E4', 'Address');
+        $sheet->getColumnDimension('E')->setWidth(50);
+        // $sheet->getRowDimension('E')->setRowHeight(20);
+
+        $sheet->setCellValue('F1', $request->input("form.state_lga_id"));
+        $sheet->setCellValue('F2', $request->input("form.school_category"));
+        $sheet->setCellValue('F3', 'school');
+        $sheet->setCellValue('G1', $request->input("form.school_type_id"));
+        $sheet->setCellValue('G2', $request->input("form.school_admission_category_id"));
+
+
+        $writer = new Xlsx($spreadsheet);
+
+        //     set header info
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-disposition: attachment; filename=hello world.xlsx');
+        header('Cache-Control: max-age=0');
+
+        //  return spreadsheet to the client side for download
+        return $writer->save('php://output');
+    }
+
+
+    public function uploadMultipleSchool(Request $request)
+    {
+        //  get the file type from the base64 encoded format and store in a variable
+        $pos  = strpos($request->input('fileData'), ';');
+        $type = explode(':', substr($request->input('fileData'), 0, $pos))[1];
+
+        $typeExt = explode('/', $type)[1];
+        $typeExt = explode('/', $type)[1];   //  get the file extension and store in variable
+        //  create array of supported file types
+        $allowedTypes = ['vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+
+        //  check if the uploaded file extension corresponds to any. If No, return an error
+        if (!in_array($typeExt, $allowedTypes)) {
+            array_push($response, ['wrongFile' => 'file type not supported']);
+        }
+
+        //  get the uploaded file from the base64 encoded format and store in variable
+        if (strpos($request->input('fileData'), ',') !== false) {
+            $data = explode(',', $request->input('fileData'))[1];
+        }
+        $data = base64_decode($data);                                  //   decode base64 encoded file and store in variable
+        $path = storage_path('app/public/multiple_schools_upload/files/');     //   define the file storage path to store the file
+        $filename = time() . '.xls';    //   define a default file name
+
+        //  check if file storage path already exists. If No, create a new one
+        if (!File::isDirectory($path)) {
+            File::makeDirectory($path, 0777, true, true);
+        }
+        //  save file in file storage path
+        file_put_contents($path . $filename, $data);
+
+        $inputFileType = 'Xls';
+        $reader = IOFactory::createReader($inputFileType);
+        $reader->setReadDataOnly(true);
+
+        $spreadsheet = IOFactory::load('./storage/multiple_schools_upload/files/' . $filename);
+        //  get active sheed from the uploaded and read spreadsheet
+        $sheet = $spreadsheet->getActiveSheet();
+        $highestRow = $sheet->getHighestRow();
+        $state_lga = $sheet->getCell('F1')->getValue();
+        $school_category = $sheet->getCell('F2')->getValue();
+        $name = $sheet->getCell('F3')->getValue();
+        $school_type_id = $sheet->getCell('G1')->getValue();
+        $school_adm_cat_id = $sheet->getCell('G2')->getValue();
+        if ($state_lga != '' && $name == 'school' && $school_category != '' && $school_type_id != null && $school_adm_cat_id != null) {
+            $response = [];
+            $status_code = 0;
+            for ($row = 5; $row <= $highestRow; $row++) {
+                $schname = (string) $sheet->getCellByColumnAndRow(2, $row)->getValue();
+                $email = (string) $sheet->getCellByColumnAndRow(3, $row)->getValue();
+                $isModel = (string) $sheet->getCellByColumnAndRow(4, $row)->getValue();
+                $address = (string) $sheet->getCellByColumnAndRow(5, $row)->getValue();
+                $fulldetails = 'Email: ' . $email . ' already exist for ' . $schname;
+                // dd($staff_type);
+                $checkForDuplicate = School::where('school_email', $email)->count();
+                if ($checkForDuplicate > 0) {
+                    array_push($response, ['error' => $fulldetails]);
+                    $status_code = 202;
+                } else {
+                    if ($schname != '' &&  $email != '' && $isModel != '' && $address != '') {
+                        $school = School::create([
+                            'school_name' => $schname,
+                            'school_email' => $email,
+                            'school_category' => $school_category,
+                            'school_type_id' => $school_type_id,
+                            'school_admission_category_id' => $school_adm_cat_id,
+                            'state_lga_id' => $state_lga,
+                            'is_model' => $isModel,
+                            'address' => $address
+
+                        ]);
+                        if ($school) {
+                            array_push($response, ['school' => $school]);
+                            $status_code = 203;
+                        }
+                    } else {
+                        array_push($response, ['error' => 'Check uploaded excel file to make sure one of the school details is not left empty!']);
+                        $status_code = 204;
+                    }
+                }
+            }
+
+            Storage::delete('app/public/multiple_schools_upload/files/' . $filename);
+            // dd($response);
+            return response()->json($response, $status_code);
+        } else {
+            Storage::delete('app/public/multiple_schools_upload/files/' . $filename);
+            return response([
+                'error' => 'Wrong file uploaded for school, please check  the data and try again'
+            ], 205);
+        }
+    }
+
+
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function update_school(Request $request, $school_id)
+    {
+
+        $res = School::where('id', $school_id)
+            ->update([
+                'school_name' => $request->school_name,
+                'school_email' => $request->admin_email,
+                'school_phone' => $request->phone,
+                'school_type_id' => $request->school_type_id,
+                'school_category' => $request->school_category,
+                'school_admission_category_id' => $request->school_admission_category_id,
+                'state_lga_id' => $request->state_lga_id,
+                'status' => $request->status,
+                'address' => $request->sch_addr,
+                'is_model' => $request->is_model,
+                'is_special' => $request->is_special,
+                'longitude' => $request->longitude,
+                'latitude' => $request->latitude,
+                'wards' => $request->wards,
+                'school_location' => $request->school_location
+            ]);
+        return response()->json(['status' => true, 'data' => $res]);
+    }
+
+    public function change_approval_status(Request $request)
+    {
+        $changeStatus = School::where('id', $request->id)->update([
+            'approval_status' => $request->status
+        ]);
+
+        if ($changeStatus) return response()->json('Action successfully', 200);
+        return response()->json('Action not  successful', 500);
+    }
+
+    public function clear_cert_record(Request $request)
+    {
+        $data = SchoolCertificate::where('school_id', $request->schid)->delete();
+        if ($data) return response('Action successful', 200);
+        return response('Action not successful', 405);
+    }
+
+    public function change_certificate_status(Request $request)
+    {
+        $changeStatus = School::where('id', $request->id)->update([
+            'required_certificate' => $request->status
+        ]);
+
+        if ($changeStatus) return response()->json('Action successfully', 200);
+        return response()->json('Action not  successful', 500);
+    }
+
+
+    public function update_school_info(Request $request, $school_id)
+    {
+
+        $res = School::where('id', $school_id)
+            ->update([
+                'longitude' => $request->longitude,
+                'latitude' => $request->latitude,
+                'wards' => $request->wards,
+                'school_location' => $request->school_location
+            ]);
+        return response()->json(['status' => true, 'data' => $res]);
+    }
+
+
+    /**
+     * Manage School newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function manage_school_class(Request $request, $school_id = null)
+    {
+        $schoolId = $school_id;
+        if (is_null($school_id)) {
+            $schoolId = $request->user()->teacher->school_id;
+        }
+        $school = School::join('state_lgas', 'schools.state_lga_id', '=', 'state_lgas.id')
+            ->where('schools.id', $schoolId)
+            ->select('*', 'schools.id as schid', 'schools.address as sch_addr')->first();
+        return Inertia::render('Core/Structure/School/ManageSchools', [
+            'school' => $school
+        ]);
+    }
+
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \App\Models\School  $school
+     * @return \Illuminate\Http\Response
+     */
+    public function delete_school(School $school)
+    {
+        DB::transaction(function () use ($school) {
+            $reg = Registration::where('school_id', $school->id);
+            $bece = Bece::where('prev_sch_id', $school->id);
+            $applicant = Applicant::where('prev_sch_id', $school->id);
+
+            Attendance::join('registrations as reg', 'reg.id', 'attendances.registration_id')
+                ->where('reg.school_id', $school->id)->delete();
+            AttendanceAffectivePsychomotor::join('registrations as reg', 'reg.id', 'attendance_affective_psychomotor.registration_id')
+                ->where('reg.school_id', $school->id)->delete();
+            AwardWinners::where('sch_id', $school->id)->delete();
+            Award::where('school_id', $school->id)->delete();
+            Appointment::where('school_id', $school->id)->delete();
+            Alumni::where('pry_sch_id', $school->id)
+                ->orWhere('pry_sch_to', $school->id)
+                ->orWhere('pry_sch_from', $school->id)
+                ->orWhere('sec_sch_id', $school->id)
+                ->orWhere('sec_sch_to', $school->id)
+                ->orWhere('sec_sch_from', $school->id)
+                ->delete();
+            AdmissionSchoolCutOff::where('school_id', $school->id)->delete();
+            Result::join('course_registrations as cr', 'cr.id', 'results.course_reg_id')
+                ->join('registrations as reg', 'reg.id', 'cr.registration_id')
+                ->where('reg.school_id', $school->id)->delete();
+            CourseRegistration::join('registrations as reg', 'reg.id', 'course_registrations.registration_id')
+                ->where('reg.school_id', $school->id)->delete();
+            PaymentSlot::join('applicants as ap', 'ap.id', 'payment_slots.applicant_id')
+                ->where('ap.prev_sch_id', $school->id)->delete();
+            ResultsPublish::where('school_id', $school->id)->delete();
+            ResultComment::join('registrations as reg', 'reg.id', 'result_comments.registration_id')
+                ->where('reg.school_id', $school->id)->delete();
+            TransferPlacement::where('school_id', $school->id)->delete();
+            Transfer::where('prev_sch_id', $school->id)
+                ->orWhere('sch_choice_id', $school->id)
+                ->delete();
+            TeacherSchool::where('school_id', $school->id)->delete();
+            Teacher::where('school_id', $school->id)->delete();
+            SubjectTeacher::join('class_schools as cs', 'cs.id', 'subject_teachers.class_school_id')
+                ->where('cs.school_id', $school->id)->delete();
+            ClassTeacher::join('class_schools as cs', 'cs.id', 'class_teachers.class_school_id')
+                ->where('cs.school_id', $school->id)->delete();
+            StudentPlacement::where('primary_school_id', $school->id)
+                ->orWhere('school_placed', $school->id)
+                ->orWhere('school_placed', $school->id)
+                ->delete();
+            StudentNumberManager::where('school_id', $school->id)->delete();
+            StudentBecePlacement::where('junior_school_id', $school->id)
+                ->orWhere('senior_school_placed', $school->id)
+                ->delete();
+            Student::where('school_id', $school->id)->delete();
+            StaffTransfer::where('old_school', $school->id)
+                ->orWhere('new_school', $school->id)
+                ->delete();
+            SpaScriptDistribution::where('allocated_sch_id', $school->id)->delete();
+            SchScriptDistribution::where('school_id', $school->id)
+                ->orWhere('mapped_sch_id', $school->id)
+                ->delete();
+            SchoolTransfer::where('school_id', $school->id)->delete();
+            SchoolResultPromotion::where('school_id', $school->id)->delete();
+            SchoolQuoter::where('school_id', $school->id)->delete();
+            SchoolProgrammeSubject::where('school_id', $school->id)->delete();
+            SchoolInfastructure::where('school_id', $school->id)->delete();
+            SchoolCertificate::where('school_id', $school->id)->delete();
+            SchoolBuildings::where('school_id', $school->id)->delete();
+            Quota::where('school_id', $school->id)->delete();
+            QuickTransfer::where('from', $school->id)
+                ->orWhere('to', $school->id)
+                ->delete();
+            PosTransactionVerification::where('school_id', $school->id)->delete();
+            PlacementQuota::where('school_id', $school->id)->delete();
+            Placement::where('pry_sch_id', $school->id)
+                ->orWhere('sec_sch_id', $school->id)
+                ->delete();
+            DataUpdaterequest::where('school_id', $school->id)->delete();
+            $reg->delete();
+            ClassSchool::where('school_id', $school->id)->delete();
+            BestSchoolAward::where('sch_id', $school->id)->delete();
+            BecePlacement::where('from_sch_id', $school->id)
+                ->orWhere('to_sch_id', $school->id)
+                ->delete();
+            BeceExamResult::join('bece', 'bece.id', 'bece_exam_results.bece_id')
+                ->where('bece.prev_sch_id', $school->id)->delete();
+            AdmissionBeceResult::join('bece', 'bece.id', 'admission_bece_results.bece_id')
+                ->where('bece.prev_sch_id', $school->id)->delete();
+
+            $applicant->delete();
+            $bece->delete();
+            $school->delete();
+
+            $messg = auth()->user()->fname . auth()->user()->lname . " Deleted " . $school->school_name;
+
+            activity()->log($messg);
+            return response()->json(['message' => 'School Deleted Successfully']);
+        });
+    }
+
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \App\Models\School  $school
+     * @return \Illuminate\Http\Response
+     */
+    public function deactivate_school(School $school)
+    {
+        DB::transaction(function () use ($school) {
+
+            TeacherSchool::where('school_id', $school->id)->update(['status' => 'inactive']);
+            Teacher::where('school_id', $school->id)->update(['status' => 'inactive']);
+            Student::where('school_id', $school->id)->update(['status' => 'inactive']);
+            SubjectTeacher::join('class_schools as cs', 'cs.id', 'subject_teachers.class_school_id')
+                ->where('cs.school_id', $school->id)->update(['subject_teachers.status' => 'inactive']);
+            ClassTeacher::join('class_schools as cs', 'cs.id', 'class_teachers.class_school_id')
+                ->where('cs.school_id', $school->id)->update(['class_teachers.status' => 'inactive']);
+            $school->status = 'inactive';
+            $school->save();
+            $messg = auth()->user()->fname . auth()->user()->lname . " Deactivated " . $school->school_name;
+
+            activity()->log($messg);
+            return response()->json(['message' => 'School Deactivated Successfully']);
+        });
+    }
+
+    public function activate_school(School $school)
+    {
+        DB::transaction(function () use ($school) {
+
+            TeacherSchool::where('school_id', $school->id)->update(['status' => 'active']);
+            Teacher::where('school_id', $school->id)->update(['status' => 'active']);
+            Student::where('school_id', $school->id)->update(['status' => 'active']);
+            SubjectTeacher::join('class_schools as cs', 'cs.id', 'subject_teachers.class_school_id')
+                ->where('cs.school_id', $school->id)->update(['subject_teachers.status' => 'active']);
+            ClassTeacher::join('class_schools as cs', 'cs.id', 'class_teachers.class_school_id')
+                ->where('cs.school_id', $school->id)->update(['class_teachers.status' => 'active']);
+            $school->status = 'active';
+            $school->save();
+            $messg = auth()->user()->fname . auth()->user()->lname . " Deactivated " . $school->school_name;
+
+            activity()->log($messg);
+            return response()->json(['message' => 'School Deactivated Successfully']);
+        });
+    }
+
+
+
+    public function generate_school_keys(School $school)
+    {
+
+        $school->public_key = 'PUB_' . $school->school_code . strtoupper(Uuid::uuid4());
+        $school->private_key = 'PRI_' . $school->school_code . strtoupper(Uuid::uuid4());
+        $school->save();
+        return response()->json(['message' => 'School Keys Generated Successfully']);
+    }
+
+    public function sendkeysToAdmin(Request $request)
+    {
+        dispatch(new QueJob($request->data, $request->receiver));
+        return true;
+    }
+
+    public function get_analytics(Request $request, $school_type_id = false)
+    {
+        $where = "";
+        if ($school_type_id && $school_type_id > 0) {
+            $where .= " AND s.school_type_id = $school_type_id ";
+        }
+
+        if ($request->school_category) {
+            $where .= " AND s.school_category = '$request->school_category' ";
+        }
+
+
+        if ($request->user()->ministry_staff) {
+
+            switch ($request->user()->ministry_staff->ministry_staff_category) {
+                case 'subeb':
+                    // $school->where('schools.school_type_id',  1);
+                    $where .= " AND s.school_type_id = 1 ";
+                    break;
+                case 'tescom':
+                    $where .= " AND s.school_type_id > 1 ";
+                    // $school->where('schools.school_type_id', '>', 1);
+                    break;
+
+                default:
+                    # code...
+                    break;
+            }
+            if ($request->user()->ministry_staff->staff_type == 'zonal') {
+                $where .= " AND s.state_lga_id = {$request->user()->ministry_staff->zonal_lga_id} ";
+            }
+        }
+
+        $state_id = config('moest.state_id');
+
+        $lgas = DB::select("SELECT sl.lganame,
+                    IF((SUM(u.user_type_id = 4) IS NULL), 0, SUM(u.user_type_id = 4)) AS TOTAL,
+                    IF((SUM(u.sex = 'male') IS NULL), 0, SUM(u.sex = 'male')) AS MALE,
+                    IF((SUM(u.sex = 'female') IS NULL), 0, SUM(u.sex = 'female')) AS FEMALE
+                    FROM state_lgas sl
+                    LEFT JOIN schools s ON sl.id = s.state_lga_id $where
+                    LEFT JOIN students stu ON stu.school_id = s.id
+                    LEFT JOIN users u ON u.id = stu.user_id
+                    WHERE sl.state_id = $state_id
+                    GROUP BY  sl.lganame ORDER BY sl.lganame ASC");
+
+        $data['MALE'] = array_map('intval', array_column($lgas, 'MALE'));
+        $data['FEMALE'] = array_map('intval', array_column($lgas, 'FEMALE'));
+        $data['TOTAL'] = array_map('intval', array_column($lgas, 'TOTAL'));
+        $data['LGA'] = array_column($lgas, 'lganame');
+
+        return response()->json(['status' => true, 'data' => $data]);
+    }
+
+
+    public function get_teacher_analytics(Request $request, $school_type_id = false)
+    {
+        $where = "";
+        if ($school_type_id && $school_type_id > 0) {
+            $where .= " AND s.school_type_id = $school_type_id ";
+        }
+        if ($request->school_category) {
+            $where .= " AND s.school_category = '$request->school_category' ";
+        }
+
+        if ($request->user()->ministry_staff) {
+
+            switch ($request->user()->ministry_staff->ministry_staff_category) {
+                case 'subeb':
+                    // $school->where('schools.school_type_id',  1);
+                    $where .= " AND s.school_type_id = 1 ";
+                    break;
+                case 'tescom':
+                    $where .= " AND s.school_type_id > 1 ";
+                    // $school->where('schools.school_type_id', '>', 1);
+                    break;
+
+                default:
+                    # code...
+                    break;
+            }
+            if ($request->user()->ministry_staff->staff_type == 'zonal') {
+                $where .= " AND s.state_lga_id = {$request->user()->ministry_staff->zonal_lga_id} ";
+            }
+        }
+
+        $state_id = config('moest.state_id');
+
+        $lgas = DB::select("SELECT sl.lganame,
+                    IF((SUM(u.user_type_id = 3) IS NULL), 0, SUM(u.user_type_id = 3)) AS TOTAL,
+                    IF((SUM(u.sex = 'male') IS NULL), 0, SUM(u.sex = 'male')) AS MALE,
+                    IF((SUM(u.sex = 'female') IS NULL), 0, SUM(u.sex = 'female')) AS FEMALE
+                    FROM state_lgas sl
+                    LEFT JOIN schools s ON sl.id = s.state_lga_id $where
+
+                    LEFT JOIN teachers t ON t.school_id = s.id
+                    LEFT JOIN users u ON u.id = t.user_id
+                    WHERE sl.state_id = $state_id
+                    GROUP BY  sl.lganame ORDER BY sl.lganame ASC");
+
+        $data['MALE'] = array_map('intval', array_column($lgas, 'MALE'));
+        $data['FEMALE'] = array_map('intval', array_column($lgas, 'FEMALE'));
+        $data['TOTAL'] = array_map('intval', array_column($lgas, 'TOTAL'));
+        $data['LGA'] = array_column($lgas, 'lganame');
+        return response()->json(['status' => true, 'data' => $data]);
+    }
+
+
+    public function export_to_excel(Request $request)
+    {
+        $spreadsheet = new Spreadsheet();
+
+        $schools = School::query();
+
+        if ($request->user()->ministry_staff) {
+
+            switch ($request->user()->ministry_staff->ministry_staff_category) {
+                case 'subeb':
+                    $schools->where('schools.school_type_id',  1);
+                    break;
+                case 'tescom':
+                    $schools->where('schools.school_type_id', '>', 1);
+                    break;
+
+                default:
+                    # code...
+                    break;
+            }
+        }
+
+        if ($request->has('filters')) {
+            if (!is_null($request->input('filters.lga'))) {
+                $schools->where('state_lga_id', $request->input('filters.lga'));
+            }
+
+            if (!is_null($request->input('filters.school_category'))) {
+                $schools->where('school_category', $request->input('filters.school_category'));
+            }
+
+            if (!is_null($request->input('filters.school_type'))) {
+                $schools->where('school_type_id', $request->input('filters.school_type'));
+            }
+        }
+        if (request()->input("filters.sch_choice")) {
+            $schools->where('is_model', 'yes');
+        }
+
+        $schools_data = $schools->orderBy('school_code', 'asc')->get()->toArray();
+
+        // dd($schools_data->toArray());
+        $security = $spreadsheet->getSecurity();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->getProtection()->setSheet(true);
+
+        $security->setLockWindows(true);
+        $security->setLockStructure(true);
+        $security->setWorkbookPassword("!OpenToMe2#");
+
+        // Set column widths
+        $sheet->getColumnDimension('A')->setWidth(6);
+        $sheet->getColumnDimension('B')->setWidth(30);
+        $sheet->getColumnDimension('C')->setWidth(30);
+        $sheet->getColumnDimension('D')->setWidth(30);
+        $sheet->getColumnDimension('E')->setWidth(50);
+        $sheet->getColumnDimension('F')->setWidth(30);
+        $sheet->getColumnDimension('G')->setWidth(30);
+        $sheet->getColumnDimension('H')->setWidth(80);
+        $sheet->getColumnDimension('I')->setWidth(30);
+        $sheet->getColumnDimension('J')->setWidth(30);
+        $sheet->getColumnDimension('K')->setWidth(30);
+
+        $styleArray = [
+            'font' => [
+                'bold' => true,
+            ]
+        ];
+        $sheet->getStyle('A1:K1')->applyFromArray($styleArray);
+
+        // Set table header
+        $sheet->setCellValue('A1', strtoupper('#'));
+        $sheet->setCellValue('B1', strtoupper('School Code'));
+        $sheet->setCellValue('C1', strtoupper('School Name'));
+        $sheet->setCellValue('D1', strtoupper('School Type'));
+        $sheet->setCellValue('E1', strtoupper('School Category'));
+        $sheet->setCellValue('F1', strtoupper('School Adm. Category'));
+        $sheet->setCellValue('G1', strtoupper('School Email'));
+        $sheet->setCellValue('H1', strtoupper('School Phone'));
+        $sheet->setCellValue('I1', strtoupper('School Address'));
+        $sheet->setCellValue('J1', strtoupper('LGA'));
+        $sheet->setCellValue('K1', strtoupper('Link'));
+
+        // Set table data
+        foreach ($schools_data as $key => $value) {
+
+            $sheet->setCellValue('A' . ($key + 2), ($key + 1));
+            $sheet->setCellValue('B' . ($key + 2), $value['school_code']);
+            $sheet->setCellValue('C' . ($key + 2), $value['school_name']);
+            $sheet->setCellValue('D' . ($key + 2), $value['school_type']['type'] ?? '');
+            $sheet->setCellValue('E' . ($key + 2), $value['school_category']);
+            $sheet->setCellValue('F' . ($key + 2), $value['school_admission_category']['school_category'] ?? '');
+            $sheet->setCellValue('G' . ($key + 2), $value['school_email']);
+            $sheet->setCellValue('H' . ($key + 2), $value['school_phone']);
+            $sheet->setCellValue('I' . ($key + 2), $value['address']);
+            $sheet->setCellValue('J' . ($key + 2), $value['lga']['lganame']);
+            $sheet->setCellValue('K' . ($key + 2), ($value['school_category'] == 'private') ? $value['school_abbreviation'] . '.edutams.net' : "");
+        }
+
+        $writer = new Xlsx($spreadsheet);
+
+        // set header info
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-disposition: attachment; filename=Transaction_report.xlsx');
+        header('Cache-Control: max-age=0');
+
+        return $writer->save('php://output');
+    }
+
+    public function create_certificate($code = null)
+    {
+        if (empty($code)) {
+            $code = request()->user()->teacher->school->school_code;
+        }
+        $activeTerm = getActiveSessionTerm();
+        $school = School::with('schoolCertificate')->where('school_code', $code)->first();
+        if (blank($school)) return   abort(404);
+
+        $class_ids =  [];
+        $classes = Classes::where('status', 'active');
+        if ($school->school_type_id == 1) {
+            $class_ids = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        } else if ($school->school_type_id == 2) {
+            $class_ids = [11, 12, 13];
+        } else if ($school->school_type_id == 3) {
+            $class_ids = [14, 15, 16];
+        } else {
+            $class_ids = [11, 12, 13, 14, 15, 16];
+        }
+        $classes->whereIn('id', $class_ids);
+        $classes = $classes->get();
+        $newArr = [];
+        $total_per_class = DB::select("
+            SELECT c.id as class_id, c.name,
+            count(r.user_id) as total_students
+            FROM `class_schools` cs left join registrations r on cs.id = r.class_school_id
+            left join class_descriptions cd on cd.id = cs.class_description_id
+            left join class_programmes cp on cp.id = cd.class_programme_id
+            left join classes c on c.id = cp.classes_id
+            where c.status = 'active' AND
+            cs.school_id = $school->id AND
+            r.session_term_id = $activeTerm->id
+            GROUP BY c.id
+        ");
+
+        foreach ($classes as $key => $value) {
+            $count_key = array_search($value->id, array_column($total_per_class, 'class_id'));
+            $newArr[] = [
+                "name" => $value->name,
+                "count" => is_int($count_key) ? $total_per_class[$count_key]->total_students : 0
+            ];
+        }
+        if (
+            $school->schoolCertificate && (is_null($school->schoolCertificate->student_count_per_class) ||
+                is_null($school->schoolCertificate->no_of_teachers))
+        ) {
+            $data = SchoolCertificate::where('school_id', $school->id)->delete();
+        }
+
+        if ($school->schoolCertificate == null) {
+            $no_of_students = Student::where('school_id', $school->id)->distinct()->count();
+            $no_of_teachers = Teacher::where(['school_id' => $school->id, 'type' => 'teaching'])->distinct()->count();
+            $createSchoolCertificate = SchoolCertificate::create([
+                'school_id' => $school->id,
+                'no_of_students' => $no_of_students,
+                'no_of_teachers' => $no_of_teachers,
+                'student_count_per_class' => json_encode($newArr)
+            ]);
+        }
+        $createdAt = Carbon::parse($school->created_at);
+        if ($school->schoolCertificate->student_count_per_class) {
+            $studentCount = json_decode($school->schoolCertificate->student_count_per_class);
+            $ct = (array)($studentCount);
+        } else {
+            $ct = null;
+        }
+        $schoolcategory = "";
+        if ($school->school_type_id == 1) {
+            $schoolcategory = "Primary Education Department";
+        } else {
+            $schoolcategory = "Secondary Education Department";
+        }
+
+        $total_std = Registration::where(['session_term_id' => $activeTerm->id, 'school_id' => $school->id])->count('user_id');
+
+        $data = [
+            "school_name" => $school->school_name,
+            "school_address" => $school->address,
+            "school_lga" => $school->lga->lganame,
+            "school_code" => $code,
+            "date" => $createdAt->format('M d, Y'),
+            "schoolcategory" => $schoolcategory,
+            "studentcount" => $ct,
+            "total_students" => $total_std,
+            "teacher_count" => $school->schoolCertificate->no_of_teachers
+        ];
+        $pdf = PDF::chunkLoadView('<html-separator/>', 'certificate.pdf', $data);
+        return $pdf->stream('document.pdf');
+    }
+
+
+    // Function to remove the spacial
+    public function RemoveSpecialChar($str)
+    {
+        $res = str_replace(['\'', '"', ',', '&', '.', ';', '<', '>', '/', '#', '+', '(', ')', '$', '~', '`', '@', ':', '*', '?', '<', '>', '{', '}', '-', '_', '^', '%', '!', ' '], '', $str);
+
+        // Returning the result
+        return $res;
+    }
+
+
+    //  function to create class info for moest schools
+    public function class_info_create($school_id)
+    {
+        $school = School::where('id', $school_id)->first();
+        $code = [];
+        if ($school->school_type_id == 1)
+            $code = ['PRY'];
+        if ($school->school_type_id == 2)
+            $code = ['J_SEC'];
+        if ($school->school_type_id == 3)
+            $code = ['S_SEC'];
+        if ($school->school_type_id == 4)
+            $code = ['J_SEC', 'S_SEC'];
+
+        $data =  ClassProgramme::join('classes as cl', 'cl.id', 'class_programmes.classes_id')
+            ->join('programmes as p', 'p.id', 'class_programmes.programme_id')
+            ->select('class_programmes.*')
+            ->whereIn('school_type_code', $code)->orderBy('cl.id', 'asc')->get();
+
+        foreach ($data as $key => $value) {
+            $class_desc_id = ClassDescription::where(['class_programme_id' => $value['id'], 'name' => 'A'])->first();
+
+            if ($class_desc_id) {
+                $class_school = ClassSchool::firstOrNew([
+                    'school_id' => $school_id,
+                    'class_description_id' => $class_desc_id->id
+                ]);
+                $class_school->status = "active";
+                $class_school->save();
+            }
+        }
+        return true;
+    }
+
+    public function search_school(Request $request)
+    {
+
+        // dd($request->filters['school']);
+        $school =  School::where('school_name', '!=', '');
+
+        // check if filters are being selected
+        if ($request->has('filters')) {
+
+            if ($request->user()->ministry_staff) {
+                switch ($request->user()->ministry_staff->ministry_staff_category) {
+                    case 'subeb':
+                        $school->where('schools.school_type_id',  1);
+                        break;
+                    case 'tescom':
+                        $school->where('schools.school_type_id', '>', 1);
+                        break;
+
+                    default:
+                        # code...
+                        break;
+                }
+            }
+
+            // restric teacher record for zonal officer
+            if ($request->user()->ministry_staff && $request->user()->ministry_staff->staff_type == 'zonal') {
+                $school->where('schools.state_lga_id', $request->user()->ministry_staff->zonal_lga_id);
+            }
+
+
+            if (!is_null($request->filters['school'])) {
+                $school->where(function ($query) use ($request) {
+                    $query->Where('school_name', 'like', '%' . $request->filters['school'] . '%')
+                        ->orWhere('school_code', 'like', '%' . $request->filters['school'] . '%');
+                });
+            }
+        }
+        $school->select('schools.*');
+        return response()->json(['status' => true, 'data' => $school->get()]);
+    }
+
+
+    public function change_school(Request $request)
+    {
+
+        $activeSessionTerm = getActiveSessionTerm();
+        $getPrevSchoolname = Registration::join('schools', 'schools.id', 'registrations.school_id')
+            ->where(['user_id' => $request->user_id, 'session_term_id' => $activeSessionTerm->id])
+            ->select("school_name", "school_code")->first();
+
+        $ChangedPrevSchoolname = School::where("id", $request->filters['school_id']['id'])->select("school_name", "school_code")->first();
+
+        $userInfo = User::where('id', $request->user_id)->select("fname", "lname", "mname")->first();
+        try {
+            $reg = Registration::where(['user_id' => $request->user_id, 'session_term_id' => $activeSessionTerm->id])->first();
+            if ($reg) {
+                AttendanceAffectivePsychomotor::where('registration_id', $reg->id)->delete();
+                Attendance::where('registration_id', $reg->id)->delete();
+                Result::where([
+                    'session_term_id' => $activeSessionTerm->id,
+                    'user_id' => $request->user_id
+                ])->delete();
+                CourseRegistration::where('registration_id', $reg->id)->delete();
+
+                $reg->delete();
+            }
+            $std =  Student::where('user_id', $request->user_id)->update([
+                'school_id' =>  $request->filters['school_id']['id']
+            ]);
+
+
+            $action = auth()->user()->fname . ' ' . auth()->user()->lname . ' ' . auth()->user()->mname . " changed " .
+                $userInfo->fname . ' ' . $userInfo->lname . ' ' . $userInfo->mname . ' school from ' . $getPrevSchoolname->school_name .
+                "(" . $getPrevSchoolname->school_code . ")" . " to "  . $ChangedPrevSchoolname->school_name . "(" . $ChangedPrevSchoolname->school_code . ")";
+        } catch (\Exception $e) {
+            return response()->json(['status' => false, 'message' => $e->getMessage()]);
+        }
+
+
+        return response()->json(['status' => true, 'message' => "School Changed Successfully"]);
+    }
+}
