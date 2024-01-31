@@ -538,7 +538,6 @@ class ReportSheetController extends Controller
         $division_id = Programme::where('id', $registration->programme_id)->first()->division_id;
 
         $check_term = SessionTerm::where(['id' => $registration->session_term_id])->first();
-        $school_id = request()->user()->teacher->school_id;
 
         $student_class = Registration::without(['user', 'school', 'subjects'])->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
             ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
