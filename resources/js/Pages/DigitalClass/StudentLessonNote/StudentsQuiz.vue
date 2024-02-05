@@ -1002,6 +1002,7 @@ export default {
 
 .question {
     padding: 7px;
+    height: fit-content !important;
     background: #E4ECD4;
     border-radius: 8px;
 }

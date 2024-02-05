@@ -55,14 +55,6 @@
                       ">Print</strong>
                   </button>
                 </div>
-                <div class="text-right">
-                  <button class="btn btn-sm btn-white p-1" style="
-                          font-size: 17px;
-                          background-color: #f6f9f2 !important;
-                        " @click="goBack">
-                    <i class="fa fa-arrow-left mr-2"></i>Back
-                  </button>
-                </div>
               </div>
               <div class="card-body">
                 <!-- <p class="qr"><i class="fa fa-pen"></i> Questions 1 / 5</p> -->
@@ -73,11 +65,10 @@
                         <b-card header-tag="header" v-for="(c, index) in breakDown" :key="index" class="mb-5">
                           <div class="card mb-3 p-2 " style="border-radius: 20px; background-color: #c0dcb9;">
                             <p class="text-center my-auto" style="font-weight: 800; font-size: 14px;">
-                              {{ c.subtopic }}
+                            {{ c.subtopic }}
                             </p>
                           </div>
-                          <div class="" v-for="(q, ind) in c.questions" :key="ind"
-                            style="margin-left: 10px; margin-right: 10px;">
+                          <div class=""  v-for="(q, ind) in c.questions" :key="ind" style="margin-left: 10px; margin-right: 10px;">
                             <div>
                               <!-- <h6 class="mb-0">
                                 <b>Question {{ ind + 1 }} :</b>
@@ -91,12 +82,11 @@
                               </span> -->
 
                               <div class="card-header p-0 mb-2">
-                                <h6 class="mb-0"><b>Question {{ ind + 1 }}</b></h6> &nbsp; &nbsp; <b-badge pill
-                                  variant="info">{{ q.mark }} Mark(s)</b-badge>
+                                <h6 class="mb-0"><b>Question {{ind+1}}</b></h6> &nbsp;  &nbsp; <b-badge pill variant="info">{{q.mark}} Mark(s)</b-badge>
                               </div>
                               <!-- <b-card-text v-html="q.question" style="font-size: 16px !important; font-weight: 600; display: inline-block;">
                               </b-card-text> -->
-                              <p v-html="q.question" style="font-size: 16px !important"></p>
+                              <p v-html="q.question" style="font-size: 16px !important"></p>   
                             </div>
                             <div class="separator">answer choices</div>
                             <div class="row mt-3 mb-3">
@@ -104,34 +94,27 @@
                                 <div tabindex="0" class="center-elem breakdown">
                                   <!-- <div v-if="op.status == true" class="ml-0 mr-3"><b-badge pill  variant="success"><i class="pe-7s-check"></i></b-badge></div> -->
                                   <div v-if="op.status == true"
-                                    class="ml-0 mr-3 badge badge-dot badge-dot-xl badge-success">
-                                  </div>
+                                    class="ml-0 mr-3 badge badge-dot badge-dot-xl badge-success"></div>
                                   <div v-if="op.status == false" class="ml-0 mr-3 badge badge-dot badge-dot-xl" :class="{
-                                      'badge-secondary': op.status == false,
-                                      'badge-danger':
-                                        c.chosen_opton == index &&
-                                        op.status == false,
-                                    }">
-                                  </div>
+                                    'badge-secondary': op.status == false,
+                                    'badge-danger':
+                                      c.chosen_opton == index &&
+                                      op.status == false,
+                                  }"></div>
                                   <div :class="{
                                     'correct-answer': op.status == true,
                                     'wrong-answer':
                                       c.chosen_opton == index &&
                                       op.status == false,
-                                      'text-underline': c.chosen_opton == index,
-                                    }" v-html="op.text">
-                                  </div>
+                                    'text-underline': c.chosen_opton == index,
+                                  }" v-html="op.text"></div>
                                   <h3 class="mt-2 mr-2 ml-2" v-if="op.shape">
                                     {{ op.shape }}
                                   </h3>
                                   <i class="pe-7s-check ml-2" style="
                                     color: #3ac47d;
                                     font-weight: bolder !important;
-                                    " v-if="op.status == true">
-                                  </i>
-                                  <span v-if="op.status==true">(
-                                    <span  style="color: #7eb217;">correct answer</span>)
-                                  </span>
+                                  " v-if="op.status == true"></i>
                                   <i class="pe-7s-close-circle ml-2" style="
                                     color: #d92550;
                                     font-weight: bolder !important;
@@ -173,11 +156,10 @@
             <div class="card p-2">
               <div class="card p-2">
                 <div v-for="(topics, ind) in weeks_topic" :key="ind" style="background-color: #d6dbd4"
-                  class="mb-1 mx-2 text-center" :class="{ 'selected-week': ind + 1 === selectedWeekId }">
-                  <span class="btn" @click="getQuestions(topics.id, topics.topic, ind + 1)"
-                    style="font-weight: 700; font-size: 13px">
+                  class="mb-1 mx-2 text-center" :class="{ 'selected-week': ind+1 === selectedWeekId }">
+                  <span class="btn" @click="getQuestions(topics.id,  topics.topic, ind+1)" style="font-weight: 700; font-size: 13px">
                     {{ topics.topic }} Assess.
-                    <span v-if="ind + 1 === selectedWeekId">
+                    <span v-if="ind+1 === selectedWeekId">
                       <img src="/images/checked_icon.png" class="selectedWeekId" alt="Image" />
                     </span>
                   </span>
@@ -200,11 +182,10 @@
 
               <div class="p-2">
                 <div v-for="(topics, ind) in weeks_topic" :key="ind" style="background-color: #d6dbd4"
-                  class="mb-1 mx-2 text-center" :class="{ 'selected-week': ind + 1 === selectedWeekId }">
-                  <span class="btn" @click="getQuestions(topics.id, topics.topic, ind + 1)"
-                    style="font-weight: 700; font-size: 15px">
+                  class="mb-1 mx-2 text-center" :class="{ 'selected-week': ind+1 === selectedWeekId }">
+                  <span class="btn" @click="getQuestions(topics.id, topics.topic, ind+1)" style="font-weight: 700; font-size: 15px">
                     {{ topics.topic }} Assessment
-                    <span v-if="ind + 1 === selectedWeekId">
+                    <span v-if="ind+1 === selectedWeekId">
                       <img src="/images/checked_icon.png" class="selectedWeekId" alt="Image" />
                     </span>
                   </span>
@@ -268,7 +249,7 @@ export default {
     subjectId: String,
     progId: String,
     sessTermId: String,
-    topic: String
+    topic:String
   },
   layout: (h, page) => h(Main, [page]),
   data() {
@@ -286,7 +267,7 @@ export default {
       weeks_topic: null,
       weeks: [],
       displayDiv: false,
-      localTopic: this.topic,
+      localTopic: this.topic, 
     };
   },
   metaInfo() {
@@ -295,11 +276,6 @@ export default {
     };
   },
   methods: {
-
-    goBack() {
-      window.history.back();
-    },
-
     toggleCollapse() {
       this.displayDiv = !this.displayDiv;
     },
@@ -366,7 +342,7 @@ export default {
       this.loading = true;
       axios
         .get("/digital_class/teacher_lesson_note/weeks", {
-          params: {
+        params: {
             weekId: this.weekId,
             sessTermId: this.sessTermId,
             classDescId: this.classDescId,
@@ -379,7 +355,7 @@ export default {
           if (this.weeks_topic.length > 0) {
             this.selectedWeekId = Number(this.weeks_topic[0].id);
             // this.topic = this.weeks_topic[0].topic;
-            this.getQuestions(this.selectedWeekId, this.topic);
+            this.getQuestions(this.selectedWeekId, this.topic );
           }
         })
         .catch((error) => {
