@@ -98,37 +98,7 @@
                 <b>Select all filters to fetch scheme of work</b>
               </div>
   
-              <!-- <div class="card-header px-4" style="background-color: #038700" v-if="weeks.length > 0">
-                <div class="d-flex px-2">
-                  <div>
-                    <strong style="
-                      color: #ffffff;
-                      font-weight: 500;
-                      font-size: 15px !important;
-                    ">
-                      {{ week_name && week_name }} :
-                      </strong>
-                    <strong style="
-                        color: #ffffff;
-                        font-weight: 400;
-                        font-size: 14px !important;
-                      ">
-                      Topics
-                    </strong>
-                  </div>
-                </div>
-                <div class="ml-auto">
-                  <button class="btn btn-sm btn-white p-1" style="
-                    font-size: 17px;
-                    background-color: #f6f9f2 !important;
-                  " @click="goBack">
-                    <i class="fa fa-arrow-left mr-2"></i>Back
-                  </button>
-                </div>
-              </div> -->
-  
-  
-              <div class="row ml-0 mb-4" style="border-bottom: 1px solid #dddddd !important">
+              <div class="row card ml-0 mb-4" style="border-bottom: 1px solid #dddddd !important">
                 <div class=" button-container" v-if="weeks.length > 0">
                   <button @click="toggleContent" class="mobile-toggle-button btn-success btn-sm">Take Assessment</button>
                 </div>
@@ -161,55 +131,7 @@
                   </div>
                 </div>
                 <div class="" v-if="weeks.length > 0">
-                  <div class="card">
-                    <!-- <div class="row" style="background-color: #038700">
-                      <div class="col-md-8">
-                        <div>
-                          <strong style="
-                              color: #ffffff;
-                              font-weight: 500;
-                              font-size: 15px !important;
-                            ">{{ week_name && week_name }} :</strong>
-                          <strong style="
-                              color: #ffffff;
-                              font-weight: 400;
-                              font-size: 14px !important;
-                            ">Topics</strong>
-                        </div>
-                      </div>
-                      <div class="col-md-4">
-                        <button class="btn btn-sm btn-white p-1" style="
-                            font-size: 17px;
-                            background-color: #f6f9f2 !important;
-                          " @click="goBack">
-                          <i class="fa fa-arrow-left mr-2"></i>Back
-                        </button>
-                      </div>
-                    </div> -->
-                    <!-- <div class="card-header px-4" style="background-color: #038700">
-                      <div class="d-flex px-2">
-                        <div>
-                          <strong style="
-                                  color: #ffffff;
-                                  font-weight: 500;
-                                  font-size: 15px !important;
-                                ">{{ week_name && week_name }} :</strong>
-                          <strong style="
-                                  color: #ffffff;
-                                  font-weight: 400;
-                                  font-size: 14px !important;
-                                ">Topics</strong>
-                        </div>
-                      </div>
-                      <div class="ml-auto">
-                        <button class="btn btn-sm btn-white p-1" style="
-                                font-size: 17px;
-                                background-color: #f6f9f2 !important;
-                              " @click="goBack">
-                          <i class="fa fa-arrow-left mr-2"></i>Back
-                        </button>
-                      </div>
-                    </div> -->
+                  <!-- <div class="card"> -->
                     <div class="px-3 py-lg-1 py-md-1 py-2" style="background-color: #038700">
                       <div class="row">
                         <div class="col-8">
@@ -365,7 +287,7 @@
                         </div>
                       </div>
                     </div>
-                  </div>
+                  <!-- </div> -->
                 </div>
               </div>
           </div>
