@@ -24,7 +24,7 @@ class TeacherLessonNoteController extends Controller
 {
     public function index()
     {
-        return Inertia::render('DigitalClass/StudentLessonNote/Teacher/Index');
+        return Inertia::render('DigitalClass/StudentLessonNote/Teacher/Topic');
     }
 
     public function topic(Request $request)
@@ -190,7 +190,6 @@ class TeacherLessonNoteController extends Controller
 
     public function getTopic(Request $request)
     {
-
         // Retrieve parameters from the request
         $weekId = $request->input('weekId');
         $sessTermId = $request->input('sessTermId');
