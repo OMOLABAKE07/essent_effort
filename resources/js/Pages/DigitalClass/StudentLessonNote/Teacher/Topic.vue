@@ -95,43 +95,43 @@
                 !filter.classDescId
                 ">
                 <i class="fas fa-info-circle"></i>
-                <b>Select all filters to fetch scheme of work</b>
+                <b>Select all filters to fetch the weekly topic and assessment.</b>
               </div>
   
-              <div class="row card ml-0 mb-4" style="border-bottom: 1px solid #dddddd !important">
-                <div class=" button-container" v-if="weeks.length > 0">
-                  <button @click="toggleContent" class="mobile-toggle-button btn-success btn-sm">Take Assessment</button>
-                </div>
-                <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-                <div class="p-2 mobile-dropdown-content">
-                  <div class="col-md-3">
+              <div class=" button-container mt-2 mr-2" v-if="weeks.length > 0">
+                <button @click="toggleContent" class="mobile-toggle-button btn-success btn-sm">Weekly Topic</button>
+              </div>
+              <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+              <div class="card mx-auto mb-3" style="width: 70% !important;">
+                <div class="p-2 m-4 mobile-dropdown-content">
+                  <div class="">
                     <div style="background-color: #0B6914;" class="p-3 text-center">
-                      <h1 style="font-size:15px; color: white;">Take Weekly Assessment</h1>
+                      <h1 style="font-size:15px; color: white;">Weekly Topic</h1>
                     </div>
                     <div class="p-2" style="background-color: #FDF0D3; border: 2px dotted black;">
                       <p style="font-size:12px;"><span style="color: black; font-weight: 700;">Note:</span>
-                        Toggle on the weekly assessment to
-                        assess the next.
+                        Click on each button to view weekly topic and assessment.
                       </p>
                     </div>
   
                     <div class="p-2" v-for="(week, ind) in weeks" :key="ind" @click="selectWeek(week.id)">
-                      <div style=" background-color: #D6DBD4;" class="mb-1 mx-2 text-center"
+                      <div style=" background-color: #D6DBD4;" class="mb-1 mx-2 d-flex justify-content-between"
                         :class="{ 'selected-week': week.id === selectedWeekId }">
                         <span class="btn" style="font-weight: 700; font-size: 15px;">
-                          {{ week.week_name }} Assessment
-                          <span v-if="week.id === selectedWeekId">
-                            <img src="/images/checked_icon.png" class="selectedWeekId" alt="Image" />
-                          </span>
+                          {{ week.week_name }}
                         </span>
-  
+                        <span v-if="week.id === selectedWeekId" class="text-right pt-1 pr-2">
+                          <img src="/images/checked_icon.png" class="selectedWeekId" alt="Image" />
+                        </span>
+                        
                       </div>
                     </div>
   
                   </div>
                 </div>
+              </div>
+              <div class="row card ml-0 mb-4" style="border-bottom: 1px solid #dddddd !important">
                 <div class="" v-if="weeks.length > 0">
-                  <!-- <div class="card"> -->
                     <div class="px-3 py-lg-1 py-md-1 py-2" style="background-color: #038700">
                       <div class="row">
                         <div class="col-8">
@@ -287,7 +287,6 @@
                         </div>
                       </div>
                     </div>
-                  <!-- </div> -->
                 </div>
               </div>
           </div>
@@ -295,12 +294,11 @@
           <div class="col-md-3 large-dropdown-content">
             <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
             <div style="background-color: #0B6914;" class="p-2 text-center">
-              <h1 style="font-size:15px; font-weight: 700; color: white;">Take Weekly Assessment</h1>
+              <h1 style="font-size:15px; font-weight: 700; color: white;">Weekly Topic</h1>
             </div>
             <div class="p-2" style="background-color: #FDF0D3; border: 2px dotted black;">
               <p style="font-size:12px;">
-                <span style="color: black; font-weight: 700;">Note:</span> Toggle on the weekly assessment to
-                assess the next.
+                <span style="color: black; font-weight: 700;">Note:</span> Click on each button to view weekly topic and assessment.
               </p>
             </div>
 
@@ -308,13 +306,13 @@
 
               <div class="" v-for="(week, ind) in weeks" :key="ind" @click="selectWeek(week.id)">
 
-                <div style=" background-color: #D6DBD4;" class="mb-1 mx-2 text-center"
+                <div style=" background-color: #D6DBD4;" class="mb-1 mx-2 d-flex justify-content-between"
                   :class="{ 'selected-week': week.id === selectedWeekId }">
                   <span class="btn" style="font-weight: 700; font-size: 13px;">
-                    {{ week.week_name }} Assessment
-                    <span v-if="week.id === selectedWeekId">
-                      <img src="/images/checked_icon.png" class="selectedWeekId" alt="Image" />
-                    </span>
+                    {{ week.week_name }}
+                  </span>
+                  <span v-if="week.id === selectedWeekId" class="text-right pr-2 pt-1">
+                    <img src="/images/checked_icon.png" class="selectedWeekId" alt="Image" />
                   </span>
 
                 </div>
@@ -352,6 +350,7 @@ import PageTitle from "@/Layout/Components/PageTitle";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import Pagination from "@/Layout/Components/Pagination";
 import VueElementLoading from "vue-element-loading";
+import vueEasyPrint from "vue-easy-print";
 
 import vSelect from "vue-select";
 import {
@@ -381,7 +380,7 @@ export default {
     Pagination,
     "font-awesome-icon": FontAwesomeIcon,
     VueElementLoading,
-    vueEasyPrint,
+    'vue-easy-print' : vueEasyPrint,
   },
 
   props: {
@@ -704,6 +703,10 @@ export default {
 
 .selected-week {
   background-color: #7DB117 !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  padding-left: 20px !important;
+  padding-right: 20px !important;
 }
 
 .selectedWeekId {
