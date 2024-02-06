@@ -152,15 +152,15 @@
                                 </div> -->
                             <div class="card-body">
                                 <p class="qr">Questions {{ currentQuestionIndex }} / {{ quizProp.questions.length }}</p>
-                                <div class="question">
+                                <!-- <div class="question">
                                     <div>
                                         <h3 class="q-title">
                                             <span class="qm">?</span>
                                         </h3>
                                     </div>
-                                </div>
+                                </div> -->
 
-                                <div class="row mt-5">
+                                <div class="row">
                                     <div class="col-md-12">
                                         <div v-for="(q, index) in questionItems" :key="index">
                                             <multipleChoiceTiles v-if="q.style.name == 'Multiple Choice (Tiles)'"
@@ -844,12 +844,12 @@ export default {
     transform: translateY(-20px);
 }
 
-:deep .q_multi_choice {
-    position: absolute;
-    top: -91px;
-    left: -63px;
-    color: #000000;
-}
+// :deep .q_multi_choice {
+//     position: absolute;
+//     top: -91px;
+//     left: -63px;
+//     color: #000000;
+// }
 
 :deep .pe-7s-angle-left-circle {
     display: none !important;
@@ -894,12 +894,12 @@ export default {
         display: none;
     }
 
-    :deep .q_multi_choice {
-        position: absolute !important;
-        top: -91px !important;
-        left: 47px !important;
-        color: #000000 !important;
-    }
+    // :deep .q_multi_choice {
+    //     position: absolute !important;
+    //     top: -91px !important;
+    //     left: 47px !important;
+    //     color: #000000 !important;
+    // }
 
     .border-bottom-sm {
         border-bottom: 1px solid rgb(0, 0, 0, 0.2);
@@ -969,43 +969,43 @@ export default {
 
 }
 
-.qm {
-    background: #7DB117;
-    padding-left: 3px;
-    padding-right: 3px;
-    font-size: 20px !important;
-    height: fit-content;
-    font-weight: 800;
-    border-radius: 5px;
-    color: #f8f8f8;
-}
+// .qm {
+//     background: #7DB117;
+//     padding-left: 3px;
+//     padding-right: 3px;
+//     font-size: 20px !important;
+//     height: fit-content;
+//     font-weight: 800;
+//     border-radius: 5px;
+//     color: #f8f8f8;
+// }
 
-.qr {
-    font-family: Poppins;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 18px;
-    letter-spacing: 0px;
-    text-align: left;
-    color: #747171;
-}
+// .qr {
+//     font-family: Poppins;
+//     font-size: 14px;
+//     font-weight: 600;
+//     line-height: 18px;
+//     letter-spacing: 0px;
+//     text-align: left;
+//     color: #747171;
+// }
 
-.q-title {
-    font-family: Poppins;
-    font-size: 20px;
-    font-weight: 600;
-    line-height: 26px;
-    letter-spacing: 0px;
-    text-align: left;
-    color: #000000;
-}
+// .q-title {
+//     font-family: Poppins;
+//     font-size: 20px;
+//     font-weight: 600;
+//     line-height: 26px;
+//     letter-spacing: 0px;
+//     text-align: left;
+//     color: #000000;
+// }
 
-.question {
-    padding: 7px;
-    height: fit-content !important;
-    background: #E4ECD4;
-    border-radius: 8px;
-}
+// .question {
+//     padding: 7px;
+//     height: fit-content !important;
+//     background: #E4ECD4;
+//     border-radius: 8px;
+// }
 
 .bg-gray {
     background: #f8f8f8 !important;

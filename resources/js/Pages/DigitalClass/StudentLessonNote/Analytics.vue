@@ -21,7 +21,7 @@
         </div>
         <div class="col-lg-3 col-6">
             <div class="widget-heading ml-4" style="font-weight: 800;">
-                Rate Now
+                Rate Note
             </div>
             <!-- <rate :length="5" :value="4" :readonly="true" class="ratingstyle" /> -->
             <rate :length="5" :value="ratingValue" :ratedesc="['1', '2', '3', '4', '5']" @after-rate="saveRating" />
