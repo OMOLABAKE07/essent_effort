@@ -12,9 +12,14 @@
             <center>
                 <b-badge pill variant="info">{{question.mark}} Mark(s)</b-badge>
                 <!-- <i>Question {{index}}</i> -->
-                <h3 class="mb-5">
-                    <p class="q_multi_choice" v-html="question.question"></p>
-                </h3>
+                <div class="mb-5 question">
+					<div class="q-title my-auto">
+						<span class="qm">?</span>
+					</div>
+					<div>
+						<p class="q_multi_choice" v-html="question.question"></p>
+					</div>
+				</div>
                 <section>
                     <div class="row">
                         <div class="col-md-6 mb-4 mt-4" v-for="(op,index) in QuizOptionsData" :key="index">
@@ -106,6 +111,45 @@ export default {
 </script>
 
 <style lang="scss">
+
+.question{
+	padding: 7px;
+    height: fit-content !important;
+    background: #E4ECD4 !important;
+    border-radius: 8px;
+	display: flex !important;
+}
+.qr {
+    font-family: Poppins;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 18px;
+    letter-spacing: 0px;
+    text-align: left;
+    color: #747171;
+}
+
+.q-title {
+    font-family: Poppins;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 26px;
+    letter-spacing: 0px;
+    text-align: left;
+    color: #000000;
+}
+
+.qm {
+    background: #7DB117;
+    padding-left: 3px;
+    padding-right: 3px;
+    font-size: 20px !important;
+    height: fit-content;
+    font-weight: 800;
+    border-radius: 5px;
+    color: #f8f8f8;
+}
+
 .inputClass[type="radio"] {
 display: none;
 &:not(:disabled) ~ label {
@@ -117,7 +161,9 @@ display: none;
     box-shadow: none;
     cursor: not-allowed;
 }
+
 }
+
 .labelClass {
 height: 100%;
 display: block;

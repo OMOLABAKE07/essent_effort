@@ -152,13 +152,13 @@
                                 </div> -->
                             <div class="card-body">
                                 <p class="qr">Questions {{ currentQuestionIndex }} / {{ quizProp.questions.length }}</p>
-                                <div class="question">
+                                <!-- <div class="question">
                                     <div>
                                         <h3 class="q-title">
                                             <span class="qm">?</span>
                                         </h3>
                                     </div>
-                                </div>
+                                </div> -->
 
                                 <div class="row mt-5">
                                     <div class="col-md-12">
@@ -844,12 +844,12 @@ export default {
     transform: translateY(-20px);
 }
 
-:deep .q_multi_choice {
-    position: absolute;
-    top: -91px;
-    left: -63px;
-    color: #000000;
-}
+// :deep .q_multi_choice {
+//     position: absolute;
+//     top: -91px;
+//     left: -63px;
+//     color: #000000;
+// }
 
 :deep .pe-7s-angle-left-circle {
     display: none !important;
@@ -894,12 +894,12 @@ export default {
         display: none;
     }
 
-    :deep .q_multi_choice {
-        position: absolute !important;
-        top: -91px !important;
-        left: 47px !important;
-        color: #000000 !important;
-    }
+    // :deep .q_multi_choice {
+    //     position: absolute !important;
+    //     top: -91px !important;
+    //     left: 47px !important;
+    //     color: #000000 !important;
+    // }
 
     .border-bottom-sm {
         border-bottom: 1px solid rgb(0, 0, 0, 0.2);

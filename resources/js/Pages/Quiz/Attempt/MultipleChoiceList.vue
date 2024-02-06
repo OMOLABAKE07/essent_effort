@@ -12,9 +12,12 @@
             <center>
                 <b-badge pill variant="info">{{question.mark}} Mark(s)</b-badge>
                 <!-- <i>Question {{index}}</i> -->
-                <h3 class="mb-5">
-                    <p class="q_multi_choice" v-html="question.question"></p>
-                </h3>
+				<div class="mb-5 question">
+						<h3 class="q-title">
+							<span class="qm">?</span>
+						</h3>
+						<p class="q_multi_choice" v-html="question.question"></p>
+					</div>
                 <section>                   
                     <div class="row">
                         <div class="col-md-6 mb-3 list__item"  v-for="(op,index) in QuizOptionsData" :key="index">
@@ -111,6 +114,43 @@ $accent-color: #46a910;
 // .list {
 // 	flex: 0 0 20rem;
 // }
+
+.question{
+	padding: 7px;
+    height: fit-content !important;
+    background: #E4ECD4 !important;
+    border-radius: 8px;
+}
+.qr {
+    font-family: Poppins;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 18px;
+    letter-spacing: 0px;
+    text-align: left;
+    color: #747171;
+}
+
+.q-title {
+    font-family: Poppins;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 26px;
+    letter-spacing: 0px;
+    text-align: left;
+    color: #000000;
+}
+
+.qm {
+    background: #7DB117;
+    padding-left: 3px;
+    padding-right: 3px;
+    font-size: 20px !important;
+    height: fit-content;
+    font-weight: 800;
+    border-radius: 5px;
+    color: #f8f8f8;
+}
 
 .list__item {
     position: relative;
