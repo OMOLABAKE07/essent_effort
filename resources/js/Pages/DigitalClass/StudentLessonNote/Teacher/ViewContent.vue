@@ -288,7 +288,7 @@
                                     border: 4px solid #cae0b7;
                                     border-top: none;
                                   ">
-                                  <div class="input-group mb-1" style="background-color: #cae0b7">
+                                  <!-- <div class="input-group mb-1" style="background-color: #cae0b7">
                                     <div class="input-group-prepend mr-1" style="border-right: 4px solid white">
                                       <span class="btn px-5" style="
                                           background-color: #f19638;
@@ -340,7 +340,7 @@
                                         Lesson
                                       </h6>
                                     </div>
-                                  </div>
+                                  </div> -->
                                   <div ref="lessonContent">
                                     <!-- {{ content[0] }} -->
                                     <VueDocPreview :value="content[0]" type="office" />
