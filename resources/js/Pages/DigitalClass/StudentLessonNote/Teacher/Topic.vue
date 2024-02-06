@@ -350,7 +350,6 @@ import PageTitle from "@/Layout/Components/PageTitle";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import Pagination from "@/Layout/Components/Pagination";
 import VueElementLoading from "vue-element-loading";
-import vueEasyPrint from "vue-easy-print";
 
 import vSelect from "vue-select";
 import {
