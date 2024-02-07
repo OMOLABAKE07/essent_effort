@@ -14,147 +14,171 @@
         <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
         <div class="button-container">
           <button @click="toggleContent" class="mobile-toggle-button btn-success btn-sm">
-            Take Assessment
+            View Topic Assessment
           </button>
         </div>
+        <div class="card mx-auto mb-3" style="width: 70% !important;">
 
+          <div class="p-2 m-4 mobile-dropdown-content">
+            <div class="">
+              <div style="background-color: #0b6914" class="p-3 text-center">
+                <h1 style="font-size: 15px; color: white">Weekly Topic Assessment</h1>
+              </div>
+              <div class="p-2" style="background-color: #fdf0d3; border: 2px dotted black">
+                <p style="font-size: 12px">
+                  <span style="color: black; font-weight: 700">Note:</span>
+                  Click on each button to view weekly topic assessment.
+                </p>
+              </div>
+
+              <div class="p-2">
+                <div v-for="(topics, ind) in weeks_topic" :key="ind" style="background-color: #d6dbd4"
+                  class="mb-1 mx-2 text-center" :class="{ 'selected-week': ind + 1 === selectedWeekId }">
+                  <span class="btn" @click="getQuestions(topics.id, topics.topic, ind + 1)"
+                    style="font-weight: 700; font-size: 15px">
+                    {{ topics.topic }} Assessment
+                    <span v-if="ind + 1 === selectedWeekId" class="text-right">
+                      <img src="/images/checked_icon.png" class="selectedWeekId" alt="Image" />
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="row">
           <div class="col-md-9">
-            <div class="card">
-              <div class="card-header d-flex justify-content-between shadow-sm p-4 px-2 py-4" style="
-                  background-color: #fafffc !important;
-                  border-bottom: 3px solid gainsboro !important;
-                  padding-top: 25px !important;
-                  padding-bottom: 25px !important;
+            <div class="text-right mb-2">
+          <button class="btn btn-alternate" @click="printDemo">
+            <i class="fa fa-print" style="
+                  font-size: 14px;
+                  color: #038700 !important;
+                  font-weight: 500 !important;
                 ">
-                <div class="text-left">
-                  <strong style="
-                      font-size: 13px;
-                      color: #000000 !important;
-                      font-weight: 500 !important;
-                    ">Week 2 Assessment Questions</strong>
-                </div>
-                <!-- <div class="text-center">
-                  <strong style="
-                      font-size: 13px;
-                      color: #000000 !important;
-                      font-weight: 500 !important;
-                      
-                    ">Time Frame : 2:00</strong>
-                </div> -->
-                <div class="text-right">
-                  <button class="btn btn">
-                    <i class="fa fa-print" style="
-                        font-size: 14px;
-                        color: #038700 !important;
-                        font-weight: 500 !important;
-                      "></i>&nbsp;&nbsp;<strong style="
+            </i>&nbsp;&nbsp;
+            <strong style="
+                color: #ffff !important;
+                font-size: 13px;
+                font-weight: 500 !important;
+              ">Print
+            </strong>
+          </button>
+        </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-9">
+
+            <vue-easy-print tableShow ref="easyPrint">
+              <div class="card">
+                <div class="card-header d-flex justify-content-between shadow-sm p-4 px-2 py-4" style="
+                    background-color: #fafffc !important;
+                    border-bottom: 3px solid gainsboro !important;
+                    padding-top: 25px !important;
+                    padding-bottom: 25px !important;
+                  ">
+                  <div class="text-left">
+                    <strong style="
                         font-size: 13px;
                         color: #000000 !important;
                         font-weight: 500 !important;
-                      ">Print</strong>
-                  </button>
-                </div>
-                <div class="text-right">
-                  <button class="btn btn-sm btn-white p-1" style="
-                          font-size: 17px;
-                          background-color: #f6f9f2 !important;
-                        " @click="goBack">
-                    <i class="fa fa-arrow-left mr-2"></i>Back
-                  </button>
-                </div>
-              </div>
-              <div class="card-body">
-                <!-- <p class="qr"><i class="fa fa-pen"></i> Questions 1 / 5</p> -->
-                <div class="">
-                  <div>
-                    <div class="row">
-                      <div class="col-md-12">
-                        <b-card header-tag="header" v-for="(c, index) in breakDown" :key="index" class="mb-5">
-                          <div class="card mb-3 p-2 " style="border-radius: 20px; background-color: #c0dcb9;">
-                            <p class="text-center my-auto" style="font-weight: 800; font-size: 14px;">
-                              {{ c.subtopic }}
-                            </p>
-                          </div>
-                          <div class="" v-for="(q, ind) in c.questions" :key="ind"
-                            style="margin-left: 10px; margin-right: 10px;">
-                            <div>
-                              <!-- <h6 class="mb-0">
-                                <b>Question {{ ind + 1 }} :</b>
-                              </h6>
-                              &nbsp; &nbsp; -->
-                              <!-- <b-badge pill variant="info"
-                              >{{ c.mark }} Mark(s)</b-badge
-                              > -->
-                              <!-- <span style="background-color: #7DB117; font-size: 15px; font-weight: 600;" class="p-1 px-2 mr-2 text-white">
-                                <b>{{ ind + 1 }}</b>
-                              </span> -->
+                      ">Week {{ weekId }} Assessment Questions</strong>
+                  </div>
+                  <!-- <div class="text-center">
+                    <strong style="
+                        font-size: 13px;
+                        color: #000000 !important;
+                        font-weight: 500 !important;
+                        
+                      ">Time Frame : 2:00</strong>
+                  </div> -->
 
-                              <div class="card-header p-0 mb-2">
-                                <h6 class="mb-0"><b>Question {{ ind + 1 }}</b></h6> &nbsp; &nbsp; <b-badge pill
-                                  variant="info">{{ q.mark }} Mark(s)</b-badge>
-                              </div>
-                              <!-- <b-card-text v-html="q.question" style="font-size: 16px !important; font-weight: 600; display: inline-block;">
-                              </b-card-text> -->
-                              <p v-html="q.question" style="font-size: 16px !important"></p>
+                </div>
+                <div class="card-body">
+                  <!-- <p class="qr"><i class="fa fa-pen"></i> Questions 1 / 5</p> -->
+                  <div class="">
+                    <div>
+                      <div class="row">
+                        <div class="col-md-12">
+                          <b-card header-tag="header" v-for="(c, index) in breakDown" :key="index" class="mb-5">
+                            <div class="card mb-3 p-2 " style="border-radius: 20px; background-color: #c0dcb9;">
+                              <p class="text-center my-auto" style="font-weight: 800; font-size: 14px;">
+                                {{ c.subtopic }}
+                              </p>
                             </div>
-                            <div class="separator">answer choices</div>
-                            <div class="row mt-3 mb-3">
-                              <div class="col-md-6 mb-3" v-for="(op, index) in JSON.parse(q.options)" :key="index">
-                                <div tabindex="0" class="center-elem breakdown">
-                                  <!-- <div v-if="op.status == true" class="ml-0 mr-3"><b-badge pill  variant="success"><i class="pe-7s-check"></i></b-badge></div> -->
-                                  <div v-if="op.status == true"
-                                    class="ml-0 mr-3 badge badge-dot badge-dot-xl badge-success">
-                                  </div>
-                                  <div v-if="op.status == false" class="ml-0 mr-3 badge badge-dot badge-dot-xl" :class="{
+                            <div class="" v-for="(q, ind) in c.questions" :key="ind"
+                              style="margin-left: 10px; margin-right: 10px;">
+                              <div>
+                                <!-- <h6 class="mb-0">
+                                  <b>Question {{ ind + 1 }} :</b>
+                                </h6>
+                                &nbsp; &nbsp; -->
+                                <!-- <b-badge pill variant="info"
+                                >{{ c.mark }} Mark(s)</b-badge
+                                > -->
+                                <!-- <span style="background-color: #7DB117; font-size: 15px; font-weight: 600;" class="p-1 px-2 mr-2 text-white">
+                                  <b>{{ ind + 1 }}</b>
+                                </span> -->
+
+                                <div class="card-header p-0 mb-2">
+                                  <h6 class="mb-0"><b>Question {{ ind + 1 }}</b></h6> &nbsp; &nbsp; <b-badge pill
+                                    variant="info">{{ q.mark }} Mark(s)</b-badge>
+                                </div>
+                                <!-- <b-card-text v-html="q.question" style="font-size: 16px !important; font-weight: 600; display: inline-block;">
+                                </b-card-text> -->
+                                <p v-html="q.question" style="font-size: 16px !important"></p>
+                              </div>
+                              <div class="separator">answer choices</div>
+                              <div class="row mt-3 mb-3">
+                                <div class="col-md-6 mb-3" v-for="(op, index) in JSON.parse(q.options)" :key="index">
+                                  <div tabindex="0" class="center-elem breakdown">
+                                    <!-- <div v-if="op.status == true" class="ml-0 mr-3"><b-badge pill  variant="success"><i class="pe-7s-check"></i></b-badge></div> -->
+                                    <div v-if="op.status == true"
+                                      class="ml-0 mr-3 badge badge-dot badge-dot-xl badge-success"></div>
+                                    <div v-if="op.status == false" class="ml-0 mr-3 badge badge-dot badge-dot-xl" :class="{
                                       'badge-secondary': op.status == false,
                                       'badge-danger':
                                         c.chosen_opton == index &&
                                         op.status == false,
-                                    }">
-                                  </div>
-                                  <div :class="{
-                                    'correct-answer': op.status == true,
-                                    'wrong-answer':
-                                      c.chosen_opton == index &&
-                                      op.status == false,
+                                    }"></div>
+                                    <div :class="{
+                                      'correct-answer': op.status == true,
+                                      'wrong-answer':
+                                        c.chosen_opton == index &&
+                                        op.status == false,
                                       'text-underline': c.chosen_opton == index,
-                                    }" v-html="op.text">
+                                    }" v-html="op.text"></div>
+                                    <h3 class="mt-2 mr-2 ml-2" v-if="op.shape">
+                                      {{ op.shape }}
+                                    </h3>
+                                    <i class="pe-7s-check ml-2" style="
+                                      color: #3ac47d;
+                                      font-weight: bolder !important;
+                                    " v-if="op.status == true"></i>
+                                    <i class="pe-7s-close-circle ml-2" style="
+                                      color: #d92550;
+                                      font-weight: bolder !important;
+                                    " v-if="c.chosen_opton == index &&
+                                      op.status == false
+                                      "></i>
                                   </div>
-                                  <h3 class="mt-2 mr-2 ml-2" v-if="op.shape">
-                                    {{ op.shape }}
-                                  </h3>
-                                  <i class="pe-7s-check ml-2" style="
-                                    color: #3ac47d;
-                                    font-weight: bolder !important;
-                                    " v-if="op.status == true">
-                                  </i>
-                                  <span v-if="op.status==true">(
-                                    <span  style="color: #7eb217;">correct answer</span>)
-                                  </span>
-                                  <i class="pe-7s-close-circle ml-2" style="
-                                    color: #d92550;
-                                    font-weight: bolder !important;
-                                  " v-if="c.chosen_opton == index &&
-                                    op.status == false
-                                    "></i>
                                 </div>
                               </div>
                             </div>
-                          </div>
-                        </b-card>
+                          </b-card>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
+
+
+                <!-- <div class="card-footer">
+                  <pagination :links="breakDown.links" v-on:fetchDataFrom="getNextPage($event)">
+                  </pagination>
+                </div> -->
               </div>
-
-
-              <!-- <div class="card-footer">
-                <pagination :links="breakDown.links" v-on:fetchDataFrom="getNextPage($event)">
-                </pagination>
-              </div> -->
-            </div>
+            </vue-easy-print>
           </div>
           <div class="col-md-3 large-dropdown-content">
             <div style="background-color: #0b6914" class="p-2 text-center">
@@ -164,9 +188,8 @@
             </div>
             <div class="p-2" style="background-color: #fdf0d3; border: 2px dotted black">
               <p style="font-size: 12px">
-                <span style="color: black; font-weight: 700">Note:</span> You
-                must finish the previous assessment before you can assess the
-                next.
+                <span style="color: black; font-weight: 700">Note:</span>
+                Click on each button to view weekly topic assessment.
               </p>
             </div>
 
@@ -177,41 +200,15 @@
                   <span class="btn" @click="getQuestions(topics.id, topics.topic, ind + 1)"
                     style="font-weight: 700; font-size: 13px">
                     {{ topics.topic }} Assess.
-                    <span v-if="ind + 1 === selectedWeekId">
-                      <img src="/images/checked_icon.png" class="selectedWeekId" alt="Image" />
-                    </span>
+                  </span>
+                  <span v-if="ind + 1 === selectedWeekId" class="text-right">
+                    <img src="/images/checked_icon.png" class="selectedWeekId" alt="Image" />
                   </span>
                 </div>
               </div>
             </div>
           </div>
-          <div class="p-2 mobile-dropdown-content">
-            <div class="col-md-3">
-              <div style="background-color: #0b6914" class="p-3 text-center">
-                <h1 style="font-size: 15px; color: white">Weekly Assessment</h1>
-              </div>
-              <div class="p-2" style="background-color: #fdf0d3; border: 2px dotted black">
-                <p style="font-size: 12px">
-                  <span style="color: black; font-weight: 700">Note:</span>
-                  You must finish the previous assessment before you can assess
-                  the next.
-                </p>
-              </div>
 
-              <div class="p-2">
-                <div v-for="(topics, ind) in weeks_topic" :key="ind" style="background-color: #d6dbd4"
-                  class="mb-1 mx-2 text-center" :class="{ 'selected-week': ind + 1 === selectedWeekId }">
-                  <span class="btn" @click="getQuestions(topics.id, topics.topic, ind + 1)"
-                    style="font-weight: 700; font-size: 15px">
-                    {{ topics.topic }} Assessment
-                    <span v-if="ind + 1 === selectedWeekId">
-                      <img src="/images/checked_icon.png" class="selectedWeekId" alt="Image" />
-                    </span>
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -233,6 +230,7 @@ import moment from "moment";
 import JwPagination from "jw-vue-pagination";
 import Pagination from "@/Layout/Components/Pagination";
 Vue.component("jw-pagination", JwPagination);
+import vueEasyPrint from "vue-easy-print";
 
 import Trend from "vuetrend";
 
@@ -261,6 +259,7 @@ export default {
     trend: Trend,
     Spinner,
     Pagination,
+    'vue-easy-print': vueEasyPrint,
   },
   props: {
     classDescId: String,
@@ -295,11 +294,9 @@ export default {
     };
   },
   methods: {
-
-    goBack() {
-      window.history.back();
+    printDemo() {
+      this.$refs.easyPrint.print();
     },
-
     toggleCollapse() {
       this.displayDiv = !this.displayDiv;
     },
