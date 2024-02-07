@@ -67,18 +67,12 @@ export default {
       axios
         .post(url, payload)
         .then(({ data }) => {
-          this.$emit("changeImg");
-          console.log(data, 32);
-          // this.$emit("imageUploaded");
-
+          this.$emit("update-image");
           this.instLoading = false;
           this.closeMe();
           toastr["success"](this.getMessage("SuccessMessage"), "Success");
         })
         .catch((err) => {
-          this.instLoading = false;
-        })
-        .finally(() => {
           this.instLoading = false;
         });
     },
@@ -87,8 +81,6 @@ export default {
     },
     closeMe() {
       this.my_modal.hide("change-pic");
-      // this.getPaginatedStudents();
-      // this.reloadPage();
     },
   },
 };
