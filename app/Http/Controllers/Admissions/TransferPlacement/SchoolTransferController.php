@@ -61,43 +61,42 @@ class SchoolTransferController extends Controller
     public function get_applicant(Request $request)
     {
 
-        try{
+        try {
 
-        $user = auth()->user();
-        $applicant = '';
-        if (empty($request->filters["admission_transfer"])) {
-            return [];
-        }
+            $user = auth()->user();
+            $applicant = '';
+            if (empty($request->filters["admission_transfer"])) {
+                return [];
+            }
 
-        if ($user->user_type_id != 4) {
+            if ($user->user_type_id != 4) {
 
-            $applicant = PaymentSlot::with(['applicants' => function ($q) use ($request) {
-                $q->with(['admission', 'transfer_placement']);
-                $q->where('admission_id', $request->filters["admission_transfer"]);
-            }])->where([
-                'agent_user_id' => Auth::user()->id, 'admission_id' => $request->filters["admission_transfer"],
-                'status' => 'approved'
-            ]);
-        }
+                $applicant = PaymentSlot::with(['applicants' => function ($q) use ($request) {
+                    $q->with(['admission', 'transfer_placement']);
+                    $q->where('admission_id', $request->filters["admission_transfer"]);
+                }])->where([
+                    'agent_user_id' => Auth::user()->id, 'admission_id' => $request->filters["admission_transfer"],
+                    'status' => 'approved'
+                ]);
+            }
 
-        if ($user->user_type_id == 4) {
-            $applicant = PaymentSlot::with(['applicants' => function ($q) use ($request) {
+            if ($user->user_type_id == 4) {
+                $applicant = PaymentSlot::with(['applicants' => function ($q) use ($request) {
 
-                $q->with(['admission', 'transfer_placement']);
-                $q->where('admission_id', $request->filters["admission_transfer"]);
-                // $q->where('admission_id', $admission_id);
-            }])->where([
-                'admission_id' => $request->filters["admission_transfer"],
-                'status' => 'approved'
-            ]);
+                    $q->with(['admission', 'transfer_placement']);
+                    $q->where('admission_id', $request->filters["admission_transfer"]);
+                    // $q->where('admission_id', $admission_id);
+                }])->where([
+                    'admission_id' => $request->filters["admission_transfer"],
+                    'status' => 'approved'
+                ]);
 
-            $applicant->whereHas('applicants', function ($q) use ($user) {
-                $q->whereNotNull('learner_id');
-                $q->where('learner_id', $user->userid);
-            });
-        }
-
-        }catch(\Exception $e){
+                $applicant->whereHas('applicants', function ($q) use ($user) {
+                    $q->whereNotNull('learner_id');
+                    $q->where('learner_id', $user->userid);
+                });
+            }
+        } catch (\Exception $e) {
             return $e->getMessage();
         }
 
@@ -164,7 +163,7 @@ class SchoolTransferController extends Controller
         $adm = Admission::where('id', $request->admission_id)->first();
         if ($request->is_paid != 'yes') return response('Could not verify paymanet', 405);
         // if($request->is_completed == 'yes') return response('Form already submited', 405);
-        if ($adm->apply_status == 'inactive') return response('Admission is not open', 419);
+        if ($adm->status == 'inactive') return response('Admission is not open', 419);
 
         DB::transaction(function () use ($request) {
 
@@ -340,7 +339,7 @@ class SchoolTransferController extends Controller
                 if ($request->learners_id) {
                     $user = User::where('userid', $request->learners_id)->firstOrFail();
                     $duplicate = Applicant::where([
-						'is_paid'=> 'yes',
+                        'is_paid' => 'yes',
                         'learner_id' => $request->learners_id,
                         'admission_id' => $request->admission['id']
                     ])->count();
@@ -377,14 +376,14 @@ class SchoolTransferController extends Controller
                 // dd($adm);
                 $no = 'ST_' . explode('/', $adm->session->session_name)[1] . '_' . $adm->id . '_' . str_pad($app_num, 7, '0', STR_PAD_LEFT);
                 // dd($no);
-				$createApplicant = Applicant::where([
-					'user_id' => $user->id,
-					'admission_id' => $request->admission['id']
-				])->first();
+                $createApplicant = Applicant::where([
+                    'user_id' => $user->id,
+                    'admission_id' => $request->admission['id']
+                ])->first();
 
-				if(empty($duplicateApplicant)){
-					$createApplicant = new Applicant;
-				}
+                if (empty($duplicateApplicant)) {
+                    $createApplicant = new Applicant;
+                }
 
                 $createApplicant->form_number = $no;
                 $createApplicant->fname = $request->fname;

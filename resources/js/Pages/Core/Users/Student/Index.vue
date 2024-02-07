@@ -512,9 +512,11 @@
                               <div class="widget-content-wrapper">
                                 <div class="widget-content-left mr-3">
                                   <img
+                                    :src="
+                                      stu.image + '?timestamp=' + Date.now()
+                                    "
                                     width="42"
                                     height="50"
-                                    :src="stu.image"
                                     :alt="`student-img-${index}`"
                                     class="rounded"
                                   />
@@ -562,7 +564,11 @@
                                   <img
                                     width="42"
                                     height="50"
-                                    :src="stu.school_logo"
+                                    :src="
+                                      stu.school_logo +
+                                      '?timestamp=' +
+                                      Date.now()
+                                    "
                                     alt=""
                                     class="rounded"
                                   />
@@ -666,12 +672,12 @@
                                       $bvModal.show('change-pic');
                                       getCurrent(stu);
                                     "
-                                  >
-                                    <!-- v-if="
+                                    v-if="
                                       has_permission(
                                         'core.users.students.change_picture'
                                       )
-                                    " -->
+                                    "
+                                  >
                                     <i class="dropdown-icon lnr-inbox"></i>
                                     <span>Upload Passport</span>
                                   </button>
@@ -899,10 +905,7 @@
           img: edit_student.image,
           type: 'Student',
         }"
-        @update-image="
-          getPaginatedStudents(filters);
-          getAnalytics(filters);
-        "
+        @update-image="logResult"
       />
     </b-modal>
     <!-- End Profile picture modal@update-image="getPaginatedStudents(filters)" -->
