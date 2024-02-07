@@ -202,6 +202,8 @@ class ProfileController extends Controller
                     $user = User::where('id', $request->id)->first();
                     $user->image = uploadAvater($request->image, 'avatars/students/', $user->id);
                     $user->save();
+                    // dd($user);
+
                     $bece = Bece::where('learner_id', $user->userid)->first();
                     if ($bece) {
                         $bece->fname = $user->fname;
