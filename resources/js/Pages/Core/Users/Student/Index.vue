@@ -488,7 +488,10 @@
                   spinner="line-scale"
                   color="var(--primary)"
                 />
-                <div class="table-responsive-sm" v-if="students.data.length">
+                <div
+                  class="table-responsive-sm"
+                  v-if="students.data.length != 0"
+                >
                   <table class="table table-sm table-striped table-hover">
                     <thead>
                       <tr>
@@ -655,8 +658,8 @@
                                   tabindex="0"
                                   class="dropdown-item"
                                   @click="
-                                    $bvModal.show('change-pic');
                                     getCurrent(stu);
+                                    $bvModal.show('change-pic');
                                   "
                                   v-if="
                                     has_permission(
@@ -888,10 +891,10 @@
           img: edit_student.image,
           type: 'Student',
         }"
-        @update-image="getPaginatedStudents(filters)"
+        @changeImg="logResult"
       />
     </b-modal>
-    <!-- End Profile picture modal -->
+    <!-- End Profile picture modal@update-image="getPaginatedStudents(filters)" -->
   </div>
 </template>
 <script>
@@ -908,6 +911,7 @@ import VueElementLoading from "vue-element-loading";
 import ChangeImage from "../../../Auth/Profile/ChangeImage";
 import vSelect from "vue-select";
 import Change from "./Partials/Change";
+import { set } from "vue";
 import {
   faTrashAlt,
   faCheck,
@@ -969,9 +973,22 @@ export default {
       schoolId: this.$page.props.auth.school.id,
       return_to_backend: {},
       totalLin: "",
+      renderComponent: 0,
+      currentPg: 1,
+      d: false,
+      forceRerender: 0,
     };
   },
+  created() {
+    this.$forceUpdate();
+  },
+
   methods: {
+    logResult() {
+      this.getPaginatedStudents(this.filters);
+      location.reload();
+    },
+
     updateBeceSchool(user_id, admission_id) {
       this.$swal({
         icon: "warning",
@@ -1124,25 +1141,30 @@ export default {
       });
     },
     // method to get all teachers
-    getPaginatedStudents(fil = null, url = false) {
+    async getPaginatedStudents(filters = null, url = false) {
       this.loading = true;
       let uri = url ? url : this.route("core.users.students.paginated");
-      axios
-        .post(uri, { filters: fil })
+      const response = await axios
+        .post(uri, { filters: this.filters })
         .then((res) => {
+          this.renderComponent++;
+
           this.students = res.data.data;
           this.counts.total = res.data.total;
           this.counts.female_count = res.data.female_count;
           this.counts.male_count = res.data.male_count;
           this.return_to_backend = res.data.data.data;
+          // this.logResult();
         })
         .catch((err) => {})
         .finally(() => {
+          this.renderComponent++;
           this.loading = false;
         });
     },
     getNextPage(k) {
       this.getPaginatedStudents(this.filters, k);
+      this.currentPg = k;
     },
     closeMe() {
       this.$bvModal.hide("delete-student");
@@ -1436,9 +1458,21 @@ export default {
       this.getPaginatedStudents(this.filters);
     },
   },
+  // watch: {
+  //   "students.data": {
+  //     handler(newVal, oldVal) {
+  //       // React to changes in students.data
+  //       console.log("Students data changed:", newVal);
+  //       this.d = true;
+  //     },
+  //     deep: true, // If students.data is an object or array, set deep to true
+  //   },
+  // },
+
   computed: {},
   mounted() {
     this.getUserType();
+    this.$forceUpdate();
     this.getPaginatedStudents();
     this.fetchMoestLgas();
     this.getSchoolType();
