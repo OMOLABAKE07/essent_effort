@@ -464,7 +464,9 @@
                               <img
                                 width="42"
                                 height="50"
-                                :src="dt.school_logo"
+                                :src="
+                                  dt.school_logo + '?timestamp=' + Date.now()
+                                "
                                 alt=""
                                 class="rounded"
                               />
@@ -576,7 +578,7 @@
                               <img
                                 width="42"
                                 height="50"
-                                :src="dt.image"
+                                :src="dt.image + '?timestamp=' + Date.now()"
                                 alt=""
                                 class="rounded"
                               />

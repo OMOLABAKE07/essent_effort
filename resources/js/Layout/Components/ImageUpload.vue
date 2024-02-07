@@ -9,7 +9,10 @@
           class="mb-3"
         >
           <img v-if="url" :src="url" style="max-width: 70%; max-height: 70%" />
-          <img v-else-if="prev_img" :src="prev_img" />
+          <img
+            v-else-if="prev_img"
+            :src="prev_img + '?timestamp=' + Date.now()"
+          />
           <img
             v-else
             :src="
