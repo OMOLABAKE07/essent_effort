@@ -9,6 +9,7 @@ use App\Models\Student;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
@@ -49,7 +50,7 @@ class PrivateTransferController extends Controller
                 'transfer_type' => $request->transfer_type,
                 'session_term_id' => $active_session,
                 'class_school_id' => $request->class_school_id,
-                "from_status" => "released"
+                "from_status" => "pending"
             ]);
 
         return response()->json(['status' => "true", "message" => "Operation Successful"], 200);
@@ -76,15 +77,36 @@ class PrivateTransferController extends Controller
     public function release_student(Request $request, $school_id)
     {
         $user = User::where('id', $request->user_id)->first();
-
+        $released_by = Auth::user()->lname . ' ' . Auth::user()->fname;
+        // dd($released_by);
         $build_comment = [
-            'released_by' => $user->lname ." ".$user->fname." ".$user->mname,
+            // 'released_by' => $user->lname ." ".$user->fname." ".$user->mname,
+            'released_by' => $released_by,
+            'date_time' => Carbon::now(),
+            'user_id' => $user->id
+        ];
+        $transfer = PrivateTransfer::where(['user_id' => $request->user_id, 'prev_sch_id' => $school_id])->update([
+            'from_status' => 'released',
+            'comment' => $build_comment,
+        ]);
+
+        return response()->json(['status' => true, 'transfer' => $transfer], 200);
+
+    }
+
+    public function decline_student(Request $request, $school_id)
+    {
+        $user = User::where('id', $request->user_id)->first();
+        $released_by = Auth::user()->lname . ' ' . Auth::user()->fname;
+        $build_comment = [
+            // 'released_by' => $user->lname ." ".$user->fname." ".$user->mname,
+            'released_by' => $released_by,
             'date_time' => Carbon::now(),
             'user_id' => $user->id
         ];
 
         $transfer = PrivateTransfer::where(['user_id' => $request->user_id, 'prev_sch_id' => $school_id])->update([
-            'from_status' => 'released',
+            'from_status' => 'declined',
             'comment' => $build_comment,
         ]);
 
@@ -162,6 +184,7 @@ class PrivateTransferController extends Controller
             });
         }
 
+        
         $transfer = $transfer->paginate(20);
         return response()->json(['data' => $transfer, 'status' => true], 200);
     }

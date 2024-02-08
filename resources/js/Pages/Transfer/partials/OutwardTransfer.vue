@@ -120,8 +120,8 @@
                       <th>Transfer To</th>
                       <th>Class</th>
                       <th>Session</th>
-                      <th>From Status</th>
-                      <th>To Status</th>
+                      <th>Transfer Status</th>
+                      <!-- <th>To Status</th> -->
                       <th>Action</th>
                   </thead>
                   <tbody>
@@ -166,7 +166,10 @@
                                 </div>
                             </div>
                           </td>
-                          <td>
+                          <td v-if="user.class_school.class_description[0].class_programme[0].classess[0].division_id === 5">
+                             {{user.class_school && user.class_school.class_description[0].class_programme[0].classess[0].name}}  {{user.class_school && user.class_school.class_description[0].name}} ({{user.class_school && user.class_school.class_description[0].class_programme[0].programme[0].name}})
+                          </td>
+                          <td v-else>
                              {{user.class_school && user.class_school.class_description[0].class_programme[0].classess[0].name}}  {{user.class_school && user.class_school.class_description[0].name}}
                           </td>
                           <td>
@@ -177,11 +180,11 @@
                                   {{user.from_status}}
                               </span>
                           </td>
-                          <td>
+                          <!-- <td>
                               <span class="badge" :class="{'badge-info':user.to_status == 'pending', 'badge-danger' : user.to_status == 'declined', 'badge-success' : user.to_status == 'accept'}"  >
                                   {{user.to_status}}
                               </span>
-                          </td>
+                          </td> -->
                           <td>
                               <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
                                   <b-dropdown
@@ -192,7 +195,7 @@
                                   <span slot="button-content">
                                       <font-awesome-icon icon="th" />
                                   </span>
-                                  <div v-if="user.from_status == 'pending'">
+                                  <div v-if="user.from_status == 'pending' || user.from_status =='declined'">
                                       <button
                                       type="button"
                                       tabindex="0"
@@ -204,7 +207,31 @@
                                       ></i>
                                       <span>Release Student</span>
                                       </button>
+                                      <button v-if="user.from_status =='pending'"
+                                      type="button"
+                                      tabindex="0"
+                                      class="dropdown-item"
+                                      @click="declineStudent(user);"
+                                      >
+                                      <i
+                                          class="pe-7s-note icon-gradient bg-grow-early mr-2"
+                                      ></i>
+                                      <span>Decline Student</span>
+                                      </button>
                                   </div>
+                                  <!-- <div v-if="user.from_status == 'pending'">
+                                      <button
+                                      type="button"
+                                      tabindex="0"
+                                      class="dropdown-item"
+                                      @click="releaseStudent(user);"
+                                      >
+                                      <i
+                                          class="pe-7s-note icon-gradient bg-grow-early mr-2"
+                                      ></i>
+                                      <span>Release Student</span>
+                                      </button>
+                                  </div> -->
                                   </b-dropdown>
                               </div>
                           </td>
@@ -355,6 +382,38 @@ export default {
             }
           });
     },
+    declineStudent(data){
+         this.$swal({
+        icon: "warning",
+        title: "Decline Student",
+        text: "Are you sure you want to Perform this operation ?",
+        type: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes Continue!",
+        cancelButtonText: "No, Exit!",
+        cancelButtonColor: "#d92550",
+        showCloseButton: true,
+        showLoaderOnConfirm: true,
+        }).then((result) => {
+          if (result.value) {
+            this.loading = true;
+                let url = this.route("transfer.declineStudent", {school_id : this.$page.props.auth.school.id });
+                 axios.post(url, data)
+                    .then(res => {
+                        this.loading = false;
+                        toastr.success("Transfer Updated Successfully");
+                        this.getTransferHistory()
+                    }).catch(err => {
+                        this.loading = false;
+                        toastr.error("Unable to create student");
+                    }).finally(() => {this.loading = false})
+            } else {
+              this.$swal("Cancelled", "Operation Cancelled", "info");
+              this.loading = false;
+            }
+          });
+    },
+    
 
     getSchoolType() {
       var url = this.route("core.structure.school.type");
