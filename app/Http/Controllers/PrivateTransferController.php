@@ -10,6 +10,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
@@ -125,15 +126,34 @@ class PrivateTransferController extends Controller
     public function release_student(Request $request, $school_id)
     {
         $user = User::where('id', $request->user_id)->first();
-
+        $released_by = Auth::user()->lname . ' ' . Auth::user()->fname;
+        // dd($released_by);
         $build_comment = [
             'released_by' => $user->lname . " " . $user->fname . " " . $user->mname,
             'date_time' => Carbon::now(),
             'user_id' => $user->id
         ];
-
         $transfer = PrivateTransfer::where(['user_id' => $request->user_id, 'prev_sch_id' => $school_id])->update([
             'from_status' => 'released',
+            'comment' => $build_comment,
+        ]);
+
+        return response()->json(['status' => true, 'transfer' => $transfer], 200);
+    }
+
+    public function decline_student(Request $request, $school_id)
+    {
+        $user = User::where('id', $request->user_id)->first();
+        $released_by = Auth::user()->lname . ' ' . Auth::user()->fname;
+        $build_comment = [
+            // 'released_by' => $user->lname ." ".$user->fname." ".$user->mname,
+            'released_by' => $released_by,
+            'date_time' => Carbon::now(),
+            'user_id' => $user->id
+        ];
+
+        $transfer = PrivateTransfer::where(['user_id' => $request->user_id, 'prev_sch_id' => $school_id])->update([
+            'from_status' => 'declined',
             'comment' => $build_comment,
         ]);
 
@@ -214,31 +234,16 @@ class PrivateTransferController extends Controller
             });
         }
 
-        if (!is_null($request->input('filters.sch_cat'))) {
-            $transfer->whereHas('school', function ($query) use ($request) {
-                $query->where('school_category', $request->input('filters.sch_cat'));
+        if ($request->search) {
+            $transfer->where(function ($query) use ($request) {
+                $query->where('schools.school_code', 'like', '%' . $request->search . '%')
+                    ->orWhere('schools.school_name', 'like', '%' . $request->search . '%')
+                    ->orWhere('schools.school_email', 'like', '%' . $request->search . '%')
+                    ->orWhere('schools.school_phone', 'like', '%' . $request->search . '%')
+                    ->orWhere('userid', 'like', '%' . $request->search . '%');
             });
         }
-        $searchTerm = $request->input('filters.search');
-        $transfer->where(function ($query) use ($searchTerm) {
-            $query->where('fname', 'like', '%' . $searchTerm . '%')
-                ->orWhere('lname', 'like', '%' . $searchTerm . '%')
-                ->orWhere('email', 'like', '%' . $searchTerm . '%')
-                ->orWhere('users.userid', 'like', '%' . $searchTerm . '%')
-                ->orWhere(function ($query) use ($searchTerm) {
-                    $query->whereHas('school', function ($query) use ($searchTerm) {
-                        $query->where('school_name', 'like', '%' . $searchTerm . '%')
-                            ->where('school_code', 'like', '%' . $searchTerm . '%')
-                            ->where('school_email', 'like', '%' . $searchTerm . '%');
-                    })->orWhereHas('previous_school', function ($query) use ($searchTerm) {
-                        $query->where('school_name', 'like', '%' . $searchTerm . '%')
-                            ->where('school_code', 'like', '%' . $searchTerm . '%')
-                            ->where('school_email', 'like', '%' . $searchTerm . '%');
-                    });
-                });
-        });
 
-        // Pagination
         $transfer = $transfer->paginate(20);
 
         foreach ($transfer as $key => $t) {

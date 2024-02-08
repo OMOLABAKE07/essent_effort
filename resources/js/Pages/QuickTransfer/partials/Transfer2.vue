@@ -186,7 +186,7 @@
                 </div>
               </div>
               <div class="col-12 my-2">
-                <span class="mr-3 font-weight-bold">Please Confirm your details before you create an account</span> 
+                <span class="mr-3 font-weight-bold">ddddddPlease Confirm your details before you create an account</span> 
                 <button type="button" class="mr-2 btn btn-link btn-sm" @click.prevent="clearDetails">
                     No
                 </button>
