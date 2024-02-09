@@ -1,5 +1,8 @@
 <template>
   <div>
+    <div class="laert alert-info p-2 mb-3">
+      <h4 style="font-size: 13px; font-weight: 900;">Learner coming into your school</h4>
+    </div>
     <div class="content">
         <form @submit.prevent="getTransferHistory">
             <div class="row mb-3 p-3">

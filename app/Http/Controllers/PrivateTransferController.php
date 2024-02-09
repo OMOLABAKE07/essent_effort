@@ -140,6 +140,24 @@ class PrivateTransferController extends Controller
         return response()->json(['status' => true, 'transfer' => $transfer], 200);
     }
 
+    public function decline_student(Request $request, $school_id)
+    {
+        $user = User::where('id', $request->user_id)->first();
+
+        $build_comment = [
+            'released_by' => $user->lname . " " . $user->fname . " " . $user->mname,
+            'date_time' => Carbon::now(),
+            'user_id' => $user->id
+        ];
+
+        $transfer = PrivateTransfer::where(['user_id' => $request->user_id, 'prev_sch_id' => $school_id])->update([
+            'from_status' => 'declined',
+            'comment' => $build_comment,
+        ]);
+
+        return response()->json(['status' => true, 'transfer' => $transfer], 200);
+    }
+
 
 
     public function outwardHistory(Request $request, $school_id)
