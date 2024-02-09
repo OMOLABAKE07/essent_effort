@@ -144,11 +144,11 @@
                   <thead>
                       <th>#</th>
                       <th>User Details</th>
-                      <th>From</th>
+                      <th>Transfer From</th>
                       <th>Class</th>
                       <th>Session</th>
-                      <th>From Status</th>
-                      <th>To Status</th>
+                      <th>Transfer Status</th>
+                      <!-- <th>To Status</th> -->
                       <th>Action</th>
                   </thead>
                   <tbody>
@@ -193,8 +193,11 @@
                                 </div>
                             </div>
                           </td>
-                           <td>
-                            {{user.class_school && user.class_school.class_description[0].class_programme[0].classess[0].name}}  {{user.class_school && user.class_school.class_description[0].name}}
+                          <td v-if="user.class_school.class_description[0].class_programme[0].classess[0].division_id === 5">
+                             {{user.class_school && user.class_school.class_description[0].class_programme[0].classess[0].name}}  {{user.class_school && user.class_school.class_description[0].name}} ({{user.class_school && user.class_school.class_description[0].class_programme[0].programme[0].name}})
+                          </td>
+                          <td v-else>
+                             {{user.class_school && user.class_school.class_description[0].class_programme[0].classess[0].name}}  {{user.class_school && user.class_school.class_description[0].name}}
                           </td>
                           <td>
                               {{user.session_term && user.session_term.session.session_name}}({{user.session_term && user.session_term.term.term_name}})
@@ -204,11 +207,11 @@
                                   {{user.from_status}}
                               </span>
                           </td>
-                          <td>
+                          <!-- <td>
                               <span class="badge" :class="{'badge-info':user.to_status == 'pending', 'badge-danger' : user.to_status == 'declined', 'badge-success' : user.to_status == 'accept'}"  >
                                   {{user.to_status}}
                               </span>
-                          </td>
+                          </td> -->
                           <td>
                               <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
                                   <b-dropdown
@@ -235,7 +238,7 @@
                                   <div v-else class="text-center font-weight-bold">
                                     <span class="text-danger">Awaiting Approval</span>
                                   </div>
-                                  <div>
+                                  <!-- <div>
                                       <button
                                       tapproveTransferype="button"
                                       tabindex="0"
@@ -247,7 +250,7 @@
                                       ></i>
                                       <span>Details</span>
                                       </button>
-                                  </div>
+                                  </div> -->
                                   </b-dropdown>
                               </div>
                           </td>
@@ -263,7 +266,7 @@
     </div>
      <!-- Add student to  class -->
     <b-modal id="make-transfer" size="lg" hide-footer title="Make Transfer">
-      <Transfer :my_modal="this.$bvModal" :school_id="$page.props.auth.school.id" @transfer-created="getQuickTransferHistory()" />
+      <Transfer :my_modal="this.$bvModal" :school_id="$page.props.auth.school.id" @transfer-created="getTransferHistory()" />
     </b-modal>
 
      <!-- Add student to  class -->
@@ -283,7 +286,7 @@
             <pre v-if="user_info.comment">
                 {{ user_info.comment }}
             </pre>
-            <span>No Record Found</span>
+            <span v-else>No Record Found</span>
         </div>
     </div>
     </b-modal>

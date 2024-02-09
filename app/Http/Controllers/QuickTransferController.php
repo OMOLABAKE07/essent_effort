@@ -118,12 +118,29 @@ class QuickTransferController extends Controller
 
     public function getApplicantDetails($leaners_id, $school_id)
     {
-        $user = User::join('students as s', 's.user_id', 'users.id')
-            ->join('schools as sch', 'sch.id', 's.school_id')
-            ->where('users.userid', $leaners_id)
-            // ->where('s.school_id', $school_id)
-            ->select('sch.address as school_address','sch.*','sch.id as schid', 'users.*',  's.*')
-            ->first();        
+        // dd($leaners_id);
+        // $user = User::join('students as s', 's.user_id', 'users.id')
+        //     ->join('schools as sch', 'sch.id', 's.school_id')
+        //     ->where('users.userid', $leaners_id)
+        //     // ->where('s.school_id', $school_id)
+        //     ->select('sch.address as school_address','sch.*','sch.id as schid', 'users.*',  's.*')
+        //     ->first();   
+        //     dd($user); 
+            
+            // $user_class = Registration::join('users', 'users.id', 'registrations.user_id')
+            // ->join('class_schools as cs', 'cs.id', 'registrations.class')
+            // ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+            // ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+            // ->join('classes as cl', 'cl.id', 'cp.classes_id')
+            // ->where('users.userid', $leaners_id)
+            // ->select('sch.address as school_address','users.*', 'cl.name as class_name', 'cd.name as class_desc_name')
+            // ->get(); 
+            // dd($user_class); 
+        $user = Registration::whereHas('user', function ($q) use ($leaners_id) {
+            $q->where('userid', $leaners_id);
+        })->orderBy('session_term_id', 'desc')->first();
+
+        // dd($user->user->fname);
         return $user;
         
     }
@@ -171,7 +188,7 @@ class QuickTransferController extends Controller
                 'school_id' => $quickTransfer->to
             ]);
     
-            $quickTransfer->status = "approved";
+            $quickTransfer->status = "pending";
             $quickTransfer->save();
             
         });

@@ -1983,13 +1983,17 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
         */
     Route::prefix('transfer')->name('transfer.')->group(function () {
         Route::get('/', [PrivateTransferController::class, 'index'])->name('index');
+        Route::get('/admin-index', [PrivateTransferController::class, 'AdminIndex'])->name('admin_index');
+        Route::post('/change_status', [PrivateTransferController::class, 'change_status'])->name('change_status');
+        Route::post('/analytic_admin', [PrivateTransferController::class, 'analytic_admin'])->name('analytic_admin');
         Route::post('/outward-history/{school_id?}', [PrivateTransferController::class, 'outwardHistory'])->name('outward_history');
         Route::post('/inward-hsitory/{school_id?}', [PrivateTransferController::class, 'inWardHistory'])->name('inward_history');
         Route::post('/analytics/{school_id}', [PrivateTransferController::class, 'analytics'])->name('analytics');
         Route::post('/create/{school_id}', [PrivateTransferController::class, 'createTransfer'])->name('createTransfer');
         Route::post('/approve', [PrivateTransferController::class, 'approveTransfer'])->name('approveTransfer');
         Route::post('/release/{school_id}', [PrivateTransferController::class, 'release_student'])->name('releaseStudent');
-        /*
+        Route::post('/declineStudent/{school_id}', [PrivateTransferController::class, 'decline_student'])->name('declineStudent');
+        /*decline_student
         |----------------------------------------------------
         |   GATEWAY SETUP ROUTE
         |----------------------------------------------------
