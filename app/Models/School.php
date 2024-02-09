@@ -164,5 +164,9 @@ class School extends Model
     {
         return $this->belongsToMany(School::class, 'bece_catchement_areas',  'from_sch_id', 'to_sch_id');
     }
-    
+
+    public function registration()
+    {
+        return $this->hasMany(Registration::class, 'school_id', 'id');
+    }
 }

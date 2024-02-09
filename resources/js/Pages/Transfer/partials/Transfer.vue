@@ -1,209 +1,228 @@
 <template>
-<div class="main-card card">
-      <VueElementLoading
-        :active="loading"
-        spinner="line-scale"
-        color="var(--primary)"
-        />
-     <form @submit.prevent="createTransfer" enctype="multipart/form-data">
+  <form @submit.prevent="createTransfer" enctype="multipart/form-data">
+    <div class="main-card card mb-2">
+      <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
       <div class="card-body">
         <div class="alert alert-info shadow-sm" v-if="error_mssg">
-            <h4>{{error_mssg}}</h4>
-          </div>
+          <h4>{{ error_mssg }}</h4>
+        </div>
         <div class="row">
 
           <div class="col-md-12">
-            <div class="alert alert-info" >
-                <p class="font-weight-bold">Please enter your Learner's Id</p>
-                <div class="input-group">
-                    <div class="input-group-prepend">
-                    <span class="input-group-text">Learners Id</span>
-                    </div>
-                    <input
-                    type="text"
-                    class="form-control"
-                    v-model="form.learners_id"
-                    required
-                    />
-                    <div class="input-group-append">
-                    <button class="btn btn-primary" v-if="searchLoading" type="button" >
-                    <span class="fa fa-spinner fa-spin"></span>
-                    </button>
-                    <button class="btn btn-primary" type="button" v-else @click.prevent="getDetails(form.learners_id)">Search</button>
-                    </div>
+            <div class="alert alert-info">
+              <p class="font-weight-bold">Please enter your Learner's Id</p>
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">Learners Id</span>
                 </div>
+                <input type="text" class="form-control" v-model="form.learners_id" required />
+                <div class="input-group-append">
+                  <button class="btn btn-primary" v-if="searchLoading" type="button">
+                    <span class="fa fa-spinner fa-spin"></span>
+                  </button>
+                  <button class="btn btn-primary" type="button" v-else
+                    @click.prevent="getDetails(form.learners_id)">Search</button>
+                </div>
+              </div>
             </div>
           </div>
           <div v-if="details" class="my-3">
             <div class="row">
               <div class="col-md-3">
-                <img :src="details.image" alt="" class="w-100">
+                <img :src="details.user.image" alt="" class="w-100">
               </div>
               <div class="col-md-9">
                 <table class="table table-bordered table-sm">
                   <tr>
                     <th>Fullname</th>
-                    <th>{{ details.lname+' '+details.fname+' '+details.lname }}</th>
+                    <th>{{ details.user.lname + ' ' + details.user.fname }}</th>
                   </tr>
                   <tr>
                     <th>Date of Birth </th>
-                    <th>{{ details.dob }}</th>
+                    <th>{{ details.user.dob }}</th>
                   </tr>
                   <tr>
                     <th>Address</th>
-                    <th>{{ details.address }}</th>
+                    <th>{{ details.user.address }}</th>
                   </tr>
                   <tr>
                     <th>Current School</th>
-                    <th>{{ details.school_name }}</th>
+                    <th>{{ details.school.school_name }}</th>
                   </tr>
                   <tr>
                     <th>Gender</th>
-                    <th>{{ details.sex }}</th>
+                    <th>{{ details.user.sex }}</th>
+                  </tr>
+                  <tr>
+                    <th>Current Class</th>
+                    <!-- <th>{{ details.class_school.class_description[0].class_programme[0].programme[0].name}} {{ details.class_school.class_description[0].name }}</th> -->
+                    <th v-if="details.class_school.class_description[0].class_programme[0].classess[0].division_id === 5">
+                      {{ details.class_school &&
+                        details.class_school.class_description[0].class_programme[0].classess[0].name }}{{
+                        details.class_school
+                        && details.class_school.class_description[0].name }} ({{details.class_school && details.class_school.class_description[0].class_programme[0].programme[0].name}})
+                    </th>
+                    <th v-else>
+                      {{ details.class_school &&
+                        details.class_school.class_description[0].class_programme[0].classess[0].name }}{{
+                        details.class_school
+                        && details.class_school.class_description[0].name }}
+                    </th>
+                    
                   </tr>
                 </table>
-
-              </div>
-              <div class="col-12 my-3">
-                <div class="row" v-if="details">
-                    <!-- <div class="col-md-6 mb-3">
-                        <div class="input-group">
-                            <div class="input-group-prepend">
-                            <span class="input-group-text">LGA</span>
-                            </div>
-                            <select
-                            class="form-control custom-select"
-                            v-model="filters.lga"
-                            @change="
-                                getPaginatedSchools(filters)
-                            "
-                            >
-                            <option value="">-- choose one --</option>
-                            <option
-                                v-for="(lg, index) in localGovt"
-                                :key="index"
-                                :value="lg.id"
-                            >
-                                {{ lg.lganame }}
-                            </option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <div class="input-group">
-                            <div class="input-group-prepend">
-                            <span class="input-group-text">School Type</span>
-                            </div>
-                            <select
-                            class="form-control custom-select"
-                            v-model="filters.school_type_id"
-                            @change="
-                                getPaginatedSchools(filters)
-                            "
-                            >
-                            <option value="">-- choose type --</option>
-                            <option
-                                v-for="(typ, index) in school_type"
-                                :key="index"
-                                :value="typ.id"
-                            >
-                                {{ typ.type }}
-                            </option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                    <div class="input-group">
-                        <div class="input-group-prepend">
-                        <span class="input-group-text">School Cat.</span>
-                        </div>
-                        <select
-                        class="form-control custom-select"
-                        v-model="filters.school_category"
-                        @change="
-                            getPaginatedSchools(filters)
-                        "
-                        >
-                        <option value="">-- choose type --</option>
-                        <option value="public">Public</option>
-                        <option value="private">Private</option>
-                        </select>
-                    </div>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <div class="input-group">
-                        <div class="input-group-prepend">
-                            <span class="input-group-text">School</span>
-                        </div>
-                        <select
-                            class="form-control custom-select"
-                            v-model="form.to"
-                            @change="getSchoolProgrammes(form.to)"
-                        >
-                            <option value="">-- choose one --</option>
-                            <option
-                            v-for="(sch, index) in schools.data"
-                            :key="index+'w'"
-                            :value="sch.schid"
-                            >
-                            {{ sch.school_name }}
-                            </option>
-                        </select>
-                        </div>
-                    </div> -->
-                     <div class="col-md-6 mb-3">
-                        <div class="input-group">
-                            <div class="input-group-prepend">
-                                <span class="input-group-text" v-if="getProgrammeLoading == true"><i class="fa fa-spinner fa-pulse fa-1x"></i></span>
-                                <span class="input-group-text" v-else>Programmes</span>
-                            </div>
-                            <select
-                            class="form-control custom-select"
-                            v-model="filters.programme_id"
-                            @change="
-                               getClasses(filters.programme_id);
-                            "
-                            >
-                            <option value="">-- choose type --</option>
-                                <option v-for="program in my_programmes" :key="program.id" :value="program.id">
-                                    {{program.prog_code}}
-                                </option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-2">
-                        <div class="input-group">
-                            <div class="input-group-prepend">
-                                <span class="input-group-text" v-if="getClassesLoading == true"><i class="fa fa-spinner fa-pulse fa-1x"></i></span>
-                                <span class="input-group-text" v-else>Class</span>
-                            </div>
-                            <select class="form-control custom-select" v-model="form.class_school_id">
-                                <option value="">--Select Class--</option>
-                                <option v-for="cl_sch in class_school" :key="cl_sch.id" :value="cl_sch.id">{{cl_sch.name}}{{cl_sch.armname}}</option>
-                            </select>
-                        </div>
-                    </div>
+                <div class="col-12 my-2">
+                  <span class="mr-3 font-weight-bold">Please Confirm your details before you create an account</span>
+                  <button type="button" class="mr-2 btn btn-link btn-sm" @click.prevent="clearDetails">
+                    No
+                  </button>
+                  <button type="button" class="btn btn-primary btn-sm" @click.prevent="confirmDetails">
+                    Yes it's me
+                  </button>
                 </div>
               </div>
-              <div class="col-12 my-2">
-                <span class="mr-3 font-weight-bold">Please Confirm your details before you create an account</span>
-                <button type="button" class="mr-2 btn btn-link btn-sm" @click.prevent="clearDetails">
-                    No
-                </button>
-                <button type="button" class="btn btn-primary btn-sm" @click.prevent="confirmDetails">
-                    Yes it's me
-                </button>
+
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card"   v-if="details">
+      <div class="card-body">
+        <div class="">
+          <h6><i>For Admin Only</i></h6>
+        </div>
+        <div class="">
+
+          <div class="col-12 my-3">
+            <div class="row">
+              <!-- <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                <span class="input-group-text">LGA</span>
+                                </div>
+                                <select
+                                class="form-control custom-select"
+                                v-model="filters.lga"
+                                @change="
+                                    getPaginatedSchools(filters)
+                                "
+                                >
+                                <option value="">-- choose one --</option>
+                                <option
+                                    v-for="(lg, index) in localGovt"
+                                    :key="index"
+                                    :value="lg.id"
+                                >
+                                    {{ lg.lganame }}
+                                </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                <span class="input-group-text">School Type</span>
+                                </div>
+                                <select
+                                class="form-control custom-select"
+                                v-model="filters.school_type_id"
+                                @change="
+                                    getPaginatedSchools(filters)
+                                "
+                                >
+                                <option value="">-- choose type --</option>
+                                <option
+                                    v-for="(typ, index) in school_type"
+                                    :key="index"
+                                    :value="typ.id"
+                                >
+                                    {{ typ.type }}
+                                </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                            <span class="input-group-text">School Cat.</span>
+                            </div>
+                            <select
+                            class="form-control custom-select"
+                            v-model="filters.school_category"
+                            @change="
+                                getPaginatedSchools(filters)
+                            "
+                            >
+                            <option value="">-- choose type --</option>
+                            <option value="public">Public</option>
+                            <option value="private">Private</option>
+                            </select>
+                        </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">School</span>
+                            </div>
+                            <select
+                                class="form-control custom-select"
+                                v-model="form.to"
+                                @change="getSchoolProgrammes(form.to)"
+                            >
+                                <option value="">-- choose one --</option>
+                                <option
+                                v-for="(sch, index) in schools.data"
+                                :key="index+'w'"
+                                :value="sch.schid"
+                                >
+                                {{ sch.school_name }}
+                                </option>
+                            </select>
+                            </div>
+                        </div> -->
+              <div class="col-md-6 mb-3">
+                <div class="input-group">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text" v-if="getProgrammeLoading == true"><i
+                        class="fa fa-spinner fa-pulse fa-1x"></i></span>
+                    <span class="input-group-text" v-else>Programmes</span>
+                  </div>
+                  <select class="form-control custom-select" v-model="filters.programme_id" @change="
+                    getClasses(filters.programme_id);
+                  ">
+                    <option value="">-- choose type --</option>
+                    <option v-for="program in my_programmes" :key="program.id" :value="program.id">
+                      {{ program.prog_code }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6 mb-2">
+                <div class="input-group">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text" v-if="getClassesLoading == true"><i
+                        class="fa fa-spinner fa-pulse fa-1x"></i></span>
+                    <span class="input-group-text" v-else>Class</span>
+                  </div>
+                  <select class="form-control custom-select" v-model="form.class_school_id">
+                    <option value="">--Select Class--</option>
+                    <option v-for="cl_sch in class_school" :key="cl_sch.id" :value="cl_sch.id">
+                      {{ cl_sch.name }}{{ cl_sch.armname }}</option>
+                  </select>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-      <div class="d-block text-right card-footer">
-        <button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">Cancel</button>
-        <button type="submit" class="btn btn-primary btn-sm" v-if="confirm">Create Transfer</button>
-      </div>
-    </form>
-  </div>
+    </div>
+    <div class="d-block text-right card-footer">
+      <button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">Cancel</button>
+      <button type="submit" class="btn btn-primary btn-sm" v-if="confirm">Create Transfer</button>
+    </div>
+  </form>
 </template>
 <script>
 import VueMask from 'v-mask';
@@ -213,83 +232,83 @@ import vSelect from 'vue-select'
 import VueElementLoading from "vue-element-loading";
 
 export default {
-    components: {
+  components: {
     VueMask,
     ImageUpload,
     VueElementLoading,
     'v-select': vSelect,
   },
-  props:['my_modal', 'data'],
+  props: ['my_modal', 'data'],
   data() {
-      return {
-        form: {},
-          selected:{},
-          sch_n: '',
-          loading:false,
-          details:false,
-          confirm:false,
-          getClassesLoading: false,
-          getProgrammeLoading: false,
-          searchLoading:false,
-          filters: {},
-          localGovt: {},
-          school_adm_cat: {},
-          school_type: {},
-          schools: [],
-          error_mssg:"",
-          school_programmes:[],
-          my_programmes:[],
-          class_school:[],
-          getClassesLoading: false,
-      }
+    return {
+      form: {},
+      selected: {},
+      sch_n: '',
+      loading: false,
+      details: false,
+      confirm: false,
+      getClassesLoading: false,
+      getProgrammeLoading: false,
+      searchLoading: false,
+      filters: {},
+      localGovt: {},
+      school_adm_cat: {},
+      school_type: {},
+      schools: [],
+      error_mssg: "",
+      school_programmes: [],
+      my_programmes: [],
+      class_school: [],
+      getClassesLoading: false,
+    }
   },
 
   methods: {
     createTransfer() {
-        this.loading = true;
-        this.form.transfer_type = "intra";
-        let url = this.route("transfer.createTransfer", {school_id : this.$page.props.auth.school.id});
-        axios.post(url, this.form)
+      this.loading = true;
+      this.form.transfer_type = "intra";
+      let url = this.route("transfer.createTransfer", { school_id: this.$page.props.auth.school.id });
+      axios.post(url, this.form)
         .then(res => {
-            this.loading = false;
-            toastr.success("Transfer created Successfully");
-            this.$emit("transfer-created");
-            this.closeMe();
+          this.loading = false;
+          toastr.success("Transfer created Successfully");
+          this.$emit("transfer-created");
+          this.closeMe();
 
         }).catch(err => {
-            this.loading = false;
-            toastr.error("Unable to create student");
-        }).finally(() => {this.loading = false})
+          this.loading = false;
+          toastr.error("Unable to create student");
+        }).finally(() => { this.loading = false })
     },
-    getClasses(id){
-        this.getClassesLoading = true;
-          let url = this.route('api.get_school_classes', { programme_id : id });
-          axios.get(url)
-          .then(res => {
-              this.class_school = res.data.data;
-              this.getClassesLoading = false;
-          }).catch(err=>{
-              this.getClassesLoading = false;
-          })
+    getClasses(id) {
+      this.getClassesLoading = true;
+      let url = this.route('api.get_school_classes', { programme_id: id });
+      axios.get(url)
+        .then(res => {
+          this.class_school = res.data.data;
+          this.getClassesLoading = false;
+        }).catch(err => {
+          this.getClassesLoading = false;
+        })
     },
-    getDataImg(data){
-        this.form.image = data;
+    getDataImg(data) {
+      this.form.image = data;
     },
-     fetchMoestLgas() {
+    fetchMoestLgas() {
       let url = this.route('api.get_moest_lga')
       axios.get(url).then((res) => {
         this.localGovt = res.data
       })
     },
     getSchoolProgrammes(schid) {
-        this.getProgrammeLoading =  true;
-      let url = this.route('api.school_programme', {school_id:schid});
-        axios.get(url)
+      this.getProgrammeLoading = true;
+      let url = this.route('api.school_programme', { school_id: schid });
+      axios.get(url)
         .then(res => {
-            this.my_programmes = res.data.data;
-            this.getProgrammeLoading = false;
-        }).catch(err=>{
-            this.getProgrammeLoading = false;
+          this.my_programmes = res.data.data;
+          this.getProgrammeLoading = false;
+        }).catch(err => {
+          this.getProgrammeLoading = false;
         })
     },
     getSchoolType() {
@@ -297,10 +316,10 @@ export default {
       axios
         .get(url)
         .then((res) => {
-            // console.log(res.data.data);
+          // console.log(res.data.data);
           this.school_type = res.data.data
         })
-        .catch((err) => {})
+        .catch((err) => { })
     },
     getSchoolAdmissionCategory() {
       var url = this.route(
@@ -311,7 +330,7 @@ export default {
         .then((res) => {
           this.school_adm_cat = res.data.data
         })
-        .catch((err) => {})
+        .catch((err) => { })
     },
 
     getPaginatedSchools(filters = null, url = false) {
@@ -344,39 +363,42 @@ export default {
 
     getDetails(leaners_id) {
       this.searchLoading = true;
-       this.tableStatus = false;
+      this.tableStatus = false;
       axios
-          .get(route('quick_transfer.getApplicantDetails', {leaners_id : leaners_id, school_id : this.$page.props.auth.school.id}))
-          .then((res) => {
-            if(res.data){
-              this.details = res.data;
-              this.form.userid = leaners_id;
-              this.form.user_id = res.data.id;
-              this.form.dob = res.data.dob;
-              this.form.image = res.data.image;
-              this.form.prev_sch_id = res.data.schid;
+        .get(route('quick_transfer.getApplicantDetails', { leaners_id: leaners_id, school_id: this.$page.props.auth.school.id }))
+        .then((res) => {
+          if (res.data) {
+            this.details = res.data;
+            console.log(this.details, 333);
+            // console.log(this.details.user[0].fname, 333);
 
-              this.form.type = 'Screening Test';
-            }
-            else
-             toastr.error("User with the id "+leaners_id+" does not exist in this school","Ooops!!!");
+            this.form.userid = leaners_id;
+            this.form.user_id = res.data.user.id;
+            this.form.dob = res.data.user.dob;
+            this.form.image = res.data.user.image;
+            this.form.prev_sch_id = res.data.school.id;
 
-            this.tableStatus = true;
-            this.searchLoading = false;
-          })
-          .catch((err) => {
-            this.details = false;
-             this.tableStatus = false;
-            this.$swal("Error", "Network Issue.Pls try again ", "error");
-          })
-          .finally(() => {
-             this.searchLoading = false;
-            })
+            this.form.type = 'Screening Test';
+          }
+          else
+            toastr.error("User with the id " + leaners_id + " does not exist in this school", "Ooops!!!");
+
+          this.tableStatus = true;
+          this.searchLoading = false;
+        })
+        .catch((err) => {
+          this.details = false;
+          this.tableStatus = false;
+          this.$swal("Error", "Network Issue.Pls try again ", "error");
+        })
+        .finally(() => {
+          this.searchLoading = false;
+        })
     },
 
     getSchools(lga_id) {
       this.loading = true
-      let uri = this.route('core.structure.school.primary', { lga_id, school_type_id:this.school_type })
+      let uri = this.route('core.structure.school.primary', { lga_id, school_type_id: this.school_type })
       axios
         .post(uri)
         .then((res) => {
@@ -394,10 +416,10 @@ export default {
   },
   mounted() {
     this.form.sch_id = this.$page.props.auth.school.id
-      this.fetchMoestLgas();
-      this.getSchoolAdmissionCategory();
-      this.getSchoolType();
-      this.getSchoolProgrammes(this.$page.props.auth.school.id)
+    this.fetchMoestLgas();
+    this.getSchoolAdmissionCategory();
+    this.getSchoolType();
+    this.getSchoolProgrammes(this.$page.props.auth.school.id)
   },
 }
 </script>
