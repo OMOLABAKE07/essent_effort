@@ -10,10 +10,10 @@
 
           <div class="col-md-12">
             <div class="alert alert-info">
-              <p class="font-weight-bold">Please enter your Learner's Id</p>
+              <p class="font-weight-bold">Please enter your Learner's ID</p>
               <div class="input-group">
                 <div class="input-group-prepend">
-                  <span class="input-group-text">Learners Id</span>
+                  <span class="input-group-text">Learners ID</span>
                 </div>
                 <input type="text" class="form-control" v-model="form.learners_id" required />
                 <div class="input-group-append">
