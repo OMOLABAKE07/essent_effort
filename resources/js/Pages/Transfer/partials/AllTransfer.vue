@@ -317,7 +317,7 @@
                           </div>
                         </div>
                       </td>
-                      <td style="background-color: #eff2ef">
+                      <td>
                         <div class="widget-content p-0">
                           <div class="widget-content-wrapper">
                             <div class="widget-content-left mr-3">
