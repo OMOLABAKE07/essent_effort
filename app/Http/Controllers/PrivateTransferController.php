@@ -98,7 +98,7 @@ class PrivateTransferController extends Controller
             'transfer_type' => $request->transfer_type,
             'session_term_id' => $active_session,
             'class_school_id' => $request->class_school_id,
-            "from_status" => "released"
+            "from_status" => "pending"
         ]);
 
         return response()->json(['status' => "true", "message" => "Operation Successful"], 200);
