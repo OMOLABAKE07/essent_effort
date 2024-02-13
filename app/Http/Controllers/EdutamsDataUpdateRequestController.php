@@ -65,21 +65,23 @@ class EdutamsDataUpdateRequestController extends Controller
 		return response($data, 200);
 	}
 
-	public function analytics(Request $request){
+	public function analytics(Request $request)
+	{
 		$analytics = DataUpdaterequest::selectRaw('COUNT(*) as total_applicants,
 				SUM(CASE WHEN status= "processing" THEN 1 ELSE 0 END) as total_processing_applicants,
 				SUM(CASE WHEN status= "declined" THEN 1 ELSE 0 END) as total_declined_applicants,
 				SUM(CASE WHEN status= "approved" THEN 1 ELSE 0 END) as total_approved_applicants');
-			if ($request->has('filters')) {
-				if (!is_null($request->input('filters.session_id'))) {
-					$analytics->where('session_id',$request->input('filters.session_id'));
-				}
+		if ($request->has('filters')) {
+			if (!is_null($request->input('filters.session_id'))) {
+				$analytics->where('session_id', $request->input('filters.session_id'));
 			}
-			return $analytics->first();
+		}
+		return $analytics->first();
 	}
 
-	public function reverse($id){
-		$data = DataUpdaterequest::where('id',$id)->first();
+	public function reverse($id)
+	{
+		$data = DataUpdaterequest::where('id', $id)->first();
 		if (empty($data)) {
 			return response()->json(['message' => 'Record not found'], 400);
 		}
@@ -127,28 +129,29 @@ class EdutamsDataUpdateRequestController extends Controller
 			$updateUserRecord->mname = $post_data->mname;
 			$updateUserRecord->sex = $post_data->sex;
 			$updateUserRecord->address = $post_data->address;
+			$updateUserRecord->dob = $post_data->dob;
 			$updateUserRecord->lga_id = $post_data->lga_id;
 			$updateUserRecord->religion = $post_data->religion;
-			if(!empty($post_data->image)){
-				$updateUserRecord->image = $post_data->image ;
+			if (!empty($post_data->image)) {
+				$updateUserRecord->image = $post_data->image;
 			}
 			$updateUserRecord->save();
 			$updateUserRecord->fresh();
 			$applicant = Applicant::where('learner_id', $updateUserRecord->userid)->first();
 			$applicant->fname = $updateUserRecord->fname;
-		    $applicant->lname = $updateUserRecord->lname;
+			$applicant->lname = $updateUserRecord->lname;
 			$applicant->mname = $updateUserRecord->mname;
 			$applicant->gender = $updateUserRecord->gender;
 			$applicant->dob = $updateUserRecord->dob;
 			$applicant->address = $updateUserRecord->address;
 			$applicant->lga_id = $updateUserRecord->lga_id;
 
-			if(!empty($post_data->image)){
+			if (!empty($post_data->image)) {
 				$applicant->image = $updateUserRecord->image;
 			}
 
-	    $applicant->save();
-		$class_school = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
+			$applicant->save();
+			$class_school = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
 				->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
 				->select('class_schools.*')
 				->where(['cp.id' => $post_data->class_programme_id, 'class_schools.school_id' => $updateUserRecord->student->school_id])->first();
@@ -164,31 +167,30 @@ class EdutamsDataUpdateRequestController extends Controller
 				->update([
 					'class_school_id' => $class_school->id
 				]);
-
 		} else {
 			$data->declination_message = $request->message;
 			$data->status = "declined";
 			$data->save();
 			$post_data = $data->fresh();
 
-		    if(!empty($data->webhook_url)){
-			    //Connect to Edutams Basic using webhook url
-    			try {
-    				$getSchoolInfo = Http::withHeaders([
-    					'Content-Type' => 'application/json',
-    					'Accept' => 'application/json, text/plain, */*'
-    				])->post($data->webhook_url, $post_data->toArray());
-    				// $data=json_decode($getSchoolInfo->body(), true);
-    			} catch (\Throwable $th) {
-    				// dd($th->getMessage());
-    				$data = DataUpdaterequest::where([
-    					'id' => $request->id
-    				])->first()->update([
-    					'status' => 'processing',
-    					'declination_message' => ''
-    				]);
-    				return response()->json($th->getMessage(), 400);
-    			}
+			if (!empty($data->webhook_url)) {
+				//Connect to Edutams Basic using webhook url
+				try {
+					$getSchoolInfo = Http::withHeaders([
+						'Content-Type' => 'application/json',
+						'Accept' => 'application/json, text/plain, */*'
+					])->post($data->webhook_url, $post_data->toArray());
+					// $data=json_decode($getSchoolInfo->body(), true);
+				} catch (\Throwable $th) {
+					// dd($th->getMessage());
+					$data = DataUpdaterequest::where([
+						'id' => $request->id
+					])->first()->update([
+						'status' => 'processing',
+						'declination_message' => ''
+					]);
+					return response()->json($th->getMessage(), 400);
+				}
 			}
 
 
@@ -201,42 +203,42 @@ class EdutamsDataUpdateRequestController extends Controller
 	}
 
 
-    public function payment_receipt($transaction_id)
-    {
+	public function payment_receipt($transaction_id)
+	{
 
 
-        $data = DataUpdaterequest::leftJoin('schools', 'schools.id', 'data_update_requests.school_id')
+		$data = DataUpdaterequest::leftJoin('schools', 'schools.id', 'data_update_requests.school_id')
 			->join('users', 'users.userid', 'data_update_requests.userid')
-            ->join('new_transactions', 'new_transactions.paid_for', 'users.id')
-            ->where('transaction_reference_id', $transaction_id)
-            ->where('new_transactions.status', 'approved')
-            ->first();
+			->join('new_transactions', 'new_transactions.paid_for', 'users.id')
+			->where('transaction_reference_id', $transaction_id)
+			->where('new_transactions.status', 'approved')
+			->first();
 
-        $pdf = PDF::chunkLoadView('<html-separator/>', 'ce_payment_receipt', ['data' => $data]);
-        return $pdf->stream('document.pdf');
-    }
+		$pdf = PDF::chunkLoadView('<html-separator/>', 'ce_payment_receipt', ['data' => $data]);
+		return $pdf->stream('document.pdf');
+	}
 
 	public function get_paginated_records_client(Request $request)
 	{
-	    try{
+		try {
 
 
-		$school_id = $request->user()->teacher->school->id;
-		if (is_null($school_id)) {
-			return response()->json(['message' => 'Only SPA can Access This Page', 'status' => false], 500);
-		} else {
-			$data = DataUpdaterequest::with(['lga', 'school'])
-				// ->join('students as s', 's.school_id', 'data_update_requests.school_id')
-				->where('data_update_requests.school_id', $school_id);
-			if ($request->has('filters') && isset($request->filters['status'])) {
-				$data->where('status', $request->filters['status']);
+			$school_id = $request->user()->teacher->school->id;
+			if (is_null($school_id)) {
+				return response()->json(['message' => 'Only SPA can Access This Page', 'status' => false], 500);
+			} else {
+				$data = DataUpdaterequest::with(['lga', 'school'])
+					// ->join('students as s', 's.school_id', 'data_update_requests.school_id')
+					->where('data_update_requests.school_id', $school_id);
+				if ($request->has('filters') && isset($request->filters['status'])) {
+					$data->where('status', $request->filters['status']);
+				}
+				$data = $data->select('data_update_requests.*', 'data_update_requests.id as dup_id')->orderBy('data_update_requests.created_at', 'desc')->paginate(40);
+				return response()->json(['data' => $data, 'status' => true], 200);
 			}
-			$data = $data->select('data_update_requests.*', 'data_update_requests.id as dup_id')->orderBy('data_update_requests.created_at', 'desc')->paginate(40);
-			return response()->json(['data' => $data, 'status' => true], 200);
+		} catch (\Exception $e) {
+			return $e;
 		}
-	    }catch(\Exception $e){
-	        return $e;
-	    }
 	}
 
 	public function get_payment_schedule_for_change_of_data(Request $request)
@@ -270,10 +272,10 @@ class EdutamsDataUpdateRequestController extends Controller
 			'id' => $request->data["id"],
 		])->first();
 
-		$base64_image = $request->data["image"]??null;
-        if (!check_base64_image($base64_image)) {
-           	return response()->json(['status' => false, 'message' => "Image should be in base 64 format"], 500);
-        }
+		$base64_image = $request->data["image"] ?? null;
+		if (!check_base64_image($base64_image)) {
+			return response()->json(['status' => false, 'message' => "Image should be in base 64 format"], 500);
+		}
 		// $messg = auth()->user()->fname . auth()->user()->lname . " Changed Data update request status of " . $data->school->school_name . " to " . $request->status;
 		$data->update([
 			'fname' =>  $request->data["fname"],
@@ -287,7 +289,7 @@ class EdutamsDataUpdateRequestController extends Controller
 			'class_programme_id' =>  $request->data["class_programme_id"],
 			'class_name' =>  $request->data["class_name"],
 			'change_of_data_prove' => $this->fileUpload($request->data["file"], $path),
-			'image' => (!$base64_image) ? "https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png" : uploadAvater($base64_image, $path, $data->reference_id??uniqid())
+			'image' => (!$base64_image) ? "https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png" : uploadAvater($base64_image, $path, $data->reference_id ?? uniqid())
 		]);
 
 		if ($data) {
@@ -297,8 +299,9 @@ class EdutamsDataUpdateRequestController extends Controller
 		}
 	}
 
-	public function fileUpload($file){
-        $page_link = uniqid();
+	public function fileUpload($file)
+	{
+		$page_link = uniqid();
 		$imageName = "";
 		$data = explode(',', $file)[1];
 		$data = base64_decode($data);
@@ -470,8 +473,8 @@ class EdutamsDataUpdateRequestController extends Controller
 	{
 		$school_id = $request->user()->teacher->school->id;
 		$transaction = NewTransaction::join('students as s', 's.user_id', 'new_transactions.paid_for')
-		    ->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
-            ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+			->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+			->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
 			->where('s.school_id', $school_id)
 			->where('pn.code', "change_of_data_fee")
 			->select('*', 'new_transactions.status as status')
