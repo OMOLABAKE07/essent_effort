@@ -1,13 +1,17 @@
 <template>
-  <div class="main-card mb-3 card p-3">
+  <div class="card">
     <div class="card-body">
       <div class="row">
         <div class="col">
           <div class="box shadow-sm">
             <table class="table table-borderless">
               <th width="50%" class="border-right">
-                <span class="h5 text-primary">All Transfer</span>
+                <span class="h5 text-primary"
+                  >All <br />
+                  Transfer</span
+                >
               </th>
+              <br />
               <th width="50%">
                 <span class="h5 text-danger">{{
                   analytics.total_transfer || 0
@@ -20,8 +24,12 @@
           <div class="box shadow-sm">
             <table class="table table-borderless">
               <th width="50%" class="border-right">
-                <span class="h5 text-primary">Processed Transfer</span>
+                <span class="h5 text-primary"
+                  >Processed <br />
+                  Transfer</span
+                >
               </th>
+              <br />
               <th width="50%">
                 <span class="h5 text-danger">{{
                   analytics.processed_transfer || 0
@@ -34,7 +42,10 @@
           <div class="box shadow-sm">
             <table class="table table-borderless">
               <th width="50%" class="border-right">
-                <span class="h5 text-primary">Approved Transfer</span>
+                <span class="h5 text-primary"
+                  >Approved <br />
+                  Transfer</span
+                >
               </th>
               <th width="50%">
                 <span class="h5 text-danger">{{
@@ -48,7 +59,10 @@
           <div class="box shadow-sm">
             <table class="table table-borderless">
               <th width="50%" class="border-right">
-                <span class="h5 text-primary">Declined Transfer</span>
+                <span class="h5 text-primary"
+                  >Declined <br />
+                  Transfer</span
+                >
               </th>
               <th width="50%">
                 <span class="h5 text-danger">{{
@@ -60,7 +74,7 @@
         </div>
       </div>
       <!-- <form @submit.prevent="getTransferHistory"> -->
-      <div class="row mb-3">
+      <div class="row mb-3 mt-4">
         <div class="col-md-4 mb-2">
           <div class="input-group">
             <div class="input-group-prepend">
@@ -201,7 +215,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card mt-4 mb-3">
         <div class="card-body">
           <div class="row justify-content-center">
             <div class="col-md-12">
@@ -245,7 +259,7 @@
                       style="background-color: darkseagreen"
                       class="text-center"
                     >
-                      Release Status
+                      Transfer Status
                     </th>
                     <th style="background-color: darkseagreen">Action</th>
                   </thead>
@@ -673,13 +687,13 @@
             </div>
           </div>
         </div>
-        <div class="card-footer">
-          <pagination
-            :links="quickTransfer.links"
-            v-on:fetchDataFrom="getNextPage($event)"
-          ></pagination>
-        </div>
       </div>
+    </div>
+    <div class="card-footer">
+      <pagination
+        :links="quickTransfer.links"
+        v-on:fetchDataFrom="getNextPage($event)"
+      ></pagination>
     </div>
     <!-- Add student to  class -->
     <b-modal id="make-transfer" size="lg" hide-footer title="Make Transfer">
@@ -1029,5 +1043,16 @@ export default {
 <style scoped>
 .bordered td {
   border: 1px solid #8f98a0;
+}
+.box {
+  padding: 10px;
+  text-align: center;
+  background: white;
+  border-radius: 7px;
+  transition: all 0.5s linear;
+}
+.box:hover {
+  padding: 12px;
+  background: #fafff8;
 }
 </style>

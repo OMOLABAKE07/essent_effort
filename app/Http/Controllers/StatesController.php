@@ -77,7 +77,7 @@ class StatesController extends Controller
 
         $ministry_staff = $request->user()->ministry_staff ?? false;
 
-        if($ministry_staff && $ministry_staff->staff_type == 'zonal' && $ministry_staff->zonal_lga_id){
+        if ($ministry_staff && $ministry_staff->staff_type == 'zonal' && $ministry_staff->zonal_lga_id) {
             $state_lga->where('id', $ministry_staff->zonal_lga_id);
         }
 
