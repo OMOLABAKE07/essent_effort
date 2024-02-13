@@ -9,7 +9,7 @@
 
       <div class="pt-4">
         <div class="row">
-          <div class="col">
+          <div class="col mb-2">
             <div class="box shadow-sm">
               <table class="table table-borderless">
                 <th width="50%" class="border-right">
@@ -23,7 +23,7 @@
               </table>
             </div>
           </div>
-          <div class="col">
+          <div class="col mb-2">
             <div class="box shadow-sm">
               <table class="table table-borderless">
                 <th width="50%" class="border-right">
@@ -35,7 +35,7 @@
               </table>
             </div>
           </div>
-          <div class="col">
+          <div class="col mb-2">
             <div class="box shadow-sm">
               <table class="table table-borderless">
                 <th width="50%" class="border-right">
@@ -47,7 +47,7 @@
               </table>
             </div>
           </div>
-          <div class="col">
+          <div class="col mb-2">
             <div class="box shadow-sm">
               <table class="table table-borderless">
                 <th width="50%" class="border-right">
@@ -59,7 +59,7 @@
               </table>
             </div>
           </div>
-          <div class="col">
+          <div class="col mb-2">
             <div class="box shadow-sm">
               <table class="table table-borderless">
                 <th width="50%" class="border-right">

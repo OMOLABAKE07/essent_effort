@@ -2,7 +2,7 @@
   <div class="card">
     <div class="card-body">
       <div class="row">
-        <div class="col">
+        <div class="col mb-2">
           <div class="box shadow-sm">
             <table class="table table-borderless">
               <th width="50%" class="border-right">
@@ -20,7 +20,7 @@
             </table>
           </div>
         </div>
-        <div class="col">
+        <div class="col mb-2">
           <div class="box shadow-sm">
             <table class="table table-borderless">
               <th width="50%" class="border-right">
@@ -38,7 +38,7 @@
             </table>
           </div>
         </div>
-        <div class="col">
+        <div class="col mb-2">
           <div class="box shadow-sm">
             <table class="table table-borderless">
               <th width="50%" class="border-right">
@@ -55,7 +55,7 @@
             </table>
           </div>
         </div>
-        <div class="col">
+        <div class="col mb-2">
           <div class="box shadow-sm">
             <table class="table table-borderless">
               <th width="50%" class="border-right">
@@ -182,7 +182,7 @@
           ></v-select>
         </div> -->
         <!-- v-if="$page.props.auth.user.user_type_id == 1" -->
-        <div class="col-md-3">
+        <div class="col-md-3 mb-2">
           <div class="input-group">
             <div class="input-group-prepend">
               <span class="input-group-text">Search School</span>
@@ -205,7 +205,7 @@
           </div>
         </div>
 
-        <div class="col-md-3">
+        <div class="col-md-3 mb-2">
           <button
             class="btn btn-success px-5"
             @click="getTransferHistory(filters)"
