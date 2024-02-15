@@ -106,7 +106,7 @@
           </div>
         </div>
       </form>
-      <div class="main-card mb-3 card">
+      <div class="mb-3">
         <div class="card-header">
           <i
             class="header-icon lnr-laptop-phone icon-gradient bg-plum-plate"

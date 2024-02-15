@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CourseRegistration;
 use App\Models\PrivateTransfer;
 use App\Models\Registration;
+use App\Models\School;
 use App\Models\Student;
 use App\Models\User;
 use Carbon\Carbon;
@@ -78,23 +79,39 @@ class PrivateTransferController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function createTransfer(Request $request, $school_id)
+    public function createTransfer(Request $request, $school_id = null)
     {
+        $school_code = $request->current_school_code;
+        if (!is_null($school_code)) {
+            $school = School::where('school_code', $school_code)->first();
+            if (is_null($school)) return response()->json(['message' => 'school does not exist'], 500);
+        }
+        $prev_sch_code = $request->prev_sch_code;
+        if (!is_null($prev_sch_code)) {
+            $prev_sch = School::where('school_code', $prev_sch_code)->first();
+            if (is_null($prev_sch)) return response()->json(['message' => 'Previous school does not exist'], 500);
+        }
+        if (!is_null($request->learner_id)) {
+            $userid = User::where('userid', $request->learner_id)->first();
+            if (is_null($userid))  return response()->json(['message' => 'user does not exist'], 500);
+        }
+
         $active_session = getActiveSessionTerm()->id;
         $checkForDuplicate = PrivateTransfer::where([
-            'user_id' => $request->user_id,
-            'prev_sch_id' => $request->prev_sch_id,
-            'sch_id' => $request->sch_id,
+            'user_id' => $request->user_id ?? $userid->id,
+            'prev_sch_id' => $request->prev_sch_id ?? $prev_sch->id,
+            'sch_id' => $request->sch_id ?? $school->id,
             'transfer_type' => $request->transfer_type,
             'session_term_id' => $active_session,
         ])->count();
+
         if ($checkForDuplicate) {
             return response()->json(['status' => "false", "message" => "Record Already exist"], 200);
         }
         $quick_transfer = PrivateTransfer::create([
-            'user_id' => $request->user_id,
-            'prev_sch_id' => $request->prev_sch_id,
-            'sch_id' => $request->sch_id,
+            'user_id' => $request->user_id ?? $userid->id,
+            'prev_sch_id' => $request->prev_sch_id ?? $prev_sch->id,
+            'sch_id' => $request->sch_id ?? $school->id,
             'transfer_type' => $request->transfer_type,
             'session_term_id' => $active_session,
             'class_school_id' => $request->class_school_id,
@@ -311,5 +328,120 @@ class PrivateTransferController extends Controller
 
 
         return response()->json(['data' => $transferSchools->first()]);
+    }
+    public function api_ogsera_class_school(Request $request)
+    {
+        $school_code = $request->school_code;
+        $school = School::where('school_code', $school_code)->first();
+        if (is_null($school)) return response()->json(['message' => 'school does not exist'], 500);
+
+        $reg = $request->regData;
+
+        if (empty($reg['prog_code'])) return response()->json(['message' => 'program code must be included'], 500);
+
+        $string2 = $reg['prog_code'];
+
+        if ($string2 == 'JSS') {
+            $new_code = 'JS';
+        } else if ($string2 == 'SSS_SCIENCE') {
+            $new_code = 'SS_SCIENCE';
+        } else if ($string2 == 'SSS_HUMANITIES') {
+            $new_code = 'SS_HUMANITIES';
+        } else if ($string2 == 'SSS_BUSINESS') {
+            $new_code = 'SS_BUSINESS';
+        } else if ($string2 == 'SSS_TECHNOLOGY') {
+            $new_code = 'SS_TECHNOLOGY';
+        } else if ($string2 == 'NUR') {
+            $new_code = 'KG';
+        } else if ($string2 == 'KG') {
+            $new_code = 'CRE';
+        } else {
+            $new_code = $string2;
+        }
+
+        $class = DB::table('class_schools')
+            ->join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
+            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+            ->join('classes as cls', 'cls.id', 'cp.classes_id')
+            ->join('programmes as prog', 'prog.id', 'cp.programme_id')
+            ->select('prog.name as programme_name', 'cls.name as class_name', 'cp.id as class_programme_id', 'cd.name as armname', 'class_schools.id as class_sch_id', 'cls.id as class_id')
+            ->where(['cls.status' => 'active', 'class_schools.school_id' =>  $school->id, 'prog.prog_code' => $new_code, 'cls.status' => 'active'])->get();
+        return response()->json(['status' => true, 'data' => $class], 200);
+    }
+    public function get_api_transfer(Request $request, $school_code)
+    {
+        // Query to fetch transfer data
+        $school = School::where('school_code', $school_code)->first();
+        if (is_null($school)) return response()->json(['message' => 'school not exist'], 500);
+
+        $transfer = PrivateTransfer::where('sch_id', $school->id)->with(['previous_school', 'school', 'session_term', 'user', 'class_school'])
+            ->join('users', 'users.id', 'private_transfers.user_id');
+
+        // if ($school_id) {
+        //     $transfer->where('sch_id', $school_id)->orWhere('sch_id', $request->input('filters.school_id'));
+        // }
+
+        $sess_term_id = $request->input('filters.session_term_id') ?? getActiveSessionTerm()->id;
+
+        if (!is_null($sess_term_id)) {
+            $transfer->where('session_term_id', $sess_term_id);
+        }
+
+        if (!is_null($request->input('filters.lga'))) {
+            $transfer->whereHas('school', function ($query) use ($request) {
+                $query->where('state_lga_id', $request->input('filters.lga'));
+            });
+        }
+        if (!is_null($request->input('filters.class_id'))) {
+            $transfer->whereHas('class_school.classDescription.classProgramme.classess', function ($query) use ($request) {
+                $query->where('id', $request->input('filters.class_id'));
+            });
+        }
+        if (!is_null($request->input('filters.status'))) {
+            $transfer->where('from_status', $request->input('filters.status'));
+        }
+
+        if (!is_null($request->input('filters.school_type_id'))) {
+            $transfer->whereHas('school', function ($query) use ($request) {
+                $query->where('school_type_id', $request->input('filters.school_type_id'));
+            });
+        }
+
+        if (!is_null($request->input('filters.sch_cat'))) {
+            $transfer->whereHas('school', function ($query) use ($request) {
+                $query->where('school_category', $request->input('filters.sch_cat'));
+            });
+        }
+        $searchTerm = $request->input('filters.search');
+        $transfer->where(function ($query) use ($searchTerm) {
+            $query->where('fname', 'like', '%' . $searchTerm . '%')
+                ->orWhere('lname', 'like', '%' . $searchTerm . '%')
+                ->orWhere('email', 'like', '%' . $searchTerm . '%')
+                ->orWhere('users.userid', 'like', '%' . $searchTerm . '%')
+                ->orWhere(function ($query) use ($searchTerm) {
+                    $query->whereHas('school', function ($query) use ($searchTerm) {
+                        $query->where('school_name', 'like', '%' . $searchTerm . '%')
+                            ->where('school_code', 'like', '%' . $searchTerm . '%')
+                            ->where('school_email', 'like', '%' . $searchTerm . '%');
+                    })->orWhereHas('previous_school', function ($query) use ($searchTerm) {
+                        $query->where('school_name', 'like', '%' . $searchTerm . '%')
+                            ->where('school_code', 'like', '%' . $searchTerm . '%')
+                            ->where('school_email', 'like', '%' . $searchTerm . '%');
+                    });
+                });
+        });
+
+        // Pagination
+        $transfer = $transfer->paginate(20);
+
+        foreach ($transfer as $key => $t) {
+            $prevRegSubquery = Registration::without(['user', 'school', 'subjects', 'session_term'])
+                ->where('user_id', $t->user_id)
+                ->orderBy('session_term_id', 'DESC')->first();
+            $transfer[$key]->previous_school->class = $prevRegSubquery;
+        }
+
+        // Return JSON response
+        return response()->json(['data' => $transfer, 'status' => true], 200);
     }
 }
