@@ -72,7 +72,7 @@
             </div>
           </div>
         </div>
-        <div class="main-card mb-3 card">
+        <div class="mb-3 card">
           <!-- <div class="card-body">
                 <table class="table table-borderless">
                     <th class="text-center" width="20%">
