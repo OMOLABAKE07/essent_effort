@@ -15,6 +15,8 @@ use App\Http\Controllers\BeceCbtUploadController;
 use App\Http\Controllers\CronjobController;
 use App\Http\Controllers\EdutamsDataUpdateController;
 use App\Http\Controllers\LinManager\LinManagerController;
+use App\Http\Controllers\PrivateTransferController;
+use App\Http\Controllers\QuickTransferController;
 use App\Http\Controllers\ScriptDistribution\BeceDossierController;
 use App\Models\Bece;
 use App\Models\School;
@@ -148,7 +150,7 @@ Route::get('/bece/edutams_bece_dossier/{applicant_no}/{freeSub}/{show}', [BeceDo
 
 //Api to set school_webhook
 
-Route::post('/webhook/{school_code}', [LinManagerController::class,'setWebhook'])->name('set_webhook');
+Route::post('/webhook/{school_code}', [LinManagerController::class, 'setWebhook'])->name('set_webhook');
 
 //lin request
 
@@ -157,4 +159,10 @@ Route::prefix('lin_manager')->name('lin_manager.')->group(function () {
     // Route::post('/get_all_students_requests', [LinManagerController::class, 'api_getAllStudentsRequests'])->name('get_all_students_requests');
     // Route::post('/request_lin_status', [LinManagerController::class, 'request_lin_status'])->name('request_lin_status');
     // Route::post('/request_lin', [LinManagerController::class, 'requestLin'])->name('request_lin');
+});
+Route::prefix('transfer')->name('transfer.')->group(function () {
+    Route::get('/getDetails/{leaners_id}', [QuickTransferController::class, 'getApplicantDetails'])->name('getApplicantDetails');
+    Route::post('/get_transfer_class', [PrivateTransferController::class, 'api_ogsera_class_school'])->name('api_ogsera_class_school');
+    Route::post('/create_transfer/{school_id}', [PrivateTransferController::class, 'createTransfer'])->name('create_transfer');
+    Route::post('/get_api_transfer/{school_code}', [PrivateTransferController::class, 'get_api_transfer'])->name('get_api_transfer');
 });
