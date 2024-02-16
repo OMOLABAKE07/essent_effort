@@ -101,7 +101,7 @@
                           /></span>
                           <div>
                             <button type="button" tabindex="0" class="dropdown-item"
-                            @click="$bvModal.show('edit-subject'); setCurrent(dt)">
+                            @click="showEdit(dt)">
                               <i class="dropdown-icon lnr-inbox"> </i
                               ><span>Edit Subject</span>
                             </button>
@@ -400,7 +400,7 @@
         </b-modal>
         
         <b-modal id="edit-subject" hide-footer title="Update Subject" >
-            <EditSubject :my_modal="this.$bvModal"  :subject="current"  @updated="getPaginatedSubject(filter)"/>
+            <EditSubject :my_modal="this.$bvModal"  :subject="current"  @updated="showUpdated"/>
         </b-modal>
 
         <b-modal id="add-group-subject" hide-footer title="Update Subject" >
@@ -489,11 +489,19 @@ export default {
     subjectLoading: false,
     subjects: {data:{}},
     division: [],
+    currentPg: null
   }),
   props : {
     // data : Object
   },
   methods: {
+    showUpdated() {
+      this.getPaginatedSubject(this.filters, this.currentPg)
+    },
+    async showEdit(data) {
+      await this.setCurrent(data) 
+      this.$bvModal.show('edit-subject')
+    },
     setCurrent(subject) {
       this.current = subject;
     },
@@ -683,6 +691,7 @@ export default {
     done(){},
     getNextPage(k) {
       this.getPaginatedSubject(this.filters, k)
+      this.currentPg = k
     }, 
     getDivision() {
       axios.get(this.route('api.divisions'))
