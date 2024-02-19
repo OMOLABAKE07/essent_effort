@@ -1982,7 +1982,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
         | and follow the route naming pattern
         */
     Route::prefix('transfer')->name('transfer.')->group(function () {
-        Route::get('/', [PrivateTransferController::class, 'index'])->name('index');
+        Route::get('/', [PrivateTransferController::class, 'index'])->name('index')->withoutMiddleware('restrict_private_school_admin');
         Route::get('/admin-index', [PrivateTransferController::class, 'AdminIndex'])->name('admin_index');
         Route::post('/change_status', [PrivateTransferController::class, 'change_status'])->name('change_status');
         Route::post('/analytic_admin', [PrivateTransferController::class, 'analytic_admin'])->name('analytic_admin');
