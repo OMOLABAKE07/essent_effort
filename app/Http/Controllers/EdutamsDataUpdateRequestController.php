@@ -165,7 +165,7 @@ class EdutamsDataUpdateRequestController extends Controller
 				])
 				// ->first();
 				->update([
-					'class_school_id' => $class_school->id
+					'registrations.class_school_id' => $class_school->id
 				]);
 		} else {
 			$data->declination_message = $request->message;
