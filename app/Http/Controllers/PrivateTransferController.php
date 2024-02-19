@@ -6,6 +6,7 @@ use App\Models\CourseRegistration;
 use App\Models\PrivateTransfer;
 use App\Models\Registration;
 use App\Models\School;
+use App\Models\SessionTerm;
 use App\Models\Student;
 use App\Models\User;
 use Carbon\Carbon;
@@ -139,8 +140,12 @@ class PrivateTransferController extends Controller
         return response()->json(['status' => "true", "message" => "Operation Successful"], 200);
     }
 
-    public function release_student(Request $request, $school_id)
+    public function release_student(Request $request, $school_id = null)
     {
+        if (!is_null($request->school_code)) {
+            $school = School::where('school_code', $request->school_code)->first();
+            if (is_null($school)) return response()->json(['message' => 'school does not exist'], 500);
+        }
         $user = User::where('id', $request->user_id)->first();
 
         $build_comment = [
@@ -149,16 +154,24 @@ class PrivateTransferController extends Controller
             'user_id' => $user->id
         ];
 
-        $transfer = PrivateTransfer::where(['user_id' => $request->user_id, 'prev_sch_id' => $school_id])->update([
+        $transfer = PrivateTransfer::where(['user_id' => $request->user_id, 'prev_sch_id' => $school_id ?? $school->id])->update([
             'from_status' => 'released',
             'comment' => $build_comment,
         ]);
-
-        return response()->json(['status' => true, 'transfer' => $transfer], 200);
+        if ($transfer) {
+            return response()->json(['status' => true, 'transfer' => $transfer, 'message' => 'Released successfully'], 200);
+        } else {
+            return response()->json(['status' => false, 'transfer' => $transfer, 'message' => 'Unable to initiate release'], 500);
+        }
     }
 
-    public function decline_student(Request $request, $school_id)
+    public function decline_student(Request $request, $school_id = null)
     {
+        if (!is_null($request->school_code)) {
+            $school = School::where('school_code', $request->school_code)->first();
+            if (is_null($school)) return response()->json(['message' => 'school does not exist'], 500);
+        }
+
         $user = User::where('id', $request->user_id)->first();
 
         $build_comment = [
@@ -167,12 +180,15 @@ class PrivateTransferController extends Controller
             'user_id' => $user->id
         ];
 
-        $transfer = PrivateTransfer::where(['user_id' => $request->user_id, 'prev_sch_id' => $school_id])->update([
+        $transfer = PrivateTransfer::where(['user_id' => $request->user_id, 'prev_sch_id' => $school_id  ?? $school->id])->update([
             'from_status' => 'declined',
             'comment' => $build_comment,
         ]);
-
-        return response()->json(['status' => true, 'transfer' => $transfer], 200);
+        if ($transfer) {
+            return response()->json(['status' => true, 'transfer' => $transfer, 'message' => 'Decline successfully'], 200);
+        } else {
+            return response()->json(['status' => false, 'transfer' => $transfer, 'message' => 'Unable to initiate decline request'], 500);
+        }
     }
 
 
@@ -412,24 +428,25 @@ class PrivateTransferController extends Controller
                 $query->where('school_category', $request->input('filters.sch_cat'));
             });
         }
-        $searchTerm = $request->input('filters.search');
-        $transfer->where(function ($query) use ($searchTerm) {
-            $query->where('fname', 'like', '%' . $searchTerm . '%')
-                ->orWhere('lname', 'like', '%' . $searchTerm . '%')
-                ->orWhere('email', 'like', '%' . $searchTerm . '%')
-                ->orWhere('users.userid', 'like', '%' . $searchTerm . '%')
-                ->orWhere(function ($query) use ($searchTerm) {
-                    $query->whereHas('school', function ($query) use ($searchTerm) {
+        if (!is_null($request->input('filters.search'))) {
+            $searchTerm = $request->input('filters.search');
+            $transfer->where(function ($query) use ($searchTerm) {
+                $query->where('fname', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('lname', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('email', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('users.userid', 'like', '%' . $searchTerm . '%')
+                    ->orWhereHas('school', function ($query) use ($searchTerm) {
                         $query->where('school_name', 'like', '%' . $searchTerm . '%')
-                            ->where('school_code', 'like', '%' . $searchTerm . '%')
-                            ->where('school_email', 'like', '%' . $searchTerm . '%');
-                    })->orWhereHas('previous_school', function ($query) use ($searchTerm) {
+                            ->orWhere('school_code', 'like', '%' . $searchTerm . '%')
+                            ->orWhere('school_email', 'like', '%' . $searchTerm . '%');
+                    })
+                    ->orWhereHas('previous_school', function ($query) use ($searchTerm) {
                         $query->where('school_name', 'like', '%' . $searchTerm . '%')
-                            ->where('school_code', 'like', '%' . $searchTerm . '%')
-                            ->where('school_email', 'like', '%' . $searchTerm . '%');
+                            ->orWhere('school_code', 'like', '%' . $searchTerm . '%')
+                            ->orWhere('school_email', 'like', '%' . $searchTerm . '%');
                     });
-                });
-        });
+            });
+        }
 
         // Pagination
         $transfer = $transfer->paginate(20);
@@ -443,5 +460,55 @@ class PrivateTransferController extends Controller
 
         // Return JSON response
         return response()->json(['data' => $transfer, 'status' => true], 200);
+    }
+
+    public function get_api_transfer_analytic(Request $request, $school_code)
+    {
+        $school = School::where('school_code', $school_code)->first();
+
+        $transferSchoolsQuery = PrivateTransfer::where('sch_id', $school->id)
+            ->with(['previous_school', 'school', 'session_term', 'user', 'class_school']);
+
+        $sess_term_id = $request->input('filters.session_term_id') ?? getActiveSessionTerm()->id;
+
+        // Filter by session term ID if provided
+        if (!is_null($sess_term_id)) {
+            $transferSchoolsQuery->where('session_term_id', $sess_term_id);
+        }
+
+        $transferSchools = $transferSchoolsQuery->get();
+
+        $analyticsData = [];
+
+        foreach ($transferSchools as $transfer) {
+            $analyticsData[] = [
+                'inward' => PrivateTransfer::where('sch_id', $school->id)
+                    ->where('sch_id', $transfer->sch_id)
+                    ->count(),
+                'released_outward' => PrivateTransfer::where('sch_id', $school->id)
+                    ->where('sch_id', $transfer->sch_id)
+                    ->where('from_status', 'released')
+                    ->count(),
+                'outward' => PrivateTransfer::where('sch_id', $school->id)
+                    ->where('prev_sch_id', $transfer->prev_sch_id)
+                    ->count(),
+                'accepted_inward' => PrivateTransfer::where('sch_id', $school->id)
+                    ->where('prev_sch_id', $transfer->prev_sch_id)
+                    ->where('to_status', 'accept')
+                    ->count(),
+            ];
+        }
+
+        return response()->json(['data' => $analyticsData]);
+    }
+    public function allSessionTerm()
+    {
+        $data = SessionTerm::join('sessions as s', 's.id', 'session_terms.session_id')->without(['term', 'session'])
+            ->join('terms as t', 't.id', 'session_terms.term_id')
+            ->select('session_terms.id as session_term_id', 'session_name', 'term_name',  'session_terms.status as status')
+            ->orderBy('s.id', 'desc')
+            ->orderBy('t.id', 'asc')->get();
+
+        return response()->json(['status' => true, 'data' => $data]);
     }
 }

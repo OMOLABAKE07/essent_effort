@@ -1991,8 +1991,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
         Route::post('/analytics/{school_id}', [PrivateTransferController::class, 'analytics'])->name('analytics');
         Route::post('/create/{school_id}', [PrivateTransferController::class, 'createTransfer'])->name('createTransfer');
         Route::post('/approve', [PrivateTransferController::class, 'approveTransfer'])->name('approveTransfer');
-        Route::post('/release/{school_id}', [PrivateTransferController::class, 'release_student'])->name('releaseStudent');
-        Route::post('/declineStudent/{school_id}', [PrivateTransferController::class, 'decline_student'])->name('declineStudent');
+        Route::post('/release/{school_id}/{school_code?}', [PrivateTransferController::class, 'release_student'])->name('releaseStudent');
+        Route::post('/declineStudent/{school_id}/{school_code?}', [PrivateTransferController::class, 'decline_student'])->name('declineStudent');
         /*decline_student
         |----------------------------------------------------
         |   GATEWAY SETUP ROUTE
