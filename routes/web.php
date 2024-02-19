@@ -1981,7 +1981,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
         |  Pls I DO NOT want to see any route related to User outside of this route group
         | and follow the route naming pattern
         */
-    Route::prefix('transfer')->name('transfer.')->group(function () {
+    Route::prefix('transfer')->name('transfer.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
         Route::get('/', [PrivateTransferController::class, 'index'])->name('index');
         Route::get('/admin-index', [PrivateTransferController::class, 'AdminIndex'])->name('admin_index');
         Route::post('/change_status', [PrivateTransferController::class, 'change_status'])->name('change_status');
