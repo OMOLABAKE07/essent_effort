@@ -163,6 +163,6 @@ Route::prefix('lin_manager')->name('lin_manager.')->group(function () {
 Route::prefix('transfer')->name('transfer.')->group(function () {
     Route::get('/getDetails/{leaners_id}', [QuickTransferController::class, 'getApplicantDetails'])->name('getApplicantDetails');
     Route::post('/get_transfer_class', [PrivateTransferController::class, 'api_ogsera_class_school'])->name('api_ogsera_class_school');
-    Route::post('/create_transfer/{school_id}', [PrivateTransferController::class, 'createTransfer'])->name('create_transfer');
+    Route::post('/create_transfer', [PrivateTransferController::class, 'createTransfer'])->name('create_transfer');
     Route::post('/get_api_transfer/{school_code}', [PrivateTransferController::class, 'get_api_transfer'])->name('get_api_transfer');
 });
