@@ -165,4 +165,8 @@ Route::prefix('transfer')->name('transfer.')->group(function () {
     Route::post('/get_transfer_class', [PrivateTransferController::class, 'api_ogsera_class_school'])->name('api_ogsera_class_school');
     Route::post('/create_transfer', [PrivateTransferController::class, 'createTransfer'])->name('create_transfer');
     Route::post('/get_api_transfer/{school_code}', [PrivateTransferController::class, 'get_api_transfer'])->name('get_api_transfer');
+    Route::get('/get_api_transfer_analytic/{school_code}', [PrivateTransferController::class, 'get_api_transfer_analytic'])->name('get_api_transfer_analytic');
+    Route::post('/release_student/{school_id?}', [PrivateTransferController::class, 'release_student'])->name('release_Student');
+    Route::post('/decline_student/{school_id?}', [PrivateTransferController::class, 'decline_student'])->name('decline_Student');
 });
+Route::get('/all-session-term', [PrivateTransferController::class, 'allSessionTerm'])->name('all-session-term');
