@@ -164,6 +164,7 @@ Route::prefix('transfer')->name('transfer.')->group(function () {
     Route::get('/getDetails/{leaners_id}', [QuickTransferController::class, 'getApplicantDetails'])->name('getApplicantDetails');
     Route::post('/get_transfer_class', [PrivateTransferController::class, 'api_ogsera_class_school'])->name('api_ogsera_class_school');
     Route::post('/create_transfer', [PrivateTransferController::class, 'createTransfer'])->name('create_transfer');
+    Route::post('/edit_class_transfer', [PrivateTransferController::class, 'editTransfer'])->name('edit_class_transfer');
     Route::post('/get_api_transfer/{school_code}', [PrivateTransferController::class, 'get_api_transfer'])->name('get_api_transfer');
     Route::get('/get_api_transfer_analytic/{school_code}', [PrivateTransferController::class, 'get_api_transfer_analytic'])->name('get_api_transfer_analytic');
     Route::post('/release_student/{school_id?}', [PrivateTransferController::class, 'release_student'])->name('release_Student');

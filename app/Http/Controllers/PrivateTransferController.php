@@ -122,6 +122,25 @@ class PrivateTransferController extends Controller
         return response()->json(['status' => "true", "message" => "Operation Successful"], 200);
     }
 
+    public function editTransfer(Request $request, $school_id = null)
+    {
+        $school_code = $request->current_school_code;
+        if (!is_null($school_code)) {
+            $school = School::where('school_code', $school_code)->first();
+            if (is_null($school)) return response()->json(['message' => 'school does not exist'], 500);
+        }
+
+        if (!is_null($request->learner_id)) {
+            $userid = User::where('userid', $request->learner_id)->first();
+            if (is_null($userid))  return response()->json(['message' => 'user does not exist'], 500);
+        }
+
+        $quick_transfer = PrivateTransfer::where(['user_id' => $request->user_id ??  $userid->id, 'sch_id' => $request->sch_id ?? $school->id])->update([
+            'class_school_id' => $request->class_school_id
+        ]);
+        if ($quick_transfer) return response()->json(['status' => "true", "message" => "Operation Successful"], 200);
+    }
+
     public function approveTransfer(Request $request)
     {
 
