@@ -511,4 +511,21 @@ class PrivateTransferController extends Controller
 
         return response()->json(['status' => true, 'data' => $data]);
     }
+
+    public function add_to_class(Request $request)
+    {
+        $school_code = $request->school_code;
+        $school = School::where('school_code', $school_code)->first();
+        if (is_null($school)) return response()->json(['message' => 'school does not exist'], 500);
+
+        $class = DB::table('class_schools')
+            ->join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
+            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+            ->join('classes as cls', 'cls.id', 'cp.classes_id')
+            ->join('programmes as prog', 'prog.id', 'cp.programme_id')
+            ->join('private_transfers', 'private_transfers.class_school_id', 'class_schools.id')
+            ->select('prog.name as programme_name', 'prog.prog_code as programme_code', 'cls.name as class_name', 'cp.id as class_programme_id', 'cd.name as armname', 'class_schools.id as class_sch_id', 'cls.id as class_id')
+            ->where(['private_transfers.class_school_id' =>  $request->class_school_id, 'private_transfers.sch_id' => $school->id])->first();
+        return response()->json(['status' => true, 'data' => $class], 200);
+    }
 }
