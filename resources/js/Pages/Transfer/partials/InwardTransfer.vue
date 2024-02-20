@@ -352,21 +352,28 @@
                                 >
                               </div>
                             </div>
-                            <!-- Add an empty div for the 'declined' status -->
-                            <div v-else></div>
-                            <!-- <div>
-                                      <button
-                                      tapproveTransferype="button"
-                                      tabindex="0"
-                                      class="dropdown-item"
-                                      @click="getCurrentInfo(user); $bvModal.show('details'); "
-                                      >
-                                      <i
-                                          class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                                      ></i>
-                                      <span>Details</span>
-                                      </button>
-                                  </div> -->
+
+                            <div
+                              v-if="
+                                user.from_status == 'pending' ||
+                                user.from_status == 'declined'
+                              "
+                            >
+                              <button
+                                tapproveTransferype="button"
+                                tabindex="0"
+                                class="dropdown-item"
+                                @click="
+                                  getCurrentInfo(user);
+                                  $bvModal.show('edit-transfer');
+                                "
+                              >
+                                <i
+                                  class="pe-7s-note icon-gradient bg-grow-early mr-2"
+                                ></i>
+                                <span>Edit class</span>
+                              </button>
+                            </div>
                           </b-dropdown>
                         </div>
                       </td>
@@ -386,6 +393,15 @@
         :my_modal="this.$bvModal"
         :school_id="$page.props.auth.school.id"
         @transfer-created="getTransferHistory()"
+      />
+    </b-modal>
+
+    <!-- edit student to  class -->
+    <b-modal id="edit-transfer" size="lg" hide-footer title="Edit Transfer">
+      <EditTransfer
+        :my_modal="this.$bvModal"
+        :user="user_info"
+        @transfer-edit="getTransferHistory()"
       />
     </b-modal>
 
@@ -417,6 +433,7 @@
 
 <script>
 import Transfer from "./Transfer";
+import EditTransfer from "./Edit.vue";
 import toastr from "toastr";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
@@ -431,6 +448,7 @@ export default {
     toastr,
     ChangeClass,
     "v-select": vSelect,
+    EditTransfer,
   },
   data: () => ({
     heading: "OUTWARD STUDENT TRANSFER",
