@@ -99,30 +99,33 @@ class EdutamsDataUpdateRequestController extends Controller
 		$messg = auth()->user()->fname . auth()->user()->lname . " Changed Data update request status of " . $data->school->school_name . " to " . $request->status;
 		if ($request->status == "approved") {
 
-
-
 			$prevClassProgramme = $data->initial_data['userRecords']['user_class_programme_id'];
 			$data->status = "approved";
 			$data->save();
 			$post_data = $data->fresh();
+
+			// dd($post_data->toArray());
+
+
 			//Connect to Edutams Basic using webhook url
 			if (!is_null($data->webhook_url)) {
-				try {
-					$getSchoolInfo = Http::withHeaders([
-						'Content-Type' => 'application/json',
-						'Accept' => 'application/json, text/plain, */*'
-					])->post($data->webhook_url, $post_data->toArray());
-					// $data=json_decode($getSchoolInfo->body(), true);
-				} catch (\Throwable $th) {
+				$getSchoolInfo = Http::withHeaders([
+					'Content-Type' => 'application/json',
+					'Accept' => 'application/json, text/plain, */*'
+				])->post($data->webhook_url, $post_data->toArray());
+
+				// dd($getSchoolInfo->json());
+				// $data=json_decode($getSchoolInfo->body(), true);
+
+				if (!$getSchoolInfo) {
 					$data = DataUpdaterequest::where([
 						'id' => $request->id
 					])->first()->update([
 						'status' => 'processing'
 					]);
-					return response()->json($th->getMessage(), 400);
+					return response()->json(['message' => 'Unable to process webhook request'], 400);
 				}
 			}
-
 			$updateUserRecord = User::with('student')->where('userid', $post_data->userid)->first();
 			$updateUserRecord->fname = $post_data->fname;
 			$updateUserRecord->lname = $post_data->lname;
@@ -132,31 +135,36 @@ class EdutamsDataUpdateRequestController extends Controller
 			$updateUserRecord->dob = $post_data->dob;
 			$updateUserRecord->lga_id = $post_data->lga_id;
 			$updateUserRecord->religion = $post_data->religion;
+
+			// dd($updateUserRecord);
 			if (!empty($post_data->image)) {
 				$updateUserRecord->image = $post_data->image;
 			}
 			$updateUserRecord->save();
 			$updateUserRecord->fresh();
 			$applicant = Applicant::where('learner_id', $updateUserRecord->userid)->first();
-			$applicant->fname = $updateUserRecord->fname;
-			$applicant->lname = $updateUserRecord->lname;
-			$applicant->mname = $updateUserRecord->mname;
-			$applicant->gender = $updateUserRecord->gender;
-			$applicant->dob = $updateUserRecord->dob;
-			$applicant->address = $updateUserRecord->address;
-			$applicant->lga_id = $updateUserRecord->lga_id;
-
-			if (!empty($post_data->image)) {
-				$applicant->image = $updateUserRecord->image;
+			if (!is_null($applicant)) {
+				$applicant->fname = $updateUserRecord->fname;
+				$applicant->lname = $updateUserRecord->lname;
+				$applicant->mname = $updateUserRecord->mname;
+				$applicant->gender = $updateUserRecord->gender;
+				$applicant->dob = $updateUserRecord->dob;
+				$applicant->address = $updateUserRecord->address;
+				$applicant->lga_id = $updateUserRecord->lga_id;
+				if (!empty($post_data->image)) {
+					$applicant->image = $updateUserRecord->image;
+				}
+				$applicant->save();
 			}
 
-			$applicant->save();
 			$class_school = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
 				->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
 				->select('class_schools.*')
 				->where(['cp.id' => $post_data->class_programme_id, 'class_schools.school_id' => $updateUserRecord->student->school_id])->first();
+			// return $updateUserRecord;
+			// dd($class_school, $post_data->session_id);
 
-
+			// dd($updateUserRecord->id, $post_data->session_id, $updateUserRecord->student->school_id);
 			$updateStudentClass = Registration::join('session_terms as st', 'st.id', 'registrations.session_term_id')
 				->where([
 					'st.session_id' => $post_data->session_id,
@@ -164,8 +172,9 @@ class EdutamsDataUpdateRequestController extends Controller
 					'school_id' => $updateUserRecord->student->school_id
 				])
 				// ->first();
+				// dd($updateStudentClass, 31332323);
 				->update([
-					'registrations.class_school_id' => $class_school->id
+					'class_school_id' => $class_school->id
 				]);
 		} else {
 			$data->declination_message = $request->message;
