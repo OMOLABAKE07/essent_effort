@@ -334,7 +334,7 @@
                             </span>
                             <div v-if="user.from_status == 'released'">
                               <button
-                                tapproveTransferype="button"
+                                type="button"
                                 tabindex="0"
                                 class="dropdown-item"
                                 @click="addToClass(user)"
