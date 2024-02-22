@@ -159,96 +159,97 @@ class TeacherController extends Controller
 
     public function uploadMultipleTeacher(Request $request)
     {
-        try{
-            
-       
-        $inputFileType = 'Xls';                                 //  specify the filetype of the file to be read
-        $reader = IOFactory::createReader($inputFileType);      //  read file type to make sure it corresponds to uploaded file type
-        $reader->setReadDataOnly(true);                         //  read cell data only and ignore any cell formatting
-
-        $spreadsheet = IOFactory::load($request->file('file'));
-        //  get active sheed from the uploaded and read spreadsheet
-        $sheet = $spreadsheet->getActiveSheet();
-        $highestRow = $sheet->getHighestRow();      //get the highest row earlier defined during upload (i.e. 100);
-        $schName = $sheet->getCell('L1')->getValue();     // read and get the hidden subschool title from the excel file
-        $user_type = $sheet->getCell('L2')->getValue();              //  read the hidden file type (i.e student)
-        $school_id = $sheet->getCell('M3')->getValue();              //  read the hidden file type (i.e student)
-        if ($schName != '' && $user_type == 'teacher' && $school_id != null) {
-            $response = [];
-            $status_code = 0;
-            for ($row = 5; $row <= $highestRow; $row++) {
-                $staff_id = (string) $sheet->getCellByColumnAndRow(2, $row)->getValue();
-                $lname = (string) $sheet->getCellByColumnAndRow(3, $row)->getValue();
-                $fname = (string) $sheet->getCellByColumnAndRow(4, $row)->getValue();
-                $mname = (string) $sheet->getCellByColumnAndRow(5, $row)->getValue();
-                $phone = (string) $sheet->getCellByColumnAndRow(6, $row)->getValue();
-                $email = (string) $sheet->getCellByColumnAndRow(7, $row)->getValue();
-                $sex = (string) $sheet->getCellByColumnAndRow(8, $row)->getValue();
-                $staff_type = (string) $sheet->getCellByColumnAndRow(9, $row)->getValue();
-
-                if ($staff_id != null && $fname != null && $lname != null && $email != null && $sex != null  && $phone != null && $staff_type != null) {
-                    $fulldetails = 'Staff  ' . $staff_id . ' ' . $lname . ' ' . $fname . ' ' . $email . ' ' . $phone . ' already exist';
-                    $checkForDuplicate = User::where('userid', $staff_id)->orWhere('email', $email)
-                        ->orWhere('phone', $phone)->count();
-                    if ($checkForDuplicate > 0) {
-
-                        array_push($response, ['error' => $fulldetails]);
-                        $status_code = 202;
-                    } else {
+        try {
 
 
-                        DB::transaction(function () use ($staff_id, $fname, $lname, $mname, $email, $phone, $sex, $school_id, $staff_type, &$status_code, $response) {
+            $inputFileType = 'Xls';                                 //  specify the filetype of the file to be read
+            $reader = IOFactory::createReader($inputFileType);      //  read file type to make sure it corresponds to uploaded file type
+            $reader->setReadDataOnly(true);                         //  read cell data only and ignore any cell formatting
 
-                            $school = School::where('id', $school_id)->firstOrFail();
+            $spreadsheet = IOFactory::load($request->file('file'));
+            //  get active sheed from the uploaded and read spreadsheet
+            $sheet = $spreadsheet->getActiveSheet();
+            $highestRow = $sheet->getHighestRow();      //get the highest row earlier defined during upload (i.e. 100);
+            $schName = $sheet->getCell('L1')->getValue();     // read and get the hidden subschool title from the excel file
+            $user_type = $sheet->getCell('L2')->getValue();              //  read the hidden file type (i.e student)
+            $school_id = $sheet->getCell('M3')->getValue();              //  read the hidden file type (i.e student)
+            if ($schName != '' && $user_type == 'teacher' && $school_id != null) {
+                $response = [];
+                $status_code = 0;
+                for ($row = 5; $row <= $highestRow; $row++) {
+                    $staff_id = (string) $sheet->getCellByColumnAndRow(2, $row)->getValue();
+                    $lname = (string) $sheet->getCellByColumnAndRow(3, $row)->getValue();
+                    $fname = (string) $sheet->getCellByColumnAndRow(4, $row)->getValue();
+                    $mname = (string) $sheet->getCellByColumnAndRow(5, $row)->getValue();
+                    $phone = (string) $sheet->getCellByColumnAndRow(6, $row)->getValue();
+                    $email = (string) $sheet->getCellByColumnAndRow(7, $row)->getValue();
+                    $sex = (string) $sheet->getCellByColumnAndRow(8, $row)->getValue();
+                    $staff_type = (string) $sheet->getCellByColumnAndRow(9, $row)->getValue();
 
-                            $post_user_data = [
-                                'userid' => str_replace(' ', '', $staff_id),
-                                'user_type_id' => 3,
-                                'fname' => $fname,
-                                'lname' => $lname,
-                                'mname' => $mname,
-                                'email' => $email,
-                                'phone' => $phone,
-                                'sex' => $sex,
-                                'email_verified_at' => now(),
-                                'password' => Hash::make('12345678'),
-                            ];
-                            if ($school->school_category == 'private') {
-                                unset($post_user_data['userid']);
-                                $post_user_data['userid'] = 'STF-' . $school->school_code . '-' . sprintf('%04d', $school->staff_counter + 1);
-                            }
+                    if ($staff_id != null && $fname != null && $lname != null && $email != null && $sex != null  && $phone != null && $staff_type != null) {
+                        $fulldetails = 'Staff  ' . $staff_id . ' ' . $lname . ' ' . $fname . ' ' . $email . ' ' . $phone . ' already exist';
+                        $checkForDuplicate = User::where('userid', $staff_id)->orWhere('email', $email)
+                            ->orWhere('phone', $phone)->count();
+                        if ($checkForDuplicate > 0) {
 
-                            $user = User::create($post_user_data);
-                            Teacher::create([
-                                'user_id' => $user->id,
-                                'type' => $staff_type,
-                                'school_id' => $school_id
-                            ]);
+                            array_push($response, ['error' => $fulldetails]);
+                            $status_code = 202;
+                        } else {
 
-                            $teacher_school = TeacherSchool::create([
-                                'user_id' => $user->id,
-                                'session_term_id' => getActiveSessionTerm()->id,
-                                'school_id' => $school_id
-                            ]);
 
-                            if ($school->school_category == 'private') {
-                                $school->staff_counter = $school->staff_counter + 1;
-                                $school->save();
-                            }
+                            DB::transaction(function () use ($staff_id, $fname, $lname, $mname, $email, $phone, $sex, $school_id, $staff_type, &$status_code, $response) {
 
-                            array_push($response, ['student' => $user]);
-                            $status_code = 203;
-                        });
+                                $school = School::where('id', $school_id)->firstOrFail();
+
+                                $post_user_data = [
+                                    'userid' => str_replace(' ', '', $staff_id),
+                                    'user_type_id' => 3,
+                                    'fname' => $fname,
+                                    'lname' => $lname,
+                                    'mname' => $mname,
+                                    'email' => $email,
+                                    'phone' => $phone,
+                                    'sex' => $sex,
+                                    'email_verified_at' => now(),
+                                    'password' => Hash::make('12345678'),
+                                ];
+                                if ($school->school_category == 'private') {
+                                    unset($post_user_data['userid']);
+                                    $post_user_data['userid'] = 'STF-' . $school->school_code . '-' . sprintf('%04d', $school->staff_counter + 1);
+                                }
+
+                                $user = User::create($post_user_data);
+                                Teacher::create([
+                                    'user_id' => $user->id,
+                                    'type' => $staff_type,
+                                    'school_id' => $school_id,
+                                    'staff_status' => 'active'
+                                ]);
+
+                                $teacher_school = TeacherSchool::create([
+                                    'user_id' => $user->id,
+                                    'session_term_id' => getActiveSessionTerm()->id,
+                                    'school_id' => $school_id
+                                ]);
+
+                                if ($school->school_category == 'private') {
+                                    $school->staff_counter = $school->staff_counter + 1;
+                                    $school->save();
+                                }
+
+                                array_push($response, ['student' => $user]);
+                                $status_code = 203;
+                            });
+                        }
                     }
                 }
+                return response()->json($response, $status_code);
+            } else {
+                return response([
+                    'error' => 'Wrong file uploaded for teacher, please check  the data and try again'
+                ], 205);
             }
-            return response()->json($response, $status_code);
-        } else {
-            return response([
-                'error' => 'Wrong file uploaded for teacher, please check  the data and try again'
-            ], 205);
-        }
-        }catch(\Exception $e){
+        } catch (\Exception $e) {
             return $e;
         }
     }
