@@ -98,6 +98,7 @@ class PrivateTransferController extends Controller
             $userid = User::where('userid', $request->learner_id)->first();
             if (is_null($userid))  return response()->json(['message' => 'user does not exist'], 500);
         }
+        if ($prev_sch->school_code == $school->school_code)  return response()->json(['message' => 'Student in same school cannot be transfered'], 500);
 
         $active_session = getActiveSessionTerm()->id;
         $checkForDuplicate = PrivateTransfer::where([
