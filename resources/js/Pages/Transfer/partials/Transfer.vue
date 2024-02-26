@@ -285,14 +285,7 @@
       <button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">
         Cancel
       </button>
-      <button
-        type="submit"
-        class="btn btn-primary btn-sm"
-        v-if="
-          confirm &&
-          details.school.school_code != this.$page.props.auth.school.school_code
-        "
-      >
+      <button type="submit" class="btn btn-primary btn-sm" v-if="confirm">
         Create Transfer
       </button>
     </div>
