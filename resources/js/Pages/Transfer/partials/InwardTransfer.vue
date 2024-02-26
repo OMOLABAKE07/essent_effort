@@ -13,16 +13,9 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Session Term</span>
               </div>
-              <select
-                class="form-control custom-select"
-                v-model="filters.session_term_id"
-              >
+              <select class="form-control custom-select" v-model="filters.session_term_id">
                 <option value="">--select--</option>
-                <option
-                  v-for="item in session_term"
-                  :key="item.id"
-                  :value="item.id"
-                >
+                <option v-for="item in session_term" :key="item.id" :value="item.id">
                   {{ item.session_name }} {{ item.term_name }}
                 </option>
               </select>
@@ -33,17 +26,9 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">LGA</span>
               </div>
-              <select
-                class="form-control custom-select"
-                v-model="filters.lga"
-                @change="getSchool(filters)"
-              >
+              <select class="form-control custom-select" v-model="filters.lga" @change="getSchool(filters)">
                 <option value="">-- choose one --</option>
-                <option
-                  v-for="(lg, index) in localGovt"
-                  :key="index"
-                  :value="lg.id"
-                >
+                <option v-for="(lg, index) in localGovt" :key="index" :value="lg.id">
                   {{ lg.lganame }}
                 </option>
               </select>
@@ -54,51 +39,29 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">School Type</span>
               </div>
-              <select
-                class="form-control custom-select"
-                v-model="filters.school_type_id"
-                @change="getSchool(filters)"
-              >
+              <select class="form-control custom-select" v-model="filters.school_type_id" @change="getSchool(filters)">
                 <option value="">-- choose type --</option>
-                <option
-                  v-for="(typ, index) in school_type"
-                  :key="index"
-                  :value="typ.id"
-                >
+                <option v-for="(typ, index) in school_type" :key="index" :value="typ.id">
                   {{ typ.type }}
                 </option>
               </select>
             </div>
           </div>
-          <div
-            class="col-md-6 mb-2"
-            v-if="
-              $page.props.auth.user.user_type_id == 1 &&
-              (filters.lga != null || filters.school_type != null)
-            "
-          >
-            <v-select
-              label="school_name"
-              v-model="filters.school_id"
-              :options="schools"
-              @change="
-                getAnalytics();
-                getTransferHistory();
-              "
-            ></v-select>
+          <div class="col-md-6 mb-2" v-if="$page.props.auth.user.user_type_id == 1 &&
+            (filters.lga != null || filters.school_type != null)
+            ">
+            <v-select label="school_name" v-model="filters.school_id" :options="schools" @change="
+              getAnalytics();
+            getTransferHistory();
+            "></v-select>
           </div>
           <div class="col-md-6">
             <div class="input-group">
               <div class="input-group-prepend">
                 <span class="input-group-text">Search School</span>
               </div>
-              <input
-                type="text"
-                v-model="filters.search"
-                class="form-control"
-                id=""
-                placeholder="Search by school name, school_code"
-              />
+              <input type="text" v-model="filters.search" class="form-control" id=""
+                placeholder="Search by school name, school_code" />
               <div class="input-group-append">
                 <button class="btn btn-primary">Search</button>
               </div>
@@ -109,32 +72,18 @@
 
       <div class="mb-3">
         <div class="card-header">
-          <i
-            class="header-icon lnr-laptop-phone icon-gradient bg-plum-plate"
-          ></i>
+          <i class="header-icon lnr-laptop-phone icon-gradient bg-plum-plate"></i>
           Transfer &nbsp;
-          <b-badge href="#" variant="info" id="subTchManager" pill
-            ><i class="fa fa-question" aria-hidden="true"></i
-          ></b-badge>
-          <div
-            class="btn-actions-pane-right text-capitalize actions-icon-btn"
-            v-if="$page.props.auth.user.user_type_id == 3"
-          >
-            <b-dropdown
-              toggle-class="btn-icon btn-icon-only"
-              variant="link"
-              right
-            >
+          <b-badge href="#" variant="info" id="subTchManager" pill><i class="fa fa-question"
+              aria-hidden="true"></i></b-badge>
+          <div class="btn-actions-pane-right text-capitalize actions-icon-btn"
+            v-if="$page.props.auth.user.user_type_id == 3">
+            <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
               <span slot="button-content">
                 <font-awesome-icon icon="th" />
               </span>
               <div>
-                <button
-                  type="button"
-                  tabindex="0"
-                  class="dropdown-item"
-                  @click="$bvModal.show('make-transfer')"
-                >
+                <button type="button" tabindex="0" class="dropdown-item" @click="$bvModal.show('make-transfer')">
                   <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                   <span>Initiate Transfer</span>
                 </button>
@@ -142,23 +91,14 @@
             </b-dropdown>
           </div>
         </div>
-        <b-popover
-          :target="'subTchManager'"
-          :placement="'right'"
-          title="Quick Transfer"
-          triggers="hover focus"
-          :content="'Kindly, Transfer student from your school to another school with ease'"
-        >
+        <b-popover :target="'subTchManager'" :placement="'right'" title="Quick Transfer" triggers="hover focus"
+          :content="'Kindly, Transfer student from your school to another school with ease'">
         </b-popover>
 
         <div class="card-body">
           <div class="row justify-content-center">
             <div class="col-md-12">
-              <VueElementLoading
-                :active="loading"
-                spinner="line-scale"
-                color="var(--primary)"
-              />
+              <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
               <div class="table-responsive-sm">
                 <table class="table table-hover">
                   <thead>
@@ -172,32 +112,23 @@
                     <th>Action</th>
                   </thead>
                   <tbody>
-                    <tr
-                      v-for="(user, index) in quickTransfer.data"
-                      :key="index"
-                    >
+                    <tr v-for="(user, index) in quickTransfer.data" :key="index">
                       <td>{{ index + 1 }}</td>
                       <td>
                         <div class="widget-content p-0">
                           <div class="widget-content-wrapper">
                             <div class="widget-content-left mr-3">
-                              <img
-                                width="42"
-                                height="50"
-                                :src="user.user && user.user.image"
-                                alt=""
-                                class="rounded"
-                              />
+                              <img width="42" height="50" :src="user.user && user.user.image" alt="" class="rounded" />
                             </div>
                             <div class="widget-content-left">
                               <div class="widget-heading">
                                 {{
                                   user.user &&
                                   user.user.lname +
-                                    " " +
-                                    user.user.fname +
-                                    " " +
-                                    user.user.mname
+                                  " " +
+                                  user.user.fname +
+                                  " " +
+                                  user.user.mname
                                 }}
                               </div>
                               <div class="widget-subheading">
@@ -217,16 +148,9 @@
                         <div class="widget-content p-0">
                           <div class="widget-content-wrapper">
                             <div class="widget-content-left mr-3">
-                              <img
-                                width="42"
-                                height="50"
-                                :src="
-                                  user.previous_school &&
-                                  user.previous_school.school_logo
-                                "
-                                alt=""
-                                class="rounded"
-                              />
+                              <img width="42" height="50" :src="user.previous_school &&
+                                user.previous_school.school_logo
+                                " alt="" class="rounded" />
                             </div>
                             <div class="widget-content-left">
                               <div class="widget-heading">
@@ -263,12 +187,9 @@
                           </div>
                         </div>
                       </td>
-                      <td
-                        v-if="
-                          user.class_school.class_description[0]
+                      <td v-if="user.class_school.class_description[0]
                             .class_programme[0].classess[0].division_id === 5
-                        "
-                      >
+                          ">
                         {{
                           user.class_school &&
                           user.class_school.class_description[0]
@@ -304,14 +225,11 @@
                         }})
                       </td>
                       <td>
-                        <span
-                          class="badge"
-                          :class="{
-                            'badge-info': user.from_status == 'pending',
-                            'badge-danger': user.from_status == 'declined',
-                            'badge-success': user.from_status == 'released',
-                          }"
-                        >
+                        <span class="badge" :class="{
+                              'badge-info': user.from_status == 'pending',
+                              'badge-danger': user.from_status == 'declined',
+                              'badge-success': user.from_status == 'released',
+                            }">
                           {{ user.from_status }}
                         </span>
                       </td>
@@ -321,56 +239,31 @@
                               </span>
                           </td> -->
                       <td>
-                        <div
-                          class="btn-actions-pane-right text-capitalize actions-icon-btn"
-                        >
-                          <b-dropdown
-                            toggle-class="btn-icon btn-icon-only"
-                            variant="link"
-                            right
-                          >
+                        <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
+                          <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                             <span slot="button-content">
                               <font-awesome-icon icon="th" />
                             </span>
                             <div v-if="user.from_status == 'released'">
-                              <button
-                                type="button"
-                                tabindex="0"
-                                class="dropdown-item"
-                                @click="addToClass(user)"
-                              >
-                                <i
-                                  class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                                ></i>
+                              <button type="button" tabindex="0" class="dropdown-item" @click="addToClass(user)">
+                                <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                                 <span>Add to class</span>
                               </button>
                             </div>
                             <div v-else-if="user.from_status === 'pending'">
                               <div class="text-center font-weight-bold">
-                                <span class="text-danger"
-                                  >Awaiting Approval</span
-                                >
+                                <span class="text-danger">Awaiting Approval</span>
                               </div>
                             </div>
 
-                            <div
-                              v-if="
-                                user.from_status == 'pending' ||
-                                user.from_status == 'declined'
-                              "
-                            >
-                              <button
-                                tapproveTransferype="button"
-                                tabindex="0"
-                                class="dropdown-item"
-                                @click="
-                                  getCurrentInfo(user);
-                                  $bvModal.show('edit-transfer');
-                                "
-                              >
-                                <i
-                                  class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                                ></i>
+                            <div v-if="user.from_status == 'pending' ||
+                              user.from_status == 'declined'
+                              ">
+                              <button tapproveTransferype="button" tabindex="0" class="dropdown-item" @click="
+                                getCurrentInfo(user);
+                              $bvModal.show('edit-transfer');
+                              ">
+                                <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                                 <span>Edit class</span>
                               </button>
                             </div>
@@ -380,6 +273,11 @@
                     </tr>
                   </tbody>
                 </table>
+
+                <div class="card-footer">
+                  <pagination :links="quickTransfer && quickTransfer.links" v-on:fetchDataFrom="getNextPage($event)">
+                  </pagination>
+                </div>
               </div>
             </div>
           </div>
@@ -389,20 +287,13 @@
     </div>
     <!-- Add student to  class -->
     <b-modal id="make-transfer" size="lg" hide-footer title="Make Transfer">
-      <Transfer
-        :my_modal="this.$bvModal"
-        :school_id="$page.props.auth.school.id"
-        @transfer-created="getTransferHistory()"
-      />
+      <Transfer :my_modal="this.$bvModal" :school_id="$page.props.auth.school.id"
+        @transfer-created="getTransferHistory()" />
     </b-modal>
 
     <!-- edit student to  class -->
     <b-modal id="edit-transfer" size="lg" hide-footer title="Edit Transfer">
-      <EditTransfer
-        :my_modal="this.$bvModal"
-        :user="user_info"
-        @transfer-edit="getTransferHistory()"
-      />
+      <EditTransfer :my_modal="this.$bvModal" :user="user_info" @transfer-edit="getTransferHistory()" />
     </b-modal>
 
     <!-- Add student to  class -->
@@ -413,16 +304,11 @@
     <!-- Add student to  class -->
     <b-modal id="details" size="md" hide-footer title="Details">
       <div class="main-card card">
-        <VueElementLoading
-          :active="loading"
-          spinner="line-scale"
-          color="var(--primary)"
-        />
+        <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
         <div class="alert alert-info">
           <pre v-if="user_info.comment">
                 {{ user_info.comment }}
-            </pre
-          >
+            </pre>
           <span v-else>No Record Found</span>
         </div>
       </div>
@@ -440,6 +326,7 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import VueElementLoading from "vue-element-loading";
 import vSelect from "vue-select";
 import ChangeClass from "../../Core/Registration/Partials/ChangeClass.vue";
+import Pagination from "@/Layout/Components/Pagination";
 export default {
   components: {
     Transfer,
@@ -449,6 +336,7 @@ export default {
     ChangeClass,
     "v-select": vSelect,
     EditTransfer,
+    Pagination
   },
   data: () => ({
     heading: "OUTWARD STUDENT TRANSFER",
@@ -469,9 +357,10 @@ export default {
     school_adm_cat: {},
     school_type: {},
     localGovt: {},
+    currentpg: 1,
   }),
   methods: {
-    getTransferHistory() {
+    getTransferHistory(filters = null, url = false) {
       var school_id =
         this.filters.school_id && this.filters.school_id.id > 0
           ? this.filters.school_id.id
@@ -479,12 +368,13 @@ export default {
       // console.log('my ',this.filters);
       if (school_id > 0) {
         this.loading = true;
-
-        let url = this.route("transfer.inward_history", {
-          school_id: school_id,
-        });
+        let uri = url
+          ? url
+          : this.route("transfer.inward_history", {
+            school_id: school_id,
+          });
         axios
-          .post(url, this.filters)
+          .post(uri, this.filters)
           .then((res) => {
             this.quickTransfer = res.data.data;
             this.loading = false;
@@ -497,6 +387,11 @@ export default {
             this.loading = false;
           });
       }
+    },
+
+    getNextPage(k) {
+      this.getTransferHistory(this.filters, k);
+      this.currentpg = k;
     },
     approveTransfer(data) {
       this.$swal({
@@ -637,7 +532,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
 
     getSchoolAdmissionCategory() {
@@ -649,7 +544,7 @@ export default {
         .then((res) => {
           this.school_adm_cat = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     fetchMoestLgas() {
       let url = this.route("api.get_moest_lga");
@@ -667,7 +562,7 @@ export default {
         .then((res) => {
           this.schools = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
