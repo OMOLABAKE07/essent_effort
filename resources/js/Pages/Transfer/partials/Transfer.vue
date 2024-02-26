@@ -60,7 +60,8 @@
                       {{ details.class_school &&
                         details.class_school.class_description[0].class_programme[0].classess[0].name }}{{
                         details.class_school
-                        && details.class_school.class_description[0].name }} ({{details.class_school && details.class_school.class_description[0].class_programme[0].programme[0].name}})
+                        && details.class_school.class_description[0].name }} ({{ details.class_school &&
+                        details.class_school.class_description[0].class_programme[0].programme[0].name }})
                     </th>
                     <th v-else>
                       {{ details.class_school &&
@@ -68,7 +69,7 @@
                         details.class_school
                         && details.class_school.class_description[0].name }}
                     </th>
-                    
+
                   </tr>
                 </table>
                 <div class="col-12 my-2">
@@ -88,7 +89,7 @@
         </div>
       </div>
     </div>
-    <div class="card"   v-if="details">
+    <div class="card" v-if="details">
       <div class="card-body">
         <div class="">
           <h6><i>For Admin Only</i></h6>
@@ -220,7 +221,19 @@
     </div>
     <div class="d-block text-right card-footer">
       <button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">Cancel</button>
-      <button type="submit" class="btn btn-primary btn-sm" v-if="confirm">Create Transfer</button>
+      <template v-if="details.school_id === sch_id">
+        <span class="alert alert-info" v-if="confirm">You Cannot create transfer to the same school.</span>
+        <template>
+          <div class="button-wrapper">
+            <button type="submit" class="btn btn-primary btn-sm" v-if="confirm"
+              :class="{ 'disabled-overlay': isDisabled }" @click="handleButtonClick">Create Transfer</button>
+            <div class="overlay" v-if="isDisabled"></div>
+          </div>
+        </template>
+      </template>
+      <template v-else>
+        <button type="submit" class="btn btn-primary btn-sm" v-if="confirm">Create Transfer</button>
+      </template>
     </div>
   </form>
 </template>
@@ -260,14 +273,23 @@ export default {
       my_programmes: [],
       class_school: [],
       getClassesLoading: false,
+      sch_id: this.$page.props.auth.school.id
     }
   },
 
   methods: {
+
+    handleButtonClick() {
+            if (this.isDisabled) {
+                // Prevent action when button is disabled
+                return;
+            }
+            // Handle button click action
+        },
     createTransfer() {
       this.loading = true;
       this.form.transfer_type = "intra";
-      let url = this.route("transfer.createTransfer", { school_id: this.$page.props.auth.school.id });
+      let url = this.route("transfer.createTransfer", { school_id: this.$page.props.auth.school.id, prev_sch_id: this.details.school_id });
       axios.post(url, this.form)
         .then(res => {
           this.loading = false;
@@ -369,8 +391,6 @@ export default {
         .then((res) => {
           if (res.data) {
             this.details = res.data;
-            console.log(this.details, 333);
-            // console.log(this.details.user[0].fname, 333);
 
             this.form.userid = leaners_id;
             this.form.user_id = res.data.user.id;
@@ -420,6 +440,31 @@ export default {
     this.getSchoolAdmissionCategory();
     this.getSchoolType();
     this.getSchoolProgrammes(this.$page.props.auth.school.id)
+
   },
+
+  computed: {
+    isDisabled() {
+      return this.confirm && this.details.school_id === this.sch_id;
+    }
+  }
 }
 </script>
+
+<style scoped>
+.button-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: transparent;
+    z-index: 1;
+    cursor: not-allowed;
+}
+</style>
