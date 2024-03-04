@@ -25,8 +25,7 @@
 			</div>
 			<div class="card-body">
 				<div class="row my-3">
-					<div class="col-md-4">
-						<!-- <small class="text-muted">Filter by lgas</small> -->
+					<!-- <div class="col-md-4">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">Lgas</span>
@@ -39,7 +38,7 @@
 								</option>
 							</select>
 						</div>
-					</div>
+					</div> -->
 					<div class="col-md-4">
 						<div class="input-group">
 							<input type="text" v-model="filters.search" class="form-control" id=""
@@ -58,7 +57,7 @@
 							<tr>
 								<th width="5%">S/N</th>
 								<th width="20%">Centre Name</th>
-								<th width="3%">Local Government</th>
+								<!-- <th width="3%">Local Government</th> -->
 								<th width="5%">Quota</th>
 								<th width="6%">Quota Used</th>
 								<th width="6%">Action</th>
@@ -68,7 +67,7 @@
 							<tr v-for="(c, i) in centre.data" :key="i">
 								<td>{{ i + 1 }}</td>
 								<td>{{ c.centre_name }}</td>
-								<td>{{ c.lga.lganame }}</td>
+								<!-- <td>{{ c.lga.lganame }}</td> -->
 								<td>{{ Number(c.quota).toLocaleString() }}</td>
 								<td>{{ Number(c.quota_used).toLocaleString() }}</td>
 								<td class="">
