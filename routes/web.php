@@ -2852,7 +2852,20 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
             Route::post('/reset-password/{id}', [OgunTeachController::class, 'resetPassword'])->name('reset-password');
             Route::post('/enroll-teacher', [OgunTeachController::class, 'enrolTeacher'])->name('enrol_teacher');
             Route::post('/generate-ogtnumber/{id}', [OgunTeachController::class, 'generateOgunTeachNumber'])->name('generate-ogtnumber');
+			Route::prefix('centre')->name('centre.')->group(function () {
+				Route::get('/', [OgunTeachController::class, 'centre'])->name('teach');
+				Route::post('/get-centre', [OgunTeachController::class, 'allCentre'])->name('all_centre');
+				Route::post('/create-centre', [OgunTeachController::class, 'CreateCentre'])->name('create_centre');
+				Route::post('/update-centre/{centre_id}', [OgunTeachController::class, 'UpdateCentre'])->name('update_centre');
+				Route::delete('/delete-centre/{centre_id}', [OgunTeachController::class, 'DeleteCentre'])->name('delete_centre');
+			});
         });
+		Route::prefix('centre')->name('centre.')->group(function () {
+			Route::get('/', [OgunTeachController::class, 'centre'])->name('centre');
+			Route::get('/get-centre/{lga_id}', [OgunTeachController::class, 'getCentre'])->name('get_centre');
+			Route::post('/update-centre', [OgunTeachController::class, 'updateCentreQuota'])->name('update_centre_quota');
+			Route::post('/check-quota/{centre_id}', [OgunTeachController::class, 'checkQuota'])->name('check_quota');
+		});
     });
 });
 

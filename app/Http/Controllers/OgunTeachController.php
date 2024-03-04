@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\OgunTeach;
+use App\Models\OgunTeachCentre;
 use App\Models\School;
 use App\Models\StateLga;
 use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\TeacherSchool;
 use App\Models\TeachQualification;
+use App\Models\TeachScreeningCentre;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,7 +26,7 @@ class OgunTeachController extends Controller
 {
 	public function index()
 	{
-				return view('/inactive');
+				// return view('/inactive');
 		return Inertia::render('OgunTeachAuth/register');
 	}
 
@@ -79,7 +81,7 @@ class OgunTeachController extends Controller
 
 	public function login()
 	{
-				return view('/inactive');
+				// return view('/inactive');
 		return Inertia::render('OgunTeachAuth/login');
 	}
 
@@ -273,7 +275,7 @@ class OgunTeachController extends Controller
 	}
 	public function adminPpdateData(Request $request)
 	{
-   
+
 
 		$check = OgunTeach::where('user_id', $request['id'])->get();
 		if(is_null($check)){
@@ -595,5 +597,109 @@ class OgunTeachController extends Controller
 		$teachScoreInfo = DB::select("SELECT * FROM teach_previous_data where userid = '$userid'");
 
 		return $teachScoreInfo[0] ?? false;
+	}
+
+	public function centre(Request $request) {
+		return Inertia::render('ogunTeach/Centre');
+	}
+
+	public function allCentre(Request $request)
+	{
+
+		$centres =  OgunTeachCentre::with('lga');
+
+		if ($request->has('filters')) {
+			if (!is_null($request->input('filters.lga'))) {
+				$centres->where('lga_id', $request->input('filters.lga'));
+			}
+			if (!is_null($request->input('filters.search'))) {
+				$searchTerm = $request->input('filters.search');
+				$centres->where('centre_name', 'like', '%' . $searchTerm . '%');
+			}
+		}
+
+		return response()->json(['centres' => $centres->orderBy('created_at', 'desc')->paginate(40), 'message' => 'All Centres Teachers'], 200);
+	}
+
+	public function CreateCentre (Request $request){
+		$request->validate([
+			'centre_name' => 'required',
+			'lga_id' => 'required',
+			'quota' => 'required',
+		]);
+
+		$centre = OgunTeachCentre::create([
+			"centre_name" => $request->centre_name,
+			"lga_id" => $request->lga_id,
+			"quota" => $request->quota,
+			"quota_used" => 0,
+		]);
+
+		return response()->json(['status' => true, 'message' =>  'Centre created successfully'], 200);
+	}
+
+	public function UpdateCentre (Request $request, $centre_id){
+
+		$centre = OgunTeachCentre::where('id',$centre_id)->first();
+		if (empty($centre)) {
+			return response()->json(['status' => false, 'message' =>  'Centre does not exist'], 404);
+		}
+		$centre->centre_name = $request->centre_name;
+		$centre->lga_id = $request->lga_id;
+		$centre->quota = $request->quota;
+
+		$centre->save();
+		return response()->json(['status' => true, 'message' =>  'Centre updated successfully'], 200);
+	}
+
+	public function DeleteCentre (Request $request, $centre_id){
+		$centre = OgunTeachCentre::where('id',$centre_id)->delete();
+		return response()->json(['status' => true, 'message' =>  'Centre deleted successfully'], 200);
+	}
+
+	public function getCentre(Request $request,$lga_id) {
+		DB::beginTransaction();
+		DB::raw('LOCK TABLES ogun_teach_centres READ');
+		$centre = DB::select("
+			select * from `ogun_teach_centres` where  lga_id = $lga_id;
+		");
+		DB::commit();
+		DB::raw('UNLOCK TABLES');
+		return response()->json(['status' => true, 'centre' => $centre, 'message' =>  'Centre updated successfully'], 200);
+	}
+
+	public function updateCentreQuota(Request $request){
+		DB::beginTransaction();
+		DB::raw('LOCK TABLES ogun_teach_centres WRITE');
+		$check = TeachScreeningCentre::where('user_id' , Auth::user()->id)->first();
+		if ($check) {
+			return response()->json(['status' => false, 'message' =>  'You have selected a center before'], 404);
+		}
+		$centre = OgunTeachCentre::where('id',$request->centre_id)->first();
+		if (empty($centre)) {
+			return response()->json(['message' =>  'Centre does not exist'], 404);
+		}
+		DB::transaction(function () use ($request,$centre) {
+				TeachScreeningCentre::create([
+					"user_id" => Auth::user()->id,
+					"centre_id"=> $request->centre_id
+				]);
+
+				$centre->increment('quota_used');
+			}
+		);
+		DB::commit();
+		DB::raw('UNLOCK TABLES');
+		return response()->json(['status' => true,  'message' =>  'Opration Sucessful'], 200);
+	}
+
+	public function checkQuota($centre_id){
+		//
+		$check = OgunTeachCentre::where('id',$centre_id)->first();
+
+		if ($check->quota_used >= $check->quota) {
+			return response()->json(['status' => false,  'message' =>  'The selected center has reached its quota limit. Kindly, select another center'], 200);
+		}
+
 	}
 }

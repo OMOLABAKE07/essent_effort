@@ -36,7 +36,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $primaryKey = 'id';
 
-    protected $with = ['user_type', 'lga', 'teacher','ogun_teaches','teach_qualification'];
+    protected $with = ['user_type', 'lga', 'teacher','ogun_teaches','teach_qualification','centre'];
 
     /**
      * The attributes that are mass assignable.
@@ -239,6 +239,10 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(OgunTeach::class,'user_id', 'id');
     }
 
+	public function centre(): HasOne
+    {
+        return $this->hasOne(TeachScreeningCentre::class, 'user_id', 'id');
+    }
 
     public function setGoogle2faSecretAttribute($value)
     {
@@ -282,7 +286,7 @@ class User extends Authenticatable implements MustVerifyEmail
                 $roles = Role::where('name', 'user')->first();
             $user->roles()->attach($roles);
             }
-            
+
         });
 
         static::updated(function ($user) {
