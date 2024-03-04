@@ -657,7 +657,7 @@ class OgunTeachController extends Controller
 		return response()->json(['status' => true, 'message' =>  'Centre deleted successfully'], 200);
 	}
 
-	public function getCentre(Request $request,$lga_id) {
+	public function getCentre(Request $request,$lga_id = null) {
 		DB::beginTransaction();
 		DB::raw('LOCK TABLES ogun_teach_centres READ');
 		$centre = DB::select("

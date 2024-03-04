@@ -2,14 +2,11 @@
 	<div>
 		<page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
 		<div>
-			<VueElementLoading
-                    :active="loading"
-                    spinner="line-scale"
-                    color="var(--primary)"
-              />
-			<div class="row" >
+			<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+			<div class="row">
 				<div class="col-md-12">
-					<div class="card mx-3 my-3" v-if="$page.props.auth.user.teach_qualification && $page.props.auth.user.teach_qualification.profile_complete == 'true'">
+					<div class="card mx-3 my-3"
+						v-if="$page.props.auth.user.teach_qualification && $page.props.auth.user.teach_qualification.profile_complete == 'true'">
 						<div class="card-header">OgunTEACh Centre</div>
 						<div class="card-body">
 							<div class="row">
@@ -18,10 +15,10 @@
 										Select a preferred center for your screening exercise
 									</div>
 								</div>
-								<div class="col-12" v-if="message !=''">
+								<div class="col-12" v-if="message != ''">
 									<div class="alert alert-danger" v-if="message">
 										<i class="mdi mdi-alert-outline mr-2"></i>
-										{{message}}
+										{{ message }}
 									</div>
 								</div>
 								<!-- <div class="col-md-6 mt-3">
@@ -38,35 +35,39 @@
 										</select>
 									</div>
 								</div> -->
-								<div  class="col-md-12 mt-3">
-									<div class="table-warning p-3 rounded-lg">
+								<div class="col-md-12 mt-3">
+									<div class="table-success p-3 rounded-lg">
 										<template v-if="centre.length > 0">
-											<div v-for="(c, i) in centre" :key="i">
-												<div class="form-check py-2">
-													<input class="form-check-input"
-														type="radio"
-														name="exampleRadios"
-														:id="'exampleRadios1' + i"
-														:value="c.id"
-														@click="checkQuota(c.id)"
-														v-model="form.centre_id"
-													>
-													<label class="form-check-label" :for="'exampleRadios1' + i">
-														{{ c.centre_name }}
-													</label>
-												</div>
-
+											<div class="row">
+												<template v-for="(c, i) in centre" >
+													<div class="col-lg-4" :key="i">
+														<div class="custom-control custom-radio py-2">
+															<input class="custom-control-input" type="radio"
+																name="exampleRadios" :id="'exampleRadios1' + i" :value="c.id"
+																@click="checkQuota(c.id)" v-model="form.centre_id"
+																:disabled="c.quota_used >= c.quota">
+															<label class="custom-control-label" :for="'exampleRadios1' + i">
+																{{ c.centre_name }} <span v-if="c.quota_used >= c.quota" class="text-danger font-weight-bold">
+																	(FILLED)
+																</span>
+															</label>
+														</div>
+													</div>
+	
+												</template>
 											</div>
 										</template>
 										<h6 v-else>
-											No centres found for selected LGA
+											No centres created yet
 										</h6>
 									</div>
 								</div>
 							</div>
 						</div>
 						<div class="d-block text-right card-footer">
-							<button @click="update()" class="btn btn-primary btn-sm" :disabled="message ||centre.length == 0 ">Confirm Selection</button>
+							<button @click="update()" class="btn btn-primary btn-sm"
+								:disabled="message || centre.length == 0">Confirm
+								Selection</button>
 						</div>
 					</div>
 					<div class="card" v-else>
@@ -136,12 +137,12 @@ export default {
 		subheading: "",
 		icon: "pe-7s-graph icon-gradient bg-ripe-malin",
 		centre: {},
-		loading:false,
-		form:{},
+		loading: false,
+		form: {},
 		getLgaLoading: false,
 		lgas: {},
-		message:'',
-		d:{}
+		message: '',
+		d: {}
 	}),
 
 	methods: {
@@ -153,10 +154,10 @@ export default {
 				preserveScroll: false,
 				only: [],
 			});
-			},
+		},
 		getLgas() {
 
-this.loading = true;
+			this.loading = true;
 			axios
 				.get("/api/moest/lgas")
 				.then((res) => {
@@ -164,27 +165,27 @@ this.loading = true;
 				})
 				.catch((err) => { })
 				.finally(() => {
-this.loading = false;
+					this.loading = false;
 
 				});
 		},
 		allCentres(filters = null, url = false) {
-			this.getLgaLoading =  true
+			this.getLgaLoading = true
 			this.loading = true;
-			let uri = url ? url : route("ogun_teach.centre.get_centre",{lga_id:this.form.lga_id});
+			let uri = url ? url : route("ogun_teach.centre.get_centre");
 			axios
 				.get(uri, { filters: filters })
 				.then((res) => {
 					this.centre = res.data.centre;
 				})
 				.finally(() => {
-					this.getLgaLoading =  false
+					this.getLgaLoading = false
 					this.loading = false;
 				});
 		},
-		checkQuota(id){
+		checkQuota(id) {
 			// return console.log(id);
-			let url = this.route("ogun_teach.centre.check_quota",{centre_id:id});
+			let url = this.route("ogun_teach.centre.check_quota", { centre_id: id });
 
 			axios.post(url)
 				.then(res => {
@@ -206,49 +207,49 @@ this.loading = false;
 		// 			toastr.error(err.response.data.message);
 		// 		}).finally(() => { this.loading = false })
 		// },
-		update(data){
-         this.$swal({
-        icon: "warning",
-        title: "Add to centre",
-        text: "Are you sure you want to Perform this operation ?",
-        type: "warning",
-        showCancelButton: true,
-        confirmButtonText: "Yes Continue!",
-        cancelButtonText: "No, Exit!",
-        cancelButtonColor: "#d92550",
-        showCloseButton: true,
-        showLoaderOnConfirm: true,
-        }).then((result) => {
+		update(data) {
+			this.$swal({
+				icon: "warning",
+				title: "Add to centre",
+				text: "Are you sure you want to Perform this operation ?",
+				type: "warning",
+				showCancelButton: true,
+				confirmButtonText: "Yes Continue!",
+				cancelButtonText: "No, Exit!",
+				cancelButtonColor: "#d92550",
+				showCloseButton: true,
+				showLoaderOnConfirm: true,
+			}).then((result) => {
 
-          if (result.value) {
-			this.loading = true;
-			let url = this.route("ogun_teach.centre.update_centre_quota");
-			axios.post(url, this.form)
-				.then(res => {
+				if (result.value) {
+					this.loading = true;
+					let url = this.route("ogun_teach.centre.update_centre_quota");
+					axios.post(url, this.form)
+						.then(res => {
 
-					// this.closeMe();
-					toastr.success(res.data.message);
+							// this.closeMe();
+							toastr.success(res.data.message);
 
-				}).catch((err) => {
-					toastr.error(err.response.data.message);
-				}).finally(() => { this.loading = false })
-            } else {
-              this.$swal("Cancelled", "Operation Cancelled", "info");
-              this.loading = false;
-            }
-          });
-    }
+						}).catch((err) => {
+							toastr.error(err.response.data.message);
+						}).finally(() => { this.loading = false })
+				} else {
+					this.$swal("Cancelled", "Operation Cancelled", "info");
+					this.loading = false;
+				}
+			});
+		}
 	},
 	mounted() {
 
 		this.getLgas();
-		this.d= this.$page.props.auth.user.centre && this.$page.props.auth.user.centre.centres
-		this.form.lga_id =this.d.lga_id
-		this.form.centre_id =this.d.id
-		if (this.form.lga_id) {
-			this.allCentres()
-			this.checkQuota(this.form.centre_id)
-		}
+		this.d = this.$page.props.auth.user.centre && this.$page.props.auth.user.centre.centres
+		// this.form.lga_id = this.d.lga_id
+		this.form.centre_id = this.d?.id
+		// if (this.form.lga_id) {
+		// 	this.allCentres()
+		// 	this.checkQuota(this.form.centre_id)
+		// }
 		this.allCentres()
 		// console.log(this.form,222);
 
@@ -275,6 +276,19 @@ this.loading = false;
 
 .card-big {
 	background: rgba(0, 0, 255, 0.801);
+}
+
+.custom-control-label::before,
+.custom-control-label::after  {
+    width: 1.5rem !important;
+    height: 1.5rem !important;
+	left: -2.5rem;
+}
+
+.custom-control-label {
+    vertical-align: middle;
+	margin-left: 15px;
+	padding-top: 3.5px;
 }
 
 @media screen and (max-width: 700px) {
