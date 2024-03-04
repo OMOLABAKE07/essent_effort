@@ -16,7 +16,7 @@ class CreateOgunTeachCentresTable extends Migration
         Schema::create('ogun_teach_centres', function (Blueprint $table) {
             $table->id();
 			$table->string('centre_name');
-			$table->foreignId('lga_id')->references('id')->on('state_lgas');
+			// $table->foreignId('lga_id')->references('id')->on('state_lgas');
 			$table->bigInteger('quota');
 			$table->bigInteger('quota_used');
             $table->timestamps();
