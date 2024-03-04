@@ -30,7 +30,7 @@
         </div>
         <div class="col-md-4"></div>
       </div>
-      
+
     <transition name="fade" mode="out-in">
       <div class="row">
         <div class="col-sm-12">
@@ -111,7 +111,7 @@
                   </div>
                 </div>
               </div>
-              
+
                <!-- <div class="col-md-6" v-if="sts">
                   <div class="alert alert-info shadow-sm d-flex justify-content-between">
                     Currently filtering by <b> {{ sch_n}}</b>
@@ -160,7 +160,7 @@
                       </td>
                         <td>
                           {{gd.address}}
-                        
+
                         </td>
 
                         <td>
@@ -174,7 +174,7 @@
                                 <font-awesome-icon icon="th" />
                               </span>
                                 <!-- <div>
-                                  <inertia-link :href="profileLink(gd.id)"  tabindex="0"  class="dropdown-item"> <i class="dropdown-icon lnr-inbox"></i> View profile </inertia-link>    
+                                  <inertia-link :href="profileLink(gd.id)"  tabindex="0"  class="dropdown-item"> <i class="dropdown-icon lnr-inbox"></i> View profile </inertia-link>
                                 </div> -->
                               <!-- <div>
                                 <button
@@ -190,7 +190,7 @@
                                   <span>Manage student</span>
                                 </button>
                               </div> -->
-                               
+
                               <div>
                                 <button
                                   type="button"
@@ -216,7 +216,7 @@
                                     <i class="dropdown-icon lnr-inbox"></i>
                                     <span>Login in as</span>
                                 </button>
-                              </div>    
+                              </div>
                               <div>
                               </div>
                               <div>
@@ -234,9 +234,9 @@
                               </div>
                             </b-dropdown>
                           </div>
-                         
+
                         </td>
-                      </tr> 
+                      </tr>
                     </tbody>
                   </table>
                 </div>
@@ -270,7 +270,7 @@
       <b-modal id="upload-guardian" size="md" hide-footer title="Add Multiple Guardians">
       <UploadGuardian :my_modal="this.$bvModal"   @uploaded="getPaginatedGuardians" />
     </b-modal>
-   
+
       <b-modal id="attach-student" size="lg" hide-footer title="Attach Student">
       <AddStudent :my_modal="this.$bvModal" :school_type="school_type" :lgas="lgas" :guardian="guardian_data"   @uploaded="getPaginatedGuardians" />
     </b-modal>
@@ -426,7 +426,7 @@ export default {
             onFinish: (page) => {
               location.href="/dashboard";
             },
-             
+
           });
         } else {
           this.$swal("Cancelled", "Operation Cancelled", "info");
