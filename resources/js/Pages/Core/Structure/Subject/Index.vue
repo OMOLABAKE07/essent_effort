@@ -394,25 +394,25 @@
         </div>
       </div>
 
-        <!-- create gateway modal -->
-        <b-modal id="create-subject" hide-footer title="Update Subject" >
-            <CreateSubject :my_modal="this.$bvModal"  :division="division"  @subject-created="getPaginatedSubject(filter)"/>
-        </b-modal>
-        
-        <b-modal id="edit-subject" hide-footer title="Update Subject" >
-            <EditSubject :my_modal="this.$bvModal"  :subject="current"  @updated="showUpdated"/>
-        </b-modal>
-
-        <b-modal id="add-group-subject" hide-footer title="Update Subject" >
-            <AddGroupSubject :my_modal="this.$bvModal"  :subject="current" :programmes="programmes"  @groupUpdated="getGroupSubject(filter)"/>
-        </b-modal>
-
-        <b-modal id="edit-group-subject" hide-footer title="Update Subject" >
-            <EditGroupSubject :my_modal="this.$bvModal"  :currentGroup="current" :programmes="programmes"  @groupEdited="getGroupSubject(filter)"/>
-        </b-modal>
-
-       
+      
+      
     </div>
+    <!-- create gateway modal -->
+    <b-modal id="create-subject" hide-footer title="Update Subject" >
+        <CreateSubject :my_modal="this.$bvModal"  :division="division"  @subject-created="getPaginatedSubject(filter)"/>
+    </b-modal>
+    
+    <b-modal id="edit-subject" hide-footer title="Update Subject" >
+        <EditSubject :my_modal="this.$bvModal"  :subjectData="current"  @updated="showUpdated"/>
+    </b-modal>
+  
+    <b-modal id="add-group-subject" hide-footer title="Update Subject" >
+        <AddGroupSubject :my_modal="this.$bvModal"  :subject="current" :programmes="programmes"  @groupUpdated="getGroupSubject(filter)"/>
+    </b-modal>
+  
+    <b-modal id="edit-group-subject" hide-footer title="Update Subject" >
+        <EditGroupSubject :my_modal="this.$bvModal"  :currentGroup="current" :programmes="programmes"  @groupEdited="getGroupSubject(filter)"/>
+    </b-modal>
   </div>
 </template>
 
@@ -471,26 +471,28 @@ export default {
     EditGroupSubject
   },
   layout: (h, page) => h(Main, [page]),
-  data: () => ({
-    heading: "Subject Manager",
-    subheading: "",
-    icon: "pe-7s-study icon-gradient bg-ripe-malin",
-    filters: {},
-    programmes: {},
-    programmeLoading: false,
-    programme_subject: [],
-    progid: {},
-    programme_id: {},
-    current: {},
-    groupSubject: {},
-    searchStatus: '',
-    query: '',
-    loading: false,
-    subjectLoading: false,
-    subjects: {data:{}},
-    division: [],
-    currentPg: null
-  }),
+  data(){
+    return {
+      heading: "Subject Manager",
+      subheading: "",
+      icon: "pe-7s-study icon-gradient bg-ripe-malin",
+      filters: {},
+      programmes: {},
+      programmeLoading: false,
+      programme_subject: [],
+      progid: {},
+      programme_id: {},
+      current: null,
+      groupSubject: {},
+      searchStatus: '',
+      query: '',
+      loading: false,
+      subjectLoading: false,
+      subjects: {data:{}},
+      division: [],
+      currentPg: null
+    }
+  },
   props : {
     // data : Object
   },
@@ -499,6 +501,7 @@ export default {
       this.getPaginatedSubject(this.filters, this.currentPg)
     },
     async showEdit(data) {
+      this.current = null
       await this.setCurrent(data) 
       this.$bvModal.show('edit-subject')
     },

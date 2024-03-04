@@ -49,10 +49,9 @@ import VuePerfectScrollbar from "vue-perfect-scrollbar";
 import VueElementLoading from "vue-element-loading";
 
 export default {
-
   props:{
     my_modal:Object,
-    subject: Object
+    subjectData: Object
   },
   components: {
     VuePerfectScrollbar,
@@ -61,7 +60,7 @@ export default {
   data(){
     return{
       loading : false,
-      form: this.subject,
+      form: this.subjectData,
       divisions: {},
     }
   },
