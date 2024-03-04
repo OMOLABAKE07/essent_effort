@@ -498,6 +498,46 @@ class PrivateTransferController extends Controller
         return response()->json(['data' => $transfer, 'status' => true], 200);
     }
 
+    public function get_api_transfer_outward_history(Request $request, $school_code)
+    {
+        // Query to fetch transfer data
+        $school = School::where('school_code', $school_code)->first();
+        if (is_null($school)) return response()->json(['message' => 'school not exist'], 500);
+
+
+        $transfer = PrivateTransfer::where('sch_id', $school->id)->with(['previous_school', 'school', 'session_term', 'user', 'class_school'])
+            ->join('schools', 'schools.id', 'private_transfers.prev_sch_id')
+            ->join('users', 'users.id', 'private_transfers.user_id');
+
+        // if ($school_id) {
+        //     $transfer->where('prev_sch_id', $school_id);
+        // }
+        if ($request->session_term_id) {
+            $transfer->where('session_term_id', $request->session_term_id);
+        }
+
+        if ($request->lga) {
+            $transfer->where('schools.state_lga_id', $request->lga);
+        }
+
+        if ($request->school_type_id) {
+            $transfer->where('schools.school_type_id', $request->school_type_id);
+        }
+
+        if ($request->search) {
+            $transfer->where(function ($query) use ($request) {
+                $query->where('schools.school_code', 'like', '%' . $request->search . '%')
+                    ->orWhere('schools.school_name', 'like', '%' . $request->search . '%')
+                    ->orWhere('schools.school_email', 'like', '%' . $request->search . '%')
+                    ->orWhere('schools.school_phone', 'like', '%' . $request->search . '%')
+                    ->orWhere('userid', 'like', '%' . $request->search . '%');
+            });
+        }
+        $transfer =  $transfer->paginate(20);
+        return response()->json(['data' => $transfer, 'status' => true], 200);
+    }
+
+
     public function get_api_transfer_analytic(Request $request, $school_code)
     {
         $school = School::where('school_code', $school_code)->first();
