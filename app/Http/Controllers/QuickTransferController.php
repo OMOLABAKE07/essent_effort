@@ -116,7 +116,7 @@ class QuickTransferController extends Controller
         //
     }
 
-    public function getApplicantDetails($leaners_id, $school_id)
+    public function getApplicantDetails($leaners_id)
     {
         $user = Registration::whereHas('user', function ($q) use ($leaners_id) {
             $q->where('userid', $leaners_id);
