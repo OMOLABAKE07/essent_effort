@@ -505,7 +505,7 @@ class PrivateTransferController extends Controller
         if (is_null($school)) return response()->json(['message' => 'school not exist'], 500);
 
 
-        $transfer = PrivateTransfer::where('sch_id', $school->id)->with(['previous_school', 'school', 'session_term', 'user', 'class_school'])
+        $transfer = PrivateTransfer::where('prev_sch_id', $school->id)->with(['previous_school', 'school', 'session_term', 'user', 'class_school'])
             ->join('schools', 'schools.id', 'private_transfers.prev_sch_id')
             ->join('users', 'users.id', 'private_transfers.user_id');
 
