@@ -24,7 +24,7 @@
 										{{message}}
 									</div>
 								</div>
-								<div class="col-md-6 mt-3">
+								<!-- <div class="col-md-6 mt-3">
 									<div class="input-group">
 										<div class="input-group-prepend">
 											<span class="input-group-text">Lgas</span>
@@ -37,8 +37,8 @@
 											</option>
 										</select>
 									</div>
-								</div>
-								<div v-if="form.lga_id" class="col-md-6 mt-3">
+								</div> -->
+								<div  class="col-md-12 mt-3">
 									<div class="table-warning p-3 rounded-lg">
 										<template v-if="centre.length > 0">
 											<div v-for="(c, i) in centre" :key="i">
@@ -249,6 +249,7 @@ this.loading = false;
 			this.allCentres()
 			this.checkQuota(this.form.centre_id)
 		}
+		this.allCentres()
 		// console.log(this.form,222);
 
 	},

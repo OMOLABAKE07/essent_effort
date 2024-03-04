@@ -624,13 +624,13 @@ class OgunTeachController extends Controller
 	public function CreateCentre (Request $request){
 		$request->validate([
 			'centre_name' => 'required',
-			'lga_id' => 'required',
+			// 'lga_id' => 'required',
 			'quota' => 'required',
 		]);
 
 		$centre = OgunTeachCentre::create([
 			"centre_name" => $request->centre_name,
-			"lga_id" => $request->lga_id,
+			// "lga_id" => $request->lga_id,
 			"quota" => $request->quota,
 			"quota_used" => 0,
 		]);
@@ -661,7 +661,7 @@ class OgunTeachController extends Controller
 		DB::beginTransaction();
 		DB::raw('LOCK TABLES ogun_teach_centres READ');
 		$centre = DB::select("
-			select * from `ogun_teach_centres` where  lga_id = $lga_id;
+			select * from `ogun_teach_centres`;
 		");
 		DB::commit();
 		DB::raw('UNLOCK TABLES');
