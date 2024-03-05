@@ -59,10 +59,10 @@
                         <span class="d-block text-center mx-auto" style="font-weight: 900;">{{ form.userid }}</span>
                     </h3>
 					<h3 class="info pt-2 pb-3 text-center">
-                      <!-- A. Candidate`s Personal Details -->
-                        <span class="text-center mx-auto" style="font-weight: 900;">Centre:</span>
-                        <span class="text-center mx-auto" >{{ form.centre && form.centre.centres.centre_name }}</span>
-                    </h3>
+						<!-- A. Candidate`s Personal Details -->
+							<span class="text-center mx-auto" style="font-weight: 900; font-size: 25px;">Centre:</span>
+							<span class="text-center mx-auto" style="font-weight: 900; font-size: 25px;" >{{ form.centre && form.centre.centres.centre_name }}</span>
+					</h3>
 
                     <div class="table-responsive">
                       <table class="table table-hover table-bordered table-sm">
