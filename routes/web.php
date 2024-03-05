@@ -2839,6 +2839,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
         Route::post('/delete-qualification/{id}', [OgunTeachController::class, 'deleteQualification'])->name('delete-qualification');
         Route::get('/get-teach-qualification', [OgunTeachController::class, 'getTeachQualification'])->name('get-teach-qualification');
         Route::get('/printform', [OgunTeachController::class, 'printform'])->name('printform');
+        Route::get('/printslip', [OgunTeachController::class, 'printslip'])->name('printslip');
         Route::get('/get-score-info', [OgunTeachController::class, 'getScoreInfo'])->name('getScoreInfo');
         Route::post('/get_form_user_details', [OgunTeachController::class, 'get_form_user_details'])->name('get_form_user_details');
         Route::prefix('admin')->name('admin.')->group(function () {
