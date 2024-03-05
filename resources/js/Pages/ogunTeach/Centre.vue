@@ -7,7 +7,18 @@
 				<div class="col-md-12">
 					<div class="card mx-3 my-3"
 						v-if="$page.props.auth.user.teach_qualification && $page.props.auth.user.teach_qualification.profile_complete == 'true'">
-						<div class="card-header">OgunTEACh Centre</div>
+						<div class="card-header">
+							OgunTEACh Centre
+							<div class="ml-auto pr-3">
+								<button
+								class="btn btn-secondary"
+								v-if="$page.props.auth.user.centre && $page.props.auth.user.centre.sit_no != null"
+								@click="redirect()"
+								>
+								<i class="fas fa-print"></i> Print Slip
+								</button>
+							</div>
+						</div>
 						<div class="card-body">
 							<div class="row">
 								<div class="col-12">
@@ -45,7 +56,7 @@
 															<input class="custom-control-input" type="radio"
 																name="exampleRadios" :id="'exampleRadios1' + i" :value="c.id"
 																@click="checkQuota(c.id)" v-model="form.centre_id"
-																:disabled="c.quota_used >= c.quota">
+																:disabled="c.quota_used >= c.quota ">
 															<label class="custom-control-label" :for="'exampleRadios1' + i">
 																{{ c.centre_name }} <span v-if="c.quota_used >= c.quota" class="text-danger font-weight-bold">
 																	(FILLED)
@@ -53,7 +64,7 @@
 															</label>
 														</div>
 													</div>
-	
+
 												</template>
 											</div>
 										</template>
@@ -66,7 +77,7 @@
 						</div>
 						<div class="d-block text-right card-footer">
 							<button @click="update()" class="btn btn-primary btn-sm"
-								:disabled="message || centre.length == 0">Confirm
+								:disabled="message || centre.length == 0 || $page.props.auth.user.centre && $page.props.auth.user.centre.sit_no != null">Confirm
 								Selection</button>
 						</div>
 					</div>
@@ -194,19 +205,19 @@ export default {
 					this.message = err.response.data.message
 				}).finally(() => { this.loading = false })
 		},
-		// update() {
-		// 	this.loading = true;
-		// 	let url = this.route("ogun_teach.centre.update_centre_quota");
-
-		// 	axios.post(url, this.form)
-		// 		.then(res => {
-		// 			// this.closeMe();
-		// 			toastr.success(res.data.message);
-
-		// 		}).catch((err) => {
-		// 			toastr.error(err.response.data.message);
-		// 		}).finally(() => { this.loading = false })
-		// },
+		refreshProps() {
+            this.$inertia.get(this.$page.url)
+                .then(page => {
+                    this.$page.props = page.props;
+                    // Update your data accordingly if needed
+                })
+                .catch(error => {
+                    console.error('Error refreshing props:', error);
+                })
+                .finally(() => {
+                    this.loading = false;
+                });
+        },
 		update(data) {
 			this.$swal({
 				icon: "warning",
@@ -226,8 +237,7 @@ export default {
 					let url = this.route("ogun_teach.centre.update_centre_quota");
 					axios.post(url, this.form)
 						.then(res => {
-
-							// this.closeMe();
+							this.refreshProps();
 							toastr.success(res.data.message);
 
 						}).catch((err) => {
@@ -238,7 +248,16 @@ export default {
 					this.loading = false;
 				}
 			});
-		}
+		},
+		redirect() {
+		this.$inertia.visit("/ogun_teach/printslip", {
+			method: "get",
+			replace: false,
+			preserveState: false,
+			preserveScroll: false,
+			only: [],
+		});
+		},
 	},
 	mounted() {
 
