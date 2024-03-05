@@ -492,9 +492,12 @@
             later for updates.
           </h5>
           <div class="mt-3">
-            <button class="btn btn-primary" @click="redirect()" type="button">
+            <button class="btn btn-primary mr-3" @click="redirect()" type="button">
               Print Form
             </button>
+			<inertia-link href="/ogun_teach/centre" class="btn btn-alternate" @click="redirect1()" type="button">
+              Screening Test Centres
+            </inertia-link>
           </div>
         </div>
         <div class="col-md-3"></div>
