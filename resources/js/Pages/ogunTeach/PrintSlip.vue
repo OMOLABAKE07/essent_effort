@@ -56,7 +56,12 @@
                   <div class="col-sm-12">
                     <h3 class="info pt-2">
                       <!-- A. Candidate`s Personal Details -->
-                        <span class="d-block text-center mx-auto py-3" style="font-weight: 900;">{{ form.userid }}</span>
+                        <span class="d-block text-center mx-auto" style="font-weight: 900;">{{ form.userid }}</span>
+                    </h3>
+					<h3 class="info pt-2 pb-3 text-center">
+                      <!-- A. Candidate`s Personal Details -->
+                        <span class="text-center mx-auto" style="font-weight: 900;">Centre:</span>
+                        <span class="text-center mx-auto" >{{ form.centre && form.centre.centres.centre_name }}</span>
                     </h3>
 
                     <div class="table-responsive">
