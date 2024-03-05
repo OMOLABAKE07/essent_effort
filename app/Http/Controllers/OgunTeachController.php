@@ -578,6 +578,11 @@ class OgunTeachController extends Controller
 		return Inertia::render('ogunTeach/PrintForm');
 	}
 
+	public function printslip()
+	{
+		return Inertia::render('ogunTeach/PrintSlip');
+	}
+
 	public function getOgNumber(Request $request)
 	{
 		$user = User::where(['lname' => $request->surname, 'dob' => $request->date, 'user_type_id' => 7])->first();
@@ -645,7 +650,7 @@ class OgunTeachController extends Controller
 			return response()->json(['status' => false, 'message' =>  'Centre does not exist'], 404);
 		}
 		$centre->centre_name = $request->centre_name;
-		$centre->lga_id = $request->lga_id;
+		// $centre->lga_id = $request->lga_id;
 		$centre->quota = $request->quota;
 
 		$centre->save();
@@ -680,12 +685,23 @@ class OgunTeachController extends Controller
 			return response()->json(['message' =>  'Centre does not exist'], 404);
 		}
 		DB::transaction(function () use ($request,$centre) {
-				TeachScreeningCentre::create([
+				$screening_centre = TeachScreeningCentre::create([
 					"user_id" => Auth::user()->id,
-					"centre_id"=> $request->centre_id
+					"centre_id" => $request->centre_id
 				]);
 
 				$centre->increment('quota_used');
+
+				$quota_used = $centre->quota_used;
+
+				// Determine the number of zeros to pad based on the length of quota_used
+				$num_zeros = 4 - strlen((string)$quota_used);
+
+				// Pad the quota_used with the appropriate number of zeros
+				$quota_used_padded = str_repeat('0', $num_zeros) . $quota_used;
+				$screening_centre->sit_no = $quota_used_padded;
+
+				$screening_centre->save();
 			}
 		);
 		DB::commit();
