@@ -10,9 +10,9 @@
           <div class="page-title-subheading">
             {{ subheading }}
           </div>
-          
+
         </div>
-        
+
       </div>
         <!-- <input type="text"  class="form-control" id="" v-model="filter.user" style="width: 40%; margin-left: 30%;" @keyup="searchUser"/>
         <div class="panel-footer bg-light" v-if="users.length" style="position:absolute; z-index:1000;left: 20%;top: 90%; width: 38%;">
@@ -22,15 +22,18 @@
                   </li>
               </ul>
         </div> -->
-       
+
         <div class="position-absolute font-weight-bold text-center d-flex" style="right:0;" sty>
           <div
             class="mr-5 mt-4 mb-0"
-            v-if="$page.props.auth.school.school_category == 'private' && $page.props.auth.user.user_type_id == 3" 
+            v-if="$page.props.auth.school.school_category == 'private' && $page.props.auth.user.user_type_id == 3"
             >
-            <button class="btn btn-alternate" @click="applyForTEACh">
-              Apply for Ogun TEACh
-            </button>
+            <!-- <button class="btn btn-alternate" @click="applyForTEACh">
+            	OgunTEACh Screening Test Center
+            </button> -->
+			<inertia-link href="/ogun_teach/centre" class="btn btn-alternate" >
+            	OgunTEACh Screening Test Center
+            </inertia-link>
           </div>
           <div v-if="$page.props.auth.school.school_code" class="mt-2">
             <span style="font-size:9px;">SCHOOL CODE <br /><code style="font-size:23px;">{{$page.props.auth.school.school_code}}</code></span>
@@ -61,13 +64,13 @@ export default {
       // users : [],
       // filter : {},
     }
-  }, 
+  },
   methods : {
     // setCurrUser(user){
     //  this.$inertia.visit('/profile/'+user.id);
     // },
     // searchUser(){
-   
+
     //     if(this.filter.user == ''){
     //       this.users = [];
     //     }else{
@@ -82,15 +85,15 @@ export default {
     //                       Object.assign(user, { fullname: user.lname + '  ' + user.fname   });
     //                   }     else{
     //                       Object.assign(user, { fullname: user.lname + '  ' + user.fname + '  ' + user.mname   });
-    //                   }           
-    //               });    
+    //                   }
+    //               });
     //           })
     //           .catch((err) => {
     //               toastr.error("error Searching Reord", "error");
     //           })
     //           this.users = [];
     //     }
-      
+
     // },
 
     applyForTEACh() {

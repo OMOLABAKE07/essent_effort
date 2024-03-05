@@ -135,7 +135,7 @@
                                             Apply Now
                                         </a> -->
                                         <a type="button" class="btn btn-outline-light d text-light mt-3 p-2 w-70 border-0" href="/ogun_teach" target="_blank">
-                                           Apply Now
+                                           Screening Test Centre
                                         </a>
                                     </div>
                                 </div>
