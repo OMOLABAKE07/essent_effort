@@ -486,9 +486,9 @@
             style="width: 70px; border-radius: 10%"
             class="mb-2"
           />
-          <h4>Your application has been successfully submitted.</h4>
+          <h4>SUBMISSION NOTIFICATION.</h4>
           <h5 class="py-3">
-            Your application has been successfully submitted. Please check back
+            Your application has been submitted successfully. Please check back
             later for updates.
           </h5>
           <div class="mt-3">
