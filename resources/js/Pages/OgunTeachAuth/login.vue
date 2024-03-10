@@ -175,14 +175,14 @@
                       Keep me logged in
                     </b-form-checkbox>
                     <div class="divider" />
-                    <h6 class="mb-0">
+                    <!-- <h6 class="mb-0">
                       No account?
                       <inertia-link
                         class="text-primary"
                         :href="route('ogun_teach.index')"
                         >Create New Account</inertia-link
                       >
-                    </h6>
+                    </h6> -->
                   </div>
                   <div class="modal-footer clearfix">
                     <div class="float-left">

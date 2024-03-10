@@ -2872,7 +2872,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
 
 Route::prefix('ogun_teach')->name('ogun_teach.')->group(function () {
     Route::get('/', [OgunTeachController::class, 'login'])->name('login');
-    Route::get('/register', [OgunTeachController::class, 'index'])->name('index');
+    // Route::get('/register', [OgunTeachController::class, 'index'])->name('index');
     Route::post('/register-user', [OgunTeachController::class, 'RegisterProspectiveTeacher'])->name('register-prospective-teacher');
     Route::get('/forgot-ognumber', [OgunTeachController::class, 'forgotOgNumber'])->name('forgot_ognumber');
     Route::post('/get-ognumber', [OgunTeachController::class, 'getOgNumber'])->name('get_ognumber');
