@@ -2,8 +2,8 @@
 	<div>
 		<div class="main-card card">
 			<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-			<form @submit.prevent="updateData" enctype="multipart/form-data" v-if="teachqualifications == null ||
-				teachqualifications.profile_complete == 'false'
+			<form @submit.prevent="updateData" enctype="multipart/form-data" v-if="(teachqualifications == null ||
+				teachqualifications.profile_complete == 'false') && 1 == 2 
 				">
 				<div class="card-header">
 					<div class="btn-actions-pane-right text-capitalize actions-icon-btn">
@@ -321,9 +321,9 @@
 						<button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">
 							Cancel
 						</button>
-						<!-- <button type="submit" class="btn btn-primary btn-sm">
+						<button type="submit" class="btn btn-primary btn-sm">
 							Submit Form
-						</button> -->
+						</button>
 					</div>
 				</div>
 				<b-modal size="md" id="add-qualification" title="Add Your Qualification" hide-footer>
