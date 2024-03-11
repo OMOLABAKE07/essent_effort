@@ -10,7 +10,7 @@
 						</div>
 						<div class="h5 modal-title text-center">
 							<h4 class="mt-2">
-								<div>Retreive Email,</div>
+								<div>Retrieve Email,</div>
 							</h4>
 						</div>
 						<div class="alert alert-success" role="alert" v-if="status">
