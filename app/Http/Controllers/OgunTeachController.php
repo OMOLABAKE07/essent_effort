@@ -33,8 +33,8 @@ class OgunTeachController extends Controller
 	public function forgotOgNumber()
 	{
 
-				return view('/inactive');
-		return Inertia::render('OgunTeachAuth/passwords/email');
+				// return view('/inactive');
+		return Inertia::render('OgunTeachAuth/passwords/forgotogtno');
 	}
 
 	public function teach()
@@ -83,6 +83,12 @@ class OgunTeachController extends Controller
 	{
 				// return view('/inactive');
 		return Inertia::render('OgunTeachAuth/login');
+	}
+
+	public function forgot_password()
+	{
+				// return view('/inactive');
+		return Inertia::render('OgunTeachAuth/passwords/email');
 	}
 
 	public function admin()
@@ -596,6 +602,34 @@ class OgunTeachController extends Controller
 
 		return response()->json(['message' => 'This user does not exist'], 500);
 	}
+
+	public function getEmail(Request $request)
+	{
+		$user = User::where(['userid' => $request->ogtno])->first();
+
+		if ($user) {
+			$user->password = Hash::make('12345678');
+			$user->save();
+			return response()->json(['user' => $user, 'message' => 'Operation Sucessfull'], 200);
+		}
+
+		return response()->json(['message' => 'This user does not exist'], 500);
+	}
+
+	public function ResetPasswordToDefault(Request $request)
+	{
+		$user = User::where(['email' => $request->email])->first();
+
+		if ($user) {
+			if (is_null($user->userid)) {
+				return response()->json(['message' => 'This user does not Exist'], 500);
+			}
+			return response()->json(['user' => $user, 'message' => 'User retrieved successfully'], 200);
+		}
+
+		return response()->json(['message' => 'This user does not exist'], 500);
+	}
+
 	public function getScoreInfo()
 	{
 		$userid = request()->user()->userid;
