@@ -42,7 +42,7 @@
                     <b-form-invalid-feedback id="authEmailInputFeedback">
                       {{ errors.email }}
                     </b-form-invalid-feedback>
-					<button class="btn btn-link float-right text-danger" @click="$bvModal.show('get-email')">Forgot Email</button>
+					<button class="btn btn-link float-right text-danger" @click="$bvModal.show('get-email')">Forgot Email?</button>
                   </b-form-group>
                 </div>
                 <div class="modal-footer clearfix">
@@ -76,7 +76,7 @@
         </b-col>
       </div>
     </div>
-	<b-modal id="get-email" size="md" hide-footer title="Retrive Email">
+	<b-modal id="get-email" size="md" hide-footer title="Retrieve Email">
       <Retrievemail :my_modal="this.$bvModal" :user="$page.props.auth.user"/>
     </b-modal>
   </div>
