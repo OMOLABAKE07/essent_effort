@@ -321,9 +321,9 @@
 						<button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">
 							Cancel
 						</button>
-						<button type="submit" class="btn btn-primary btn-sm">
+						<!-- <button type="submit" class="btn btn-primary btn-sm">
 							Submit Form
-						</button>
+						</button> -->
 					</div>
 				</div>
 				<b-modal size="md" id="add-qualification" title="Add Your Qualification" hide-footer>
