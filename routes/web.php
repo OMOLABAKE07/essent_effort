@@ -2860,6 +2860,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
                 Route::post('/create-centre', [OgunTeachController::class, 'CreateCentre'])->name('create_centre');
                 Route::post('/update-centre/{centre_id}', [OgunTeachController::class, 'UpdateCentre'])->name('update_centre');
                 Route::delete('/delete-centre/{centre_id}', [OgunTeachController::class, 'DeleteCentre'])->name('delete_centre');
+                Route::get('/download_teach_attendance/{centre_id}', [OgunTeachController::class, 'downloadTeachAttendance'])->name('download_teach_attendance');
             });
         });
         Route::prefix('centre')->name('centre.')->group(function () {
