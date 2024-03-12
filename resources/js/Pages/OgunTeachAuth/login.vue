@@ -188,7 +188,7 @@
                     <div class="float-left">
                       <inertia-link
                         class="btn-sm btn btn-link"
-                        :href="route('password.request')"
+                        :href="route('ogun_teach.forgot_password')"
                       >
                         Recover Password
                       </inertia-link>
