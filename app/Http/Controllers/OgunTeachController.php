@@ -21,25 +21,141 @@ use Carbon\Carbon;
 use Mpdf\Tag\Sub;
 use Spatie\Permission\Contracts\Role;
 use Spatie\Permission\Models\Role as ModelsRole;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class OgunTeachController extends Controller
 {
+	public function downloadTeachAttendance($centre_id)
+	{
+		$teach_attendance = TeachScreeningCentre::select('users.*', 'users.id as uu_id', 'ogun_teach_centres.*', 'ogun_teach_centres.id as id')->join('ogun_teach_centres', 'ogun_teach_centres.id', '=', 'teach_screening_centres.centre_id')
+			->join('users', 'users.id', '=', 'teach_screening_centres.user_id')->where('teach_screening_centres.centre_id', $centre_id)->get();
+
+		$spreadsheet = new Spreadsheet();
+
+		$spreadsheet->getProperties()
+			->setCreator("OGUN STATE MINISTRY OF EDUCATION, SCIENCE AND TECHNOLOGY SCREENING TEST EXAMINATION FOR APPLICANTS AS OGUNTEACH INTERNS 	")
+			->setLastModifiedBy("Admin")
+			->setTitle("OGUN STATE MINISTRY OF EDUCATION, SCIENCE AND TECHNOLOGY, ABEOKUTA")
+			->setSubject(" (ATTENDANCE SHEET)")
+			//  ->setManager("8ukkjkii")
+			->setDescription("DEPARTMENT OF PLANNING, RESEARCH AND STATISTICS")
+			->setKeywords("office 2007 openxml ATTENDANCE SHEET ")
+			->setCategory("downloadable format");
+
+		$sheet = $spreadsheet->getActiveSheet();
+
+		$sheet->protectCells('A1:A10', 'Olamideerdtfyghj');
+		$sheet->getProtection()->setSheet(false);
+		//unlocking Cells
+		$spreadsheet->getActiveSheet()->getStyle('E11:E212')
+			->getProtection()
+			->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
+
+
+		$sheet->mergeCells('B1:P1');
+		$sheet->getStyle('B1:P1')->getFont()->setSize(17);
+		$sheet->setCellValue('B1', strtoupper("OGUN STATE MINISTRY OF EDUCATION, SCIENCE AND TECHNOLOGY, ABEOKUTA"));
+		$sheet->getStyle('B1:P1')->getAlignment()->setHorizontal('left')->setWrapText(true);
+
+		// $sheet->getStyle('A1:H2')->applyFromArray($styleColorArray);
+
+
+		$sheet->mergeCells('B2:P2');
+		$sheet->getStyle('B2:P2')->getFont()->setSize(17);
+		$sheet->setCellValue('B2', strtoupper("SCREENING TEST EXAMINATION FOR APPLICANTS AS OGUNTEACH INTERNS"));
+		$sheet->getStyle('B1:P2')->getAlignment()->setHorizontal('left')->setWrapText(true);
+
+
+		$sheet->mergeCells('B4:P4');
+		$sheet->getStyle('B4:P4')->getFont()->setSize(17);
+		$sheet->setCellValue('B4', strtoupper("(ATTENDANCE SHEET)"));
+		$sheet->getStyle('B1:P4')->getAlignment()->setHorizontal('center')->setWrapText(true);
+
+
+		$sheet->mergeCells('B4:P4');
+		$sheet->getStyle('B4:P4')->getFont()->setSize(17);
+		$sheet->setCellValue('B4', strtoupper("(ATTENDANCE SHEET)"));
+		$sheet->getStyle('B4:P4')->getFont()->setSize(17);
+
+
+		$sheet->mergeCells('B6:P6');
+		$sheet->setCellValue('B6', strtoupper("NAME OF CENTRE") . ':' . '  ' . strtoupper($teach_attendance[0]["centre_name"]));
+		$sheet->getStyle('B6:P6')->getFont()->setSize(15);
+		$sheet->getStyle('B6:P6')->getAlignment()->setHorizontal('left')->setWrapText(true);
+
+
+		$sheet->getStyle('B8')->getFont()->setSize(14);
+		$sheet->setCellValue('B8', strtoupper("S/N"));
+		$sheet->getStyle('B8')->getAlignment()->setHorizontal('left')->setWrapText(true);
+
+
+		$sheet->getStyle('C8')->getFont()->setSize(14);
+		$sheet->setCellValue('C8', strtoupper("OGT_NUMBER"));
+		$sheet->getStyle('C8')->getAlignment()->setHorizontal('left')->setWrapText(true);
+
+
+		$sheet->getStyle('D8')->getFont()->setSize(14);
+		$sheet->setCellValue('D8', strtoupper("FULL NAME"));
+		$sheet->getStyle('D8')->getAlignment()->setHorizontal('left')->setWrapText(true);
+
+		$sheet->getStyle('E8')->getFont()->setSize(14);
+		$sheet->setCellValue('E8', strtoupper("SIGNATURE"));
+		$sheet->getStyle('E8')->getAlignment()->setHorizontal('left')->setWrapText(true);
+
+
+		$sheet->getStyle('F8')->getFont()->setSize(14);
+		$sheet->setCellValue('F8', strtoupper("EXAMINATION SCORE"));
+		$sheet->getStyle('F8')->getAlignment()->setHorizontal('left')->setWrapText(true);
+
+
+
+		//SETTING WIDTH
+		$sheet->getColumnDimension('A')->setWidth(5);
+		$sheet->getColumnDimension('B')->setWidth(5);
+		$sheet->getColumnDimension('C')->setWidth(20);
+		$sheet->getColumnDimension('D')->setWidth(50);
+		$sheet->getColumnDimension('E')->setWidth(20);
+		$sheet->getColumnDimension('F')->setWidth(30);
+
+		// $break = ' \r\n ' ;
+		for ($i = 0; $i < count($teach_attendance); $i++) {
+			$sheet->setCellValue('B' . (8 + ($i + 1)), $i + 1)->getStyle('B' . (8 + ($i + 1)));
+
+			$sheet->setCellValue('C' . (8 + ($i + 1)), strtoupper($teach_attendance[$i]["userid"]));
+
+			$sheet->setCellValue('D' . (8 + ($i + 1)), strtoupper($teach_attendance[$i]["lname"]) . ' ' . strtoupper($teach_attendance[$i]["fname"]) . ' ' . strtoupper($teach_attendance[$i]["mname"]));
+		}
+
+		$writer = new Xlsx($spreadsheet);
+
+		header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+		header('Content-disposition: attachment; filename=hello world.xlsx');
+		header('Cache-Control: max-age=0');
+
+		if (ob_get_contents())
+			ob_end_clean();
+
+		//return spreadsheet to the client side for download
+		$excel = $writer->save('php://output');
+		return response()->json($excel);
+	}
 	public function index()
 	{
-				// return view('/inactive');
+		// return view('/inactive');
 		return Inertia::render('OgunTeachAuth/register');
 	}
 
 	public function forgotOgNumber()
 	{
 
-				return view('/inactive');
+		return view('/inactive');
 		return Inertia::render('OgunTeachAuth/passwords/email');
 	}
 
 	public function teach()
 	{
-				return view('/inactive');
+		return view('/inactive');
 
 		return Inertia::render('ogunTeach/Teach');
 	}
@@ -81,7 +197,7 @@ class OgunTeachController extends Controller
 
 	public function login()
 	{
-				// return view('/inactive');
+		// return view('/inactive');
 		return Inertia::render('OgunTeachAuth/login');
 	}
 
@@ -177,7 +293,7 @@ class OgunTeachController extends Controller
 
 	public function getQualificationForUser(Request $request)
 	{
-		$qualification = OgunTeach::with('users')->where('user_id',$request->id)->get();
+		$qualification = OgunTeach::with('users')->where('user_id', $request->id)->get();
 
 		return response()->json(['qualifications' => $qualification, 'message' => 'All Qualification'], 200);
 	}
@@ -278,7 +394,7 @@ class OgunTeachController extends Controller
 
 
 		$check = OgunTeach::where('user_id', $request['id'])->get();
-		if(is_null($check)){
+		if (is_null($check)) {
 			return response()->json(['message' => 'User Is Not An Ogun teach Applicant'], 500);
 		}
 
@@ -322,7 +438,7 @@ class OgunTeachController extends Controller
 					}
 				}
 				$user->save();
-// dd($request['years_of_experience']);
+				// dd($request['years_of_experience']);
 
 				TeachQualification::updateOrcreate(
 					["user_id" => $request['id']],
@@ -604,7 +720,8 @@ class OgunTeachController extends Controller
 		return $teachScoreInfo[0] ?? false;
 	}
 
-	public function centre(Request $request) {
+	public function centre(Request $request)
+	{
 		return Inertia::render('ogunTeach/Centre');
 	}
 
@@ -626,7 +743,8 @@ class OgunTeachController extends Controller
 		return response()->json(['centres' => $centres->orderBy('created_at', 'desc')->paginate(40), 'message' => 'All Centres Teachers'], 200);
 	}
 
-	public function CreateCentre (Request $request){
+	public function CreateCentre(Request $request)
+	{
 		$request->validate([
 			'centre_name' => 'required',
 			// 'lga_id' => 'required',
@@ -643,9 +761,10 @@ class OgunTeachController extends Controller
 		return response()->json(['status' => true, 'message' =>  'Centre created successfully'], 200);
 	}
 
-	public function UpdateCentre (Request $request, $centre_id){
+	public function UpdateCentre(Request $request, $centre_id)
+	{
 
-		$centre = OgunTeachCentre::where('id',$centre_id)->first();
+		$centre = OgunTeachCentre::where('id', $centre_id)->first();
 		if (empty($centre)) {
 			return response()->json(['status' => false, 'message' =>  'Centre does not exist'], 404);
 		}
@@ -657,12 +776,14 @@ class OgunTeachController extends Controller
 		return response()->json(['status' => true, 'message' =>  'Centre updated successfully'], 200);
 	}
 
-	public function DeleteCentre (Request $request, $centre_id){
-		$centre = OgunTeachCentre::where('id',$centre_id)->delete();
+	public function DeleteCentre(Request $request, $centre_id)
+	{
+		$centre = OgunTeachCentre::where('id', $centre_id)->delete();
 		return response()->json(['status' => true, 'message' =>  'Centre deleted successfully'], 200);
 	}
 
-	public function getCentre(Request $request,$lga_id = null) {
+	public function getCentre(Request $request, $lga_id = null)
+	{
 		DB::beginTransaction();
 		DB::raw('LOCK TABLES ogun_teach_centres READ');
 		$centre = DB::select("
@@ -673,18 +794,20 @@ class OgunTeachController extends Controller
 		return response()->json(['status' => true, 'centre' => $centre, 'message' =>  'Centre updated successfully'], 200);
 	}
 
-	public function updateCentreQuota(Request $request){
+	public function updateCentreQuota(Request $request)
+	{
 		DB::beginTransaction();
 		DB::raw('LOCK TABLES ogun_teach_centres WRITE');
-		$check = TeachScreeningCentre::where('user_id' , Auth::user()->id)->first();
+		$check = TeachScreeningCentre::where('user_id', Auth::user()->id)->first();
 		if ($check) {
 			return response()->json(['status' => false, 'message' =>  'You have selected a center before'], 404);
 		}
-		$centre = OgunTeachCentre::where('id',$request->centre_id)->first();
+		$centre = OgunTeachCentre::where('id', $request->centre_id)->first();
 		if (empty($centre)) {
 			return response()->json(['message' =>  'Centre does not exist'], 404);
 		}
-		DB::transaction(function () use ($request,$centre) {
+		DB::transaction(
+			function () use ($request, $centre) {
 				$screening_centre = TeachScreeningCentre::create([
 					"user_id" => Auth::user()->id,
 					"centre_id" => $request->centre_id
@@ -709,13 +832,13 @@ class OgunTeachController extends Controller
 		return response()->json(['status' => true,  'message' =>  'Opration Sucessful'], 200);
 	}
 
-	public function checkQuota($centre_id){
+	public function checkQuota($centre_id)
+	{
 		//
-		$check = OgunTeachCentre::where('id',$centre_id)->first();
+		$check = OgunTeachCentre::where('id', $centre_id)->first();
 
 		if ($check->quota_used >= $check->quota) {
 			return response()->json(['status' => false,  'message' =>  'The selected center has reached its quota limit. Kindly, select another center'], 200);
 		}
-
 	}
 }
