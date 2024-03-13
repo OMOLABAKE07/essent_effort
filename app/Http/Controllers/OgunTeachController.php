@@ -28,9 +28,9 @@ class OgunTeachController extends Controller
 {
 	public function downloadTeachAttendance($centre_id)
 	{
-		$teach_attendance = TeachScreeningCentre::select('users.*', 'users.id as uu_id', 'ogun_teach_centres.*', 'ogun_teach_centres.id as id')->join('ogun_teach_centres', 'ogun_teach_centres.id', '=', 'teach_screening_centres.centre_id')
+		$teach_attendance = TeachScreeningCentre::select('users.*', 'users.id as uu_id', 'ogun_teach_centres.*', 'ogun_teach_centres.id as id', 'teach_screening_centres.sit_no')->join('ogun_teach_centres', 'ogun_teach_centres.id', '=', 'teach_screening_centres.centre_id')
 			->join('users', 'users.id', '=', 'teach_screening_centres.user_id')->where('teach_screening_centres.centre_id', $centre_id)->get();
-
+		// return $teach_attendance;
 		$spreadsheet = new Spreadsheet();
 
 		$spreadsheet->getProperties()
@@ -43,70 +43,115 @@ class OgunTeachController extends Controller
 			->setKeywords("office 2007 openxml ATTENDANCE SHEET ")
 			->setCategory("downloadable format");
 
+
+
 		$sheet = $spreadsheet->getActiveSheet();
 
 		$sheet->protectCells('A1:A10', 'Olamideerdtfyghj');
-		$sheet->getProtection()->setSheet(false);
+		$sheet->getProtection()->setSheet(true);
 		//unlocking Cells
-		$spreadsheet->getActiveSheet()->getStyle('E11:E212')
-			->getProtection()
-			->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
+
+
+
+		// $spreadsheet->getActiveSheet()->getStyle('F8')
+		// 	->getProtection()
+		// 	->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
+
+
+		// $spreadsheet->getActiveSheet()->getStyle('G8')
+		// 	->getProtection()
+		// 	->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
+
+
+		$styleArray = [
+			'font' => [
+				'bold' => true,
+			]
+		];
 
 
 		$sheet->mergeCells('B1:P1');
 		$sheet->getStyle('B1:P1')->getFont()->setSize(17);
 		$sheet->setCellValue('B1', strtoupper("OGUN STATE MINISTRY OF EDUCATION, SCIENCE AND TECHNOLOGY, ABEOKUTA"));
 		$sheet->getStyle('B1:P1')->getAlignment()->setHorizontal('left')->setWrapText(true);
-
-		// $sheet->getStyle('A1:H2')->applyFromArray($styleColorArray);
+		$sheet->getStyle('B1:P1')->applyFromArray($styleArray);
 
 
 		$sheet->mergeCells('B2:P2');
 		$sheet->getStyle('B2:P2')->getFont()->setSize(17);
 		$sheet->setCellValue('B2', strtoupper("SCREENING TEST EXAMINATION FOR APPLICANTS AS OGUNTEACH INTERNS"));
 		$sheet->getStyle('B1:P2')->getAlignment()->setHorizontal('left')->setWrapText(true);
+		$sheet->getStyle('B2:P2')->applyFromArray($styleArray);
+
 
 
 		$sheet->mergeCells('B4:P4');
 		$sheet->getStyle('B4:P4')->getFont()->setSize(17);
 		$sheet->setCellValue('B4', strtoupper("(ATTENDANCE SHEET)"));
 		$sheet->getStyle('B1:P4')->getAlignment()->setHorizontal('center')->setWrapText(true);
+		$sheet->getStyle('B4:P4')->applyFromArray($styleArray);
+
 
 
 		$sheet->mergeCells('B4:P4');
 		$sheet->getStyle('B4:P4')->getFont()->setSize(17);
 		$sheet->setCellValue('B4', strtoupper("(ATTENDANCE SHEET)"));
 		$sheet->getStyle('B4:P4')->getFont()->setSize(17);
+		$sheet->getStyle('B4:P4')->applyFromArray($styleArray);
+
+
 
 
 		$sheet->mergeCells('B6:P6');
 		$sheet->setCellValue('B6', strtoupper("NAME OF CENTRE") . ':' . '  ' . strtoupper($teach_attendance[0]["centre_name"]));
 		$sheet->getStyle('B6:P6')->getFont()->setSize(15);
 		$sheet->getStyle('B6:P6')->getAlignment()->setHorizontal('left')->setWrapText(true);
+		$sheet->getStyle('B6:P6')->applyFromArray($styleArray);
+
 
 
 		$sheet->getStyle('B8')->getFont()->setSize(14);
 		$sheet->setCellValue('B8', strtoupper("S/N"));
 		$sheet->getStyle('B8')->getAlignment()->setHorizontal('left')->setWrapText(true);
+		$sheet->getStyle('B8')->applyFromArray($styleArray);
+
 
 
 		$sheet->getStyle('C8')->getFont()->setSize(14);
 		$sheet->setCellValue('C8', strtoupper("OGT_NUMBER"));
 		$sheet->getStyle('C8')->getAlignment()->setHorizontal('left')->setWrapText(true);
+		$sheet->getStyle('C8')->applyFromArray($styleArray);
+
 
 
 		$sheet->getStyle('D8')->getFont()->setSize(14);
 		$sheet->setCellValue('D8', strtoupper("FULL NAME"));
 		$sheet->getStyle('D8')->getAlignment()->setHorizontal('left')->setWrapText(true);
+		$sheet->getStyle('D8')->applyFromArray($styleArray);
+
+
 
 		$sheet->getStyle('E8')->getFont()->setSize(14);
-		$sheet->setCellValue('E8', strtoupper("SIGNATURE"));
+		$sheet->setCellValue('E8', strtoupper("SEAT NUMBER"));
 		$sheet->getStyle('E8')->getAlignment()->setHorizontal('left')->setWrapText(true);
+		$sheet->getProtection()->setSheet(true);
+		$sheet->getStyle('E8')->applyFromArray($styleArray);
 
 
 		$sheet->getStyle('F8')->getFont()->setSize(14);
-		$sheet->setCellValue('F8', strtoupper("EXAMINATION SCORE"));
+		$sheet->setCellValue('F8', strtoupper("SIGNATURE"));
 		$sheet->getStyle('F8')->getAlignment()->setHorizontal('left')->setWrapText(true);
+		$sheet->getStyle('F8')->applyFromArray($styleArray);
+
+
+
+		$sheet->getStyle('G8')->getFont()->setSize(14);
+		$sheet->setCellValue('G8', strtoupper("EXAMINATION SCORE"));
+		$sheet->getStyle('G8')->getAlignment()->setHorizontal('left')->setWrapText(true);
+		$sheet->getStyle('G8')->applyFromArray($styleArray);
+
+
+
 
 
 
@@ -115,8 +160,9 @@ class OgunTeachController extends Controller
 		$sheet->getColumnDimension('B')->setWidth(5);
 		$sheet->getColumnDimension('C')->setWidth(20);
 		$sheet->getColumnDimension('D')->setWidth(50);
-		$sheet->getColumnDimension('E')->setWidth(20);
+		$sheet->getColumnDimension('E')->setWidth(30);
 		$sheet->getColumnDimension('F')->setWidth(30);
+		$sheet->getColumnDimension('G')->setWidth(30);
 
 		// $break = ' \r\n ' ;
 		for ($i = 0; $i < count($teach_attendance); $i++) {
@@ -125,6 +171,18 @@ class OgunTeachController extends Controller
 			$sheet->setCellValue('C' . (8 + ($i + 1)), strtoupper($teach_attendance[$i]["userid"]));
 
 			$sheet->setCellValue('D' . (8 + ($i + 1)), strtoupper($teach_attendance[$i]["lname"]) . ' ' . strtoupper($teach_attendance[$i]["fname"]) . ' ' . strtoupper($teach_attendance[$i]["mname"]));
+			$sheet->setCellValue('E' . (8 + ($i + 1)), strtoupper($teach_attendance[$i]["sit_no"]));
+
+			// getStyle('F8:G8')
+
+			$spreadsheet->getActiveSheet()->getStyle('F' . (8 + $i + 1))
+				->getProtection()
+				->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
+
+
+			$spreadsheet->getActiveSheet()->getStyle('G' . (8 + $i + 1))
+				->getProtection()
+				->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
 		}
 
 		$writer = new Xlsx($spreadsheet);
