@@ -28,9 +28,9 @@ class OgunTeachController extends Controller
 {
 	public function downloadTeachAttendance($centre_id)
 	{
-		$teach_attendance = TeachScreeningCentre::select('users.*', 'users.id as uu_id', 'ogun_teach_centres.*', 'ogun_teach_centres.id as id')->join('ogun_teach_centres', 'ogun_teach_centres.id', '=', 'teach_screening_centres.centre_id')
+		$teach_attendance = TeachScreeningCentre::select('users.*', 'users.id as uu_id', 'ogun_teach_centres.*', 'ogun_teach_centres.id as id', 'teach_screening_centres.sit_no')->join('ogun_teach_centres', 'ogun_teach_centres.id', '=', 'teach_screening_centres.centre_id')
 			->join('users', 'users.id', '=', 'teach_screening_centres.user_id')->where('teach_screening_centres.centre_id', $centre_id)->get();
-
+		// return $teach_attendance;
 		$spreadsheet = new Spreadsheet();
 
 		$spreadsheet->getProperties()
@@ -99,15 +99,20 @@ class OgunTeachController extends Controller
 		$sheet->setCellValue('D8', strtoupper("FULL NAME"));
 		$sheet->getStyle('D8')->getAlignment()->setHorizontal('left')->setWrapText(true);
 
-		$sheet->getStyle('E8')->getFont()->setSize(14);
-		$sheet->setCellValue('E8', strtoupper("SIGNATURE"));
-		$sheet->getStyle('E8')->getAlignment()->setHorizontal('left')->setWrapText(true);
 
+		$sheet->getStyle('E8')->getFont()->setSize(14);
+		$sheet->setCellValue('E8', strtoupper("SEAT NUMBER"));
+		$sheet->getStyle('E8')->getAlignment()->setHorizontal('left')->setWrapText(true);
+		$sheet->getProtection()->setSheet(true);
 
 		$sheet->getStyle('F8')->getFont()->setSize(14);
-		$sheet->setCellValue('F8', strtoupper("EXAMINATION SCORE"));
+		$sheet->setCellValue('F8', strtoupper("SIGNATURE"));
 		$sheet->getStyle('F8')->getAlignment()->setHorizontal('left')->setWrapText(true);
 
+
+		$sheet->getStyle('G8')->getFont()->setSize(14);
+		$sheet->setCellValue('G8', strtoupper("EXAMINATION SCORE"));
+		$sheet->getStyle('G8')->getAlignment()->setHorizontal('left')->setWrapText(true);
 
 
 		//SETTING WIDTH
@@ -115,8 +120,9 @@ class OgunTeachController extends Controller
 		$sheet->getColumnDimension('B')->setWidth(5);
 		$sheet->getColumnDimension('C')->setWidth(20);
 		$sheet->getColumnDimension('D')->setWidth(50);
-		$sheet->getColumnDimension('E')->setWidth(20);
+		$sheet->getColumnDimension('E')->setWidth(30);
 		$sheet->getColumnDimension('F')->setWidth(30);
+		$sheet->getColumnDimension('G')->setWidth(30);
 
 		// $break = ' \r\n ' ;
 		for ($i = 0; $i < count($teach_attendance); $i++) {
@@ -125,6 +131,7 @@ class OgunTeachController extends Controller
 			$sheet->setCellValue('C' . (8 + ($i + 1)), strtoupper($teach_attendance[$i]["userid"]));
 
 			$sheet->setCellValue('D' . (8 + ($i + 1)), strtoupper($teach_attendance[$i]["lname"]) . ' ' . strtoupper($teach_attendance[$i]["fname"]) . ' ' . strtoupper($teach_attendance[$i]["mname"]));
+			$sheet->setCellValue('E' . (8 + ($i + 1)), strtoupper($teach_attendance[$i]["sit_no"]));
 		}
 
 		$writer = new Xlsx($spreadsheet);
