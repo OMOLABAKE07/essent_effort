@@ -348,6 +348,7 @@ class OgunTeachController extends Controller
 		return response()->json(['message' => 'Qualification updated successfully'], 200);
 	}
 
+
 	public function getQualification(Request $request)
 	{
 		$qualification = OgunTeach::with('users')->where('user_id', Auth::user()->id)->get();
@@ -745,7 +746,8 @@ class OgunTeachController extends Controller
 	public function get_form_user_details(Request $request)
 	{
 
-		$prospective_teachers =  User::where(['user_type_id' => '7', 'id' => Auth::user()->id]);
+		// 		$prospective_teachers =  User::where(['user_type_id' => '7', 'id' => Auth::user()->id]);
+		$prospective_teachers =  User::where(['id' => Auth::user()->id]);
 		$prospective_teachers->whereHas('teach_qualification', function ($query) {
 			$query->where('profile_complete', 'true');
 		});
