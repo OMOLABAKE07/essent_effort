@@ -87,7 +87,7 @@ class MinistryStaffController extends Controller
                     'ministry_staff_category' => $request->ministry_staff_category
                 ]);
             }
-            $user->image =  ($request->image == "undefined") ? "https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png" : uploadAvater($request->image, $path, $user->id);
+            $user->image =  ($request->image == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($request->image, $path, $user->id);
             $user->save();
         });
         return response()->json(['message' => "Ministry staff created Successfully"], 200);

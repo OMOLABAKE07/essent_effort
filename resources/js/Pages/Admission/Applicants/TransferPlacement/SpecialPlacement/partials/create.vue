@@ -260,7 +260,11 @@
             >
               Cancel
             </button>
-            <button type="submit" class="btn btn-primary btn-sm" v-if="classStatus">
+            <button
+              type="submit"
+              class="btn btn-primary btn-sm"
+              v-if="classStatus"
+            >
               Create Account
             </button>
           </div>
@@ -623,7 +627,13 @@
             >
               Cancel
             </button>
-            <button type="submit" class="btn btn-primary btn-sm" v-if="classStatus">Create</button>
+            <button
+              type="submit"
+              class="btn btn-primary btn-sm"
+              v-if="classStatus"
+            >
+              Create
+            </button>
           </div>
         </div>
       </div>
@@ -673,9 +683,9 @@ export default {
       status: false,
       dataVal: {},
       ogunLgas: {},
-      message:"",
-      filters:{},
-      schoolOne:{},
+      message: "",
+      filters: {},
+      schoolOne: {},
       schoolClasses: [],
       classStatus: false,
       getSchoolLoading: false,
@@ -687,7 +697,6 @@ export default {
         this.makePayment(this.dataVal);
       },
     },
-
   },
   methods: {
     fetchOgunLga() {
@@ -703,12 +712,14 @@ export default {
       axios
         .get(url)
         .then((res) => {
-          this.school_type = res.data.data.filter(el => el.id == 2 || el.id == 4);
+          this.school_type = res.data.data.filter(
+            (el) => el.id == 2 || el.id == 4
+          );
           // .filter(el => el.id != 1 && el.id != 3) ;
         })
         .catch((err) => {});
     },
-    getSchoolChoiceOne() {  
+    getSchoolChoiceOne() {
       if (
         this.filters.lga &&
         this.filters.school_type_id &&
@@ -740,7 +751,9 @@ export default {
           })
         )
         .then((res) => {
-          this.schoolClasses =  res.data.data.filter( schclass => schclass.name == 'JSS 1' )
+          this.schoolClasses = res.data.data.filter(
+            (schclass) => schclass.name == "JSS 1"
+          );
           // this.schoolClasses = res.data.data;
           if (this.form.transfer_placement)
             this.form.proposed_class =
@@ -757,7 +770,7 @@ export default {
       this.form.paymentSlotId = this.paymentSlotId;
       if (this.form.image == null)
         this.form.image =
-          "https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png";
+          "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848";
       axios
         .post(
           route(
@@ -1006,7 +1019,7 @@ export default {
     this.form.admission = this.admission;
     this.fetchMoestLgas();
     this.fetchMoestLgas();
-    this.fetchOgunLga()
+    this.fetchOgunLga();
     this.getSchoolType();
   },
 };

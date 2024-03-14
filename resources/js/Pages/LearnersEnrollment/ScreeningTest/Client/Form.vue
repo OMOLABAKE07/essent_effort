@@ -1131,7 +1131,7 @@ export default {
         )
         .then((res) => {
           this.schoolOne = res.data.data;
-          console.log(this.schoolOne,22222);
+          console.log(this.schoolOne, 22222);
         })
         .catch((err) => {})
         .finally(() => {
@@ -1195,7 +1195,7 @@ export default {
           if (
             !this.form.user.image ||
             this.form.user.image ==
-              "https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png"
+              "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
           ) {
             return this.$swal(
               "Cancelled",

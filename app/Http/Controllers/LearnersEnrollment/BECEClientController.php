@@ -2368,7 +2368,7 @@ class BECEClientController extends Controller
                             $user->gender = $sex;
                             $user->admission_id = request()->admission_id;
                             $user->prev_sch_id = $school_id;
-                            $user->image = 'https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png';
+                            $user->image = 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848';
                             $user->save();
                             // $user = Bece::create([
                             // 'fname' => $fname,
@@ -2378,7 +2378,7 @@ class BECEClientController extends Controller
                             // 'gender' => $sex,
                             // 'admission_id' => request()->admission_id,
                             // 'prev_sch_id' => $school_id,
-                            // 'image' => 'https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png'
+                            // 'image' => 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848'
                             // ]);
                             $student_id = $user->id;
                             foreach ($junior_subjects as $key => $value) {
