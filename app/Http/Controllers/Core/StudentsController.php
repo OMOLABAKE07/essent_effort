@@ -270,7 +270,7 @@ class StudentsController extends Controller
                                 'email_verified_at' => Carbon::now(),
                                 'password' => Hash::make('12345678'),
                                 'sex' => $sex,
-                                'image' => 'https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png'
+                                'image' => 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848'
                             ]);
 
                             Student::create([
@@ -374,7 +374,7 @@ class StudentsController extends Controller
                 ]);
             }
             $_student = $student;
-            $user->image = ($request->image == "undefined") ? "https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png" : uploadAvater($request->image, $path, $user->id);
+            $user->image = ($request->image == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($request->image, $path, $user->id);
             $user->save();
 
             activity()
@@ -917,7 +917,7 @@ class StudentsController extends Controller
                 return $w->whereNotIn('sex', ['male', 'female'])
                     ->orWhere('dob', '0000-00-00')
                     ->orWhereNull('dob')
-                    ->orWhere('image', 'https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png')
+                    ->orWhere('image', 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848')
                     //->orWhereNull('birth_cert_no')
                     ->orWhereNull('lga_id')
                     ->orWhereNull('lga_of_birth_id')

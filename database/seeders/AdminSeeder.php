@@ -25,7 +25,7 @@ class AdminSeeder extends Seeder
                 'lname' => 'TTIHUB',
                 'fname' => 'Admin',
                 'mname' => 'Admin',
-                'image' => "https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png",
+                'image' => "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848",
                 'password' => bcrypt('12345678'),
                 'email_verified_at' => Carbon::now(),
             )
@@ -39,7 +39,6 @@ class AdminSeeder extends Seeder
                 'staff_type' => 'administrative',
             ]);
             $user->roles()->attach(2);
-            
         }
     }
 }

@@ -200,7 +200,7 @@ class SchoolTransferController extends Controller
             $applicants_details->dob = $request->dob;
             $applicants_details->lga_id = $request->lga_id;
             $applicants_details->address = $request->address;
-            $applicants_details->image = $applicants_details->image ?? 'https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png';
+            $applicants_details->image = $applicants_details->image ?? 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848';
             $applicants_details->p_full_name = $request->p_full_name;
             $applicants_details->p_phone = $request->p_phone;
             $applicants_details->p_address = $request->p_address;
