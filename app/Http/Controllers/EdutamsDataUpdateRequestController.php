@@ -298,7 +298,7 @@ class EdutamsDataUpdateRequestController extends Controller
 			'class_programme_id' =>  $request->data["class_programme_id"],
 			'class_name' =>  $request->data["class_name"],
 			'change_of_data_prove' => $this->fileUpload($request->data["file"], $path),
-			'image' => (!$base64_image) ? "https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png" : uploadAvater($base64_image, $path, $data->reference_id ?? uniqid())
+			'image' => (!$base64_image) ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($base64_image, $path, $data->reference_id ?? uniqid())
 		]);
 
 		if ($data) {

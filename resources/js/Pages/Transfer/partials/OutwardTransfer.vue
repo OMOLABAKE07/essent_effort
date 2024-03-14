@@ -344,6 +344,10 @@
                     </tr>
                   </tbody>
                 </table>
+                <div class="card-footer">
+                  <pagination :links="quickTransfer && quickTransfer.links" v-on:fetchDataFrom="getNextPage($event)">
+                  </pagination>
+                </div>
               </div>
             </div>
           </div>
@@ -370,6 +374,7 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import VueElementLoading from "vue-element-loading";
 import vSelect from "vue-select";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+import Pagination from "@/Layout/Components/Pagination";
 export default {
   components: {
     Transfer,
@@ -377,6 +382,7 @@ export default {
     "font-awesome-icon": FontAwesomeIcon,
     VueElementLoading,
     "v-select": vSelect,
+    Pagination
   },
   data: () => ({
     heading: " OUTWARD STUDENT TRANSFER",
@@ -394,9 +400,10 @@ export default {
     school_type: {},
     schools: [],
     localGovt: {},
+    currentpg: 1,
   }),
   methods: {
-    getTransferHistory() {
+    getTransferHistory(filters = null, url = false) {
       var school_id =
         this.filters.school_id && this.filters.school_id.id > 0
           ? this.filters.school_id.id
@@ -404,11 +411,13 @@ export default {
       // console.log('my ',this.filters);
       if (school_id > 0) {
         this.loading = true;
-        let url = this.route("transfer.outward_history", {
-          school_id: school_id,
-        });
+        let uri = url
+          ? url
+          : this.route("transfer.outward_history", {
+            school_id: school_id,
+          });
         axios
-          .post(url, this.filters)
+          .post(uri, this.filters)
           .then((res) => {
             this.quickTransfer = res.data.data;
             this.loading = false;
@@ -421,6 +430,10 @@ export default {
             this.loading = false;
           });
       }
+    },
+    getNextPage(k) {
+      this.getTransferHistory(this.filters, k);
+      this.currentpg = k;
     },
     getSessionTerm() {
       let url = this.route("api.get_session_term");

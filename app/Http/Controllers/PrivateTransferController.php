@@ -82,7 +82,10 @@ class PrivateTransferController extends Controller
      */
     public function createTransfer(Request $request, $school_id = null)
     {
-       $prev_sch_id = $request->prev_sch_id;
+        $prev_sch_id = $request->prev_sch_id;
+        $prev_sch = null;
+        $school = null;
+
 
         $school_code = $request->current_school_code;
         if (!is_null($school_code)) {
@@ -99,13 +102,9 @@ class PrivateTransferController extends Controller
             $userid = User::where('userid', $request->learner_id)->first();
             if (is_null($userid))  return response()->json(['message' => 'user does not exist'], 500);
         }
-        
-        if (!is_null($prev_sch) && !is_null($school)) {
-            if ($prev_sch->school_code === $school->school_code) {
-                return response()->json(['message' => 'Student cannot be transferred to the same school'], 500);
-            }
+        if (!is_null($prev_sch) && !is_null($school) && $prev_sch->school_code == $school->school_code) {
+            return response()->json(['message' => 'Student in same school cannot be transfered'], 500);
         }
-        
 
         $active_session = getActiveSessionTerm()->id;
         $checkForDuplicate = PrivateTransfer::where([
@@ -501,6 +500,46 @@ class PrivateTransferController extends Controller
         // Return JSON response
         return response()->json(['data' => $transfer, 'status' => true], 200);
     }
+
+    public function get_api_transfer_outward_history(Request $request, $school_code)
+    {
+        // Query to fetch transfer data
+        $school = School::where('school_code', $school_code)->first();
+        if (is_null($school)) return response()->json(['message' => 'school not exist'], 500);
+
+
+        $transfer = PrivateTransfer::where('prev_sch_id', $school->id)->with(['previous_school', 'school', 'session_term', 'user', 'class_school'])
+            ->join('schools', 'schools.id', 'private_transfers.prev_sch_id')
+            ->join('users', 'users.id', 'private_transfers.user_id');
+
+        // if ($school_id) {
+        //     $transfer->where('prev_sch_id', $school_id);
+        // }
+        if ($request->session_term_id) {
+            $transfer->where('session_term_id', $request->session_term_id);
+        }
+
+        if ($request->lga) {
+            $transfer->where('schools.state_lga_id', $request->lga);
+        }
+
+        if ($request->school_type_id) {
+            $transfer->where('schools.school_type_id', $request->school_type_id);
+        }
+
+        if ($request->search) {
+            $transfer->where(function ($query) use ($request) {
+                $query->where('schools.school_code', 'like', '%' . $request->search . '%')
+                    ->orWhere('schools.school_name', 'like', '%' . $request->search . '%')
+                    ->orWhere('schools.school_email', 'like', '%' . $request->search . '%')
+                    ->orWhere('schools.school_phone', 'like', '%' . $request->search . '%')
+                    ->orWhere('userid', 'like', '%' . $request->search . '%');
+            });
+        }
+        $transfer =  $transfer->paginate(20);
+        return response()->json(['data' => $transfer, 'status' => true], 200);
+    }
+
 
     public function get_api_transfer_analytic(Request $request, $school_code)
     {

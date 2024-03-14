@@ -49,7 +49,7 @@ class ClientController extends Controller
         if (empty($adm)) {
             return false;
         }
-        
+
         $data = Registration::with([
             'school.cachment_areas.school.placementQuotas',
             'school.cachment_areas.school' => function ($query) {
@@ -57,8 +57,8 @@ class ClientController extends Controller
             },
             'user.studentPlacement.secondarySchool.placementQuotas',
             'user.studentPlacement.secondarySchool.cachment_areas',
-            'user.studentPlacement.secondarySchool' => function ($query) use($adm) {
-                $query->withCount(['studentPlacementSecondary' => function ($where) use($adm) {
+            'user.studentPlacement.secondarySchool' => function ($query) use ($adm) {
+                $query->withCount(['studentPlacementSecondary' => function ($where) use ($adm) {
                     $where->where('admission_id', $adm->id);
                 }]);
             },
@@ -67,9 +67,9 @@ class ClientController extends Controller
         ])
             ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
             ->join('session_terms', 'session_terms.id', 'registrations.session_term_id')
-            ->join('screening_test_applicant_placements', function($join) use($adm){
+            ->join('screening_test_applicant_placements', function ($join) use ($adm) {
                 $join->on('screening_test_applicant_placements.user_id', 'registrations.user_id')
-                ->where('screening_test_applicant_placements.admission_id', $adm->id);
+                    ->where('screening_test_applicant_placements.admission_id', $adm->id);
             })
             ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
             ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
@@ -86,7 +86,6 @@ class ClientController extends Controller
             $myData = false;
         }
         return response()->json($myData, 200);
-       
     }
 
     public function  all_students(Request $request)
@@ -710,7 +709,7 @@ class ClientController extends Controller
 
             $userLearnerId = User::where('id', $user->id)->firstOrFail();
 
-            // $userLearnerId->image = $request->image ?? "https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png";
+            // $userLearnerId->image = $request->image ?? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848";
             $applicant = Applicant::where('id', $request->applicant_id)->update([
                 'learner_id' => $userLearnerId->userid
             ]);

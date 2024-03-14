@@ -195,26 +195,27 @@
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
               <div
-                class="
-                  card-header-title
-                  font-size-lg
-                  text-capitalize
-                  font-weight-normal
-                "
-                style="position:relative !important;"
+                class="card-header-title font-size-lg text-capitalize font-weight-normal"
+                style="position: relative !important"
               >
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"></i>
                 Student Registration
               </div>
-              <div style="position:absolute !important; right:0px !important;" class="col-md-3" 
-                v-if="(filters.lga && filters.school_category && filters.school_id 
-                && return_to_backend.length)
-              ">
-              <!-- ||
+              <div
+                style="position: absolute !important; right: 0px !important"
+                class="col-md-3"
+                v-if="
+                  filters.lga &&
+                  filters.school_category &&
+                  filters.school_id &&
+                  return_to_backend.length
+                "
+              >
+                <!-- ||
                 (filters.lga && return_to_backend.length) -->
-                <button 
-                  v-if="this.$page.props.auth.user.user_type_id == 1" 
-                  @click="downloadExcel" 
+                <button
+                  v-if="this.$page.props.auth.user.user_type_id == 1"
+                  @click="downloadExcel"
                   class="btn btn-primary"
                 >
                   Download Student Details
@@ -416,7 +417,14 @@
                     </select>
                   </div>
                 </div>
-                <div class="col-md-2 mb-2" v-if="userHasPermission('core.structure.registration.admin.export')">
+                <div
+                  class="col-md-2 mb-2"
+                  v-if="
+                    userHasPermission(
+                      'core.structure.registration.admin.export'
+                    )
+                  "
+                >
                   <b-dropdown
                     no-flip
                     text="Export Data"
@@ -478,9 +486,7 @@
                   v-if="registrations.data.length"
                 >
                   <table
-                    class="
-                      table table-sm table-striped table-bordered table-hover
-                    "
+                    class="table table-sm table-striped table-bordered table-hover"
                   >
                     <thead>
                       <tr>
@@ -507,7 +513,7 @@
                                   :src="
                                     rg.user.image
                                       ? rg.user.image
-                                      : 'https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png'
+                                      : 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848'
                                   "
                                   alt=""
                                   class="rounded"
@@ -573,9 +579,17 @@
                           </div>
                         </td>
                         <td>
-                           <span class="font-weight-bold"><a href="#" @click="
-                             $bvModal.show('registered-courses');
-                           setCurrentStudent(rg);"> {{ rg.subjects.length }} </a></span>
+                          <span class="font-weight-bold"
+                            ><a
+                              href="#"
+                              @click="
+                                $bvModal.show('registered-courses');
+                                setCurrentStudent(rg);
+                              "
+                            >
+                              {{ rg.subjects.length }}
+                            </a></span
+                          >
                         </td>
                         <td>
                           <div class="btn-actions-pane-right actions-icon-btn">
@@ -670,9 +684,7 @@
               </div>
               <div class="table-responsive">
                 <table
-                  class="
-                    table table-sm table-striped table-bordered table-hover
-                  "
+                  class="table table-sm table-striped table-bordered table-hover"
                 >
                   <thead>
                     <tr>
@@ -730,10 +742,25 @@
         </vue-easy-print>
 
         <!-- view Registered Courses -->
-      <b-modal size="lg" id="registered-courses" hide-footer 
-      :title="'Courses Registered For ' + currentStudentFullame + ' ' + '(' + currentStudentUserId + ')' " @deleted="currentStudent">
-        <registered-courses :my_modal="this.$bvModal" :currentStudent="currentStudent"/>
-      </b-modal>
+        <b-modal
+          size="lg"
+          id="registered-courses"
+          hide-footer
+          :title="
+            'Courses Registered For ' +
+            currentStudentFullame +
+            ' ' +
+            '(' +
+            currentStudentUserId +
+            ')'
+          "
+          @deleted="currentStudent"
+        >
+          <registered-courses
+            :my_modal="this.$bvModal"
+            :currentStudent="currentStudent"
+          />
+        </b-modal>
       </div>
     </transition>
   </div>
@@ -797,7 +824,7 @@ export default {
       schools: [],
       lgaName: "",
       filters: {
-        programme_id:''
+        programme_id: "",
       },
       school_id: this.$page.props.auth.school.id,
       loading: false,
@@ -812,40 +839,38 @@ export default {
       school_programmes: {},
       class_school: {},
       all_students: [],
-      return_to_backend:{},
+      return_to_backend: {},
       school_id: this.$page.props.auth.school.id,
       currentStudentFullame: {},
       currentStudentUserId: {},
-      currentStudent:{}
-
+      currentStudent: {},
     };
   },
   methods: {
-    downloadExcel(){
+    downloadExcel() {
       this.loading = true;
-      if  (this.$page.props.auth.user.user_type_id == 3) {
-          this.filters.school_id = this.schoolId
+      if (this.$page.props.auth.user.user_type_id == 3) {
+        this.filters.school_id = this.schoolId;
       }
       axios({
         url: "/core/users/students/download_student_details",
-        method: 'post',
+        method: "post",
         data: {
-            filters: this.filters,
-            backend_data: this.return_to_backend,
+          filters: this.filters,
+          backend_data: this.return_to_backend,
         },
-        responseType: 'blob',
-      })
-      .then(res => {
+        responseType: "blob",
+      }).then((res) => {
         var fileURL = window.URL.createObjectURL(new Blob([res.data]));
-        var fileLink = document.createElement('a');
+        var fileLink = document.createElement("a");
 
         fileLink.href = fileURL;
-        fileLink.setAttribute('download', 'student_details.xlsx');
+        fileLink.setAttribute("download", "student_details.xlsx");
         document.body.appendChild(fileLink);
 
         fileLink.click();
         this.loading = false;
-      })
+      });
     },
     printReg() {
       this.$refs.easyPrint.print();
@@ -919,13 +944,13 @@ export default {
           this.loading = false;
         });
     },
-    downloadReg(){
-      
-    },
+    downloadReg() {},
     getClasses() {
       this.getClassesLoading = true;
-      
-      let url = this.route("api.get_school_classes", { programme_id: this.filters.programme_id });
+
+      let url = this.route("api.get_school_classes", {
+        programme_id: this.filters.programme_id,
+      });
       axios
         .get(url)
         .then((res) => {
@@ -1011,7 +1036,7 @@ export default {
     },
 
     setCurrentStudent(data) {
-      this.currentStudentFullame = data.user.lname +' '+ data.user.fname;
+      this.currentStudentFullame = data.user.lname + " " + data.user.fname;
       this.currentStudentUserId = data.user.userid;
       this.currentStudent = data;
     },

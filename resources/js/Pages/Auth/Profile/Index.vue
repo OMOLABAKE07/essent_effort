@@ -19,7 +19,7 @@
               :src="
                 user.image
                   ? user.image
-                  : 'https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png'
+                  : 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848'
               "
               alt="Avatar 5"
               style="
@@ -983,7 +983,7 @@
                           />
                           <img
                             v-else
-                            src="https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png"
+                            src="https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
                             style="max-width: 100%; max-height: 300px"
                             alt="Avatar 5"
                           />
@@ -1325,8 +1325,7 @@
                                 >
                                   <a
                                     v-if="
-                                      $page.props.auth.user.user_type_id ==
-                                      1
+                                      $page.props.auth.user.user_type_id == 1
                                     "
                                     :href="
                                       '/profile/' + cl.class_teacher.user.id

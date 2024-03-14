@@ -1397,6 +1397,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
 
 
     Route::prefix('api')->name('api.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
+        Route::get('/phet_analytics', [WebController::class, 'fetch_phet_analytic'])->name('phet_analytic')->withoutMiddleware(['auth', 'verified']);
         Route::get('/states', [StatesController::class, 'states'])->name('states')->withoutMiddleware(['auth', 'verified']);
         Route::get('/states_without_ogun', [StatesController::class, 'states_without_ogun'])->name('states_without_ogun')->withoutMiddleware(['auth', 'verified']);
         Route::get('/state/lgas/{id}', [StatesController::class, 'lgas'])->name('lgas')->withoutMiddleware(['auth', 'verified']);
@@ -2839,6 +2840,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
         Route::post('/delete-qualification/{id}', [OgunTeachController::class, 'deleteQualification'])->name('delete-qualification');
         Route::get('/get-teach-qualification', [OgunTeachController::class, 'getTeachQualification'])->name('get-teach-qualification');
         Route::get('/printform', [OgunTeachController::class, 'printform'])->name('printform');
+        Route::get('/printslip', [OgunTeachController::class, 'printslip'])->name('printslip');
         Route::get('/get-score-info', [OgunTeachController::class, 'getScoreInfo'])->name('getScoreInfo');
         Route::post('/get_form_user_details', [OgunTeachController::class, 'get_form_user_details'])->name('get_form_user_details');
         Route::prefix('admin')->name('admin.')->group(function () {
@@ -2852,14 +2854,31 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
             Route::post('/reset-password/{id}', [OgunTeachController::class, 'resetPassword'])->name('reset-password');
             Route::post('/enroll-teacher', [OgunTeachController::class, 'enrolTeacher'])->name('enrol_teacher');
             Route::post('/generate-ogtnumber/{id}', [OgunTeachController::class, 'generateOgunTeachNumber'])->name('generate-ogtnumber');
+            Route::prefix('centre')->name('centre.')->group(function () {
+                Route::get('/', [OgunTeachController::class, 'centre'])->name('teach');
+                Route::post('/get-centre', [OgunTeachController::class, 'allCentre'])->name('all_centre');
+                Route::post('/create-centre', [OgunTeachController::class, 'CreateCentre'])->name('create_centre');
+                Route::post('/update-centre/{centre_id}', [OgunTeachController::class, 'UpdateCentre'])->name('update_centre');
+                Route::delete('/delete-centre/{centre_id}', [OgunTeachController::class, 'DeleteCentre'])->name('delete_centre');
+                Route::get('/download_teach_attendance/{centre_id}', [OgunTeachController::class, 'downloadTeachAttendance'])->name('download_teach_attendance');
+            });
+        });
+        Route::prefix('centre')->name('centre.')->group(function () {
+            Route::get('/', [OgunTeachController::class, 'centre'])->name('centre')->middleware(['permission:ogun_teach.centre.centre','ogunteach']);
+            Route::get('/get-centre/{lga_id?}', [OgunTeachController::class, 'getCentre'])->name('get_centre');
+            Route::post('/update-centre', [OgunTeachController::class, 'updateCentreQuota'])->name('update_centre_quota');
+            Route::post('/check-quota/{centre_id}', [OgunTeachController::class, 'checkQuota'])->name('check_quota');
         });
     });
 });
 
 Route::prefix('ogun_teach')->name('ogun_teach.')->group(function () {
     Route::get('/', [OgunTeachController::class, 'login'])->name('login');
-    Route::get('/register', [OgunTeachController::class, 'index'])->name('index');
+    Route::get('/forgot-password', [OgunTeachController::class, 'forgot_password'])->name('forgot_password');
+    // Route::get('/register', [OgunTeachController::class, 'index'])->name('index');
     Route::post('/register-user', [OgunTeachController::class, 'RegisterProspectiveTeacher'])->name('register-prospective-teacher');
     Route::get('/forgot-ognumber', [OgunTeachController::class, 'forgotOgNumber'])->name('forgot_ognumber');
     Route::post('/get-ognumber', [OgunTeachController::class, 'getOgNumber'])->name('get_ognumber');
+    Route::post('/get-email', [OgunTeachController::class, 'getEmail'])->name('get_email');
+    Route::post('/reset-password', [OgunTeachController::class, 'ResetPasswordToDefault'])->name('reset_pass');
 });
