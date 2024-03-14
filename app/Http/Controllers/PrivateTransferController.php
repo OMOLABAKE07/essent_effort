@@ -94,11 +94,18 @@ class PrivateTransferController extends Controller
             $prev_sch = School::where('school_code', $prev_sch_code)->first();
             if (is_null($prev_sch)) return response()->json(['message' => 'Previous school does not exist'], 500);
         }
+        
         if (!is_null($request->learner_id)) {
             $userid = User::where('userid', $request->learner_id)->first();
             if (is_null($userid))  return response()->json(['message' => 'user does not exist'], 500);
         }
-        if ($prev_sch->school_code == $school->school_code)  return response()->json(['message' => 'Student in same school cannot be transfered'], 500);
+        
+        if (!is_null($prev_sch) && !is_null($school)) {
+            if ($prev_sch->school_code === $school->school_code) {
+                return response()->json(['message' => 'Student cannot be transferred to the same school'], 500);
+            }
+        }
+        
 
         $active_session = getActiveSessionTerm()->id;
         $checkForDuplicate = PrivateTransfer::where([
@@ -108,6 +115,7 @@ class PrivateTransferController extends Controller
             'transfer_type' => $request->transfer_type,
             'session_term_id' => $active_session,
         ])->count();
+
 
         if ($checkForDuplicate) {
             return response()->json(['status' => "false", "message" => "Record Already exist"], 200);
@@ -120,6 +128,7 @@ class PrivateTransferController extends Controller
         if ($prev_sch_id === $current_sch_id) {
             return response()->json(['message' => 'Cannot transfer to the same school'], 400);
         }
+       
 
         $quick_transfer = PrivateTransfer::create([
             'user_id' => $request->user_id ?? $userid->id,
