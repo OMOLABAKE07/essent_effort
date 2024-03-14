@@ -131,7 +131,7 @@ class TeacherController extends Controller
                 'session_term_id' => getActiveSessionTerm()->id,
                 'school_id' => $request->school_id
             ]);
-            $user->image = ($request->image == "undefined") ? "https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png" : uploadAvater($request->image, $path, $user->id);
+            $user->image = ($request->image == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($request->image, $path, $user->id);
             $user->save();
 
             $last_entry = User::latest()->first();

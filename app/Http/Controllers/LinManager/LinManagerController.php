@@ -194,11 +194,11 @@ class LinManagerController extends Controller
 		CASE WHEN COUNT(*) > 0 THEN ROUND((SUM(CASE WHEN status = 'approved' AND session_id = $request->session_id THEN 1 ELSE 0 END) / COUNT(*)) * 100) ELSE 0 END AS tot_approved_lin_percentage,
 		CASE WHEN COUNT(*) > 0 THEN ROUND((SUM(CASE WHEN status = 'rejected' AND session_id = $request->session_id THEN 1 ELSE 0 END) / COUNT(*)) * 100) ELSE 0 END AS tot_rejected_lin_percentage
 	")
-	->where('school_code', $request->school_code)
-	->first();
+			->where('school_code', $request->school_code)
+			->first();
 
-	// Access the values
-	$analyticsArray = $analytics->toArray();
+		// Access the values
+		$analyticsArray = $analytics->toArray();
 
 
 		$students = LinRequest::where(['school_code' => $request->school_code, 'session_id' => $request->session_id]);
@@ -253,10 +253,10 @@ class LinManagerController extends Controller
 			CASE WHEN COUNT(*) > 0 THEN ROUND((SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) / COUNT(*)) * 100) ELSE 0 END AS tot_approved_lin_percentage,
 			CASE WHEN COUNT(*) > 0 THEN ROUND((SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) / COUNT(*)) * 100) ELSE 0 END AS tot_rejected_lin_percentage
 		")
-		->where('school_code', $request->school_code)
-		->where('is_verified', 'true')
-		->whereNull('learner_id')
-		->first();
+			->where('school_code', $request->school_code)
+			->where('is_verified', 'true')
+			->whereNull('learner_id')
+			->first();
 
 
 		$students = LinRequest::where(['school_code' => $request->school_code, 'session_id' => $request->session_id, 'is_verified' => 'true'])->whereNull('learner_id');
@@ -708,7 +708,7 @@ class LinManagerController extends Controller
 	public function mergeStudent(Request $request, $student_id)
 	{
 		$session_term_id =  getActiveSessionTerm()->id;
-		$student_curr_reg = Registration::where(['user_id' => $request->student_id,'session_term_id' => $session_term_id])->without('user','class_school','school')->first();
+		$student_curr_reg = Registration::where(['user_id' => $request->student_id, 'session_term_id' => $session_term_id])->without('user', 'class_school', 'school')->first();
 		$student = LinRequest::where(['id' => $student_id])->first();
 		$school = School::where(['school_code' => $request->sch_code])->first();
 		$student_prev_info = Student::where(['user_id' => $request->student_id])->first();
@@ -898,7 +898,7 @@ class LinManagerController extends Controller
 			'parent_occupation' => $request->parent_occupation,
 			'parent_address' => $request->parent_address,
 		]);
-		$create_student->image =  ($request->image == "undefined") ? "https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png" : uploadAvater($request->image, $path, $create_student->id);
+		$create_student->image =  ($request->image == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($request->image, $path, $create_student->id);
 		$create_student->save();
 		if ($create_student) return response()->json(['message' => 'created successfully'], 200);
 	}
@@ -953,7 +953,7 @@ class LinManagerController extends Controller
 		$get = LinRequest::where('id', $request->lin_req_id)->first(); // Fetch the model instance
 
 		if ($get) {
-			$get->image = ($request->image == "undefined") ? "https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png" : uploadAvater($request->image, $path, $request->lin_req_id);
+			$get->image = ($request->image == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($request->image, $path, $request->lin_req_id);
 			$get->update([
 				'image' => $get->image
 			]);

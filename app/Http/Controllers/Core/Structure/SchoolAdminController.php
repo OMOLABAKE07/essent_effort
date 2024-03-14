@@ -91,7 +91,7 @@ class SchoolAdminController extends Controller
             'email' => $request->email,
             'phone' => $request->phone,
             'email_verified_at' => now(),
-            'image' => "https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png",
+            'image' => "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848",
             'password' => Hash::make('12345678'),
             'user_type_id' => 3,
         ]);

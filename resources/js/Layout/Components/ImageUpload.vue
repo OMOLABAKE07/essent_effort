@@ -18,7 +18,7 @@
             :src="
               type == 'file'
                 ? 'https://www.computerhope.com/jargon/j/jpeg.png'
-                : 'https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png'
+                : 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848'
             "
             style="max-width: 70%; max-height: 70%"
           />
@@ -90,7 +90,7 @@ export default {
         this.$emit(
           "imgData",
           photo.result ??
-            "https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png"
+            "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
         );
       };
       reader.readAsDataURL(file);
