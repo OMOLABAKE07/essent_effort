@@ -12,6 +12,7 @@ use App\Models\BeceExamResult;
 use App\Models\NewBece;
 use App\Models\NewBeceExamResult;
 use App\Models\NewTransaction;
+use App\Models\PaymentGateway;
 use App\Models\PaymentSchedule;
 use App\Models\Registration;
 use App\Models\School;
@@ -320,6 +321,7 @@ class BeceController extends Controller
         #create a record in the transaction table
         $batch_id = Str::random(12) . time();
         $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $payment_schedule_id)->first()->toArray();
+        $private_key = PaymentGateway::where('id', $payment_schedule['payment_gateway']['id'])->first()->private_key;
 
         $data = [];
 
@@ -349,10 +351,10 @@ class BeceController extends Controller
         $data['customer_lname'] = Auth::user()->lname;
         $data['pay_type'] = $payment_schedule['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
         $data['public_key'] = $payment_schedule['payment_gateway']['public_key'];
-        $data['private_key'] = $payment_schedule['payment_gateway']['private_key'];
+        $data['private_key'] = $private_key;
         $data['schedule'] = $payment_schedule;
         $data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
-        $data['fee_bearer'] = 'merchant';
+        $data['fee_bearer'] = 'client';
         $data['school_rev_code'] = $payment_schedule['payment_revenue']['revenue_code'];
         $data['school_key'] = $payment_schedule['payment_gateway']['merchant_id'];
         $data['application_id'] = $request->id;
@@ -377,8 +379,6 @@ class BeceController extends Controller
 
         return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
     }
-
-
     public function import(Request $request, $school_id)
     {
         $session_term_id = getActiveSessionTerm()->id;
@@ -891,7 +891,7 @@ class BeceController extends Controller
                 AND b.applicant_number IS NOT NULL
                 GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
             ");
-            
+
             // $applicant = DB::select("
             //     SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,
             //     COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
