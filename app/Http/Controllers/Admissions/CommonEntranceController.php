@@ -1060,7 +1060,7 @@ class CommonEntranceController extends Controller
                 'dob' => $request->dob,
                 'lga_id' => $request->lga_id,
                 'address' => $request->address,
-                'image' => 'https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png',
+                'image' => 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848',
                 'p_full_name' => $request->p_full_name,
                 'p_phone' => $request->p_phone,
                 'p_address' => $request->p_address,
@@ -1209,7 +1209,7 @@ class CommonEntranceController extends Controller
      */
     public function completed_student_for_ce($school_code)
     {
-        
+
         $activeBeceAdmission = Admission::where(['apptype_id' => 1, 'status' => 'active'])->orderBy('id', 'desc')->firstOrFail();
 
         if ($activeBeceAdmission) {
@@ -1222,7 +1222,7 @@ class CommonEntranceController extends Controller
                 return response()->json(['status' => false, 'message' => "Invalid Credentials Provided"]);
             }
 
-             $beceStudent = ScreeningTestApplicant::without(['lgas', 'prev_sch_lgas', 'school_choice_one', 'school_choice_two', 'school_choice_three', 'prev_school'])
+            $beceStudent = ScreeningTestApplicant::without(['lgas', 'prev_sch_lgas', 'school_choice_one', 'school_choice_two', 'school_choice_three', 'prev_school'])
                 ->where(['sch_choice_one' => $school->id, 'admission_id' => $activeBeceAdmission->id])
                 ->where('form_submit_status', 'submitted')
                 ->join('schools', 'schools.id', 'screening_test_applicants.sch_choice_one')
@@ -1239,44 +1239,42 @@ class CommonEntranceController extends Controller
                     'schools.school_code'
                 )->get();
 
-           
+
 
             return response()->json(['status' => true, "records" => count($beceStudent), 'data' => $beceStudent]);
             // return $reg;
         }
         return response()->json(['status' => false, 'message' => "No Active Screening Test"]);
     }
-    
-     public function update_user_id()
+
+    public function update_user_id()
     {
-       
-        try{
+
+        try {
             $allStudentwithoutPayment = DB::select(
                 "SELECT screening_test_applicants.*, u.*  FROM `screening_test_applicants` JOIN users u on u.id = screening_test_applicants.user_id 
                     where prev_sch_id is null and admission_id = 11 and user_id  not IN 
                 (SELECT paid_for from new_transactions where status = 'approved')"
             );
-        }catch(\Exception $e){
+        } catch (\Exception $e) {
             return $e->getMessage();
         }
 
         foreach ($allStudentwithoutPayment as $key => $value) {
-           
+
             $users = studentNameResemblance($value->fname, $value->lname, $value->mname);
-        
+
             foreach ($users as $key => $user) {
                 // check the students that has record in the new_transaction table
                 $check = NewTransaction::where('paid_for', $user->id)->first();
-                if(!empty($check)){
-                   $transaction = NewTransaction::where('paid_for', $user->id)->update([
+                if (!empty($check)) {
+                    $transaction = NewTransaction::where('paid_for', $user->id)->update([
                         "paid_for" => $value->user_id
-                    ]); 
+                    ]);
                 }
-                
-                
             }
         }
-        
+
         return "done";
     }
 }

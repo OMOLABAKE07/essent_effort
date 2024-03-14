@@ -177,7 +177,7 @@
                               <div class="widget-content-left mr-3">
                                 <img
                                   data-v-d1e39166=""
-                                  src="https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png"
+                                  src="https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
                                   alt="Student Image"
                                   class="img-fluid rounded-circle"
                                   width="42"

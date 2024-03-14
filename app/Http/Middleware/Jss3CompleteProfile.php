@@ -34,21 +34,20 @@ class Jss3CompleteProfile
                 ])->where(function ($w) {
                     return $w->whereNotIn('sex', ['male', 'female'])
                         ->orWhere('dob', '0000-00-00')
-                        ->orWhere('image', 'https://res.cloudinary.com/crownbirthltd/image/upload/v1597424758/psitywq3w0z4wzpojmp8.png')
+                        ->orWhere('image', 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848')
                         ->orWhereNull('dob')
                         //->orWhereNull('birth_cert_no')
                         ->orWhereNull('lga_id')
                         // ->orWhereNull('lga_of_birth_id')
                         // ->orWhereNull('physically_challenged')
-                        ;
+                    ;
                 })->count();
 
-                if ($registrations > 0) {
-                    return redirect('core/users/students/uncompleted/jss3');
-                }
-                return $next($request);
-
-        }else{
+            if ($registrations > 0) {
+                return redirect('core/users/students/uncompleted/jss3');
+            }
+            return $next($request);
+        } else {
             return $next($request);
         }
     }
