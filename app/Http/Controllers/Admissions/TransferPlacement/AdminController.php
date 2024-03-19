@@ -245,7 +245,7 @@ class AdminController extends Controller
     public function fetch_report(Request $request)
     {
         $data = TransferPlacement::with(['registration', 'applicants.main_user'])->select('*');
-        $data->whereHas('applicants.main_user', function($query){
+        $data->whereHas('applicants.main_user', function ($query) {
             $query->whereNotNull('id');
         });
         $data->whereHas('applicants.admission', function ($q) use ($request) {
@@ -653,7 +653,7 @@ class AdminController extends Controller
     {
         $transref = $data['transaction_reference_id'];
         $private_key = config('autocredit.keys.private');
-        $url = config('autocredit.url.creditpay') . "/api/v1/payment/new/transactions/verify-transaction?private_key=$private_key&transaction_id=$transref";
+        $url =  "https://live-backend.creditpay.ng/api/v1/payment/new/transactions/verify-transaction?private_key=$private_key&transaction_id=$transref";
         $response = Http::get($url);
         return $response->json();
     }
@@ -1153,22 +1153,21 @@ class AdminController extends Controller
         if (count($transaction) < count($get_old_addmission_payment)) {
             return response()->json(['message' => 'User has not completed his payment'], 500);
         }
-        
+
         foreach ($get_new_addmission_payment as $i =>  $new_payment) {
             foreach ($transaction as  $t) {
                 if ($t->amount_paid == $new_payment->payment_schedule->amount) {
                     if ($t->amount_paid == 500) {
-                         
+
                         PaymentSlot::join('applicants', 'applicants.id', '=', 'payment_slots.applicant_id')
                             ->join('new_transactions', 'new_transactions.transaction_reference_id', '=', 'payment_slots.reference_id')
-                           // ->where('new_transactions.payment_schedule_id', $t->payment_schedule_id)
+                            // ->where('new_transactions.payment_schedule_id', $t->payment_schedule_id)
                             ->where('new_transactions.status', 'approved')
                             ->where('payment_slots.applicant_id', $applicant->id)
                             ->update([
                                 'new_transactions.payment_schedule_id' => $new_payment->payment_schedule_id,
                                 'payment_slots.admission_id' => $new_addmission_id
                             ]);
-                            
                     } else {
                         NewTransaction::where('transaction_reference_id', $t->transaction_reference_id)
                             ->where('status', 'approved')
@@ -1180,7 +1179,7 @@ class AdminController extends Controller
                 }
             }
         }
-        
+
         $applicant->admission_id = $new_addmission_id;
         $changed = $applicant->save();
         if ($changed) return response()->json(['message' => 'Applicant Addmission Changed'], 200);
