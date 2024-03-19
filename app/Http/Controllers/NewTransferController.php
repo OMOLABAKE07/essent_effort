@@ -518,9 +518,11 @@ class NewTransferController extends Controller
         $countStudent =    $paymentInfo->count();
         $paymentInfo = $paymentInfo->first()->toArray();
         $private_key = $paymentInfo['payment_schedule']['payment_gateway']['private_key'];
+        $url = config('autocredit.url.creditpay');
+
         $curl = curl_init();
         curl_setopt_array($curl, array(
-            CURLOPT_URL => "https://live-backend.creditpay.ng/api/v1/payment/new/transactions/verify-transaction?transaction_id=$batch_id&token=$private_key",
+            CURLOPT_URL => $url."/api/v1/payment/new/transactions/verify-transaction?transaction_id=$batch_id&token=$private_key",
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,

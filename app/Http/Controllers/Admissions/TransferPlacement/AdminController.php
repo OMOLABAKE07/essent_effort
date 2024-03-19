@@ -48,9 +48,6 @@ class AdminController extends Controller
     public function make_payment_transfer(Request $request)
     {
         try {
-
-
-
             #create a record in the transaction table
             $transaction_reference_id = Str::random(12) . time();
             $batch_id =  $batch_id = Str::random(12) . time();
@@ -653,7 +650,8 @@ class AdminController extends Controller
     {
         $transref = $data['transaction_reference_id'];
         $private_key = config('autocredit.keys.private');
-        $url =  "https://live-backend.creditpay.ng/api/v1/payment/new/transactions/verify-transaction?private_key=$private_key&transaction_id=$transref";
+        $url = config('autocredit.url.creditpay');
+        $url =  $url."/api/v1/payment/new/transactions/verify-transaction?private_key=$private_key&transaction_id=$transref";
         $response = Http::get($url);
         return $response->json();
     }

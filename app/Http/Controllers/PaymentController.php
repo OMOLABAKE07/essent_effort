@@ -385,7 +385,9 @@ class PaymentController extends Controller
     {
         $transref = $data['transaction_reference_id'];
         $private_key = config('autocredit.keys.private');
-        $url = "https://live-backend.creditpay.ng/api/v1/payment/new/transactions/verify-transaction?private_key=$private_key&transaction_id=$transref";
+        $credit_pay_url = config('autocredit.url.creditpay');
+
+        $url = $credit_pay_url."/api/v1/payment/new/transactions/verify-transaction?private_key=$private_key&transaction_id=$transref";
         $response = Http::get($url);
         return $response->json();
     }

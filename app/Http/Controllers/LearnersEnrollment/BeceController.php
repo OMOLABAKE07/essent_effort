@@ -573,9 +573,9 @@ class BeceController extends Controller
                 return response()->json(['status' => true, 'message' => "Incorrect batch id provided"], 500);
             }
             $userIds = collect($record)->pluck('paid_for')->toArray();
-            $exist = NewTransaction::whereIn('paid_for', $userIds)
-                ->where(['payment_schedule_id' => $record[0]->payment_schedule_id, 'status' => 'approved'])
-                ->exists();
+            // $exist = NewTransaction::whereIn('paid_for', $userIds)
+            //     ->where(['payment_schedule_id' => $record[0]->payment_schedule_id, 'status' => 'approved'])
+            //     ->exists();
 
             // if (!empty($exist)) {
             //     return response()->json(['status' => true, 'message' => "There is an approved trasaction for some of the learners in this payment batch"], 500);
@@ -614,10 +614,12 @@ class BeceController extends Controller
             ->where('batch_id', $batch_id);
         $countStudent =    $paymentInfo->count();
         $paymentInfo = $paymentInfo->first()->toArray();
-        $private_key = PaymentGateway::where('id', $paymentInfo['payment_schedule']['payment_gateway']['id'])->first()->private_key;;
+        $private_key = PaymentGateway::where('id', $paymentInfo['payment_schedule']['payment_gateway']['id'])->first()->private_key;
+        $url = config('autocredit.url.creditpay');
+
         $curl = curl_init();
         curl_setopt_array($curl, array(
-            CURLOPT_URL => "https://live-backend.creditpay.ng/api/v1/payment/new/transactions/verify-transaction?transaction_id=$batch_id&private_key=$private_key",
+            CURLOPT_URL => $url."/api/v1/payment/new/transactions/verify-transaction?transaction_id=$batch_id&private_key=$private_key",
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
