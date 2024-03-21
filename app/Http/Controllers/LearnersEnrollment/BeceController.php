@@ -12,6 +12,7 @@ use App\Models\BeceExamResult;
 use App\Models\NewBece;
 use App\Models\NewBeceExamResult;
 use App\Models\NewTransaction;
+use App\Models\PaymentGateway;
 use App\Models\PaymentSchedule;
 use App\Models\Registration;
 use App\Models\School;
@@ -320,6 +321,7 @@ class BeceController extends Controller
         #create a record in the transaction table
         $batch_id = Str::random(12) . time();
         $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $payment_schedule_id)->first()->toArray();
+        $private_key = PaymentGateway::where('id', $payment_schedule['payment_gateway']['id'])->first()->private_key;
 
         $data = [];
 
@@ -349,10 +351,10 @@ class BeceController extends Controller
         $data['customer_lname'] = Auth::user()->lname;
         $data['pay_type'] = $payment_schedule['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
         $data['public_key'] = $payment_schedule['payment_gateway']['public_key'];
-        $data['private_key'] = $payment_schedule['payment_gateway']['private_key'];
+        $data['private_key'] = $private_key;
         $data['schedule'] = $payment_schedule;
         $data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
-        $data['fee_bearer'] = 'merchant';
+        $data['fee_bearer'] = 'client';
         $data['school_rev_code'] = $payment_schedule['payment_revenue']['revenue_code'];
         $data['school_key'] = $payment_schedule['payment_gateway']['merchant_id'];
         $data['application_id'] = $request->id;
@@ -377,8 +379,6 @@ class BeceController extends Controller
 
         return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
     }
-
-
     public function import(Request $request, $school_id)
     {
         $session_term_id = getActiveSessionTerm()->id;
@@ -566,38 +566,43 @@ class BeceController extends Controller
 
     public function callback(Request $request)
     {
-        // this will get everybody in that batch
-        $record = NewTransaction::where(['batch_id' => $request->request_id])->get();
-        if (empty($record)) {
-            return response()->json(['status' => true, 'message' => "Incorrect batch id provided"], 500);
+        try {
+            // this will get everybody in that batch
+            $record = NewTransaction::where(['batch_id' => $request->request_id])->get();
+            if (empty($record)) {
+                return response()->json(['status' => true, 'message' => "Incorrect batch id provided"], 500);
+            }
+            $userIds = collect($record)->pluck('paid_for')->toArray();
+            // $exist = NewTransaction::whereIn('paid_for', $userIds)
+            //     ->where(['payment_schedule_id' => $record[0]->payment_schedule_id, 'status' => 'approved'])
+            //     ->exists();
+
+            // if (!empty($exist)) {
+            //     return response()->json(['status' => true, 'message' => "There is an approved trasaction for some of the learners in this payment batch"], 500);
+            // }
+            // query the transaction to get the gateway
+            $paymentInfo =  NewTransaction::join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+                ->join('payment_gateways as pg', 'pg.id', 'ps.payment_gateway_id')
+                ->where('batch_id', $request->request_id)->first()->toArray();
+
+            // test the gateway
+            if ($paymentInfo['payment_schedule']['payment_gateway']['gateway_slug'] == 'creditpay') {
+
+
+                return $this->verifyPayment($request->request_id);
+            }
+
+            if ($paymentInfo['payment_schedule']['payment_gateway']['gateway_slug'] == 'ticrms') {
+                return $this->verifyPaymentTicrms($request->request_id);
+            }
+
+
+            $record = NewTransaction::where(['batch_id' => $request->request_id])->get();
+            return $record;
+        } catch (\Exception $e) {
+            // Handle the exception
+            return "Error: " . $e->getMessage();
         }
-        $userIds = collect($record)->pluck('paid_for')->toArray();
-        $exist = NewTransaction::whereIn('paid_for', $userIds)
-            ->where(['payment_schedule_id' => $record[0]->payment_schedule_id, 'status' => 'approved'])
-            ->exists();
-
-        // if (!empty($exist)) {
-        //     return response()->json(['status' => true, 'message' => "There is an approved trasaction for some of the learners in this payment batch"], 500);
-        // }
-        // query the transaction to get the gateway
-        $paymentInfo =  NewTransaction::join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
-            ->join('payment_gateways as pg', 'pg.id', 'ps.payment_gateway_id')
-            ->where('batch_id', $request->request_id)->first()->toArray();
-
-        // test the gateway
-        if ($paymentInfo['payment_schedule']['payment_gateway']['gateway_slug'] == 'creditpay') {
-
-
-            return $this->verifyPayment($request->request_id);
-        }
-
-        if ($paymentInfo['payment_schedule']['payment_gateway']['gateway_slug'] == 'ticrms') {
-            return $this->verifyPaymentTicrms($request->request_id);
-        }
-
-
-        $record = NewTransaction::where(['batch_id' => $request->request_id])->get();
-        return $record;
     }
 
 
@@ -609,10 +614,12 @@ class BeceController extends Controller
             ->where('batch_id', $batch_id);
         $countStudent =    $paymentInfo->count();
         $paymentInfo = $paymentInfo->first()->toArray();
-        $private_key = $paymentInfo['payment_schedule']['payment_gateway']['private_key'];
+        $private_key = PaymentGateway::where('id', $paymentInfo['payment_schedule']['payment_gateway']['id'])->first()->private_key;
+        $url = config('autocredit.url.creditpay');
+
         $curl = curl_init();
         curl_setopt_array($curl, array(
-            CURLOPT_URL => "https://creditpay.ng/payments/$batch_id?token=$private_key",
+            CURLOPT_URL => $url."/api/v1/payment/new/transactions/verify-transaction?transaction_id=$batch_id&private_key=$private_key",
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
@@ -891,7 +898,7 @@ class BeceController extends Controller
                 AND b.applicant_number IS NOT NULL
                 GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
             ");
-            
+
             // $applicant = DB::select("
             //     SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,
             //     COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
