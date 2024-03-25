@@ -134,7 +134,7 @@
                                 <span class="header-font">MINISTRY OF EDUCATION, </span>
                             </td>
                             <td>
-                                <img width="90" src="{{$data['image'] ?? 'https://res.cloudinary.com/crownbirthltd/image/upload/v1635591356/vuowlqitoazfixtwsbdr.jpg'}}" alt="Student image" />
+                                <img width="90" src="{{asset('assets/web_assets/img/Ogun.png')}}" alt="Student image" />
                             </td>
                             <td>
                                 <span class="header-font">SCIENCE & TECHNOLOGY ABEOKUTA.</span>
