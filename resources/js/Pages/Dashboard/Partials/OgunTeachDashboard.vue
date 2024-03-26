@@ -489,7 +489,7 @@
 						<button class="btn btn-secondary mr-3"
 							v-if="$page.props.auth.user.centre && $page.props.auth.user.centre.sit_no != null"
 							@click="redirect1()">
-								Print Slip
+								View Slip
 						</button>
 						<inertia-link href="/ogun_teach/centre" class="btn btn-alternate" @click="redirect1()"
 							type="button">
