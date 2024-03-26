@@ -50,11 +50,11 @@
                     </h3>
 
                     <div class="table-responsive">
-                      <div class="d-flex justify-content-right">
-                        <div>
-                          <span  class="text-center mx-auto" style="font-weight: 800; font-size: 20px;">Test Score:</span>
-                          <span class="badge badge-primary">{{form.centre && form.centre.screen_test_column   }}</span>
-                        </div>
+                      <div class="mb-1" style="float: right;display: flex;align-items: center;">
+                          <span  class="text-center" style="font-weight: 800; font-size: 35px;">Test Score:</span>
+                          <span class="text-center ml-1" style="font-weight: 500; font-size:7rem;">
+                            {{ form.centre && form.centre.test_score ? form.centre.test_score : 'NS/IS' }}
+                        </span>
                       </div>
                       <table class="table table-hover table-bordered table-sm">
                         <tbody>
@@ -104,7 +104,10 @@
                           </tr>
                         </tbody>
                       </table>
-                      
+                      <div>
+                        <span class="text-center mx-auto" style="font-weight: 800; font-size: 20px;">Note: </span>
+                        <span class="text-center mx-auto" style="font-size: 17px;">NS/IS = No Score or Irregular Shading</span>
+                      </div>
                     </div>
                   </div>
                 </div>

@@ -15,7 +15,7 @@ class AlterTeachScreeningCentresAddScreenTestColumn extends Migration
     {
         Schema::table('teach_screening_centres', function (Blueprint $table) {
             // Add the new column
-            $table->string('screen_test_column')->nullable(); 
+            $table->string('test_score')->nullable(); 
         });
     }
 
@@ -28,7 +28,7 @@ class AlterTeachScreeningCentresAddScreenTestColumn extends Migration
     {
         Schema::table('teach_screening_centres', function (Blueprint $table) {
             // Drop the column if needed
-            $table->dropColumn('screen_test_column');
+            $table->dropColumn('test_score');
         });
     }
 }
