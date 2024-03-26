@@ -52,7 +52,7 @@
                     <div class="table-responsive">
                       <div class="d-flex justify-content-right">
                         <div>
-                          <span  class="text-center mx-auto" style="font-weight: 900; font-size: 25px;">Test Score:</span>
+                          <span  class="text-center mx-auto" style="font-weight: 800; font-size: 20px;">Test Score:</span>
                           <span class="badge badge-primary">{{form.centre && form.centre.screen_test_column   }}</span>
                         </div>
                       </div>
