@@ -387,7 +387,6 @@ export default {
       this.form.transfer_type = "intra";
       let url = this.route("transfer.createTransfer", {
         school_id: this.$page.props.auth.school.id,
-        prev_sch_id: this.details.school_id,
       });
       axios
         .post(url, this.form)
