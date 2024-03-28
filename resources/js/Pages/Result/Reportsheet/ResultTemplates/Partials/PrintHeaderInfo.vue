@@ -15,7 +15,7 @@
           >
           <img
             class="img-flud rounded-circle logo order-sm-1"
-            src="assets/web_assets/img/Ogun.png"
+            src="/assets/web_assets/img/Ogun.png"
             alt="image"
           />
           <span id="span1" style="font-weight: 650"
