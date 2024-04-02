@@ -41,7 +41,7 @@
                       <!-- A. Candidate`s Personal Details -->
                       <span class="d-block text-center mx-auto" style="font-weight: 900;">{{ form.userid }}</span>
                     </h3>
-                    <h3 class="info pt-2 pb-3 text-center">
+                    <h3 class="info pt-2 pb-3 text-center" v-if="form.centre">
                       <!-- A. Candidate`s Personal Details -->
                       <span class="text-center mx-auto" style="font-weight: 900; font-size: 25px;">Centre:</span>
                       <span class="text-center mx-auto" style="font-weight: 900; font-size: 25px;">{{ form.centre &&
@@ -77,7 +77,7 @@
                             </td>
                             <td width="50%" s rowspan="4">
                               <b style="font-size: 1.5rem;"> Seat Number :</b>
-                              <h1 style="font-size:8rem; color:black;">
+                              <h1 style="font-size:8rem; color:black;" v-if="form.centre">
                                 {{ form.centre.sit_no }}
                               </h1>
                             </td>
