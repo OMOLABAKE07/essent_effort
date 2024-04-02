@@ -308,10 +308,12 @@ class AttendanceController extends Controller
         }
         return response()->json(['status' => false, 'err' => "Unable to add number of days"], 205);
     }
-    public function get_days_school($registration_id)
+    public function get_days_school($registration_id = null)
     {
-        $reg_session_term_id = Registration::where('id', $registration_id)->first()->session_term_id;
-        // $session_term_id = getActiveSessionTerm()->id;
+        $reg_session_term_id = getActiveSessionTerm()->id;
+        if (!is_null($registration_id)) {
+            $reg_session_term_id = Registration::where('id', $registration_id)->first()->session_term_id;
+        }
         $total_days_school = ResumptionClosingDate::where(['session_term_id' => $reg_session_term_id])->first();
         $result =  $total_days_school ? $total_days_school->days_school_open : NULL;
         return response()->json(['status' => true, 'data' => $result], 200);
