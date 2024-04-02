@@ -53,7 +53,8 @@
                       <div class="mb-1" style="float: right;display: flex;align-items: center;">
                           <span  class="text-center" style="font-weight: 800; font-size: 35px;">Test Score:</span>
                           <span class="text-center ml-1" style="font-weight: 500; font-size:7rem;">
-                            {{ form.centre && form.centre.test_score ? form.centre.test_score : 'NS/IS' }}
+                            {{ test_score && test_score ? test_score : 'NS/IS' }}
+                            <!-- {{ test_result }} -->
                         </span>
                       </div>
                       <table class="table table-hover table-bordered table-sm">
@@ -156,6 +157,9 @@ export default {
     icon: "pe-7s-plane icon-gradient bg-tempting-azure",
     form: {},
     score_info: {},
+    test_result: "",
+
+
   }),
   layout: (h, page) => h(Main, [page]),
   methods: {
@@ -196,6 +200,7 @@ export default {
   mounted() {
     this.getDetails();
     this.getScoreDetails();
+    this.test_result = this.$page.props.auth.user.teach_qualification.test_result;
   },
 };
 </script>

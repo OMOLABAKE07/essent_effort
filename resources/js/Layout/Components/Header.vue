@@ -27,7 +27,7 @@
     </div>
     <div class="app-header__mobile-menu">
       <div>
-        
+    
         <button
           type="button"
           class="hamburger close-sidebar-btn hamburger--elastic"

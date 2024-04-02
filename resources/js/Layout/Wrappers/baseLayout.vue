@@ -12,7 +12,7 @@
           <slot></slot>
         </div>
         <transition name="fade" mode="out-in" appear>
-          <Footer :toggleFooter ="toggleFooter" />
+          <Footer :toggleFooter="toggleFooter" />
         </transition>
       </div>
       <!-- Modal Component -->
@@ -127,16 +127,16 @@ export default {
         el.classList.remove(className);
       }
     },
-    toggled(e){
-        this.toggleFooter = e
+    toggled(e) {
+      this.toggleFooter = e;
 
-        var ele = document.getElementsByClassName('app-footer')[0]
-        if(e){
-          ele.style.width = '93.3%'
-        }else{
-          ele.style.width = '79.3%'
-        }
-    }
+      var ele = document.getElementsByClassName("app-footer")[0];
+      if (e) {
+        ele.style.width = "93.3%";
+      } else {
+        ele.style.width = "79.3%";
+      }
+    },
   },
 
   data() {
