@@ -1896,7 +1896,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
                 Route::post('/attendance_analytics_report', 'App\Http\Controllers\Attendance\Report\AttendanceReportController@analyticsReport')->name('app.attendance.analytics-report');
                 Route::post('/attendance_broad_report', 'App\Http\Controllers\Attendance\Report\AttendanceReportController@broadReport')->name('app.attendance.broad-report');
                 Route::get('/attendance_settings', [AttendanceController::class, 'show_attendance_settings'])->name('show_attendance_settings');
-                Route::get('/get_days_school/{registration_id}', [AttendanceController::class, 'get_days_school'])->name('get_days_school');
+                Route::get('/get_days_school/{registration_id?}', [AttendanceController::class, 'get_days_school'])->name('get_days_school');
                 Route::post('/days_school_is_active', [AttendanceController::class, 'days_school_is_active'])->name('days_school_is_active');
                 Route::post('/get_paginated_attendance', [AttendanceController::class, 'getPaginatedAtSettings'])->name('getPaginatedAtSettings');
                 Route::post('/toggle_status/{id}', [AttendanceController::class, 'toggle_status'])->name('toggle_status');
@@ -2864,7 +2864,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
             });
         });
         Route::prefix('centre')->name('centre.')->group(function () {
-            Route::get('/', [OgunTeachController::class, 'centre'])->name('centre')->middleware(['permission:ogun_teach.centre.centre','ogunteach']);
+            Route::get('/', [OgunTeachController::class, 'centre'])->name('centre')->middleware(['permission:ogun_teach.centre.centre', 'ogunteach']);
             Route::get('/get-centre/{lga_id?}', [OgunTeachController::class, 'getCentre'])->name('get_centre');
             Route::post('/update-centre', [OgunTeachController::class, 'updateCentreQuota'])->name('update_centre_quota');
             Route::post('/check-quota/{centre_id}', [OgunTeachController::class, 'checkQuota'])->name('check_quota');
