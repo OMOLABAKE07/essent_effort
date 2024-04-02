@@ -185,44 +185,48 @@ class LinManagerController extends Controller
 
 	public function getStudents(Request $request)
 	{
-		$analytics = LinRequest::selectRaw("
-		COUNT(*) AS tot_lin_request,
-		SUM(CASE WHEN status = 'approved' AND session_id = $request->session_id THEN 1 ELSE 0 END) AS tot_approved_lin,
-		SUM(CASE WHEN status = 'pending' AND session_id = $request->session_id THEN 1 ELSE 0 END) AS tot_pending_lin,
-		SUM(CASE WHEN status = 'rejected' AND session_id = $request->session_id THEN 1 ELSE 0 END) AS tot_rejected_lin,
-		CASE WHEN COUNT(*) > 0 THEN ROUND((SUM(CASE WHEN status = 'pending' AND session_id = $request->session_id THEN 1 ELSE 0 END) / COUNT(*)) * 100) ELSE 0 END AS tot_pending_lin_percentage,
-		CASE WHEN COUNT(*) > 0 THEN ROUND((SUM(CASE WHEN status = 'approved' AND session_id = $request->session_id THEN 1 ELSE 0 END) / COUNT(*)) * 100) ELSE 0 END AS tot_approved_lin_percentage,
-		CASE WHEN COUNT(*) > 0 THEN ROUND((SUM(CASE WHEN status = 'rejected' AND session_id = $request->session_id THEN 1 ELSE 0 END) / COUNT(*)) * 100) ELSE 0 END AS tot_rejected_lin_percentage
-	")
-			->where('school_code', $request->school_code)
-			->first();
+		try {
+			$analytics = LinRequest::selectRaw("
+					COUNT(*) AS tot_lin_request,
+					SUM(CASE WHEN status = 'approved' AND session_id = $request->session_id THEN 1 ELSE 0 END) AS tot_approved_lin,
+					SUM(CASE WHEN status = 'pending' AND session_id = $request->session_id THEN 1 ELSE 0 END) AS tot_pending_lin,
+					SUM(CASE WHEN status = 'rejected' AND session_id = $request->session_id THEN 1 ELSE 0 END) AS tot_rejected_lin,
+					CASE WHEN COUNT(*) > 0 THEN ROUND((SUM(CASE WHEN status = 'pending' AND session_id = $request->session_id THEN 1 ELSE 0 END) / COUNT(*)) * 100) ELSE 0 END AS tot_pending_lin_percentage,
+					CASE WHEN COUNT(*) > 0 THEN ROUND((SUM(CASE WHEN status = 'approved' AND session_id = $request->session_id THEN 1 ELSE 0 END) / COUNT(*)) * 100) ELSE 0 END AS tot_approved_lin_percentage,
+					CASE WHEN COUNT(*) > 0 THEN ROUND((SUM(CASE WHEN status = 'rejected' AND session_id = $request->session_id THEN 1 ELSE 0 END) / COUNT(*)) * 100) ELSE 0 END AS tot_rejected_lin_percentage
+				")
+				->where('school_code', $request->school_code)
+				->first();
 
-		// Access the values
-		$analyticsArray = $analytics->toArray();
+			// Access the values
+			$analyticsArray = $analytics->toArray();
 
 
-		$students = LinRequest::where(['school_code' => $request->school_code, 'session_id' => $request->session_id]);
-		$students->leftJoin('class_schools as cs', 'cs.id', 'lin_requests.class_school_id')
-			->leftJoin('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
-			->leftJoin('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-			->leftJoin('classes as c', 'c.id', 'cp.classes_id')
-			->join('state_lgas as lg', 'lg.id', 'lin_requests.lga_id')
-			->select('*', 'cd.name as class_desc_name', 'c.name as class_name', 'lin_requests.id as lin_id', 'lin_requests.status as lin_status');
-		if ($request->has('filters')) {
-			if (!is_null($request->input('filters.status'))) {
-				$students->where(['lin_requests.status' => $request->input('filters.status')]);
+			$students = LinRequest::where(['school_code' => $request->school_code, 'session_id' => $request->session_id]);
+			$students->leftJoin('class_schools as cs', 'cs.id', 'lin_requests.class_school_id')
+				->leftJoin('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+				->leftJoin('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+				->leftJoin('classes as c', 'c.id', 'cp.classes_id')
+				->join('state_lgas as lg', 'lg.id', 'lin_requests.lga_id')
+				->select('*', 'cd.name as class_desc_name', 'c.name as class_name', 'lin_requests.id as lin_id', 'lin_requests.status as lin_status');
+			if ($request->has('filters')) {
+				if (!is_null($request->input('filters.status'))) {
+					$students->where(['lin_requests.status' => $request->input('filters.status')]);
+				}
+				if (!is_null($request->input('filters.search'))) {
+					$searchData = $request->input('filters.search');
+					$students->where(function ($query) use ($searchData) {
+						$query->where('lname', 'LIKE', "%$searchData%")
+							->orWhere('fname', 'LIKE', "%$searchData%")
+							->orWhere('mname', 'LIKE', "%$searchData%")
+							->orWhere('email', 'LIKE', "%$searchData%");
+					});
+				}
 			}
-			if (!is_null($request->input('filters.search'))) {
-				$searchData = $request->input('filters.search');
-				$students->where(function ($query) use ($searchData) {
-					$query->where('lname', 'LIKE', "%$searchData%")
-						->orWhere('fname', 'LIKE', "%$searchData%")
-						->orWhere('mname', 'LIKE', "%$searchData%")
-						->orWhere('email', 'LIKE', "%$searchData%");
-				});
-			}
+			return response()->json(['status' => true, 'students' => $students->paginate(100), 'analytics' => $analytics]);
+		} catch (\Throwable $th) {
+			dd($th->getMessage());
 		}
-		return response()->json(['status' => true, 'students' => $students->paginate(100), 'analytics' => $analytics]);
 	}
 
 	public function getAnaStudents(Request $request)
