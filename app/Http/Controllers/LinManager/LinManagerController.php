@@ -225,7 +225,7 @@ class LinManagerController extends Controller
 			}
 			return response()->json(['status' => true, 'students' => $students->paginate(100), 'analytics' => $analytics]);
 		} catch (\Throwable $th) {
-			dd($th->getMessage());
+			return $th->getMessage();
 		}
 	}
 
