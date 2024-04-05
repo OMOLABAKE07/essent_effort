@@ -14,7 +14,6 @@ class AlterTeachQualificationsAddTestResultColumn extends Migration
     public function up()
     {
         Schema::table('teach_qualifications', function (Blueprint $table) {
-            // Add the new column
             $table->string('test_result')->nullable(); 
         });
     }
@@ -27,7 +26,6 @@ class AlterTeachQualificationsAddTestResultColumn extends Migration
     public function down()
     {
         Schema::table('teach_qualifications', function (Blueprint $table) {
-            // Drop the column if needed
             $table->dropColumn('test_result');
         });
     }
