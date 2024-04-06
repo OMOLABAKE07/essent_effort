@@ -53,7 +53,7 @@
                       <div class="mb-1" style="float: right;display: flex;align-items: center;">
                           <span  class="text-center" style="font-weight: 800; font-size: 35px;">Test Score:</span>
                           <span class="text-center ml-1" style="font-weight: 500; font-size:7rem;">
-                            {{ test_score && test_score ? test_score : 'NS/IS' }}
+                            {{ form.teach_qualification && form.teach_qualification.test_score ? form.teach_qualification.test_score : 'NS/IS' }}
                             <!-- {{ test_result }} -->
                         </span>
                       </div>
