@@ -113,17 +113,17 @@ class LinManagerController extends Controller
 	public function analytics(Request $request)
 	{
 		$analytics = LinRequest::selectRaw('COUNT(*) as tot_lin_request,
-			SUM(CASE WHEN is_verified = "true" THEN 1 ELSE 0 END) as tot_approved_lin,
-			SUM(CASE WHEN is_verified = "false" AND status = "pending" THEN 1 ELSE 0 END) as tot_pending_lin,
-			SUM(CASE WHEN is_verified = "false" AND status = "rejected" THEN 1 ELSE 0 END) as tot_rejected_lin,
+			SUM(CASE WHEN lin_requests.is_verified = "true" THEN 1 ELSE 0 END) as tot_approved_lin,
+			SUM(CASE WHEN lin_requests.is_verified = "false" AND lin_requests.status = "pending" THEN 1 ELSE 0 END) as tot_pending_lin,
+			SUM(CASE WHEN lin_requests.is_verified = "false" AND lin_requests.status = "rejected" THEN 1 ELSE 0 END) as tot_rejected_lin,
 			CASE WHEN COUNT(*) = 0 THEN 0
-				ELSE ROUND((SUM(CASE WHEN is_verified = "true" THEN 1 ELSE 0 END) / COUNT(*)) * 100)
+				ELSE ROUND((SUM(CASE WHEN lin_requests.is_verified = "true" THEN 1 ELSE 0 END) / COUNT(*)) * 100)
 			END as tot_approved_lin_percentage,
 			CASE WHEN COUNT(*) = 0 THEN 0
-				ELSE ROUND((SUM(CASE WHEN is_verified = "false" AND status = "pending" THEN 1 ELSE 0 END) / COUNT(*)) * 100)
+				ELSE ROUND((SUM(CASE WHEN lin_requests.is_verified = "false" AND lin_requests.status = "pending" THEN 1 ELSE 0 END) / COUNT(*)) * 100)
 			END as tot_pending_lin_percentage,
 			CASE WHEN COUNT(*) = 0 THEN 0
-				ELSE ROUND((SUM(CASE WHEN is_verified = "false" AND status = "rejected" THEN 1 ELSE 0 END) / COUNT(*)) * 100)
+				ELSE ROUND((SUM(CASE WHEN lin_requests.is_verified = "false" AND lin_requests.status = "rejected" THEN 1 ELSE 0 END) / COUNT(*)) * 100)
 			END as tot_rejected_lin_percentage
 		');
 
@@ -132,8 +132,8 @@ class LinManagerController extends Controller
 		if ($request->has('filters')) {
 			if (!is_null($request->input('filters.session_id'))) {
 				$session_id = $request->input('filters.session_id');
-				$analytics->where('session_id', $session_id);
-				$data->where('session_id', $session_id);
+				$analytics->where('lin_requests.session_id', $session_id);
+				$data->where('lin_requests.session_id', $session_id);
 			}
 			if (!is_null($request->input('filters.lga'))) {
 				$lga_id = $request->input('filters.lga');
