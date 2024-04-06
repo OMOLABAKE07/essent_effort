@@ -75,9 +75,9 @@ class LinManagerController extends Controller
 
 		$data = [
 			"approved_schools_count" => $approved_schools_count,
-			"schools_count_percentage" => ($approved_schools_count == 0) ? 0 : round(($approved_schools_count / $schools->get()->count() ?? 1) * 100),
+			"schools_count_percentage" => ($approved_schools_count == 0) ? 0 : round(($approved_schools_count / $schools->get()->count() ?? 1) * 30),
 		];
-		return response()->json(['status' => true, 'schools' => $schools->paginate(100), 'total_school' =>  $schools->get()->count(), 'total_learners' => $schools->get()->sum('learners_count'), 'data' => $data]);
+		return response()->json(['status' => true, 'schools' => $schools->paginate(30), 'total_school' =>  $schools->get()->count(), 'total_learners' => $schools->get()->sum('learners_count'), 'data' => $data]);
 	}
 
 	public function getVerifedSchools(Request $request)
@@ -104,7 +104,7 @@ class LinManagerController extends Controller
 					$schools->where('schools.school_code', 'like', '%' . $request->input('filters.search') . '%');
 				}
 			}
-			return response()->json(['status' => true, 'schools' => $schools->groupBy('lin_requests.school_code')->paginate(100)]);
+			return response()->json(['status' => true, 'schools' => $schools->groupBy('lin_requests.school_code')->paginate(50)]);
 		} catch (\Exception $e) {
 			return $e->getMessage();
 		}
@@ -223,7 +223,7 @@ class LinManagerController extends Controller
 					});
 				}
 			}
-			return response()->json(['status' => true, 'students' => $students->paginate(100), 'analytics' => $analytics]);
+			return response()->json(['status' => true, 'students' => $students->paginate(40), 'analytics' => $analytics]);
 		} catch (\Throwable $th) {
 			return $th->getMessage();
 		}
@@ -281,7 +281,7 @@ class LinManagerController extends Controller
 				});
 			}
 		}
-		return response()->json(['status' => true, 'students' => $students->paginate(100), 'analytics' => $analytics]);
+		return response()->json(['status' => true, 'students' => $students->paginate(40), 'analytics' => $analytics]);
 	}
 
 	public function approve($school_code)
