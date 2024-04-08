@@ -75,9 +75,9 @@ class LinManagerController extends Controller
 
 		$data = [
 			"approved_schools_count" => $approved_schools_count,
-			"schools_count_percentage" => ($approved_schools_count == 0) ? 0 : round(($approved_schools_count / $schools->get()->count() ?? 1) * 100),
+			"schools_count_percentage" => ($approved_schools_count == 0) ? 0 : round(($approved_schools_count / $schools->get()->count() ?? 1) * 30),
 		];
-		return response()->json(['status' => true, 'schools' => $schools->paginate(100), 'total_school' =>  $schools->get()->count(), 'total_learners' => $schools->get()->sum('learners_count'), 'data' => $data]);
+		return response()->json(['status' => true, 'schools' => $schools->paginate(30), 'total_school' =>  $schools->get()->count(), 'total_learners' => $schools->get()->sum('learners_count'), 'data' => $data]);
 	}
 
 	public function getVerifedSchools(Request $request)
@@ -104,7 +104,7 @@ class LinManagerController extends Controller
 					$schools->where('schools.school_code', 'like', '%' . $request->input('filters.search') . '%');
 				}
 			}
-			return response()->json(['status' => true, 'schools' => $schools->groupBy('lin_requests.school_code')->paginate(100)]);
+			return response()->json(['status' => true, 'schools' => $schools->groupBy('lin_requests.school_code')->paginate(50)]);
 		} catch (\Exception $e) {
 			return $e->getMessage();
 		}
@@ -113,17 +113,17 @@ class LinManagerController extends Controller
 	public function analytics(Request $request)
 	{
 		$analytics = LinRequest::selectRaw('COUNT(*) as tot_lin_request,
-			SUM(CASE WHEN is_verified = "true" THEN 1 ELSE 0 END) as tot_approved_lin,
-			SUM(CASE WHEN is_verified = "false" AND status = "pending" THEN 1 ELSE 0 END) as tot_pending_lin,
-			SUM(CASE WHEN is_verified = "false" AND status = "rejected" THEN 1 ELSE 0 END) as tot_rejected_lin,
+			SUM(CASE WHEN lin_requests.is_verified = "true" THEN 1 ELSE 0 END) as tot_approved_lin,
+			SUM(CASE WHEN lin_requests.is_verified = "false" AND lin_requests.status = "pending" THEN 1 ELSE 0 END) as tot_pending_lin,
+			SUM(CASE WHEN lin_requests.is_verified = "false" AND lin_requests.status = "rejected" THEN 1 ELSE 0 END) as tot_rejected_lin,
 			CASE WHEN COUNT(*) = 0 THEN 0
-				ELSE ROUND((SUM(CASE WHEN is_verified = "true" THEN 1 ELSE 0 END) / COUNT(*)) * 100)
+				ELSE ROUND((SUM(CASE WHEN lin_requests.is_verified = "true" THEN 1 ELSE 0 END) / COUNT(*)) * 100)
 			END as tot_approved_lin_percentage,
 			CASE WHEN COUNT(*) = 0 THEN 0
-				ELSE ROUND((SUM(CASE WHEN is_verified = "false" AND status = "pending" THEN 1 ELSE 0 END) / COUNT(*)) * 100)
+				ELSE ROUND((SUM(CASE WHEN lin_requests.is_verified = "false" AND lin_requests.status = "pending" THEN 1 ELSE 0 END) / COUNT(*)) * 100)
 			END as tot_pending_lin_percentage,
 			CASE WHEN COUNT(*) = 0 THEN 0
-				ELSE ROUND((SUM(CASE WHEN is_verified = "false" AND status = "rejected" THEN 1 ELSE 0 END) / COUNT(*)) * 100)
+				ELSE ROUND((SUM(CASE WHEN lin_requests.is_verified = "false" AND lin_requests.status = "rejected" THEN 1 ELSE 0 END) / COUNT(*)) * 100)
 			END as tot_rejected_lin_percentage
 		');
 
@@ -132,8 +132,8 @@ class LinManagerController extends Controller
 		if ($request->has('filters')) {
 			if (!is_null($request->input('filters.session_id'))) {
 				$session_id = $request->input('filters.session_id');
-				$analytics->where('session_id', $session_id);
-				$data->where('session_id', $session_id);
+				$analytics->where('lin_requests.session_id', $session_id);
+				$data->where('lin_requests.session_id', $session_id);
 			}
 			if (!is_null($request->input('filters.lga'))) {
 				$lga_id = $request->input('filters.lga');
@@ -223,7 +223,7 @@ class LinManagerController extends Controller
 					});
 				}
 			}
-			return response()->json(['status' => true, 'students' => $students->paginate(100), 'analytics' => $analytics]);
+			return response()->json(['status' => true, 'students' => $students->paginate(40), 'analytics' => $analytics]);
 		} catch (\Throwable $th) {
 			return $th->getMessage();
 		}
@@ -281,7 +281,7 @@ class LinManagerController extends Controller
 				});
 			}
 		}
-		return response()->json(['status' => true, 'students' => $students->paginate(100), 'analytics' => $analytics]);
+		return response()->json(['status' => true, 'students' => $students->paginate(40), 'analytics' => $analytics]);
 	}
 
 	public function approve($school_code)
