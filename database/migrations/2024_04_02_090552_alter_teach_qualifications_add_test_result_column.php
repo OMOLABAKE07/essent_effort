@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class AlterTeachScreeningCentresAddScreenTestColumn extends Migration
+class AlterTeachQualificationsAddTestResultColumn extends Migration
 {
     /**
      * Run the migrations.
@@ -13,7 +13,7 @@ class AlterTeachScreeningCentresAddScreenTestColumn extends Migration
      */
     public function up()
     {
-        Schema::table('teach_screening_centres', function (Blueprint $table) {
+        Schema::table('teach_qualifications', function (Blueprint $table) {
             // Add the new column
             $table->string('test_score')->nullable(); 
         });
@@ -26,9 +26,9 @@ class AlterTeachScreeningCentresAddScreenTestColumn extends Migration
      */
     public function down()
     {
-        Schema::table('teach_screening_centres', function (Blueprint $table) {
+        Schema::table('teach_qualifications', function (Blueprint $table) {
             // Drop the column if needed
-            $table->dropColumn('test_score');
+            $table->dropColumn('test_result');
         });
     }
 }
