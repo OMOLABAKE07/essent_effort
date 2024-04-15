@@ -549,7 +549,7 @@ class BeceController extends Controller
         $history = NewTransaction::join('teachers as t', 't.user_id', 'new_transactions.user_id')
             ->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
             ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
-            ->where(['t.school_id' => $school_id])
+            ->where(['t.school_id' => $school_id, 'pn.id' => 1])
             ->select(
                 'new_transactions.*',
                 'new_transactions.amount_paid as amount',
