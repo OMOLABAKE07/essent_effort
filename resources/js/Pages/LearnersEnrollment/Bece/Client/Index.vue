@@ -349,165 +349,171 @@
                     color="var(--primary)"
                   />
                   <div class="table-responsive-sm">
-                  <table class="table table-bordered">
-                    <tr>
-                      <th>#</th>
-                      <th>
-                        <input
-                          type="checkbox"
-                          v-model="selectAll"
-                          ref="rolesSelected"
-                          @change="calcSelected"
-                        />
-                      </th>
-                      <th>Basic Info</th>
-                      <th>BECE NO.</th>
-                      <th>Platform Fee</th>
-                      <th>Bece Fee</th>
-                      <th>Uploaded CAS Subjects</th>
-                      <th>Result Upload Status</th>
-                      <th>Result Pass Status?</th>
-                      <th>Action</th>
-                    </tr>
-                    <tr v-for="(app, index) in applicants" :key="app.id">
-                      <th>{{ index + 1 }}</th>
-                      <th>
-                        <!-- {{ app.is_paid }} -->
-                        <div
-                          v-if="
-                            $page.props.auth.school.school_category == 'private'
-                          "
-                        >
+                    <table class="table table-bordered">
+                      <tr>
+                        <th>#</th>
+                        <th>
                           <input
                             type="checkbox"
-                            v-model="selected"
-                            :value="app.user_id"
-                            number
-                            v-if="app.is_paid == 0"
-                            :name="'check' + index"
+                            v-model="selectAll"
+                            ref="rolesSelected"
                             @change="calcSelected"
                           />
-                          <!-- <span class="badge badge-success" v-else>Paid</span> -->
-                        </div>
-                        <span class="badge badge-success" v-else>Paid</span>
-                      </th>
-                      <th>
-                        <div class="widget-content p-0">
-                          <div class="widget-content-wrapper">
-                            <div class="widget-content-left mr-3">
-                              <img
-                                width="42"
-                                height="50"
-                                :src="app.image"
-                                alt=""
-                                class="rounded"
-                              />
-                            </div>
-                            <div class="widget-content-left">
-                              <div class="widget-heading">
-                                {{
-                                  app.lname + " " + app.fname + " " + app.mname
-                                }}
+                        </th>
+                        <th>Basic Info</th>
+                        <th>BECE NO.</th>
+                        <th>Platform Fee</th>
+                        <th>Bece Fee</th>
+                        <th>Uploaded CAS Subjects</th>
+                        <th>Result Upload Status</th>
+                        <th>Result Pass Status?</th>
+                        <th>Action</th>
+                      </tr>
+                      <tr v-for="(app, index) in applicants" :key="app.id">
+                        <th>{{ index + 1 }}</th>
+                        <th>
+                          <!-- {{ app.is_paid }} -->
+                          <div
+                            v-if="
+                              $page.props.auth.school.school_category ==
+                              'private'
+                            "
+                          >
+                            <input
+                              type="checkbox"
+                              v-model="selected"
+                              :value="app.user_id"
+                              number
+                              v-if="app.is_paid == 0"
+                              :name="'check' + index"
+                              @change="calcSelected"
+                            />
+                            <!-- <span class="badge badge-success" v-else>Paid</span> -->
+                          </div>
+                          <span class="badge badge-success" v-else>Paid</span>
+                        </th>
+                        <th>
+                          <div class="widget-content p-0">
+                            <div class="widget-content-wrapper">
+                              <div class="widget-content-left mr-3">
+                                <img
+                                  width="42"
+                                  height="50"
+                                  :src="app.image"
+                                  alt=""
+                                  class="rounded"
+                                />
                               </div>
-                              <div class="widget-subheading">
-                                {{ app.sex }}, {{ app.dob }}
+                              <div class="widget-content-left">
+                                <div class="widget-heading">
+                                  {{
+                                    app.lname +
+                                    " " +
+                                    app.fname +
+                                    " " +
+                                    app.mname
+                                  }}
+                                </div>
+                                <div class="widget-subheading">
+                                  {{ app.sex }}, {{ app.dob }}
+                                </div>
                               </div>
-                            </div>
-                            <div class="widget-content-right">
-                              <div class="badge badge-danger">
-                                {{ app.userid }}
+                              <div class="widget-content-right">
+                                <div class="badge badge-danger">
+                                  {{ app.userid }}
+                                </div>
                               </div>
                             </div>
                           </div>
-                        </div>
-                      </th>
-                      <th>{{ app.applicant_number }}</th>
-                      <th>
-                        <div
-                          class="badge badge-success pt-1"
-                          v-if="app.platform_fee_paid"
-                        >
-                          paid
-                        </div>
-                        <div class="badge badge-danger pt-1" v-else>
-                          Not Paid
-                        </div>
-                      </th>
-                      <th>
-                        <div
-                          class="badge badge-success pt-1"
-                          v-if="app.is_paid"
-                        >
-                          paid
-                        </div>
-                        <div class="badge badge-danger pt-1" v-else>
-                          Not Paid
-                        </div>
-                      </th>
+                        </th>
+                        <th>{{ app.applicant_number }}</th>
+                        <th>
+                          <div
+                            class="badge badge-success pt-1"
+                            v-if="app.platform_fee_paid"
+                          >
+                            paid
+                          </div>
+                          <div class="badge badge-danger pt-1" v-else>
+                            Not Paid
+                          </div>
+                        </th>
+                        <th>
+                          <div
+                            class="badge badge-success pt-1"
+                            v-if="app.is_paid"
+                          >
+                            paid
+                          </div>
+                          <div class="badge badge-danger pt-1" v-else>
+                            Not Paid
+                          </div>
+                        </th>
 
-                      <th class="text-center">
-                        <div class="menu-header-btn-pane pt-1">
+                        <th class="text-center">
+                          <div class="menu-header-btn-pane pt-1">
                             <!-- @click="
                               viewSubjects(app.bece_result);
                               $bvModal.show('view-result');
                             " -->
 
+                            <div
+                              class="badge badge-success"
+                              v-if="app.bece_result.length"
+                              style="cursor: pointer"
+                            >
+                              {{ app.bece_result.length }}
+                            </div>
+                            <div class="badge badge-danger" v-else>
+                              {{ app.bece_result.length }}
+                            </div>
+                          </div>
+                        </th>
+                        <th>
                           <div
-                            class="badge badge-success"
-                            v-if="app.bece_result.length"
-
-                            style="cursor: pointer"
+                            class="badge badge-success pt-1"
+                            v-if="app.is_uploaded"
                           >
-                            {{ app.bece_result.length }}
+                            Result Uploaded
                           </div>
-                          <div class="badge badge-danger" v-else>
-                            {{ app.bece_result.length }}
+                          <div class="badge badge-danger pt-1" v-else>
+                            Result Not Uploaded
                           </div>
-                        </div>
-                      </th>
-                      <th>
-                        <div
-                          class="badge badge-success pt-1"
-                          v-if="app.is_uploaded"
-                        >
-                          Result Uploaded
-                        </div>
-                        <div class="badge badge-danger pt-1" v-else>
-                          Result Not Uploaded
-                        </div>
-                      </th>
-                      <th>
-                        <div
-                          class="badge badge-success pt-1"
-                          v-if="app.is_recommended == 'recommended'"
-                        >
-                          Pass
-                        </div>
-                        <div
-                          class="badge badge-danger pt-1"
-                          v-else-if="app.is_recommended == 'not-recommended'"
-                        >
-                          Fail
-                        </div>
-                        <div class="badge badge-info pt-1" v-else>pending</div>
-                      </th>
-                      <th>
-                        <div class="btn-actions-pane-right actions-icon-btn">
-                          <b-dropdown
-                            toggle-class="btn-icon btn-icon-only"
-                            variant="link"
-                            right
+                        </th>
+                        <th>
+                          <div
+                            class="badge badge-success pt-1"
+                            v-if="app.is_recommended == 'recommended'"
                           >
-                            <span slot="button-content">
-                              <font-awesome-icon icon="th" />
-                            </span>
-                            <!-- <div>
+                            Pass
+                          </div>
+                          <div
+                            class="badge badge-danger pt-1"
+                            v-else-if="app.is_recommended == 'not-recommended'"
+                          >
+                            Fail
+                          </div>
+                          <div class="badge badge-info pt-1" v-else>
+                            pending
+                          </div>
+                        </th>
+                        <th>
+                          <div class="btn-actions-pane-right actions-icon-btn">
+                            <b-dropdown
+                              toggle-class="btn-icon btn-icon-only"
+                              variant="link"
+                              right
+                            >
+                              <span slot="button-content">
+                                <font-awesome-icon icon="th" />
+                              </span>
+                              <!-- <div>
                                         <inertia-link  :href="'/admission/client/bece/payment-history/' + app.id"  tabindex="0"  class="dropdown-item">
                                             <i class="dropdown-icon lnr-inbox"></i> View Payment History
                                         </inertia-link>
                                         </div> -->
-                            <div>
-                              <!-- <button v-if="app.learner_id == '' || app.learner_id == null"
+                              <div>
+                                <!-- <button v-if="app.learner_id == '' || app.learner_id == null"
                                             type="button"
                                             tabindex="0"
                                             class="dropdown-item"
@@ -517,36 +523,36 @@
                                             <i class="dropdown-icon lnr-inbox"></i>
                                             <span>Reconcile Learner's Id</span>
                                         </button> -->
-                              <!--           v-if="-->
-                              <!--  $page.props.auth.school.school_category ==-->
-                              <!--  'private'-->
-                              <!--"-->
-                              <button
-                                type="button"
-                                tabindex="0"
-                                class="dropdown-item"
-                                @click="
-                                  $bvModal.show('upload-image');
-                                  getCurrentData(app);
-                                "
-                              >
-                                <i class="dropdown-icon lnr-inbox"></i>
-                                <span>Upload Passport</span>
-                              </button>
+                                <!--           v-if="-->
+                                <!--  $page.props.auth.school.school_category ==-->
+                                <!--  'private'-->
+                                <!--"-->
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="
+                                    $bvModal.show('upload-image');
+                                    getCurrentData(app);
+                                  "
+                                >
+                                  <i class="dropdown-icon lnr-inbox"></i>
+                                  <span>Upload Passport</span>
+                                </button>
 
-                              <button
-                                v-if="app.is_uploaded"
-                                type="button"
-                                tabindex="0"
-                                class="dropdown-item"
-                                @click="clearResult(app.id)"
-                              >
-                                <i class="dropdown-icon lnr-inbox"></i>
-                                <span>Clear Result</span>
-                              </button>
-                            </div>
-                            <div>
-                              <!-- <button
+                                <button
+                                  v-if="app.is_uploaded"
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="clearResult(app.id)"
+                                >
+                                  <i class="dropdown-icon lnr-inbox"></i>
+                                  <span>Clear Result</span>
+                                </button>
+                              </div>
+                              <div>
+                                <!-- <button
                                             v-if="$page.props.auth.school.school_category == 'private'"
                                             type="button"
                                             tabindex="0"
@@ -556,47 +562,47 @@
                                             <i class="dropdown-icon lnr-inbox"></i>
                                             <span>Edit Applicants</span>
                                         </button> -->
-                            </div>
+                              </div>
 
-                            <div
-                              v-if="
-                                $page.props.auth.school.school_category ==
-                                  'private' && !app.is_paid
-                              "
-                            >
-                              <button
-                                type="button"
-                                tabindex="0"
-                                class="dropdown-item"
-                                @click="remove(app.id)"
+                              <div
+                                v-if="
+                                  $page.props.auth.school.school_category ==
+                                    'private' && !app.is_paid
+                                "
                               >
-                                <i class="dropdown-icon lnr-inbox"></i>
-                                <span>Remove Student</span>
-                              </button>
-                            </div>
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="remove(app.id)"
+                                >
+                                  <i class="dropdown-icon lnr-inbox"></i>
+                                  <span>Remove Student</span>
+                                </button>
+                              </div>
 
-                            <div
-                              v-if="
-                                $page.props.auth.school.school_category ==
-                                'public'
-                              "
-                            >
-                              <button
-                                type="button"
-                                tabindex="0"
-                                class="dropdown-item"
-                                @click="remove(app.id)"
+                              <div
+                                v-if="
+                                  $page.props.auth.school.school_category ==
+                                  'public'
+                                "
                               >
-                                <i class="dropdown-icon lnr-inbox"></i>
-                                <span>Remove Student</span>
-                              </button>
-                            </div>
-                          </b-dropdown>
-                        </div>
-                      </th>
-                    </tr>
-                  </table>
-                </div>
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="remove(app.id)"
+                                >
+                                  <i class="dropdown-icon lnr-inbox"></i>
+                                  <span>Remove Student</span>
+                                </button>
+                              </div>
+                            </b-dropdown>
+                          </div>
+                        </th>
+                      </tr>
+                    </table>
+                  </div>
                 </div>
               </div>
               <div class="row" v-if="!applicants.length">
@@ -885,7 +891,7 @@ export default {
             data: {
               applicantData: this.applicants,
               school_id: this.$page.props.auth.school.id,
-              admId: this.admissions.id,
+              admId: this.admission ? this.admission : this.admissions.id,
             },
             responseType: "blob",
           })
