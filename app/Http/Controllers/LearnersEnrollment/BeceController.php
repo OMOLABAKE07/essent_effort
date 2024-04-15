@@ -619,7 +619,7 @@ class BeceController extends Controller
 
         $curl = curl_init();
         curl_setopt_array($curl, array(
-            CURLOPT_URL => $url."/api/v1/payment/new/transactions/verify-transaction?transaction_id=$batch_id&private_key=$private_key",
+            CURLOPT_URL => $url . "/api/v1/payment/new/transactions/verify-transaction?transaction_id=$batch_id&private_key=$private_key",
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
@@ -782,7 +782,12 @@ class BeceController extends Controller
         $session_term_id = getActiveSessionTerm()->id;
         // check if the student has record in the transaction table
         // DB::transaction(function(){
-        $trac = NewTransaction::join('new_beces', 'new_beces.user_id', 'new_transactions.paid_for')->where(['new_beces.id' => $bece_id, 'status' => 'approved'])->count();
+        $trac = NewTransaction::join('new_beces', 'new_beces.user_id', 'new_transactions.paid_for')
+            ->join('payment_schedules', 'payment_schedules.id', 'new_transactions.payment_schedule_id')
+            ->join('admissions', 'admissions.session_id', 'payment_schedules.session_id')
+            ->where(['new_beces.id' => $bece_id, 'new_transactions.status' => 'approved', 'admissions.id' => $request->admission['id'], 'payment_schedules.payment_name_id' => 1])->count();
+
+
         if ($trac > 0) {
             return response()->json(['status' => true, 'message' => "Student Already attempted to make payment"], 500);
         }
