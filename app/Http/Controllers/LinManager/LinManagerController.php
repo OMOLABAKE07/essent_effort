@@ -38,36 +38,49 @@ class LinManagerController extends Controller
 	}
 	public function getSchools(Request $request)
 	{
-		$schools = LinRequest::join('schools', 'schools.school_code', '=', 'lin_requests.school_code')
-			->where(['session_id' => $request->input('filters.session_id')])
-			->select(
-				DB::raw('count(schools.school_code) as learners_count'),
-				DB::raw('SUM(CASE WHEN learner_id IS NOT NULL THEN 1 ELSE 0 END) AS learners_withlin'),
-				DB::raw("SUM(CASE WHEN is_verified = 'true' THEN 1 ELSE 0 END) AS verified_learners"),
-				'schools.*'
-			)
-			->groupBy('schools.school_code');
-		$verified_schools = LinRequest::join('schools', 'schools.school_code', '=', 'lin_requests.school_code')
-			->where(['session_id' => $request->input('filters.session_id'), 'lin_requests.is_verified' => 'true'])
-			->select(
-				DB::raw('count(schools.school_code) as learners_count'),
-				DB::raw('SUM(CASE WHEN learner_id IS NOT NULL THEN 1 ELSE 0 END) AS learners_withlin'),
-				'schools.*'
-			)
-			->groupBy('schools.school_code');
-		if ($request->has('filters')) {
-			if (!is_null($request->input('filters.lga'))) {
-				$schools->where(['schools.state_lga_id' => $request->input('filters.lga')]);
-				$verified_schools->where(['schools.state_lga_id' => $request->input('filters.lga')]);
+		try {
+			$schools = LinRequest::join('schools', 'schools.school_code', '=', 'lin_requests.school_code')
+				->where(['session_id' => $request->input('filters.session_id')])
+				->select(
+					DB::raw('count(schools.school_code) as learners_count'),
+					DB::raw('SUM(CASE WHEN learner_id IS NOT NULL THEN 1 ELSE 0 END) AS learners_withlin'),
+					DB::raw("SUM(CASE WHEN is_verified = 'true' THEN 1 ELSE 0 END) AS verified_learners"),
+					'schools.*'
+				)
+				->groupBy('schools.school_code');
+			$verified_schools = LinRequest::join('schools', 'schools.school_code', '=', 'lin_requests.school_code')
+				->where(['session_id' => $request->input('filters.session_id'), 'lin_requests.is_verified' => 'true'])
+				->select(
+					DB::raw('count(schools.school_code) as learners_count'),
+					DB::raw('SUM(CASE WHEN learner_id IS NOT NULL THEN 1 ELSE 0 END) AS learners_withlin'),
+					'schools.*'
+				)
+				->groupBy('schools.school_code');
+			if ($request->has('filters')) {
+				if (!is_null($request->input('filters.lga'))) {
+					$schools->where(['schools.state_lga_id' => $request->input('filters.lga')]);
+					$verified_schools->where(['schools.state_lga_id' => $request->input('filters.lga')]);
+				}
+				if (!is_null($request->input('filters.sch_cat'))) {
+					$schools->where(['schools.school_category' => $request->input('filters.sch_cat')]);
+					$verified_schools->where(['schools.school_category' => $request->input('filters.sch_cat')]);
+				}
+				if (!is_null($request->input('filters.search'))) {
+					$schools->where('schools.school_code', 'like', '%' . $request->input('filters.search') . '%');
+					$verified_schools->where('schools.school_code', 'like', '%' . $request->input('filters.search') . '%');
+				}
 			}
-			if (!is_null($request->input('filters.sch_cat'))) {
-				$schools->where(['schools.school_category' => $request->input('filters.sch_cat')]);
-				$verified_schools->where(['schools.school_category' => $request->input('filters.sch_cat')]);
-			}
-			if (!is_null($request->input('filters.search'))) {
-				$schools->where('schools.school_code', 'like', '%' . $request->input('filters.search') . '%');
-				$verified_schools->where('schools.school_code', 'like', '%' . $request->input('filters.search') . '%');
-			}
+
+
+			$approved_schools_count = $verified_schools->where('lin_requests.is_verified', 'true')->get()->count();
+
+			$data = [
+				"approved_schools_count" => $approved_schools_count,
+				"schools_count_percentage" => ($approved_schools_count == 0) ? 0 : round(($approved_schools_count / $schools->get()->count() ?? 1) * 30),
+			];
+			return response()->json(['status' => true, 'schools' => $schools->paginate(30), 'total_school' =>  $schools->get()->count(), 'total_learners' => $schools->get()->sum('learners_count'), 'data' => $data]);
+		} catch (\Exception $th) {
+			throw $th->getMessage();
 		}
 
 
@@ -112,7 +125,8 @@ class LinManagerController extends Controller
 
 	public function analytics(Request $request)
 	{
-		$analytics = LinRequest::selectRaw('COUNT(*) as tot_lin_request,
+		try {
+			$analytics = LinRequest::selectRaw('COUNT(*) as tot_lin_request,
 			SUM(CASE WHEN lin_requests.is_verified = "true" THEN 1 ELSE 0 END) as tot_approved_lin,
 			SUM(CASE WHEN lin_requests.is_verified = "false" AND lin_requests.status = "pending" THEN 1 ELSE 0 END) as tot_pending_lin,
 			SUM(CASE WHEN lin_requests.is_verified = "false" AND lin_requests.status = "rejected" THEN 1 ELSE 0 END) as tot_rejected_lin,
@@ -125,30 +139,36 @@ class LinManagerController extends Controller
 			CASE WHEN COUNT(*) = 0 THEN 0
 				ELSE ROUND((SUM(CASE WHEN lin_requests.is_verified = "false" AND lin_requests.status = "rejected" THEN 1 ELSE 0 END) / COUNT(*)) * 100)
 			END as tot_rejected_lin_percentage
-		');
+		   ');
 
 
-		$data = LinRequest::query();
-		if ($request->has('filters')) {
-			if (!is_null($request->input('filters.session_id'))) {
-				$session_id = $request->input('filters.session_id');
-				$analytics->where('lin_requests.session_id', $session_id);
-				$data->where('lin_requests.session_id', $session_id);
+			$data = LinRequest::query();
+			if ($request->has('filters')) {
+				if (!is_null($request->input('filters.session_id'))) {
+					$session_id = $request->input('filters.session_id');
+					$analytics->where('lin_requests.session_id', $session_id);
+					$data->where('lin_requests.session_id', $session_id);
+				}
+				if (!is_null($request->input('filters.lga'))) {
+					$lga_id = $request->input('filters.lga');
+					$analytics->join('schools', 'schools.school_code', '=', 'lin_requests.school_code')
+						->where('schools.state_lga_id', $lga_id);
+					$data->join('schools', 'schools.school_code', '=', 'lin_requests.school_code')
+						->where('schools.state_lga_id', $lga_id);
+				}
+				return response()->json(['status' => true, 'analytics' => $analytics->first(), 'data' => $data->get()]);
 			}
-			if (!is_null($request->input('filters.lga'))) {
-				$lga_id = $request->input('filters.lga');
-				$analytics->join('schools', 'schools.school_code', '=', 'lin_requests.school_code')
-					->where('schools.state_lga_id', $lga_id);
-				$data->join('schools', 'schools.school_code', '=', 'lin_requests.school_code')
-					->where('schools.state_lga_id', $lga_id);
-			}
+		} catch (\Exception $th) {
+			return $th->getMessage();
 		}
-		return response()->json(['status' => true, 'analytics' => $analytics->first(), 'data' => $data->get()]);
 	}
 
 	public function adminanalytics(Request $request)
 	{
-		$analytics = LinRequest::selectRaw('
+		try {
+
+
+			$analytics = LinRequest::selectRaw('
 			SUM(CASE WHEN learner_id IS NULL  THEN 1 ELSE 0 END) as tot_lin_request,
 			SUM(CASE WHEN is_verified = "true" AND status = "approved" AND learner_id IS NULL THEN 1 ELSE 0 END) as tot_approved_lin,
 			SUM(CASE WHEN is_verified = "true" AND status = "pending" AND learner_id IS NULL  THEN 1 ELSE 0 END) as tot_pending_lin,
@@ -164,23 +184,26 @@ class LinManagerController extends Controller
 			END as tot_rejected_lin_percentage
 		');
 
-		$data = LinRequest::whereNull('learner_id');
-		if ($request->has('filters')) {
-			if (!is_null($request->input('filters.session_id'))) {
-				$session_id = $request->input('filters.session_id');
-				$analytics->where('session_id', $session_id);
-				$data->where('session_id', $session_id);
+			$data = LinRequest::whereNull('learner_id');
+			if ($request->has('filters')) {
+				if (!is_null($request->input('filters.session_id'))) {
+					$session_id = $request->input('filters.session_id');
+					$analytics->where('session_id', $session_id);
+					$data->where('session_id', $session_id);
+				}
+				if (!is_null($request->input('filters.lga'))) {
+					$lga_id = $request->input('filters.lga');
+					$analytics->join('schools', 'schools.school_code', '=', 'lin_requests.school_code')
+						->where('schools.state_lga_id', $lga_id);
+					$data->join('schools', 'schools.school_code', '=', 'lin_requests.school_code')
+						->where('schools.state_lga_id', $lga_id);
+				}
 			}
-			if (!is_null($request->input('filters.lga'))) {
-				$lga_id = $request->input('filters.lga');
-				$analytics->join('schools', 'schools.school_code', '=', 'lin_requests.school_code')
-					->where('schools.state_lga_id', $lga_id);
-				$data->join('schools', 'schools.school_code', '=', 'lin_requests.school_code')
-					->where('schools.state_lga_id', $lga_id);
-			}
-		}
 
-		return response()->json(['status' => true, 'analytics' => $analytics->first(), 'data' => $data->get()]);
+			return response()->json(['status' => true, 'analytics' => $analytics->first(), 'data' => $data->get()]);
+		} catch (\Exception $th) {
+			return $th->getMessage();
+		}
 	}
 
 	public function getStudents(Request $request)
