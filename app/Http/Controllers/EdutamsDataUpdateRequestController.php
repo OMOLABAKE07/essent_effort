@@ -46,7 +46,9 @@ class EdutamsDataUpdateRequestController extends Controller
 		}
 
 		if ($request->has('filters') && isset($request->filters['lga'])) {
-			$data->where('data_update_requests.lga_id', $request->filters['lga']);
+		    $data->whereHas('school',  function ($q) use  ($request) {
+		        $q->where('state_lga_id', $request->filters['lga']);
+		    });
 		}
 		if ($request->has('filters') && isset($request->filters['session_id'])) {
 			$data->where('session_id', $request->filters['session_id']);
