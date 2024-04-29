@@ -562,8 +562,8 @@ export default {
       anal_student_ap: {},
       status: "",
       reason: "",
-	  reason_detail:""
-
+	    reason_detail:"",
+      currentPg: null
     };
   },
   methods: {
@@ -589,7 +589,7 @@ export default {
             .then((res) => {
               // if (res.data.status) {
               this.$swal("Success", res.data.message, "success");
-              this.getStudent();
+              this.getStudent(this.currentPg);
               this.my_modal.hide("reason");
 
               // } else {
@@ -653,6 +653,7 @@ export default {
     },
     getNextPage(k) {
       this.getStudent(k);
+      this.currentPg = k
     },
     approve() {
       this.loading = true;
@@ -678,11 +679,11 @@ export default {
             )
             .then((res) => {
               toastr.success(res.data.message);
-              this.getStudent();
+              this.getStudent(this.currentPg);
             })
             .catch((err) => {
               toastr.error(err.response.data.message);
-              this.getStudent();
+              this.getStudent(this.currentPg);
             })
             .finally(() => {
               this.loading = false;
@@ -720,11 +721,11 @@ export default {
               toastr.success(res.data.message);
 			  this.my_modal.hide("reason");
 			  this.reason = ""
-              this.getStudent();
+              this.getStudent(this.currentPg);
             })
             .catch((err) => {
               toastr.error(err.response.data.message);
-              this.getStudent();
+              this.getStudent(this.currentPg);
             })
             .finally(() => {
               this.loading = false;
