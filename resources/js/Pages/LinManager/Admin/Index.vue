@@ -607,7 +607,8 @@ export default {
 		total_school: "",
 		total_learners: "",
 		total_approved_school:"",
-		total_approved_school_percentage:""
+		total_approved_school_percentage:"",
+		currentPg: null
 	}),
 	methods: {
 		async processLearner(s) {
@@ -619,6 +620,7 @@ export default {
 		},
 		getNextPage(k) {
 			this.getSchools(this.filters, k);
+			this.currentPg =  k
 		},
 		getAllSessions() {
 			this.loading = true;
