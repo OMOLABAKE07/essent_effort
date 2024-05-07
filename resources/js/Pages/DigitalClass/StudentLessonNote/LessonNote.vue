@@ -469,7 +469,6 @@ export default {
         user_id: String,
         userName: String,
         lesson: Object,
-        // analytics: Array
     },
     components: {
         PageTitle,
