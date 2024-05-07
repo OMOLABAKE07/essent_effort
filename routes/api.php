@@ -77,9 +77,9 @@ Route::post('/edutams/registration/fetch', [EdutamsRegistrationController::class
 Route::post('/edutams/registration/update_sch_type', [EdutamsRegistrationController::class, 'update_school_type']);
 
 // API FOR SYNCHRONIZATION
-Route::get('/school-programmes-class/{school_code}/{public_key}', [DocsController::class, 'getSchoolProgrammes'])->name('getSchoolProgrammes');
-Route::get('/all-session-term/{school_code}/{public_key}', [DocsController::class, 'allSessionTerm'])->name('allSessionTerm');
-Route::post('/synchronize/{school_code}/{public_key}', [DocsController::class, 'synchronization'])->name('synchronization');
+// Route::get('/school-programmes-class/{school_code}/{public_key}', [DocsController::class, 'getSchoolProgrammes'])->name('getSchoolProgrammes');
+// Route::get('/all-session-term/{school_code}/{public_key}', [DocsController::class, 'allSessionTerm'])->name('allSessionTerm');
+// Route::post('/synchronize/{school_code}/{public_key}', [DocsController::class, 'synchronization'])->name('synchronization');
 // Route::get('/school-classes/{school_code}', [DocsController::class, 'getSchoolProgrammes'])->name('getSchoolProgrammes');
 
 Route::post('/edutams/subject/fetch', [EdutamsRegistrationController::class, 'fetch_subject'])->name('api.fetch_subject');
