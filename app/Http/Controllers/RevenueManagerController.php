@@ -170,15 +170,33 @@ class RevenueManagerController extends Controller
 
     public function revenueReport(Request $request)
     {
-        $data = DB::select("SELECT pr.id, pr.revenue_name, pr.revenue_code, COUNT(nt.transaction_reference_id) AS 'tot_transaction', COUNT(DISTINCT(nt.batch_id)) AS 'tot_batch', SUM(nt.amount_paid) AS 'tot_amount'
-                            FROM new_transactions nt
-                            JOIN payment_schedules ps ON nt.payment_schedule_id = ps.id
-                            JOIN payment_revenues pr ON pr.id = ps.revenue_id
-                            JOIN payment_gateways pg ON pr.gateway_id = pg.id
-                            JOIN payment_names pn ON pn.id = ps.payment_name_id
-                            WHERE nt.status = 'approved'
-                            GROUP BY pr.id");
-        $datas['trans_list'] = $data;
+
+        $results = DB::table('new_transactions as nt')
+            ->select('pr.id', 'pr.revenue_name', 'pr.revenue_code')
+            ->join('payment_schedules as ps', 'nt.payment_schedule_id', '=', 'ps.id')
+            ->join('payment_revenues as pr', 'pr.id', '=', 'ps.revenue_id')
+            ->join('payment_gateways as pg', 'pr.gateway_id', '=', 'pg.id')
+            ->join('payment_names as pn', 'pn.id', '=', 'ps.payment_name_id')
+            ->where('nt.status', 'approved');
+
+        if ($request->has('filters')) {
+            if ($request->has('filters.session') && $request->input('session') > 0) {
+                $results->where('ps.session_id', $request->input('session'));
+            }
+        }
+
+        if (!is_null($request->input('filters.from_date')) && !is_null($request->input('filters.to_date'))) {
+            $results->whereDate('nt.transaction_date', '>=', date($request->input('filters.from_date')))->whereDate('nt.transaction_date', '<=', date($request->input('filters.to_date')));
+        }
+
+
+        $results->groupBy('pr.id')
+            ->selectRaw('COUNT(nt.transaction_reference_id) AS tot_transaction')
+            ->selectRaw('COUNT(DISTINCT nt.batch_id) AS tot_batch')
+            ->selectRaw('SUM(nt.amount_paid) AS tot_amount');
+
+
+        $datas['trans_list'] = $results->get();
         return response()->json(['status' => true, 'data' => $datas]);
     }
 
@@ -186,15 +204,33 @@ class RevenueManagerController extends Controller
 
     public function paymentHeadReport(Request $request)
     {
-        $data = DB::select("SELECT pn.id, pn.name, pn.code, COUNT(nt.transaction_reference_id) AS 'tot_transaction', COUNT(DISTINCT(nt.batch_id)) AS 'tot_batch', SUM(nt.amount_paid) AS 'tot_amount'
-                            FROM new_transactions nt
-                            JOIN payment_schedules ps ON nt.payment_schedule_id = ps.id
-                            JOIN payment_revenues pr ON pr.id = ps.revenue_id
-                            JOIN payment_gateways pg ON pr.gateway_id = pg.id
-                            JOIN payment_names pn ON pn.id = ps.payment_name_id
-                            WHERE nt.status = 'approved'
-                            GROUP BY pn.id");
-        $datas['trans_list'] = $data;
+
+        $results = DB::table('new_transactions as nt')
+            ->select('pr.id', 'pr.revenue_name', 'pr.revenue_code')
+            ->join('payment_schedules as ps', 'nt.payment_schedule_id', '=', 'ps.id')
+            ->join('payment_revenues as pr', 'pr.id', '=', 'ps.revenue_id')
+            ->join('payment_gateways as pg', 'pr.gateway_id', '=', 'pg.id')
+            ->join('payment_names as pn', 'pn.id', '=', 'ps.payment_name_id')
+            ->where('nt.status', 'approved');
+
+        if ($request->has('filters')) {
+            if ($request->has('filters.session') && $request->input('session') > 0) {
+                $results->where('ps.session_id', $request->input('session'));
+            }
+        }
+
+        if (!is_null($request->input('filters.from_date')) && !is_null($request->input('filters.to_date'))) {
+            $results->whereDate('nt.transaction_date', '>=', date($request->input('filters.from_date')))->whereDate('nt.transaction_date', '<=', date($request->input('filters.to_date')));
+        }
+
+
+        $results->groupBy('pn.id')
+            ->select('pn.id', 'pn.name', 'pn.code')
+            ->selectRaw('COUNT(nt.transaction_reference_id) AS tot_transaction')
+            ->selectRaw('COUNT(DISTINCT(nt.batch_id)) AS tot_batch')
+            ->selectRaw('SUM(nt.amount_paid) AS tot_amount');
+
+        $datas['trans_list'] = $results->get();
         return response()->json(['status' => true, 'data' => $datas]);
     }
 }
