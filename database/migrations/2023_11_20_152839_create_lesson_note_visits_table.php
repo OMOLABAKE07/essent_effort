@@ -15,12 +15,12 @@ class CreateLessonNoteVisitsTable extends Migration
     {
         Schema::create('lesson_note_visits', function (Blueprint $table) {
             $table->id();
-            $table->uuid('user_id');
+            $table->string('user_id');
             $table->foreignId('scheme_of_work_id');
             $table->foreignId('lesson_note_id');
             $table->unsignedInteger('count')->default(0);
 
-            $table->foreign('user_id')->references('id')->on('users');
+            // $table->foreign('user_id')->references('id')->on('users');
             $table->timestamps();
         });
     }

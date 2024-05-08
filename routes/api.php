@@ -178,6 +178,10 @@ Route::prefix('lms')->name('lms.')->group(function () {
 
     Route::prefix('lesson_note')->name('lesson_note.')->group(function () {
         Route::post('/fetch', [LMSController::class, 'fecthLessonNoteForClass'])->name('fetch');
+        Route::post('/subject_assessment_lesson/{subject_id}/{class_prog_id}', [LMSController::class, 'getSubjectLesson'])->name('subject_assessment');
+        Route::post('/lesson_content/{scheme_of_work_id}/{user_id}', [LMSController::class, 'lessonContent'])->name('lesson_content');
+        Route::post('/record-visit', [LMSController::class, 'recordVisit'])->name('quiz.record-visit');
+        Route::post('/save-reading-mode', [LMSController::class, 'saveReadingMode'])->name('quiz.save-reading-mode');;
         // Route::post('/get_all_students_requests', [LinManagerController::class, 'api_getAllStudentsRequests'])->name('get_all_students_requests');
         // Route::post('/request_lin_status', [LinManagerController::class, 'request_lin_status'])->name('request_lin_status');
         // Route::post('/request_lin', [LinManagerController::class, 'requestLin'])->name('request_lin');
