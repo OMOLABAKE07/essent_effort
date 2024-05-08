@@ -15,12 +15,12 @@ class CreateReadingLessonNoteModesTable extends Migration
     {
         Schema::create('reading_lesson_note_modes', function (Blueprint $table) {
             $table->id();
-            $table->uuid('user_id');
+            $table->string('user_id');
             $table->foreignId('scheme_of_work_id');
             $table->foreignId('lesson_note_id');
             $table->enum('reading_mode', ['Yes', 'No'])->default('No');
 
-            $table->foreign('user_id')->references('id')->on('users');
+            // $table->foreign('user_id')->references('id')->on('users');
             $table->timestamps();
         });
     }

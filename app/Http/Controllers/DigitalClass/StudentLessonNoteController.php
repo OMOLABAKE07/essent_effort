@@ -316,38 +316,6 @@ class StudentLessonNoteController extends Controller
 
         return $quiz;
     }
-    // quizIds
-
-    // public function completedRandom(Request $request, $user_id)
-    // {   
-    //     $quizIds = $request->input('quizIds');
-    //     dd($quizIds);
-    //     $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
-    //         ->join('lesson_notes as ln', 'ln.scheme_of_work_id', 'sw.id')
-    //         ->where('quizzes.id', $quiz_id)->first();
-    //     // dd($quiz);
-    //     $examined = QuizTotalScore::join('users as u', 'u.id', 'quiz_total_scores.user_id')
-    //         ->select(
-    //             'quiz_total_scores.quiz_id',
-    //             'u.lname',
-    //             'u.fname',
-    //             'u.mname',
-    //             'u.image',
-    //             'u.userid',
-    //             'quiz_total_scores.user_id as examinee_id',
-    //             'quiz_total_scores.score',
-    //             'quiz_total_scores.total_correct_answer',
-
-    //         )
-    //         ->where(['quiz_total_scores.quiz_id' => $quiz_id, 'quiz_total_scores.user_id' => $user_id])
-    //         ->get(); //->last();
-    //     $examined = $examined[count($examined) - 1];
-
-    //     $question_count = QuizQuestion::where('quiz_id', $quiz_id)->count();
-    //     $total_mark = QuizQuestion::where('quiz_id', $quiz_id)->sum('mark');
-
-    //     return Inertia::render('DigitalClass/StudentLessonNote/Completed', ['quizData' => $quiz, 'examinedData' => $examined, 'questionCount' => $question_count, 'totalMark' => round($total_mark)]);
-    // }
 
     public function completedRandom(Request $request, $user_id)
     {
@@ -563,42 +531,7 @@ class StudentLessonNoteController extends Controller
         return $genericStringNumber + 0;
     }
 
-    // public function saveAnswer(Request $request)
-    // {
-    //     $week_id = $request->input('week_id');
-    //     // dd($week_id);
-    //     $options = json_decode($request->input('question.options'), true);
-
-    //     $ans = '';
-    //     $chosen_opt = '';
-
-    //     foreach ($options as $key => $op) {
-    //         if ($op['status'] == true) {
-    //             $ans = $key;
-    //         }
-    //         if ($op['text'] == $request->text) {
-    //             $chosen_opt = $key;
-    //         }
-    //     }
-    //     $answer = QuizAnswer::where('quiz_question_id', $request->input('question.id'))->where('user_id', Auth::user()->id)->first();
-
-    //     if ($answer) {
-    //         $answer->quiz_question_id =  $request->input('question.id');
-    //         $answer->user_id =  Auth::user()->id;
-    //         $answer->chosen_opton =  $chosen_opt;
-    //         $answer->correct_opton =  $ans;
-    //         $answer->week_id = $week_id;
-    //         $answer->save();
-    //     } else {
-    //         $answer = new QuizAnswer;
-    //         $answer->quiz_question_id =  $request->input('question.id');
-    //         $answer->user_id =  Auth::user()->id;
-    //         $answer->chosen_opton =  $chosen_opt;
-    //         $answer->correct_opton =  $ans;
-    //         $answer->week_id = $week_id;
-    //         $answer->save();
-    //     }
-    // }
+  
     public function saveAnswer(Request $request)
     {
         $week_id = $request->input('week_id');
@@ -657,7 +590,8 @@ class StudentLessonNoteController extends Controller
                     'su.subject_name',
                     'sc.id as scheme_of_work_id',
                     'ln.id as lesson_id',
-                    'qz.scheme_of_work_id as qz_scheme_of_work_id'
+                    'qz.scheme_of_work_id as qz_scheme_of_work_id',
+                    'cp.id'
 
                 )
                 ->where('sc.subject_id', $sub_id)
@@ -811,6 +745,7 @@ class StudentLessonNoteController extends Controller
             ->where('scheme_of_work_id', $request->input('scheme_of_work_id'))
             ->where('lesson_note_id', $request->input('lesson_note_Id'))
             ->first();
+            dd($rating );
 
         return response()->json(['rating' => $rating]);
     }
