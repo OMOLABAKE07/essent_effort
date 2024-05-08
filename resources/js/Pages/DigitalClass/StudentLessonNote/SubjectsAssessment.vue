@@ -285,30 +285,6 @@ export default {
     },
     computed: {
 
-        // uniqueWeeks() {
-        //     const uniqueWeeks = [];
-        //     this.subjectLesson.forEach(sub => {
-        //         const existingWeek = uniqueWeeks.find(week => week.week_name === sub.week_name);
-        //         if (existingWeek) {
-        //             existingWeek.subtopics.push({
-        //                 ...sub,
-        //                 learning_objective: sub.learning_objective,
-
-        //             });
-        //         } else {
-        //             uniqueWeeks.push({
-        //                 week_name: sub.week_name,
-        //                 subtopics: [{
-        //                     ...sub,
-        //                     learning_objective: sub.learning_objective,
-
-        //                 }],
-        //                 topic: sub.topic
-        //             });
-        //         }
-        //     });
-        //     return uniqueWeeks;
-        // }
         uniqueWeeks() {
             // Modify your uniqueWeeks computation to group by week and then by topic
             const uniqueWeeks = [];
