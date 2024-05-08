@@ -221,6 +221,20 @@
                                   this action anymore
                                 </div>
                               </div>
+
+                              <div
+                                class="alert alert-warning"
+                                v-if="
+                                  app.form_submit_status == 'submitted' &&
+                                  app.form_approve_status == 'pending'
+                                "
+                              >
+                                <b>Note:</b>
+                                Outside the State Applicant will not be able to
+                                print their Application Form after submission,
+                                untill LIN Verification is conducted on such
+                                application
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -243,7 +257,10 @@
                                 { applicant_id: app.id }
                               )
                             "
-                            v-if="app.form_submit_status == 'submitted'"
+                            v-if="
+                              app.form_submit_status == 'submitted' &&
+                              app.form_approve_status == 'approved'
+                            "
                             class="btn btn-info btn-sm"
                             target="tabs"
                           >
