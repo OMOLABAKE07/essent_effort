@@ -898,7 +898,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
             Route::post('/endExam', [StudentLessonNoteController::class, 'endExam'])->name('student_lesson_note.endExam');
             Route::post('/endExamRandom', [StudentLessonNoteController::class, 'endExamRandom'])->name('student_lesson_note.endExamRandom');
             Route::post('/saveAnswer', [StudentLessonNoteController::class, 'saveAnswer'])->name('quiz.student.saveAnswer');
-            Route::post('/save-reading-mode', [StudentLessonNoteController::class, 'saveReadingMode'])->name('quiz.save-reading-mode');;
+            Route::post('/save-reading-mode', [StudentLessonNoteController::class, 'saveReadingMode'])->name('quiz.save-reading-mode');
             Route::post('/record-visit', [StudentLessonNoteController::class, 'recordVisit'])->name('quiz.record-visit');
 
             Route::get('/lesson-analytic', [StudentLessonNoteController::class, 'lessonAnalytic'])->name('lesson-analytic');

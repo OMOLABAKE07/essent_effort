@@ -315,8 +315,6 @@ export default {
             lessonNotes: [],
             weeks: [],
             selectedWeekId: null,
-            // user_id: this.$page.props.auth.user.id,
-            // week_id: this.$page.props.active_week.week_id,
 
         };
     },
@@ -339,31 +337,11 @@ export default {
         },
 
 
-        // selectWeek(weekId) {
-        //     this.loading = true;
-        //     // this.selectedWeekId = weekId;
-        //     this.lessonNotes = [];
-        //     axios.get(`/digital_class/student_lesson_note/lesson_note/${weekId}`)
-        //         .then(response => {
-        //             // const { scheme_of_work, quiz_counts } = response.data;
-
-        //             // Assign them to your component data
-        //             this.lessonNotes = response.data;
-        //         })
-        //         .catch(error => {
-        //             console.error('Error fetching subjects and topics: ' + error);
-        //             this.loading = true;
-        //         })
-        //         .finally(() => (this.loading = false));
-        // },
-
         getSubject() {
             this.loading = true;
-            // this.selectedWeekId = weekId;
             this.lessonNotes = [];
             axios.get(`/digital_class/student_lesson_note/lesson_note/`)
                 .then(response => {
-                    // const { scheme_of_work, quiz_counts } = response.data;
 
                     // Assign them to your component data
                     this.lessonNotes = response.data;

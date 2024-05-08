@@ -13,6 +13,7 @@ use App\Http\Controllers\AwardApi\EdutamsBestSchoolController;
 use App\Http\Controllers\AwardApi\EdutamsBestAdminController;
 use App\Http\Controllers\BeceCbtUploadController;
 use App\Http\Controllers\CronjobController;
+use App\Http\Controllers\DigitalClassApi\LMSController;
 use App\Http\Controllers\EdutamsDataUpdateController;
 use App\Http\Controllers\LinManager\LinManagerController;
 use App\Http\Controllers\PrivateTransferController;
@@ -173,3 +174,16 @@ Route::prefix('transfer')->name('transfer.')->group(function () {
     Route::post('/add_to_class', [PrivateTransferController::class, 'add_to_class'])->name('add_to_class');
 });
 Route::get('/all-session-term', [PrivateTransferController::class, 'allSessionTerm'])->name('all-session-term');
+Route::prefix('lms')->name('lms.')->group(function () {
+
+    Route::prefix('lesson_note')->name('lesson_note.')->group(function () {
+        Route::post('/fetch', [LMSController::class, 'fecthLessonNoteForClass'])->name('fetch');
+        Route::post('/subject_assessment_lesson/{subject_id}/{class_prog_id}', [LMSController::class, 'getSubjectLesson'])->name('subject_assessment');
+        Route::post('/lesson_content/{scheme_of_work_id}/{user_id}', [LMSController::class, 'lessonContent'])->name('lesson_content');
+        Route::post('/record-visit', [LMSController::class, 'recordVisit'])->name('quiz.record-visit');
+        Route::post('/save-reading-mode', [LMSController::class, 'saveReadingMode'])->name('quiz.save-reading-mode');;
+        // Route::post('/get_all_students_requests', [LinManagerController::class, 'api_getAllStudentsRequests'])->name('get_all_students_requests');
+        // Route::post('/request_lin_status', [LinManagerController::class, 'request_lin_status'])->name('request_lin_status');
+        // Route::post('/request_lin', [LinManagerController::class, 'requestLin'])->name('request_lin');
+    });
+});
