@@ -181,7 +181,15 @@ Route::prefix('lms')->name('lms.')->group(function () {
         Route::post('/subject_assessment_lesson/{subject_id}/{class_prog_id}', [LMSController::class, 'getSubjectLesson'])->name('subject_assessment');
         Route::post('/lesson_content/{scheme_of_work_id}/{user_id}', [LMSController::class, 'lessonContent'])->name('lesson_content');
         Route::post('/record-visit', [LMSController::class, 'recordVisit'])->name('quiz.record-visit');
-        Route::post('/save-reading-mode', [LMSController::class, 'saveReadingMode'])->name('quiz.save-reading-mode');;
+        Route::post('/save-reading-mode', [LMSController::class, 'saveReadingMode'])->name('quiz.save-reading-mode');
+        Route::post('/student_assessment/{scheme_of_work_id}/{user_id}', [LMSController::class, 'studentAssessment'])->name('student_assessment');
+        Route::post('/endExam', [LMSController::class, 'endExam'])->name('student_lesson_note.endExam');
+        Route::post('/completed/{quiz_id}/{user_id}', [LMSController::class, 'completed'])->name('completed');
+        Route::post('/saveAnswer', [LMSController::class, 'saveAnswer'])->name('quiz.student.saveAnswer');
+        Route::post('/get-quiz/{scheme_of_work_id}', [LMSController::class, 'quizForQuizStarted'])->name('student_lesson_note.get_quiz');
+
+
+
         // Route::post('/get_all_students_requests', [LinManagerController::class, 'api_getAllStudentsRequests'])->name('get_all_students_requests');
         // Route::post('/request_lin_status', [LinManagerController::class, 'request_lin_status'])->name('request_lin_status');
         // Route::post('/request_lin', [LinManagerController::class, 'requestLin'])->name('request_lin');
