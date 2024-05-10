@@ -4,13 +4,24 @@ namespace App\Http\Controllers\DigitalClassApi;
 
 use App\Http\Controllers\Controller;
 use App\Models\LessonNoteVisit;
+use App\Models\Quiz;
+use App\Models\QuizAnswer;
+use App\Models\QuizQuestion;
+use App\Models\QuizTotalScore;
 use App\Models\ReadingLessonNoteMode;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class LMSController extends Controller
 {
+
+    function castToNumber($genericStringNumber)
+    {
+        return $genericStringNumber + 0;
+    }
+
     public function fecthLessonNoteForClass(Request $reg)
     {
         $user_id = $reg->userId;
@@ -111,7 +122,6 @@ class LMSController extends Controller
         $subject_id = $reg->subId;
         $class_prog_id = $reg->classProgId;
 
-        // dd($subject_id);
         try {
 
             $lessons = DB::table('weeks as wk')
@@ -248,5 +258,157 @@ class LMSController extends Controller
         } else {
             return response()->json(['status' => false], 500);
         }
+    }
+
+    public function studentAssessment(Request $request)
+    {
+        $scheme_of_work_id = $request->scheme_of_work_id;
+        $user_id = $request->user_id;
+        $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
+        ->join('lesson_notes as ln', 'ln.scheme_of_work_id', '=', 'sw.id')
+        ->select('quizzes.*', 'ln.id as lesson_id')
+        ->where('sw.id', $scheme_of_work_id)
+        ->with(['questions.style', 'questions.answer' => function ($query) use ($user_id) {
+            $query->where('user_id', $user_id);
+        }])->first();
+        $sub_id = DB::table('scheme_of_works')
+            ->where('id', $scheme_of_work_id)
+            ->first();
+
+        return response()->json([
+            'scheme_of_work_id' => $scheme_of_work_id,
+            'quizProp' => $quiz,
+            'sub_id' => $sub_id->subject_id
+        ], 200);
+    }
+
+    public function endExam(Request $request)
+    {
+
+        DB::transaction(function () use ($request) {
+            $quizId = $request->input('id');
+            $userId =  $request->input('user_id');
+            // Fetch the user's latest quiz attempt
+            $latestAttempt = QuizTotalScore::where('user_id', $userId)
+                ->where('quiz_id', $quizId)
+                ->orderBy('created_at', 'desc')
+                ->first();
+
+            $quizAnswers = QuizAnswer::where('user_id', $userId)
+                ->whereHas('quizQuestion', function (Builder $query) use ($quizId) {
+                    $query->where('quiz_id', $quizId);
+                })
+                ->get();
+
+            $sum = 0;
+            $totalCorrectAnswer = 0;
+
+            foreach ($quizAnswers as $key => $a) {
+                if ($a->chosen_opton == $a->correct_opton) {
+                    $mark = QuizQuestion::where('id', $a->quiz_question_id)->value('mark');
+                    $sum += $this->castToNumber($mark);
+                    $totalCorrectAnswer += 1;
+                }
+            }
+            // dd($totalCorrectAnswer);
+
+            // Create a new QuizTotalScore record for each attempt
+            $quiz = new QuizTotalScore([
+                'user_id' => $userId,
+                'quiz_id' => $quizId,
+                'total_correct_answer' => $totalCorrectAnswer,
+                'score' => $sum,
+                // 'week_id' => $week_id,
+            ]);
+
+            $quiz->save();
+
+            $quizDetails = Quiz::where('id', $request->input('id'))->first();
+        });
+    }
+
+    public function completed(Request $request)
+    {
+        $quiz_id = $request->input('id');
+        $user_id =  $request->input('user_id');
+        $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
+            ->join('lesson_notes as ln', 'ln.scheme_of_work_id', 'sw.id')
+            ->where('quizzes.id', $quiz_id)->first();
+        $examined = QuizTotalScore::join('users as u', 'u.id', 'quiz_total_scores.user_id')
+            ->select(
+                'quiz_total_scores.quiz_id',
+                'quiz_total_scores.week_id',
+                'u.lname',
+                'u.fname',
+                'u.mname',
+                'u.image',
+                'u.userid',
+                'quiz_total_scores.user_id as examinee_id',
+                'quiz_total_scores.score',
+                'quiz_total_scores.total_correct_answer',
+
+            )
+            ->where([
+                'quiz_total_scores.quiz_id' => $quiz_id,
+                'quiz_total_scores.user_id' => $user_id,
+                'quiz_total_scores.week_id' => null,
+            ])
+            ->get(); //->last();
+        $examined = $examined[count($examined) - 1];
+
+        $question_count = QuizQuestion::where('quiz_id', $quiz_id)->count();
+        $total_mark = QuizQuestion::where('quiz_id', $quiz_id)->sum('mark');
+        return response()->json([
+            'quizData' => $quiz,
+            'examinedData' => $examined, 
+            'questionCount' => $question_count, 
+            'totalMark' => round($total_mark)
+        ], 200);
+    }
+
+
+    public function saveAnswer(Request $request)
+    {
+        $week_id = $request->input('week_id');
+        $userId =  $request->input('user_id');
+        $options = json_decode($request->input('question.options'), true);
+
+
+        $ans = '';
+        $chosen_opt = '';
+
+        foreach ($options as $key => $op) {
+            if ($op['status'] == true) {
+                $ans = $key;
+            }
+            if ($op['text'] == $request->text) {
+                $chosen_opt = $key;
+            }
+        }
+
+
+        $answer = QuizAnswer::where('quiz_question_id', $request->input('question.id'))
+            ->where('user_id', $userId )
+            ->firstOrNew();
+
+        $answer->quiz_question_id = $request->input('question.id');
+        $answer->user_id = $userId;
+        $answer->chosen_opton = $chosen_opt;
+        $answer->correct_opton = $ans;
+        $answer->week_id = $week_id;
+
+        $answer->save();
+    }
+
+
+    public function quizForQuizStarted(Request $request)
+    {
+        $scheme_of_work_id= $request->scheme_of_work_id;
+        $userId =  $request->user_id;
+        $quiz = Quiz::where('scheme_of_work_id', $scheme_of_work_id)->with(['questions.style', 'questions.answer' => function ($query) use ($userId) {
+            $query->where('user_id', $userId);
+        }])->first();
+
+        return $quiz;
     }
 }
