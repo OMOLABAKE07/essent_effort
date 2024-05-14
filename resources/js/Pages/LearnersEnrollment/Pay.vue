@@ -101,13 +101,13 @@
             </div>
           </div>
           <div class="d-block text-right card-footer">
-            <button
+            <!-- <button
               type="button"
               class="mr-2 btn btn-link btn-sm"
               @click="closeMe"
             >
               Cancel
-            </button>
+            </button> -->
             <button
               type="button"
               class="btn btn-primary btn-sm"
