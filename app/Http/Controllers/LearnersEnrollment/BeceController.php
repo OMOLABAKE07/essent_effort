@@ -324,8 +324,15 @@ class BeceController extends Controller
         $private_key = PaymentGateway::where('id', $payment_schedule['payment_gateway']['id'])->first()->private_key;
 
         $data = [];
+        $existing_paid_student_data = [];
 
         foreach ($request->selectedApplicant as $key => $value) {
+            $check_existing_paid_for_student = NewTransaction::where('paid_for', $value)->first();
+
+            if (!is_null($check_existing_paid_for_student)) {
+                array_push($existing_paid_student_data, $check_existing_paid_for_student);
+            }
+
             $transaction_reference_id = Str::random(12) . time();
             $data[] = [
                 'transaction_reference_id' => $transaction_reference_id,
@@ -377,7 +384,7 @@ class BeceController extends Controller
             . "&public-key={$data['public_key']}";
         $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
 
-        return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
+        return Inertia::render('LearnersEnrollment/Pay', ['data' => $data, 'existing_paid_student_data' => $existing_paid_student_data]);
     }
     public function import(Request $request, $school_id)
     {
@@ -574,13 +581,6 @@ class BeceController extends Controller
                 return response()->json(['status' => true, 'message' => "Incorrect batch id provided"], 500);
             }
             $userIds = collect($record)->pluck('paid_for')->toArray();
-            // $exist = NewTransaction::whereIn('paid_for', $userIds)
-            //     ->where(['payment_schedule_id' => $record[0]->payment_schedule_id, 'status' => 'approved'])
-            //     ->exists();
-
-            // if (!empty($exist)) {
-            //     return response()->json(['status' => true, 'message' => "There is an approved trasaction for some of the learners in this payment batch"], 500);
-            // }
             // query the transaction to get the gateway
             $paymentInfo =  NewTransaction::join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
                 ->join('payment_gateways as pg', 'pg.id', 'ps.payment_gateway_id')

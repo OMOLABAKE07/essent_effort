@@ -73,44 +73,45 @@ class MakePaymentController extends Controller
 
     public function callbackResponse(Request $request)
     {
-        // dd($request->all());
+        try {
+            $trans_id = "";
+            if ($request->has('request_id')) {
+                $trans_id = $request->input('request_id');
+            }
 
-        $trans_id = "";
-        if ($request->has('request_id')) {
-            $trans_id = $request->input('request_id');
+            if ($request->has('transaction_id')) {
+                $trans_id = $request->input('transaction_id');
+            }
+
+            $transaction = NewTransaction::where('batch_id', $trans_id)->firstOrFail();
+
+            if (empty($transaction)) {
+                return response()->json(['status' => true, 'message' => "Incorrect batch id provided"], 500);
+            }
+
+            $exist = NewTransaction::where('paid_for', $transaction->paid_for)
+                ->where(['payment_schedule_id' => $transaction->payment_schedule_id, 'status' => 'approved'])
+                ->exists();
+
+            if ($exist) {
+                return response()->json(['status' => true, 'message' => "There is an approved trasaction for some of the learners in this payment batch"], 500);
+            }
+
+            $this->schedule = $transaction->payment_schedule;
+            $getways = [
+                'ticrms' => 'App\Services\Payments\TicrmsGateway',
+                'creditpay' => 'App\Services\Payments\CreditPayGateway',
+            ];
+
+            if (!key_exists($this->schedule->payment_gateway->gateway_slug, $getways)) {
+                throw new Exception("Could not build the payment gateway Engine");
+            }
+
+            $this->gateway = new $getways[$this->schedule->payment_gateway->gateway_slug];
+
+            return $this->gateway->requeryPayment($transaction);
+        } catch (\Exception $th) {
+            return $th->getMessage();
         }
-
-        if ($request->has('transaction_id')) {
-            $trans_id = $request->input('transaction_id');
-        }
-
-        $transaction = NewTransaction::where('batch_id', $trans_id)->firstOrFail();
-
-        if (empty($transaction)) {
-            return response()->json(['status' => true, 'message' => "Incorrect batch id provided"], 500);
-        }
-
-        $exist = NewTransaction::where('paid_for', $transaction->paid_for)
-            ->where(['payment_schedule_id' => $transaction->payment_schedule_id, 'status' => 'approved'])
-            ->exists();
-
-        if ($exist) {
-            return response()->json(['status' => true, 'message' => "There is an approved trasaction for some of the learners in this payment batch"], 500);
-        }
- 
-        $this->schedule = $transaction->payment_schedule;
-
-        $getways = [
-            'ticrms' => 'App\Services\Payments\TicrmsGateway',
-            'creditpay' => 'App\Services\Payments\CreditPayGateway',
-        ];
-
-        if (!key_exists($this->schedule->payment_gateway->gateway_slug, $getways)) {
-            throw new Exception("Could not build the payment gateway Engine");
-        }
-
-        $this->gateway = new $getways[$this->schedule->payment_gateway->gateway_slug];
-
-        return $this->gateway->requeryPayment($transaction);
     }
 }

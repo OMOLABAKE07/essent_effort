@@ -74,33 +74,38 @@ class CreditPayGateway implements GatewayInterface
 
     public function requeryPayment($param)
     {
+        try {
+            //code...
+            $url = config('autocredit.url.creditpay') . "/api/v1/payment/new/transactions/verify-transaction?private_key={$param->payment_schedule->payment_gateway->private_key}&transaction_id={$param->transaction_reference_id}";
 
-        $url = "https://creditpay.ng/payments/{$param->transaction_reference_id}?token={$param->payment_schedule->payment_gateway->private_key}";
-        // dd($url);
-        $response = Http::get($url);
+            $response = Http::get($url);
 
-        $re_query_response = $response->json();
+            $re_query_response = $response->json();
 
-        $transaction = NewTransaction::where('batch_id', $param->transaction_reference_id)->firstOrFail();
+            $transaction = NewTransaction::where('batch_id', $param->transaction_reference_id)->firstOrFail();
 
-        if ($re_query_response['status'] == 'success') {
-            $transaction->amount_paid = $re_query_response['data']['amount'];
-            $transaction->status = 'approved';
-            $transaction->transaction_date = $re_query_response['data']['date_paid'];
-        } else {
-            $transaction->status = 'declined';
-            $transaction->amount_paid = 0;
+            if ($re_query_response['status'] == 'success') {
+                $transaction->amount_paid = $re_query_response['data']['amount'];
+                $transaction->status = 'approved';
+                $transaction->transaction_date = $re_query_response['data']['date_paid'];
+            } else {
+                $transaction->status = 'declined';
+                $transaction->amount_paid = 0;
+            }
+            $transaction->raw_response = $re_query_response;
+            $transaction->save();
+
+
+            if (!request()->expectsJson()) {
+                return Inertia::render('Gateways/CreditPay/Response', ['data' => [
+                    'transaction' => collect($transaction->load('service_payable')->refresh())->all(),
+                    'payment_initiated_from' => (request()->session()->has('payment_initiated_from')) ? request()->session()->get('payment_initiated_from', "") : "",
+                ]]);
+            }
+            return response()->json(['status' => true, 'data' => $transaction->refresh()]);
+        } catch (\Throwable $th) {
+            //throw $th;
+            return $th->getMessage();
         }
-        $transaction->raw_response = $re_query_response;
-        $transaction->save();
-
-
-        if (!request()->expectsJson()) {
-            return Inertia::render('Gateways/CreditPay/Response', ['data' => [
-                'transaction' => collect($transaction->load('service_payable')->refresh())->all(),
-                'payment_initiated_from' => (request()->session()->has('payment_initiated_from')) ? request()->session()->get('payment_initiated_from', "") : "",
-            ]]);
-        }
-        return response()->json(['status' => true, 'data' => $transaction->refresh()]);
     }
 }
