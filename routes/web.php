@@ -2668,6 +2668,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
                 Route::post('/import/{school_id}', [NewBeceController::class, 'import'])->name('import');
                 Route::post('/remove/{bece_id}', [NewBeceController::class, 'remove'])->name('remove');
                 Route::post('/payment/{payment_schedule_id}', [NewBeceController::class, 'make_payment_bece'])->name('payment');
+                Route::post('/get_approved_student_payment_bece/{payment_schedule_id}', [NewBeceController::class, 'get_approved_student_payment_bece'])->name('payment_student_approve');
                 Route::post('/callback/payment', [NewBeceController::class, 'callback'])->name('pay_callback');
                 Route::get('/payment-history/{id}', [BECEController::class, 'history'])->name('pay_history');
                 Route::get('/school-payment-history', [NewBeceController::class, 'school_history'])->name('school_pay_history');
