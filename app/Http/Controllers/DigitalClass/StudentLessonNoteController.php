@@ -9,6 +9,7 @@ use App\Models\LessonNoteVisit;
 use App\Models\Quiz;
 use App\Models\QuizAnswer;
 use App\Models\QuizQuestion;
+use App\Models\QuizTimeSpent;
 use App\Models\QuizTotalScore;
 use App\Models\ReadingLessonNoteMode;
 use App\Models\Registration;
@@ -16,6 +17,7 @@ use App\Models\SchemeOfWork;
 use App\Models\Subject;
 use App\Models\TrackQuizTaken;
 use App\Models\Week;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -625,6 +627,31 @@ class StudentLessonNoteController extends Controller
 
         $answer->save();
         return $answer;
+    }
+
+    public function saveTIme(Request $request)
+    {
+        $time = QuizTimeSpent::where('quiz_id', $request->input('id'))->where('user_id', Auth::user()->id)->first();
+        $diffTime = Carbon::now()->diffInSeconds($request->input('start'));
+        if ($time) {
+            $time->quiz_id =  $request->input('id');
+            $time->user_id =  Auth::user()->id;
+            $time->minutes =  $time->minutes + gmdate('i', $diffTime);
+            $time->seconds =  $time->seconds + gmdate('s', $diffTime);
+            $time->save();
+        } else {
+            $time = new QuizTimeSpent;
+            $time->quiz_id =  $request->input('id');
+            $time->user_id =  Auth::user()->id;
+            $time->minutes =  gmdate('i', $diffTime);
+            $time->seconds =  gmdate('s', $diffTime);
+            $time->save();
+        }
+
+        return [
+            'seconds' => gmdate('s', $diffTime),
+            'minutes' => gmdate('i', $diffTime),
+        ];
     }
 
 
