@@ -204,7 +204,11 @@
                             <div class="col-4">
                               <button
                                 class="btn btn-primary btn-sm"
-                                @click="makePayment(adm.payment_schedule.id)"
+                                @click="
+                                  fetchApprovedStudentPaymentForBece(
+                                    adm.payment_schedule.id
+                                  )
+                                "
                                 v-if="
                                   i == 0 &&
                                   approved_std_payment[0] < applicantsCount
@@ -221,11 +225,15 @@
                                 "
                                 >paid</span
                               >
+                              <!-- makePayment(adm.payment_schedule.id, true); -->
 
                               <button
                                 class="btn btn-primary btn-sm"
                                 @click="
-                                  makePayment(adm.payment_schedule.id, true)
+                                  fetchApprovedStudentPaymentForBece(
+                                    adm.payment_schedule.id,
+                                    true
+                                  )
                                 "
                                 v-if="
                                   i ==
@@ -689,6 +697,20 @@
     </b-modal>
     <!-- END upload result modal -->
 
+    <!-- upload result modal -->
+    <b-modal
+      id="view-approved-student"
+      size="xl"
+      hide-footer
+      title="All Approved Student Payment Info"
+    >
+      <ApprovedStudentPayment
+        :my_modal="this.$bvModal"
+        :existing_paid_student_data="existing_paid_student_data"
+      />
+    </b-modal>
+    <!-- END upload result modal -->
+
     <b-modal
       id="view-result"
       size="lg"
@@ -734,6 +756,7 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import createAcct from "./partials/create";
 import ChangeSchool from "./partials/ChangeSchool";
 import UploadResult from "./partials/UploadResult";
+import ApprovedStudentPayment from "./partials/ApprovedStudentPayment.vue";
 import uploadPassport from "./partials/ChangeImage.vue";
 import ChangeImage from "../../../Auth/Profile/ChangeImage";
 import editBece from "./partials/Edit.vue";
@@ -775,6 +798,7 @@ export default {
     uploadPassport,
     editBece,
     ChangeImage,
+    ApprovedStudentPayment,
   },
   data: () => ({
     heading: "BECE Applications",
@@ -803,6 +827,7 @@ export default {
     approved_std_payment: 0,
     jss3StudCount: 0,
     selected: [],
+    existing_paid_student_data: [],
   }),
   layout: (h, page) => h(Main, [page]),
   mounted() {
@@ -966,6 +991,36 @@ export default {
     viewSubjects(data) {
       this.results = data;
     },
+    fetchApprovedStudentPaymentForBece(id, status = false) {
+      this.loading = true;
+      axios
+        .post(
+          route("learners_enrollment.bece.client.payment_student_approve", {
+            payment_schedule_id: id,
+          }),
+          { selectedApplicant: this.selected, admission: this.admissions }
+        )
+        .then((res) => {
+          this.existing_paid_student_data =
+            res.data && res.data.check_existing_paid_for_student;
+
+          if (this.existing_paid_student_data.length > 0) {
+            this.$bvModal.show("view-approved-student");
+          } else {
+            if (status == true) {
+              this.makePayment(id, true);
+            } else {
+              this.makePayment(id);
+            }
+          }
+        })
+        .catch((err) => {
+          this.$swal("Error", "Network Issue.Pls try again ", "error");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
 
     makePayment(id, status = false) {
       if (this.selected.length) {
@@ -997,7 +1052,10 @@ export default {
                 route("learners_enrollment.bece.client.payment", {
                   payment_schedule_id: id,
                 }),
-                { selectedApplicant: this.selected, admission: this.admissions }
+                {
+                  selectedApplicant: this.selected,
+                  admission: this.admissions,
+                }
               )
               .then((res) => {
                 this.applicants = res.data;
