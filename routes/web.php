@@ -884,6 +884,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
             Route::get('/lesson_content/{scheme_of_work_id}', [StudentLessonNoteController::class, 'lessonContent'])->name('lesson_content');
             Route::get('/get/lesson_content/{scheme_of_work_id}', [StudentLessonNoteController::class, 'getLessonContent'])->name('get_lesson_content');
             Route::get('/student_assessment/{scheme_of_work_id}', [StudentLessonNoteController::class, 'student_assessment'])->name('student_assessment');
+            Route::get('/retake_student_assessment/{scheme_of_work_id}', [StudentLessonNoteController::class, 'retake_student_assessment'])->name('retake_student_assessment');
             Route::get('/random_assessment/{week_id}', [StudentLessonNoteController::class, 'random_assessment'])->name('random_assessment');
             Route::get('/completed/{quiz_id}/{user_id}', [StudentLessonNoteController::class, 'completed'])->name('completed');
             Route::get('/completedRandom/{user_id}', [StudentLessonNoteController::class, 'completedRandom'])->name('completedRandom');
@@ -900,6 +901,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
             Route::post('/saveAnswer', [StudentLessonNoteController::class, 'saveAnswer'])->name('quiz.student.saveAnswer');
             Route::post('/save-reading-mode', [StudentLessonNoteController::class, 'saveReadingMode'])->name('quiz.save-reading-mode');
             Route::post('/record-visit', [StudentLessonNoteController::class, 'recordVisit'])->name('quiz.record-visit');
+            Route::post('/record-quiz-visit', [StudentLessonNoteController::class, 'recordQuizVisit'])->name('quiz.record-quiz-visit');
+            Route::post('/saveTIme', [StudentLessonNoteController::class, 'saveTIme'])->name('quiz.student.saveTIme');
 
             Route::get('/lesson-analytic', [StudentLessonNoteController::class, 'lessonAnalytic'])->name('lesson-analytic');
             Route::post('/fetch-analytic', [StudentLessonNoteController::class, 'fetchAnalytic'])->name('fetch-analytic');
@@ -2665,6 +2668,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
                 Route::post('/import/{school_id}', [NewBeceController::class, 'import'])->name('import');
                 Route::post('/remove/{bece_id}', [NewBeceController::class, 'remove'])->name('remove');
                 Route::post('/payment/{payment_schedule_id}', [NewBeceController::class, 'make_payment_bece'])->name('payment');
+                Route::post('/get_approved_student_payment_bece/{payment_schedule_id}', [NewBeceController::class, 'get_approved_student_payment_bece'])->name('payment_student_approve');
                 Route::post('/callback/payment', [NewBeceController::class, 'callback'])->name('pay_callback');
                 Route::get('/payment-history/{id}', [BECEController::class, 'history'])->name('pay_history');
                 Route::get('/school-payment-history', [NewBeceController::class, 'school_history'])->name('school_pay_history');

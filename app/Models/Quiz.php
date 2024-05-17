@@ -16,7 +16,7 @@ class Quiz extends Model
     }
     public function quizDuration()
     {
-        return $this->hasMany(QuizDuration::class);
+        return $this->hasMany(quizDuration::class);
     }
 
     public function quizTimeSpent()

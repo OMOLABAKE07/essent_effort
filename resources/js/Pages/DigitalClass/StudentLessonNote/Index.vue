@@ -19,9 +19,9 @@
                 </div>
 
                 <div class="row">
-                    <div class="card col-md-9">
+                    <div class=" col-md-9">
 
-                        <div class="row ml-0 mb-4" style="border-bottom: 1px solid #dddddd !important">
+                        <div class="row ml-0 mb-4 card" style="border-bottom: 1px solid #dddddd !important">
                             <div class="p-2 mobile-dropdown-content">
                                 <div class="col-md-3">
                                     <div style="background-color: #0B6914;" class="p-3 text-center">
@@ -53,7 +53,7 @@
 
                                 </div>
                             </div>
-                            <div style="background-color: #0B6914;" class="mb-5 col-md-12 p-2 d-flex">
+                            <div style="background-color: #0B6914;" class="mb-5 col-md-12 p-2">
                                 <div>
                                     <h1 style="font-size:20px; font-weight: 700; color: white;">Subject with Assessment
                                         Analysis

@@ -38,10 +38,10 @@
                 <div v-for="(week, ind) in weeks" :key="ind">
                   <inertia-link :href="'/digital_class/student_lesson_note/random_assessment/' + week.id">
                     <div class="mb-1 mx-2 text-center" :class="{ 'selected-week': week.id === selectedWeekId }" :style="{
-                      'background-color': week.id === selectedWeekId ? '#7eb217' : '#D6DBD4',
-                      'color': week.id === selectedWeekId ? '#FFFFFF' : '#000000',
-                      'border': week.id === selectedWeekId ? '2px solid #FFFFFF' : 'none',
-                    }">
+        'background-color': week.id === selectedWeekId ? '#7eb217' : '#D6DBD4',
+        'color': week.id === selectedWeekId ? '#FFFFFF' : '#000000',
+        'border': week.id === selectedWeekId ? '2px solid #FFFFFF' : 'none',
+      }">
                       <span class="btn" style="font-weight: 700; font-size: 13px;">
                         {{ week.week_name }} Assessment
                         <span v-if="week.id === selectedWeekId">
@@ -85,9 +85,9 @@
                       <multipleChoiceTiles v-if="q.style.name == 'Multiple Choice (Tiles)'"
                         @sendAnswer="saveAnswer($event)" @visitNext="nextQuestion" @visitPrevious="previousQuestion"
                         :question="q" :quiz="quiz" :index="initialPage" :key="randomNum" />
-                      <multipleChoiceList v-if="q.style.name == 'Multiple Choice (List)'" @sendAnswer="saveAnswer($event)"
-                        @visitNext="nextQuestion" @visitPrevious="previousQuestion" :question="q" :quiz="quiz"
-                        :index="initialPage" :key="randomNum" />
+                      <multipleChoiceList v-if="q.style.name == 'Multiple Choice (List)'"
+                        @sendAnswer="saveAnswer($event)" @visitNext="nextQuestion" @visitPrevious="previousQuestion"
+                        :question="q" :quiz="quiz" :index="initialPage" :key="randomNum" />
                       <multipleChoiceShapes v-if="q.style.name == 'Multiple Choice (Shapes)'"
                         @sendAnswer="saveAnswer($event)" @visitNext="nextQuestion" @visitPrevious="previousQuestion"
                         :question="q" :quiz="quiz" :index="initialPage" :key="randomNum" />
@@ -98,10 +98,10 @@
                     <div class="col-md-12 mt-4">
                       <div class="progress" style=" height: 10px">
                         <div class="progress-bar" role="progressbar"
-                          :style="{ width: (currentQuestionIndex / questionData.length * 100) + '%' }" aria-valuenow="30"
-                          aria-valuemin="0" aria-valuemax="100">
+                          :style="{ width: (currentQuestionIndex / questionData.length * 100) + '%' }"
+                          aria-valuenow="30" aria-valuemin="0" aria-valuemax="100">
                           <span class="progress-label text-alternate">{{ (currentQuestionIndex /
-                            questionData.length * 100).toFixed(0) }}%</span>
+        questionData.length * 100).toFixed(0) }}%</span>
                         </div>
                       </div>
                     </div>
@@ -125,9 +125,9 @@
             <div class="card mb-3">
               <div class="p-3 text-center">
                 <div class="btn btn-success py-2 px-2" style="font-size: 15px; font-weight: 700;">
-                  <inertia-link href="/digital_class/student_lesson_note"
-                    class="text-white" style="font-size: 15px; font-weight: 700; text-decoration: none">
-                    <i class="fa fa-arrow-left mr-1"></i>Back To Subject assessment 
+                  <inertia-link href="/digital_class/student_lesson_note" class="text-white"
+                    style="font-size: 15px; font-weight: 700; text-decoration: none">
+                    <i class="fa fa-arrow-left mr-1"></i>Back To Subject assessment
                   </inertia-link>
                 </div>
               </div>
@@ -179,7 +179,7 @@
 </template>
 
 
-  
+
 <script>
 import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
@@ -274,7 +274,8 @@ export default {
       // selectedWeekId: this.$page.props.quizProp.length > 0 ? this.$page.props.quizProp[0].week_id : this.$page.props.quizProp.week_id ,
       selectedWeekId: Number(this.$page.props.week_id),
       week_id: this.$page.props.week_id,
-      // currentSelectedWeekId: null,
+      test: '',
+      correctAnswer: false,
 
     };
   },
@@ -388,23 +389,24 @@ export default {
 
 
 
-    saveAnswer(event) {
-      var formData = new Form({
-        question: event.question,
-        chosen: event.selectedAnswer,
-        text: event.answer,
-        week_id: this.week_id
-      })
-      formData.post('/digital_class/student_lesson_note/saveAnswer')
-        .then((res) => {
-          toastr["success"]("Success", "Success");
-          this.getQuiz()
-          // this.saveTime()
-        })
-        .catch((err) => {
-          swal("Error", "Error", "error");
-        })
-    },
+    // saveAnswer(event) {
+    //   var formData = new Form({
+    //     question: event.question,
+    //     chosen: event.selectedAnswer,
+    //     text: event.answer,
+    //     week_id: this.week_id
+    //   })
+    //   formData.post('/digital_class/student_lesson_note/saveAnswer')
+    //     .then((res) => {
+    //       console.log(res.data, 444);
+    //       toastr["success"]("Success", "Success");
+    //       this.getQuiz()
+    //       // this.saveTime()
+    //     })
+    //     .catch((err) => {
+    //       swal("Error", "Error", "error");
+    //     })
+    // },
 
     getQuiz() {
       axios
@@ -416,19 +418,61 @@ export default {
           this.nextQuestion()
         })
     },
-    nextQuestion() {
-      this.randomNum = Math.random()
-      this.questionData.forEach((q, index) => {
-        if (q.id == this.questionItems[0].id) {
-          this.initialPage = index + 2
+    // nextQuestion() {
+    //   this.randomNum = Math.random()
+    //   this.questionData.forEach((q, index) => {
+    //     if (q.id == this.questionItems[0].id) {
+    //       this.initialPage = index + 2
 
-        }
+    //     }
 
+    //   });
+    //   const currentQuestionIndex = this.questionData.findIndex(q => q.id === this.questionItems[0].id);
+
+    //   if (currentQuestionIndex !== -1 && currentQuestionIndex < this.questionData.length - 1) {
+    //     this.currentQuestionIndex = currentQuestionIndex + 2;
+    //   }
+    // },
+    saveAnswer(event) {
+      var formData = new Form({
+        question: event.question,
+        chosen: event.selectedAnswer,
+        text: event.answer,
+        week_id: this.week_id
       });
-      const currentQuestionIndex = this.questionData.findIndex(q => q.id === this.questionItems[0].id);
-
-      if (currentQuestionIndex !== -1 && currentQuestionIndex < this.questionData.length - 1) {
-        this.currentQuestionIndex = currentQuestionIndex + 2;
+      formData.post('/digital_class/student_lesson_note/saveAnswer')
+        .then((res) => {
+          console.log('Server response:', res.data); // Debugging statement
+          if (res.data.chosen_opton == res.data.correct_opton) {
+            toastr["success"]("Correct answer!", "Success");
+            this.correctAnswer = true;
+            this.nextQuestion();  // Proceed to next question if the answer is correct
+          } else {
+            // toastr["error"]("Wrong answer, please try again.", "Error");
+            this.correctAnswer = false;
+          }
+          // No need to call getQuiz() unless you want to refresh quiz data
+        })
+        .catch((err) => {
+          console.error('Error saving answer:', err); // Debugging statement
+          swal("Error", "Error", "error");
+        });
+    },
+    nextQuestion() {
+      if (this.correctAnswer) {
+        this.randomNum = Math.random()
+        this.questionData.forEach((q, index) => {
+          if (q.id == this.questionItems[0].id) {
+            this.initialPage = index + 2
+          }
+        });
+        const currentQuestionIndex = this.questionData.findIndex(q => q.id === this.questionItems[0].id);
+        if (currentQuestionIndex !== -1 && currentQuestionIndex < this.questionData.length - 1) {
+          this.currentQuestionIndex = currentQuestionIndex + 2;
+        }
+        this.correctAnswer = false;  // Reset for next question
+      } else {
+        toastr["error"]("Please choose the correct answer to proceed.", "Error");
       }
     },
     previousQuestion() {
@@ -464,40 +508,6 @@ export default {
 
       return array;
     },
-    // handleShuffle(getShuffle) {
-    //   if (this.quiz.enable_random === 'yes') {
-    // var UnDoneQuestions = []
-    // var DoneQuestion = []
-    // var AllQuestions = this.quiz.questions
-    // AllQuestions.forEach((e) => {
-    //   if (e.answer.length == 0) {
-    //     UnDoneQuestions.push(e)
-    //   } else {
-    //     DoneQuestion.push(e)
-    //   }
-    // });
-    // AllQuestions = []
-    // DoneQuestion.forEach(e => {
-    //   AllQuestions.push(e)
-    // });
-    // UnDoneQuestions = this.shuffle(UnDoneQuestions)
-    // UnDoneQuestions.forEach(e => {
-    //   AllQuestions.push(e)
-    // });
-
-    // if (getShuffle == "YES") {
-    //   this.questionData = AllQuestions
-    // }
-
-    // this.questionData.forEach((e, index) => {
-    //   if (e.id == AllQuestions[index].id) {
-    //     e.answer = AllQuestions[index].answer
-    //   }
-    // });
-    //   } else {
-    //     this.questionData = this.quiz.questions
-    //   }
-    // },
 
     handleShuffle(getShuffle) {
       if (Array.isArray(this.quiz)) {
@@ -540,79 +550,15 @@ export default {
             quiz.questionData = quiz.questions;
           }
         });
-        // } else {
-        //   // Single quiz handling (existing code)
-        //   if (this.quiz.enable_random === 'yes') {
-        //     // ..existing code
-        //     var UnDoneQuestions = []
-        //     var DoneQuestion = []
-        //     var AllQuestions = this.quiz.questions
-        //     AllQuestions.forEach((e) => {
-        //       if (e.answer.length == 0) {
-        //         UnDoneQuestions.push(e)
-        //       } else {
-        //         DoneQuestion.push(e)
-        //       }
-        //     });
-        //     AllQuestions = []
-        //     DoneQuestion.forEach(e => {
-        //       AllQuestions.push(e)
-        //     });
-        //     UnDoneQuestions = this.shuffle(UnDoneQuestions)
-        //     UnDoneQuestions.forEach(e => {
-        //       AllQuestions.push(e)
-        //     });
 
-        //     if (getShuffle == "YES") {
-        //       this.questionData = AllQuestions
-        //     }
-
-        //     this.questionData.forEach((e, index) => {
-        //       if (e.id == AllQuestions[index].id) {
-        //         e.answer = AllQuestions[index].answer
-        //       }
-        //     })
-        //   } else {
-        //     this.questionData = this.quiz.questions;
-        //   }
       }
     }
 
-
-    // questionDatas() {
-    //   const quizes = [];
-    //   // const quizes2 = [];
-    //   this.quizProp.forEach((quiz, i) => {
-    //     quiz.quizzes.forEach(quiz2 => {
-    //       // this.quizes = quiz2
-    //       quiz2.questions.forEach(quiz3 => {
-
-    //         quizes.push(quiz3);
-    //       })
-
-    //     });
-    //   });
-    //   this.questionData = quizes
-
-    // },
-    // quizProps() {
-    //   const quizes2 = [];
-    //   // const quizes2 = [];
-    //   this.quizProp.forEach((quiz, i) => {
-    //     // this.quizes = quiz2
-    //     quiz.quizzes.forEach(quiz2 => {
-
-    //       quizes2.push(quiz2);
-
-    //     });
-    //   });
-    //   this.quiz = quizes2
-    // }
-
-
   },
   computed: {
-
+  },
+  watch: {
+    
   },
   created() {
 
@@ -620,7 +566,6 @@ export default {
   mounted() {
     this.handleShuffle("YES")
     this.loadWeeks()
-
   },
 
   watch: {
@@ -629,7 +574,7 @@ export default {
 };
 </script>
 
-<style  lang="scss" scoped>
+<style lang="scss" scoped>
 .active-bg-color {
   background-color: honeydew !important
 }
@@ -675,9 +620,14 @@ export default {
 }
 
 :deep .q_multi_choice {
+  // position: absolute;
+  // top: -91px;
+  // left: -63px;
+  // color: #000000;
+
   position: absolute;
-  top: -91px;
-  left: -63px;
+  top: -80px;
+  left: 60px;
   color: #000000;
 }
 
