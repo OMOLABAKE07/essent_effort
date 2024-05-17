@@ -17,7 +17,7 @@
                     <div class="row p-3 m-0" style="background-color: #0B6914;">
                         <div class="col-md-8">
                             <span class="text-sm" style="font-size:20px; font-weight: 700; color: white;">
-                                {{subjectLesson.length > 0 ? subjectLesson[0].subject_name : ''}}  OUTLINE
+                                {{ subjectLesson.length > 0 ? subjectLesson[0].subject_name : '' }} OUTLINE
                             </span>
                         </div>
                         <div class="col-md-4 text-right">
@@ -35,15 +35,15 @@
                             <div v-for="(week, index) in uniqueWeeks" :key="index" class="mb-4">
                                 <div class="week-heading text-sm ml-2" @click="toggleLessonNotes(index)">
                                     <img src="/images/Vector_icon.png" class="mr-3 w-5" alt="">
-                                    <span> {{ (week.week_name) }}: <span style="font-weight: 400;">Outline</span></span>
+                                    <span style="font-weight: 800; font-size: 18px;"> {{ (week.week_name) }}: <span
+                                            style="font-weight: 400; font-size: 17px;">Outline</span></span>
                                     <!-- <div class="float-right mr-2"> -->
 
-                                    <span class="fa fa-angle-down ml-3 mt-1"
-                                            v-if="activeIndex !== index" style="
+                                    <span class="fa fa-angle-down ml-3 mt-1" v-if="activeIndex !== index" style="
                                       font-weight: 800 !important;
                                       font-size: 17px;
                                     "></span>
-                                        <span v-else class="fa fa-angle-up ml-3 mt-1" style="
+                                    <span v-else class="fa fa-angle-up ml-3 mt-1" style="
                                       font-weight: 800 !important;
                                       font-size: 13px;
                                     "></span>
@@ -55,11 +55,12 @@
                                             <div class="topic-heading text-sm ml-2">
                                                 <span class="week-heading"> Topic:</span>
                                                 <span class="week-heading text-uppercase">
-                                                     {{ (topic.topic) }}
+                                                    {{ (topic.topic) }}
                                                 </span>
                                                 <div v-for="(sub, subIndex) in topic.subtopics" :key="subIndex"
                                                     class="lesson_note_subtopic"
-                                                    :class="{ 'active-lesson': subIndex === activeLessonIndex }" style="border: 1px solid black; cursor: pointer; display: flex; 
+                                                    :class="{ 'active-lesson': subIndex === activeLessonIndex }"
+                                                    style="border: 1px solid black; cursor: pointer; display: flex; 
                                                     padding-top: 10px !important; background-color: honeydew !important;
                                                     justify-content: space-between; margin-bottom: 10px; padding: 0 10px;">
                                                     <div style="flex: 1;">
@@ -78,15 +79,36 @@
                                                             style="font-size: 11px; color: black;">
                                                             <span>View Note</span>
                                                         </span>
-                                                        <span class="btn btn-primary"
-                                                            v-if="sub.qz_scheme_of_work_id != null"
+                                                        <!-- <span class="btn btn-primary"
+                                                            v-if="sub.qz_scheme_of_work_id != null && quizVisitCount > 1"
                                                             @click="$event.stopPropagation()">
                                                             <inertia-link style="text-decoration: none;"
                                                                 :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
                                                                 <span class="py-0 px-1"
                                                                     style="font-size: 11px; color: black;">Take
-                                                                    Quiz</span>
+                                                                    Quiz
+                                                                </span>
                                                             </inertia-link>
+                                                        </span> -->
+                                                        <span v-if="sub.qz_scheme_of_work_id != null">
+                                                            <template>
+                                                                <span v-if="quizVisitCount >= 1">
+                                                                    <span class="btn btn-secondary"
+                                                                        style="cursor: not-allowed; text-decoration: none;">
+                                                                        <span class="py-0 px-1"
+                                                                            style="font-size: 11px; color: white;">Take
+                                                                            Quiz</span>
+                                                                    </span>
+                                                                </span>
+
+                                                                <inertia-link v-else class="btn btn-primary"
+                                                                    style="text-decoration: none;"
+                                                                    :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
+                                                                    <span class="py-0 px-1"
+                                                                        style="font-siz: 11px; color: black;">Take
+                                                                        Quiz</span>
+                                                                </inertia-link>
+                                                            </template>
                                                         </span>
                                                     </div>
                                                 </div>
@@ -102,10 +124,12 @@
                             <div style="border: 2px dotted black;">
                                 <div class="p-3">
                                     <h4 style="font-weight: 900; font-size: 16px;">Welcome {{ userName }} ...</h4>
-                                    <p style="font-size: 13px; font-weight: 700;">You are on your journey to Greatness</p>
+                                    <p style="font-size: 13px; font-weight: 700;">You are on your journey to Greatness
+                                    </p>
                                 </div>
                                 <div style="margin-top: -90px;">
-                                    <img src="/images/Frame_3470989-removebg-preview.png" class="image-fluid w-100" alt="">
+                                    <img src="/images/Frame_3470989-removebg-preview.png" class="image-fluid w-100"
+                                        alt="">
                                 </div>
                             </div>
                         </div>
@@ -142,7 +166,8 @@
                                     <div class="text-center">
                                         <inertia-link
                                             :href="'/digital_class/student_lesson_note/lesson_content/' + schemeOfWorkId"
-                                            @click="handleInertiaLink" class="btn btn-success text-white">Let's Get Started
+                                            @click="handleInertiaLink" class="btn btn-success text-white">Let's Get
+                                            Started
                                             Now</inertia-link>
 
                                     </div>
@@ -156,7 +181,7 @@
         </div>
     </transition>
 </template>
-  
+
 <script>
 import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
@@ -211,6 +236,7 @@ export default {
             subjectLesson: [],
             subId: this.$page.props.subId,
             schemeOfWorkId: '',
+            quizVisitCount: 0
 
         };
     },
@@ -240,7 +266,8 @@ export default {
             this.loading = true;
             axios.get(`/digital_class/student_lesson_note/subject_assessment/lesson/${this.subId}`)
                 .then((response) => {
-                    this.subjectLesson = response.data;
+                    this.subjectLesson = response.data[0];
+                    this.quizVisitCount = response.data[1].count;
                 })
                 .catch((error) => {
                     this.loading = false;
@@ -275,10 +302,41 @@ export default {
             eventBus.$emit('lesson-index-selected', this.subIndexs);
             // console.log('Emitted lesson index fron function:', this.subIndexs);
         },
+
+        saveTime() {
+            var formData = new Form({
+                id: this.quiz.id,
+                start: this.computeStartTime,
+            })
+            formData.post('/quiz/client/saveTIme')
+                .then((res) => {
+                    this.computeStartTime = this.computeStartTime.add(res.data.minutes, 'm')
+                    this.computeStartTime = this.computeStartTime.add(res.data.seconds, 's')
+                })
+        },
     },
     mounted() {
         this.fetchSubjectTopic(this.subId)
         this.toggleLessonNotes(0)
+
+        window.onbeforeunload = function () {
+            eventBus.$emit("saveTimeEvent");
+        }
+
+        var blurCount = 0
+        window.onblur = function () {
+            blurCount = blurCount + 1
+            if (blurCount == 1) {
+                window.alert('You just left this page.')
+            }
+            if (blurCount == 2) {
+                window.alert('If you leave this page one more time your quiz will end.')
+            }
+            if (blurCount == 3) {
+                eventBus.$emit("endExamEvent");
+            }
+        }
+        console.log(saveTime(), 333);
     },
     created() {
 
@@ -451,5 +509,3 @@ export default {
 
 }
 </style>
-
-  

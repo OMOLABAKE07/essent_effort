@@ -89,24 +89,30 @@
                                                             </div>
 
                                                             <div class="mt-2" style="flex-shrink: 0;">
-                                                                <span class="btn btn-secondary mr-1"   v-if="sub.lesson_id != null"
+                                                                <span class="btn btn-secondary mr-1"
+                                                                    v-if="sub.lesson_id != null"
                                                                     @click="showLessonModal(sub.scheme_of_work_id, topicIndex, subIndex)"
                                                                     style="font-size: 11px; color: black; padding: 4px;">
                                                                     <span>View Note
                                                                     </span>
                                                                 </span>
-                                                                <span class="btn btn-primary"
-                                                                    v-if="sub.qz_scheme_of_work_id != null"
-                                                                    style="padding: 2px;" @click="$event.stopPropagation()">
-                                                                    <inertia-link
-                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id"
-                                                                        style="text-decoration: none;">
-                                                                        <span class=""
-                                                                            style="font-size: 11px; color: black;">
-                                                                            Take Quiz
-                                                                        </span>
+                                                                <template v-if="sub.qz_scheme_of_work_id != null">
+                                                                    <span v-if="quizVisitCount >= 1"
+                                                                        class="btn btn-secondary"
+                                                                        style="cursor: not-allowed; text-decoration: none;">
+                                                                        <span class="py-0 px-1"
+                                                                            style="font-size: 11px; color: black;">Take
+                                                                            Quiz</span>
+                                                                    </span>
+
+                                                                    <inertia-link v-else class="btn btn-primary"
+                                                                        style="text-decoration: none;"
+                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
+                                                                        <span class="py-0 px-1"
+                                                                            style="font-size: 11px; color: black;">Take
+                                                                            Quiz</span>
                                                                     </inertia-link>
-                                                                </span>
+                                                                </template>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -124,10 +130,10 @@
                             <!-- <div class="actions-pane-left"> -->
                             <center>
                                 <vue-countdown-timer @start_callback="startCallBack('event started')"
-                                    @end_callback="endCallBack('event ended')" :start-time="startTime" :end-time="endTime"
-                                    :interval="1000" :start-label="''" :end-label="''" label-position="begin"
-                                    :end-text="'Event ended!'" :day-txt="'days'" :hour-txt="'hours'" :minutes-txt="' :'"
-                                    :seconds-txt="''">
+                                    @end_callback="endCallBack('event ended')" :start-time="startTime"
+                                    :end-time="endTime" :interval="1000" :start-label="''" :end-label="''"
+                                    label-position="begin" :end-text="'Event ended!'" :day-txt="'days'"
+                                    :hour-txt="'hours'" :minutes-txt="' :'" :seconds-txt="''">
                                     <template slot="countdown" slot-scope="scope">
                                         <button class="mb-2 mr-2 mt-2 btn btn-info btn-xl">Time
                                             <span class="badge badge-pill badge-light badge-xl"
@@ -185,8 +191,9 @@
                                                 <div class="progress-bar" role="progressbar"
                                                     :style="{ width: (currentQuestionIndex / quizProp.questions.length * 100) + '%' }"
                                                     aria-valuenow="30" aria-valuemin="0" aria-valuemax="100">
-                                                    <span class="progress-label text-alternate">{{ (currentQuestionIndex /
-                                                        quizProp.questions.length * 100).toFixed(0) }}%</span>
+                                                    <span class="progress-label text-alternate">{{ (currentQuestionIndex
+                /
+                quizProp.questions.length * 100).toFixed(0) }}%</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -279,25 +286,33 @@
                                                                 </span>
                                                                 <div>
                                                                     <p class="lesson">{{ (sub.subtopic)
-                                                                    }}</p>
+                                                                        }}</p>
                                                                 </div>
                                                             </div>
                                                             <div class="mt-2" style="flex-shrink: 0;">
-                                                                <span class="btn btn-alternate text-white mr-1"  v-if="sub.lesson_id != null"
+                                                                <span class="btn btn-alternate text-white mr-1"
+                                                                    v-if="sub.lesson_id != null"
                                                                     @click="showLessonModal(sub.scheme_of_work_id, topicIndex, subIndex)"
                                                                     style="font-size: 11px; color: black; padding: 4px;">
                                                                     <span>View Note </span>
                                                                 </span>
-                                                                <span class="btn btn-primary"
-                                                                    v-if="sub.qz_scheme_of_work_id != null"
-                                                                    style="padding: 2px;" @click="$event.stopPropagation()">
-                                                                    <inertia-link
-                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id"
-                                                                        style="text-decoration: none;">
-                                                                        <span style="font-size: 11px; color: black;">Take
-                                                                            Quiz</span>
+                                                                <template v-if="sub.qz_scheme_of_work_id != null">
+                                                                    <span v-if="quizVisitCount >= 1"
+                                                                        class="btn btn-secondary"
+                                                                        style="cursor: not-allowed; text-decoration: none;">
+                                                                        <span class="py-0 px-1"
+                                                                            style="font-size: 11px; color: black;">Take Quiz
+                                                                        </span>
+                                                                        
+                                                                    </span>
+                                                                    <inertia-link v-else class="btn btn-primary"
+                                                                            style="text-decoration: none;"
+                                                                            :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
+                                                                            <span class="py-0 px-1"
+                                                                                style="font-size: 11px; color: black;">Take
+                                                                                Quiz</span>
                                                                     </inertia-link>
-                                                                </span>
+                                                                </template>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -315,14 +330,15 @@
 
 
                 <div class="">
-                    <b-modal class="custom-modal" v-model="showModal" hide-footer :no-close-on-backdrop="true" hide-header
-                        :hide-header-close="true">
+                    <b-modal class="custom-modal" v-model="showModal" hide-footer :no-close-on-backdrop="true"
+                        hide-header :hide-header-close="true">
                         <div class="popup">
                             <div class="alert show " role="alert" id="alert">
                                 <div class=" mt-4">
                                     <i class="fa fa-times-circle-o" aria-hidden="true" @click="dismiss"></i>
                                     <div class="px-md-5 pt-md-3">
-                                        <h3 class="text-center" style="font-size: 25px; font-weight: 800;">Learning Outcome:
+                                        <h3 class="text-center" style="font-size: 25px; font-weight: 800;">Learning
+                                            Outcome:
                                         </h3>
                                         <div class="d-flex" style="position: relative;">
                                             <div>
@@ -333,7 +349,8 @@
                                                 {{ userName }} ...</h3>
                                         </div>
                                         <div style="margin-left: 50px;">
-                                            <p class="mt-3" style="font-size: 15px; font-weight: 700px;">By the end of this
+                                            <p class="mt-3" style="font-size: 15px; font-weight: 700px;">By the end of
+                                                this
                                                 lesson, You should be able to:</p>
                                             <ul>
                                                 <li> {{ selectedLearningObjective }}</li>
@@ -361,9 +378,9 @@
         </div>
     </transition>
 </template>
-  
-  
-    
+
+
+
 <script>
 import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
@@ -446,8 +463,10 @@ export default {
             subjectLesson: [],
             subId: this.$page.props.sub_id,
             userName: this.$page.props.auth.user.lname,
+            user_id: this.$page.props.auth.user.id,
             schemeOfWorkId: '',
             currentQuestionIndex: 1,
+            quizVisitCount: 0
 
 
         };
@@ -512,7 +531,8 @@ export default {
             this.loading = true;
             axios.get(`/digital_class/student_lesson_note/subject_assessment/lesson/${this.subId}`)
                 .then((response) => {
-                    this.subjectLesson = response.data;
+                    this.subjectLesson = response.data[0];
+                    this.quizVisitCount = response.data[1].count;
                 })
                 .catch((error) => {
                     this.loading = false;
@@ -709,7 +729,25 @@ export default {
             } else {
                 this.questionData = this.quiz.questions
             }
-        }
+        },
+
+        recordQuizVisit() {
+            console.log(this.quizProp);
+            axios.post('/digital_class/student_lesson_note/record-quiz-visit', {
+                lesson_note_id: this.quizProp.lesson_id,
+                scheme_of_work_id: this.quizProp.scheme_of_work_id,
+                user_id: this.user_id,
+                quiz_id: this.quizProp.id
+            })
+                .then(response => {
+                    // Handle success if needed
+                    // console.log(response.data);
+                })
+                .catch(error => {
+                    // Handle error if needed
+                    console.error('Error:', error);
+                });
+        },
     },
     computed: {
 
@@ -790,6 +828,7 @@ export default {
         this.fetchSubjectTopic(this.subId)
         this.toggleLessonNotes(0)
         this.handleShuffle("YES")
+        this.recordQuizVisit()
 
     },
 
@@ -798,8 +837,8 @@ export default {
     },
 };
 </script>
-  
-<style  lang="scss" scoped>
+
+<style lang="scss" scoped>
 .active-bg-color {
     background-color: honeydew !important
 }
@@ -1075,4 +1114,3 @@ export default {
     color: #28a745;
 }
 </style>
-  
