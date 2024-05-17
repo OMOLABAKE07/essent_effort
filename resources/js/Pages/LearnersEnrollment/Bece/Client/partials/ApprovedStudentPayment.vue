@@ -4,8 +4,9 @@
       <div class="card-body">
         <div class="alert alert-info text-center">
           <h3>
-            Please de-select the candidates you have already paid for,select the
-            one you have not paid for,and proceed with the payment.
+            Please de-select the candidates you have already paid for, as shown
+            below,go back and select the one you have not paid for then proceed
+            with the payment.
           </h3>
         </div>
         <div>
