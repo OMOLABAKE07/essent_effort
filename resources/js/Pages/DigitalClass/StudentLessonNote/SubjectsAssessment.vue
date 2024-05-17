@@ -303,40 +303,11 @@ export default {
             // console.log('Emitted lesson index fron function:', this.subIndexs);
         },
 
-        saveTime() {
-            var formData = new Form({
-                id: this.quiz.id,
-                start: this.computeStartTime,
-            })
-            formData.post('/quiz/client/saveTIme')
-                .then((res) => {
-                    this.computeStartTime = this.computeStartTime.add(res.data.minutes, 'm')
-                    this.computeStartTime = this.computeStartTime.add(res.data.seconds, 's')
-                })
-        },
     },
     mounted() {
         this.fetchSubjectTopic(this.subId)
         this.toggleLessonNotes(0)
 
-        window.onbeforeunload = function () {
-            eventBus.$emit("saveTimeEvent");
-        }
-
-        var blurCount = 0
-        window.onblur = function () {
-            blurCount = blurCount + 1
-            if (blurCount == 1) {
-                window.alert('You just left this page.')
-            }
-            if (blurCount == 2) {
-                window.alert('If you leave this page one more time your quiz will end.')
-            }
-            if (blurCount == 3) {
-                eventBus.$emit("endExamEvent");
-            }
-        }
-        console.log(saveTime(), 333);
     },
     created() {
 

@@ -8,6 +8,7 @@ use App\Models\LessonNoteRating;
 use App\Models\LessonNoteVisit;
 use App\Models\Quiz;
 use App\Models\QuizAnswer;
+use App\Models\QuizDuration;
 use App\Models\QuizQuestion;
 use App\Models\QuizTimeSpent;
 use App\Models\QuizTotalScore;
@@ -301,7 +302,10 @@ class StudentLessonNoteController extends Controller
             ->where('sw.id', $scheme_of_work_id)
             ->with(['questions.style', 'questions.answer' => function ($query) {
                 $query->where('user_id', Auth::user()->id);
-            }])->first();
+            }])->with(['quizTimeSpent' => function ($query) {
+                $query->where('user_id', Auth::user()->id);
+            }])
+            ->first();
             $sub_id = DB::table('scheme_of_works')
             ->where('id', $scheme_of_work_id)
             ->first();
@@ -525,6 +529,16 @@ class StudentLessonNoteController extends Controller
                     $totalCorrectAnswer += 1;
                 }
             }
+
+            $quiz = QuizDuration::firstOrNew([
+                'user_id' =>  Auth::user()->id,
+                'quiz_id' => $quizId
+            ]);
+
+            $quiz->time_started =  Carbon::parse($request->input('start'));
+            $quiz->time_ended =  Carbon::parse($request->input('end'));
+            $quiz->score =  $sum;
+            $quiz->save();
             // dd($totalCorrectAnswer);
 
             // Create a new QuizTotalScore record for each attempt

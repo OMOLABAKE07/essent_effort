@@ -301,16 +301,17 @@
                                                                         class="btn btn-secondary"
                                                                         style="cursor: not-allowed; text-decoration: none;">
                                                                         <span class="py-0 px-1"
-                                                                            style="font-size: 11px; color: black;">Take Quiz
+                                                                            style="font-size: 11px; color: black;">Take
+                                                                            Quiz
                                                                         </span>
-                                                                        
+
                                                                     </span>
                                                                     <inertia-link v-else class="btn btn-primary"
-                                                                            style="text-decoration: none;"
-                                                                            :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
-                                                                            <span class="py-0 px-1"
-                                                                                style="font-size: 11px; color: black;">Take
-                                                                                Quiz</span>
+                                                                        style="text-decoration: none;"
+                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
+                                                                        <span class="py-0 px-1"
+                                                                            style="font-size: 11px; color: black;">Take
+                                                                            Quiz</span>
                                                                     </inertia-link>
                                                                 </template>
                                                             </div>
@@ -606,9 +607,11 @@ export default {
             this.endExam()
         },
         endExam() {
-            // this.saveTime()
+            this.saveTime()
             var formData = new Form({
                 id: this.quiz.id,
+                start: this.startTime, 
+                end: this.endTime, 
             })
             formData.post('/digital_class/student_lesson_note/endExam')
                 .then((res) => {
@@ -630,7 +633,7 @@ export default {
                 .then((res) => {
                     toastr["success"]("Success", "Success");
                     this.getQuiz()
-                    // this.saveTime()
+                    this.saveTime()
                 })
                 .catch((err) => {
                     swal("Error", "Error", "error");
@@ -661,6 +664,7 @@ export default {
             if (currentQuestionIndex !== -1 && currentQuestionIndex < this.questionData.length - 1) {
                 this.currentQuestionIndex = currentQuestionIndex + 2;
             }
+            this.saveTime()
         },
         previousQuestion() {
             this.randomNum = Math.random()
@@ -670,13 +674,13 @@ export default {
                 }
             });
 
-            // this.saveTime()
+            this.saveTime()
         },
         onChangePage(questionItems) {
             this.randomNum = Math.random()
             this.questionItems = questionItems;
 
-            //  this.saveTime()
+             this.saveTime()
         },
         shuffle(array) {
             var currentIndex = array.length, temporaryValue, randomIndex;
@@ -747,6 +751,18 @@ export default {
                     // Handle error if needed
                     console.error('Error:', error);
                 });
+        },
+
+        saveTime() {
+            var formData = new Form({
+                id: this.quiz.id,
+                start: this.computeStartTime,
+            })
+            formData.post('/digital_class/student_lesson_note/saveTIme')
+                .then((res) => {
+                    this.computeStartTime = this.computeStartTime.add(res.data.minutes, 'm')
+                    this.computeStartTime = this.computeStartTime.add(res.data.seconds, 's')
+                })
         },
     },
     computed: {
@@ -829,6 +845,28 @@ export default {
         this.toggleLessonNotes(0)
         this.handleShuffle("YES")
         this.recordQuizVisit()
+
+       console.log( this.quizProp, 444);
+
+        this.endTime = this.quizProp.quiz_time_spent[0] ? moment().add(this.quizProp.duration, 'm').subtract(this.quizProp.quiz_time_spent[0].minutes, 'm').subtract(this.quizProp.quiz_time_spent[0].seconds, 's') :  moment().add(this.quizProp.duration, 'm')
+
+        window.onbeforeunload = function () {
+            eventBus.$emit("saveTimeEvent");
+        }
+
+        var blurCount = 0
+        window.onblur = function () {
+            blurCount = blurCount + 1
+            if (blurCount == 1) {
+                window.alert('You just left this page.')
+            }
+            if (blurCount == 2) {
+                window.alert('If you leave this page one more time your quiz will end.')
+            }
+            if (blurCount == 3) {
+                eventBus.$emit("endExamEvent");
+            }
+        }
 
     },
 

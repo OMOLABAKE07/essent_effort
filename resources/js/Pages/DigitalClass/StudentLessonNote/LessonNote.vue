@@ -96,8 +96,8 @@
                                                                     <div class="d-flex">
                                                                         <div class="w-70">
                                                                             <p class="lesson">{{
-                capitalizeFirstLetter(sub.subtopic)
-            }}
+                                                                                capitalizeFirstLetter(sub.subtopic)
+                                                                            }}
                                                                             </p>
                                                                         </div>
 
@@ -159,7 +159,7 @@
 
                                                                                 <template
                                                                                     v-if="sub.qz_scheme_of_work_id != null">
-                                                                                    <span v-if="quizVisitCount >= 1">
+                                                                                    <span v-if="quizVisitCount >= 1"
                                                                                         class="btn btn-secondary p-0"
                                                                                         @click="$event.stopPropagation()"
                                                                                         style="font-size: 10px; color:
