@@ -863,7 +863,6 @@ class RegistrationController extends Controller
         ])->get();
         // get all the subject for that class
         $subjects = ProgrammeSubject::where('programme_id', $request->filters['programme_id'])->pluck('subject_id');
-
         foreach ($allStudentInTheClass as $key => $value) {
             $data = [];
             $courses =  CourseRegistration::where([

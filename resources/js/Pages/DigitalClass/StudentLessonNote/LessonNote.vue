@@ -21,14 +21,25 @@
                                         <i class="fa fa-bars" style="font-size: 18px"></i> Lesson Outline
                                     </span>
                                 </span>
-                                <button class="btn btn-actions-pane-right" style="font-size: 15px; color: white;"
-                                    v-if="lessonNote[0].qz_scheme_id != null">
-                                    <inertia-link
+                                <template v-if="lessonNote[0].qz_scheme_id != null">
+
+                                    <span v-if="quizVisitCount >= 1" class="" style="font-size: 15px; color: white;">
+                                        <span class="btn btn-secondary mr-2"
+                                            style="cursor: not-allowed; text-decoration: none; font-weight: 800; font-size: 15px; color: white;">
+                                            Take
+                                            Assessment
+                                        </span>
+
+                                        <!-- <i class="fa fa-question-circle"></i> Ask Question -->
+                                    </span>
+
+                                    <inertia-link v-else class="btn btn-primary"
                                         :href="`/digital_class/student_lesson_note/student_assessment/` + this.scheme_of_work_id">
-                                        <span class="btn btn-primary mr-2" style="font-weight: 800;">Take Assessment</span>
+                                        <span class=" mr-2"
+                                            style="font-weight: 800; font-size: 15px; color: white;">Take
+                                            Assessment</span>
                                     </inertia-link>
-                                    <!-- <i class="fa fa-question-circle"></i> Ask Question -->
-                                </button>
+                                </template>
                             </div>
                             <div class="col-md-5 mobile-overlay p-0 m-0 mobile-dropdown-content">
                                 <div style="background-color: #f5e4c1" class="p-2 text-center">
@@ -50,7 +61,8 @@
                                                             font-weight: 800 !important;
                                                             font-size: 17px;
                                                             "></span>
-                                                    <span v-else class="fa fa-angle-up ml-auto float-right mr-2 mt-1" style="
+                                                    <span v-else class="fa fa-angle-up ml-auto float-right mr-2 mt-1"
+                                                        style="
                                                             font-weight: 800 !important;
                                                             font-size: 13px;
                                                             ">
@@ -59,9 +71,11 @@
                                             </span>
                                             <transition name="slide-fade">
                                                 <div v-if="activeIndex === index" class="lesson-notes pl-5">
-                                                    <div v-for="(topic, topicIndex) in week.subtopics" :key="topicIndex">
+                                                    <div v-for="(topic, topicIndex) in week.subtopics"
+                                                        :key="topicIndex">
                                                         <div class="topic-heading text-sm ml-2">
-                                                            <span class="week-heading" style="font-size: 12;"> Topic:</span>
+                                                            <span class="week-heading" style="font-size: 12;">
+                                                                Topic:</span>
                                                             <span class="week-heading text-uppercase"
                                                                 style="font-size: 11;">
                                                                 {{ (topic.topic) }}
@@ -104,19 +118,29 @@
 
                                                                                 <template
                                                                                     v-if="sub.qz_scheme_of_work_id != null">
+                                                                                    <span v-if="quizVisitCount >= 1"
+                                                                                        class="btn btn-secondary p-0"
+                                                                                        @click="$event.stopPropagation()"
+                                                                                        style="font-size: 10px; color: white; cursor: not-allowed; text-decoration: none;">
 
-                                                                                    <inertia-link
-                                                                                        :href="`/digital_class/student_lesson_note/student_assessment/` + sub.scheme_of_work_id"
-                                                                                        style="text-decoration: none;">
+                                                                                        <span
+                                                                                            style="font-size: 10px; color: white; font-weight: 700; cursor: not-allowed; text-decoration: none;">Take
+                                                                                            Quiz
+
+                                                                                        </span>
+                                                                                    </span>
+
+
+                                                                                    <inertia-link class="p-0" v-else
+                                                                                        style="text-decoration: none;"
+                                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
                                                                                         <button
                                                                                             class="btn btn-primary form-control p-0"
                                                                                             @click="$event.stopPropagation()"
                                                                                             style="font-size: 10px; color: black;">
 
                                                                                             <span>Take Quiz
-                                                                                                <!-- <span
-                                                                                            class="badge badge-focus badge-dot badge-dot-lg">
-                                                                                        </span> -->
+
                                                                                             </span>
                                                                                         </button>
                                                                                     </inertia-link>
@@ -135,17 +159,33 @@
 
                                                                                 <template
                                                                                     v-if="sub.qz_scheme_of_work_id != null">
+                                                                                    <span v-if="quizVisitCount >= 1"
+                                                                                        class="btn btn-secondary p-0"
+                                                                                        @click="$event.stopPropagation()"
+                                                                                        style="font-size: 10px; color:
+                                                                                        white; cursor: not-allowed;
+                                                                                        text-decoration: none;">
 
-                                                                                    <inertia-link
-                                                                                        :href="`/digital_class/student_lesson_note/student_assessment/` + sub.scheme_of_work_id">
+                                                                                        <span
+                                                                                            style="font-size: 10px; color: white; font-weight: 700; cursor: not-allowed; text-decoration: none;"
+                                                                                            class="py-0 px-1">Take Quiz
+
+                                                                                        </span>
+                                                                                    </span>
+                                                                                    <inertia-link v-else class="p-0"
+                                                                                        style="text-decoration: none;"
+                                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
                                                                                         <button
                                                                                             class="btn btn-primary form-control p-0"
                                                                                             @click="$event.stopPropagation()"
                                                                                             style="font-size: 10px; color: black;">
 
-                                                                                            <span>Take Quiz</span>
+                                                                                            <span>Take Quiz
+
+                                                                                            </span>
                                                                                         </button>
                                                                                     </inertia-link>
+
                                                                                 </template>
                                                                             </div>
                                                                         </div>
@@ -202,15 +242,36 @@
                                 <VueDocPreview :value="content[0]" type="office" />
 
                             </div>
-                            <div class="d-flex justify-content-end">
-                                <button class="btn" style="font-size: 15px; color: white;"
+                            <div class="text-center">
+                                <!-- <button class="btn" style="font-size: 15px; color: white;"
                                     v-if="lessonNote[0].qz_scheme_id != null">
                                     <inertia-link
                                         :href="`/digital_class/student_lesson_note/student_assessment/` + this.scheme_of_work_id">
                                         <span class="btn btn-primary mr-2" style="font-weight: 800;">Take
                                             Assessment</span>
                                     </inertia-link>
-                                </button>
+                                </button> -->
+
+                                <template v-if="lessonNote[0].qz_scheme_id != null">
+
+                                    <span v-if="quizVisitCount >= 1" class="" style="font-size: 15px; color: white;">
+                                        <span class="btn btn-secondary mr-2"
+                                            style="cursor: not-allowed; text-decoration: none; font-weight: 800; font-size: 15px; color: white;">
+                                            Take Assessment
+                                        </span>
+                                        <!-- <i class="fa fa-question-circle"></i> Ask Question -->
+                                    </span>
+
+                                    <inertia-link v-else class="btn btn-primary"
+                                        :href="`/digital_class/student_lesson_note/student_assessment/` + this.scheme_of_work_id">
+                                        <span class=" mr-2"
+                                            style="font-weight: 800; font-size: 15px; color: white;">Take
+                                            Assessment</span>
+                                    </inertia-link>
+                                </template>
+
+
+
                             </div>
                         </div>
                     </div>
@@ -240,7 +301,8 @@
                                             <select class="form-control custom-select" v-model="filters.lga"
                                                 @change="getSchool(filters)">
                                                 <option value="">--Choose LGA--</option>
-                                                <option v-for="lga in lgas" :value="lga.id" :key="lga.id">{{ lga.lganame }}
+                                                <option v-for="lga in lgas" :value="lga.id" :key="lga.id">{{ lga.lganame
+                                                    }}
                                                 </option>
                                             </select>
                                         </div>
@@ -350,12 +412,25 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="d-flex" style="margin-top: 20px !important">
+                                <div v-if="quizVisitCount >= 1" class="d-flex" style="margin-top: 20px !important">
                                     <div class="">
                                         <button class="p-2" style="
                                         background: #7db117 !important;
                                         color: #f8f8f8;
                                         border-radius: 4px;
+                                        cursor: not-allowed; text-decoration: none;
+                                      ">
+                                            Take Assessment
+                                        </button>
+                                    </div>
+                                </div>
+                                <div v-else class="d-flex" style="margin-top: 20px !important">
+                                    <div class="">
+                                        <button class="p-2" style="
+                                        background: #7db117 !important;
+                                        color: #f8f8f8;
+                                        border-radius: 4px;
+                                        cursor: not-allowed; text-decoration: none;
                                       ">
                                             Take Assessment
                                         </button>
@@ -367,8 +442,8 @@
                 </b-modal>
 
                 <!-- Modal to show Students Lesson analytics question -->
-                <b-modal v-if="showModalDisplay !== false" id="analytics-question" class="custom-modal" v-model="showModal3"
-                    hide-footer :no-close-on-backdrop="true" hide-header :hide-header-close="true">
+                <b-modal v-if="showModalDisplay !== false" id="analytics-question" class="custom-modal"
+                    v-model="showModal3" hide-footer :no-close-on-backdrop="true" hide-header :hide-header-close="true">
                     <div class="popup">
                         <div class="card alert show  pt-md-4 px-md-5" style="border-top: 1px solid #7db117 !important">
                             <div>
@@ -419,7 +494,7 @@
 
     </transition>
 </template>
-    
+
 <script>
 import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
@@ -538,7 +613,7 @@ export default {
             subIndexs: '',
             user_type: this.$page.props.auth.user.user_type_id,
             showModalDisplay: false,
-            // currentLessonIndex: 0,
+            quizVisitCount: 0,
         }
     },
     metaInfo() {
@@ -649,7 +724,10 @@ export default {
             this.loading = true;
             axios.get(`/digital_class/student_lesson_note/subject_assessment/lesson/${subId}`)
                 .then((response) => {
-                    this.subjectLesson = response.data;
+                    this.subjectLesson = response.data[0];
+
+                    this.quizVisitCount = response.data[1].count;
+                    // console.log(this.quizVisitCount, 9999);
                 })
                 .catch((error) => {
                     this.loading = false;
@@ -1037,6 +1115,3 @@ export default {
     color: #28a745;
 }
 </style>
-    
-    
-  
