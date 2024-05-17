@@ -31,7 +31,18 @@
               <td>{{ trans.expected_amount }}</td>
               <td>{{ trans.amount_paid }}</td>
               <td>{{ trans.transaction_date }}</td>
-              <td>{{ trans.status }}</td>
+              <td>
+                <div
+                  class="mb-2 mr-2 badge badge-pill badge-success"
+                  :class="{
+                    'badge-success': trans.status == 'approved',
+                    'badge-danger': trans.status == 'pending',
+                    'badge-info': trans.status == 'declined',
+                  }"
+                >
+                  {{ trans.status }}
+                </div>
+              </td>
               <td>
                 <div
                   class="btn-actions-pane-right text-capitalize actions-icon-btn"

@@ -315,6 +315,23 @@ class BeceController extends Controller
         return response()->json(['status' => true, 'message' => 'Operation successful']);
     }
 
+    public function get_approved_student_payment_bece(Request $request, $payment_schedule_id)
+    {
+
+        $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $payment_schedule_id)->first()->toArray();
+
+        $existing_paid_student_data = [];
+
+        foreach ($request->selectedApplicant as $key => $value) {
+            $check_existing_paid_for_student = NewTransaction::where(['status' => 'approved', 'paid_for' => $value])->first();
+
+            if (!is_null($check_existing_paid_for_student)) {
+                array_push($existing_paid_student_data, $check_existing_paid_for_student);
+            }
+        }
+
+        return response()->json(['status' => true, 'check_existing_paid_for_student' => $existing_paid_student_data]);
+    }
 
     public function make_payment_bece(Request $request, $payment_schedule_id)
     {
@@ -324,14 +341,8 @@ class BeceController extends Controller
         $private_key = PaymentGateway::where('id', $payment_schedule['payment_gateway']['id'])->first()->private_key;
 
         $data = [];
-        $existing_paid_student_data = [];
 
         foreach ($request->selectedApplicant as $key => $value) {
-            $check_existing_paid_for_student = NewTransaction::where('paid_for', $value)->first();
-
-            if (!is_null($check_existing_paid_for_student)) {
-                array_push($existing_paid_student_data, $check_existing_paid_for_student);
-            }
 
             $transaction_reference_id = Str::random(12) . time();
             $data[] = [
@@ -384,8 +395,9 @@ class BeceController extends Controller
             . "&public-key={$data['public_key']}";
         $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
 
-        return Inertia::render('LearnersEnrollment/Pay', ['data' => $data, 'existing_paid_student_data' => $existing_paid_student_data]);
+        return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
     }
+
     public function import(Request $request, $school_id)
     {
         $session_term_id = getActiveSessionTerm()->id;
