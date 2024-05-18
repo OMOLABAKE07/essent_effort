@@ -317,13 +317,10 @@ class BeceController extends Controller
 
     public function get_approved_student_payment_bece(Request $request, $payment_schedule_id)
     {
-
-        $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $payment_schedule_id)->first()->toArray();
-
         $existing_paid_student_data = [];
 
         foreach ($request->selectedApplicant as $key => $value) {
-            $check_existing_paid_for_student = NewTransaction::where(['status' => 'approved', 'paid_for' => $value])->first();
+            $check_existing_paid_for_student = NewTransaction::where(['status' => 'approved', 'paid_for' => $value, 'payment_schedule_id' => $payment_schedule_id])->first();
 
             if (!is_null($check_existing_paid_for_student)) {
                 array_push($existing_paid_student_data, $check_existing_paid_for_student);
