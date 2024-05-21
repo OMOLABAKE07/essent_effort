@@ -2428,7 +2428,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
 
                 Route::prefix('payment')->name('payment.')->group(function () {
                     Route::get('/determine_pay/{applicant_id}', [ScreeningTestController::class, 'determinMyPayable'])->name('get_my_payables');
-                    Route::get('/history/{applicant_id}', [ScreeningTestController::class, 'myPaymentHistory'])->name('get_my_pay_history');
+                    Route::post('/history/{applicant_id}', [ScreeningTestController::class, 'myPaymentHistory'])->name('get_my_pay_history');
                 });
             });
         });

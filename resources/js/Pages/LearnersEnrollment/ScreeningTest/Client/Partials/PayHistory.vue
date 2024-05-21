@@ -149,13 +149,14 @@ export default {
       this.loading_text = "fetching all transaction attemp. please wait...";
 
       axios
-        .get(
+        .post(
           route(
             "learners_enrollment.screening_test.client.payment.get_my_pay_history",
             {
               applicant_id: this.applicant.id,
             }
-          )
+          ),
+          { applicant: this.applicant }
         )
         .then((res) => {
           if (res.data.status) {
