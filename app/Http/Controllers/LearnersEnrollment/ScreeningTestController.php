@@ -770,8 +770,16 @@ class ScreeningTestController extends Controller
 
     public function myPaymentHistory(Request $request, $applicant_id)
     {
+        $session_id = $request->applicant['admission']['session']['id'];
+
         $applicant = ScreeningTestApplicant::with(['user', 'admission.admission_payments'])->where('id', $applicant_id)->first();
-        $my_transaction_count = NewTransaction::where(['paid_for' => $applicant->user->id])->get();
+
+        $my_transaction_count = NewTransaction::join('payment_schedules', 'payment_schedules.id', 'new_transactions.payment_schedule_id')
+            ->join('admissions', 'admissions.session_id', 'payment_schedules.session_id')
+            ->where(['paid_for' => $applicant->user->id, 'admissions.apptype_id' => 1, 'payment_schedules.session_id' =>  $session_id])
+            ->select('new_transactions.*')
+            ->get();
+
         return response()->json(['status' => true, 'data' => $my_transaction_count]);
     }
 
@@ -1013,9 +1021,9 @@ class ScreeningTestController extends Controller
         if (empty($admission_payment)) {
             return response()->json(['message' => "Admssion Payment Tech Fee not set"], 500);
         }
-        
-            
-        
+
+
+
 
         $transaction = NewTransaction::where([
             'status' => 'approved',
@@ -1024,14 +1032,14 @@ class ScreeningTestController extends Controller
         ])->first();
 
         if (empty($transaction)) {
-            
+
             #create a record in the transaction table
             $batch_id = Str::random(12) . time();
             $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $admission_payment->payment_schedule_id)->first()->toArray();
 
 
             $transaction_reference_id = Str::random(12) . time();
-    
+
             NewTransaction::create([
                 'transaction_reference_id' => $transaction_reference_id,
                 'user_id' => Auth::id(),
@@ -1041,7 +1049,7 @@ class ScreeningTestController extends Controller
                 'batch_id' => $batch_id,
                 'payment_schedule_id' => $admission_payment->payment_schedule_id
             ]);
-             $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
+            $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
 
             $data = [];
             $data['request_id'] =  $batch_id;
@@ -1075,9 +1083,8 @@ class ScreeningTestController extends Controller
             $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
             return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
             dd('Student is yet to pay for result!!!');
-        
         }
-        
+
 
 
 

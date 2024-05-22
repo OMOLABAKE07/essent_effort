@@ -665,33 +665,34 @@ class StudentsController extends Controller
 
     public function purge_student_data(Request $request)
     {
-        // $count_result = Result::where('user_id', $request->user_id)->count();
+        try {
+        	//code...
+        	DB::transaction(function () use ($request) {
+                $user = User::where('id', $request->user_id)->first();
+                $user->syncRoles([]);
+                Result::where('user_id', $request->user_id)->delete();
+                AttendanceAffectivePsychomotor::join('registrations', 'attendance_affective_psychomotor.registration_id', 'registrations.id')
+                    ->where('user_id', $request->user_id)->delete();
+                $reg = Registration::where('user_id', $request->user_id)->get();
+                Attendance::whereIn('registration_id', array_column($reg->toArray(), 'id'))->delete();
+                CourseRegistration::whereIn('registration_id', array_column($reg->toArray(), 'id'))->delete();
+                $registration = Registration::where('user_id', $request->user_id)->first();
+                
+                if($registration) {
+                    DB::table("result_comments")->where('registration_id', $registration->id)->delete();
+                    $registration->delete();
+                }
 
-        // if($count_result > 0){
-        //     return response()->json(['status' => false, 'message' => "Error This student already has result you will need to
-        //                             deleted all result for this student before you can deleted the student record"]);
-        // }else{
+                Student::where('user_id', $request->user_id)->delete();
 
-        DB::transaction(function () use ($request) {
-            $user = User::where('id', $request->user_id)->first();
-            $user->syncRoles([]);
-            Result::where('user_id', $request->user_id)->delete();
-            AttendanceAffectivePsychomotor::join('registrations', 'attendance_affective_psychomotor.registration_id', 'registrations.id')
-                ->where('user_id', $request->user_id)->delete();
-            $reg = Registration::where('user_id', $request->user_id)->get();
-            Attendance::whereIn('registration_id', array_column($reg->toArray(), 'id'))->delete();
-            CourseRegistration::whereIn('registration_id', array_column($reg->toArray(), 'id'))->delete();
-            $registration = Registration::where('user_id', $request->user_id)->first();
+                $user->delete();
+            });
 
-            DB::table("result_comments")->where('registration_id', $registration->id)->delete();
-
-            Student::where('user_id', $request->user_id)->delete();
-
-            $registration->delete();
-            $user->delete();
-        });
-
-        return response()->json(['status' => true, 'message' => "Student deleted Successfully"]);
+            return response()->json(['status' => true, 'message' => "Student deleted Successfully"]);
+        } catch (\Throwable $th) {
+        	//throw $th;
+        	return $th->getMessage();
+        }
     }
 
     public function remove_from_class(Request $request)
