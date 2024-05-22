@@ -580,6 +580,33 @@ class BeceController extends Controller
 
         return $history;
     }
+    public function fetch_bece_school_payment_history_students(Request $request, $school_id, $batch_id)
+    {
+        $history = NewTransaction::join('teachers as t', 't.user_id', 'new_transactions.user_id')
+            ->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+            ->join('users', 'users.id', 'new_transactions.paid_for')
+            ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+            ->where(['t.school_id' => $school_id, 'batch_id' => $batch_id])
+            ->whereIn('pn.id', [1, 3])
+            ->select(
+                'users.fname as fname',
+                'users.lname as lname',
+                'users.mname as mname',
+                'users.image as image',
+                'users.sex as sex',
+                'users.userid as userid',
+                'new_transactions.*',
+                'new_transactions.amount_paid as amount',
+                DB::raw('SUM(amount_paid) as calculated_amount'),
+                'expected_amount',
+                DB::raw('COUNT(paid_for) as no_of_student'),
+                'pn.name'
+            )
+            ->groupBy('users.id')->get();
+        // $history = Transaction::where('transactionable_id', $user_id)->get();
+
+        return $history;
+    }
 
     public function callback(Request $request)
     {
