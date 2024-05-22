@@ -76,7 +76,10 @@
                       <td>{{ his.batch_id }}</td>
                       <td>{{ his.name }}</td>
                       <td>₦{{ his.expected_amount.toLocaleString() }}</td>
-                      <td>₦{{ his.amount.toLocaleString() }}</td>
+                      <td v-if="his.amount != ''">
+                        ₦{{ his.amount.toLocaleString() }}
+                      </td>
+                      <td v-if="his.amount == ''">-</td>
                       <td>{{ his.no_of_student.toLocaleString() }}</td>
                       <td>{{ his.transaction_date }}</td>
                       <td>
@@ -115,6 +118,21 @@
                                   class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
                                 ></i>
                                 <span>Check Status</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                tabindex="0"
+                                class="dropdown-item"
+                                @click="
+                                  $bvModal.show('view-student');
+                                  ViewPayment(his.batch_id);
+                                "
+                              >
+                                <i
+                                  class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
+                                ></i>
+                                <span>View Learners Paid For</span>
                               </button>
                               <!-- <button
                                 type="button"
@@ -170,6 +188,14 @@
       <POS :my_modal="this.$bvModal" :transaction="current_transaction" />
     </b-modal>
     <!-- END create Application modal -->
+    <!-- create Application modal -->
+    <b-modal id="view-student" size="xl" hide-footer title=" Learners Paid For">
+      <ViewAllStudentPaidFor
+        :my_modal="this.$bvModal"
+        :students_history="students_history"
+      />
+    </b-modal>
+    <!-- END create Application modal -->
   </div>
 </template>
 
@@ -177,6 +203,7 @@
 import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
 import POS from "./partials/POS";
+import ViewAllStudentPaidFor from "./partials/ViewAllStudentPaidFor.vue";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import {
   faTrashAlt,
@@ -205,6 +232,7 @@ export default {
   components: {
     PageTitle,
     POS,
+    ViewAllStudentPaidFor,
     "font-awesome-icon": FontAwesomeIcon,
     VueElementLoading,
   },
@@ -216,6 +244,7 @@ export default {
       loading: false,
       history: {},
       current_transaction: {},
+      students_history: {},
     };
   },
   methods: {
@@ -256,6 +285,25 @@ export default {
         })
         .catch((err) => {
           this.$swal("Error", err.response.data.message, "error");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+    ViewPayment(data) {
+      this.loading = true;
+      axios
+        .post(
+          route(
+            "learners_enrollment.bece.client.fetch_bece_school_payment_history_students",
+            { school_id: this.$page.props.auth.school.id, batch_id: data }
+          )
+        )
+        .then((res) => {
+          this.students_history = res.data;
+        })
+        .catch((err) => {
+          this.$swal("Error", "Network Issue.Pls try again ", "error");
         })
         .finally(() => {
           this.loading = false;

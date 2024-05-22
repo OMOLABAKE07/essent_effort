@@ -2428,7 +2428,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
 
                 Route::prefix('payment')->name('payment.')->group(function () {
                     Route::get('/determine_pay/{applicant_id}', [ScreeningTestController::class, 'determinMyPayable'])->name('get_my_payables');
-                    Route::get('/history/{applicant_id}', [ScreeningTestController::class, 'myPaymentHistory'])->name('get_my_pay_history');
+                    Route::post('/history/{applicant_id}', [ScreeningTestController::class, 'myPaymentHistory'])->name('get_my_pay_history');
                 });
             });
         });
@@ -2668,6 +2668,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
                 Route::post('/import/{school_id}', [NewBeceController::class, 'import'])->name('import');
                 Route::post('/remove/{bece_id}', [NewBeceController::class, 'remove'])->name('remove');
                 Route::post('/payment/{payment_schedule_id}', [NewBeceController::class, 'make_payment_bece'])->name('payment');
+                Route::post('/get_approved_student_payment_bece/{payment_schedule_id}', [NewBeceController::class, 'get_approved_student_payment_bece'])->name('payment_student_approve');
                 Route::post('/callback/payment', [NewBeceController::class, 'callback'])->name('pay_callback');
                 Route::get('/payment-history/{id}', [BECEController::class, 'history'])->name('pay_history');
                 Route::get('/school-payment-history', [NewBeceController::class, 'school_history'])->name('school_pay_history');
@@ -2682,6 +2683,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
                 Route::get('/form/{applicant_id}', [BECEController::class, 'form'])->name('form_index');
                 Route::post('/history/fetch/{user_id}', [BECEController::class, 'fetch_bece_payment_history'])->name('fetch_bece_payment_history');
                 Route::post('/history/fetch-school/{school_id}', [NewBeceController::class, 'fetch_bece_school_payment_history'])->name('fetch_bece_school_payment_history');
+                Route::post('/history/fetch-school-students/{school_id}/{batch_id}', [NewBeceController::class, 'fetch_bece_school_payment_history_students'])->name('fetch_bece_school_payment_history_students');
                 Route::get('/receipt/{batch_id}', [BECEController::class, 'beceReceiptNew'])->name('receipt');
 
                 Route::prefix("pos-verify")->name("pos-verify.")->group(function () {

@@ -259,7 +259,7 @@ export default {
               $data &&
               $data.tranasction_response &&
               $data.tranasction_response.tranaction.amount_paid,
-            revenue_head_code: "REV_539474707718",
+            revenue_head_code: "REV_363162391514",
           },
         ],
         callback: function (response) {
