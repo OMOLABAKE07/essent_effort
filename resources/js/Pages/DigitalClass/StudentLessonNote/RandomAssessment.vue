@@ -448,7 +448,8 @@ export default {
             this.correctAnswer = true;
             this.nextQuestion();  // Proceed to next question if the answer is correct
           } else {
-            // toastr["error"]("Wrong answer, please try again.", "Error");
+            toastr["error"]("Wrong answer, please try again.", "Error");
+            
             this.correctAnswer = false;
           }
           // No need to call getQuiz() unless you want to refresh quiz data

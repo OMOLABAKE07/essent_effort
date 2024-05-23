@@ -910,7 +910,7 @@ export default {
         this.fetchMoestLgas()
         this.toggleLessonNotes(0)
         this.recordVisit()
-
+        console.log(this.lesson, 333);
 
         this.showModal3 = true
         this.saveReadingMode()
