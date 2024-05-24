@@ -97,7 +97,7 @@ class PrivateTransferController extends Controller
             $prev_sch = School::where('school_code', $prev_sch_code)->first();
             if (is_null($prev_sch)) return response()->json(['message' => 'Previous school does not exist'], 500);
         }
-        
+
         if (!is_null($request->learner_id)) {
             $userid = User::where('userid', $request->learner_id)->first();
             if (is_null($userid))  return response()->json(['message' => 'user does not exist'], 500);
@@ -127,7 +127,7 @@ class PrivateTransferController extends Controller
         if ($prev_sch_id === $current_sch_id) {
             return response()->json(['message' => 'Cannot transfer to the same school'], 400);
         }
-       
+
 
         $quick_transfer = PrivateTransfer::create([
             'user_id' => $request->user_id ?? $userid->id,

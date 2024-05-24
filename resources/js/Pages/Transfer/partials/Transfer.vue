@@ -93,7 +93,7 @@
                         details.class_school &&
                         details.class_school.class_description[0]
                           .class_programme[0].programme[0].name
-                      }}) =======
+                      }})
                     </th>
 
                     <th
