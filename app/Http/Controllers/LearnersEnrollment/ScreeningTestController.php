@@ -648,7 +648,8 @@ class ScreeningTestController extends Controller
             ->join('class_programmes', 'class_programmes.id', 'class_descriptions.class_programme_id')
             ->join('classes', 'classes.id', 'class_programmes.classes_id')
             ->select('registrations.*', 'classes.*', 'class_programmes.classes_id')
-            ->where('session_term_id', $active_session->id - 1)->where('users.userid', $learner_id)->first();
+            // ->where('session_term_id', $active_session->id - 1)->where('users.userid', $learner_id)->first();
+            ->where('session_term_id', $active_session->id)->where('users.userid', $learner_id)->first();
 
 
         if ($student && $student->classes_id != '10') {

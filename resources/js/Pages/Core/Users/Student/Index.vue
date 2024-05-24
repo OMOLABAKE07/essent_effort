@@ -519,7 +519,7 @@
     <!-- create Application modal -->
     <b-modal id="add-student" size="lg" hide-footer title="Add Learner's To Class">
       <AddStudentToClass :my_modal="this.$bvModal" @student_added="
-      getPaginatedStudents(filters);
+      getPaginatedStudents(filters, currentpg);
     getAnalytics(filters);
     " />
     </b-modal>
@@ -527,7 +527,7 @@
     <!-- create Application modal -->
     <b-modal id="edit-student" size="lg" hide-footer title="Edit Student">
       <EditStudent :my_modal="this.$bvModal" :data="edit_student" @updated="
-      getPaginatedStudents(filters);
+      getPaginatedStudents(filters, currentpg);
     getAnalytics(filters);
     " />
     </b-modal>
@@ -883,7 +883,7 @@ export default {
               if (res.data.status) {
                 toastr.success("Operation Successful", "success");
                 this.loading = false;
-                this.getPaginatedStudents(this.filters);
+                this.getPaginatedStudents(this.filters, this.currentpg);
               } else {
                 this.$swal("Error", res.data.message, "error");
               }
@@ -894,7 +894,7 @@ export default {
             })
             .finally(() => {
               this.loading = false;
-              this.getPaginatedStudents(this.filters);
+              this.getPaginatedStudents(this.filters, this.currentpg);
             });
         } else {
           this.$swal("Cancelled", "Operation Cancelled", "info");
@@ -927,7 +927,7 @@ export default {
             })
               .then((res) => {
                 toastr.success("Operation Successful", "success");
-                this.getPaginatedStudents(this.filters);
+                this.getPaginatedStudents(this.filters, this.currentpg);
                 this.closeMe();
               })
               .catch((err) => {
@@ -981,7 +981,7 @@ export default {
           })
             .then((res) => {
               toastr.success("Operation Successful", "success");
-              this.getPaginatedStudents(this.filters);
+              this.getPaginatedStudents(this.filters, this.currentpg);
               this.closeMe();
             })
             .catch((err) => {
@@ -1142,12 +1142,12 @@ export default {
     },
     showSchoolInfo() {
       this.getAnalytics(this.filters);
-      this.getPaginatedStudents(this.filters);
+      this.getPaginatedStudents(this.filters, this.currentpg);
     },
   },
   created() {
     eventBus.$on("updateImg", () => {
-      this.getPaginatedStudents(this.filters);
+      this.getPaginatedStudents(this.filters, this.currentpg);
       // location.reload();
     });
   },
