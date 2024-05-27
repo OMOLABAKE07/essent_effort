@@ -136,19 +136,45 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Term</span>
               </div>
-              <select class="form-control custom-select">
+              <select
+                class="form-control custom-select"
+                v-model="filter.sessTermId"
+                @change="getSchoolProgrammes(filter.sessTermId)"
+              >
                 <option value="">-- Select Term --</option>
-                <!-- v-model="filter.sessTermId" -->
-                <!-- <option
+                <option
                   v-for="term in sesTermAll"
                   :key="term.id"
                   :value="term.id"
                 >
                   {{ term.term_name }}
-                </option> -->
+                </option>
               </select>
             </div>
           </div>
+
+          <div class="col-md-3 mb-2">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Prog.</span>
+              </div>
+              <select
+                class="form-control custom-select"
+                v-model="filter.progId"
+                @change="getClasses(filter.progId)"
+              >
+                <option value="">--Select Programme--</option>
+                <option
+                  v-for="prog in school_programmes"
+                  :key="prog.id"
+                  :value="prog.id"
+                >
+                  {{ prog.name }}
+                </option>
+              </select>
+            </div>
+          </div>
+
           <div class="col-md-3 mb-2">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -157,17 +183,19 @@
                 </span>
                 <span class="input-group-text" v-else>Class</span>
               </div>
-              <select class="form-control custom-select">
-                <!-- v-model="filter.classDescId"
-                @change="getSubject(filter.classDescId)" -->
+              <select
+                class="form-control custom-select"
+                v-model="filter.classDescId"
+                @change="getSubject(filter.classDescId)"
+              >
                 <option value="">-- Select Class --</option>
-                <!-- <option
+                <option
                   v-for="class_desc in class_descriptions"
-                  :key="class_desc.id"
-                  :value="class_desc.id"
+                  :key="class_desc.class_id"
+                  :value="class_desc.class_id"
                 >
                   {{ class_desc.name }}
-                </option> -->
+                </option>
               </select>
             </div>
           </div>
@@ -179,42 +207,53 @@
                 </span>
                 <span class="input-group-text" v-else>Subject</span>
               </div>
-              <select class="form-control custom-select">
-                <!-- v-model="filter.subjectId" -->
+              <select
+                class="form-control custom-select"
+                v-model="filter.subjectId"
+              >
                 <option value="">-- Select Subject --</option>
-                <!-- <option
+                <option
                   v-for="subj in subjects"
-                  :key="subj.subject_id"
-                  :value="subj.subject_id"
+                  :key="subj.sub_id"
+                  :value="subj.sub_id"
                 >
                   {{ subj.subject_name }}
-                </option> -->
+                </option>
               </select>
             </div>
           </div>
-          <div class="col-md-2 mb-2">
+          <div class="col-md-3 mb-2">
             <div class="input-group">
               <div class="input-group-prepend">
-                <span class="input-group-text" v-if="getSubjectLoading == true">
+                <span class="input-group-text" v-if="getWeekLoading == true">
                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                 </span>
                 <span class="input-group-text" v-else>Week</span>
               </div>
-              <select class="form-control custom-select">
-                <!-- v-model="filter.subjectId" -->
-                <option value="">-- Select Subject --</option>
-                <!-- <option
-                  v-for="subj in subjects"
-                  :key="subj.subject_id"
-                  :value="subj.subject_id"
-                >
-                  {{ subj.subject_name }}
-                </option> -->
+              <select
+                class="form-control custom-select"
+                v-model="filter.weekId"
+              >
+                <option value="">-- Select Weeks --</option>
+                <option v-for="wk in weeks" :key="wk.id" :value="wk.id">
+                  {{ wk.week_name }}
+                </option>
               </select>
             </div>
           </div>
           <div class="col-md-1 mb-2 d-flex align-items-center">
-            <button class="btn btn-sm btn-alternate btn-block">FETCH</button>
+            <button
+              v-if="
+                filter.sessTermId &&
+                filter.progId &&
+                filter.subjectId &&
+                filter.classDescId &&
+                filter.weekId
+              "
+              class="btn btn-sm btn-alternate btn-block"
+            >
+              FETCH
+            </button>
           </div>
         </div>
         <div class="row">
@@ -236,7 +275,7 @@
                     </div>
                     <div class="col-md-6 mb-2">
                       <div class="brownish p-2">
-                        <span>No of Student That Accessed Note  : 54</span>
+                        <span>No of Student That Accessed Note : 54</span>
                       </div>
                     </div>
                     <!-- <div class="col-md-2"></div> -->
@@ -570,7 +609,7 @@
                       </thead>
                     </table>
                   </div>
-                  <div class="col-md-6">
+                  <div class="col-md-6 mb-3">
                     <table
                       class="table table-responsive-sm table-sm scheme-table table-striped table-bordered table-hover"
                     >
@@ -664,10 +703,10 @@ export default {
       subschid: this.$cookies.get("current_sub_school"),
       filter: {
         classDescId: "",
-        term_id: "",
         subjectId: "",
         progId: "",
         sessTermId: "",
+        weekId: "",
       },
       sesTermAll: "",
       class_descriptions: {},
@@ -675,8 +714,12 @@ export default {
       selectedClass: "",
       selectedSubj: "",
       selectedProg: "",
+      selectedWeek: "",
       groupedScheme: {},
       topicFilter: {},
+      school_programmes: {},
+      getWeekLoading: false,
+      weeks: {},
       chatoptions: {
         layout: {
           padding: {
@@ -718,7 +761,6 @@ export default {
       chartdata: {
         labels: ["topic1", "topic2", "topic3"],
         datasets: [
-         
           {
             label: "Topic",
             backgroundColor: "RGBA(0,254,0,0.32)",
@@ -728,7 +770,7 @@ export default {
             hoverBorderColor: "RGBA(0,255,0,0.99)",
             borderCapStyle: "round",
             data: [40, 20, 12],
-          }
+          },
         ],
       },
       // chartOptions: {
@@ -747,6 +789,44 @@ export default {
     };
   },
   methods: {
+    getClasses() {
+      this.filter.classDescId = "";
+      this.getClassesLoading = true;
+
+      axios
+        .get(
+          "/digital_class/teacher_lesson_note/get_class_only/" +
+            this.filter.progId
+        )
+        .then((res) => {
+          this.class_descriptions = res.data.data;
+        })
+        .catch((err) => {
+          swal("Error", this.getMessage("failedMessage"), "error");
+        })
+        .finally(() => {
+          this.getClassesLoading = false;
+        });
+    },
+
+    getSubject() {
+      // this.filter.subjectId = "";
+      this.getSubjectLoading = true;
+      axios
+        .get(
+          "/digital_class/teacher_lesson_note/get_class_subject_only/" +
+            this.filter.classDescId
+        )
+        .then((res) => {
+          this.subjects = res.data.data;
+        })
+        .catch((err) => {
+          //   swal("Error", this.getMessage("failedMessage"), "error");
+        })
+        .finally(() => {
+          this.getSubjectLoading = false;
+        });
+    },
     // //func to get scheme
     // getScheme(filters = null, url = false) {
     //   this.schemeLoading = true;
@@ -773,12 +853,23 @@ export default {
     // },
     //show edit scheme modal
     // Get all Term
+    getSchoolProgrammes() {
+      axios
+        .get(
+          "/digital_class/teacher_lesson_note/get_all_programmes/" +
+            this.filter.sessTermId
+        )
+        .then((res) => {
+          this.school_programmes = res.data.data;
+        });
+    },
     getAllTerm() {
       this.loading = true;
       axios
         .get(this.route("api.get_term"))
         .then((res) => {
           this.sesTermAll = res.data;
+          this.getSchoolProgrammes();
         })
         .catch((err) => {
           this.$swal("Error", "Error", "error");
@@ -787,39 +878,52 @@ export default {
           this.loading = false;
         });
     },
-    getClasses() {
-      this.filter.classDescId = "";
-      this.getClassesLoading = true;
+
+    checkDropdownsFilled() {
+      if (
+        this.selectedTerm !== "" &&
+        this.selectedClass !== "" &&
+        this.selectedSubj !== "" &&
+        this.weeks !== ""
+      ) {
+        this.allDropdownsFilled = true;
+      } else {
+        this.allDropdownsFilled = false;
+      }
+    },
+    loadWeeks() {
+      this.getWeekLoading = true;
 
       axios
-        .get("/api/classes/" + this.filter.progId)
-        .then((res) => {
-          this.class_descriptions = res.data.data;
+        .get("/digital_class/student_lesson_note/weeks")
+        .then((response) => {
+          this.weeks = response.data;
         })
-        .catch((err) => {
-          swal("Error", this.getMessage("failedMessage"), "error");
+        .catch((error) => {
+          this.loading = false;
         })
-        .finally(() => {
-          this.getClassesLoading = false;
-        });
+        .finally(() => (this.getWeekLoading = false));
     },
 
-    // getSubject() {
-    //   this.filter.subjectId = "";
-    //   this.getSubjectLoading = true;
+    reloadData() {
+      this.getAllTerm();
+      this.getSchoolProgrammes();
+    },
+
+    // getWeeks() {
+    //   this.loading = true;
     //   axios
-    //     .get("/api/programme-subject/" + this.filter.progId)
+    //     .get(this.route("digital_class.scheme_of_work.get_weeks"))
     //     .then((res) => {
-    //       this.subjects = res.data.data;
+    //       this.schemeWeeks = res.data;
     //     })
     //     .catch((err) => {
-    //       //   swal("Error", this.getMessage("failedMessage"), "error");
+    //       this.$swal("Error", "Error", "error");
     //     })
     //     .finally(() => {
-    //       this.getSubjectLoading = false;
+    //       this.loading = false;
     //     });
     // },
-
     getData() {
       this.selectedTerm = this.sesTermAll.filter(
         (e) => e.id == this.filter.sessTermId
@@ -833,38 +937,7 @@ export default {
       this.selectedProg = this.school_programmes.filter(
         (e) => e.id == this.filter.progId
       );
-    },
-
-    checkDropdownsFilled() {
-      if (
-        this.selectedTerm !== "" &&
-        this.selectedClass !== "" &&
-        this.selectedSubj !== ""
-      ) {
-        this.allDropdownsFilled = true;
-      } else {
-        this.allDropdownsFilled = false;
-      }
-    },
-
-    reloadData() {
-      this.getAllTerm();
-      this.getSchoolProgrammes();
-    },
-
-    getWeeks() {
-      this.loading = true;
-      axios
-        .get(this.route("digital_class.scheme_of_work.get_weeks"))
-        .then((res) => {
-          this.schemeWeeks = res.data;
-        })
-        .catch((err) => {
-          this.$swal("Error", "Error", "error");
-        })
-        .finally(() => {
-          this.loading = false;
-        });
+      this.selectedWeek = this.weeks.filter((e) => e.id == this.filter.weekId);
     },
   },
 
@@ -877,12 +950,14 @@ export default {
     selectedProg: "checkDropdownsFilled",
     selectedClass: "checkDropdownsFilled",
     selectedSubj: "checkDropdownsFilled",
+    selectedWeek: "checkDropdownsFilled",
   },
   mounted: function () {
     this.reloadData();
     this.filter.sessTermId = this.$page.props.active_session.term_id;
     this.checkDropdownsFilled();
-    this.getWeeks();
+    // this.getWeeks();
+    this.loadWeeks();
   },
 };
 </script>
