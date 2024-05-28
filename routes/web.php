@@ -159,6 +159,7 @@ use App\Models\SchoolClassQuota;
 */
 
 // Route::get('/neco_test', [HomeController::class, 'fetch_neco_test'])->name('neco_test');
+Route::get('/update-teacher-school-migration', [ScriptController::class, 'updateTeacherMigrationSchool'])->name('update.teacher.school.migration');
 Route::get('/upload-csv', [ScriptController::class, 'uploadCsv'])->name('upload.csv');
 Route::get('update-applicant', [ScriptController::class, 'update_applicant'])->name('update-applicant');
 Route::get('/update-teach_teacher', [ScriptController::class, 'moveTeachUsersToUsersTable'])->name('upload.moveTeachUsersToUsersTable');
