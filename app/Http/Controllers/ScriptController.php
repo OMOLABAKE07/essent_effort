@@ -19,7 +19,10 @@ use App\Models\School;
 use App\Models\SchoolClassQuota;
 use App\Models\ScreeningTestApplicantPlacement;
 use App\Models\ScreeningTestApplicant;
+use App\Models\StaffTransfer;
+use App\Models\TeacherSchool;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
@@ -27,43 +30,69 @@ use Spatie\Permission\Models\Role;
 
 class ScriptController extends Controller
 {
-    public function update_applicant(Request $request)  {
-        
-        $applicant = Applicant::where('id',$request->id)
-        ->where('form_submit_status','completed')
-        ->where('space_deduction_done',1)
-        ->whereNull('prev_sch_id')
-        ->first();
-        
 
-        if(is_null($applicant)){
-           return response()->json(['message' => 'Applicant Not Exist'],500);
+    public function updateTeacherMigrationSchool()
+    {
+        try {
+            $session_term_id = getActiveSessionTerm()->id;
+
+            $session_term_session_id = getActiveSessionTerm()->session_id;
+
+            TeacherSchool::without('user')->where(['session_term_id' => $session_term_id, 'is_updated' => 'no'])
+                ->chunk(200, function (Collection $teacher_school) use ($session_term_session_id, $session_term_id) {
+                    foreach ($teacher_school as $key => $value) {
+                        $staff_transfer = StaffTransfer::where(['user_id' => $value->user_id, 'session_id' => $session_term_session_id])->first();
+                        if ($staff_transfer) {
+                            TeacherSchool::where(['session_term_id' => $session_term_id, 'user_id' => $value->user_id])->update([
+                                'school_id' => $staff_transfer->new_school,
+                                'is_updated' => 'yes'
+                            ]);
+                        }
+                    }
+                });
+            dd("Update successful");
+        } catch (\Exception $th) {
+            return  $th->getMessage();
         }
-        
-       $user = User::create([
+    }
+    public function update_applicant(Request $request)
+    {
+
+        $applicant = Applicant::where('id', $request->id)
+            ->where('form_submit_status', 'completed')
+            ->where('space_deduction_done', 1)
+            ->whereNull('prev_sch_id')
+            ->first();
+
+
+        if (is_null($applicant)) {
+            return response()->json(['message' => 'Applicant Not Exist'], 500);
+        }
+
+        $user = User::create([
             'fname' => $request->fname,
-           'lname' => $request->lname,
+            'lname' => $request->lname,
             'mname' => $request->mname,
             'password' => bcrypt(12345678),
             'user_type_id' => 4
         ]);
-        
-            
-            if(!$user){
-                return response()->json(['message' =>'Failed to create User'],200);
-            }
-            
-            $applicant->fname = $user->fname;
-            $applicant->lname = $user->lname;
-            $applicant->mname = $user->mname;
-            $applicant->user_id = $user->id;
-            $applicant->learner_id = null;
-            
-            $applicant->save();
-        
-            if($applicant){
-                return response()->json(['message' =>'updated successfully'],200);
-            }
+
+
+        if (!$user) {
+            return response()->json(['message' => 'Failed to create User'], 200);
+        }
+
+        $applicant->fname = $user->fname;
+        $applicant->lname = $user->lname;
+        $applicant->mname = $user->mname;
+        $applicant->user_id = $user->id;
+        $applicant->learner_id = null;
+
+        $applicant->save();
+
+        if ($applicant) {
+            return response()->json(['message' => 'updated successfully'], 200);
+        }
     }
     public function changeClassScript(Request $request)
     {
@@ -716,11 +745,10 @@ class ScriptController extends Controller
                 $user->lga->lganame ?? null, getSubjectName($subjects, $user->teach_qualification->major_subject_id),
                 getSubjectName($subjects, $user->teach_qualification->minor_subject_id), $user->teach_qualification->years_of_experience ?? null, ...$temp_arr
             ]);
-            
+
             DB::table('users')
-            ->where('userid', $user->userid)
-            ->update(['updated_teach' => 1]);
-            
+                ->where('userid', $user->userid)
+                ->update(['updated_teach' => 1]);
         }
         // Close the file stream
         fclose($file);
