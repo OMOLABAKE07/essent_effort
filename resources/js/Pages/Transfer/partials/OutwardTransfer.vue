@@ -345,7 +345,10 @@
                   </tbody>
                 </table>
                 <div class="card-footer">
-                  <pagination :links="quickTransfer && quickTransfer.links" v-on:fetchDataFrom="getNextPage($event)">
+                  <pagination
+                    :links="quickTransfer && quickTransfer.links"
+                    v-on:fetchDataFrom="getNextPage($event)"
+                  >
                   </pagination>
                 </div>
               </div>
@@ -382,7 +385,7 @@ export default {
     "font-awesome-icon": FontAwesomeIcon,
     VueElementLoading,
     "v-select": vSelect,
-    Pagination
+    Pagination,
   },
   data: () => ({
     heading: " OUTWARD STUDENT TRANSFER",
@@ -414,10 +417,10 @@ export default {
         let uri = url
           ? url
           : this.route("transfer.outward_history", {
-            school_id: school_id,
-          });
+              school_id: school_id,
+            });
         axios
-          .post(uri, this.filters)
+          .post(uri, { filters: this.filters })
           .then((res) => {
             this.quickTransfer = res.data.data;
             this.loading = false;

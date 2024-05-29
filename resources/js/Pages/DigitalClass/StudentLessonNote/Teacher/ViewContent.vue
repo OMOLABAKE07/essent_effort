@@ -38,16 +38,15 @@
                       <button class="p-2" style="font-size: 12px;
                            background: #7db117 !important;
                             color: #f8f8f8;
-                            border-radius: 4px;"  @click="downloadNote">
+                            border-radius: 4px;" @click="downloadNote">
                         <!-- <inertia-link href="/digital_class/student_lesson_note/subject_assessment" class="text-dark"
                           style="text-decoration: none"> -->
-                          
+
                         <i class="fa fa-download mr-2"></i>Download Note
                         <!-- </inertia-link> -->
                       </button>
                     </div>
-                    <inertia-link
-                    class="ml-auto"
+                    <inertia-link class="ml-auto"
                       :href="`/digital_class/teacher_lesson_note/show_quiz_report/?weekId=${lesson_note.week_id}&sessTermId=${sessTermId}&classDescId=${lesson_note.class_description_id}&progId=${lesson_note.prog_ig}&subjectId=${lesson_note.subject_id}&topic=${lesson_note.topic}`"
                       style="text-decoration: none;">
                       <div class="ml-auto">
@@ -73,7 +72,7 @@
                   </div>
                   <div class="card-body px-3">
                     <div class="row">
-                      <div class="col-md-12">
+                      <div class="col-md-8">
                         <div class="card">
                           <div class="card-body">
                             <div class="row">
@@ -351,6 +350,54 @@
                           </div>
                         </div>
                       </div>
+                      <div class="col-md-4">
+                        <!-- <div class="card mb-3">
+                          <div class="p-3 text-center">
+                            <div class="btn btn-success py-2 px-5" style="font-size: 15px; font-weight: 700;" @click="proceedToNextLesson" >
+                              Go to Next Lesson <i class="fa fa-arrow-right mr-2"></i>
+                            </div>
+                          </div>
+                        </div> -->
+
+                        <div class="">
+                          <div class="card mb-3" v-if="user_type === 1">
+                            <div class="card-body">
+                              <div class="row">
+                                <div class="col-md-12 mb-3">
+                                  <div class="input-group">
+                                    <div class="input-group-prepend">
+                                      <span class="input-group-text">School LGA</span>
+                                    </div>
+                                    <select class="form-control custom-select" v-model="filters.lga"
+                                      @change="getSchool(filters)">
+                                      <option value="">--Choose LGA--</option>
+                                      <option v-for="lga in lgas" :value="lga.id" :key="lga.id">{{ lga.lganame
+                                        }}
+                                      </option>
+                                    </select>
+                                  </div>
+                                </div>
+                                <div class="col-md-12 mb-2">
+                                  <span v-if="schoolLoading == true">
+                                    <i class="fa fa-spinner fa-pulse fa-1x"></i>
+                                  </span>
+                                  <span>
+                                    <v-select label="school_name" v-model="filters.school_id" :options="schools"
+                                      @input="showSchoolInfo(filters);"></v-select>
+                                  </span>
+                                </div>
+                                <div class="col-md-4 mb-2 d-flex align-items-center">
+                                  <button class="btn btn-sm btn-alternate btn-block" @click=fetchData>
+                                    FETCH
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <Forum :modelID="lesson_note.id" :model="'lessonNote'" :sendChat="false"></Forum>
+                        </div>
+
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -368,7 +415,7 @@
     </transition>
   </div>
 </template>
-    
+
 <script>
 import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
@@ -380,6 +427,7 @@ import Spinner from "vue-spinkit";
 import toastr from "toastr";
 import Note from "./Note";
 // import Forum from "./StudentForum/Index.vue";
+import Forum from "../StudentForum/Index.vue";
 
 import Trend from "vuetrend";
 import Tabs from "vue-tabs-with-active-line";
@@ -427,62 +475,12 @@ export default {
     Spinner,
     Tabs,
     Note,
-    // Forum,
+    Forum,
     "v-select": vSelect,
   },
   layout: (h, page) => h(Main, [page]),
   data() {
     return {
-      // lesson: {
-      //   // Fake note data
-      //   content: {
-      //     word: "Lorem ipsum dolor sit amet, consectetur adipiscing elit...",
-      //   },
-      // },
-      // forumData: [
-      //   {
-      //     user: "User1",
-      //     message: "This is a fake forum message.",
-      //   },
-      //   {
-      //     user: "User2",
-      //     message: "Another fake forum message.",
-      //   },
-      // ],
-      // weeks: [
-      //   {
-      //     title: "Week 1: Source of Document",
-      //     showLessonNotes: false,
-      //     lessonNotes: [
-      //       "You must finish the previous assessment before you can assess the next.",
-      //       "Note: You must finish the previous assessment before you can assess the next.",
-      //     ],
-      //   },
-      //   {
-      //     title: "Week 2: Source of Document",
-      //     showLessonNotes: false,
-      //     lessonNotes: [
-      //       "You must finish the previous assessment before you can assess the next.",
-      //       "Note: You must finish the previous assessment before you can assess the next.",
-      //     ],
-      //   },
-      //   {
-      //     title: "Week 3: Source of Document",
-      //     showLessonNotes: false,
-      //     lessonNotes: [
-      //       "You must finish the previous assessment before you can assess the next.",
-      //       "Note: You must finish the previous assessment before you can assess the next.",
-      //     ],
-      //   },
-      //   {
-      //     title: "Week 4: Source of Document",
-      //     showLessonNotes: false,
-      //     lessonNotes: [
-      //       "You must finish the previous assessment before you can assess the next.",
-      //       "Note: You must finish the previous assessment before you can assess the next.",
-      //     ],
-      //   },
-      // ],
 
       heading: "View Lesson Note content",
       // this.lesson.staff_subject.scheme_of_work.subject.subject_name,
@@ -520,7 +518,8 @@ export default {
       currentTab: "tab1",
       activeIndex: null,
       activeLessonIndex: null,
-      sessTermId: this.$page.props.active_session.term_id
+      sessTermId: this.$page.props.active_session.term_id,
+      user_type: this.$page.props.auth.user.user_type_id,
     };
   },
   metaInfo() {
@@ -539,62 +538,35 @@ export default {
       // Open a new window or tab to trigger the download
       window.open(noteUrl, '_blank');
     },
-    // toggleContent() {
-    //   const content = document.querySelector(".mobile-dropdown-content");
-    //   const overlay = document.querySelector(".mobile-overlay");
 
-    //   if (content.style.display === "none" || content.style.display === "") {
-    //     content.style.display = "block";
-    //     overlay.classList.add("active-overlay");
-    //   } else {
-    //     content.style.display = "none";
-    //     overlay.classList.remove("active-overlay");
-    //   }
-    // },
-    // toggleLessonNotes(index) {
-    //   this.weeks[index].showLessonNotes = !this.weeks[index].showLessonNotes;
-    //   this.activeIndex = index;
-    // },
-    // showLessonModal(lessonIndex) {
-    //   this.showModal = true;
-    //   this.activeLessonIndex = lessonIndex;
-    // },
-    // handleClick(newTab) {
-    //   var tab = newTab.replace("tab", "");
-    //   if (tab == "1") {
-    //     this.currentTab = newTab;
-    //   }
-    //   if (tab == "2") {
-    //     this.currentTab = newTab;
-    //   }
-    // },
-    // getSchool(filters = null) {
-    //   this.filters.school_id = {};
-    //   this.schools = [];
-    //   this.form.school_id = "";
-    //   let uri = this.route("core.structure.school.get");
+    getSchool(filters = null) {
+      this.filters.school_id = {};
+      this.schools = [];
+      this.form.school_id = "";
+      let uri = this.route("core.structure.school.get");
 
-    //   if (this.filters.lga) {
-    //     this.schoolLoading = true;
-    //     axios
-    //       .post(uri, { filters: filters })
-    //       .then((res) => {
-    //         this.schools = res.data.data;
-    //       })
-    //       .catch((err) => { })
-    //       .finally(() => {
-    //         this.schoolLoading = false;
-    //       });
-    //   }
-    // },
+      if (this.filters.lga) {
+        this.schoolLoading = true;
+        axios
+          .post(uri, { filters: filters })
+          .then((res) => {
+            this.schools = res.data.data;
+          })
+          .catch((err) => { })
+          .finally(() => {
+            this.schoolLoading = false;
+          });
+      }
+    },
 
-    // showSchoolInfo(data) {
-    //   this.sch_n = data.school_id.school_name;
-    //   this.form.school_id = data.school_id.id;
-    // },
-    // fetchData() {
-    //   eventBus.$emit("fetchMessages", this.form);
-    // },
+    showSchoolInfo(data) {
+      this.sch_n = data.school_id.school_name;
+      this.form.school_id = data.school_id.id;
+    },
+    fetchData() {
+      eventBus.$emit("fetchMessages", this.form);
+    },
+
   },
   mounted: function () {
   },
@@ -616,6 +588,3 @@ export default {
   }
 }
 </style>
-    
-    
-  
