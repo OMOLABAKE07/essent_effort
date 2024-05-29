@@ -2803,7 +2803,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
     });
     Route::prefix('lin_manager')->name('lin_manager.')->group(function () {
         Route::prefix('admin')->name('admin.')->group(function () {
-            Route::match(['get', 'post'], '/', [LinManagerController::class, 'index'])->name('index'); //->middleware('permission:lin_manager.admin');
+            Route::match(['get', 'post'], '/', [LinManagerController::class, 'index'])->name('index')->middleware('permission:lin_manager.admin');
             Route::post('/analytics', [LinManagerController::class, 'analytics'])->name('analytics');
             Route::post('/getschools', [LinManagerController::class, 'getSchools'])->name('getschools');
             Route::post('/getstudents', [LinManagerController::class, 'getStudents'])->name('getstudents');
