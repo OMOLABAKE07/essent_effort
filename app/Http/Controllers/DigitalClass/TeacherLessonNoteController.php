@@ -81,61 +81,116 @@ class TeacherLessonNoteController extends Controller
     {
         try {
 
-
             $user_id = Auth::user()->id;
             $active_session_term = getActiveSessionTerm();
             $term_id = $active_session_term->term_id ?? $request['filters']['sessTermId'];
             $progId = $request['filters']['progId'];
             $week_id = $request['filters']['weekId'];
             $subjectId = $request['filters']['subjectId'];
+            $classDescId = $request['filters']['classDescId'];
+
+
+
+            $get_classess = DB::table('subject_teachers as st')
+                ->join('session_terms as sesst', 'st.session_term_id', '=', 'sesst.id')
+                ->join('class_schools as cs', 'st.class_school_id', '=', 'cs.id')
+                ->join('class_descriptions as cd', 'cs.class_description_id', '=', 'cd.id')
+                ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
+                ->join('programmes as pr', 'cp.programme_id', '=', 'pr.id')
+                ->join('classes as cl', 'cp.classes_id', '=', 'cl.id')
+                ->where('st.user_id', $user_id)
+                ->where('cp.programme_id', $progId)
+                ->where('cd.id', $classDescId)
+                ->where('st.subject_id', $subjectId)
+                ->distinct()
+                ->select('cs.id as class_school_id')
+                ->first();
+
+
+
+            $registrations = DB::table('registrations')
+                ->where(['class_school_id' => $get_classess->class_school_id, 'session_term_id' => $active_session_term->id])
+                ->first();
+
+
+            // if ($registrations) {
+            //     $lesson_analytics = DB::table('scheme_of_works as schm')
+            //         ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', 'schm.id')
+            //         ->join('class_programmes as cp', 'cp.id', 'schm.class_programme_id')
+            //         ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
+            //         ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
+            //         ->leftJoin('reading_lesson_note_modes as rn', function ($q) use ($user_id) {
+            //             $q->on('rn.scheme_of_work_id', 'schm.id');
+            //             // ->where('rn.user_id', $user_id);
+            //         })
+            //         ->select(
+            //             'schm.week_id',
+            //             DB::raw('count(rn.scheme_of_work_id) as note_read_count'),
+            //             DB::raw('count(CASE WHEN ln.content IS NOT NULL THEN 1 END) as content_count'),
+            //         )
+            //         ->where([
+            //             'schm.week_id' => $week_id,
+            //             'cs.id' => $registrations->class_school_id,
+            //             'schm.term_id' => $term_id,
+            //             'schm.subject_id' => $subjectId
+            //         ])
+            //         ->get();
+            // }
+
+            // dd($lesson_analytics);
+            // return $lesson_analytics;
+
+
 
             // $registrations = DB::table('registrations')
             //     ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term->id])
             //     ->first();
+            if ($registrations) {
+                $scheme_of_work = DB::table('scheme_of_works as schm')
+                    ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', 'schm.id')
+                    ->join('class_programmes as cp', 'cp.id', 'schm.class_programme_id')
+                    ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
+                    ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
+                    ->leftJoin('reading_lesson_note_modes as rn', function ($q) {
+                        $q->on('rn.scheme_of_work_id', 'schm.id')
+                            ->on('rn.lesson_note_id', 'ln.id');
+                    })->leftJoin('quizzes as qz', function ($q) {
+                        $q->on('qz.scheme_of_work_id', 'schm.id')
+                            ->join('quiz_total_scores as qt', 'qt.quiz_id', 'qz.id')
+                            ->where('qz.status', 'active');
+                    })
+                    ->leftJoin('quizzes as qzs', function ($q) {
+                        $q->on('qzs.scheme_of_work_id', 'schm.id')
+                            ->where('qzs.status', 'active');
+                    })
+                    ->leftJoin('track_quiz_takens as tqt', function ($q) {
+                        $q->on('tqt.quiz_id', 'qz.id')
+                            ->on('tqt.scheme_of_work_id', 'schm.id')
+                            ->on('tqt.lesson_note_id', 'ln.id');
+                    })
+                    ->leftJoin('subjects as subj', 'subj.id', 'schm.subject_id')
+                    ->select(
+                        DB::raw('count(rn.scheme_of_work_id) as note_read_count'),
+                        DB::raw('count(DISTINCT schm.topic_reference_id) as total_topics'),
+                        DB::raw('count(schm.subtopic) as total_subtopic'),
+                        DB::raw('count(DISTINCT qzs.id) as total_assessment'),
+                        DB::raw('count(DISTINCT qz.id) as taken_assessment'),
+                        DB::raw('count(DISTINCT tqt.user_id) as total_student_took_assement'),
+                        DB::raw('count(DISTINCT rn.user_id) as total_student_accessed_note'),
+                        DB::raw('count(DISTINCT CASE WHEN ln.content IS NOT NULL THEN ln.id ELSE NULL END) as content_count'),
+                    )
 
-            $scheme_of_work = DB::table('scheme_of_works as schm')
-                ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', 'schm.id')
-                ->join('class_programmes as cp', 'cp.id', 'schm.class_programme_id')
-                ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
-                ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
-                ->leftJoin('reading_lesson_note_modes as rn', function ($q) use ($user_id, $week_id, $subjectId, $term_id) {
-                    $q->on('rn.scheme_of_work_id', 'schm.id')
-                        ->on('rn.lesson_note_id', 'ln.id');
-                    // ->where('schm.week_id', $week_id)
-                    // ->where('schm.subject_id', $subjectId)
-                    // ->where('schm.term_id', $term_id);
-                })->leftJoin('quizzes as qz', function ($q) use ($user_id, $week_id) {
-                    $q->on('qz.scheme_of_work_id', 'schm.id')
-                        ->join('quiz_total_scores as qt', 'qt.quiz_id', 'qz.id')
-                        // ->where('qt.week_id', $week_id)
-                        ->where('qz.status', 'active');
-                })
-                ->leftJoin('quizzes as qzs', function ($q) {
-                    $q->on('qzs.scheme_of_work_id', 'schm.id')
-                        ->where('qzs.status', 'active');
-                })
-                ->leftJoin('subjects as subj', 'subj.id', 'schm.subject_id')
-                ->select(
-                    DB::raw('count(rn.scheme_of_work_id) as note_read_count'),
-                    DB::raw('count(DISTINCT schm.topic_reference_id) as total_topics'),
-                    DB::raw('count(schm.subtopic) as total_subtopic'),
-                    DB::raw('count(DISTINCT qzs.id) as total_assessment'),
-                    DB::raw('count(DISTINCT qz.id) as taken_assessment'),
-                    DB::raw('count(DISTINCT CASE WHEN ln.content IS NOT NULL THEN ln.id ELSE NULL END) as content_count'),
-                    // DB::raw('count(CASE WHEN ln.content IS NOT NULL THEN 1 END) as content_count'),
-                )
+                    ->where([
+                        'schm.week_id' => $week_id,
+                        'schm.subject_id' => $subjectId,
+                        'cs.id' => $registrations->class_school_id,
+                        'schm.term_id' => $term_id
+                    ])
+                    ->groupBy('subj.id')
+                    ->orderByRaw('ISNULL(ln.content), subj.subject_name ASC')
+                    ->get();
+            }
 
-                ->where([
-                    'schm.week_id' => $week_id,
-                    'schm.subject_id' => $subjectId,
-                    // 'cs.id' => $registrations->class_school_id,
-                    'schm.term_id' => $term_id
-                ])
-                ->groupBy('subj.id')
-                ->orderByRaw('ISNULL(ln.content), subj.subject_name ASC')
-                ->get();
-
-            // dd($scheme_of_work);
             return $scheme_of_work;
         } catch (\Exception $e) {
             return $e->getMessage();
