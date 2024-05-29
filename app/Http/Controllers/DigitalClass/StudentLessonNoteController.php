@@ -315,9 +315,9 @@ class StudentLessonNoteController extends Controller
             'quiz_id' => $quiz->id,
             'scheme_of_work_id'=>$quiz->qz_scheme_of_work_id ])
             ->first();
-            // dd($track_quiz_taken);
+            // dd($quiz);
 
-            if ($track_quiz_taken && $track_quiz_taken->count > 1) {
+            if ($track_quiz_taken && $track_quiz_taken->count > 5) {
                 return Inertia::render('DigitalClass/StudentLessonNote/SubjectsAssessment', [
                     'userName' => $user->lname,
                     'subId' => $quiz->subject_id,
@@ -327,7 +327,8 @@ class StudentLessonNoteController extends Controller
                 return Inertia::render('DigitalClass/StudentLessonNote/StudentsQuiz', [
                     'scheme_of_work_id' => $scheme_of_work_id,
                     'quizProp' => $quiz,
-                    'sub_id' => $quiz->subject_id
+                    'sub_id' => $quiz->subject_id,
+                    'trackQuizTaken'=> $track_quiz_taken 
                 ]);
             }
 
@@ -661,6 +662,7 @@ class StudentLessonNoteController extends Controller
             $time->seconds =  gmdate('s', $diffTime);
             $time->save();
         }
+        // dd(gmdate('s', $diffTime));
 
         return [
             'seconds' => gmdate('s', $diffTime),
@@ -865,7 +867,6 @@ class StudentLessonNoteController extends Controller
             ->where('scheme_of_work_id', $request->input('scheme_of_work_id'))
             ->where('lesson_note_id', $request->input('lesson_note_Id'))
             ->first();
-            dd($rating );
 
         return response()->json(['rating' => $rating]);
     }
