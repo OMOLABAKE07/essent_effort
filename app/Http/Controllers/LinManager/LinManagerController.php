@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\Guardian;
 use App\Models\GuardianWard;
+use App\Models\StudentNumberManager;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -169,18 +170,18 @@ class LinManagerController extends Controller
 
 
 			$analytics = LinRequest::selectRaw('
-			SUM(CASE WHEN learner_id IS NULL  THEN 1 ELSE 0 END) as tot_lin_request,
-			SUM(CASE WHEN is_verified = "true" AND status = "approved" AND learner_id IS NULL THEN 1 ELSE 0 END) as tot_approved_lin,
-			SUM(CASE WHEN is_verified = "true" AND status = "pending" AND learner_id IS NULL  THEN 1 ELSE 0 END) as tot_pending_lin,
-			SUM(CASE WHEN is_verified = "false" AND status = "rejected" AND learner_id IS NULL THEN 1 ELSE 0 END) as tot_rejected_lin,
+			SUM(CASE WHEN lin_requests.learner_id IS NULL  THEN 1 ELSE 0 END) as tot_lin_request,
+			SUM(CASE WHEN lin_requests.is_verified = "true" AND lin_requests.status = "approved" AND lin_requests.learner_id IS NULL THEN 1 ELSE 0 END) as tot_approved_lin,
+			SUM(CASE WHEN lin_requests.is_verified = "true" AND lin_requests.status = "pending" AND lin_requests.learner_id IS NULL  THEN 1 ELSE 0 END) as tot_pending_lin,
+			SUM(CASE WHEN lin_requests.is_verified = "false" AND lin_requests.status = "rejected" AND lin_requests.learner_id IS NULL THEN 1 ELSE 0 END) as tot_rejected_lin,
 			CASE WHEN SUM(CASE WHEN learner_id IS NULL  THEN 1 ELSE 0 END)  = 0 THEN 0
-				ELSE ROUND((SUM(CASE WHEN is_verified = "true" AND status = "approved" AND learner_id IS NULL THEN 1 ELSE 0 END) / SUM(CASE WHEN learner_id IS NULL  THEN 1 ELSE 0 END) ) * 100)
+				ELSE ROUND((SUM(CASE WHEN lin_requests.is_verified = "true" AND lin_requests.status = "approved" AND lin_requests.learner_id IS NULL THEN 1 ELSE 0 END) / SUM(CASE WHEN lin_requests.learner_id IS NULL  THEN 1 ELSE 0 END) ) * 100)
 			END as tot_approved_lin_percentage,
-			CASE WHEN SUM(CASE WHEN learner_id IS NULL  THEN 1 ELSE 0 END) = 0 THEN 0
-				ELSE ROUND((SUM(CASE WHEN is_verified = "true" AND status = "pending" AND learner_id IS NULL  THEN 1 ELSE 0 END) / SUM(CASE WHEN learner_id IS NULL  THEN 1 ELSE 0 END) ) * 100)
+			CASE WHEN SUM(CASE WHEN lin_requests.learner_id IS NULL  THEN 1 ELSE 0 END) = 0 THEN 0
+				ELSE ROUND((SUM(CASE WHEN lin_requests.is_verified = "true" AND lin_requests.status = "pending" AND lin_requests.learner_id IS NULL  THEN 1 ELSE 0 END) / SUM(CASE WHEN lin_requests.learner_id IS NULL  THEN 1 ELSE 0 END) ) * 100)
 			END as tot_pending_lin_percentage,
-			CASE WHEN SUM(CASE WHEN learner_id IS NULL  THEN 1 ELSE 0 END)  = 0 THEN 0
-				ELSE ROUND((SUM(CASE WHEN is_verified = "false" AND status = "rejected" AND learner_id IS NULL THEN 1 ELSE 0 END) / SUM(CASE WHEN learner_id IS NULL  THEN 1 ELSE 0 END) ) * 100)
+			CASE WHEN SUM(CASE WHEN lin_requests.learner_id IS NULL  THEN 1 ELSE 0 END)  = 0 THEN 0
+				ELSE ROUND((SUM(CASE WHEN lin_requests.is_verified = "false" AND lin_requests.status = "rejected" AND lin_requests.learner_id IS NULL THEN 1 ELSE 0 END) / SUM(CASE WHEN lin_requests.learner_id IS NULL  THEN 1 ELSE 0 END) ) * 100)
 			END as tot_rejected_lin_percentage
 		');
 
@@ -588,121 +589,142 @@ class LinManagerController extends Controller
 
 	public function approveduplicate($student_id)
 	{
+		$student = LinRequest::where(['id' => $student_id])->first();
+		if (empty($student)) {
+			return response()->json(['message' => 'Student Does Not Exist'], 500);
+		}
+
+		$sch = School::where('school_code', $student->school_code)->first();
+		if (empty($sch)) {
+			return response()->json(['status' => false, 'message' => 'School Does Not Exist'], 500);
+		}
+
 		try {
-			$student = LinRequest::where(['id' => $student_id])->first();
-			if (empty($student)) {
-				return response()->json(['message' => 'Student Does Not Exist'], 500);
-			}
-			// $duplicate = studentNameResemblance($student->fname, $student->lname, $student->mname);
-			// if (count($duplicate)) {
-			// 	return response()->json(['message' => $student->lname . ' ' . $student->fname . ' ' . $student->mname . ' ' . 'already Exists'], 500);
-			// }
-			$apistatus = false;
+			$result = $this->performApproveDuplicate($student, $sch);
+			return $result;
+		} catch (\PDOException $e) {
+			$errorCode = $e->getCode();
+			if ($errorCode == 23000) {
+				$student_manager_number_last_code = StudentNumberManager::where(['entry_session_id' => $student->session_id, 'school_id' => $sch->id])->first();
+				if (!is_null($student_manager_number_last_code)) {
 
-			if (!empty($student->api_uuid)) {
-				$check_webhook = SchoolWebhook::where(['school_code' => $student->school_code, 'type' => 'lin_generation'])->first();
-				if (empty($check_webhook)) {
-					return response()->json(['message' => 'Please set your webhook url'], 500);
+					$new_code = intval($student_manager_number_last_code->last_generated_code) + 5;
+					$student_manager_number_last_code->last_generated_code = sprintf('%04d', $new_code);
+
+					$student_manager_number_last_code->save();
 				}
-				$apistatus = true;
+				return $this->approveduplicate($student_id, $sch);
+			} else {
+
+				return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
 			}
-			$sch = School::where('school_code', $student->school_code)->first();
-			if (empty($sch)) {
-				return response()->json(['status' => false, 'message' => 'School Does Not Exist'], 500);
+		}
+	}
+	public function performApproveDuplicate($student, $sch)
+	{
+		$apistatus = false;
+
+		if (!empty($student->api_uuid)) {
+			$check_webhook = SchoolWebhook::where(['school_code' => $student->school_code, 'type' => 'lin_generation'])->first();
+			if (empty($check_webhook)) {
+				return response()->json(['message' => 'Please set your webhook url'], 500);
 			}
-			$activeSesTerm = getActiveSessionTerm()->id;
-			$user = User::create([
-				'fname' => $student->fname,
-				'lname' => $student->lname,
-				'mname' => $student->mname,
-				'sex' => $student->sex,
-				'image' =>   $student->image,
-				'dob' => $student->dob,
-				'lga_id' => $student->lga_id,
-				'address' => $student->address,
-				'email_verified_at' => Carbon::now(),
-				'password' => Hash::make('12345678'),
-				'user_type_id' => 4
-			]);
-			Student::create([
+			$apistatus = true;
+		}
+
+		$activeSesTerm = getActiveSessionTerm()->id;
+		$user = User::create([
+			'fname' => $student->fname,
+			'lname' => $student->lname,
+			'mname' => $student->mname,
+			'sex' => $student->sex,
+			'image' =>   $student->image,
+			'dob' => $student->dob,
+			'lga_id' => $student->lga_id,
+			'address' => $student->address,
+			'email_verified_at' => Carbon::now(),
+			'password' => Hash::make('12345678'),
+			'user_type_id' => 4
+		]);
+		Student::create([
+			'user_id' => $user->id,
+			'status' => 'active',
+			'school_id' => $sch->id,
+			'entry_session_id' => $student->session_id,
+			'profile_completed' => 'no'
+		]);
+		if ($student->class_school_id) {
+			$registration = Registration::create([
 				'user_id' => $user->id,
-				'status' => 'active',
 				'school_id' => $sch->id,
-				'entry_session_id' => $student->session_id,
-				'profile_completed' => 'no'
+				'class_school_id' => $student->class_school_id,
+				'session_term_id' => $activeSesTerm
 			]);
-			if ($student->class_school_id) {
-				$registration = Registration::create([
-					'user_id' => $user->id,
-					'school_id' => $sch->id,
-					'class_school_id' => $student->class_school_id,
-					'session_term_id' => $activeSesTerm
-				]);
-			}
-			if ($student->parent_surname) {
-				DB::transaction(function () use ($student, $user) {
-					$parent = User::where('phone', $student->parent_phone)->first();
-					// return $parent;
-					if (!$parent) {
-						$parent = User::updateOrcreate(
-							[
-								'phone' => $student->parent_phone,
-							],
-							[
-								'fname' => $student->parent_firstname,
-								'lname' => $student->parent_surname,
-								'mname' => $student->parent_othername,
-								'sex' => $student->parent_gender,
-								'phone' => $student->parent_phone,
-								'address' => $student->parent_address,
-								'lga_id' => $student->lga_id,
-								'password' => Hash::make($student->parent_surname),
-								'user_type_id' => 5,
-							]
-						);
-						$guardian = Guardian::updateOrcreate(
-							[
-								'user_id' => $parent->id,
-							],
-							[
-								'user_id' => $parent->id,
-								'title' => $student->parent_title,
-								'occupation' => $student->parent_occupation,
-								'relationship' => $student->relationship
-							]
-						);
-						$guardian_ward = GuardianWard::updateOrCreate(
-							[
-								'student_ward_user_id' => $user->id,
-								'guardian_ward_user_id' => $guardian->user_id
-							],
-							[
-								'guardian_ward_user_id' => $guardian->user_id,
-								'student_ward_user_id' => $user->id
-							]
-						);
-					}
-				});
-			}
-			generate_student_number($sch->id);
-			$user_id = User::where('id', $user->id)->first()->userid;
-			$lin_request = LinRequest::where(['id' => $student->id, 'school_code' => $student->school_code])->first();
-			$lin_request->learner_id = $user_id;
-			$lin_request->status = 'approved';
-
-			$lin_request->save();
-			if ($apistatus) {
-				try {
-					$getSchoolInfo = Http::post($check_webhook->school_webhook, $lin_request->refresh()->toArray());
-				} catch (\Exception $e) {
-					return response()->json(['status' => false, 'message' => $e->getMessage()]);
+		}
+		if ($student->parent_surname) {
+			DB::transaction(function () use ($student, $user) {
+				$parent = User::where('phone', $student->parent_phone)->first();
+				// return $parent;
+				if (!$parent) {
+					$parent = User::updateOrcreate(
+						[
+							'phone' => $student->parent_phone,
+						],
+						[
+							'fname' => $student->parent_firstname,
+							'lname' => $student->parent_surname,
+							'mname' => $student->parent_othername,
+							'sex' => $student->parent_gender,
+							'phone' => $student->parent_phone,
+							'address' => $student->parent_address,
+							'lga_id' => $student->lga_id,
+							'password' => Hash::make($student->parent_surname),
+							'user_type_id' => 5,
+						]
+					);
+					$guardian = Guardian::updateOrcreate(
+						[
+							'user_id' => $parent->id,
+						],
+						[
+							'user_id' => $parent->id,
+							'title' => $student->parent_title,
+							'occupation' => $student->parent_occupation,
+							'relationship' => $student->relationship
+						]
+					);
+					$guardian_ward = GuardianWard::updateOrCreate(
+						[
+							'student_ward_user_id' => $user->id,
+							'guardian_ward_user_id' => $guardian->user_id
+						],
+						[
+							'guardian_ward_user_id' => $guardian->user_id,
+							'student_ward_user_id' => $user->id
+						]
+					);
 				}
+			});
+		}
+		generate_student_number($sch->id);
+
+		$user_id = User::where('id', $user->id)->first()->userid;
+		$lin_request = LinRequest::where(['id' => $student->id, 'school_code' => $student->school_code])->first();
+		$lin_request->learner_id = $user_id;
+		$lin_request->status = 'approved';
+
+		$lin_request->save();
+		if ($apistatus) {
+			try {
+				$getSchoolInfo = Http::post($check_webhook->school_webhook, $lin_request->refresh()->toArray());
+			} catch (\Exception $e) {
+				return response()->json(['status' => false, 'message' => $e->getMessage()]);
 			}
-		} catch (\Exception $e) {
-			return response()->json(['status' => true, 'message' => $e->getMessage()], 500);
 		}
 		return response()->json(['status' => true, 'message' => 'Action Sucessfull', 'data' => $lin_request->refresh()]);
 	}
+
+
 
 	public function reject($id, Request $request)
 	{

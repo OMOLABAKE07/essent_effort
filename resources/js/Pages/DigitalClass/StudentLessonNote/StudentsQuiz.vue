@@ -736,7 +736,6 @@ export default {
         },
 
         recordQuizVisit() {
-            console.log(this.quizProp);
             axios.post('/digital_class/student_lesson_note/record-quiz-visit', {
                 lesson_note_id: this.quizProp.lesson_id,
                 scheme_of_work_id: this.quizProp.scheme_of_work_id,
@@ -846,9 +845,10 @@ export default {
         this.handleShuffle("YES")
         this.recordQuizVisit()
 
-       console.log( this.quizProp, 444);
-
+        
+        
         this.endTime = this.quizProp.quiz_time_spent[0] ? moment().add(this.quizProp.duration, 'm').subtract(this.quizProp.quiz_time_spent[0].minutes, 'm').subtract(this.quizProp.quiz_time_spent[0].seconds, 's') :  moment().add(this.quizProp.duration, 'm')
+        console.log(this.endTime);
 
         window.onbeforeunload = function () {
             eventBus.$emit("saveTimeEvent");
@@ -867,6 +867,13 @@ export default {
                 eventBus.$emit("endExamEvent");
             }
         }
+
+        eventBus.$on('saveTimeEvent', ()=>{      
+            this.saveTime()
+        })
+        eventBus.$on('endExamEvent', ()=>{      
+            this.endExam()
+        })
 
     },
 

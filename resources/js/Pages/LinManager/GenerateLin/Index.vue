@@ -1,350 +1,474 @@
 <template>
-	<div>
-		<page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
-		<div>
-			<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-			<div class="row mb-4">
-				<div class="col-md-4">
-					<div class="card-shadow mb-3 widget-chart widget-chart2 text-left card">
-						<div class="widget-content p-0 w-100">
-							<div class="widget-content-outer">
-								<div class="widget-content-left fsize-1 mb-3">
-									<div class="text-muted text-center opacity-6">
-										<strong class="text-dark h4">LIN Processed</strong>
-									</div>
-								</div>
-								<span class="text-dark" style="cursor: pointer"
-									@click="$bvModal.show('view-all-student-analytic-approve')">Learners : (<strong>{{
-									Number(analytics.tot_approved_lin).toLocaleString()
-									}} out of {{
-									Number(analytics.tot_lin_request).toLocaleString()
-									}} Approved</strong>)</span>
-								<div class="widget-content-wrapper" style="cursor: pointer"
-									@click="$bvModal.show('view-all-student-analytic-approve')">
-									<div class="widget-content-left pr-2 fsize-1">
-										<div class="widget-numbers mt-0 fsize-3 text-success">
-											{{ analytics.tot_approved_lin_percentage }}%
-										</div>
-									</div>
-									<div class="widget-content-right w-100">
-										<div class="progress-bar-xs progress">
-											<div class="progress-bar bg-success" role="progressbar"
-												:aria-valuenow="analytics.tot_approved_lin_percentage + '%'"
-												aria-valuemin="0" aria-valuemax="100"
-												:style="'width:' + analytics.tot_approved_lin_percentage + '%'">
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-				<div class="col-md-4">
-					<div class="card-shadow mb-3 widget-chart widget-chart2 text-left card">
-						<div class="widget-content p-0 w-100">
-							<div class="widget-content-outer">
-								<div class="widget-content-left fsize-1 mb-3">
-									<div class="text-muted text-center opacity-6">
-										<strong class="text-dark h4">LIN Processed</strong>
-									</div>
-								</div>
-								<span class="text-dark" style="cursor: pointer" @click="$bvModal.show('view-all-student-analytic-pend')">Learners : (<strong>{{
-									Number(analytics.tot_pending_lin).toLocaleString()
-									}} out of {{
-									Number(analytics.tot_lin_request).toLocaleString()
-									}} Pending</strong>)</span>
-								<div class="widget-content-wrapper" style="cursor: pointer" @click="$bvModal.show('view-all-student-analytic-pend')">
-									<div class="widget-content-left pr-2 fsize-1">
-										<div class="widget-numbers mt-0 fsize-3 text-success">
-											{{ analytics.tot_pending_lin_percentage }}%
-										</div>
-									</div>
-									<div class="widget-content-right w-100">
-										<div class="progress-bar-xs progress">
-											<div class="progress-bar bg-success" role="progressbar"
-												:aria-valuenow="analytics.tot_pending_lin_percentage + '%'"
-												aria-valuemin="0" aria-valuemax="100"
-												:style="'width:' + analytics.tot_pending_lin_percentage + '%'">
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-				<div class="col-md-4">
-					<div class="card-shadow mb-3 widget-chart widget-chart2 text-left card">
-						<div class="widget-content p-0 w-100">
-							<div class="widget-content-outer">
-								<div class="widget-content-left fsize-1 mb-3">
-									<div class="text-muted text-center opacity-6">
-										<strong class="text-dark h4">LIN Processed</strong>
-									</div>
-								</div>
-								<span class="text-dark" style="cursor: pointer"
-									@click="$bvModal.show('view-all-student-analytic-rej')">Learners : (<strong>{{
-									Number(analytics.tot_rejected_lin).toLocaleString()
-									}} out of {{
-									Number(analytics.tot_lin_request).toLocaleString()
-									}} Rejected</strong>)</span>
-								<div class="widget-content-wrapper" style="cursor: pointer"
-								@click="$bvModal.show('view-all-student-analytic-rej')">
-									<div class="widget-content-left pr-2 fsize-1">
-										<div class="widget-numbers mt-0 fsize-3 text-success">
-											{{ analytics.tot_rejected_lin_percentage }}%
-										</div>
-									</div>
-									<div class="widget-content-right w-100">
-										<div class="progress-bar-xs progress">
-											<div class="progress-bar bg-success" role="progressbar"
-												:aria-valuenow="analytics.tot_rejected_lin_percentage + '%'"
-												aria-valuemin="0" aria-valuemax="100"
-												:style="'width:' + analytics.tot_rejected_lin_percentage + '%'">
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<div class="card">
-				<div class="card-header"></div>
-				<div class="card-body">
-					<div class="row my-3">
-						<div class="col-md-3">
-							<div class="input-group">
-								<div class="input-group-prepend">
-									<span class="input-group-text">Filter By Session</span>
-								</div>
-								<select class="form-control custom-select" v-model="filters.session_id"
-									@change="getSchools(filters); getAnalytics(filters)">
-									<option value="">--select session--</option>
-									<option v-for="s in sessions" :value="s.id" :key="s.id">
-										{{ s.session_name }}
-									</option>
-								</select>
-							</div>
-						</div>
-						<div class="col-md-3">
-							<!-- <small class="text-muted">Filter by lgas</small> -->
-							<div class="input-group">
-								<div class="input-group-prepend">
-									<span class="input-group-text">Lgas</span>
-								</div>
-								<select name="lgas" v-model="filters.lga" id="" @change="getSchools(filters);getAnalytics(filters)"
-									class="form-control custom-select">
-									<option value="">--select--</option>
-									<option v-for="(lg, i) in lgas" :key="i" :value="lg.id">
-										{{ lg.lganame }}
-									</option>
-								</select>
-							</div>
-						</div>
-						<div class="col-md-3">
-							<!-- <small class="text-muted">Filter by lgas</small> -->
-							<div class="input-group">
-								<div class="input-group-prepend">
-									<span class="input-group-text">School Cat.</span>
-								</div>
-								<select name="lgas" v-model="filters.sch_cat" id="" @change="getSchools(filters);getAnalytics(filters)"
-									class="form-control custom-select">
-									<option value="">--select--</option>
-									<option value="public">Public</option>
-									<option value="private">Private</option>
-								</select>
-							</div>
-						</div>
-						<div class="col-md-3">
-							<div class="input-group">
-								<input type="text" v-model="filters.search" class="form-control" id=""
-									placeholder="Search by school code" />
-								<div class="input-group-append">
-									<button class="btn btn-primary" @click="getSchools(filters)">
-										search
-									</button>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="table-responsive">
-						<table class="table table-bordered">
-							<thead>
-								<tr>
-									<td>S/N</td>
-									<td>School Name</td>
-									<td>No. of Learners</td>
-									<td>Action</td>
-								</tr>
-							</thead>
-							<tbody>
-								<tr v-for="(s, i) in schools.data" :key="s.id">
-									<td>{{ i + 1 }}</td>
-									<td>{{ s.school_name }} ( {{ s.school_code }} ) </td>
-									<td>{{ s.learners_count }}</td>
-									<td>
-										<div class="btn-actions-pane-right text-capitalize actions-icon-btn">
-											<b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
-												<span slot="button-content">
-													<font-awesome-icon icon="th" />
-												</span>
-												<div>
-													<button type="button" tabindex="0" class="dropdown-item" @click="
-														$bvModal.show('approve');
-													current = s;
-													">
-														<i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
-														<span>Approve LIN</span>
-													</button>
-												</div>
-											</b-dropdown>
-										</div>
-									</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-				</div>
-				<div class="text-right card-footer">
-					<pagination :links="schools.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
-				</div>
-			</div>
-		</div>
-		<b-modal id="approve" size="xl" hide-footer :title="`Approve LIN For ${current.school_name}`">
-			<Approve :my_modal="this.$bvModal" :school="current" :filters="filters" />
-		</b-modal>
-		<b-modal size="lg" id="view-all-student-analytic-approve" hide-footer :title="'Learners with LIN'">
-			<div>
-				<!-- {{ anal_student }} -->
-				<div v-if="anal_student_ap.length > 0">
-					<!-- {{ anal_student }} -->
-					<div>
-						<table class="table table-striped">
-							<tbody>
-								<tr v-for="(stu, i) in anal_student_ap" :key="i">
-									<td>
-										<div class="widget-content p-0">
-											<div class="widget-content-wrapper">
-												<div class="widget-content-left">
-													<div class="widget-heading">
-														{{ stu.lname + " " + stu.fname + " " + stu.mname }}
-													</div>
-													<div class="widget-subheading">
-														{{ stu.sex }} {{ stu.religion }}
-													</div>
-												</div>
-												<div class="widget-content-right">
-													<div class="widget-heading">
-														<div class="badge badge-danger">
-															{{ stu.learner_id }}
-														</div>
-													</div>
-													<div class="widget-subheading">
-														{{ stu.dob }}
-													</div>
-												</div>
-											</div>
-										</div>
-									</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-				</div>
-				<div class="alert alert-info text-center" v-else>
-					<h3>No record found</h3>
-				</div>
-			</div>
-		</b-modal>
-		<b-modal size="lg" id="view-all-student-analytic-pend" hide-footer :title="'Learners with No LIN'">
-			<div>
-				<div v-if="anal_student_pend.length > 0">
-					<!-- {{ anal_student_pend }} -->
-					<div class="table-responsive">
-						<table class="table table-bordered table-hover">
-							<tbody>
-								<tr v-for="(stu, i) in anal_student_pend" :key="i">
-									<td>
-										<div class="widget-content p-0">
-											<div class="widget-content-wrapper">
-												<div class="widget-content-left">
-													<div class="widget-heading">
-														{{ stu.lname + " " + stu.fname + " " + stu.mname }}
-													</div>
-													<div class="widget-subheading">
-														{{ stu.sex }} {{ stu.religion }}
-													</div>
-												</div>
-												<div class="widget-content-right">
-													<div class="widget-heading">
-														<div class="badge badge-danger">
-															{{ stu.learner_id }}
-														</div>
-													</div>
-													<div class="widget-subheading">
-														{{ stu.dob }}
-													</div>
-												</div>
-											</div>
-										</div>
-									</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-				</div>
-				<div class="alert alert-info text-center" v-else>
-					<h3>No record found</h3>
-				</div>
-			</div>
-		</b-modal>
-		<b-modal size="lg" id="view-all-student-analytic-rej" hide-footer :title="'Rejected LIN'">
-			<div>
-				<!-- {{ anal_student }} -->
-				<div v-if="anal_student_rej.length > 0">
-					<!-- {{ anal_student }} -->
-					<div class="table-responsive">
-						<table class="table table-bordered table-hover">
-							<tbody>
-								<tr v-for="(stu, i) in anal_student_rej" :key="i">
-									<td>
-										<div class="widget-content p-0">
-											<div class="widget-content-wrapper">
-												<div class="widget-content-left">
-													<div class="widget-heading">
-														{{ stu.lname + " " + stu.fname + " " + stu.mname }}
-													</div>
-													<div class="widget-subheading">
-														{{ stu.sex }} {{ stu.religion }}
-													</div>
-												</div>
-												<div class="widget-content-right">
-													<div class="widget-heading">
-														<div class="badge badge-danger">
-															{{ stu.learner_id }}
-														</div>
-													</div>
-													<div class="widget-subheading">
-														{{ stu.dob }}
-													</div>
-												</div>
-											</div>
-										</div>
-									</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-				</div>
-				<div class="alert alert-info text-center" v-else>
-					<h3>No record found</h3>
-				</div>
-			</div>
-		</b-modal>
-	</div>
+  <div>
+    <page-title
+      :heading="heading"
+      :subheading="subheading"
+      :icon="icon"
+    ></page-title>
+    <div>
+      <VueElementLoading
+        :active="loading"
+        spinner="line-scale"
+        color="var(--primary)"
+      />
+      <div class="row mb-4">
+        <div class="col-md-4">
+          <div
+            class="card-shadow mb-3 widget-chart widget-chart2 text-left card"
+          >
+            <div class="widget-content p-0 w-100">
+              <div class="widget-content-outer">
+                <div class="widget-content-left fsize-1 mb-3">
+                  <div class="text-muted text-center opacity-6">
+                    <strong class="text-dark h4">LIN Processed</strong>
+                  </div>
+                </div>
+                <span
+                  class="text-dark"
+                  style="cursor: pointer"
+                  @click="$bvModal.show('view-all-student-analytic-approve')"
+                  >Learners : (<strong
+                    >{{ Number(analytics.tot_approved_lin).toLocaleString() }}
+                    out of
+                    {{ Number(analytics.tot_lin_request).toLocaleString() }}
+                    Approved</strong
+                  >)</span
+                >
+                <div
+                  class="widget-content-wrapper"
+                  style="cursor: pointer"
+                  @click="$bvModal.show('view-all-student-analytic-approve')"
+                >
+                  <div class="widget-content-left pr-2 fsize-1">
+                    <div class="widget-numbers mt-0 fsize-3 text-success">
+                      {{ analytics.tot_approved_lin_percentage }}%
+                    </div>
+                  </div>
+                  <div class="widget-content-right w-100">
+                    <div class="progress-bar-xs progress">
+                      <div
+                        class="progress-bar bg-success"
+                        role="progressbar"
+                        :aria-valuenow="
+                          analytics.tot_approved_lin_percentage + '%'
+                        "
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        :style="
+                          'width:' + analytics.tot_approved_lin_percentage + '%'
+                        "
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div
+            class="card-shadow mb-3 widget-chart widget-chart2 text-left card"
+          >
+            <div class="widget-content p-0 w-100">
+              <div class="widget-content-outer">
+                <div class="widget-content-left fsize-1 mb-3">
+                  <div class="text-muted text-center opacity-6">
+                    <strong class="text-dark h4">LIN Processed</strong>
+                  </div>
+                </div>
+                <span
+                  class="text-dark"
+                  style="cursor: pointer"
+                  @click="$bvModal.show('view-all-student-analytic-pend')"
+                  >Learners : (<strong
+                    >{{ Number(analytics.tot_pending_lin).toLocaleString() }}
+                    out of
+                    {{ Number(analytics.tot_lin_request).toLocaleString() }}
+                    Pending</strong
+                  >)</span
+                >
+                <div
+                  class="widget-content-wrapper"
+                  style="cursor: pointer"
+                  @click="$bvModal.show('view-all-student-analytic-pend')"
+                >
+                  <div class="widget-content-left pr-2 fsize-1">
+                    <div class="widget-numbers mt-0 fsize-3 text-success">
+                      {{ analytics.tot_pending_lin_percentage }}%
+                    </div>
+                  </div>
+                  <div class="widget-content-right w-100">
+                    <div class="progress-bar-xs progress">
+                      <div
+                        class="progress-bar bg-success"
+                        role="progressbar"
+                        :aria-valuenow="
+                          analytics.tot_pending_lin_percentage + '%'
+                        "
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        :style="
+                          'width:' + analytics.tot_pending_lin_percentage + '%'
+                        "
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div
+            class="card-shadow mb-3 widget-chart widget-chart2 text-left card"
+          >
+            <div class="widget-content p-0 w-100">
+              <div class="widget-content-outer">
+                <div class="widget-content-left fsize-1 mb-3">
+                  <div class="text-muted text-center opacity-6">
+                    <strong class="text-dark h4">LIN Processed</strong>
+                  </div>
+                </div>
+                <span
+                  class="text-dark"
+                  style="cursor: pointer"
+                  @click="$bvModal.show('view-all-student-analytic-rej')"
+                  >Learners : (<strong
+                    >{{ Number(analytics.tot_rejected_lin).toLocaleString() }}
+                    out of
+                    {{ Number(analytics.tot_lin_request).toLocaleString() }}
+                    Rejected</strong
+                  >)</span
+                >
+                <div
+                  class="widget-content-wrapper"
+                  style="cursor: pointer"
+                  @click="$bvModal.show('view-all-student-analytic-rej')"
+                >
+                  <div class="widget-content-left pr-2 fsize-1">
+                    <div class="widget-numbers mt-0 fsize-3 text-success">
+                      {{ analytics.tot_rejected_lin_percentage }}%
+                    </div>
+                  </div>
+                  <div class="widget-content-right w-100">
+                    <div class="progress-bar-xs progress">
+                      <div
+                        class="progress-bar bg-success"
+                        role="progressbar"
+                        :aria-valuenow="
+                          analytics.tot_rejected_lin_percentage + '%'
+                        "
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        :style="
+                          'width:' + analytics.tot_rejected_lin_percentage + '%'
+                        "
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"></div>
+        <div class="card-body">
+          <div class="row my-3">
+            <div class="col-md-3">
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">Filter By Session</span>
+                </div>
+                <select
+                  class="form-control custom-select"
+                  v-model="filters.session_id"
+                  @change="
+                    getSchools(filters);
+                    getAnalytics(filters);
+                  "
+                >
+                  <option value="">--select session--</option>
+                  <option v-for="s in sessions" :value="s.id" :key="s.id">
+                    {{ s.session_name }}
+                  </option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <!-- <small class="text-muted">Filter by lgas</small> -->
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">Lgas</span>
+                </div>
+                <select
+                  name="lgas"
+                  v-model="filters.lga"
+                  id=""
+                  @change="
+                    getSchools(filters);
+                    getAnalytics(filters);
+                  "
+                  class="form-control custom-select"
+                >
+                  <option value="">--select--</option>
+                  <option v-for="(lg, i) in lgas" :key="i" :value="lg.id">
+                    {{ lg.lganame }}
+                  </option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <!-- <small class="text-muted">Filter by lgas</small> -->
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">School Cat.</span>
+                </div>
+                <select
+                  name="lgas"
+                  v-model="filters.sch_cat"
+                  id=""
+                  @change="
+                    getSchools(filters);
+                    getAnalytics(filters);
+                  "
+                  class="form-control custom-select"
+                >
+                  <option value="">--select--</option>
+                  <option value="public">Public</option>
+                  <option value="private">Private</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="input-group">
+                <input
+                  type="text"
+                  v-model="filters.search"
+                  class="form-control"
+                  id=""
+                  placeholder="Search by school code"
+                />
+                <div class="input-group-append">
+                  <button class="btn btn-primary" @click="getSchools(filters)">
+                    search
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <td>S/N</td>
+                  <td>School Name</td>
+                  <td>No. of Learners</td>
+                  <td>Action</td>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(s, i) in schools.data" :key="s.id">
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ s.school_name }} ( {{ s.school_code }} )</td>
+                  <td>{{ s.learners_count }}</td>
+                  <td>
+                    <div
+                      class="btn-actions-pane-right text-capitalize actions-icon-btn"
+                    >
+                      <b-dropdown
+                        toggle-class="btn-icon btn-icon-only"
+                        variant="link"
+                        right
+                      >
+                        <span slot="button-content">
+                          <font-awesome-icon icon="th" />
+                        </span>
+                        <div>
+                          <button
+                            type="button"
+                            tabindex="0"
+                            class="dropdown-item"
+                            @click="
+                              $bvModal.show('approve');
+                              current = s;
+                            "
+                          >
+                            <i
+                              class="pe-7s-note icon-gradient bg-grow-early mr-2"
+                            ></i>
+                            <span>Approve LIN</span>
+                          </button>
+                        </div>
+                      </b-dropdown>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="text-right card-footer">
+          <pagination
+            :links="schools.links"
+            v-on:fetchDataFrom="getNextPage($event)"
+          ></pagination>
+        </div>
+      </div>
+    </div>
+    <b-modal
+      id="approve"
+      size="xl"
+      hide-footer
+      :title="`Approve LIN For ${current.school_name}`"
+    >
+      <Approve :my_modal="this.$bvModal" :school="current" :filters="filters" />
+    </b-modal>
+    <b-modal
+      size="lg"
+      id="view-all-student-analytic-approve"
+      hide-footer
+      :title="'Learners with LIN'"
+    >
+      <div>
+        <!-- {{ anal_student }} -->
+        <div v-if="anal_student_ap.length > 0">
+          <!-- {{ anal_student }} -->
+          <div>
+            <table class="table table-striped">
+              <tbody>
+                <tr v-for="(stu, i) in anal_student_ap" :key="i">
+                  <td>
+                    <div class="widget-content p-0">
+                      <div class="widget-content-wrapper">
+                        <div class="widget-content-left">
+                          <div class="widget-heading">
+                            {{ stu.lname + " " + stu.fname + " " + stu.mname }}
+                          </div>
+                          <div class="widget-subheading">
+                            {{ stu.sex }} {{ stu.religion }}
+                          </div>
+                        </div>
+                        <div class="widget-content-right">
+                          <div class="widget-heading">
+                            <div class="badge badge-danger">
+                              {{ stu.learner_id }}
+                            </div>
+                          </div>
+                          <div class="widget-subheading">
+                            {{ stu.dob }}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="alert alert-info text-center" v-else>
+          <h3>No record found</h3>
+        </div>
+      </div>
+    </b-modal>
+    <b-modal
+      size="lg"
+      id="view-all-student-analytic-pend"
+      hide-footer
+      :title="'Learners with No LIN'"
+    >
+      <div>
+        <div v-if="anal_student_pend.length > 0">
+          <!-- {{ anal_student_pend }} -->
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+              <tbody>
+                <tr v-for="(stu, i) in anal_student_pend" :key="i">
+                  <td>
+                    <div class="widget-content p-0">
+                      <div class="widget-content-wrapper">
+                        <div class="widget-content-left">
+                          <div class="widget-heading">
+                            {{ stu.lname + " " + stu.fname + " " + stu.mname }}
+                          </div>
+                          <div class="widget-subheading">
+                            {{ stu.sex }} {{ stu.religion }}
+                          </div>
+                        </div>
+                        <div class="widget-content-right">
+                          <div class="widget-heading">
+                            <div class="badge badge-danger">
+                              {{ stu.learner_id }}
+                            </div>
+                          </div>
+                          <div class="widget-subheading">
+                            {{ stu.dob }}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="alert alert-info text-center" v-else>
+          <h3>No record found</h3>
+        </div>
+      </div>
+    </b-modal>
+    <b-modal
+      size="lg"
+      id="view-all-student-analytic-rej"
+      hide-footer
+      :title="'Rejected LIN'"
+    >
+      <div>
+        <!-- {{ anal_student }} -->
+        <div v-if="anal_student_rej.length > 0">
+          <!-- {{ anal_student }} -->
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+              <tbody>
+                <tr v-for="(stu, i) in anal_student_rej" :key="i">
+                  <td>
+                    <div class="widget-content p-0">
+                      <div class="widget-content-wrapper">
+                        <div class="widget-content-left">
+                          <div class="widget-heading">
+                            {{ stu.lname + " " + stu.fname + " " + stu.mname }}
+                          </div>
+                          <div class="widget-subheading">
+                            {{ stu.sex }} {{ stu.religion }}
+                          </div>
+                        </div>
+                        <div class="widget-content-right">
+                          <div class="widget-heading">
+                            <div class="badge badge-danger">
+                              {{ stu.learner_id }}
+                            </div>
+                          </div>
+                          <div class="widget-subheading">
+                            {{ stu.dob }}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="alert alert-info text-center" v-else>
+          <h3>No record found</h3>
+        </div>
+      </div>
+    </b-modal>
+  </div>
 </template>
 
 <script>
@@ -356,117 +480,124 @@ import VueElementLoading from "vue-element-loading";
 import Pagination from "@/Layout/Components/Pagination";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import {
-	faAngleDown,
-	faArrowLeft,
-	faArrowRight,
-	faAngleUp,
-	faTh,
+  faAngleDown,
+  faArrowLeft,
+  faArrowRight,
+  faAngleUp,
+  faTh,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 library.add(faAngleDown, faArrowLeft, faArrowRight, faAngleUp, faTh);
 import Approve from "./Partials/Approve.vue";
 export default {
-	components: {
-		PageTitle,
-		VueElementLoading,
-		"font-awesome-icon": FontAwesomeIcon,
-		VueCircle,
-		Sparkline,
-		Approve,
-		Pagination,
-	},
-	data: () => ({
-		heading: "LIN Approval",
-		subheading: "",
-		icon: "pe-7s-graph icon-gradient bg-ripe-malin",
-		current: {},
-		filters: {
-			session_id: "",
-		},
-		sessions: {},
-		schools: {},
-		current: {},
-		loading: false,
-		analytics: {},
-		lgas: {},
-		anal_student_ap: {},
-		anal_student_rej:{},
-		anal_student_pend:{}
-	}),
-	methods: {
-		getNextPage(k) {
-			this.getSchools(this.filters, k);
-		},
-		getAllSessions() {
-			this.loading = true;
-			axios
-				.get(this.route("api.sessions"))
-				.then((res) => {
-					this.sessions = res.data;
-				})
-				.catch((err) => {
-					this.$swal("Error", "Error", "error");
-				})
-				.finally(() => {
-					this.loading = false;
-				});
-		},
-		getLgas() {
-			axios
-				.get("/api/state/lgas")
-				.then((res) => {
-					this.lgas = res.data;
-				})
-				.catch((err) => { })
-				.finally(() => { });
-		},
-		getSchools(filters = null, url = false) {
-			filters = this.filters ?? filters;
-			this.loading = true;
-			let uri = url ? url : route("lin_manager.admin.generate_lin.getschools");
-			axios
-				.post(uri, { filters: filters })
-				.then((res) => {
-					this.schools = res.data.schools;
-				})
-				.finally(() => {
-					this.loading = false;
-				});
-		},
-		getAnalytics(filters = null, url = false) {
-			filters = this.filters ?? filters;
-			this.loading = true;
-			let uri = url ? url : route("lin_manager.admin.generate_lin.analytics");
-			axios
-				.post(uri, { filters: filters })
-				.then((res) => {
-					this.analytics = res.data.analytics;
-					this.anal_student_ap = res.data.data.filter((a) => a.is_verified == 'true' && a.status == 'approved')
-					this.anal_student_rej = res.data.data.filter((a) => a.is_verified == 'false' && a.status == 'rejected')
-					this.anal_student_pend = res.data.data.filter((a) => a.is_verified == 'true' && a.status == 'pending')
-				})
-				.finally(() => {
-					this.loading = false;
-				});
-		},
-	},
-	mounted() {
-		this.getAllSessions();
-		this.getAnalytics()
-		this.getLgas();
-		this.getSchools()
-		this.filters.session_id = this.$page.props.active_session.session.id;
-	},
-	layout: (h, page) => h(Main, [page]),
+  components: {
+    PageTitle,
+    VueElementLoading,
+    "font-awesome-icon": FontAwesomeIcon,
+    VueCircle,
+    Sparkline,
+    Approve,
+    Pagination,
+  },
+  data: () => ({
+    heading: "LIN Approval",
+    subheading: "",
+    icon: "pe-7s-graph icon-gradient bg-ripe-malin",
+    current: {},
+    filters: {
+      session_id: "",
+    },
+    sessions: {},
+    schools: {},
+    current: {},
+    loading: false,
+    analytics: {},
+    lgas: {},
+    anal_student_ap: {},
+    anal_student_rej: {},
+    anal_student_pend: {},
+  }),
+  methods: {
+    getNextPage(k) {
+      this.getSchools(this.filters, k);
+    },
+    getAllSessions() {
+      this.loading = true;
+      axios
+        .get(this.route("api.sessions"))
+        .then((res) => {
+          this.sessions = res.data;
+        })
+        .catch((err) => {
+          this.$swal("Error", "Error", "error");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+    getLgas() {
+      axios
+        .get("/api/state/lgas")
+        .then((res) => {
+          this.lgas = res.data;
+        })
+        .catch((err) => {})
+        .finally(() => {});
+    },
+    getSchools(filters = null, url = false) {
+      filters = this.filters ?? filters;
+      this.loading = true;
+      let uri = url ? url : route("lin_manager.admin.generate_lin.getschools");
+      axios
+        .post(uri, { filters: filters })
+        .then((res) => {
+          this.schools = res.data.schools;
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+    getAnalytics(filters = null, url = false) {
+      filters = this.filters ?? filters;
+      this.loading = true;
+      let uri = url ? url : route("lin_manager.admin.generate_lin.analytics");
+      axios
+        .post(uri, { filters: filters })
+        .then((res) => {
+          this.analytics = res.data.analytics;
+
+          this.anal_student_ap = res.data.data.filter(
+            (a) => a.is_verified == "true" && a.status == "approved"
+          );
+          this.anal_student_rej = res.data.data.filter(
+            (a) => a.is_verified == "false" && a.status == "rejected"
+          );
+          this.anal_student_pend = res.data.data.filter(
+            (a) => a.is_verified == "true" && a.status == "pending"
+          );
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+  },
+  mounted() {
+    this.getAllSessions();
+    this.getAnalytics();
+    this.getLgas();
+    this.getSchools();
+    this.filters.session_id = this.$page.props.active_session.session.id;
+  },
+  layout: (h, page) => h(Main, [page]),
 };
 </script>
 
 <style scope>
 .analytics-circle {
-	width: 78px;
-	border-radius: 50%;
-	background: gray;
-	height: 76px;
+  width: 78px;
+  border-radius: 50%;
+  background: gray;
+  height: 76px;
 }
 
 /* .btn-primary {
@@ -474,20 +605,20 @@ export default {
     } */
 
 .fixed_height {
-	height: 360px;
+  height: 360px;
 }
 
 .card-big {
-	background: rgba(0, 0, 255, 0.801);
+  background: rgba(0, 0, 255, 0.801);
 }
 
 @media screen and (max-width: 700px) {
-	.fixed_height {
-		height: auto;
-	}
+  .fixed_height {
+    height: auto;
+  }
 
-	.analytics-circle {
-		margin: 0 auto;
-	}
+  .analytics-circle {
+    margin: 0 auto;
+  }
 }
 </style>
