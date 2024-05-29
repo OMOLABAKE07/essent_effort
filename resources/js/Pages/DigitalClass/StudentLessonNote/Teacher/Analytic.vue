@@ -271,13 +271,22 @@
                       <div class="brownish p-2">
                         <span
                           >No. of Content &nbsp; :
-                          <span class="ml-auto ml-3">10</span></span
+                          <span class="ml-auto ml-3">{{
+                            (analytic && analytic.content_count) || 0
+                          }}</span></span
                         >
                       </div>
                     </div>
                     <div class="col-md-6 mb-2">
                       <div class="brownish p-2">
-                        <span>No of Student That Accessed Note : 54</span>
+                        <span
+                          >No of Student That Accessed Note :
+                          {{
+                            (analytic &&
+                              analytic.total_student_accessed_note) ||
+                            0
+                          }}</span
+                        >
                       </div>
                     </div>
                     <!-- <div class="col-md-2"></div> -->
@@ -285,7 +294,9 @@
                       <div class="brownish p-2">
                         <span
                           >No of Assessment taken &nbsp; :
-                          <span class="ml-auto ml-3">250</span></span
+                          <span class="ml-auto ml-3">{{
+                            (analytic && analytic.taken_assessment) || 0
+                          }}</span></span
                         >
                       </div>
                     </div>
@@ -432,7 +443,9 @@
                     <div class="brownish p-2">
                       <span
                         >No. of Assessment &nbsp; :
-                        <span class="ml-auto ml-3">300</span></span
+                        <span class="ml-auto ml-3">{{
+                          (analytic && analytic.total_assessment) || 0
+                        }}</span></span
                       >
                     </div>
                   </div>
@@ -440,7 +453,10 @@
                     <div class="brownish p-2">
                       <span
                         >No of Student That Took Assessment &nbsp; :
-                        <span class="ml-auto ml-3">54</span></span
+                        <span class="ml-auto ml-3">{{
+                          (analytic && analytic.total_student_took_assement) ||
+                          0
+                        }}</span></span
                       >
                     </div>
                   </div>
@@ -722,6 +738,7 @@ export default {
       school_programmes: {},
       getWeekLoading: false,
       weeks: {},
+      analytic: {},
       chatoptions: {
         layout: {
           padding: {
@@ -855,7 +872,9 @@ export default {
         : this.route("digital_class.teacher_lesson_note.fetch_analytic");
       axios
         .post(uri, { filters: this.filter })
-        .then((res) => {})
+        .then((res) => {
+          this.analytic = res.data[0];
+        })
         .catch((err) => {
           // swal("Error", this.getMessage('failedMessage'), "error");
           this.schemeLoading = false;
