@@ -76,13 +76,41 @@
                       <td>
                         <button
                           class="btn btn-sm btn-primary"
+                          v-if="payable.payment_schedule.amount === '500'"
                           @click="
                             setCurrent({ payable, applicant });
                             $bvModal.show('make-payment-widget');
                           "
                         >
-                          Pay Now
+                          Pay 500 Naira Now
                         </button>
+                        <button
+                          class="btn btn-sm btn-primary"
+                          v-if="payable.payment_schedule.amount === '5000'"
+                          :disabled="
+                            check_platform_paid && check_platform_paid === null
+                          "
+                          @click="
+                            setCurrent({ payable, applicant });
+                            $bvModal.show('make-payment-widget');
+                          "
+                        >
+                          Pay 5000 Naira Now
+                        </button>
+                        <!-- <button
+                          class="btn btn-sm btn-primary"
+                          v-if="payable.payment_schedule.amount === '5000'"
+                          :disabled="
+                            payable.payment_schedule.amount === '5000' &&
+                            check_platform_paid === null
+                          "
+                          @click="
+                            setCurrent({ payable, applicant });
+                            $bvModal.show('make-payment-widget');
+                          "
+                        >
+                          Pay 5000 Naira Now
+                        </button> -->
                       </td>
                     </tr>
                   </tbody>
@@ -1055,6 +1083,7 @@ export default {
       schoolThree: [],
       flagFileError: false,
       selected_payable: {},
+      check_platform_paid: "",
     };
   },
 
@@ -1131,7 +1160,6 @@ export default {
         )
         .then((res) => {
           this.schoolOne = res.data.data;
-          console.log(this.schoolOne, 22222);
         })
         .catch((err) => {})
         .finally(() => {
@@ -1250,11 +1278,15 @@ export default {
         )
         .then((res) => {
           this.my_payables = res.data.data;
+          this.check_platform_paid = res.data.check_platform_paid
+            ? res.data.check_platform_paid
+            : "";
         })
         .catch((err) => {
           console.log(err);
         });
     },
+
     setCurrent(p) {
       this.selected_payable = p;
     },
