@@ -756,15 +756,23 @@ class ScreeningTestController extends Controller
     {
         $pending_payables = [];
         $applicant = ScreeningTestApplicant::with(['user', 'admission.admission_payments'])->where('id', $applicant_id)->first();
-
+        // return $applicant;
         foreach ($applicant->admission->admission_payments as $payable) {
 
-            $my_transaction_count = NewTransaction::where(['paid_for' => $applicant->user->id, 'payment_schedule_id' =>  $payable->payment_schedule_id])->where('amount_paid', '>=', $payable->payment_schedule->amount)->where('status', 'approved')->count();
+            $my_transaction_count = NewTransaction::where(['paid_for' => $applicant->user->id, 'payment_schedule_id' =>  $payable->payment_schedule_id])->where('amount_paid', '>=',  DB::raw($payable->payment_schedule->amount))->where('status', 'approved')->count();
             if ($my_transaction_count < 1) {
                 $pending_payables[] = $payable->toArray();
             }
         }
-        return response()->json(['status' => true, 'data' => $pending_payables]);
+        $transaction = NewTransaction::Join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')->Join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+            ->where([
+                'paid_for' => $applicant->user->id,
+                'ps.revenue_id' => 1,
+                'ps.session_id' => $applicant->admission->session_id,
+                'new_transactions.status' => 'approved'
+            ])->first();
+        // $transaction = is_null($transaction) ? null : $transaction;
+        return response()->json(['status' => true, 'data' => $pending_payables, "check_platform_paid" => $transaction]);
     }
 
 
