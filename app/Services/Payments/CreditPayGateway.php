@@ -10,7 +10,6 @@ class CreditPayGateway implements GatewayInterface
 {
     public function initiatePayment($param)
     {
-        // dd($param['schedule']['payment_revenue']);
         $data = [];
         $transaction_id = generateUniqString();
         $data['request_id'] = $transaction_id;
@@ -50,7 +49,6 @@ class CreditPayGateway implements GatewayInterface
         // if ($transactions->save()) {
         //     return Inertia::render('Bursary/Gateways/CreditPay/Index', ['data' => $data]);
         // }
-
         $transactions = new NewTransaction();
         $transactions->transaction_reference_id = $transaction_id;
         $transactions->batch_id = $transaction_id;
@@ -61,7 +59,8 @@ class CreditPayGateway implements GatewayInterface
         $transactions->expected_amount = $param['amount'];
         $transactions->transaction_description = $param['description'];
         $transactions->status = 'pending';
-        // dd($data);
+
+        // dd($transactions);
         if ($transactions->save()) {
             return Inertia::render('Revenue/Gateways/CreditPay/Index', ['data' => $data]);
         }
