@@ -759,7 +759,7 @@ class ScreeningTestController extends Controller
         // return $applicant;
         foreach ($applicant->admission->admission_payments as $payable) {
 
-            $my_transaction_count = NewTransaction::where(['paid_for' => $applicant->user->id, 'payment_schedule_id' =>  $payable->payment_schedule_id])->where('amount_paid', '>=', $payable->payment_schedule->amount)->where('status', 'approved')->count();
+            $my_transaction_count = NewTransaction::where(['paid_for' => $applicant->user->id, 'payment_schedule_id' =>  $payable->payment_schedule_id])->where('amount_paid', '>=',  DB::raw($payable->payment_schedule->amount))->where('status', 'approved')->count();
             if ($my_transaction_count < 1) {
                 $pending_payables[] = $payable->toArray();
             }

@@ -66,7 +66,10 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr v-for="(payable, index) in my_payables" :key="index">
+                    <tr
+                      v-for="(payable, index) in my_payables && my_payables"
+                      :key="index"
+                    >
                       <td>{{ index + 1 }}</td>
                       <td>
                         {{ payable.payment_schedule.session.session_name }}
@@ -1266,8 +1269,8 @@ export default {
     reloadPage() {
       window.location.reload();
     },
-    determinMyPayable() {
-      axios
+    async determinMyPayable() {
+      await axios
         .get(
           route(
             "learners_enrollment.screening_test.client.payment.get_my_payables",
