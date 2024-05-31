@@ -85,7 +85,7 @@
                             $bvModal.show('make-payment-widget');
                           "
                         >
-                          Pay 500 Naira Now
+                          Pay Now
                         </button>
                         <button
                           class="btn btn-sm btn-primary"
