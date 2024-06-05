@@ -210,7 +210,6 @@ class TeacherLessonNoteController extends Controller
             $classDescId = $request['filters']['classDescId'];
 
 
-
             $get_classess = DB::table('subject_teachers as st')
                 ->join('session_terms as sesst', 'st.session_term_id', '=', 'sesst.id')
                 ->join('class_schools as cs', 'st.class_school_id', '=', 'cs.id')
@@ -234,14 +233,19 @@ class TeacherLessonNoteController extends Controller
 
             if ($registrations) {
 
-                $concept_understand = QuizTotalScore::join('quizzes as qz', 'quiz_total_scores.quiz_id', 'qz.id')
+                $concept_understand = QuizTotalScore::join(
+                    'quizzes as qz',
+                    function ($q) {
+                        $q->on('qz.id', 'quiz_total_scores.quiz_id');
+                    }
+                )
                     ->join('scheme_of_works as schm', 'qz.scheme_of_work_id', 'schm.id')
                     ->join('lesson_notes as ln', 'ln.scheme_of_work_id', 'schm.id')
                     ->join('class_programmes as cp', 'cp.id', 'schm.class_programme_id')
                     ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
                     ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
                     ->select(
-                        '*'
+                        'quiz_total_scores.*'
                         // DB::raw('count(rn.scheme_of_work_id) as note_read_count'),
                         // DB::raw('count(DISTINCT schm.topic_reference_id) as total_topics'),
                         // DB::raw('count(schm.subtopic) as total_subtopic'),
@@ -252,7 +256,7 @@ class TeacherLessonNoteController extends Controller
                         // DB::raw('count(DISTINCT CASE WHEN ln.content IS NOT NULL THEN ln.id ELSE NULL END) as content_count'),
                     )
                     ->where([
-                        'schm.week_id' => $week_id,
+                        // 'schm.week_id' => $week_id,
                         'schm.subject_id' => $subjectId,
                         'cs.id' => $registrations->class_school_id,
                         'schm.term_id' => $term_id
