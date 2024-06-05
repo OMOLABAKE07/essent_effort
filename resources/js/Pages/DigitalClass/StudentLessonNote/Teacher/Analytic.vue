@@ -867,27 +867,6 @@ export default {
           this.schemeLoading = false;
         });
     },
-    fetchGraphData(filters = null, url = false) {
-      this.schemeLoading = true;
-      let uri = url
-        ? url
-        : this.route(
-            "digital_class.teacher_lesson_note.teacher_lesson_note_graph"
-          );
-      axios
-        .post(uri, { filters: this.filter })
-        .then((res) => {
-          return console.log(res.dat);
-          this.analytic = res.data[0];
-        })
-        .catch((err) => {
-          // swal("Error", this.getMessage('failedMessage'), "error");
-          this.schemeLoading = false;
-        })
-        .finally(() => {
-          this.schemeLoading = false;
-        });
-    },
     getSchoolProgrammes() {
       axios
         .get(
