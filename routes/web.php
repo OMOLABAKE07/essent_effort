@@ -884,10 +884,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
             Route::get('/subject_assessment/{subject_id}', [StudentLessonNoteController::class, 'subjectAssessment'])->name('subject_assessment');
             Route::get('/lesson_content/{scheme_of_work_id}', [StudentLessonNoteController::class, 'lessonContent'])->name('lesson_content');
             Route::get('/get/lesson_content/{scheme_of_work_id}', [StudentLessonNoteController::class, 'getLessonContent'])->name('get_lesson_content');
-            Route::get('/student_assessment/{scheme_of_work_id}', [StudentLessonNoteController::class, 'student_assessment'])->name('student_assessment');
+            Route::get('/student_assessment/{scheme_of_work_id}/{week_id}', [StudentLessonNoteController::class, 'student_assessment'])->name('student_assessment');
             Route::get('/retake_student_assessment/{scheme_of_work_id}', [StudentLessonNoteController::class, 'retake_student_assessment'])->name('retake_student_assessment');
             Route::get('/random_assessment/{week_id}', [StudentLessonNoteController::class, 'random_assessment'])->name('random_assessment');
-            Route::get('/completed/{quiz_id}/{user_id}', [StudentLessonNoteController::class, 'completed'])->name('completed');
+            Route::get('/completed/{quiz_id}/{user_id}/{week_id?}', [StudentLessonNoteController::class, 'completed'])->name('completed');
             Route::get('/completedRandom/{user_id}', [StudentLessonNoteController::class, 'completedRandom'])->name('completedRandom');
             Route::get('/attempt/{id}', [StudentLessonNoteController::class, 'attemptQuiz'])->name('attempt');
 

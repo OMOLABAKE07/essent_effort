@@ -468,7 +468,8 @@ export default {
             schemeOfWorkId: '',
             currentQuestionIndex: 1,
             correctAnswer: false,
-            quizVisitCount: 0
+            quizVisitCount: 0,
+            // weekId: null,
 
 
         };
@@ -508,10 +509,6 @@ export default {
                 // You've reached the last lesson
                 alert("You have completed all lessons.");
             }
-        },
-
-        goBack() {
-            window.history.back();
         },
 
         capitalizeFirstLetter(word) {
@@ -608,7 +605,6 @@ export default {
             this.endExam()
         },
         endExam() {
-            // this.saveTime()
             var formData = new Form({
                 id: this.quiz.id,
             })
@@ -616,28 +612,14 @@ export default {
                 .then((res) => {
                     toastr["success"]("Success", "Success");
                     eventBus.$emit('exam-ended', res.data);
-                    this.$inertia.visit("/digital_class/student_lesson_note/completed/" + this.quiz.id + "/" + this.$page.props.auth.user.id);/////to display report component            
+                    const weekId = this.weekId ? this.weekId : 'null';
+                    this.$inertia.visit(`/digital_class/student_lesson_note/completed/${this.quiz.id}/${this.$page.props.auth.user.id}/${weekId}`);
+                    // this.$inertia.visit("/digital_class/student_lesson_note/completed/" + this.quiz.id + "/" + this.$page.props.auth.user.id + '/' + this.weekId);
                 })
                 .catch((err) => {
                     // this.$swal("Error", "Errorrrrr", "error");
                 })
         },
-        // saveAnswer(event) {
-        //     var formData = new Form({
-        //         question: event.question,
-        //         chosen: event.selectedAnswer,
-        //         text: event.answer
-        //     })
-        //     formData.post('/digital_class/student_lesson_note/saveAnswer')
-        //         .then((res) => {
-        //             toastr["success"]("Success", "Success");
-        //             this.getQuiz()
-        //             // this.saveTime()
-        //         })
-        //         .catch((err) => {
-        //             swal("Error", "Error", "error");
-        //         })
-        // },
         saveAnswer(event) {
             var formData = new Form({
                 question: event.question,
@@ -673,21 +655,6 @@ export default {
                     this.nextQuestion()
                 })
         },
-        // nextQuestion() {
-        //     this.randomNum = Math.random()
-        //     this.questionData.forEach((q, index) => {
-        //         if (q.id == this.questionItems[0].id) {
-        //             this.initialPage = index + 2
-
-        //         }
-
-        //     });
-        //     const currentQuestionIndex = this.questionData.findIndex(q => q.id === this.questionItems[0].id);
-
-        //     if (currentQuestionIndex !== -1 && currentQuestionIndex < this.questionData.length - 1) {
-        //         this.currentQuestionIndex = currentQuestionIndex + 2;
-        //     }
-        // },
 
         nextQuestion() {
             if (this.correctAnswer) {
@@ -776,34 +743,6 @@ export default {
         }
     },
     computed: {
-
-        // uniqueWeeks() {
-        //     if (!this.subjectLesson || !this.subjectLesson.length) {
-        //         return [];
-        //     }
-        //     const uniqueWeeks = [];
-        //     this.subjectLesson.forEach(sub => {
-        //         const existingWeek = uniqueWeeks.find(week => week.week_name === sub.week_name);
-        //         if (existingWeek) {
-        //             existingWeek.subtopics.push({
-        //                 ...sub,
-        //                 learning_objective: sub.learning_objective,
-
-        //             });
-        //         } else {
-        //             uniqueWeeks.push({
-        //                 week_name: sub.week_name,
-        //                 subtopics: [{
-        //                     ...sub,
-        //                     learning_objective: sub.learning_objective,
-
-        //                 }],
-        //                 topic: sub.topic
-        //             });
-        //         }
-        //     });
-        //     return uniqueWeeks;
-        // }
 
         uniqueWeeks() {
             // Modify your uniqueWeeks computation to group by week and then by topic

@@ -422,6 +422,7 @@ Vue.component('jw-pagination', JwPagination);
 export default {
     props: {
         quizProp: Object,
+        weekId: String
     },
     components: {
         PageTitle,
@@ -612,18 +613,20 @@ export default {
                 id: this.quiz.id,
                 start: this.startTime, 
                 end: this.endTime, 
+                week_id : this.weekId
             })
             formData.post('/digital_class/student_lesson_note/endExam')
                 .then((res) => {
                     toastr["success"]("Success", "Success");
                     eventBus.$emit('exam-ended', res.data);
-                    this.$inertia.visit("/digital_class/student_lesson_note/completed/" + this.quiz.id + "/" + this.$page.props.auth.user.id);/////to display report component            
+                    this.$inertia.visit("/digital_class/student_lesson_note/completed/" + this.quiz.id + "/" + this.$page.props.auth.user.id + '/' + this.weekId);/////to display report component            
                 })
                 .catch((err) => {
                     // this.$swal("Error", "Errorrrrr", "error");
                 })
         },
         saveAnswer(event) {
+        console.log(event, 333);
             var formData = new Form({
                 question: event.question,
                 chosen: event.selectedAnswer,
@@ -845,7 +848,6 @@ export default {
         this.handleShuffle("YES")
         this.recordQuizVisit()
 
-        
         
         this.endTime = this.quizProp.quiz_time_spent[0] ? moment().add(this.quizProp.duration, 'm').subtract(this.quizProp.quiz_time_spent[0].minutes, 'm').subtract(this.quizProp.quiz_time_spent[0].seconds, 's') :  moment().add(this.quizProp.duration, 'm')
         console.log(this.endTime);

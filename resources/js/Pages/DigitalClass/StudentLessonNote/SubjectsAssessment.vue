@@ -57,6 +57,7 @@
                                                 <span class="week-heading text-uppercase">
                                                     {{ (topic.topic) }}
                                                 </span>
+                                                <!-- <span>{{ topic.subtopics }}</span> -->
                                                 <div v-for="(sub, subIndex) in topic.subtopics" :key="subIndex"
                                                     class="lesson_note_subtopic"
                                                     :class="{ 'active-lesson': subIndex === activeLessonIndex }"
@@ -103,7 +104,7 @@
 
                                                                 <inertia-link v-else class="btn btn-primary"
                                                                     style="text-decoration: none;"
-                                                                    :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
+                                                                    :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id">
                                                                     <span class="py-0 px-1"
                                                                         style="font-siz: 11px; color: black;">Take
                                                                         Quiz</span>
@@ -319,6 +320,7 @@ export default {
             const uniqueWeeks = [];
             this.subjectLesson.forEach(sub => {
                 const existingWeek = uniqueWeeks.find(week => week.week_name === sub.week_name);
+                // console.log(subjectLesson, 333);
                 if (existingWeek) {
                     const existingTopic = existingWeek.subtopics.find(topic => topic.topic === sub.topic);
                     if (existingTopic) {

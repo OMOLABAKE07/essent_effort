@@ -391,7 +391,7 @@
                                     </span>
                                   </span>
                                   <inertia-link v-else class="btn btn-primary" style="text-decoration: none;"
-                                    :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
+                                    :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id">
                                     <span class="py-0 px-1" style="font-size: 11px; color: black;">Take
                                       Quiz</span>
                                   </inertia-link>

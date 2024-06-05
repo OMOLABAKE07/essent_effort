@@ -293,8 +293,9 @@ class StudentLessonNoteController extends Controller
         return response()->json(['message' => 'Visit recorded successfully']);
     }
 
-    public function student_assessment($scheme_of_work_id)
+    public function student_assessment($scheme_of_work_id, $week_id)
     {
+
         $user = Auth::user();
         $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
             ->join('lesson_notes as ln', 'ln.scheme_of_work_id', 'sw.id')
@@ -328,7 +329,8 @@ class StudentLessonNoteController extends Controller
                     'scheme_of_work_id' => $scheme_of_work_id,
                     'quizProp' => $quiz,
                     'sub_id' => $quiz->subject_id,
-                    'trackQuizTaken'=> $track_quiz_taken 
+                    'trackQuizTaken'=> $track_quiz_taken,
+                    'weekId' => $week_id
                 ]);
             }
 
@@ -467,8 +469,9 @@ class StudentLessonNoteController extends Controller
     }
 
 
-    public function completed($quiz_id, $user_id)
+    public function completed($quiz_id, $user_id, $week_id = null)
     {
+        $week_id = $week_id === 'null' ? null : $week_id;
         $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
             ->join('lesson_notes as ln', 'ln.scheme_of_work_id', 'sw.id')
             ->where('quizzes.id', $quiz_id)->first();
@@ -490,8 +493,9 @@ class StudentLessonNoteController extends Controller
             ->where([
                 'quiz_total_scores.quiz_id' => $quiz_id,
                 'quiz_total_scores.user_id' => $user_id,
-                'quiz_total_scores.week_id' => null,
-            ])
+            ])->when($week_id !== null, function ($query) use ($week_id) {
+                return $query->where('quiz_total_scores.week_id', $week_id);
+            })
             ->get(); //->last();
         $examined = $examined[count($examined) - 1];
 
@@ -508,6 +512,8 @@ class StudentLessonNoteController extends Controller
         DB::transaction(function () use ($request) {
             $quizId = $request->input('id');
             $userId = Auth::user()->id;
+            $week_id = $request->input('week_id');
+            // dd($week_id);
             // Fetch the user's latest quiz attempt
             $latestAttempt = QuizTotalScore::where('user_id', $userId)
                 ->where('quiz_id', $quizId)
@@ -543,13 +549,29 @@ class StudentLessonNoteController extends Controller
             // dd($totalCorrectAnswer);
 
             // Create a new QuizTotalScore record for each attempt
-            $quiz = new QuizTotalScore([
-                'user_id' => $userId,
-                'quiz_id' => $quizId,
-                'total_correct_answer' => $totalCorrectAnswer,
-                'score' => $sum,
-                // 'week_id' => $week_id,
-            ]);
+            // $quiz = new QuizTotalScore::updateOrCreate([
+            //     'user_id' => $userId,
+            //     'quiz_id' => $quizId,
+            //     'total_correct_answer' => $totalCorrectAnswer,
+            //     'score' => $sum,
+            //     'week_id' => $week_id,
+            // ]);
+
+            $quiz = QuizTotalScore::updateOrCreate(
+                [
+                    'user_id' => $userId,
+                    'quiz_id' => $quizId,
+                    'week_id' => $week_id,
+                ],
+                [
+                    'total_correct_answer' => $totalCorrectAnswer,
+                    'score' => $sum,
+                    'user_id' => $userId,
+                    'quiz_id' => $quizId,
+                    'week_id' => $week_id,
+                ]
+            );
+            
 
             $quiz->save();
 
@@ -691,6 +713,7 @@ class StudentLessonNoteController extends Controller
                 ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
                 ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
                 ->select(
+                    'wk.id as week_id',
                     'wk.week_name',
                     'sc.topic',
                     'sc.subtopic',
