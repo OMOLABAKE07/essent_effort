@@ -742,9 +742,10 @@ class StudentLessonNoteController extends Controller
 
                                     if (!is_Null($track_quiz_taken)) {
                                         $quiz_visit= $track_quiz_taken;
+                                        break; 
                                     }
                 }
-
+// dd($lessons, $quiz_visit);
             return response()->json([$lessons, $quiz_visit]);
         }
     }

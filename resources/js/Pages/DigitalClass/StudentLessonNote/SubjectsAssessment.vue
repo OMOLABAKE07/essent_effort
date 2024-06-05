@@ -93,7 +93,7 @@
                                                         </span> -->
                                                         <span v-if="sub.qz_scheme_of_work_id != null">
                                                             <template>
-                                                                <span v-if="quizVisitCount >= 1">
+                                                                <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === sub.qz_scheme_of_work_id)">
                                                                     <span class="btn btn-secondary"
                                                                         style="cursor: not-allowed; text-decoration: none;">
                                                                         <span class="py-0 px-1"
@@ -268,7 +268,8 @@ export default {
             axios.get(`/digital_class/student_lesson_note/subject_assessment/lesson/${this.subId}`)
                 .then((response) => {
                     this.subjectLesson = response.data[0];
-                    this.quizVisitCount = response.data[1].count;
+
+                    this.quizVisitCount = response.data[1];
                 })
                 .catch((error) => {
                     this.loading = false;
@@ -320,7 +321,6 @@ export default {
             const uniqueWeeks = [];
             this.subjectLesson.forEach(sub => {
                 const existingWeek = uniqueWeeks.find(week => week.week_name === sub.week_name);
-                // console.log(subjectLesson, 333);
                 if (existingWeek) {
                     const existingTopic = existingWeek.subtopics.find(topic => topic.topic === sub.topic);
                     if (existingTopic) {
