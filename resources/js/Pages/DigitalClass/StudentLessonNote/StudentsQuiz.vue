@@ -847,6 +847,8 @@ export default {
       this.endExam();
     },
     endExam() {
+      console.log(this.weekId, 1233);
+
       this.saveTime();
       var formData = new Form({
         id: this.quiz.id,
@@ -854,7 +856,6 @@ export default {
         end: this.endTime,
         week_id: this.weekId,
       });
-      console.log(formData, 123);
       formData
         .post("/digital_class/student_lesson_note/endExam")
         .then((res) => {
