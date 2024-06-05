@@ -937,6 +937,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
             Route::get('/analytic', [TeacherLessonNoteController::class, 'analytic'])->name('digital_class.analytic');
             Route::get('/get_class_subject_only/{class_id}', [TeacherLessonNoteController::class, 'getClassSubject'])->name('digital_class.get_class_subject_only');
             Route::post('/fetch_analytic', [TeacherLessonNoteController::class, 'teacher_lesson_note'])->name('fetch_analytic');
+            Route::post('/teacher_lesson_note_graph', [TeacherLessonNoteController::class, 'teacher_lesson_note_graph'])->name('teacher_lesson_note_graph');
         });
         // End of Teacher Lesson Note route
 

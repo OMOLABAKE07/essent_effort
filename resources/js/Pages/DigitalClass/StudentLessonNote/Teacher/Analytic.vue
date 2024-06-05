@@ -252,7 +252,10 @@
               "
               class="btn btn-sm btn-alternate btn-block"
               type="button"
-              @click="fetchData"
+              @click="
+                fetchData();
+                fetchGraphData();
+              "
             >
               FETCH
             </button>
@@ -846,25 +849,6 @@ export default {
         });
     },
 
-    // getSubject() {
-    //   // this.filter.subjectId = "";
-    //   this.getSubjectLoading = true;
-    //   axios
-    //     .get(
-    //       "/digital_class/teacher_lesson_note/get_class_subject_only/" +
-    //         this.filter.classDescId
-    //     )
-    //     .then((res) => {
-    //       this.subjects = res.data.data;
-    //     })
-    //     .catch((err) => {
-    //       //   swal("Error", this.getMessage("failedMessage"), "error");
-    //     })
-    //     .finally(() => {
-    //       this.getSubjectLoading = false;
-    //     });
-    // },
-    // //func to get scheme
     fetchData(filters = null, url = false) {
       this.schemeLoading = true;
       let uri = url
@@ -883,11 +867,27 @@ export default {
           this.schemeLoading = false;
         });
     },
-    // fetchScheme() {
-    //   this.getScheme(this.filter);
-    // },
-    //show edit scheme modal
-    // Get all Term
+    fetchGraphData(filters = null, url = false) {
+      this.schemeLoading = true;
+      let uri = url
+        ? url
+        : this.route(
+            "digital_class.teacher_lesson_note.teacher_lesson_note_graph"
+          );
+      axios
+        .post(uri, { filters: this.filter })
+        .then((res) => {
+          return console.log(res.dat);
+          this.analytic = res.data[0];
+        })
+        .catch((err) => {
+          // swal("Error", this.getMessage('failedMessage'), "error");
+          this.schemeLoading = false;
+        })
+        .finally(() => {
+          this.schemeLoading = false;
+        });
+    },
     getSchoolProgrammes() {
       axios
         .get(
