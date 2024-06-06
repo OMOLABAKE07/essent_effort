@@ -214,8 +214,8 @@
                 <option value="">-- Select Subject --</option>
                 <option
                   v-for="subj in subjects"
-                  :key="subj.sub_id"
-                  :value="subj.sub_id"
+                  :key="subj.id"
+                  :value="subj.id"
                 >
                   {{ subj.subject_name }}
                 </option>
@@ -251,6 +251,8 @@
                 filter.weekId
               "
               class="btn btn-sm btn-alternate btn-block"
+              type="button"
+              @click="fetchData"
             >
               FETCH
             </button>
@@ -808,14 +810,13 @@ export default {
           this.getClassesLoading = false;
         });
     },
-
     getSubject() {
       // this.filter.subjectId = "";
       this.getSubjectLoading = true;
       axios
         .get(
-          "/digital_class/teacher_lesson_note/get_class_subject_only/" +
-            this.filter.classDescId
+          "/digital_class/teacher_lesson_note/get_programme_subject/" +
+            this.filter.progId
         )
         .then((res) => {
           this.subjects = res.data.data;
@@ -827,27 +828,42 @@ export default {
           this.getSubjectLoading = false;
         });
     },
-    // //func to get scheme
-    // getScheme(filters = null, url = false) {
-    //   this.schemeLoading = true;
-    //   this.getData();
-    //   let uri = url
-    //     ? url
-    //     : this.route("digital_class.scheme_of_work.get_scheme_of_work");
+
+    // getSubject() {
+    //   // this.filter.subjectId = "";
+    //   this.getSubjectLoading = true;
     //   axios
-    //     .post(uri, { filters: filters })
+    //     .get(
+    //       "/digital_class/teacher_lesson_note/get_class_subject_only/" +
+    //         this.filter.classDescId
+    //     )
     //     .then((res) => {
-    //       this.groupedScheme = res.data;
-    //       this.schemeLoading = false;
+    //       this.subjects = res.data.data;
     //     })
     //     .catch((err) => {
-    //       // swal("Error", this.getMessage('failedMessage'), "error");
-    //       this.schemeLoading = false;
+    //       //   swal("Error", this.getMessage("failedMessage"), "error");
     //     })
     //     .finally(() => {
-    //       this.schemeLoading = false;
+    //       this.getSubjectLoading = false;
     //     });
     // },
+    // //func to get scheme
+    fetchData(filters = null, url = false) {
+      this.schemeLoading = true;
+      let uri = url
+        ? url
+        : this.route("digital_class.teacher_lesson_note.fetch_analytic");
+      axios
+        .post(uri, { filters: this.filter })
+        .then((res) => {})
+        .catch((err) => {
+          // swal("Error", this.getMessage('failedMessage'), "error");
+          this.schemeLoading = false;
+        })
+        .finally(() => {
+          this.schemeLoading = false;
+        });
+    },
     // fetchScheme() {
     //   this.getScheme(this.filter);
     // },
