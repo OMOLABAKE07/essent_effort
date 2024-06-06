@@ -330,7 +330,8 @@ class StudentLessonNoteController extends Controller
             return Inertia::render('DigitalClass/StudentLessonNote/StudentsQuiz', [
                 'scheme_of_work_id' => $scheme_of_work_id,
                 'quizProp' => $quiz,
-                'sub_id' => $quiz->subject_id
+                'sub_id' => $quiz->subject_id,
+                'weekId' =>  $week_id
             ]);
         }
     }
