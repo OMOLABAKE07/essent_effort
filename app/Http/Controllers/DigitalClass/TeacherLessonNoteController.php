@@ -197,10 +197,10 @@ class TeacherLessonNoteController extends Controller
             return $e->getMessage();
         }
     }
-    public function teacher_lesson_note_graph(Request $request)
+    // not weekly
+    public function teacher_lesson_note_percentage_concept_understand(Request $request)
     {
         try {
-
             $user_id = Auth::user()->id;
             $active_session_term = getActiveSessionTerm();
             $term_id = $active_session_term->term_id ?? $request['filters']['sessTermId'];
@@ -208,8 +208,6 @@ class TeacherLessonNoteController extends Controller
             $week_id = $request['filters']['weekId'];
             $subjectId = $request['filters']['subjectId'];
             $classDescId = $request['filters']['classDescId'];
-
-
 
             $get_classess = DB::table('subject_teachers as st')
                 ->join('session_terms as sesst', 'st.session_term_id', '=', 'sesst.id')
@@ -226,36 +224,29 @@ class TeacherLessonNoteController extends Controller
                 ->select('cs.id as class_school_id')
                 ->first();
 
-
             $registrations = DB::table('registrations')
                 ->where(['class_school_id' => $get_classess->class_school_id, 'session_term_id' => $active_session_term->id])
                 ->first();
 
-
             if ($registrations) {
-
-                $concept_understand = QuizTotalScore::join('quizzes as qz', 'quiz_total_scores.quiz_id', 'qz.id')
+                $concept_understand = DB::table('quiz_total_scores as qts')
+                    ->join('quizzes as qz', 'qts.quiz_id', 'qz.id')
                     ->join('scheme_of_works as schm', 'qz.scheme_of_work_id', 'schm.id')
-                    ->join('lesson_notes as ln', 'ln.scheme_of_work_id', 'schm.id')
-                    ->join('class_programmes as cp', 'cp.id', 'schm.class_programme_id')
+                    ->join('class_programmes as cp', 'schm.class_programme_id', 'cp.id')
                     ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
-                    ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
-                    ->select(
-                        'schm.*',
-                        'ln.*',
-                        'quiz_total_scores.*',
-                        DB::raw('sum(quiz_total_scores.score) as total_score'),
-                        DB::raw('avg(quiz_total_scores.score) as average_score')
-                    )
-                    ->where([
-                        'schm.subject_id' => $subjectId,
-                        'cs.id' => $registrations->class_school_id,
-                        'schm.term_id' => $term_id
-                    ])
-                    ->groupBy('quiz_total_scores.user_id')
+                    ->leftJoin('class_schools as cs', 'cd.id', 'cs.class_description_id')
+                    ->where('schm.subject_id', $subjectId)
+                    ->where('schm.term_id', $term_id)
+                    ->where('cs.id', $registrations->class_school_id)
+                    ->select('qts.user_id', DB::raw('sum(qts.score) as total_score'))
+                    ->groupBy('qts.user_id')
                     ->get();
 
-                $average_score = $concept_understand->avg('total_score');
+                // Determine the maximum possible score for the quizzes
+                $max_possible_score = $concept_understand->max('total_score'); // Assuming this gives the max possible score
+
+                // Define the average score threshold as half of the maximum possible score
+                $average_score_threshold = $max_possible_score / 2;
 
                 // Initialize counters
                 $top_learners_count = 0;
@@ -265,9 +256,9 @@ class TeacherLessonNoteController extends Controller
 
                 // Count students in each category
                 foreach ($concept_understand as $student) {
-                    if ($student->total_score > $average_score) {
+                    if ($student->total_score > $average_score_threshold) {
                         $top_learners_count++;
-                    } elseif ($student->total_score == $average_score) {
+                    } elseif ($student->total_score == $average_score_threshold) {
                         $average_learners_count++;
                     } else {
                         $struggle_learners_count++;
@@ -279,7 +270,12 @@ class TeacherLessonNoteController extends Controller
                 $average_learners_percentage = ($average_learners_count / $total_students) * 100;
                 $struggle_learners_percentage = ($struggle_learners_count / $total_students) * 100;
 
-                dd([
+                // Calculate passed and failed percentages
+                $passed_percentage = $top_learners_percentage + $average_learners_percentage;
+                $failed_percentage = $struggle_learners_percentage;
+
+                // Prepare the result
+                $result = [
                     'top_learners' => [
                         'count' => $top_learners_count,
                         'percentage' => $top_learners_percentage
@@ -291,17 +287,375 @@ class TeacherLessonNoteController extends Controller
                     'struggle_learners' => [
                         'count' => $struggle_learners_count,
                         'percentage' => $struggle_learners_percentage
-                    ]
-                ]);
+                    ],
+                    'passed' => [
+                        'percentage' => $passed_percentage
+                    ],
+                    'failed' => [
+                        'percentage' => $failed_percentage
+                    ],
+                ];
 
-
-
-                return $concept_understand;
+                // Return the result
+                return response()->json($result);
             }
         } catch (\Exception $e) {
-            return $e->getMessage();
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+    public function teacher_lesson_note_graph_concept_understand(Request $request)
+    {
+        try {
+            $user_id = Auth::user()->id;
+            $active_session_term = getActiveSessionTerm();
+            $term_id = $active_session_term->term_id ?? $request['filters']['sessTermId'];
+            $progId = $request['filters']['progId'];
+            $week_id = $request['filters']['weekId'];
+            $subjectId = $request['filters']['subjectId'];
+            $classDescId = $request['filters']['classDescId'];
+
+            $get_classess = DB::table('subject_teachers as st')
+                ->join('session_terms as sesst', 'st.session_term_id', '=', 'sesst.id')
+                ->join('class_schools as cs', 'st.class_school_id', '=', 'cs.id')
+                ->join('class_descriptions as cd', 'cs.class_description_id', '=', 'cd.id')
+                ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
+                ->join('programmes as pr', 'cp.programme_id', '=', 'pr.id')
+                ->join('classes as cl', 'cp.classes_id', '=', 'cl.id')
+                ->where('st.user_id', $user_id)
+                ->where('cp.programme_id', $progId)
+                ->where('cd.id', $classDescId)
+                ->where('st.subject_id', $subjectId)
+                ->distinct()
+                ->select('cs.id as class_school_id')
+                ->first();
+
+            $registrations = DB::table('registrations')
+                ->where(['class_school_id' => $get_classess->class_school_id, 'session_term_id' => $active_session_term->id])
+                ->first();
+
+            if ($registrations) {
+                $concept_understand = DB::table('quiz_total_scores as qts')
+                    ->join('quizzes as qz', 'qts.quiz_id', 'qz.id')
+                    ->join('scheme_of_works as schm', 'qz.scheme_of_work_id', 'schm.id')
+                    ->join('class_programmes as cp', 'schm.class_programme_id', 'cp.id')
+                    ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
+                    ->leftJoin('class_schools as cs', 'cd.id', 'cs.class_description_id')
+                    ->where('schm.subject_id', $subjectId)
+                    ->where('schm.term_id', $term_id)
+                    ->where('cs.id', $registrations->class_school_id)
+                    ->select('schm.topic', 'qts.user_id', DB::raw('sum(qts.score) as total_score'))
+                    ->groupBy('qts.user_id', 'schm.topic')
+                    ->get();
+
+                $results = [];
+                $topics = [];
+                $passed_percentages = [];
+
+                $grouped_by_topic = $concept_understand->groupBy('topic');
+
+                foreach ($grouped_by_topic as $topic => $students) {
+                    // Add the topic to the topics array
+                    $topics[] = $topic;
+
+                    // Determine the maximum possible score for the quizzes
+                    $max_possible_score = $students->max('total_score'); // Assuming this gives the max possible score
+
+                    // Define the average score threshold as half of the maximum possible score
+                    $average_score_threshold = $max_possible_score / 2;
+
+                    $top_learners_count = 0;
+                    $average_learners_count = 0;
+                    $struggle_learners_count = 0;
+                    $total_students = $students->count();
+
+                    foreach ($students as $student) {
+                        if ($student->total_score > $average_score_threshold) {
+                            $top_learners_count++;
+                        } elseif ($student->total_score == $average_score_threshold) {
+                            $average_learners_count++;
+                        } else {
+                            $struggle_learners_count++;
+                        }
+                    }
+
+                    $top_learners_percentage = ($top_learners_count / $total_students) * 100;
+                    $average_learners_percentage = ($average_learners_count / $total_students) * 100;
+                    $struggle_learners_percentage = ($struggle_learners_count / $total_students) * 100;
+
+                    $passed_percentage = $top_learners_percentage + $average_learners_percentage;
+
+                    // Add the passed percentage to the passed_percentages array
+                    $passed_percentages[] = $passed_percentage;
+
+                    $results[] = [
+                        'topic' => $topic,
+                        'top_learners' => [
+                            'count' => $top_learners_count,
+                            'percentage' => $top_learners_percentage
+                        ],
+                        'average_learners' => [
+                            'count' => $average_learners_count,
+                            'percentage' => $average_learners_percentage
+                        ],
+                        'struggle_learners' => [
+                            'count' => $struggle_learners_count,
+                            'percentage' => $struggle_learners_percentage
+                        ],
+                        'passed' => [
+                            'percentage' => $passed_percentage
+                        ],
+                        'failed' => [
+                            'percentage' => $struggle_learners_percentage
+                        ]
+                    ];
+                }
+
+                return response()->json([
+                    'topics' => $topics,
+                    'passed_percentages' => $passed_percentages,
+                    'results' => $results
+                ]);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+
+    //weekly
+    public function teacher_lesson_note_percentage_retention_rate(Request $request)
+    {
+        try {
+            $user_id = Auth::user()->id;
+            $active_session_term = getActiveSessionTerm();
+            $term_id = $active_session_term->term_id ?? $request['filters']['sessTermId'];
+            $progId = $request['filters']['progId'];
+            $week_id = $request['filters']['weekId'];
+            $subjectId = $request['filters']['subjectId'];
+            $classDescId = $request['filters']['classDescId'];
+
+            $get_classess = DB::table('subject_teachers as st')
+                ->join('session_terms as sesst', 'st.session_term_id', '=', 'sesst.id')
+                ->join('class_schools as cs', 'st.class_school_id', '=', 'cs.id')
+                ->join('class_descriptions as cd', 'cs.class_description_id', '=', 'cd.id')
+                ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
+                ->join('programmes as pr', 'cp.programme_id', '=', 'pr.id')
+                ->join('classes as cl', 'cp.classes_id', '=', 'cl.id')
+                ->where('st.user_id', $user_id)
+                ->where('cp.programme_id', $progId)
+                ->where('cd.id', $classDescId)
+                ->where('st.subject_id', $subjectId)
+                ->distinct()
+                ->select('cs.id as class_school_id')
+                ->first();
+
+            $registrations = DB::table('registrations')
+                ->where(['class_school_id' => $get_classess->class_school_id, 'session_term_id' => $active_session_term->id])
+                ->first();
+
+            if ($registrations) {
+                $concept_understand = DB::table('quiz_total_scores as qts')
+                    ->join('quizzes as qz', 'qts.quiz_id', 'qz.id')
+                    ->join('scheme_of_works as schm', 'qz.scheme_of_work_id', 'schm.id')
+                    ->join('class_programmes as cp', 'schm.class_programme_id', 'cp.id')
+                    ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
+                    ->leftJoin('class_schools as cs', 'cd.id', 'cs.class_description_id')
+                    ->where('schm.subject_id', $subjectId)
+                    ->where('schm.term_id', $term_id)
+                    ->where('cs.id', $registrations->class_school_id)
+                    ->where('qts.week_id', $week_id)
+                    ->select('qts.user_id', DB::raw('sum(qts.score) as total_score'))
+                    ->groupBy('qts.user_id')
+                    ->get();
+
+                // Determine the maximum possible score for the quizzes
+                $max_possible_score = $concept_understand->max('total_score'); // Assuming this gives the max possible score
+
+                // Define the average score threshold as half of the maximum possible score
+                $average_score_threshold = $max_possible_score / 2;
+
+                // Initialize counters
+                $top_learners_count = 0;
+                $average_learners_count = 0;
+                $struggle_learners_count = 0;
+                $total_students = $concept_understand->count();
+
+                // Count students in each category
+                foreach ($concept_understand as $student) {
+                    if ($student->total_score > $average_score_threshold) {
+                        $top_learners_count++;
+                    } elseif ($student->total_score == $average_score_threshold) {
+                        $average_learners_count++;
+                    } else {
+                        $struggle_learners_count++;
+                    }
+                }
+
+                // Calculate percentages
+                $top_learners_percentage = ($top_learners_count / $total_students) * 100;
+                $average_learners_percentage = ($average_learners_count / $total_students) * 100;
+                $struggle_learners_percentage = ($struggle_learners_count / $total_students) * 100;
+
+                // Calculate passed and failed percentages
+                $passed_percentage = $top_learners_percentage + $average_learners_percentage;
+                $failed_percentage = $struggle_learners_percentage;
+
+                // Prepare the result
+                $result = [
+                    'top_learners' => [
+                        'count' => $top_learners_count,
+                        'percentage' => $top_learners_percentage
+                    ],
+                    'average_learners' => [
+                        'count' => $average_learners_count,
+                        'percentage' => $average_learners_percentage
+                    ],
+                    'struggle_learners' => [
+                        'count' => $struggle_learners_count,
+                        'percentage' => $struggle_learners_percentage
+                    ],
+                    'passed' => [
+                        'percentage' => $passed_percentage
+                    ],
+                    'failed' => [
+                        'percentage' => $failed_percentage
+                    ],
+                ];
+
+                // Return the result
+                return response()->json($result);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+        //
+
+    }
+    public function teacher_lesson_note_graph_retention_rate(Request $request)
+    {
+        try {
+            $user_id = Auth::user()->id;
+            $active_session_term = getActiveSessionTerm();
+            $term_id = $active_session_term->term_id ?? $request['filters']['sessTermId'];
+            $progId = $request['filters']['progId'];
+            $week_id = $request['filters']['weekId'];
+            $subjectId = $request['filters']['subjectId'];
+            $classDescId = $request['filters']['classDescId'];
+
+            $get_classess = DB::table('subject_teachers as st')
+                ->join('session_terms as sesst', 'st.session_term_id', '=', 'sesst.id')
+                ->join('class_schools as cs', 'st.class_school_id', '=', 'cs.id')
+                ->join('class_descriptions as cd', 'cs.class_description_id', '=', 'cd.id')
+                ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
+                ->join('programmes as pr', 'cp.programme_id', '=', 'pr.id')
+                ->join('classes as cl', 'cp.classes_id', '=', 'cl.id')
+                ->where('st.user_id', $user_id)
+                ->where('cp.programme_id', $progId)
+                ->where('cd.id', $classDescId)
+                ->where('st.subject_id', $subjectId)
+                ->distinct()
+                ->select('cs.id as class_school_id')
+                ->first();
+
+            $registrations = DB::table('registrations')
+                ->where(['class_school_id' => $get_classess->class_school_id, 'session_term_id' => $active_session_term->id])
+                ->first();
+
+            if ($registrations) {
+                $concept_understand = DB::table('quiz_total_scores as qts')
+                    ->join('quizzes as qz', 'qts.quiz_id', 'qz.id')
+                    ->join('scheme_of_works as schm', 'qz.scheme_of_work_id', 'schm.id')
+                    ->join('class_programmes as cp', 'schm.class_programme_id', 'cp.id')
+                    ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
+                    ->leftJoin('class_schools as cs', 'cd.id', 'cs.class_description_id')
+                    ->where('schm.subject_id', $subjectId)
+                    ->where('schm.term_id', $term_id)
+                    ->where('cs.id', $registrations->class_school_id)
+                    ->where('qts.week_id', $week_id)
+                    ->select('schm.topic', 'qts.user_id', DB::raw('sum(qts.score) as total_score'))
+                    ->groupBy('qts.user_id', 'schm.topic')
+                    ->get();
+
+                $results = [];
+                $topics = [];
+                $passed_percentages = [];
+
+                $grouped_by_topic = $concept_understand->groupBy('topic');
+
+                foreach ($grouped_by_topic as $topic => $students) {
+                    // Add the topic to the topics array
+                    $topics[] = $topic;
+
+                    // Determine the maximum possible score for the quizzes
+                    $max_possible_score = $students->max('total_score'); // Assuming this gives the max possible score
+
+                    // Define the average score threshold as half of the maximum possible score
+                    $average_score_threshold = $max_possible_score / 2;
+
+                    $top_learners_count = 0;
+                    $average_learners_count = 0;
+                    $struggle_learners_count = 0;
+                    $total_students = $students->count();
+
+                    foreach ($students as $student) {
+                        if ($student->total_score > $average_score_threshold) {
+                            $top_learners_count++;
+                        } elseif ($student->total_score == $average_score_threshold) {
+                            $average_learners_count++;
+                        } else {
+                            $struggle_learners_count++;
+                        }
+                    }
+
+                    $top_learners_percentage = ($top_learners_count / $total_students) * 100;
+                    $average_learners_percentage = ($average_learners_count / $total_students) * 100;
+                    $struggle_learners_percentage = ($struggle_learners_count / $total_students) * 100;
+
+                    $passed_percentage = $top_learners_percentage + $average_learners_percentage;
+
+                    // Add the passed percentage to the passed_percentages array
+                    $passed_percentages[] = $passed_percentage;
+
+                    $results[] = [
+                        'topic' => $topic,
+                        'top_learners' => [
+                            'count' => $top_learners_count,
+                            'percentage' => $top_learners_percentage
+                        ],
+                        'average_learners' => [
+                            'count' => $average_learners_count,
+                            'percentage' => $average_learners_percentage
+                        ],
+                        'struggle_learners' => [
+                            'count' => $struggle_learners_count,
+                            'percentage' => $struggle_learners_percentage
+                        ],
+                        'passed' => [
+                            'percentage' => $passed_percentage
+                        ],
+                        'failed' => [
+                            'percentage' => $struggle_learners_percentage
+                        ]
+                    ];
+                }
+
+                return response()->json([
+                    'topics' => $topics,
+                    'passed_percentages' => $passed_percentages,
+                    'results' => $results
+                ]);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+        ///
+
+    }
+
+
+
+
+
 
     public function get_all_term()
     {
