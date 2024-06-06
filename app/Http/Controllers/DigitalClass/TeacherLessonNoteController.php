@@ -77,6 +77,70 @@ class TeacherLessonNoteController extends Controller
             ]
         );
     }
+    public function teacher_lesson_note(Request $request)
+    {
+        try {
+
+
+            $user_id = Auth::user()->id;
+            $active_session_term = getActiveSessionTerm();
+            $term_id = $active_session_term->term_id ?? $request['filters']['sessTermId'];
+            $progId = $request['filters']['progId'];
+            $week_id = $request['filters']['weekId'];
+            $subjectId = $request['filters']['subjectId'];
+
+            // $registrations = DB::table('registrations')
+            //     ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term->id])
+            //     ->first();
+
+            $scheme_of_work = DB::table('scheme_of_works as schm')
+                ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', 'schm.id')
+                ->join('class_programmes as cp', 'cp.id', 'schm.class_programme_id')
+                ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
+                ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
+                ->leftJoin('reading_lesson_note_modes as rn', function ($q) use ($user_id, $week_id, $subjectId, $term_id) {
+                    $q->on('rn.scheme_of_work_id', 'schm.id')
+                        ->on('rn.lesson_note_id', 'ln.id');
+                    // ->where('schm.week_id', $week_id)
+                    // ->where('schm.subject_id', $subjectId)
+                    // ->where('schm.term_id', $term_id);
+                })->leftJoin('quizzes as qz', function ($q) use ($user_id, $week_id) {
+                    $q->on('qz.scheme_of_work_id', 'schm.id')
+                        ->join('quiz_total_scores as qt', 'qt.quiz_id', 'qz.id')
+                        // ->where('qt.week_id', $week_id)
+                        ->where('qz.status', 'active');
+                })
+                ->leftJoin('quizzes as qzs', function ($q) {
+                    $q->on('qzs.scheme_of_work_id', 'schm.id')
+                        ->where('qzs.status', 'active');
+                })
+                ->leftJoin('subjects as subj', 'subj.id', 'schm.subject_id')
+                ->select(
+                    DB::raw('count(rn.scheme_of_work_id) as note_read_count'),
+                    DB::raw('count(DISTINCT schm.topic_reference_id) as total_topics'),
+                    DB::raw('count(schm.subtopic) as total_subtopic'),
+                    DB::raw('count(DISTINCT qzs.id) as total_assessment'),
+                    DB::raw('count(DISTINCT qz.id) as taken_assessment'),
+                    DB::raw('count(DISTINCT CASE WHEN ln.content IS NOT NULL THEN ln.id ELSE NULL END) as content_count'),
+                    // DB::raw('count(CASE WHEN ln.content IS NOT NULL THEN 1 END) as content_count'),
+                )
+
+                ->where([
+                    'schm.week_id' => $week_id,
+                    'schm.subject_id' => $subjectId,
+                    // 'cs.id' => $registrations->class_school_id,
+                    'schm.term_id' => $term_id
+                ])
+                ->groupBy('subj.id')
+                ->orderByRaw('ISNULL(ln.content), subj.subject_name ASC')
+                ->get();
+
+            // dd($scheme_of_work);
+            return $scheme_of_work;
+        } catch (\Exception $e) {
+            return $e->getMessage();
+        }
+    }
 
     public function get_all_term()
     {

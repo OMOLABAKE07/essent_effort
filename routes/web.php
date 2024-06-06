@@ -893,7 +893,6 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
 
             // Route::get('/lesson_note/{weekId}', [StudentLessonNoteController::class, 'LessonNote'])->name('student_lesson_note.lesson_note');
             Route::get('/lesson_note', [StudentLessonNoteController::class, 'LessonNote'])->name('student_lesson_note.lesson_note');
-            Route::post('/teacher_lesson_note', [StudentLessonNoteController::class, 'teacher_lesson_note'])->name('student_lesson_note.teacher_lesson_note');
             Route::get('/weeks', [StudentLessonNoteController::class, 'fetchWeek'])->name('student_lesson_note.weeks');
 
             Route::get('/get-quiz/{scheme_of_work_id}', [StudentLessonNoteController::class, 'quizForQuizStarted'])->name('student_lesson_note.get_quiz');
@@ -937,6 +936,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
             Route::get('/get_topic', [TeacherLessonNoteController::class, 'getTopic'])->name('digital_class.get_topic');
             Route::get('/analytic', [TeacherLessonNoteController::class, 'analytic'])->name('digital_class.analytic');
             Route::get('/get_class_subject_only/{class_id}', [TeacherLessonNoteController::class, 'getClassSubject'])->name('digital_class.get_class_subject_only');
+            Route::post('/fetch_analytic', [TeacherLessonNoteController::class, 'teacher_lesson_note'])->name('fetch_analytic');
         });
         // End of Teacher Lesson Note route
 
