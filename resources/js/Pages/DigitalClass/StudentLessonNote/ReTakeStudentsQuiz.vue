@@ -97,7 +97,7 @@
                                                                     </span>
                                                                 </span>
                                                                 <template v-if="sub.qz_scheme_of_work_id != null">
-                                                                    <span v-if="quizVisitCount >= 1"
+                                                                    <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id == sub.qz_scheme_of_work_id)"
                                                                         class="btn btn-secondary"
                                                                         style="cursor: not-allowed; text-decoration: none;">
                                                                         <span class="py-0 px-1"
@@ -107,7 +107,7 @@
 
                                                                     <inertia-link v-else class="btn btn-primary"
                                                                         style="text-decoration: none;"
-                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
+                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id">
                                                                         <span class="py-0 px-1"
                                                                             style="font-size: 11px; color: black;">Take
                                                                             Quiz</span>
@@ -297,7 +297,7 @@
                                                                     <span>View Note </span>
                                                                 </span>
                                                                 <template v-if="sub.qz_scheme_of_work_id != null">
-                                                                    <span v-if="quizVisitCount >= 1"
+                                                                    <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id == sub.qz_scheme_of_work_id)"
                                                                         class="btn btn-secondary"
                                                                         style="cursor: not-allowed; text-decoration: none;">
                                                                         <span class="py-0 px-1"
@@ -308,7 +308,7 @@
                                                                     </span>
                                                                     <inertia-link v-else class="btn btn-primary"
                                                                         style="text-decoration: none;"
-                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
+                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id">
                                                                         <span class="py-0 px-1"
                                                                             style="font-size: 11px; color: black;">Take
                                                                             Quiz</span>
@@ -531,7 +531,7 @@ export default {
             axios.get(`/digital_class/student_lesson_note/subject_assessment/lesson/${this.subId}`)
                 .then((response) => {
                     this.subjectLesson = response.data[0];
-                    this.quizVisitCount = response.data[1].count;
+                    this.quizVisitCount = response.data[1];
                 })
                 .catch((error) => {
                     this.loading = false;

@@ -97,7 +97,7 @@
                                                                     </span>
                                                                 </span>
                                                                 <template v-if="sub.qz_scheme_of_work_id != null">
-                                                                    <span v-if="quizVisitCount.scheme_of_work_id == sub.qz_scheme_of_work_id"
+                                                                    <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id == sub.qz_scheme_of_work_id)"
                                                                         class="btn btn-secondary"
                                                                         style="cursor: not-allowed; text-decoration: none;">
                                                                         <span class="py-0 px-1"
@@ -297,7 +297,7 @@
                                                                     <span>View Note </span>
                                                                 </span>
                                                                 <template v-if="sub.qz_scheme_of_work_id != null">
-                                                                    <span v-if="quizVisitCount.scheme_of_work_id == sub.qz_scheme_of_work_id"
+                                                                    <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id == sub.qz_scheme_of_work_id)"
                                                                         class="btn btn-secondary"
                                                                         style="cursor: not-allowed; text-decoration: none;">
                                                                         <span class="py-0 px-1"
@@ -619,14 +619,13 @@ export default {
                 .then((res) => {
                     toastr["success"]("Success", "Success");
                     eventBus.$emit('exam-ended', res.data);
-                    this.$inertia.visit("/digital_class/student_lesson_note/completed/" + this.quiz.id + "/" + this.$page.props.auth.user.id + '/' + this.weekId);/////to display report component            
+                    this.$inertia.visit("/digital_class/student_lesson_note/completed/" + this.quiz.id + "/" + this.$page.props.auth.user.id + '/' + this.weekId);
                 })
                 .catch((err) => {
                     // this.$swal("Error", "Errorrrrr", "error");
                 })
         },
         saveAnswer(event) {
-        console.log(event, 333);
             var formData = new Form({
                 question: event.question,
                 chosen: event.selectedAnswer,

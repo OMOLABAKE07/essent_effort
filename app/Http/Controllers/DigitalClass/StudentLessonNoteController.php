@@ -745,7 +745,7 @@ class StudentLessonNoteController extends Controller
                                         break; 
                                     }
                 }
-// dd($lessons, $quiz_visit);
+
             return response()->json([$lessons, $quiz_visit]);
         }
     }

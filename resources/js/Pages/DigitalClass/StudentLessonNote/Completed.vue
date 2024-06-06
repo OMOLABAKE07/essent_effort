@@ -93,7 +93,8 @@
                                   </inertia-link>
                                 </span> -->
                                 <template v-if="sub.qz_scheme_of_work_id != null">
-                                  <span  v-if="quizVisitCount >= 1" class="btn btn-secondary p-1" @click="$event.stopPropagation()"
+                                  <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === sub.qz_scheme_of_work_id)"
+                                   class="btn btn-secondary p-1" @click="$event.stopPropagation()"
                                     style="font-size: 11px; color: white; cursor: not-allowed; text-decoration: none;">
 
                                     <span>Take Quiz
@@ -101,7 +102,7 @@
                                     </span>
                                   </span>
                                   <inertia-link v-else class="p-0" style="text-decoration: none;"
-                                    :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
+                                    :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id">
                                     <button class="btn btn-primary form-control p-0" @click="$event.stopPropagation()"
                                       style="font-size: 11px; color: black;">
 
@@ -384,7 +385,7 @@
                                   </inertia-link>
                                 </span> -->
                                 <span v-if="sub.qz_scheme_of_work_id != null">
-                                  <span v-if="quizVisitCount >= 1">
+                                  <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === sub.qz_scheme_of_work_id)">
                                     <span class="btn btn-secondary" style="cursor: not-allowed; text-decoration: none;">
                                       <span class="py-0 px-1" style="font-size: 11px; color: black;">Take
                                         Quiz</span>
@@ -602,7 +603,7 @@ export default {
       axios.get(`/digital_class/student_lesson_note/subject_assessment/lesson/${this.subId}`)
         .then((response) => {
           this.subjectLesson = response.data[0];
-          this.quizVisitCount = response.data[1].count;
+          this.quizVisitCount = response.data[1];
         })
         .catch((error) => {
           this.loading = false;
