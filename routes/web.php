@@ -2032,7 +2032,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
         Route::get('/', [StaffTransferController::class, 'index'])->name('index')->middleware('ensure_user_has_permission:staff_transfer.index');
         Route::get('/searchedTeacher/{teacher_id}', [StaffTransferController::class, 'searchedTeacher'])->name('searchedTeacher');
         Route::post('/createTransfer', [StaffTransferController::class, 'createTransfer'])->name('createTransfer');
-        Route::get('/get_transfer_list', [StaffTransferController::class, 'get_transfer_list'])->name('get_transfer_list');
+        Route::post('/get_transfer_list', [StaffTransferController::class, 'get_transfer_list'])->name('get_transfer_list');
         Route::post('/declineTransfer', [StaffTransferController::class, 'declineTransfer'])->name('declineTransfer');
         Route::post('/approveTransfer', [StaffTransferController::class, 'approveTransfer'])->name('approveTransfer');
         Route::match(['get', 'post'], '/get_schools', [StaffTransferController::class, 'get_schools'])->name('get');
