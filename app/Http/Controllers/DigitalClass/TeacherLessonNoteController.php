@@ -238,12 +238,12 @@ class TeacherLessonNoteController extends Controller
                     ->where('schm.subject_id', $subjectId)
                     ->where('schm.term_id', $term_id)
                     ->where('cs.id', $registrations->class_school_id)
-                    ->select('qts.user_id', DB::raw('sum(qts.score) as total_score'))
+                    ->select('qts.user_id', DB::raw('sum(qts.score) as total_score', 'score'))
                     ->groupBy('qts.user_id')
                     ->get();
 
                 // Determine the maximum possible score for the quizzes
-                $max_possible_score = $concept_understand->max('total_score'); // Assuming this gives the max possible score
+                $max_possible_score = $concept_understand->max('score'); // Assuming this gives the max possible score
 
                 // Define the average score threshold as half of the maximum possible score
                 $average_score_threshold = $max_possible_score / 2;
@@ -343,7 +343,7 @@ class TeacherLessonNoteController extends Controller
                     ->where('schm.subject_id', $subjectId)
                     ->where('schm.term_id', $term_id)
                     ->where('cs.id', $registrations->class_school_id)
-                    ->select('schm.topic', 'qts.user_id', DB::raw('sum(qts.score) as total_score'))
+                    ->select('schm.topic', 'qts.user_id', DB::raw('sum(qts.score) as total_score', 'score'))
                     ->groupBy('qts.user_id', 'schm.topic')
                     ->get();
 
@@ -358,7 +358,7 @@ class TeacherLessonNoteController extends Controller
                     $topics[] = $topic;
 
                     // Determine the maximum possible score for the quizzes
-                    $max_possible_score = $students->max('total_score'); // Assuming this gives the max possible score
+                    $max_possible_score = $students->max('score'); // Assuming this gives the max possible score
 
                     // Define the average score threshold as half of the maximum possible score
                     $average_score_threshold = $max_possible_score / 2;
@@ -454,7 +454,7 @@ class TeacherLessonNoteController extends Controller
                 ->first();
 
             if ($registrations) {
-                $concept_understand = DB::table('quiz_total_scores as qts')
+                $retention_rate = DB::table('quiz_total_scores as qts')
                     ->join('quizzes as qz', 'qts.quiz_id', 'qz.id')
                     ->join('scheme_of_works as schm', 'qz.scheme_of_work_id', 'schm.id')
                     ->join('class_programmes as cp', 'schm.class_programme_id', 'cp.id')
@@ -464,29 +464,37 @@ class TeacherLessonNoteController extends Controller
                     ->where('schm.term_id', $term_id)
                     ->where('cs.id', $registrations->class_school_id)
                     ->where('qts.week_id', $week_id)
-                    ->select('qts.user_id', DB::raw('sum(qts.score) as total_score'))
+                    ->select('qts.user_id', 'qts.score')
                     ->groupBy('qts.user_id')
                     ->get();
 
                 // Determine the maximum possible score for the quizzes
-                $max_possible_score = $concept_understand->max('total_score'); // Assuming this gives the max possible score
+                // $max_possible_score = $retention_rate->max('total_score'); // Assuming this gives the max possible score
+
+                // Define the average score threshold as half of the maximum possible score
+                // $average_score_threshold = $max_possible_score / 2;
+
+                // Determine the maximum possible score for the quizzes
+                $max_possible_score = $retention_rate->max('score');
 
                 // Define the average score threshold as half of the maximum possible score
                 $average_score_threshold = $max_possible_score / 2;
+
 
                 // Initialize counters
                 $top_learners_count = 0;
                 $average_learners_count = 0;
                 $struggle_learners_count = 0;
-                $total_students = $concept_understand->count();
+                $total_students = $retention_rate->count();
 
                 // Count students in each category
-                foreach ($concept_understand as $student) {
-                    if ($student->total_score > $average_score_threshold) {
+                foreach ($retention_rate as $student) {
+                    if ($student->score > $average_score_threshold) {
                         $top_learners_count++;
-                    } elseif ($student->total_score == $average_score_threshold) {
+                    } elseif ($student->score == $average_score_threshold) {
                         $average_learners_count++;
-                    } else {
+                    }
+                    if ($student->score <  $average_score_threshold) {
                         $struggle_learners_count++;
                     }
                 }
@@ -572,7 +580,7 @@ class TeacherLessonNoteController extends Controller
                     ->where('schm.term_id', $term_id)
                     ->where('cs.id', $registrations->class_school_id)
                     ->where('qts.week_id', $week_id)
-                    ->select('schm.topic', 'qts.user_id', DB::raw('sum(qts.score) as total_score'))
+                    ->select('schm.topic', 'qts.user_id', DB::raw('sum(qts.score) as sum_score'), 'qts.score')
                     ->groupBy('qts.user_id', 'schm.topic')
                     ->get();
 
@@ -587,7 +595,7 @@ class TeacherLessonNoteController extends Controller
                     $topics[] = $topic;
 
                     // Determine the maximum possible score for the quizzes
-                    $max_possible_score = $students->max('total_score'); // Assuming this gives the max possible score
+                    $max_possible_score = $students->max('score');
 
                     // Define the average score threshold as half of the maximum possible score
                     $average_score_threshold = $max_possible_score / 2;
@@ -598,9 +606,9 @@ class TeacherLessonNoteController extends Controller
                     $total_students = $students->count();
 
                     foreach ($students as $student) {
-                        if ($student->total_score > $average_score_threshold) {
+                        if ($student->score > $average_score_threshold) {
                             $top_learners_count++;
-                        } elseif ($student->total_score == $average_score_threshold) {
+                        } elseif ($student->score == $average_score_threshold) {
                             $average_learners_count++;
                         } else {
                             $struggle_learners_count++;
