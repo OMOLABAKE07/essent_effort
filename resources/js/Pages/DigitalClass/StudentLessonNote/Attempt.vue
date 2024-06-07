@@ -36,7 +36,7 @@
                                </ul>
                                <!-- <b style="line-height: 1.6;">Remember, The Quiz is time based</b> -->
                                <br><br>
-                               <inertia-link class="btn btn-secondary"  :href="'/digital_class/student_lesson_note/random_assessment/'+week_id">Continue <span class="pe-7s-right-arrow"></span> </inertia-link>
+                               <inertia-link class="btn btn-secondary"  :href="'/digital_class/student_lesson_note/random_assessment/' + week_id">Continue <span class="pe-7s-right-arrow"></span> </inertia-link>
                            </div>
                        </div>
                    </div>

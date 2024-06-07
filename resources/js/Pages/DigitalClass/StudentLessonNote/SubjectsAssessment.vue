@@ -57,6 +57,7 @@
                                                 <span class="week-heading text-uppercase">
                                                     {{ (topic.topic) }}
                                                 </span>
+                                                <!-- <span>{{ topic.subtopics }}</span> -->
                                                 <div v-for="(sub, subIndex) in topic.subtopics" :key="subIndex"
                                                     class="lesson_note_subtopic"
                                                     :class="{ 'active-lesson': subIndex === activeLessonIndex }"
@@ -92,7 +93,7 @@
                                                         </span> -->
                                                         <span v-if="sub.qz_scheme_of_work_id != null">
                                                             <template>
-                                                                <span v-if="quizVisitCount >= 1">
+                                                                <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === sub.qz_scheme_of_work_id)">
                                                                     <span class="btn btn-secondary"
                                                                         style="cursor: not-allowed; text-decoration: none;">
                                                                         <span class="py-0 px-1"
@@ -103,7 +104,7 @@
 
                                                                 <inertia-link v-else class="btn btn-primary"
                                                                     style="text-decoration: none;"
-                                                                    :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
+                                                                    :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id">
                                                                     <span class="py-0 px-1"
                                                                         style="font-siz: 11px; color: black;">Take
                                                                         Quiz</span>
@@ -267,7 +268,8 @@ export default {
             axios.get(`/digital_class/student_lesson_note/subject_assessment/lesson/${this.subId}`)
                 .then((response) => {
                     this.subjectLesson = response.data[0];
-                    this.quizVisitCount = response.data[1].count;
+
+                    this.quizVisitCount = response.data[1];
                 })
                 .catch((error) => {
                     this.loading = false;

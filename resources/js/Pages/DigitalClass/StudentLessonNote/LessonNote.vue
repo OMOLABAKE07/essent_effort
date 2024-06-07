@@ -23,7 +23,8 @@
                                 </span>
                                 <template v-if="lessonNote[0].qz_scheme_id != null">
 
-                                    <span v-if="quizVisitCount >= 1" class="" style="font-size: 15px; color: white;">
+                                    <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === lessonNote[0].qz_scheme_id)" 
+                                        class="" style="font-size: 15px; color: white;">
                                         <span class="btn btn-secondary mr-2"
                                             style="cursor: not-allowed; text-decoration: none; font-weight: 800; font-size: 15px; color: white;">
                                             Take
@@ -34,7 +35,7 @@
                                     </span>
 
                                     <inertia-link v-else class="btn btn-primary"
-                                        :href="`/digital_class/student_lesson_note/student_assessment/` + this.scheme_of_work_id">
+                                        :href="`/digital_class/student_lesson_note/student_assessment/` + this.scheme_of_work_id  + '/' + lessonNote[0].week_id">
                                         <span class=" mr-2"
                                             style="font-weight: 800; font-size: 15px; color: white;">Take
                                             Assessment</span>
@@ -118,7 +119,7 @@
 
                                                                                 <template
                                                                                     v-if="sub.qz_scheme_of_work_id != null">
-                                                                                    <span v-if="quizVisitCount >= 1"
+                                                                                    <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === sub.qz_scheme_of_work_id)"
                                                                                         class="btn btn-secondary p-0"
                                                                                         @click="$event.stopPropagation()"
                                                                                         style="font-size: 10px; color: white; cursor: not-allowed; text-decoration: none;">
@@ -133,7 +134,7 @@
 
                                                                                     <inertia-link class="p-0" v-else
                                                                                         style="text-decoration: none;"
-                                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
+                                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id">
                                                                                         <button
                                                                                             class="btn btn-primary form-control p-0"
                                                                                             @click="$event.stopPropagation()"
@@ -159,7 +160,7 @@
 
                                                                                 <template
                                                                                     v-if="sub.qz_scheme_of_work_id != null">
-                                                                                    <span v-if="quizVisitCount >= 1"
+                                                                                    <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === sub.qz_scheme_of_work_id)"
                                                                                         class="btn btn-secondary p-0"
                                                                                         @click="$event.stopPropagation()"
                                                                                         style="font-size: 10px; color:
@@ -174,7 +175,7 @@
                                                                                     </span>
                                                                                     <inertia-link v-else class="p-0"
                                                                                         style="text-decoration: none;"
-                                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
+                                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id">
                                                                                         <button
                                                                                             class="btn btn-primary form-control p-0"
                                                                                             @click="$event.stopPropagation()"
@@ -251,10 +252,9 @@
                                             Assessment</span>
                                     </inertia-link>
                                 </button> -->
-
                                 <template v-if="lessonNote[0].qz_scheme_id != null">
 
-                                    <span v-if="quizVisitCount >= 1" class="" style="font-size: 15px; color: white;">
+                                    <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === lessonNote[0].qz_scheme_id)" class="" style="font-size: 15px; color: white;">
                                         <span class="btn btn-secondary mr-2"
                                             style="cursor: not-allowed; text-decoration: none; font-weight: 800; font-size: 15px; color: white;">
                                             Take Assessment
@@ -263,14 +263,12 @@
                                     </span>
 
                                     <inertia-link v-else class="btn btn-primary"
-                                        :href="`/digital_class/student_lesson_note/student_assessment/` + this.scheme_of_work_id">
+                                        :href="`/digital_class/student_lesson_note/student_assessment/` + this.scheme_of_work_id + '/' + lessonNote[0].week_id">
                                         <span class=" mr-2"
                                             style="font-weight: 800; font-size: 15px; color: white;">Take
                                             Assessment</span>
                                     </inertia-link>
                                 </template>
-
-
 
                             </div>
                         </div>
@@ -412,7 +410,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div v-if="quizVisitCount >= 1" class="d-flex" style="margin-top: 20px !important">
+                                <div v-if="quizVisitCount == null" class="d-flex" style="margin-top: 20px !important">
                                     <div class="">
                                         <button class="p-2" style="
                                         background: #7db117 !important;
@@ -726,7 +724,7 @@ export default {
                 .then((response) => {
                     this.subjectLesson = response.data[0];
 
-                    this.quizVisitCount = response.data[1].count;
+                    this.quizVisitCount = response.data[1];
                     // console.log(this.quizVisitCount, 9999);
                 })
                 .catch((error) => {
