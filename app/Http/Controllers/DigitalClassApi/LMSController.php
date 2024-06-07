@@ -3,16 +3,23 @@
 namespace App\Http\Controllers\DigitalClassApi;
 
 use App\Http\Controllers\Controller;
+use App\Models\ForumChat;
+use App\Models\LessonNoteRating;
 use App\Models\LessonNoteVisit;
 use App\Models\Quiz;
 use App\Models\QuizAnswer;
 use App\Models\QuizQuestion;
+use App\Models\QuizTimeSpent;
 use App\Models\QuizTotalScore;
 use App\Models\ReadingLessonNoteMode;
+use App\Models\SchemeOfWork;
+use App\Models\TrackQuizTaken;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class LMSController extends Controller
 {
@@ -131,6 +138,7 @@ class LMSController extends Controller
                 ->join('subjects as su', 'sc.subject_id', '=', 'su.id')
                 ->join('class_programmes as cp', 'sc.class_programme_id', '=', 'cp.id')
                 ->select(
+                    'wk.id as week_id',
                     'wk.week_name',
                     'sc.topic',
                     'sc.subtopic',
@@ -229,6 +237,58 @@ class LMSController extends Controller
         return response()->json(['message' => 'Visit recorded successfully']);
     }
 
+    public function recordQuizVisit(Request $request)
+    {
+        $user_id = $request->input('user_id');
+        $lesson_note_id = $request->input('lesson_note_id');
+        $scheme_of_work_id = $request->input('scheme_of_work_id');
+        $quiz_id = $request->input('quiz_id');
+        // dd($lesson_note_id, $scheme_of_work_id, $quiz_id, $user_id);
+
+        $visitRecord = TrackQuizTaken::firstOrNew([
+            'user_id' => $user_id,
+            'scheme_of_work_id' => $scheme_of_work_id,
+            'lesson_note_id' => $lesson_note_id,
+            'quiz_id' => $quiz_id,
+        ]);
+
+        // Increment the visit count
+        $visitRecord->count++;
+
+        // dd($visitRecord);
+        $visitRecord->save();
+
+        return response()->json(['message' => 'Visit recorded successfully']);
+    }
+
+    public function saveTIme(Request $request)
+    {
+        $user_id = $request->input('user_id');
+        $id = $request->input('id');
+        $start = $request->input('start');
+        $time = QuizTimeSpent::where('quiz_id', $id)->where('user_id', $user_id)->first();
+        $diffTime = Carbon::now()->diffInSeconds($start);
+        if ($time) {
+            $time->quiz_id =  $id;
+            $time->user_id =  $user_id;
+            $time->minutes =  $time->minutes + gmdate('i', $diffTime);
+            $time->seconds =  $time->seconds + gmdate('s', $diffTime);
+            $time->save();
+        } else {
+            $time = new QuizTimeSpent;
+            $time->quiz_id =  $id;
+            $time->user_id =  $user_id;
+            $time->minutes =  gmdate('i', $diffTime);
+            $time->seconds =  gmdate('s', $diffTime);
+            $time->save();
+        }
+        // dd(gmdate('s', $diffTime));
+
+        return [
+            'seconds' => gmdate('s', $diffTime),
+            'minutes' => gmdate('i', $diffTime),
+        ];
+    }
 
     public function saveReadingMode(Request $request)
     {
@@ -264,13 +324,14 @@ class LMSController extends Controller
     {
         $scheme_of_work_id = $request->scheme_of_work_id;
         $user_id = $request->user_id;
+        $week_id = $request->week_id;
         $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
-        ->join('lesson_notes as ln', 'ln.scheme_of_work_id', '=', 'sw.id')
-        ->select('quizzes.*', 'ln.id as lesson_id')
-        ->where('sw.id', $scheme_of_work_id)
-        ->with(['questions.style', 'questions.answer' => function ($query) use ($user_id) {
-            $query->where('user_id', $user_id);
-        }])->first();
+            ->join('lesson_notes as ln', 'ln.scheme_of_work_id', '=', 'sw.id')
+            ->select('quizzes.*', 'ln.id as lesson_id')
+            ->where('sw.id', $scheme_of_work_id)
+            ->with(['questions.style', 'questions.answer' => function ($query) use ($user_id) {
+                $query->where('user_id', $user_id);
+            }])->first();
         $sub_id = DB::table('scheme_of_works')
             ->where('id', $scheme_of_work_id)
             ->first();
@@ -278,7 +339,8 @@ class LMSController extends Controller
         return response()->json([
             'scheme_of_work_id' => $scheme_of_work_id,
             'quizProp' => $quiz,
-            'sub_id' => $sub_id->subject_id
+            'sub_id' => $sub_id->subject_id,
+            'weekId' => $week_id
         ], 200);
     }
 
@@ -288,6 +350,7 @@ class LMSController extends Controller
         DB::transaction(function () use ($request) {
             $quizId = $request->input('id');
             $userId =  $request->input('user_id');
+            $week_id = $request->input('week_id');
             // Fetch the user's latest quiz attempt
             $latestAttempt = QuizTotalScore::where('user_id', $userId)
                 ->where('quiz_id', $quizId)
@@ -313,60 +376,35 @@ class LMSController extends Controller
             // dd($totalCorrectAnswer);
 
             // Create a new QuizTotalScore record for each attempt
-            $quiz = new QuizTotalScore([
-                'user_id' => $userId,
-                'quiz_id' => $quizId,
-                'total_correct_answer' => $totalCorrectAnswer,
-                'score' => $sum,
-                // 'week_id' => $week_id,
-            ]);
+
+            // $quiz = new QuizTotalScore([
+            //     'user_id' => $userId,
+            //     'quiz_id' => $quizId,
+            //     'total_correct_answer' => $totalCorrectAnswer,
+            //     'score' => $sum,
+            //     // 'week_id' => $week_id,
+            // ]);
+
+            $quiz = QuizTotalScore::updateOrCreate(
+                [
+                    'user_id' => $userId,
+                    'quiz_id' => $quizId,
+                    'week_id' => $week_id,
+                ],
+                [
+                    'total_correct_answer' => $totalCorrectAnswer,
+                    'score' => $sum,
+                    'user_id' => $userId,
+                    'quiz_id' => $quizId,
+                    'week_id' => $week_id,
+                ]
+            );
 
             $quiz->save();
 
             $quizDetails = Quiz::where('id', $request->input('id'))->first();
         });
     }
-
-    public function completed(Request $request)
-    {
-        $quiz_id = $request->input('id');
-        $user_id =  $request->input('user_id');
-        $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
-            ->join('lesson_notes as ln', 'ln.scheme_of_work_id', 'sw.id')
-            ->where('quizzes.id', $quiz_id)->first();
-        $examined = QuizTotalScore::join('users as u', 'u.id', 'quiz_total_scores.user_id')
-            ->select(
-                'quiz_total_scores.quiz_id',
-                'quiz_total_scores.week_id',
-                'u.lname',
-                'u.fname',
-                'u.mname',
-                'u.image',
-                'u.userid',
-                'quiz_total_scores.user_id as examinee_id',
-                'quiz_total_scores.score',
-                'quiz_total_scores.total_correct_answer',
-
-            )
-            ->where([
-                'quiz_total_scores.quiz_id' => $quiz_id,
-                'quiz_total_scores.user_id' => $user_id,
-                'quiz_total_scores.week_id' => null,
-            ])
-            ->get(); //->last();
-        $examined = $examined[count($examined) - 1];
-
-        $question_count = QuizQuestion::where('quiz_id', $quiz_id)->count();
-        $total_mark = QuizQuestion::where('quiz_id', $quiz_id)->sum('mark');
-        return response()->json([
-            'quizData' => $quiz,
-            'examinedData' => $examined, 
-            'questionCount' => $question_count, 
-            'totalMark' => round($total_mark)
-        ], 200);
-    }
-
-
     public function saveAnswer(Request $request)
     {
         $week_id = $request->input('week_id');
@@ -398,17 +436,178 @@ class LMSController extends Controller
         $answer->week_id = $week_id;
 
         $answer->save();
+        return response()->json(['success' => 'Answer saved successfully'], 200);
     }
 
+    public function completed(Request $request)
+    {
+        $quiz_id = $request->input('id');
+        $user_id =  $request->input('user_id');
+        $week_id = $request->input('week_id', null);
+
+        // Convert 'null' string to actual null value if necessary
+        $week_id = $week_id === 'null' ? null : $week_id;
+
+        $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
+            ->join('lesson_notes as ln', 'ln.scheme_of_work_id', 'sw.id')
+            ->where('quizzes.id', $quiz_id)->first();
+        $examined = QuizTotalScore::join('users as u', 'u.id', 'quiz_total_scores.user_id')
+            ->select(
+                'quiz_total_scores.quiz_id',
+                'quiz_total_scores.week_id',
+                'u.lname',
+                'u.fname',
+                'u.mname',
+                'u.image',
+                'u.userid',
+                'quiz_total_scores.user_id as examinee_id',
+                'quiz_total_scores.score',
+                'quiz_total_scores.total_correct_answer',
+
+            )
+            ->where([
+                'quiz_total_scores.quiz_id' => $quiz_id,
+                'quiz_total_scores.user_id' => $user_id,
+            ])->when($week_id !== null, function ($query) use ($week_id) {
+                return $query->where('quiz_total_scores.week_id', $week_id);
+            })->get(); //->last();
+        $examined = $examined[count($examined) - 1];
+
+        $question_count = QuizQuestion::where('quiz_id', $quiz_id)->count();
+        $total_mark = QuizQuestion::where('quiz_id', $quiz_id)->sum('mark');
+        return response()->json([
+            'quizData' => $quiz,
+            'examinedData' => $examined,
+            'questionCount' => $question_count,
+            'totalMark' => round($total_mark)
+        ], 200);
+    }
 
     public function quizForQuizStarted(Request $request)
     {
-        $scheme_of_work_id= $request->scheme_of_work_id;
+        $scheme_of_work_id = $request->scheme_of_work_id;
         $userId =  $request->user_id;
         $quiz = Quiz::where('scheme_of_work_id', $scheme_of_work_id)->with(['questions.style', 'questions.answer' => function ($query) use ($userId) {
             $query->where('user_id', $userId);
         }])->first();
 
         return $quiz;
+    }
+
+    public function retake_student_assessment(Request $request)
+    {
+        $scheme_of_work_id = $request->scheme_of_work_id;
+        $user_id = $request->user_id;
+        $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
+            ->join('lesson_notes as ln', 'ln.scheme_of_work_id', 'sw.id')
+            ->select('quizzes.*', 'ln.id as lesson_id')
+            ->where('sw.id', $scheme_of_work_id)
+            ->with(['questions.style', 'questions.answer' => function ($query) use ($user_id) {
+                $query->where('user_id', $user_id);
+            }])->first();
+        $sub_id = DB::table('scheme_of_works')
+            ->where('id', $scheme_of_work_id)
+            ->first();
+
+            return response()->json([
+                'scheme_of_work_id' => $scheme_of_work_id,
+                'quizProp' => $quiz,
+                'sub_id' => $sub_id->subject_id
+            ], 200);
+    }
+
+    public function fetchAnalytic(Request $request)
+    {
+        // return $request->all();
+        $scheme_of_work_id = $request->input('scheme_id');
+        $user_id = $request->input('user_id');
+        $active_session_term = $request->input('active_session_term');
+
+        $current_scheme = SchemeOfWork::where('id', $scheme_of_work_id)->first();
+
+        $registrations = DB::table('registrations')
+            ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term])
+            ->first();
+
+        if ($registrations) {
+            $lesson_analytics = DB::table('scheme_of_works as schm')
+                ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', 'schm.id')
+                ->join('class_programmes as cp', 'cp.id', 'schm.class_programme_id')
+                ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
+                ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
+                ->leftJoin('reading_lesson_note_modes as rn', function ($q) use ($user_id) {
+                    $q->on('rn.scheme_of_work_id', 'schm.id')
+                        ->where('rn.user_id', $user_id);
+                })
+                ->select(
+                    'schm.week_id',
+                    DB::raw('count(rn.scheme_of_work_id) as note_read_count'),
+                    DB::raw('count(CASE WHEN ln.content IS NOT NULL THEN 1 END) as content_count'),
+                )
+                ->where([
+                    'schm.week_id' => $current_scheme->week_id,
+                    'cs.id' => $registrations->class_school_id,
+                    'schm.term_id' => $current_scheme->term_id,
+                    'schm.subject_id' => $current_scheme->subject_id
+                ])
+                ->get();
+
+            // dd($lesson_analytics);
+            return $lesson_analytics;
+        }
+    }
+
+    public function saveRating(Request $request)
+    {
+
+        // Get the user ID from the authenticated user
+        $user_id = $request->input('user_id');
+        $user_type_id = $request->input('user_type_id');
+        // Check if the user_type_id is 4
+        if ($user_type_id !== 4) {
+            return response()->json(['message' => 'You do not have permission to save the rating.'], 403);
+        }
+
+
+        // Save the rating to the database
+        LessonNoteRating::updateOrCreate(
+            [
+                'user_id' => $user_id,
+                'scheme_of_work_id' => $request->input('scheme_of_work_id'),
+                'lesson_note_id' => $request->input('lesson_note_Id'),
+            ],
+            ['rating_value' => $request->input('rating_value')]
+        );
+
+        return response()->json(['message' => 'Rating saved successfully']);
+    }
+
+    public function getRating(Request $request)
+    {
+        // Get the user ID from the authenticated user
+        $user_id = $request->input('user_id');
+
+        // Get the rating from the database
+        $rating = LessonNoteRating::where('user_id', $user_id)
+            ->where('scheme_of_work_id', $request->input('scheme_of_work_id'))
+            ->where('lesson_note_id', $request->input('lesson_note_Id'))
+            ->first();
+
+        return response()->json(['rating' => $rating]);
+    }
+
+    public function getIntereaction(Request $request)
+    {
+        // dd($request->input('lesson_note_Id'));
+        // Get the user ID from the authenticated user
+        $user_id = $request->input('user_id');
+
+        // Get the rating from the database
+        $classInteractionCount = ForumChat::where('sender_id', $user_id)
+            ->where('chatable_id', $request->input('lesson_note_Id'))
+            ->select('message')
+            ->count();
+        // dd($classInteraction);
+        return response()->json(['classInteractionCount' => $classInteractionCount]);
     }
 }
