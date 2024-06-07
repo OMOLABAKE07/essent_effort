@@ -17,7 +17,7 @@
                     <div class="row p-3 m-0" style="background-color: #0B6914;">
                         <div class="col-md-8">
                             <span class="text-sm" style="font-size:20px; font-weight: 700; color: white;">
-                                {{subjectLesson.length > 0 ? subjectLesson[0].subject_name : ''}}  OUTLINE
+                                {{ subjectLesson.length > 0 ? subjectLesson[0].subject_name : '' }} OUTLINE
                             </span>
                         </div>
                         <div class="col-md-4 text-right">
@@ -38,12 +38,11 @@
                                     <span> {{ (week.week_name) }}: <span style="font-weight: 400;">Outline</span></span>
                                     <!-- <div class="float-right mr-2"> -->
 
-                                    <span class="fa fa-angle-down ml-3 mt-1"
-                                            v-if="activeIndex !== index" style="
+                                    <span class="fa fa-angle-down ml-3 mt-1" v-if="activeIndex !== index" style="
                                       font-weight: 800 !important;
                                       font-size: 17px;
                                     "></span>
-                                        <span v-else class="fa fa-angle-up ml-3 mt-1" style="
+                                    <span v-else class="fa fa-angle-up ml-3 mt-1" style="
                                       font-weight: 800 !important;
                                       font-size: 13px;
                                     "></span>
@@ -55,11 +54,12 @@
                                             <div class="topic-heading text-sm ml-2">
                                                 <span class="week-heading"> Topic:</span>
                                                 <span class="week-heading text-uppercase">
-                                                     {{ (topic.topic) }}
+                                                    {{ (topic.topic) }}
                                                 </span>
                                                 <div v-for="(sub, subIndex) in topic.subtopics" :key="subIndex"
                                                     class="lesson_note_subtopic"
-                                                    :class="{ 'active-lesson': subIndex === activeLessonIndex }" style="border: 1px solid black; cursor: pointer; display: flex; 
+                                                    :class="{ 'active-lesson': subIndex === activeLessonIndex }"
+                                                    style="border: 1px solid black; cursor: pointer; display: flex; 
                                                     padding-top: 10px !important; background-color: honeydew !important;
                                                     justify-content: space-between; margin-bottom: 10px; padding: 0 10px;">
                                                     <div style="flex: 1;">
@@ -102,10 +102,12 @@
                             <div style="border: 2px dotted black;">
                                 <div class="p-3">
                                     <h4 style="font-weight: 900; font-size: 16px;">Welcome {{ userName }} ...</h4>
-                                    <p style="font-size: 13px; font-weight: 700;">You are on your journey to Greatness</p>
+                                    <p style="font-size: 13px; font-weight: 700;">You are on your journey to Greatness
+                                    </p>
                                 </div>
                                 <div style="margin-top: -90px;">
-                                    <img src="/images/Frame_3470989-removebg-preview.png" class="image-fluid w-100" alt="">
+                                    <img src="/images/Frame_3470989-removebg-preview.png" class="image-fluid w-100"
+                                        alt="">
                                 </div>
                             </div>
                         </div>
@@ -142,7 +144,8 @@
                                     <div class="text-center">
                                         <inertia-link
                                             :href="'/digital_class/student_lesson_note/lesson_content/' + schemeOfWorkId"
-                                            @click="handleInertiaLink" class="btn btn-success text-white">Let's Get Started
+                                            @click="handleInertiaLink" class="btn btn-success text-white">Let's Get
+                                            Started
                                             Now</inertia-link>
 
                                     </div>
@@ -156,7 +159,7 @@
         </div>
     </transition>
 </template>
-  
+
 <script>
 import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
@@ -475,5 +478,3 @@ export default {
 
 }
 </style>
-
-  

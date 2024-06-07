@@ -89,197 +89,195 @@
         <div class="row">
           <!-- <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" /> -->
           <div class="col-md-9">
-              <div class="alert alert-warning text-center" v-if="!filter.sessTermId ||
-                !filter.progId ||
-                !filter.subjectId ||
-                !filter.classDescId
-                ">
-                <i class="fas fa-info-circle"></i>
-                <b>Select all filters to fetch the weekly topic and assessment.</b>
-              </div>
-  
-              <div class=" button-container mt-2 mr-2" v-if="weeks.length > 0">
-                <button @click="toggleContent" class="mobile-toggle-button btn-success btn-sm">Weekly Topic</button>
-              </div>
-              <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-              <div class="card mx-auto mb-3" style="width: 70% !important;">
-                <div class="p-2 m-4 mobile-dropdown-content">
-                  <div class="">
-                    <div style="background-color: #0B6914;" class="p-3 text-center">
-                      <h1 style="font-size:15px; color: white;">Weekly Topic</h1>
-                    </div>
-                    <div class="p-2" style="background-color: #FDF0D3; border: 2px dotted black;">
-                      <p style="font-size:12px;"><span style="color: black; font-weight: 700;">Note:</span>
-                        Click on each button to view weekly topic and assessment.
-                      </p>
-                    </div>
-  
-                    <div class="p-2" v-for="(week, ind) in weeks" :key="ind" @click="selectWeek(week.id)">
-                      <div style=" background-color: #D6DBD4;" class="mb-1 mx-2 d-flex justify-content-between"
-                        :class="{ 'selected-week': week.id === selectedWeekId }">
-                        <span class="btn" style="font-weight: 700; font-size: 15px;">
-                          {{ week.week_name }}
-                        </span>
-                        <span v-if="week.id === selectedWeekId" class="text-right pt-1 pr-2">
-                          <img src="/images/checked_icon.png" class="selectedWeekId" alt="Image" />
-                        </span>
-                        
-                      </div>
-                    </div>
-  
+            <div class="alert alert-warning text-center" v-if="!filter.sessTermId ||
+          !filter.progId ||
+          !filter.subjectId ||
+          !filter.classDescId
+          ">
+              <i class="fas fa-info-circle"></i>
+              <b>Select all filters to fetch the weekly topic and assessment.</b>
+            </div>
+
+            <div class=" button-container mt-2 mr-2" v-if="weeks.length > 0">
+              <button @click="toggleContent" class="mobile-toggle-button btn-success btn-sm">Weekly Topic</button>
+            </div>
+            <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+            <div class="card mx-auto mb-3" style="width: 70% !important;">
+              <div class="p-2 m-4 mobile-dropdown-content">
+                <div class="">
+                  <div style="background-color: #0B6914;" class="p-3 text-center">
+                    <h1 style="font-size:15px; color: white;">Weekly Topic</h1>
                   </div>
+                  <div class="p-2" style="background-color: #FDF0D3; border: 2px dotted black;">
+                    <p style="font-size:12px;"><span style="color: black; font-weight: 700;">Note:</span>
+                      Click on each button to view weekly topic and assessment.
+                    </p>
+                  </div>
+
+                  <div class="p-2" v-for="(week, ind) in weeks" :key="ind" @click="selectWeek(week.id)">
+                    <div style=" background-color: #D6DBD4;" class="mb-1 mx-2 d-flex justify-content-between"
+                      :class="{ 'selected-week': week.id === selectedWeekId }">
+                      <span class="btn" style="font-weight: 700; font-size: 15px;">
+                        {{ week.week_name }}
+                      </span>
+                      <span v-if="week.id === selectedWeekId" class="text-right pt-1 pr-2">
+                        <img src="/images/checked_icon.png" class="selectedWeekId" alt="Image" />
+                      </span>
+
+                    </div>
+                  </div>
+
                 </div>
               </div>
-              <div class="row card ml-0 mb-4" style="border-bottom: 1px solid #dddddd !important">
-                <div class="" v-if="weeks.length > 0">
-                    <div class="px-3 py-lg-1 py-md-1 py-2" style="background-color: #038700">
-                      <div class="row">
-                        <div class="col-8">
-                          <span class="text-sm" style="font-size:20px; font-weight: 700; color: #fff;">
-                            {{ week_name && week_name }} : <strong>Topic</strong>
-                          </span>
-                        </div>
-                        <div class="col-4 text-right">
-                          <span style=" font-size: 13px; color: black; background-color: #FDFEF4;" class="btn"
-                            @click="goBack">
-                            <i class="fa fa-arrow-left mr-2"></i> Back
-                          </span>
-                        </div>
-                      </div>
+            </div>
+            <div class="row card ml-0 mb-4" style="border-bottom: 1px solid #dddddd !important">
+              <div class="" v-if="weeks.length > 0">
+                <div class="px-3 py-lg-1 py-md-1 py-2" style="background-color: #038700">
+                  <div class="row">
+                    <div class="col-8">
+                      <span class="text-sm" style="font-size:20px; font-weight: 700; color: #fff;">
+                        {{ week_name && week_name }} : <strong>Topic</strong>
+                      </span>
                     </div>
-                    <div class="card-body">
-                      <div class="row mt-lg-2 mt-2 mt-sm-1">
-                        <div class="col-md-7">
-                          <div class="" style="background-color: transparent !important">
-                            <div class="p-3 mt-2">
-                              <div v-for="(topic, index) in topics" :key="index" class="mb-3">
-  
-                                <div v-b-toggle="'collapse' + index" variant="primary"
-                                  class="p-2 mb-4 d-flex justify-content-between" style="
+                    <div class="col-4 text-right">
+                      <span style=" font-size: 13px; color: black; background-color: #FDFEF4;" class="btn"
+                        @click="goBack">
+                        <i class="fa fa-arrow-left mr-2"></i> Back
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="row mt-lg-2 mt-2 mt-sm-1">
+                    <div class="col-md-7">
+                      <div class="" style="background-color: transparent !important">
+                        <div class="p-3 mt-2">
+                          <div v-for="(topic, index) in topics" :key="index" class="mb-3">
+
+                            <div v-b-toggle="'collapse' + index" variant="primary"
+                              class="p-2 mb-4 d-flex justify-content-between" style="
                                         font-size: 15px;
                                         font-weight: 800;
                                         background-color: #b4cd93 !important;
                                         border-bottom: none !important; 
                                         border-radius: 5px;
                                       " @click="toggleCollapse(index)">
-                                  <div class="d-flex ">
-                                    <div class="d-flex my-auto">
-                                      <div class="mr-2"><img src="/images/Vector_icon.png" class="image-fluid"
-                                          style="width: 23px; height: auto;" alt="" /></div>
-                                      <div class="text-capitalize" style="color: #000000 !important">Topic:</div>
-                                    </div>
-                                    <div style="color: #000000 !important; font-size: 13px;" class="pl-md-3 text-sm w-80">
-                                      {{ topic.topic }}
-                                    </div>
-                                  </div>
-                                  <div class="float-left mr-2 my-auto">
-                                    <span v-if="topic && topic.showLessonNotes == true"
-                                      class="fa fa-angle-up ml-auto float-right mr-2" style="
+                              <div class="d-flex ">
+                                <div class="d-flex my-auto">
+                                  <div class="mr-2"><img src="/images/Vector_icon.png" class="image-fluid"
+                                      style="width: 23px; height: auto;" alt="" /></div>
+                                  <div class="text-capitalize" style="color: #000000 !important">Topic:</div>
+                                </div>
+                                <div style="color: #000000 !important; font-size: 13px;" class="pl-md-3 text-sm w-80">
+                                  {{ topic.topic }}
+                                </div>
+                              </div>
+                              <div class="float-left mr-2 my-auto">
+                                <span v-if="topic && topic.showLessonNotes == true"
+                                  class="fa fa-angle-up ml-auto float-right mr-2" style="
                                             font-weight: 800 !important;
                                             font-size: 23px; ">
-                                    </span>
-                                    <span class="fa fa-angle-down ml-auto float-right mr-2"
-                                      v-if="topic && topic.showLessonNotes == false" style="
+                                </span>
+                                <span class="fa fa-angle-down ml-auto float-right mr-2"
+                                  v-if="topic && topic.showLessonNotes == false" style="
                                             font-weight: 800 !important;
                                             font-size: 23px;
                                           ">
-                                    </span>
-                                  </div>
-                                </div>
-                                <template v-for="(subtopic, subtopicIndex) in topic.subtopics">
-                                  <b-collapse :id="'collapse' + index" class="mt-2" :visible="index === 0"
-                                    :key="subtopicIndex">
-                                    <b-card>
-                                      <p class="card-text lesson p-2" style="color: #000000 !important">
-                                        <template v-if="subtopic.lesson_content !== null">
-                                          <inertia-link
-                                            :href="'/digital_class/teacher_lesson_note/view_content/' + subtopic.scheme_of_work_id"
-                                            style="text-decoration: none;">
-                                            <strong style="color: #000000 !important">Sub-Topic &nbsp;
-                                              {{ subtopicIndex + 1 }} :
-                                            </strong>&nbsp;
-                                            <span style="font-weight: 400 !important">{{ subtopic.subtopic }}</span>
-                                          </inertia-link>
-                                        </template>
-                                        <template v-else>
-                                          <strong style="color: #000000 !important">Sub-Topic &nbsp; {{ subtopicIndex
-                                            +
-                                            1 }} :</strong>&nbsp;
-                                          <span style="font-weight: 400 !important">{{ subtopic.subtopic }}</span>
-                                        </template>
-                                      </p>
-                                    </b-card>
-                                  </b-collapse>
-                                </template>
+                                </span>
                               </div>
                             </div>
+                            <template v-for="(subtopic, subtopicIndex) in topic.subtopics">
+                              <b-collapse :id="'collapse' + index" class="mt-2" :visible="index === 0"
+                                :key="subtopicIndex">
+                                <b-card>
+                                  <p class="card-text lesson p-2" style="color: #000000 !important">
+                                    <template v-if="subtopic.lesson_content !== null">
+                                      <inertia-link
+                                        :href="'/digital_class/teacher_lesson_note/view_content/' + subtopic.scheme_of_work_id"
+                                        style="text-decoration: none;">
+                                        <strong style="color: #000000 !important">Sub-Topic &nbsp;
+                                          {{ subtopicIndex + 1 }} :
+                                        </strong>&nbsp;
+                                        <span style="font-weight: 400 !important">{{ subtopic.subtopic }}</span>
+                                      </inertia-link>
+                                    </template>
+                                    <template v-else>
+                                      <strong style="color: #000000 !important">Sub-Topic &nbsp; {{ subtopicIndex
+          +
+          1 }} :</strong>&nbsp;
+                                      <span style="font-weight: 400 !important">{{ subtopic.subtopic }}</span>
+                                    </template>
+                                  </p>
+                                </b-card>
+                              </b-collapse>
+                            </template>
                           </div>
                         </div>
-                        <div class="col-md-5">
-                          <div v-for="(topic, index) in topics" :key="index" class="card mt-4 mt-lg-5 mt-md-5 shadow-md"
-                            style="
+                      </div>
+                    </div>
+                    <div class="col-md-5">
+                      <div v-for="(topic, index) in topics" :key="index" class="card mt-4 mt-lg-5 mt-md-5 shadow-md"
+                        style="
                                   border-radius: 13px !important;
                                   background-color: #fafffc !important;
                                 ">
-                            <div class="card-body card_hover">
-                              <div v-if="topics[0].totalQuizCount > 0">
-                                <inertia-link
-                                  :href="`/digital_class/teacher_lesson_note/show_quiz_report/?weekId=${topics[0].subtopics[0].weekId}&sessTermId=${filter.sessTermId}&classDescId=${filter.classDescId}&progId=${filter.progId}&progId=${filter.progId}&subjectId=${filter.subjectId}&topic=${topic.topic}`"
-                                  style="text-decoration: none;">
-                                  <div class="row">
-                                    <div class="ml-2 mb-3" style="background-color: #0a6914 !important;
+                        <div class="card-body card_hover">
+                          <div v-if="topics[0].totalQuizCount > 0">
+                            <inertia-link
+                              :href="`/digital_class/teacher_lesson_note/show_quiz_report/?weekId=${topics[0].subtopics[0].weekId}&sessTermId=${filter.sessTermId}&classDescId=${filter.classDescId}&progId=${filter.progId}&progId=${filter.progId}&subjectId=${filter.subjectId}&topic=${topic.topic}`"
+                              style="text-decoration: none;">
+                              <div class="row">
+                                <div class="ml-2 mb-3" style="background-color: #0a6914 !important;
                                           border-radius: 10px;
                                           color: white;
                                           font-weight: 500;">
-                                      <div class="px-3 py-2">
-                                        <span>
-                                          {{ topic.topic }}
-                                        </span>
-                                      </div>
-                                    </div>
-                                    <div class="col-md-12 mb-4 mt-4 mt-sm-3 mt-lg-4 mt-md-4">
-                                      <div class="" style="margin-left:33px">
-                                        <img style="
+                                  <div class="px-3 py-2">
+                                    <span>
+                                      {{ topic.topic }}
+                                    </span>
+                                  </div>
+                                </div>
+                                <div class="col-md-12 mb-4 mt-4 mt-sm-3 mt-lg-4 mt-md-4">
+                                  <div class="" style="margin-left:33px">
+                                    <img style="
                                                 font-weight: 700 !important; width: 23px; height: auto;
                                               " src="/images/Assessment.png" alt="" class="image-fluid mr-2" />
-                                        <span style="
+                                    <span style="
                                                 font-weight: 700;
                                                 font-size: 600;
                                                 color: #000000;
                                               ">
-                                          Week Assessment:{{ topic.totalQuizCount }}
-                                        </span>
-                                      </div>
-                                    </div>
+                                      Week Assessment:{{ topic.totalQuizCount }}
+                                    </span>
                                   </div>
-                                </inertia-link>
+                                </div>
                               </div>
-                              <div v-else>
-                                <div class="row">
-                                  <div class="ml-2 mb-3" style="background-color: #0a6914 !important;
+                            </inertia-link>
+                          </div>
+                          <div v-else>
+                            <div class="row">
+                              <div class="ml-2 mb-3" style="background-color: #0a6914 !important;
                                           border-radius: 10px;
                                           color: white;
                                           font-weight: 500;">
-                                    <div class="px-3 py-2">
-                                      <span>
-                                        {{ topic.topic }}
-                                      </span>
-                                    </div>
-                                  </div>
-                                  <div class="col-md-12 mb-4 mt-4 mt-sm-3 mt-lg-4 mt-md-4">
-                                    <div class="" style="margin-left:33px">
-                                      <img style="
+                                <div class="px-3 py-2">
+                                  <span>
+                                    {{ topic.topic }}
+                                  </span>
+                                </div>
+                              </div>
+                              <div class="col-md-12 mb-4 mt-4 mt-sm-3 mt-lg-4 mt-md-4">
+                                <div class="" style="margin-left:33px">
+                                  <img style="
                                                 font-weight: 700 !important; width: 23px; height: auto;
                                               " src="/images/Assessment.png" alt="" class="image-fluid mr-2" />
-                                      <span style="
+                                  <span style="
                                                 font-weight: 700;
                                                 font-size: 600;
                                                 color: #000000;
                                               ">
-                                        Week Assessment:{{ topic.totalQuizCount }}
-                                      </span>
-                                    </div>
-                                  </div>
+                                    Week Assessment:{{ topic.totalQuizCount }}
+                                  </span>
                                 </div>
                               </div>
                             </div>
@@ -287,8 +285,10 @@
                         </div>
                       </div>
                     </div>
+                  </div>
                 </div>
               </div>
+            </div>
           </div>
 
           <div class="col-md-3 large-dropdown-content">
@@ -298,7 +298,8 @@
             </div>
             <div class="p-2" style="background-color: #FDF0D3; border: 2px dotted black;">
               <p style="font-size:12px;">
-                <span style="color: black; font-weight: 700;">Note:</span> Click on each button to view weekly topic and assessment.
+                <span style="color: black; font-weight: 700;">Note:</span> Click on each button to view weekly topic and
+                assessment.
               </p>
             </div>
 
@@ -341,7 +342,7 @@
 
 }
 </style>
-    
+
 <script>
 import vueEasyPrint from "vue-easy-print";
 import toastr from "toastr";
@@ -379,7 +380,7 @@ export default {
     Pagination,
     "font-awesome-icon": FontAwesomeIcon,
     VueElementLoading,
-    'vue-easy-print' : vueEasyPrint,
+    'vue-easy-print': vueEasyPrint,
   },
 
   props: {
@@ -766,7 +767,3 @@ export default {
   // }
 }
 </style>
-    
-   
-    
-
