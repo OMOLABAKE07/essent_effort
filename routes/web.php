@@ -884,10 +884,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
             Route::get('/subject_assessment/{subject_id}', [StudentLessonNoteController::class, 'subjectAssessment'])->name('subject_assessment');
             Route::get('/lesson_content/{scheme_of_work_id}', [StudentLessonNoteController::class, 'lessonContent'])->name('lesson_content');
             Route::get('/get/lesson_content/{scheme_of_work_id}', [StudentLessonNoteController::class, 'getLessonContent'])->name('get_lesson_content');
-            Route::get('/student_assessment/{scheme_of_work_id}', [StudentLessonNoteController::class, 'student_assessment'])->name('student_assessment');
+            Route::get('/student_assessment/{scheme_of_work_id}/{week_id}', [StudentLessonNoteController::class, 'student_assessment'])->name('student_assessment');
             Route::get('/retake_student_assessment/{scheme_of_work_id}', [StudentLessonNoteController::class, 'retake_student_assessment'])->name('retake_student_assessment');
             Route::get('/random_assessment/{week_id}', [StudentLessonNoteController::class, 'random_assessment'])->name('random_assessment');
-            Route::get('/completed/{quiz_id}/{user_id}', [StudentLessonNoteController::class, 'completed'])->name('completed');
+            Route::get('/completed/{quiz_id}/{user_id}/{week_id?}', [StudentLessonNoteController::class, 'completed'])->name('completed');
             Route::get('/completedRandom/{user_id}', [StudentLessonNoteController::class, 'completedRandom'])->name('completedRandom');
             Route::get('/attempt/{id}', [StudentLessonNoteController::class, 'attemptQuiz'])->name('attempt');
 
@@ -2032,7 +2032,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
         Route::get('/', [StaffTransferController::class, 'index'])->name('index')->middleware('ensure_user_has_permission:staff_transfer.index');
         Route::get('/searchedTeacher/{teacher_id}', [StaffTransferController::class, 'searchedTeacher'])->name('searchedTeacher');
         Route::post('/createTransfer', [StaffTransferController::class, 'createTransfer'])->name('createTransfer');
-        Route::get('/get_transfer_list', [StaffTransferController::class, 'get_transfer_list'])->name('get_transfer_list');
+        Route::post('/get_transfer_list', [StaffTransferController::class, 'get_transfer_list'])->name('get_transfer_list');
         Route::post('/declineTransfer', [StaffTransferController::class, 'declineTransfer'])->name('declineTransfer');
         Route::post('/approveTransfer', [StaffTransferController::class, 'approveTransfer'])->name('approveTransfer');
         Route::match(['get', 'post'], '/get_schools', [StaffTransferController::class, 'get_schools'])->name('get');

@@ -119,9 +119,6 @@ export default {
         onBeforeRate(rate) {
             alert(rate, 11)
         },
-        // onAfterRate (rate) {
-        //   alert(rate, 222)
-        // },
 
         lessonAnalytics() {
             this.loading = false,

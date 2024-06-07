@@ -182,13 +182,18 @@ Route::prefix('lms')->name('lms.')->group(function () {
         Route::post('/lesson_content/{scheme_of_work_id}/{user_id}', [LMSController::class, 'lessonContent'])->name('lesson_content');
         Route::post('/record-visit', [LMSController::class, 'recordVisit'])->name('quiz.record-visit');
         Route::post('/save-reading-mode', [LMSController::class, 'saveReadingMode'])->name('quiz.save-reading-mode');
-        Route::post('/student_assessment/{scheme_of_work_id}/{user_id}', [LMSController::class, 'studentAssessment'])->name('student_assessment');
+        Route::post('/student_assessment/{scheme_of_work_id}/{user_id}/{week_id}', [LMSController::class, 'studentAssessment'])->name('student_assessment');
         Route::post('/endExam', [LMSController::class, 'endExam'])->name('student_lesson_note.endExam');
-        Route::post('/completed/{quiz_id}/{user_id}', [LMSController::class, 'completed'])->name('completed');
+        Route::post('/completed/{quiz_id}/{user_id}/{week_id?}', [LMSController::class, 'completed'])->name('completed');
         Route::post('/saveAnswer', [LMSController::class, 'saveAnswer'])->name('quiz.student.saveAnswer');
         Route::post('/get-quiz/{scheme_of_work_id}', [LMSController::class, 'quizForQuizStarted'])->name('student_lesson_note.get_quiz');
-
-
+        Route::post('/record-quiz-visit', [LMSController::class, 'recordQuizVisit'])->name('quiz.record-quiz-visit');
+        Route::post('/saveTIme', [LMSController::class, 'saveTIme'])->name('quiz.student.saveTIme');
+        Route::get('/retake_student_assessment/{scheme_of_work_id}/{user_id}', [LMSController::class, 'retake_student_assessment'])->name('retake_student_assessment');
+        Route::post('/fetch-analytic', [LMSController::class, 'fetchAnalytic'])->name('fetch-analytic');
+        Route::post('/save-rating', [LMSController::class, 'saveRating'])->name('save-rating');
+        Route::post('/get-rating', [LMSController::class, 'getRating'])->name('get-rating');
+        Route::post('/get-intereaction', [LMSController::class, 'getIntereaction'])->name('get-intereaction');
 
         // Route::post('/get_all_students_requests', [LinManagerController::class, 'api_getAllStudentsRequests'])->name('get_all_students_requests');
         // Route::post('/request_lin_status', [LinManagerController::class, 'request_lin_status'])->name('request_lin_status');

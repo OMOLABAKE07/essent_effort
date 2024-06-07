@@ -97,7 +97,7 @@
                                                                     </span>
                                                                 </span>
                                                                 <template v-if="sub.qz_scheme_of_work_id != null">
-                                                                    <span v-if="quizVisitCount >= 1"
+                                                                    <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id == sub.qz_scheme_of_work_id)"
                                                                         class="btn btn-secondary"
                                                                         style="cursor: not-allowed; text-decoration: none;">
                                                                         <span class="py-0 px-1"
@@ -107,7 +107,7 @@
 
                                                                     <inertia-link v-else class="btn btn-primary"
                                                                         style="text-decoration: none;"
-                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
+                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id">
                                                                         <span class="py-0 px-1"
                                                                             style="font-size: 11px; color: black;">Take
                                                                             Quiz</span>
@@ -297,7 +297,7 @@
                                                                     <span>View Note </span>
                                                                 </span>
                                                                 <template v-if="sub.qz_scheme_of_work_id != null">
-                                                                    <span v-if="quizVisitCount >= 1"
+                                                                    <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id == sub.qz_scheme_of_work_id)"
                                                                         class="btn btn-secondary"
                                                                         style="cursor: not-allowed; text-decoration: none;">
                                                                         <span class="py-0 px-1"
@@ -308,7 +308,7 @@
                                                                     </span>
                                                                     <inertia-link v-else class="btn btn-primary"
                                                                         style="text-decoration: none;"
-                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
+                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id">
                                                                         <span class="py-0 px-1"
                                                                             style="font-size: 11px; color: black;">Take
                                                                             Quiz</span>
@@ -468,7 +468,8 @@ export default {
             schemeOfWorkId: '',
             currentQuestionIndex: 1,
             correctAnswer: false,
-            quizVisitCount: 0
+            quizVisitCount: 0,
+            // weekId: null,
 
 
         };
@@ -510,10 +511,6 @@ export default {
             }
         },
 
-        goBack() {
-            window.history.back();
-        },
-
         capitalizeFirstLetter(word) {
             // return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
             if (word && typeof word === 'string' && word.length > 0) {
@@ -534,7 +531,7 @@ export default {
             axios.get(`/digital_class/student_lesson_note/subject_assessment/lesson/${this.subId}`)
                 .then((response) => {
                     this.subjectLesson = response.data[0];
-                    this.quizVisitCount = response.data[1].count;
+                    this.quizVisitCount = response.data[1];
                 })
                 .catch((error) => {
                     this.loading = false;
@@ -608,7 +605,6 @@ export default {
             this.endExam()
         },
         endExam() {
-            // this.saveTime()
             var formData = new Form({
                 id: this.quiz.id,
             })
@@ -616,28 +612,14 @@ export default {
                 .then((res) => {
                     toastr["success"]("Success", "Success");
                     eventBus.$emit('exam-ended', res.data);
-                    this.$inertia.visit("/digital_class/student_lesson_note/completed/" + this.quiz.id + "/" + this.$page.props.auth.user.id);/////to display report component            
+                    const weekId = this.weekId ? this.weekId : 'null';
+                    this.$inertia.visit(`/digital_class/student_lesson_note/completed/${this.quiz.id}/${this.$page.props.auth.user.id}/${weekId}`);
+                    // this.$inertia.visit("/digital_class/student_lesson_note/completed/" + this.quiz.id + "/" + this.$page.props.auth.user.id + '/' + this.weekId);
                 })
                 .catch((err) => {
                     // this.$swal("Error", "Errorrrrr", "error");
                 })
         },
-        // saveAnswer(event) {
-        //     var formData = new Form({
-        //         question: event.question,
-        //         chosen: event.selectedAnswer,
-        //         text: event.answer
-        //     })
-        //     formData.post('/digital_class/student_lesson_note/saveAnswer')
-        //         .then((res) => {
-        //             toastr["success"]("Success", "Success");
-        //             this.getQuiz()
-        //             // this.saveTime()
-        //         })
-        //         .catch((err) => {
-        //             swal("Error", "Error", "error");
-        //         })
-        // },
         saveAnswer(event) {
             var formData = new Form({
                 question: event.question,
@@ -673,21 +655,6 @@ export default {
                     this.nextQuestion()
                 })
         },
-        // nextQuestion() {
-        //     this.randomNum = Math.random()
-        //     this.questionData.forEach((q, index) => {
-        //         if (q.id == this.questionItems[0].id) {
-        //             this.initialPage = index + 2
-
-        //         }
-
-        //     });
-        //     const currentQuestionIndex = this.questionData.findIndex(q => q.id === this.questionItems[0].id);
-
-        //     if (currentQuestionIndex !== -1 && currentQuestionIndex < this.questionData.length - 1) {
-        //         this.currentQuestionIndex = currentQuestionIndex + 2;
-        //     }
-        // },
 
         nextQuestion() {
             if (this.correctAnswer) {
@@ -776,34 +743,6 @@ export default {
         }
     },
     computed: {
-
-        // uniqueWeeks() {
-        //     if (!this.subjectLesson || !this.subjectLesson.length) {
-        //         return [];
-        //     }
-        //     const uniqueWeeks = [];
-        //     this.subjectLesson.forEach(sub => {
-        //         const existingWeek = uniqueWeeks.find(week => week.week_name === sub.week_name);
-        //         if (existingWeek) {
-        //             existingWeek.subtopics.push({
-        //                 ...sub,
-        //                 learning_objective: sub.learning_objective,
-
-        //             });
-        //         } else {
-        //             uniqueWeeks.push({
-        //                 week_name: sub.week_name,
-        //                 subtopics: [{
-        //                     ...sub,
-        //                     learning_objective: sub.learning_objective,
-
-        //                 }],
-        //                 topic: sub.topic
-        //             });
-        //         }
-        //     });
-        //     return uniqueWeeks;
-        // }
 
         uniqueWeeks() {
             // Modify your uniqueWeeks computation to group by week and then by topic
