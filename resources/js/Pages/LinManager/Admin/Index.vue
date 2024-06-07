@@ -313,12 +313,9 @@
 						<div class="col-md-3">
 							<div class="input-group">
 								<div class="input-group-prepend">
-									<span class="input-group-text">Filter By Session</span>
+									<span class="input-group-text">Session</span>
 								</div>
-								<select class="form-control custom-select" v-model="filters.session_id" @change="
-									getAnalytics(filters);
-								getSchools(filters);
-								">
+								<select class="form-control custom-select" v-model="filters.session_id">
 									<option value="">--select session--</option>
 									<option v-for="s in sessions" :value="s.id" :key="s.id">
 										{{ s.session_name }}
@@ -332,10 +329,7 @@
 								<div class="input-group-prepend">
 									<span class="input-group-text">Lgas</span>
 								</div>
-								<select name="lgas" v-model="filters.lga" @change="
-									getAnalytics(filters);
-								getSchools(filters);
-								" id="" class="form-control custom-select">
+								<select name="lgas" v-model="filters.lga" id="" class="form-control custom-select">
 									<option value="">--select--</option>
 									<option v-for="(lg, i) in lgas" :key="i" :value="lg.id">
 										{{ lg.lganame }}
@@ -343,14 +337,13 @@
 								</select>
 							</div>
 						</div>
-						<div class="col-md-3">
+						<div class="col-md-2">
 							<!-- <small class="text-muted">Filter by lgas</small> -->
 							<div class="input-group">
 								<div class="input-group-prepend">
 									<span class="input-group-text">School Cat.</span>
 								</div>
-								<select name="lgas" v-model="filters.sch_cat" id=""
-									@change="getSchools(filters), getAnalytics(filters)" class="form-control custom-select">
+								<select name="lgas" v-model="filters.sch_cat" id="" class="form-control custom-select">
 									<option value="">--select--</option>
 									<option value="public">Public</option>
 									<option value="private">Private</option>
@@ -368,47 +361,62 @@
 								</div>
 							</div>
 						</div>
+						<div class="col-md-1" v-if="filters.session_id != '' && filters.lga != ''">
+							<button class="btn btn-alternate btn-block" @click="getSchools(filters), getAnalytics(filters)">
+								Fetch
+							</button>
+						</div>
 					</div>
-					<div class="table-responsive">
-						<table class="table table-bordered">
-							<thead>
-								<tr>
-									<td>S/N</td>
-									<td>School Name</td>
-									<td>No. of Learners</td>
-									<td>Verified Learners</td>
-									<td>Learners With LIN</td>
-									<td>Action</td>
-								</tr>
-							</thead>
-							<tbody>
-								<tr v-for="(s, i) in schools.data" :key="s.id">
-									<td>{{ i + 1 }}</td>
-									<td>{{ s.school_name }} ( {{ s.school_code }} )</td>
-									<td>{{ s.learners_count }}</td>
-									<td>{{ s.verified_learners }}</td>
-									<td>{{ s.learners_withlin }}</td>
-									<td>
-										<div class="btn-actions-pane-right text-capitalize actions-icon-btn">
-											<b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
-												<span slot="button-content">
-													<font-awesome-icon icon="th" />
-												</span>
-												<div>
-													<button type="button" tabindex="0" class="dropdown-item" @click="
-														$bvModal.show('approve');
-													current = s;
-													">
-														<i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
-														<span>Process LIN</span>
-													</button>
-												</div>
-											</b-dropdown>
-										</div>
-									</td>
-								</tr>
-							</tbody>
-						</table>
+					<div v-if="filters.session_id == '' || filters.lga == ''">
+						<div class="alert alert-warning text-center">
+							Select filters and click on "Fetch" to get record
+						</div>
+					</div>
+					<div v-else>
+						<div class="table-responsive" v-if="schools && schools.data && schools.data.length > 0">
+							<table class="table table-bordered">
+								<thead>
+									<tr>
+										<td>S/N</td>
+										<td>School Name</td>
+										<td>No. of Learners</td>
+										<td>Verified Learners</td>
+										<td>Learners With LIN</td>
+										<td>Action</td>
+									</tr>
+								</thead>
+								<tbody>
+									<tr v-for="(s, i) in schools.data" :key="s.id">
+										<td>{{ i + 1 }}</td>
+										<td>{{ s.school_name }} ( {{ s.school_code }} )</td>
+										<td>{{ s.learners_count }}</td>
+										<td>{{ s.verified_learners }}</td>
+										<td>{{ s.learners_withlin }}</td>
+										<td>
+											<div class="btn-actions-pane-right text-capitalize actions-icon-btn">
+												<b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
+													<span slot="button-content">
+														<font-awesome-icon icon="th" />
+													</span>
+													<div>
+														<button type="button" tabindex="0" class="dropdown-item" @click="processLearner(s)">
+															<i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
+															<span>Process LIN</span>
+														</button>
+													</div>
+												</b-dropdown>
+											</div>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<div v-else>
+							<div class="alert alert-info text-center">
+								No record found
+							</div>
+						</div>
+
 					</div>
 				</div>
 				<div class="text-right card-footer">
@@ -416,7 +424,7 @@
 				</div>
 			</div>
 		</div>
-		<b-modal id="approve" size="xl" hide-footer :title="`Process Learners of ${current.school_name}`">
+		<b-modal v-if="current" id="approve" size="xl" hide-footer :title="`Process Learners of ${current.school_name}`">
 			<Approve :my_modal="this.$bvModal" :school="current" :filters="filters" />
 		</b-modal>
 		<b-modal size="lg" id="view-all-student-analytic-approve" hide-footer :title="'Approved Learners'">
@@ -585,10 +593,11 @@ export default {
 		current: {},
 		filters: {
 			session_id: "",
+			lga: ""
 		},
 		sessions: {},
 		schools: {},
-		current: {},
+		current: null,
 		loading: false,
 		analytics: {},
 		lgas: {},
@@ -598,11 +607,20 @@ export default {
 		total_school: "",
 		total_learners: "",
 		total_approved_school:"",
-		total_approved_school_percentage:""
+		total_approved_school_percentage:"",
+		currentPg: null
 	}),
 	methods: {
+		async processLearner(s) {
+			await this.setValue(s)
+			this.$bvModal.show('approve')
+		},
+		async setValue(data) {
+			this.current = data
+		},
 		getNextPage(k) {
 			this.getSchools(this.filters, k);
+			this.currentPg =  k
 		},
 		getAllSessions() {
 			this.loading = true;

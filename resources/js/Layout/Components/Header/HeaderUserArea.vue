@@ -8,7 +8,6 @@
               toggle-class="p-0 mr-2"
               menu-class="dropdown-menu-lg"
               variant="link"
-              
               right
             >
               <span slot="button-content">
@@ -58,22 +57,33 @@
                 <VuePerfectScrollbar class="scrollbar-container" v-once>
                   <ul class="nav flex-column">
                     <li class="nav-item-header nav-item">Activity</li>
-                    <li class="nav-item" v-if="has_permission('core.auth.profile.edit')">
+                    <li
+                      class="nav-item"
+                      v-if="has_permission('core.auth.profile.edit')"
+                    >
                       <inertia-link class="nav-link" :href="route('profile')"
                         >Manage Profile</inertia-link
                       >
                     </li>
-                    <li class="nav-item" v-if="has_permission('core.auth.profile.edit')">
-                      <inertia-link class="nav-link text-decoration-none" @click.prevent="$bvModal.show('upload_signature')"
+                    <li
+                      class="nav-item"
+                      v-if="has_permission('core.auth.profile.edit')"
+                    >
+                      <inertia-link
+                        href=""
+                        class="nav-link text-decoration-none"
+                        @click.prevent="$bvModal.show('upload_signature')"
                         >Upload signature</inertia-link
                       >
                     </li>
-                    <li class="nav-item"
-                    v-if="has_permission('core.auth.profile.edit')"
+                    <li
+                      class="nav-item"
+                      v-if="has_permission('core.auth.profile.edit')"
                     >
-                      <a href="#" class="nav-link"
-                       @click.prevent="
-                          $bvModal.show('change-user-password')"
+                      <a
+                        href="#"
+                        class="nav-link"
+                        @click.prevent="$bvModal.show('change-user-password')"
                         >Change Password</a
                       >
                     </li>
@@ -147,11 +157,11 @@
           </div>
           <div class="widget-content-left ml-3 header-user-info">
             <div class="widget-heading">
-              {{
-                $page.props.auth.user.lname 
-              }}
+              {{ $page.props.auth.user.lname }}
             </div>
-            <div class="widget-subheading">{{ $page.props.auth.user.email }}</div>
+            <div class="widget-subheading">
+              {{ $page.props.auth.user.email }}
+            </div>
           </div>
           <!-- <div class="widget-content-right header-user-info ml-3">
             <b-btn
@@ -808,13 +818,27 @@
         </VuePerfectScrollbar>
       </div>
     </div> -->
-   <!-- END create Application modal -->
-      <b-modal id="change-user-password" size="md" hide-footer title="Change Password">
-      <ChangePassword :my_modal="this.$bvModal" :user="$page.props.auth.user"/>
+    <!-- END create Application modal -->
+    <b-modal
+      id="change-user-password"
+      size="md"
+      hide-footer
+      title="Change Password"
+    >
+      <ChangePassword :my_modal="this.$bvModal" :user="$page.props.auth.user" />
     </b-modal>
     <!-- Filter by school -->
-     <b-modal id="upload_signature" size="md" hide-footer title="Uplaod signature">
-      <UploadSignature :my_modal="this.$bvModal" :user="{id: this.$page.props.auth.user.id}" @uploaded="success"  />
+    <b-modal
+      id="upload_signature"
+      size="md"
+      hide-footer
+      title="Uplaod signature"
+    >
+      <UploadSignature
+        :my_modal="this.$bvModal"
+        :user="{ id: this.$page.props.auth.user.id }"
+        @uploaded="success"
+      />
     </b-modal>
   </div>
 </template>
@@ -823,10 +847,9 @@
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
 import VueCircle from "vue2-circle-progress";
 import Trend from "vuetrend";
-import ChangePassword from "../../../Pages/Auth/Profile/ChangePassword.vue"
+import ChangePassword from "../../../Pages/Auth/Profile/ChangePassword.vue";
 import UploadSignature from "./UploadSignature.vue";
 import toastr from "toastr";
-
 
 import { library } from "@fortawesome/fontawesome-svg-core";
 import {
@@ -862,7 +885,8 @@ export default {
     "font-awesome-icon": FontAwesomeIcon,
     VueCircle,
     trend: Trend,
-    ChangePassword,UploadSignature
+    ChangePassword,
+    UploadSignature,
   },
   data: () => ({
     fill1: { gradient: ["#00b09b", "#96c93d"] },
@@ -884,7 +908,7 @@ export default {
     },
     success() {
       toastr.success("Signature uploaded");
-    }
+    },
   },
 };
 </script>

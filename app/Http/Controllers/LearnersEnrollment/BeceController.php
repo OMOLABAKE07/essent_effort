@@ -315,6 +315,20 @@ class BeceController extends Controller
         return response()->json(['status' => true, 'message' => 'Operation successful']);
     }
 
+    public function get_approved_student_payment_bece(Request $request, $payment_schedule_id)
+    {
+        $existing_paid_student_data = [];
+
+        foreach ($request->selectedApplicant as $key => $value) {
+            $check_existing_paid_for_student = NewTransaction::where(['status' => 'approved', 'paid_for' => $value, 'payment_schedule_id' => $payment_schedule_id])->first();
+
+            if (!is_null($check_existing_paid_for_student)) {
+                array_push($existing_paid_student_data, $check_existing_paid_for_student);
+            }
+        }
+
+        return response()->json(['status' => true, 'check_existing_paid_for_student' => $existing_paid_student_data]);
+    }
 
     public function make_payment_bece(Request $request, $payment_schedule_id)
     {
@@ -326,6 +340,7 @@ class BeceController extends Controller
         $data = [];
 
         foreach ($request->selectedApplicant as $key => $value) {
+
             $transaction_reference_id = Str::random(12) . time();
             $data[] = [
                 'transaction_reference_id' => $transaction_reference_id,
@@ -379,6 +394,7 @@ class BeceController extends Controller
 
         return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
     }
+
     public function import(Request $request, $school_id)
     {
         $session_term_id = getActiveSessionTerm()->id;
@@ -550,6 +566,7 @@ class BeceController extends Controller
             ->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
             ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
             ->where(['t.school_id' => $school_id])
+            ->whereIn('pn.id', [1, 3])
             ->select(
                 'new_transactions.*',
                 'new_transactions.amount_paid as amount',
@@ -559,6 +576,33 @@ class BeceController extends Controller
                 'pn.name'
             )
             ->groupBy('new_transactions.batch_id')->get();
+        // $history = Transaction::where('transactionable_id', $user_id)->get();
+
+        return $history;
+    }
+    public function fetch_bece_school_payment_history_students(Request $request, $school_id, $batch_id)
+    {
+        $history = NewTransaction::join('teachers as t', 't.user_id', 'new_transactions.user_id')
+            ->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+            ->join('users', 'users.id', 'new_transactions.paid_for')
+            ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+            ->where(['t.school_id' => $school_id, 'batch_id' => $batch_id])
+            ->whereIn('pn.id', [1, 3])
+            ->select(
+                'users.fname as fname',
+                'users.lname as lname',
+                'users.mname as mname',
+                'users.image as image',
+                'users.sex as sex',
+                'users.userid as userid',
+                'new_transactions.*',
+                'new_transactions.amount_paid as amount',
+                DB::raw('SUM(amount_paid) as calculated_amount'),
+                'expected_amount',
+                DB::raw('COUNT(paid_for) as no_of_student'),
+                'pn.name'
+            )
+            ->groupBy('users.id')->get();
         // $history = Transaction::where('transactionable_id', $user_id)->get();
 
         return $history;
@@ -573,13 +617,6 @@ class BeceController extends Controller
                 return response()->json(['status' => true, 'message' => "Incorrect batch id provided"], 500);
             }
             $userIds = collect($record)->pluck('paid_for')->toArray();
-            // $exist = NewTransaction::whereIn('paid_for', $userIds)
-            //     ->where(['payment_schedule_id' => $record[0]->payment_schedule_id, 'status' => 'approved'])
-            //     ->exists();
-
-            // if (!empty($exist)) {
-            //     return response()->json(['status' => true, 'message' => "There is an approved trasaction for some of the learners in this payment batch"], 500);
-            // }
             // query the transaction to get the gateway
             $paymentInfo =  NewTransaction::join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
                 ->join('payment_gateways as pg', 'pg.id', 'ps.payment_gateway_id')
@@ -619,7 +656,7 @@ class BeceController extends Controller
 
         $curl = curl_init();
         curl_setopt_array($curl, array(
-            CURLOPT_URL => $url."/api/v1/payment/new/transactions/verify-transaction?transaction_id=$batch_id&private_key=$private_key",
+            CURLOPT_URL => $url . "/api/v1/payment/new/transactions/verify-transaction?transaction_id=$batch_id&private_key=$private_key",
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
@@ -782,7 +819,12 @@ class BeceController extends Controller
         $session_term_id = getActiveSessionTerm()->id;
         // check if the student has record in the transaction table
         // DB::transaction(function(){
-        $trac = NewTransaction::join('new_beces', 'new_beces.user_id', 'new_transactions.paid_for')->where(['new_beces.id' => $bece_id, 'status' => 'approved'])->count();
+        $trac = NewTransaction::join('new_beces', 'new_beces.user_id', 'new_transactions.paid_for')
+            ->join('payment_schedules', 'payment_schedules.id', 'new_transactions.payment_schedule_id')
+            ->join('admissions', 'admissions.session_id', 'payment_schedules.session_id')
+            ->where(['new_beces.id' => $bece_id, 'new_transactions.status' => 'approved', 'admissions.id' => $request->admission['id'], 'payment_schedules.payment_name_id' => 1])->count();
+
+
         if ($trac > 0) {
             return response()->json(['status' => true, 'message' => "Student Already attempted to make payment"], 500);
         }

@@ -159,6 +159,7 @@ use App\Models\SchoolClassQuota;
 */
 
 // Route::get('/neco_test', [HomeController::class, 'fetch_neco_test'])->name('neco_test');
+Route::get('/update-teacher-school-migration', [ScriptController::class, 'updateTeacherMigrationSchool'])->name('update.teacher.school.migration');
 Route::get('/upload-csv', [ScriptController::class, 'uploadCsv'])->name('upload.csv');
 Route::get('update-applicant', [ScriptController::class, 'update_applicant'])->name('update-applicant');
 Route::get('/update-teach_teacher', [ScriptController::class, 'moveTeachUsersToUsersTable'])->name('upload.moveTeachUsersToUsersTable');
@@ -883,9 +884,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
             Route::get('/subject_assessment/{subject_id}', [StudentLessonNoteController::class, 'subjectAssessment'])->name('subject_assessment');
             Route::get('/lesson_content/{scheme_of_work_id}', [StudentLessonNoteController::class, 'lessonContent'])->name('lesson_content');
             Route::get('/get/lesson_content/{scheme_of_work_id}', [StudentLessonNoteController::class, 'getLessonContent'])->name('get_lesson_content');
-            Route::get('/student_assessment/{scheme_of_work_id}', [StudentLessonNoteController::class, 'student_assessment'])->name('student_assessment');
+            Route::get('/student_assessment/{scheme_of_work_id}/{week_id}', [StudentLessonNoteController::class, 'student_assessment'])->name('student_assessment');
+            Route::get('/retake_student_assessment/{scheme_of_work_id}', [StudentLessonNoteController::class, 'retake_student_assessment'])->name('retake_student_assessment');
             Route::get('/random_assessment/{week_id}', [StudentLessonNoteController::class, 'random_assessment'])->name('random_assessment');
-            Route::get('/completed/{quiz_id}/{user_id}', [StudentLessonNoteController::class, 'completed'])->name('completed');
+            Route::get('/completed/{quiz_id}/{user_id}/{week_id?}', [StudentLessonNoteController::class, 'completed'])->name('completed');
             Route::get('/completedRandom/{user_id}', [StudentLessonNoteController::class, 'completedRandom'])->name('completedRandom');
             Route::get('/attempt/{id}', [StudentLessonNoteController::class, 'attemptQuiz'])->name('attempt');
 
@@ -898,8 +900,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
             Route::post('/endExam', [StudentLessonNoteController::class, 'endExam'])->name('student_lesson_note.endExam');
             Route::post('/endExamRandom', [StudentLessonNoteController::class, 'endExamRandom'])->name('student_lesson_note.endExamRandom');
             Route::post('/saveAnswer', [StudentLessonNoteController::class, 'saveAnswer'])->name('quiz.student.saveAnswer');
-            Route::post('/save-reading-mode', [StudentLessonNoteController::class, 'saveReadingMode'])->name('quiz.save-reading-mode');;
+            Route::post('/save-reading-mode', [StudentLessonNoteController::class, 'saveReadingMode'])->name('quiz.save-reading-mode');
             Route::post('/record-visit', [StudentLessonNoteController::class, 'recordVisit'])->name('quiz.record-visit');
+            Route::post('/record-quiz-visit', [StudentLessonNoteController::class, 'recordQuizVisit'])->name('quiz.record-quiz-visit');
+            Route::post('/saveTIme', [StudentLessonNoteController::class, 'saveTIme'])->name('quiz.student.saveTIme');
 
             Route::get('/lesson-analytic', [StudentLessonNoteController::class, 'lessonAnalytic'])->name('lesson-analytic');
             Route::post('/fetch-analytic', [StudentLessonNoteController::class, 'fetchAnalytic'])->name('fetch-analytic');
@@ -1896,7 +1900,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
                 Route::post('/attendance_analytics_report', 'App\Http\Controllers\Attendance\Report\AttendanceReportController@analyticsReport')->name('app.attendance.analytics-report');
                 Route::post('/attendance_broad_report', 'App\Http\Controllers\Attendance\Report\AttendanceReportController@broadReport')->name('app.attendance.broad-report');
                 Route::get('/attendance_settings', [AttendanceController::class, 'show_attendance_settings'])->name('show_attendance_settings');
-                Route::get('/get_days_school/{registration_id}', [AttendanceController::class, 'get_days_school'])->name('get_days_school');
+                Route::get('/get_days_school/{registration_id?}', [AttendanceController::class, 'get_days_school'])->name('get_days_school');
                 Route::post('/days_school_is_active', [AttendanceController::class, 'days_school_is_active'])->name('days_school_is_active');
                 Route::post('/get_paginated_attendance', [AttendanceController::class, 'getPaginatedAtSettings'])->name('getPaginatedAtSettings');
                 Route::post('/toggle_status/{id}', [AttendanceController::class, 'toggle_status'])->name('toggle_status');
@@ -2028,7 +2032,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
         Route::get('/', [StaffTransferController::class, 'index'])->name('index')->middleware('ensure_user_has_permission:staff_transfer.index');
         Route::get('/searchedTeacher/{teacher_id}', [StaffTransferController::class, 'searchedTeacher'])->name('searchedTeacher');
         Route::post('/createTransfer', [StaffTransferController::class, 'createTransfer'])->name('createTransfer');
-        Route::get('/get_transfer_list', [StaffTransferController::class, 'get_transfer_list'])->name('get_transfer_list');
+        Route::post('/get_transfer_list', [StaffTransferController::class, 'get_transfer_list'])->name('get_transfer_list');
         Route::post('/declineTransfer', [StaffTransferController::class, 'declineTransfer'])->name('declineTransfer');
         Route::post('/approveTransfer', [StaffTransferController::class, 'approveTransfer'])->name('approveTransfer');
         Route::match(['get', 'post'], '/get_schools', [StaffTransferController::class, 'get_schools'])->name('get');
@@ -2425,7 +2429,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
 
                 Route::prefix('payment')->name('payment.')->group(function () {
                     Route::get('/determine_pay/{applicant_id}', [ScreeningTestController::class, 'determinMyPayable'])->name('get_my_payables');
-                    Route::get('/history/{applicant_id}', [ScreeningTestController::class, 'myPaymentHistory'])->name('get_my_pay_history');
+                    Route::post('/history/{applicant_id}', [ScreeningTestController::class, 'myPaymentHistory'])->name('get_my_pay_history');
                 });
             });
         });
@@ -2665,6 +2669,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
                 Route::post('/import/{school_id}', [NewBeceController::class, 'import'])->name('import');
                 Route::post('/remove/{bece_id}', [NewBeceController::class, 'remove'])->name('remove');
                 Route::post('/payment/{payment_schedule_id}', [NewBeceController::class, 'make_payment_bece'])->name('payment');
+                Route::post('/get_approved_student_payment_bece/{payment_schedule_id}', [NewBeceController::class, 'get_approved_student_payment_bece'])->name('payment_student_approve');
                 Route::post('/callback/payment', [NewBeceController::class, 'callback'])->name('pay_callback');
                 Route::get('/payment-history/{id}', [BECEController::class, 'history'])->name('pay_history');
                 Route::get('/school-payment-history', [NewBeceController::class, 'school_history'])->name('school_pay_history');
@@ -2679,6 +2684,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
                 Route::get('/form/{applicant_id}', [BECEController::class, 'form'])->name('form_index');
                 Route::post('/history/fetch/{user_id}', [BECEController::class, 'fetch_bece_payment_history'])->name('fetch_bece_payment_history');
                 Route::post('/history/fetch-school/{school_id}', [NewBeceController::class, 'fetch_bece_school_payment_history'])->name('fetch_bece_school_payment_history');
+                Route::post('/history/fetch-school-students/{school_id}/{batch_id}', [NewBeceController::class, 'fetch_bece_school_payment_history_students'])->name('fetch_bece_school_payment_history_students');
                 Route::get('/receipt/{batch_id}', [BECEController::class, 'beceReceiptNew'])->name('receipt');
 
                 Route::prefix("pos-verify")->name("pos-verify.")->group(function () {
@@ -2864,7 +2870,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
             });
         });
         Route::prefix('centre')->name('centre.')->group(function () {
-            Route::get('/', [OgunTeachController::class, 'centre'])->name('centre')->middleware(['permission:ogun_teach.centre.centre','ogunteach']);
+            Route::get('/', [OgunTeachController::class, 'centre'])->name('centre')->middleware(['permission:ogun_teach.centre.centre', 'ogunteach']);
             Route::get('/get-centre/{lga_id?}', [OgunTeachController::class, 'getCentre'])->name('get_centre');
             Route::post('/update-centre', [OgunTeachController::class, 'updateCentreQuota'])->name('update_centre_quota');
             Route::post('/check-quota/{centre_id}', [OgunTeachController::class, 'checkQuota'])->name('check_quota');

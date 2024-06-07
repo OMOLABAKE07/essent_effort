@@ -1,45 +1,28 @@
 <template>
   <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
+    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
     <transition name="fade" mode="out-in">
       <div class="row">
         <div class="col-sm-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div
-                class="card-header-title font-size-lg text-capitalize font-weight-normal"
-              >
+              <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"> </i>
                 Print Slip
               </div>
               <div class="ml-auto pr-3">
-                <button
-                  class="btn btn-secondary"
-                  @click="printSection('printArea')"
-                >
+                <button class="btn btn-secondary" @click="printSection('printArea')">
                   <i class="fas fa-print"></i> Print Slip
                 </button>
               </div>
             </div>
             <div class="card-body">
-              <VueElementLoading
-                :active="loading"
-                spinner="line-scale"
-                color="var(--primary)"
-              />
+              <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
               <div class="container p-2" id="printArea">
                 <div class="row">
                   <div class="col-sm-1">
                     <div class="logo">
-                      <img
-                        src="https://ogsera.ogunstate.gov.ng/assets/web_assets/img/Ogun.png"
-                        alt=""
-                        height="120px"
-                      />
+                      <img src="https://ogsera.ogunstate.gov.ng/assets/web_assets/img/Ogun.png" alt="" height="120px" />
                     </div>
                   </div>
                   <div class="col-sm-11">
@@ -56,25 +39,28 @@
                   <div class="col-sm-12">
                     <h3 class="info pt-2">
                       <!-- A. Candidate`s Personal Details -->
-                        <span class="d-block text-center mx-auto" style="font-weight: 900;">{{ form.userid }}</span>
+                      <span class="d-block text-center mx-auto" style="font-weight: 900;">{{ form.userid }}</span>
                     </h3>
-					<h3 class="info pt-2 pb-3 text-center">
-						<!-- A. Candidate`s Personal Details -->
-							<span class="text-center mx-auto" style="font-weight: 900; font-size: 25px;">Centre:</span>
-							<span class="text-center mx-auto" style="font-weight: 900; font-size: 25px;" >{{ form.centre && form.centre.centres.centre_name }}</span>
-					</h3>
+                    <h3 class="info pt-2 pb-3 text-center" v-if="form.centre">
+                      <!-- A. Candidate`s Personal Details -->
+                      <span class="text-center mx-auto" style="font-weight: 900; font-size: 25px;">Centre:</span>
+                      <span class="text-center mx-auto" style="font-weight: 900; font-size: 25px;">{{ form.centre &&
+                        form.centre.centres.centre_name }}
+                      </span>
+                    </h3>
 
                     <div class="table-responsive">
+                      <div class="mb-1" style="float: right;display: flex;align-items: center;">
+                          <span  class="text-center" style="font-weight: 800; font-size: 35px;">Test Score:</span>
+                          <span class="text-center ml-1" style="font-weight: 500; font-size:7rem;">
+                            {{ form.teach_qualification && form.teach_qualification.test_score ? form.teach_qualification.test_score : 'NS/IS' }}
+                        </span>
+                      </div>
                       <table class="table table-hover table-bordered table-sm">
                         <tbody>
                           <tr>
-                            <td rowspan="7"  width="20%">
-                              <img
-                                :src="form.image"
-                                alt="img logo"
-                                height="200px"
-                                width="200px"
-                              />
+                            <td rowspan="7" width="20%">
+                              <img :src="form.image" alt="img logo" height="200px" width="200px" />
                             </td>
                             <td colspan="2">
                               <b>Fullname :</b>
@@ -90,9 +76,9 @@
                             </td>
                             <td width="50%" s rowspan="4">
                               <b style="font-size: 1.5rem;"> Seat Number :</b>
-							  <h1 style="font-size:8rem; color:black;">
-								{{ form.centre.sit_no}}
-							  </h1>
+                              <h1 style="font-size:8rem; color:black;" v-if="form.centre">
+                                {{ form.centre.sit_no }}
+                              </h1>
                             </td>
                           </tr>
                           <tr>
@@ -110,14 +96,18 @@
                           <tr>
                             <td>
                               <b>Agency:</b>
-								{{
-									form.teach_qualification &&
-									form.teach_qualification.category_choice
-								}}
+                              {{
+                              form.teach_qualification &&
+                              form.teach_qualification.category_choice
+                              }}
                             </td>
                           </tr>
                         </tbody>
                       </table>
+                      <div>
+                        <span class="text-center mx-auto" style="font-weight: 800; font-size: 20px;">Note: </span>
+                        <span class="text-center mx-auto" style="font-size: 17px;">NS/IS = No Score or Irregular Shading</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -166,6 +156,7 @@ export default {
     icon: "pe-7s-plane icon-gradient bg-tempting-azure",
     form: {},
     score_info: {},
+    test_result: "",
   }),
   layout: (h, page) => h(Main, [page]),
   methods: {
@@ -206,6 +197,7 @@ export default {
   mounted() {
     this.getDetails();
     this.getScoreDetails();
+    this.test_result = this.$page.props.auth.user.teach_qualification.test_result;
   },
 };
 </script>
@@ -220,12 +212,15 @@ export default {
   margin-top: 10px;
   display: inline;
 }
+
 .score-table {
   font-size: 22px;
 }
-td{
-	font-size: 1.12rem;
+
+td {
+  font-size: 1.12rem;
 }
+
 .first-text {
   text-align: center;
   display: inline;
@@ -258,12 +253,15 @@ td{
     font-weight: bold;
     padding-top: 10px;
   }
+
   h3 {
     font-size: 19px;
   }
+
   .others {
     font-size: 16px;
   }
+
   li {
     font-size: 18px !important;
   }

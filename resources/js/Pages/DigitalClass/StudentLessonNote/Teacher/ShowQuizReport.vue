@@ -49,21 +49,37 @@
         <div class="row">
           <div class="col-md-9">
             <div class="text-right mb-2">
-          <button class="btn btn-alternate" @click="printDemo">
-            <i class="fa fa-print" style="
+              <div class="">
+                <!-- <div> -->
+                <inertia-link :href="`/digital_class/teacher_lesson_note/view_content/${weeks_topic[0].scheme_of_work_id}`" style="text-decoration: none;">
+                  <button class="p-2" style="
+                    background: #7db117 !important;
+                    color: #f8f8f8;
+                    border-radius: 4px;
+                  ">
+                    Go back to Content
+                    </button>
+                </inertia-link>
+              <!-- </div> -->
+              <!-- <div> -->
+                <button class="btn btn-alternate" @click="printDemo">
+                <i class="fa fa-print" style="
                   font-size: 14px;
                   color: #038700 !important;
-                  font-weight: 500 !important;
+                  font-weight: 700 !important;
                 ">
-            </i>&nbsp;&nbsp;
-            <strong style="
+                </i>&nbsp;&nbsp;
+                <strong style="
                 color: #ffff !important;
                 font-size: 13px;
                 font-weight: 500 !important;
               ">Print
-            </strong>
-          </button>
-        </div>
+                </strong>
+              </button>
+              <!-- </div> -->
+              </div>
+
+            </div>
           </div>
         </div>
         <div class="row">
@@ -134,25 +150,10 @@
                                   <div tabindex="0" class="center-elem breakdown">
                                     <!-- <div v-if="op.status == true" class="ml-0 mr-3"><b-badge pill  variant="success"><i class="pe-7s-check"></i></b-badge></div> -->
                                     <div v-if="op.status == true"
-                                      class="ml-0 mr-3 badge badge-dot badge-dot-xl badge-success"></div>
-                                    <div v-if="op.status == false" class="ml-0 mr-3 badge badge-dot badge-dot-xl" :class="{
-                                      'badge-secondary': op.status == false,
-                                      'badge-danger':
-                                        c.chosen_opton == index &&
-                                        op.status == false,
-                                    }"></div>
-                                    <div :class="{
-                                      'correct-answer': op.status == true,
-                                      'wrong-answer':
-                                        c.chosen_opton == index &&
-                                        op.status == false,
-                                      'text-underline': c.chosen_opton == index,
-                                    }" v-html="op.text"></div>
-                                    <h3 class="mt-2 mr-2 ml-2" v-if="op.shape">
-                                      {{ op.shape }}
-                                    </h3>
-                                    <i class="pe-7s-check ml-2" style="
+                                      class="ml-0 mr-3">
+                                      <i class="pe-7s-check" style="
                                       color: #3ac47d;
+                                      font-size: 20px;
                                       font-weight: bolder !important;
                                     " v-if="op.status == true"></i>
                                     <i class="pe-7s-close-circle ml-2" style="
@@ -161,6 +162,35 @@
                                     " v-if="c.chosen_opton == index &&
                                       op.status == false
                                       "></i>
+                                    </div>
+                                    <div v-if="op.status == false" class="ml-0 mr-3 badge badge-dot badge-dot-xl"
+                                      :class="{
+                                        'badge-secondary': op.status == false,
+                                        'badge-danger':
+                                          c.chosen_opton == index &&
+                                          op.status == false,
+                                      }">
+                                    
+                                    </div>
+                                    <div :class="{
+                                        'correct-answer': op.status == true,
+                                        'wrong-answer':
+                                          c.chosen_opton == index &&
+                                          op.status == false,
+                                        'text-underline': c.chosen_opton == index,
+                                      }" v-html="op.text"> 
+                                    </div>
+                                    <h3 class="mt-2 mr-2 ml-2" v-if="op.shape">
+                                      {{ op.shape }}
+                                    </h3>
+                                    <!-- <i class="pe-7s-check ml-2" style="
+                                      color: #3ac47d;
+                                      font-weight: bolder !important;
+                                    " v-if="op.status == true"></i> -->
+                                    
+                                      <div v-if="op.status == true" class="ml-2 text-success font-weight-bold">
+                                        (Correct Answer)
+                                      </div>
                                   </div>
                                 </div>
                               </div>
@@ -214,9 +244,9 @@
     </div>
   </transition>
 </template>
-    
- 
-      
+
+
+
 <script>
 import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
@@ -393,7 +423,7 @@ export default {
   watch: {},
 };
 </script>
-    
+
 <style scoped lang="scss">
 .separator {
   display: flex;

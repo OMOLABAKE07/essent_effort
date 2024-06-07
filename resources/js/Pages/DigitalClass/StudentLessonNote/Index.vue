@@ -20,9 +20,9 @@
                 </div>
 
                 <div class="row">
-                    <div class="card col-md-9">
+                    <div class=" col-md-9">
 
-                        <div class="row ml-0 mb-4" style="border-bottom: 1px solid #dddddd !important">
+                        <div class="row ml-0 mb-4 card" style="border-bottom: 1px solid #dddddd !important">
                             <div class="p-2 mobile-dropdown-content">
                                 <div class="col-md-3">
                                     <div style="background-color: #0B6914;" class="p-3 text-center">
@@ -52,7 +52,7 @@
 
                                 </div>
                             </div>
-                            <div style="background-color: #0B6914;" class="mb-5 col-md-12 p-2 d-flex">
+                            <div style="background-color: #0B6914;" class="mb-5 col-md-12 p-2">
                                 <div>
                                     <h1 style="font-size:20px; font-weight: 700; color: white;">Subject with Assessment
                                         Analysis
@@ -324,8 +324,6 @@ export default {
             lessonNotes: [],
             weeks: [],
             selectedWeekId: null,
-            // user_id: this.$page.props.auth.user.id,
-            // week_id: this.$page.props.active_week.week_id,
 
         };
     },
@@ -348,31 +346,11 @@ export default {
         },
 
 
-        // selectWeek(weekId) {
-        //     this.loading = true;
-        //     // this.selectedWeekId = weekId;
-        //     this.lessonNotes = [];
-        //     axios.get(`/digital_class/student_lesson_note/lesson_note/${weekId}`)
-        //         .then(response => {
-        //             // const { scheme_of_work, quiz_counts } = response.data;
-
-        //             // Assign them to your component data
-        //             this.lessonNotes = response.data;
-        //         })
-        //         .catch(error => {
-        //             console.error('Error fetching subjects and topics: ' + error);
-        //             this.loading = true;
-        //         })
-        //         .finally(() => (this.loading = false));
-        // },
-
         getSubject() {
             this.loading = true;
-            // this.selectedWeekId = weekId;
             this.lessonNotes = [];
             axios.get(`/digital_class/student_lesson_note/lesson_note/`)
                 .then(response => {
-                    // const { scheme_of_work, quiz_counts } = response.data;
 
                     // Assign them to your component data
                     this.lessonNotes = response.data;

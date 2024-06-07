@@ -96,19 +96,24 @@
                                                                     <span>View Note
                                                                     </span>
                                                                 </span>
-                                                                <span class="btn btn-primary"
-                                                                    v-if="sub.qz_scheme_of_work_id != null"
-                                                                    style="padding: 2px;"
-                                                                    @click="$event.stopPropagation()">
-                                                                    <inertia-link
-                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id"
-                                                                        style="text-decoration: none;">
-                                                                        <span class=""
-                                                                            style="font-size: 11px; color: black;">
-                                                                            Take Quiz
-                                                                        </span>
+                                                                <template v-if="sub.qz_scheme_of_work_id != null">
+                                                                    <span
+                                                                        v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id == sub.qz_scheme_of_work_id)"
+                                                                        class="btn btn-secondary"
+                                                                        style="cursor: not-allowed; text-decoration: none;">
+                                                                        <span class="py-0 px-1"
+                                                                            style="font-size: 11px; color: black;">Take
+                                                                            Quiz</span>
+                                                                    </span>
+
+                                                                    <inertia-link v-else class="btn btn-primary"
+                                                                        style="text-decoration: none;"
+                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id">
+                                                                        <span class="py-0 px-1"
+                                                                            style="font-size: 11px; color: black;">Take
+                                                                            Quiz</span>
                                                                     </inertia-link>
-                                                                </span>
+                                                                </template>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -292,18 +297,25 @@
                                                                     style="font-size: 11px; color: black; padding: 4px;">
                                                                     <span>View Note </span>
                                                                 </span>
-                                                                <span class="btn btn-primary"
-                                                                    v-if="sub.qz_scheme_of_work_id != null"
-                                                                    style="padding: 2px;"
-                                                                    @click="$event.stopPropagation()">
-                                                                    <inertia-link
-                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id"
-                                                                        style="text-decoration: none;">
-                                                                        <span
+                                                                <template v-if="sub.qz_scheme_of_work_id != null">
+                                                                    <span
+                                                                        v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id == sub.qz_scheme_of_work_id)"
+                                                                        class="btn btn-secondary"
+                                                                        style="cursor: not-allowed; text-decoration: none;">
+                                                                        <span class="py-0 px-1"
+                                                                            style="font-size: 11px; color: black;">Take
+                                                                            Quiz
+                                                                        </span>
+
+                                                                    </span>
+                                                                    <inertia-link v-else class="btn btn-primary"
+                                                                        style="text-decoration: none;"
+                                                                        :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id">
+                                                                        <span class="py-0 px-1"
                                                                             style="font-size: 11px; color: black;">Take
                                                                             Quiz</span>
                                                                     </inertia-link>
-                                                                </span>
+                                                                </template>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -412,6 +424,7 @@ Vue.component('jw-pagination', JwPagination);
 export default {
     props: {
         quizProp: Object,
+        weekId: String
     },
     components: {
         PageTitle,
@@ -454,8 +467,10 @@ export default {
             subjectLesson: [],
             subId: this.$page.props.sub_id,
             userName: this.$page.props.auth.user.lname,
+            user_id: this.$page.props.auth.user.id,
             schemeOfWorkId: '',
             currentQuestionIndex: 1,
+            quizVisitCount: 0
 
 
         };
@@ -520,7 +535,8 @@ export default {
             this.loading = true;
             axios.get(`/digital_class/student_lesson_note/subject_assessment/lesson/${this.subId}`)
                 .then((response) => {
-                    this.subjectLesson = response.data;
+                    this.subjectLesson = response.data[0];
+                    this.quizVisitCount = response.data[1];
                 })
                 .catch((error) => {
                     this.loading = false;
@@ -594,15 +610,18 @@ export default {
             this.endExam()
         },
         endExam() {
-            // this.saveTime()
+            this.saveTime()
             var formData = new Form({
                 id: this.quiz.id,
+                start: this.startTime,
+                end: this.endTime,
+                week_id: this.weekId
             })
             formData.post('/digital_class/student_lesson_note/endExam')
                 .then((res) => {
                     toastr["success"]("Success", "Success");
                     eventBus.$emit('exam-ended', res.data);
-                    this.$inertia.visit("/digital_class/student_lesson_note/completed/" + this.quiz.id + "/" + this.$page.props.auth.user.id);/////to display report component            
+                    this.$inertia.visit("/digital_class/student_lesson_note/completed/" + this.quiz.id + "/" + this.$page.props.auth.user.id + '/' + this.weekId);
                 })
                 .catch((err) => {
                     // this.$swal("Error", "Errorrrrr", "error");
@@ -618,7 +637,7 @@ export default {
                 .then((res) => {
                     toastr["success"]("Success", "Success");
                     this.getQuiz()
-                    // this.saveTime()
+                    this.saveTime()
                 })
                 .catch((err) => {
                     swal("Error", "Error", "error");
@@ -649,6 +668,7 @@ export default {
             if (currentQuestionIndex !== -1 && currentQuestionIndex < this.questionData.length - 1) {
                 this.currentQuestionIndex = currentQuestionIndex + 2;
             }
+            this.saveTime()
         },
         previousQuestion() {
             this.randomNum = Math.random()
@@ -658,13 +678,13 @@ export default {
                 }
             });
 
-            // this.saveTime()
+            this.saveTime()
         },
         onChangePage(questionItems) {
             this.randomNum = Math.random()
             this.questionItems = questionItems;
 
-            //  this.saveTime()
+            this.saveTime()
         },
         shuffle(array) {
             var currentIndex = array.length, temporaryValue, randomIndex;
@@ -717,7 +737,36 @@ export default {
             } else {
                 this.questionData = this.quiz.questions
             }
-        }
+        },
+
+        recordQuizVisit() {
+            axios.post('/digital_class/student_lesson_note/record-quiz-visit', {
+                lesson_note_id: this.quizProp.lesson_id,
+                scheme_of_work_id: this.quizProp.scheme_of_work_id,
+                user_id: this.user_id,
+                quiz_id: this.quizProp.id
+            })
+                .then(response => {
+                    // Handle success if needed
+                    // console.log(response.data);
+                })
+                .catch(error => {
+                    // Handle error if needed
+                    console.error('Error:', error);
+                });
+        },
+
+        saveTime() {
+            var formData = new Form({
+                id: this.quiz.id,
+                start: this.computeStartTime,
+            })
+            formData.post('/digital_class/student_lesson_note/saveTIme')
+                .then((res) => {
+                    this.computeStartTime = this.computeStartTime.add(res.data.minutes, 'm')
+                    this.computeStartTime = this.computeStartTime.add(res.data.seconds, 's')
+                })
+        },
     },
     computed: {
 
@@ -798,6 +847,36 @@ export default {
         this.fetchSubjectTopic(this.subId)
         this.toggleLessonNotes(0)
         this.handleShuffle("YES")
+        this.recordQuizVisit()
+
+
+        this.endTime = this.quizProp.quiz_time_spent[0] ? moment().add(this.quizProp.duration, 'm').subtract(this.quizProp.quiz_time_spent[0].minutes, 'm').subtract(this.quizProp.quiz_time_spent[0].seconds, 's') : moment().add(this.quizProp.duration, 'm')
+        console.log(this.endTime);
+
+        window.onbeforeunload = function () {
+            eventBus.$emit("saveTimeEvent");
+        }
+
+        var blurCount = 0
+        window.onblur = function () {
+            blurCount = blurCount + 1
+            if (blurCount == 1) {
+                window.alert('You just left this page.')
+            }
+            if (blurCount == 2) {
+                window.alert('If you leave this page one more time your quiz will end.')
+            }
+            if (blurCount == 3) {
+                eventBus.$emit("endExamEvent");
+            }
+        }
+
+        eventBus.$on('saveTimeEvent', () => {
+            this.saveTime()
+        })
+        eventBus.$on('endExamEvent', () => {
+            this.endExam()
+        })
 
     },
 

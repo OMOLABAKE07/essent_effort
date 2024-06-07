@@ -13,6 +13,7 @@ use App\Http\Controllers\AwardApi\EdutamsBestSchoolController;
 use App\Http\Controllers\AwardApi\EdutamsBestAdminController;
 use App\Http\Controllers\BeceCbtUploadController;
 use App\Http\Controllers\CronjobController;
+use App\Http\Controllers\DigitalClassApi\LMSController;
 use App\Http\Controllers\EdutamsDataUpdateController;
 use App\Http\Controllers\LinManager\LinManagerController;
 use App\Http\Controllers\PrivateTransferController;
@@ -77,9 +78,9 @@ Route::post('/edutams/registration/fetch', [EdutamsRegistrationController::class
 Route::post('/edutams/registration/update_sch_type', [EdutamsRegistrationController::class, 'update_school_type']);
 
 // API FOR SYNCHRONIZATION
-Route::get('/school-programmes-class/{school_code}/{public_key}', [DocsController::class, 'getSchoolProgrammes'])->name('getSchoolProgrammes');
-Route::get('/all-session-term/{school_code}/{public_key}', [DocsController::class, 'allSessionTerm'])->name('allSessionTerm');
-Route::post('/synchronize/{school_code}/{public_key}', [DocsController::class, 'synchronization'])->name('synchronization');
+// Route::get('/school-programmes-class/{school_code}/{public_key}', [DocsController::class, 'getSchoolProgrammes'])->name('getSchoolProgrammes');
+// Route::get('/all-session-term/{school_code}/{public_key}', [DocsController::class, 'allSessionTerm'])->name('allSessionTerm');
+// Route::post('/synchronize/{school_code}/{public_key}', [DocsController::class, 'synchronization'])->name('synchronization');
 // Route::get('/school-classes/{school_code}', [DocsController::class, 'getSchoolProgrammes'])->name('getSchoolProgrammes');
 
 Route::post('/edutams/subject/fetch', [EdutamsRegistrationController::class, 'fetch_subject'])->name('api.fetch_subject');
@@ -173,3 +174,29 @@ Route::prefix('transfer')->name('transfer.')->group(function () {
     Route::post('/add_to_class', [PrivateTransferController::class, 'add_to_class'])->name('add_to_class');
 });
 Route::get('/all-session-term', [PrivateTransferController::class, 'allSessionTerm'])->name('all-session-term');
+Route::prefix('lms')->name('lms.')->group(function () {
+
+    Route::prefix('lesson_note')->name('lesson_note.')->group(function () {
+        Route::post('/fetch', [LMSController::class, 'fecthLessonNoteForClass'])->name('fetch');
+        Route::post('/subject_assessment_lesson/{subject_id}/{class_prog_id}', [LMSController::class, 'getSubjectLesson'])->name('subject_assessment');
+        Route::post('/lesson_content/{scheme_of_work_id}/{user_id}', [LMSController::class, 'lessonContent'])->name('lesson_content');
+        Route::post('/record-visit', [LMSController::class, 'recordVisit'])->name('quiz.record-visit');
+        Route::post('/save-reading-mode', [LMSController::class, 'saveReadingMode'])->name('quiz.save-reading-mode');
+        Route::post('/student_assessment/{scheme_of_work_id}/{user_id}/{week_id}', [LMSController::class, 'studentAssessment'])->name('student_assessment');
+        Route::post('/endExam', [LMSController::class, 'endExam'])->name('student_lesson_note.endExam');
+        Route::post('/completed/{quiz_id}/{user_id}/{week_id?}', [LMSController::class, 'completed'])->name('completed');
+        Route::post('/saveAnswer', [LMSController::class, 'saveAnswer'])->name('quiz.student.saveAnswer');
+        Route::post('/get-quiz/{scheme_of_work_id}', [LMSController::class, 'quizForQuizStarted'])->name('student_lesson_note.get_quiz');
+        Route::post('/record-quiz-visit', [LMSController::class, 'recordQuizVisit'])->name('quiz.record-quiz-visit');
+        Route::post('/saveTIme', [LMSController::class, 'saveTIme'])->name('quiz.student.saveTIme');
+        Route::get('/retake_student_assessment/{scheme_of_work_id}/{user_id}', [LMSController::class, 'retake_student_assessment'])->name('retake_student_assessment');
+        Route::post('/fetch-analytic', [LMSController::class, 'fetchAnalytic'])->name('fetch-analytic');
+        Route::post('/save-rating', [LMSController::class, 'saveRating'])->name('save-rating');
+        Route::post('/get-rating', [LMSController::class, 'getRating'])->name('get-rating');
+        Route::post('/get-intereaction', [LMSController::class, 'getIntereaction'])->name('get-intereaction');
+
+        // Route::post('/get_all_students_requests', [LinManagerController::class, 'api_getAllStudentsRequests'])->name('get_all_students_requests');
+        // Route::post('/request_lin_status', [LinManagerController::class, 'request_lin_status'])->name('request_lin_status');
+        // Route::post('/request_lin', [LinManagerController::class, 'requestLin'])->name('request_lin');
+    });
+});

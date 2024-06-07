@@ -35,7 +35,8 @@
                             <div v-for="(week, index) in uniqueWeeks" :key="index" class="mb-4">
                                 <div class="week-heading text-sm ml-2" @click="toggleLessonNotes(index)">
                                     <img src="/images/Vector_icon.png" class="mr-3 w-5" alt="">
-                                    <span> {{ (week.week_name) }}: <span style="font-weight: 400;">Outline</span></span>
+                                    <span style="font-weight: 800; font-size: 18px;"> {{ (week.week_name) }}: <span
+                                            style="font-weight: 400; font-size: 17px;">Outline</span></span>
                                     <!-- <div class="float-right mr-2"> -->
 
                                     <span class="fa fa-angle-down ml-3 mt-1" v-if="activeIndex !== index" style="
@@ -56,6 +57,7 @@
                                                 <span class="week-heading text-uppercase">
                                                     {{ (topic.topic) }}
                                                 </span>
+                                                <!-- <span>{{ topic.subtopics }}</span> -->
                                                 <div v-for="(sub, subIndex) in topic.subtopics" :key="subIndex"
                                                     class="lesson_note_subtopic"
                                                     :class="{ 'active-lesson': subIndex === activeLessonIndex }"
@@ -78,15 +80,36 @@
                                                             style="font-size: 11px; color: black;">
                                                             <span>View Note</span>
                                                         </span>
-                                                        <span class="btn btn-primary"
-                                                            v-if="sub.qz_scheme_of_work_id != null"
+                                                        <!-- <span class="btn btn-primary"
+                                                            v-if="sub.qz_scheme_of_work_id != null && quizVisitCount > 1"
                                                             @click="$event.stopPropagation()">
                                                             <inertia-link style="text-decoration: none;"
                                                                 :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id">
                                                                 <span class="py-0 px-1"
                                                                     style="font-size: 11px; color: black;">Take
-                                                                    Quiz</span>
+                                                                    Quiz
+                                                                </span>
                                                             </inertia-link>
+                                                        </span> -->
+                                                        <span v-if="sub.qz_scheme_of_work_id != null">
+                                                            <template>
+                                                                <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === sub.qz_scheme_of_work_id)">
+                                                                    <span class="btn btn-secondary"
+                                                                        style="cursor: not-allowed; text-decoration: none;">
+                                                                        <span class="py-0 px-1"
+                                                                            style="font-size: 11px; color: white;">Take
+                                                                            Quiz</span>
+                                                                    </span>
+                                                                </span>
+
+                                                                <inertia-link v-else class="btn btn-primary"
+                                                                    style="text-decoration: none;"
+                                                                    :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id">
+                                                                    <span class="py-0 px-1"
+                                                                        style="font-siz: 11px; color: black;">Take
+                                                                        Quiz</span>
+                                                                </inertia-link>
+                                                            </template>
                                                         </span>
                                                     </div>
                                                 </div>
@@ -214,6 +237,7 @@ export default {
             subjectLesson: [],
             subId: this.$page.props.subId,
             schemeOfWorkId: '',
+            quizVisitCount: 0
 
         };
     },
@@ -243,7 +267,9 @@ export default {
             this.loading = true;
             axios.get(`/digital_class/student_lesson_note/subject_assessment/lesson/${this.subId}`)
                 .then((response) => {
-                    this.subjectLesson = response.data;
+                    this.subjectLesson = response.data[0];
+
+                    this.quizVisitCount = response.data[1];
                 })
                 .catch((error) => {
                     this.loading = false;
@@ -278,40 +304,18 @@ export default {
             eventBus.$emit('lesson-index-selected', this.subIndexs);
             // console.log('Emitted lesson index fron function:', this.subIndexs);
         },
+
     },
     mounted() {
         this.fetchSubjectTopic(this.subId)
         this.toggleLessonNotes(0)
+
     },
     created() {
 
     },
     computed: {
 
-        // uniqueWeeks() {
-        //     const uniqueWeeks = [];
-        //     this.subjectLesson.forEach(sub => {
-        //         const existingWeek = uniqueWeeks.find(week => week.week_name === sub.week_name);
-        //         if (existingWeek) {
-        //             existingWeek.subtopics.push({
-        //                 ...sub,
-        //                 learning_objective: sub.learning_objective,
-
-        //             });
-        //         } else {
-        //             uniqueWeeks.push({
-        //                 week_name: sub.week_name,
-        //                 subtopics: [{
-        //                     ...sub,
-        //                     learning_objective: sub.learning_objective,
-
-        //                 }],
-        //                 topic: sub.topic
-        //             });
-        //         }
-        //     });
-        //     return uniqueWeeks;
-        // }
         uniqueWeeks() {
             // Modify your uniqueWeeks computation to group by week and then by topic
             const uniqueWeeks = [];

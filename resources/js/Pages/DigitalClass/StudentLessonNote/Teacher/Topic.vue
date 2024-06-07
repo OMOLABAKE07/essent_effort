@@ -86,50 +86,53 @@
             </div>
           </div>
         </div>
-        <div class="row">
-          <!-- <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" /> -->
-          <div class="col-md-9">
-            <div class="alert alert-warning text-center" v-if="!filter.sessTermId ||
+        <div>
+          <template v-if="!filter.sessTermId ||
           !filter.progId ||
           !filter.subjectId ||
           !filter.classDescId
           ">
+            <div class="alert alert-warning text-center">
               <i class="fas fa-info-circle"></i>
               <b>Select all filters to fetch the weekly topic and assessment.</b>
             </div>
+          </template>
+        </div>
+        <div class=" button-container mt-2 mr-2" v-if="weeks.length > 0">
+          <button @click="toggleContent" class="mobile-toggle-button btn-success btn-sm">Weekly Topic</button>
+        </div>
+        <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+        <div class="card mx-auto mb-3" style="width: 70% !important;">
+          <div class="p-2 m-4 mobile-dropdown-content">
+            <div class="">
+              <div style="background-color: #0B6914;" class="p-3 text-center">
+                <h1 style="font-size:15px; color: white;">Weekly Topic</h1>
+              </div>
+              <div class="p-2" style="background-color: #FDF0D3; border: 2px dotted black;">
+                <p style="font-size:12px;"><span style="color: black; font-weight: 700;">Note:</span>
+                  Click on each button to view weekly topic and assessment.
+                </p>
+              </div>
 
-            <div class=" button-container mt-2 mr-2" v-if="weeks.length > 0">
-              <button @click="toggleContent" class="mobile-toggle-button btn-success btn-sm">Weekly Topic</button>
-            </div>
-            <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-            <div class="card mx-auto mb-3" style="width: 70% !important;">
-              <div class="p-2 m-4 mobile-dropdown-content">
-                <div class="">
-                  <div style="background-color: #0B6914;" class="p-3 text-center">
-                    <h1 style="font-size:15px; color: white;">Weekly Topic</h1>
-                  </div>
-                  <div class="p-2" style="background-color: #FDF0D3; border: 2px dotted black;">
-                    <p style="font-size:12px;"><span style="color: black; font-weight: 700;">Note:</span>
-                      Click on each button to view weekly topic and assessment.
-                    </p>
-                  </div>
-
-                  <div class="p-2" v-for="(week, ind) in weeks" :key="ind" @click="selectWeek(week.id)">
-                    <div style=" background-color: #D6DBD4;" class="mb-1 mx-2 d-flex justify-content-between"
-                      :class="{ 'selected-week': week.id === selectedWeekId }">
-                      <span class="btn" style="font-weight: 700; font-size: 15px;">
-                        {{ week.week_name }}
-                      </span>
-                      <span v-if="week.id === selectedWeekId" class="text-right pt-1 pr-2">
-                        <img src="/images/checked_icon.png" class="selectedWeekId" alt="Image" />
-                      </span>
-
-                    </div>
-                  </div>
+              <div class="p-2" v-for="(week, ind) in weeks" :key="ind" @click="selectWeek(week.id)">
+                <div style=" background-color: #D6DBD4;" class="mb-1 mx-2 d-flex justify-content-between"
+                  :class="{ 'selected-week': week.id === selectedWeekId }">
+                  <span class="btn" style="font-weight: 700; font-size: 15px;">
+                    {{ week.week_name }}
+                  </span>
+                  <span v-if="week.id === selectedWeekId" class="text-right pt-1 pr-2">
+                    <img src="/images/checked_icon.png" class="selectedWeekId" alt="Image" />
+                  </span>
 
                 </div>
               </div>
+
             </div>
+          </div>
+        </div>
+        <div class="row">
+          <!-- <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" /> -->
+          <div class="col-md-9">
             <div class="row card ml-0 mb-4" style="border-bottom: 1px solid #dddddd !important">
               <div class="" v-if="weeks.length > 0">
                 <div class="px-3 py-lg-1 py-md-1 py-2" style="background-color: #038700">
@@ -146,6 +149,7 @@
                       </span>
                     </div>
                   </div>
+
                 </div>
                 <div class="card-body">
                   <div class="row mt-lg-2 mt-2 mt-sm-1">
@@ -322,6 +326,7 @@
 
           </div>
         </div>
+
       </div>
     </transition>
   </div>

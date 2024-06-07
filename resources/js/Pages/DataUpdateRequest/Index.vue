@@ -6,116 +6,142 @@
         :subheading="subheading"
         :icon="icon"
       ></page-title>
-	  	<div class="row">
-			<div class="col-md-3">
-				<div class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card">
-					<div class="widget-content p-0 w-100">
-						<div class="widget-content-outer">
-							<div class="widget-content-left fsize-1 mb-3">
-								<div class="text-muted text-center opacity-6">
-									<strong class="text-dark h4">Total Applicants</strong>
-								</div>
-							</div>
+      <div class="row">
+        <div class="col-md-3">
+          <div
+            class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card"
+          >
+            <div class="widget-content p-0 w-100">
+              <div class="widget-content-outer">
+                <div class="widget-content-left fsize-1 mb-3">
+                  <div class="text-muted text-center opacity-6">
+                    <strong class="text-dark h4">Total Applicants</strong>
+                  </div>
+                </div>
 
-							<div class="text-center">
-								<h1>
-									{{ analytics.total_applicants?
-									Number(analytics.total_applicants).toLocaleString() : '0' }}
-								</h1>
-							</div>
-							<div class="widget-content-left fsize-1">
-								<div class="text-muted text-center opacity-6">
-									<span class="text-dark">
-										<strong></strong>
-									</span>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<div class="col-md-3">
-				<div class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card">
-					<div class="widget-content p-0 w-100">
-						<div class="widget-content-outer">
-							<div class="widget-content-left fsize-1 mb-3">
-								<div class="text-muted text-center opacity-6">
-									<strong class="text-dark h4">Processing Applicants</strong>
-								</div>
-							</div>
+                <div class="text-center">
+                  <h1>
+                    {{
+                      analytics.total_applicants
+                        ? Number(analytics.total_applicants).toLocaleString()
+                        : "0"
+                    }}
+                  </h1>
+                </div>
+                <div class="widget-content-left fsize-1">
+                  <div class="text-muted text-center opacity-6">
+                    <span class="text-dark">
+                      <strong></strong>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div
+            class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card"
+          >
+            <div class="widget-content p-0 w-100">
+              <div class="widget-content-outer">
+                <div class="widget-content-left fsize-1 mb-3">
+                  <div class="text-muted text-center opacity-6">
+                    <strong class="text-dark h4">Processing Applicants</strong>
+                  </div>
+                </div>
 
-							<div class="text-center">
-								<h1>
-									{{ analytics.total_processing_applicants?
-										Number(analytics.total_processing_applicants).toLocaleString() : '0' }}
-								</h1>
-							</div>
-							<div class="widget-content-left fsize-1">
-								<div class="text-muted text-center opacity-6">
-									<span class="text-dark">
-										<strong></strong>
-									</span>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<div class="col-md-3">
-				<div class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card">
-					<div class="widget-content p-0 w-100">
-						<div class="widget-content-outer">
-							<div class="widget-content-left fsize-1 mb-3">
-								<div class="text-muted text-center opacity-6">
-									<strong class="text-dark h4">Approved Applicants</strong>
-								</div>
-							</div>
+                <div class="text-center">
+                  <h1>
+                    {{
+                      analytics.total_processing_applicants
+                        ? Number(
+                            analytics.total_processing_applicants
+                          ).toLocaleString()
+                        : "0"
+                    }}
+                  </h1>
+                </div>
+                <div class="widget-content-left fsize-1">
+                  <div class="text-muted text-center opacity-6">
+                    <span class="text-dark">
+                      <strong></strong>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div
+            class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card"
+          >
+            <div class="widget-content p-0 w-100">
+              <div class="widget-content-outer">
+                <div class="widget-content-left fsize-1 mb-3">
+                  <div class="text-muted text-center opacity-6">
+                    <strong class="text-dark h4">Approved Applicants</strong>
+                  </div>
+                </div>
 
-							<div class="text-center">
-								<h1>
-									{{ analytics.total_approved_applicants?
-										Number(analytics.total_approved_applicants).toLocaleString() : '0' }}
-								</h1>
-							</div>
-							<div class="widget-content-left fsize-1">
-								<div class="text-muted text-center opacity-6">
-									<span class="text-dark">
-										<strong></strong>
-									</span>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<div class="col-md-3">
-				<div class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card">
-					<div class="widget-content p-0 w-100">
-						<div class="widget-content-outer">
-							<div class="widget-content-left fsize-1 mb-3">
-								<div class="text-muted text-center opacity-6">
-									<strong class="text-dark h4">Declined Applicants</strong>
-								</div>
-							</div>
+                <div class="text-center">
+                  <h1>
+                    {{
+                      analytics.total_approved_applicants
+                        ? Number(
+                            analytics.total_approved_applicants
+                          ).toLocaleString()
+                        : "0"
+                    }}
+                  </h1>
+                </div>
+                <div class="widget-content-left fsize-1">
+                  <div class="text-muted text-center opacity-6">
+                    <span class="text-dark">
+                      <strong></strong>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div
+            class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card"
+          >
+            <div class="widget-content p-0 w-100">
+              <div class="widget-content-outer">
+                <div class="widget-content-left fsize-1 mb-3">
+                  <div class="text-muted text-center opacity-6">
+                    <strong class="text-dark h4">Declined Applicants</strong>
+                  </div>
+                </div>
 
-							<div class="text-center">
-								<h1>
-									{{ analytics.total_declined_applicants?
-										Number(analytics.total_declined_applicants).toLocaleString() : '0' }}
-								</h1>
-							</div>
-							<div class="widget-content-left fsize-1">
-								<div class="text-muted text-center opacity-6">
-									<span class="text-dark">
-										<strong></strong>
-									</span>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
+                <div class="text-center">
+                  <h1>
+                    {{
+                      analytics.total_declined_applicants
+                        ? Number(
+                            analytics.total_declined_applicants
+                          ).toLocaleString()
+                        : "0"
+                    }}
+                  </h1>
+                </div>
+                <div class="widget-content-left fsize-1">
+                  <div class="text-muted text-center opacity-6">
+                    <span class="text-dark">
+                      <strong></strong>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="row">
         <div class="col-md-12 col-lg-12 col-xl-12">
           <div class="mb-3 card">
@@ -160,40 +186,60 @@
                 :active="loading"
                 spinner="line-scale"
                 color="var(--primary)"
-				is-full-screen
+                is-full-screen
               />
 
               <div class="card my-3">
                 <div class="card-body">
                   <div class="row">
-					<div class="col-md-3">
-							<div class="input-group">
-								<div class="input-group-prepend">
-									<span class="input-group-text">Session</span>
-								</div>
-								<select class="form-control custom-select" v-model="filters.session_id" @change="
-									getPaginatedRequest();getAnalytics()">
-									<option value="">--select session--</option>
-									<option v-for="s in sessions" :value="s.id" :key="s.id">
-										{{ s.session_name }}
-									</option>
-								</select>
-							</div>
-					</div>
-          <div class="col-md-3">
-							<!-- <small class="text-muted">Filter by lgas</small> -->
-							<div class="input-group">
-								<div class="input-group-prepend">
-									<span class="input-group-text">Lgas</span>
-								</div>
-								<select name="lgas" v-model="filters.lga" @change="getPaginatedRequest" id="" class="form-control custom-select">
-									<option value="">--select--</option>
-									<option v-for="(lg, i) in lgas" :key="i" :value="lg.id">
-										{{ lg.lganame }}
-									</option>
-								</select>
-							</div>
-						</div>
+                    <div class="col-md-3">
+                      <div class="input-group">
+                        <div class="input-group-prepend">
+                          <span class="input-group-text">Session</span>
+                        </div>
+                        <select
+                          class="form-control custom-select"
+                          v-model="filters.session_id"
+                          @change="
+                            getPaginatedRequest();
+                            getAnalytics();
+                          "
+                        >
+                          <option value="">--select session--</option>
+                          <option
+                            v-for="s in sessions"
+                            :value="s.id"
+                            :key="s.id"
+                          >
+                            {{ s.session_name }}
+                          </option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <!-- <small class="text-muted">Filter by lgas</small> -->
+                      <div class="input-group">
+                        <div class="input-group-prepend">
+                          <span class="input-group-text">Lgas</span>
+                        </div>
+                        <select
+                          name="lgas"
+                          v-model="filters.lga"
+                          @change="getPaginatedRequest"
+                          id=""
+                          class="form-control custom-select"
+                        >
+                          <option value="">--select--</option>
+                          <option
+                            v-for="(lg, i) in lgas"
+                            :key="i"
+                            :value="lg.id"
+                          >
+                            {{ lg.lganame }}
+                          </option>
+                        </select>
+                      </div>
+                    </div>
                     <div class="col-md-3">
                       <div class="input-group">
                         <div class="input-group-append">
@@ -214,24 +260,24 @@
                       </div>
                     </div>
                     <div class="col-md-3">
-              <div class="input-group">
-                <input
-                  type="text"
-                  v-model="filters.search"
-                  class="form-control"
-                  id=""
-                  placeholder="Search by firstname,lastname,lin"
-                />
-                <div class="input-group-append">
-                  <button
-                    class="btn btn-primary"
-                    @click="getPaginatedRequest(filters)"
-                  >
-                    search
-                  </button>
-                </div>
-              </div>
-            </div>
+                      <div class="input-group">
+                        <input
+                          type="text"
+                          v-model="filters.search"
+                          class="form-control"
+                          id=""
+                          placeholder="Search by firstname,lastname,lin"
+                        />
+                        <div class="input-group-append">
+                          <button
+                            class="btn btn-primary"
+                            @click="getPaginatedRequest(filters)"
+                          >
+                            search
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -257,7 +303,15 @@
                         <div class="card text-center">
                           <div class="card-body special">
                             <h4 style="line-height: 22px; font-size: 1.1rem">
-                              {{ stu.school && stu.school.school_name }}
+                              {{
+                                stu.school &&
+                                stu.school.school_name +
+                                  " " +
+                                  " " +
+                                  "(" +
+                                  stu.school.school_code +
+                                  ")"
+                              }}
                             </h4>
                           </div>
                         </div>
@@ -538,17 +592,17 @@
                               <span class="pl-2">No action </span>
                               <!-- </button> -->
                             </div>
-							<div v-if="stu.status == 'approved'">
-                              	<button
-									type="button"
-									tabindex="0"
-									class="dropdown-item"
-									@click="ReverseApplication(stu.id)"
-									v-if="stu.status == 'approved'"
-								>
-									<i class="dropdown-icon lnr-inbox"></i>
-									<span>Reverse Application</span>
-                              	</button>
+                            <div v-if="stu.status == 'approved'">
+                              <button
+                                type="button"
+                                tabindex="0"
+                                class="dropdown-item"
+                                @click="ReverseApplication(stu.id)"
+                                v-if="stu.status == 'approved'"
+                              >
+                                <i class="dropdown-icon lnr-inbox"></i>
+                                <span>Reverse Application</span>
+                              </button>
                             </div>
                           </b-dropdown>
                         </div>
@@ -660,39 +714,40 @@ export default {
     icon: "pe-7s-study icon-gradient bg-ripe-malin",
     filters: {
       status: "",
-      lga:""
+      lga: "",
     },
-	sessions:{},
+    sessions: {},
     loading: false,
     current: {},
     records: { data: [] },
     change_of_data_prove: "",
-	analytics:{}
+    analytics: {},
+    currentPg: null,
   }),
   methods: {
     getLgas() {
-			axios
-				.get("/api/moest/lgas")
-				.then((res) => {
-					this.lgas = res.data;
-				})
-				.catch((err) => { })
-				.finally(() => { });
-		},
-	getAllSessions() {
-		this.loading = true;
-		axios
-			.get(this.route("api.sessions"))
-			.then((res) => {
-				this.sessions = res.data;
-			})
-			.catch((err) => {
-				this.$swal("Error", "Error", "error");
-			})
-			.finally(() => {
-				this.loading = false;
-			});
-	},
+      axios
+        .get("/api/moest/lgas")
+        .then((res) => {
+          this.lgas = res.data;
+        })
+        .catch((err) => {})
+        .finally(() => {});
+    },
+    getAllSessions() {
+      this.loading = true;
+      axios
+        .get(this.route("api.sessions"))
+        .then((res) => {
+          this.sessions = res.data;
+        })
+        .catch((err) => {
+          this.$swal("Error", "Error", "error");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
     setCurrent(cur) {
       this.current = cur;
     },
@@ -710,23 +765,25 @@ export default {
           this.loading = false;
         });
     },
-	getAnalytics() {
-			this.loading = true
-			axios
-				.post(this.route("data_update_request.analytics"),{filters:this.filters})
-				.then((res) => {
-					this.analytics = res.data
-					// this.prospective_teachers = res.data.prospective_teachers;
-				})
-				.catch((err) => {
-					// toastr.error("Unable to fetch lga, try again later");
-				})
-				.finally(() => {
-					this.loading = false
-				});
-	},
-	ReverseApplication(id){
-		this.$swal({
+    getAnalytics() {
+      this.loading = true;
+      axios
+        .post(this.route("data_update_request.analytics"), {
+          filters: this.filters,
+        })
+        .then((res) => {
+          this.analytics = res.data;
+          // this.prospective_teachers = res.data.prospective_teachers;
+        })
+        .catch((err) => {
+          // toastr.error("Unable to fetch lga, try again later");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+    ReverseApplication(id) {
+      this.$swal({
         icon: "warning",
         title: `Reverse Application`,
         text: "Are you sure you want to Perform this operation ? ",
@@ -741,7 +798,9 @@ export default {
         if (result.value) {
           this.loading = true;
           axios
-            .post(this.route("data_update_request.reverse_application",{id:id}))
+            .post(
+              this.route("data_update_request.reverse_application", { id: id })
+            )
             .then((res) => {
               toastr.success("Data Update Request status updated successfully");
             })
@@ -749,26 +808,23 @@ export default {
               if (err.response.status == 400) {
                 return this.$swal("Error", err.response.data, "error");
               }
-              this.$swal(
-                "Error",
-                err.response.data.message,
-                "error"
-              );
+              this.$swal("Error", err.response.data.message, "error");
             })
             .finally(() => {
               this.loading = false;
-              this.getPaginatedRequest(this.filters);
-			  this.getAnalytics()
+              this.getPaginatedRequest(this.filters, this.currentPg);
+              this.getAnalytics();
             });
         } else {
           this.$swal("Cancelled", "Operation Cancelled", "info");
           this.loading = false;
         }
       });
-	},
+    },
     // method to get the next page of items
     getNextPage(k) {
       this.getPaginatedRequest(this.filters, k);
+      this.currentPg = k;
     },
     changeStatus(id, status) {
       this.$swal({
@@ -806,7 +862,7 @@ export default {
               );
             })
             .finally(() => {
-				this.getAnalytics()
+              this.getAnalytics();
               this.loading = false;
             });
         } else {
@@ -822,9 +878,9 @@ export default {
   },
   mounted() {
     this.getPaginatedRequest();
-	this.getAllSessions();
-	this.getAnalytics();
-  this.getLgas();
+    this.getAllSessions();
+    this.getAnalytics();
+    this.getLgas();
   },
 };
 </script>
@@ -834,6 +890,7 @@ export default {
   padding: 1.5rem !important;
   position: relative;
 }
+
 .widget-chart2 .widget-chart-flex .widget-numbers {
   font-weight: 400 !important;
 }

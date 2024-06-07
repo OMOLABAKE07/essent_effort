@@ -196,6 +196,7 @@ class ResultUploadController extends Controller
     public function get_programme($school_id)
     {
         $id = $school_id;
+        $sess_term_id = getActiveSessionTerm()->id;
 
         if (Auth::user()->user_type_id == 1) {
             $classDesc = ClassSchool::where('school_id', $id)
@@ -219,7 +220,7 @@ class ResultUploadController extends Controller
             } else if ($user->type == 'teaching' && $user->is_school_admin == 'no') {
                 $classDesc = ClassSchool::join('subject_teachers as stf_subj', 'class_schools.id', 'stf_subj.class_school_id')
                     ->join('programmes as prog', 'prog.id', '=', 'stf_subj.programme_id')
-                    ->where(['class_schools.school_id' => $id, 'stf_subj.user_id' => $user->user_id])
+                    ->where(['class_schools.school_id' => $id, 'stf_subj.user_id' => $user->user_id, 'stf_subj.session_term_id' => $sess_term_id])
                     ->orderBy('prog.name', 'ASC')
                     ->get();
             }

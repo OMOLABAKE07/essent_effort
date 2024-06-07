@@ -670,7 +670,7 @@ class RegistrationController extends Controller
             ->where(['sr.session_term_id' => $active_session_term, 'sr.class_school_id' => $class_id])
             ->orderBy('u.lname', 'asc')
             ->get();
-            // dd($students);
+        // dd($students);
         //loop through each student and check if the student exists for that student and week
         foreach ($students as $student) {
 
@@ -694,13 +694,12 @@ class RegistrationController extends Controller
                 })
                 ->select('attendances.*', 'h.*', 'h.id as holiday_id', 'attendances.id as id');
         }])
-        ->with(['user' => function ($user) {
-            $user->orderBy('lname', 'asc');
-        }])
-        ->where(['registrations.class_school_id' => $class_id, 'session_term_id' => $active_session_term]);
-        
+            ->with(['user' => function ($user) {
+                $user->orderBy('lname', 'asc');
+            }])
+            ->where(['registrations.class_school_id' => $class_id, 'session_term_id' => $active_session_term]);
+
         return response()->json(['status' => true, 'data' => $data->paginate(500)]);
-        
     }
 
 
@@ -855,34 +854,36 @@ class RegistrationController extends Controller
 
     public function registerAllSubject(Request $request)
     {
-
-        //    get all the student in that class
-        $allStudentInTheClass = Registration::where([
-            'class_school_id' => $request->filters['class_school_id'],
-            'session_term_id' => $request->filters['session_term_id']
-        ])->get();
-        // get all the subject for that class
-        $subjects = ProgrammeSubject::where('programme_id', $request->filters['programme_id'])->pluck('subject_id');
-
-        foreach ($allStudentInTheClass as $key => $value) {
-            $data = [];
-            $courses =  CourseRegistration::where([
-                'registration_id' => $value['id'],
+        try {
+            //    get all the student in that class
+            $allStudentInTheClass = Registration::where([
+                'class_school_id' => $request->filters['class_school_id'],
                 'session_term_id' => $request->filters['session_term_id']
-            ])
-                ->whereIn('subject_id', $subjects)->pluck('subject_id')->toArray();
-            // prepare data for an insert
-            foreach ($subjects as $key => $val) {
-                if (!in_array($val, $courses)) {
-                    $data[$key]['registration_id'] = $value['id'];
-                    $data[$key]['subject_id'] = $val;
-                    $data[$key]['session_term_id'] = $request->filters['session_term_id'];
+            ])->get();
+            // get all the subject for that class
+            $subjects = ProgrammeSubject::where('programme_id', $request->filters['programme_id'])->pluck('subject_id');
+            foreach ($allStudentInTheClass as $key => $value) {
+                $data = [];
+                $courses =  CourseRegistration::where([
+                    'registration_id' => $value['id'],
+                    'session_term_id' => $request->filters['session_term_id']
+                ])
+                    ->whereIn('subject_id', $subjects)->pluck('subject_id')->toArray();
+                // prepare data for an insert
+                foreach ($subjects as $key => $val) {
+                    if (!in_array($val, $courses)) {
+                        $data[$key]['registration_id'] = $value['id'];
+                        $data[$key]['subject_id'] = $val;
+                        $data[$key]['session_term_id'] = $request->filters['session_term_id'];
+                    }
                 }
+                CourseRegistration::upsert($data, ['registration_id', 'subject_id', 'session_term_id'], ['subject_id']);
             }
-            CourseRegistration::upsert($data, ['registration_id', 'subject_id', 'session_term_id'], ['subject_id']);
-        }
 
-        return true;
+            return true;
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
     }
 
     public function registerSubjectForStudent(Request $request)

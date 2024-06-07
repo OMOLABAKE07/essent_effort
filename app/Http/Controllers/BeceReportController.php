@@ -195,11 +195,19 @@ class BeceReportController extends Controller
 
     public function schoolsData(Request $request)
     {
+        $admission_id = $request->admission;
         $school = School::select(
             'schools.*',
             'schools.id as schid',
             DB::raw('COUNT(new_beces.id) AS student_count'),
-            DB::raw('(SELECT COUNT(DISTINCT bece_id) FROM new_bece_exam_results WHERE ca_computed IS NOT NULL AND bece_id IN (SELECT id FROM new_beces WHERE prev_sch_id = schools.id)) AS uploaded_count')
+            DB::raw("(SELECT COUNT(DISTINCT bece_id) 
+              FROM new_bece_exam_results 
+              WHERE ca_computed IS NOT NULL 
+              AND bece_id IN (SELECT id 
+                              FROM new_beces 
+                              WHERE prev_sch_id = schools.id 
+                              AND admission_id = $admission_id)
+             ) AS uploaded_count")
         )->leftJoin('new_beces', function ($q) use ($request) {
             $q->on('new_beces.prev_sch_id', 'schools.id');
             $q->where('new_beces.admission_id', $request->admission);
@@ -209,7 +217,7 @@ class BeceReportController extends Controller
         })
             ->leftJoin('new_bece_exam_results', function ($join) {
                 $join->on('new_beces.id', '=', 'new_bece_exam_results.bece_id')
-                    ->where('new_bece_exam_results.ca_computed', '=', true);
+                    ->where('new_bece_exam_results.ca_computed', '!=', NULL);
             })
             ->groupBy('schools.id')
             ->whereIn('schools.school_type_id', [2, 4])

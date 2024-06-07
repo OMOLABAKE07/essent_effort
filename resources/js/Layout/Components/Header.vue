@@ -10,7 +10,7 @@
           </div>
 
         
-        <SearchBox v-if="$page.props.auth.user.user_type_id != 4 " />
+        <SearchBox v-if="$page.props.auth.user.user_type_id != 4 && $page.props.auth.user.user_type_id != 7" />
 
         <!-- <MegaMenu/> -->
         <div  class="sch-name sch-name-hide" style="padding-right:10px; text-transform: capitalize !important; position:absolute; right: 260px;">Active Term: <br> <small>{{$page.props.active_week.session_term.session.session_name + ' | ' + $page.props.active_week.session_term.term.term_name + ' | ' + $page.props.active_week.week.week_name}}</small></div>
@@ -27,6 +27,7 @@
     </div>
     <div class="app-header__mobile-menu">
       <div>
+    
         <button
           type="button"
           class="hamburger close-sidebar-btn hamburger--elastic"

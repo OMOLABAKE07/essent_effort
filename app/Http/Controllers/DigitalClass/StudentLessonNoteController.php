@@ -8,13 +8,17 @@ use App\Models\LessonNoteRating;
 use App\Models\LessonNoteVisit;
 use App\Models\Quiz;
 use App\Models\QuizAnswer;
+use App\Models\QuizDuration;
 use App\Models\QuizQuestion;
+use App\Models\QuizTimeSpent;
 use App\Models\QuizTotalScore;
 use App\Models\ReadingLessonNoteMode;
 use App\Models\Registration;
 use App\Models\SchemeOfWork;
 use App\Models\Subject;
+use App\Models\TrackQuizTaken;
 use App\Models\Week;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -265,7 +269,74 @@ class StudentLessonNoteController extends Controller
         return response()->json(['message' => 'Visit recorded successfully']);
     }
 
-    public function student_assessment($scheme_of_work_id)
+    public function recordQuizVisit(Request $request)
+    {
+        $user_id = $request->input('user_id');
+        $lesson_note_id = $request->input('lesson_note_id');
+        $scheme_of_work_id = $request->input('scheme_of_work_id');
+        $quiz_id = $request->input('quiz_id');
+        // dd($lesson_note_id, $scheme_of_work_id, $quiz_id, $user_id);
+
+        $visitRecord = TrackQuizTaken::firstOrNew([
+            'user_id' => $user_id,
+            'scheme_of_work_id' => $scheme_of_work_id,
+            'lesson_note_id' => $lesson_note_id,
+            'quiz_id' => $quiz_id,
+        ]);
+
+        // Increment the visit count
+        $visitRecord->count++;
+
+        // dd($visitRecord);
+        $visitRecord->save();
+
+        return response()->json(['message' => 'Visit recorded successfully']);
+    }
+
+    public function student_assessment($scheme_of_work_id, $week_id)
+    {
+
+        $user = Auth::user();
+        $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
+            ->join('lesson_notes as ln', 'ln.scheme_of_work_id', 'sw.id')
+            ->select('quizzes.*', 'ln.id as lesson_id', 'quizzes.scheme_of_work_id as qz_scheme_of_work_id', 'sw.subject_id as subject_id')
+            ->where('sw.id', $scheme_of_work_id)
+            ->with(['questions.style', 'questions.answer' => function ($query) {
+                $query->where('user_id', Auth::user()->id);
+            }])->with(['quizTimeSpent' => function ($query) {
+                $query->where('user_id', Auth::user()->id);
+            }])
+            ->first();
+            $sub_id = DB::table('scheme_of_works')
+            ->where('id', $scheme_of_work_id)
+            ->first();
+
+            $track_quiz_taken = TrackQuizTaken::where([
+            'user_id'=> $user->id,
+            'quiz_id' => $quiz->id,
+            'scheme_of_work_id'=>$quiz->qz_scheme_of_work_id ])
+            ->first();
+            // dd($quiz);
+
+            if ($track_quiz_taken && $track_quiz_taken->count > 5) {
+                return Inertia::render('DigitalClass/StudentLessonNote/SubjectsAssessment', [
+                    'userName' => $user->lname,
+                    'subId' => $quiz->subject_id,
+                ]);
+            } else{
+
+                return Inertia::render('DigitalClass/StudentLessonNote/StudentsQuiz', [
+                    'scheme_of_work_id' => $scheme_of_work_id,
+                    'quizProp' => $quiz,
+                    'sub_id' => $quiz->subject_id,
+                    'trackQuizTaken'=> $track_quiz_taken,
+                    'weekId' => $week_id
+                ]);
+            }
+
+
+    }
+    public function retake_student_assessment($scheme_of_work_id)
     {
         // dd($subject_id,$scheme_of_work_id);
         $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
@@ -280,12 +351,13 @@ class StudentLessonNoteController extends Controller
             ->first();
 
 
-        return Inertia::render('DigitalClass/StudentLessonNote/StudentsQuiz', [
+        return Inertia::render('DigitalClass/StudentLessonNote/ReTakeStudentsQuiz', [
             'scheme_of_work_id' => $scheme_of_work_id,
             'quizProp' => $quiz,
             'sub_id' => $sub_id->subject_id
         ]);
     }
+    
 
 
     public function quizForQuizStarted($scheme_of_work_id)
@@ -316,38 +388,6 @@ class StudentLessonNoteController extends Controller
 
         return $quiz;
     }
-    // quizIds
-
-    // public function completedRandom(Request $request, $user_id)
-    // {   
-    //     $quizIds = $request->input('quizIds');
-    //     dd($quizIds);
-    //     $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
-    //         ->join('lesson_notes as ln', 'ln.scheme_of_work_id', 'sw.id')
-    //         ->where('quizzes.id', $quiz_id)->first();
-    //     // dd($quiz);
-    //     $examined = QuizTotalScore::join('users as u', 'u.id', 'quiz_total_scores.user_id')
-    //         ->select(
-    //             'quiz_total_scores.quiz_id',
-    //             'u.lname',
-    //             'u.fname',
-    //             'u.mname',
-    //             'u.image',
-    //             'u.userid',
-    //             'quiz_total_scores.user_id as examinee_id',
-    //             'quiz_total_scores.score',
-    //             'quiz_total_scores.total_correct_answer',
-
-    //         )
-    //         ->where(['quiz_total_scores.quiz_id' => $quiz_id, 'quiz_total_scores.user_id' => $user_id])
-    //         ->get(); //->last();
-    //     $examined = $examined[count($examined) - 1];
-
-    //     $question_count = QuizQuestion::where('quiz_id', $quiz_id)->count();
-    //     $total_mark = QuizQuestion::where('quiz_id', $quiz_id)->sum('mark');
-
-    //     return Inertia::render('DigitalClass/StudentLessonNote/Completed', ['quizData' => $quiz, 'examinedData' => $examined, 'questionCount' => $question_count, 'totalMark' => round($total_mark)]);
-    // }
 
     public function completedRandom(Request $request, $user_id)
     {
@@ -429,8 +469,9 @@ class StudentLessonNoteController extends Controller
     }
 
 
-    public function completed($quiz_id, $user_id)
+    public function completed($quiz_id, $user_id, $week_id = null)
     {
+        $week_id = $week_id === 'null' ? null : $week_id;
         $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
             ->join('lesson_notes as ln', 'ln.scheme_of_work_id', 'sw.id')
             ->where('quizzes.id', $quiz_id)->first();
@@ -452,8 +493,9 @@ class StudentLessonNoteController extends Controller
             ->where([
                 'quiz_total_scores.quiz_id' => $quiz_id,
                 'quiz_total_scores.user_id' => $user_id,
-                'quiz_total_scores.week_id' => null,
-            ])
+            ])->when($week_id !== null, function ($query) use ($week_id) {
+                return $query->where('quiz_total_scores.week_id', $week_id);
+            })
             ->get(); //->last();
         $examined = $examined[count($examined) - 1];
 
@@ -470,6 +512,8 @@ class StudentLessonNoteController extends Controller
         DB::transaction(function () use ($request) {
             $quizId = $request->input('id');
             $userId = Auth::user()->id;
+            $week_id = $request->input('week_id');
+            // dd($week_id);
             // Fetch the user's latest quiz attempt
             $latestAttempt = QuizTotalScore::where('user_id', $userId)
                 ->where('quiz_id', $quizId)
@@ -492,16 +536,42 @@ class StudentLessonNoteController extends Controller
                     $totalCorrectAnswer += 1;
                 }
             }
+
+            $quiz = QuizDuration::firstOrNew([
+                'user_id' =>  Auth::user()->id,
+                'quiz_id' => $quizId
+            ]);
+
+            $quiz->time_started =  Carbon::parse($request->input('start'));
+            $quiz->time_ended =  Carbon::parse($request->input('end'));
+            $quiz->score =  $sum;
+            $quiz->save();
             // dd($totalCorrectAnswer);
 
             // Create a new QuizTotalScore record for each attempt
-            $quiz = new QuizTotalScore([
-                'user_id' => $userId,
-                'quiz_id' => $quizId,
-                'total_correct_answer' => $totalCorrectAnswer,
-                'score' => $sum,
-                // 'week_id' => $week_id,
-            ]);
+            // $quiz = new QuizTotalScore::updateOrCreate([
+            //     'user_id' => $userId,
+            //     'quiz_id' => $quizId,
+            //     'total_correct_answer' => $totalCorrectAnswer,
+            //     'score' => $sum,
+            //     'week_id' => $week_id,
+            // ]);
+
+            $quiz = QuizTotalScore::updateOrCreate(
+                [
+                    'user_id' => $userId,
+                    'quiz_id' => $quizId,
+                    'week_id' => $week_id,
+                ],
+                [
+                    'total_correct_answer' => $totalCorrectAnswer,
+                    'score' => $sum,
+                    'user_id' => $userId,
+                    'quiz_id' => $quizId,
+                    'week_id' => $week_id,
+                ]
+            );
+            
 
             $quiz->save();
 
@@ -563,46 +633,12 @@ class StudentLessonNoteController extends Controller
         return $genericStringNumber + 0;
     }
 
-    // public function saveAnswer(Request $request)
-    // {
-    //     $week_id = $request->input('week_id');
-    //     // dd($week_id);
-    //     $options = json_decode($request->input('question.options'), true);
-
-    //     $ans = '';
-    //     $chosen_opt = '';
-
-    //     foreach ($options as $key => $op) {
-    //         if ($op['status'] == true) {
-    //             $ans = $key;
-    //         }
-    //         if ($op['text'] == $request->text) {
-    //             $chosen_opt = $key;
-    //         }
-    //     }
-    //     $answer = QuizAnswer::where('quiz_question_id', $request->input('question.id'))->where('user_id', Auth::user()->id)->first();
-
-    //     if ($answer) {
-    //         $answer->quiz_question_id =  $request->input('question.id');
-    //         $answer->user_id =  Auth::user()->id;
-    //         $answer->chosen_opton =  $chosen_opt;
-    //         $answer->correct_opton =  $ans;
-    //         $answer->week_id = $week_id;
-    //         $answer->save();
-    //     } else {
-    //         $answer = new QuizAnswer;
-    //         $answer->quiz_question_id =  $request->input('question.id');
-    //         $answer->user_id =  Auth::user()->id;
-    //         $answer->chosen_opton =  $chosen_opt;
-    //         $answer->correct_opton =  $ans;
-    //         $answer->week_id = $week_id;
-    //         $answer->save();
-    //     }
-    // }
+  
     public function saveAnswer(Request $request)
     {
         $week_id = $request->input('week_id');
         $options = json_decode($request->input('question.options'), true);
+        // dd($options);
 
         $ans = '';
         $chosen_opt = '';
@@ -627,6 +663,33 @@ class StudentLessonNoteController extends Controller
         $answer->week_id = $week_id;
 
         $answer->save();
+        return $answer;
+    }
+
+    public function saveTIme(Request $request)
+    {
+        $time = QuizTimeSpent::where('quiz_id', $request->input('id'))->where('user_id', Auth::user()->id)->first();
+        $diffTime = Carbon::now()->diffInSeconds($request->input('start'));
+        if ($time) {
+            $time->quiz_id =  $request->input('id');
+            $time->user_id =  Auth::user()->id;
+            $time->minutes =  $time->minutes + gmdate('i', $diffTime);
+            $time->seconds =  $time->seconds + gmdate('s', $diffTime);
+            $time->save();
+        } else {
+            $time = new QuizTimeSpent;
+            $time->quiz_id =  $request->input('id');
+            $time->user_id =  Auth::user()->id;
+            $time->minutes =  gmdate('i', $diffTime);
+            $time->seconds =  gmdate('s', $diffTime);
+            $time->save();
+        }
+        // dd(gmdate('s', $diffTime));
+
+        return [
+            'seconds' => gmdate('s', $diffTime),
+            'minutes' => gmdate('i', $diffTime),
+        ];
     }
 
 
@@ -650,6 +713,7 @@ class StudentLessonNoteController extends Controller
                 ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
                 ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
                 ->select(
+                    'wk.id as week_id',
                     'wk.week_name',
                     'sc.topic',
                     'sc.subtopic',
@@ -657,7 +721,9 @@ class StudentLessonNoteController extends Controller
                     'su.subject_name',
                     'sc.id as scheme_of_work_id',
                     'ln.id as lesson_id',
-                    'qz.scheme_of_work_id as qz_scheme_of_work_id'
+                    'qz.scheme_of_work_id as qz_scheme_of_work_id',
+                    'cp.id',
+                    'qz.id as quiz_id'
 
                 )
                 ->where('sc.subject_id', $sub_id)
@@ -666,7 +732,21 @@ class StudentLessonNoteController extends Controller
                 ->orderBy('sc.week_id', 'asc')
                 ->get();
 
-            return response()->json($lessons);
+                $quiz_visit = null;
+                foreach ($lessons  as $key => $lesson) {
+                $track_quiz_taken = TrackQuizTaken::where([
+                                    'user_id'=> $user->id,
+                                    'quiz_id' => $lesson->quiz_id,
+                                    'scheme_of_work_id'=>$lesson->qz_scheme_of_work_id ])
+                                    ->first();
+
+                                    if (!is_Null($track_quiz_taken)) {
+                                        $quiz_visit= $track_quiz_taken;
+                                        break; 
+                                    }
+                }
+
+            return response()->json([$lessons, $quiz_visit]);
         }
     }
 
