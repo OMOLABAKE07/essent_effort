@@ -1507,6 +1507,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
             */
             Route::prefix('teachers')->name('teachers.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
                 Route::get('/', [TeacherController::class, 'index'])->name('index')->middleware('ensure_user_has_permission:core.users.teachers.index');
+                Route::get('/inactive_teacher', [TeacherController::class, 'inactiveTeacher'])->name('inactive_teacher');
                 Route::get('/get_excel', [TeacherController::class, 'exportToExcel'])->name('export_to_excel');
                 Route::get('/{school_id}/{session_term_id?}', [TeacherController::class, 'school_teachers'])->name('school_teacher');
                 // Route::get('/get-employement-status', [TeacherController::class, 'employement'])->name('employement');

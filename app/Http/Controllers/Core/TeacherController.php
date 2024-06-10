@@ -49,6 +49,11 @@ class TeacherController extends Controller
         return Inertia::render('Core/Users/Teacher/Index');
     }
 
+    public function inactiveTeacher()
+    {
+        return Inertia::render('Core/Users/Teacher/InactiveTeacher');
+    }
+
 
     public function check_school_class(Request $request)
     {
