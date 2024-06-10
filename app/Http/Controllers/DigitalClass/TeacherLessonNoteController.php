@@ -238,12 +238,15 @@ class TeacherLessonNoteController extends Controller
                     ->where('schm.subject_id', $subjectId)
                     ->where('schm.term_id', $term_id)
                     ->where('cs.id', $registrations->class_school_id)
-                    ->select('qts.user_id', DB::raw('sum(qts.score) as total_score', 'score'))
+                    ->select('qts.user_id', DB::raw('sum(qts.score) as total_score'), 'score', 'qz.id as quiz_id')
                     ->groupBy('qts.user_id')
                     ->get();
+                dd($concept_understand);
 
                 // Determine the maximum possible score for the quizzes
-                $max_possible_score = $concept_understand->max('score'); // Assuming this gives the max possible score
+                $max_possible_score = $concept_understand->max('score');
+                dd($max_possible_score);
+                // Assuming this gives the max possible score
 
                 // Define the average score threshold as half of the maximum possible score
                 $average_score_threshold = $max_possible_score / 2;
