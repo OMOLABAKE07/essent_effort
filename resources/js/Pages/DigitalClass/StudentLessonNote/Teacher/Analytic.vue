@@ -645,10 +645,7 @@
             </div>
           </div>
         </div>
-        <div
-          class="scroll-area-lg mt-3"
-          style="overflow-x: scroll !important; height: 1000px"
-        >
+        <div>
           <VueElementLoading
             :active="schemeLoading"
             spinner="line-scale"
@@ -657,7 +654,7 @@
           <div class="row">
             <div class="col-md-12">
               <div class="mb-3 card card-body shadow-none table-responsive-lg">
-                <div class="row no-gutters">
+                <div class="row">
                   <div
                     class="col-md-6"
                     v-if="
@@ -666,58 +663,64 @@
                       result_breakdown.results.length > 0
                     "
                   >
-                    <table
-                      class="table table-responsive-sm table-sm scheme-table table-striped table-bordered table-hover"
-                    >
-                      <thead>
-                        <tr>
-                          <th width="3%" rowspan="2">Content</th>
-                          <th width="3%" rowspan="2">
-                            <span
-                              class="bg-success badge badge-pill badge-success p-2"
-                              >Concept Understanding</span
-                            >
-                          </th>
-                          <th width="3%" rowspan="2">Top Learners</th>
-                          <th width="3%" rowspan="2">Average learners</th>
-                          <th width="3%" rowspan="2">Struggle Learner</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr
-                          v-for="(rbd, idx) in result_breakdown.results"
-                          :key="idx"
+                    <div class="card">
+                      <div class="card-body">
+                        <table
+                          class="table table-responsive-sm table-sm scheme-table table-striped table-bordered table-hover"
                         >
-                          <td>{{ rbd && rbd.topic }}</td>
-                          <td>
-                            {{
-                              rbd && rbd.passed && rbd.passed.percentage + " %"
-                            }}
-                          </td>
-                          <td>
-                            {{
-                              rbd &&
-                              rbd.top_learners &&
-                              rbd.top_learners.percentage + " %"
-                            }}
-                          </td>
-                          <td>
-                            {{
-                              rbd &&
-                              rbd.average_learners &&
-                              rbd.average_learners.percentage + " %"
-                            }}
-                          </td>
-                          <td>
-                            {{
-                              rbd &&
-                              rbd.struggle_learners &&
-                              rbd.struggle_learners.percentage + " %"
-                            }}
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
+                          <thead>
+                            <tr>
+                              <th width="3%" rowspan="2">Content</th>
+                              <th width="3%" rowspan="2">
+                                <span
+                                  class="bg-success badge badge-pill badge-success p-2"
+                                  >Concept Understanding</span
+                                >
+                              </th>
+                              <th width="3%" rowspan="2">Top Learners</th>
+                              <th width="3%" rowspan="2">Average learners</th>
+                              <th width="3%" rowspan="2">Struggle Learner</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr
+                              v-for="(rbd, idx) in result_breakdown.results"
+                              :key="idx"
+                            >
+                              <td>{{ rbd && rbd.topic }}</td>
+                              <td>
+                                {{
+                                  rbd &&
+                                  rbd.passed &&
+                                  rbd.passed.percentage + " %"
+                                }}
+                              </td>
+                              <td>
+                                {{
+                                  rbd &&
+                                  rbd.top_learners &&
+                                  rbd.top_learners.percentage + " %"
+                                }}
+                              </td>
+                              <td>
+                                {{
+                                  rbd &&
+                                  rbd.average_learners &&
+                                  rbd.average_learners.percentage + " %"
+                                }}
+                              </td>
+                              <td>
+                                {{
+                                  rbd &&
+                                  rbd.struggle_learners &&
+                                  rbd.struggle_learners.percentage + " %"
+                                }}
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
                   </div>
                   <div class="col-md-6" v-else>
                     <div class="alert alert-info text-center">
@@ -732,61 +735,67 @@
                       result_breakdown.results.length > 0
                     "
                   >
-                    <table
-                      class="table table-responsive-sm table-sm scheme-table table-striped table-bordered table-hover"
-                    >
-                      <thead>
-                        <tr style="background: #f5e4c1 !important">
-                          <th width="3%" rowspan="2">Content</th>
-
-                          <th width="3%" rowspan="2">
-                            <span
-                              class="bg-warning badge badge-pill badge-success p-2"
-                              >Retention Rate</span
-                            >
-                          </th>
-                          <th width="3%" rowspan="2">Top Learners</th>
-                          <th width="3%" rowspan="2">Average learners</th>
-                          <th width="3%" rowspan="2">Struggle Learner</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr
-                          v-for="(
-                            rbd, idx
-                          ) in result_breakdown_rate_retention.results"
-                          :key="idx"
+                    <div class="card">
+                      <div class="card-body">
+                        <table
+                          class="table table-responsive-sm table-sm scheme-table table-striped table-bordered table-hover"
                         >
-                          <td>{{ rbd && rbd.topic }}</td>
-                          <td>
-                            {{
-                              rbd && rbd.passed && rbd.passed.percentage + " %"
-                            }}
-                          </td>
-                          <td>
-                            {{
-                              rbd &&
-                              rbd.top_learners &&
-                              rbd.top_learners.percentage + " %"
-                            }}
-                          </td>
-                          <td>
-                            {{
-                              rbd &&
-                              rbd.average_learners &&
-                              rbd.average_learners.percentage + " %"
-                            }}
-                          </td>
-                          <td>
-                            {{
-                              rbd &&
-                              rbd.struggle_learners &&
-                              rbd.struggle_learners.percentage + " %"
-                            }}
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
+                          <thead>
+                            <tr style="background: #f5e4c1 !important">
+                              <th width="3%" rowspan="2">Content</th>
+
+                              <th width="3%" rowspan="2">
+                                <span
+                                  class="bg-warning badge badge-pill badge-success p-2"
+                                  >Retention Rate</span
+                                >
+                              </th>
+                              <th width="3%" rowspan="2">Top Learners</th>
+                              <th width="3%" rowspan="2">Average learners</th>
+                              <th width="3%" rowspan="2">Struggle Learner</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr
+                              v-for="(
+                                rbd, idx
+                              ) in result_breakdown_rate_retention.results"
+                              :key="idx"
+                            >
+                              <td>{{ rbd && rbd.topic }}</td>
+                              <td>
+                                {{
+                                  rbd &&
+                                  rbd.passed &&
+                                  rbd.passed.percentage + " %"
+                                }}
+                              </td>
+                              <td>
+                                {{
+                                  rbd &&
+                                  rbd.top_learners &&
+                                  rbd.top_learners.percentage + " %"
+                                }}
+                              </td>
+                              <td>
+                                {{
+                                  rbd &&
+                                  rbd.average_learners &&
+                                  rbd.average_learners.percentage + " %"
+                                }}
+                              </td>
+                              <td>
+                                {{
+                                  rbd &&
+                                  rbd.struggle_learners &&
+                                  rbd.struggle_learners.percentage + " %"
+                                }}
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
                   </div>
                   <div class="col-md-6" v-else>
                     <div class="alert alert-info text-center">
