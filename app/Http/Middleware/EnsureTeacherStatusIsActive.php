@@ -7,6 +7,7 @@ use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 
 class EnsureTeacherStatusIsActive
 {
@@ -20,7 +21,8 @@ class EnsureTeacherStatusIsActive
     public function handle(Request $request, Closure $next)
     {
         if (($request->user()->user_type_id == 3) && ($request->user()->teacher->staff_status != 'active')) {
-            dd($request->user()->teacher->staff_status);
+
+            return redirect('core/users/teachers/inactive_teacher');
         }
         return $next($request);
     }
