@@ -322,7 +322,7 @@ Route::get('/admission-info', [AdmissionController::class, 'admission_info'])->n
 Route::get('/admission-cutt-off-info/{admission_id}', [AdmissionController::class, 'admission_cutt_off_info'])->name('admission_cutt_off_info');
 Route::get('/list_result/{admission_id}/{school_id}', [AdmissionController::class, 'admission_result'])->name('admission_result');
 
-Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(function () {
+Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active'])->group(function () {
     /*
     |----------------------------------------------------
     |   AWARDS ROUTE
