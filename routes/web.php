@@ -1047,10 +1047,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
 
-
-
-
-    Route::get('/menu', [MenuContoller::class, 'menu'])->withoutMiddleware('restrict_private_school_admin')->name('menu');
+    Route::get('/menu', [MenuContoller::class, 'menu'])->withoutMiddleware(['restrict_private_school_admin', 'ensure_teacher_status_is_active'])->name('menu');
 
     Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard')->middleware(['student_has_uncompleted_form'])->withoutMiddleware('restrict_private_school_admin');
 
