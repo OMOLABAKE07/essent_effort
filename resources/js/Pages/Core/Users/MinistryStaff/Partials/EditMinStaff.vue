@@ -96,6 +96,22 @@
                         </select>
                     </div>
                 </div>
+                <div class="col-md-6 mt-3 mb-3">
+              <div class="input-group">
+                  <div class="input-group-prepend">
+                      <span class="input-group-text">Staff Status</span>
+                  </div>
+                  <select name="" class="form-control custom-select" v-model="form.status" required>
+                      <option value="">--Select--</option>
+                      <option value="active">Active</option>
+                      <option value="retired">Retired</option>
+                      <option value="inactive">Inactive</option>
+                      <option value="suspended">Suspended</option>
+                      <option value="dead">Dead</option>
+                      <option value="transferred">Transferred</option>
+                  </select>
+              </div>
+          </div>
                 <div class="col-md-6 my-2" v-if="form.staff_type == 'zonal'">
                     <div class="input-group">
                         <div class="input-group-prepend">
@@ -158,6 +174,7 @@ export default {
         form_data.append('phone', this.form.phone);
         form_data.append('sex', this.form.sex);
         form_data.append('staff_type', this.form.staff_type);
+        form_data.append('staff_status', this.form.status);
         form_data.append('ministry_staff_category', this.form.ministry_staff_category);
         form_data.append('zonal_lga_id', this.form.zonal_lga_id);
         

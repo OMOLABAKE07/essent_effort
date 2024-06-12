@@ -449,6 +449,7 @@ export default {
             this.nextQuestion();  // Proceed to next question if the answer is correct
           } else {
             // toastr["error"]("Wrong answer, please try again.", "Error");
+            this.$swal("Wrong answer, please try again.", "Operation Cancelled", "error");
             
             this.correctAnswer = false;
           }

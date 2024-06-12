@@ -14,7 +14,16 @@
                 <div>
                   <div>
                     <h2 style="font-weight: 600; font-size: 14px">
-                      <b>70%</b>
+                      <b>{{
+                        (percentage_concept_understand &&
+                          percentage_concept_understand.top_learners &&
+                          percentage_concept_understand.top_learners
+                            .percentage +
+                            percentage_concept_understand.struggle_learners &&
+                          percentage_concept_understand.struggle_learners
+                            .percentage + "%") ||
+                        0 + "%"
+                      }}</b>
                     </h2>
                   </div>
                   <div class="widget-heading">
@@ -43,7 +52,15 @@
                 <div>
                   <div>
                     <h2 style="font-weight: 600; font-size: 14px">
-                      <b>50%</b>
+                      <b>{{
+                        (percentage_retention_rate &&
+                          percentage_retention_rate.top_learners &&
+                          percentage_retention_rate.top_learners.percentage +
+                            percentage_retention_rate.struggle_learners &&
+                          percentage_retention_rate.struggle_learners
+                            .percentage + "%") ||
+                        0 + "%"
+                      }}</b>
                     </h2>
                   </div>
                   <div class="widget-heading">
@@ -73,7 +90,9 @@
                 <div>
                   <div>
                     <h2 style="font-weight: 600; font-size: 14px">
-                      <b>110</b>
+                      <b>{{
+                        (analytic && analytic.total_student_accessed_note) || 0
+                      }}</b>
                     </h2>
                   </div>
                   <div class="widget-heading">
@@ -106,7 +125,7 @@
                 <div>
                   <div>
                     <h2 style="font-weight: 600; font-size: 14px">
-                      <b>1250</b>
+                      <b>{{ (analytic && analytic.taken_assessment) || 0 }}</b>
                     </h2>
                   </div>
                   <div class="widget-heading">
@@ -136,19 +155,45 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Term</span>
               </div>
-              <select class="form-control custom-select">
+              <select
+                class="form-control custom-select"
+                v-model="filter.sessTermId"
+                @change="getSchoolProgrammes(filter.sessTermId)"
+              >
                 <option value="">-- Select Term --</option>
-                <!-- v-model="filter.sessTermId" -->
-                <!-- <option
+                <option
                   v-for="term in sesTermAll"
                   :key="term.id"
                   :value="term.id"
                 >
                   {{ term.term_name }}
-                </option> -->
+                </option>
               </select>
             </div>
           </div>
+
+          <div class="col-md-3 mb-2">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Prog.</span>
+              </div>
+              <select
+                class="form-control custom-select"
+                v-model="filter.progId"
+                @change="getClasses(filter.progId)"
+              >
+                <option value="">--Select Programme--</option>
+                <option
+                  v-for="prog in school_programmes"
+                  :key="prog.id"
+                  :value="prog.id"
+                >
+                  {{ prog.name }}
+                </option>
+              </select>
+            </div>
+          </div>
+
           <div class="col-md-3 mb-2">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -157,17 +202,19 @@
                 </span>
                 <span class="input-group-text" v-else>Class</span>
               </div>
-              <select class="form-control custom-select">
-                <!-- v-model="filter.classDescId"
-                @change="getSubject(filter.classDescId)" -->
+              <select
+                class="form-control custom-select"
+                v-model="filter.classDescId"
+                @change="getSubject(filter.classDescId)"
+              >
                 <option value="">-- Select Class --</option>
-                <!-- <option
+                <option
                   v-for="class_desc in class_descriptions"
-                  :key="class_desc.id"
-                  :value="class_desc.id"
+                  :key="class_desc.class_id"
+                  :value="class_desc.class_id"
                 >
                   {{ class_desc.name }}
-                </option> -->
+                </option>
               </select>
             </div>
           </div>
@@ -179,42 +226,61 @@
                 </span>
                 <span class="input-group-text" v-else>Subject</span>
               </div>
-              <select class="form-control custom-select">
-                <!-- v-model="filter.subjectId" -->
+              <select
+                class="form-control custom-select"
+                v-model="filter.subjectId"
+              >
                 <option value="">-- Select Subject --</option>
-                <!-- <option
+                <option
                   v-for="subj in subjects"
-                  :key="subj.subject_id"
-                  :value="subj.subject_id"
+                  :key="subj.id"
+                  :value="subj.id"
                 >
                   {{ subj.subject_name }}
-                </option> -->
+                </option>
               </select>
             </div>
           </div>
-          <div class="col-md-2 mb-2">
+          <div class="col-md-3 mb-2">
             <div class="input-group">
               <div class="input-group-prepend">
-                <span class="input-group-text" v-if="getSubjectLoading == true">
+                <span class="input-group-text" v-if="getWeekLoading == true">
                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                 </span>
                 <span class="input-group-text" v-else>Week</span>
               </div>
-              <select class="form-control custom-select">
-                <!-- v-model="filter.subjectId" -->
-                <option value="">-- Select Subject --</option>
-                <!-- <option
-                  v-for="subj in subjects"
-                  :key="subj.subject_id"
-                  :value="subj.subject_id"
-                >
-                  {{ subj.subject_name }}
-                </option> -->
+              <select
+                class="form-control custom-select"
+                v-model="filter.weekId"
+              >
+                <option value="">-- Select Weeks --</option>
+                <option v-for="wk in weeks" :key="wk.id" :value="wk.id">
+                  {{ wk.week_name }}
+                </option>
               </select>
             </div>
           </div>
           <div class="col-md-1 mb-2 d-flex align-items-center">
-            <button class="btn btn-sm btn-alternate btn-block">FETCH</button>
+            <button
+              v-if="
+                filter.sessTermId &&
+                filter.progId &&
+                filter.subjectId &&
+                filter.classDescId &&
+                filter.weekId
+              "
+              class="btn btn-sm btn-alternate btn-block"
+              type="button"
+              @click="
+                fetchData();
+                fetchConceptUnderstandPercentageData();
+                fetchConceptUnderstandGraphData();
+                fetchRetentionRatePercentageData();
+                fetchRetentionRateGraphData();
+              "
+            >
+              FETCH
+            </button>
           </div>
         </div>
         <div class="row">
@@ -230,13 +296,22 @@
                       <div class="brownish p-2">
                         <span
                           >No. of Content &nbsp; :
-                          <span class="ml-auto ml-3">10</span></span
+                          <span class="ml-auto ml-3">{{
+                            (analytic && analytic.content_count) || 0
+                          }}</span></span
                         >
                       </div>
                     </div>
                     <div class="col-md-6 mb-2">
                       <div class="brownish p-2">
-                        <span>No of Student That Accessed Note  : 54</span>
+                        <span
+                          >No of Student That Accessed Note :
+                          {{
+                            (analytic &&
+                              analytic.total_student_accessed_note) ||
+                            0
+                          }}</span
+                        >
                       </div>
                     </div>
                     <!-- <div class="col-md-2"></div> -->
@@ -244,7 +319,9 @@
                       <div class="brownish p-2">
                         <span
                           >No of Assessment taken &nbsp; :
-                          <span class="ml-auto ml-3">250</span></span
+                          <span class="ml-auto ml-3">{{
+                            (analytic && analytic.taken_assessment) || 0
+                          }}</span></span
                         >
                       </div>
                     </div>
@@ -275,8 +352,10 @@
                                 color="var(--primary)"
                               /> -->
                               <BarChat
+                                v-if="!loading"
                                 :chartdata="chartdata"
                                 :options="chatoptions"
+                                :key="chartKey1"
                               />
                             </div>
                           </div>
@@ -304,7 +383,13 @@
                                       font-weight: 600;
                                     "
                                   >
-                                    <strong>15%</strong>
+                                    <strong>{{
+                                      (percentage_concept_understand &&
+                                        percentage_concept_understand.top_learners &&
+                                        percentage_concept_understand
+                                          .top_learners.percentage + " % ") ||
+                                      0 + "%"
+                                    }}</strong>
                                   </h3>
                                 </div>
                                 <div class="border-bottom mt-2 mb-2">
@@ -324,7 +409,14 @@
                                       font-weight: 600;
                                     "
                                   >
-                                    <strong>56%</strong>
+                                    <strong>{{
+                                      (percentage_concept_understand &&
+                                        percentage_concept_understand.average_learners &&
+                                        percentage_concept_understand
+                                          .average_learners.percentage +
+                                          " % ") ||
+                                      0 + "%"
+                                    }}</strong>
                                   </h3>
                                 </div>
                                 <div class="border-bottom mt-2 mb-2">
@@ -344,7 +436,16 @@
                                       font-weight: 600;
                                     "
                                   >
-                                    <strong>29%</strong>
+                                    <strong>
+                                      {{
+                                        (percentage_concept_understand &&
+                                          percentage_concept_understand.struggle_learners &&
+                                          percentage_concept_understand
+                                            .struggle_learners.percentage +
+                                            " % ") ||
+                                        0 + "%"
+                                      }}
+                                    </strong>
                                   </h3>
                                 </div>
                                 <div>
@@ -391,7 +492,9 @@
                     <div class="brownish p-2">
                       <span
                         >No. of Assessment &nbsp; :
-                        <span class="ml-auto ml-3">300</span></span
+                        <span class="ml-auto ml-3">{{
+                          (analytic && analytic.total_assessment) || 0
+                        }}</span></span
                       >
                     </div>
                   </div>
@@ -399,7 +502,10 @@
                     <div class="brownish p-2">
                       <span
                         >No of Student That Took Assessment &nbsp; :
-                        <span class="ml-auto ml-3">54</span></span
+                        <span class="ml-auto ml-3">{{
+                          (analytic && analytic.total_student_took_assement) ||
+                          0
+                        }}</span></span
                       >
                     </div>
                   </div>
@@ -421,8 +527,9 @@
                               color="var(--primary)"
                             /> -->
                             <BarChat
-                              :chartdata="chartdata"
-                              :options="chatoptions"
+                              :chartdata="chartdata1"
+                              :options="chatoptions1"
+                              :key="chartKey2"
                             />
                           </div>
                         </div>
@@ -450,7 +557,15 @@
                                     font-weight: 600;
                                   "
                                 >
-                                  <strong>10%</strong>
+                                  <strong>
+                                    <strong>{{
+                                      (percentage_retention_rate &&
+                                        percentage_retention_rate.top_learners &&
+                                        percentage_retention_rate.top_learners
+                                          .percentage + " % ") ||
+                                      0 + "%"
+                                    }}</strong></strong
+                                  >
                                 </h3>
                               </div>
                               <div class="border-bottom mt-2 mb-2">
@@ -470,7 +585,16 @@
                                     font-weight: 600;
                                   "
                                 >
-                                  <strong>61%</strong>
+                                  <strong>
+                                    <strong>{{
+                                      (percentage_retention_rate &&
+                                        percentage_retention_rate.average_learners &&
+                                        percentage_retention_rate
+                                          .average_learners.percentage +
+                                          " % ") ||
+                                      0 + "%"
+                                    }}</strong></strong
+                                  >
                                 </h3>
                               </div>
                               <div class="border-bottom mt-2 mb-2">
@@ -490,7 +614,16 @@
                                     font-weight: 600;
                                   "
                                 >
-                                  <strong>29%</strong>
+                                  <strong>
+                                    <strong>{{
+                                      (percentage_retention_rate &&
+                                        percentage_retention_rate.struggle_learners &&
+                                        percentage_retention_rate
+                                          .struggle_learners.percentage +
+                                          " % ") ||
+                                      0 + "%"
+                                    }}</strong></strong
+                                  >
                                 </h3>
                               </div>
                               <div>
@@ -512,10 +645,7 @@
             </div>
           </div>
         </div>
-        <div
-          class="scroll-area-lg mt-3"
-          style="overflow-x: scroll !important; height: 1000px"
-        >
+        <div>
           <VueElementLoading
             :active="schemeLoading"
             spinner="line-scale"
@@ -523,71 +653,154 @@
           />
           <div class="row">
             <div class="col-md-12">
-              <div class="col-md-3 mb-2 ml-auto">
-                <div class="input-group">
-                  <div class="input-group-prepend">
-                    <span
-                      class="input-group-text"
-                      v-if="getClassesLoading == true"
-                    >
-                      <i class="fa fa-spinner fa-pulse fa-1x"></i>
-                    </span>
-                    <span class="input-group-text" v-else>Filter Days</span>
-                  </div>
-                  <select class="form-control custom-select">
-                    <!-- v-model="filter.classDescId"
-                @change="getSubject(filter.classDescId)" -->
-                    <option value="">-- Select days --</option>
-                    <!-- <option
-                  v-for="class_desc in class_descriptions"
-                  :key="class_desc.id"
-                  :value="class_desc.id"
-                >
-                  {{ class_desc.name }}
-                </option> -->
-                  </select>
-                </div>
-              </div>
               <div class="mb-3 card card-body shadow-none table-responsive-lg">
-                <div class="row no-gutters">
-                  <div class="col-md-6">
-                    <table
-                      class="table table-responsive-sm table-sm scheme-table table-striped table-bordered table-hover"
-                    >
-                      <thead>
-                        <tr>
-                          <th width="3%" rowspan="2">Content</th>
-                          <th width="3%" rowspan="2">
-                            <span
-                              class="bg-success badge badge-pill badge-success p-2"
-                              >Concept Understanding</span
+                <div class="row">
+                  <div
+                    class="col-md-6"
+                    v-if="
+                      result_breakdown &&
+                      result_breakdown.results &&
+                      result_breakdown.results.length > 0
+                    "
+                  >
+                    <div class="card">
+                      <div class="card-body">
+                        <table
+                          class="table table-responsive-sm table-sm scheme-table table-striped table-bordered table-hover"
+                        >
+                          <thead>
+                            <tr>
+                              <th width="3%" rowspan="2">Content</th>
+                              <th width="3%" rowspan="2">
+                                <span
+                                  class="bg-success badge badge-pill badge-success p-2"
+                                  >Concept Understanding</span
+                                >
+                              </th>
+                              <th width="3%" rowspan="2">Top Learners</th>
+                              <th width="3%" rowspan="2">Average learners</th>
+                              <th width="3%" rowspan="2">Struggle Learner</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr
+                              v-for="(rbd, idx) in result_breakdown.results"
+                              :key="idx"
                             >
-                          </th>
-                          <th width="3%" rowspan="2">Top Learners</th>
-                          <th width="3%" rowspan="2">Average learners</th>
-                          <th width="3%" rowspan="2">Struggle Learner</th>
-                        </tr>
-                      </thead>
-                    </table>
+                              <td>{{ rbd && rbd.topic }}</td>
+                              <td>
+                                {{
+                                  rbd &&
+                                  rbd.passed &&
+                                  rbd.passed.percentage + " %"
+                                }}
+                              </td>
+                              <td>
+                                {{
+                                  rbd &&
+                                  rbd.top_learners &&
+                                  rbd.top_learners.percentage + " %"
+                                }}
+                              </td>
+                              <td>
+                                {{
+                                  rbd &&
+                                  rbd.average_learners &&
+                                  rbd.average_learners.percentage + " %"
+                                }}
+                              </td>
+                              <td>
+                                {{
+                                  rbd &&
+                                  rbd.struggle_learners &&
+                                  rbd.struggle_learners.percentage + " %"
+                                }}
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
                   </div>
-                  <div class="col-md-6">
-                    <table
-                      class="table table-responsive-sm table-sm scheme-table table-striped table-bordered table-hover"
-                    >
-                      <thead>
-                        <tr style="background: #f5e4c1 !important">
-                          <th width="3%" rowspan="2">
-                            <span
-                              class="bg-warning badge badge-pill badge-success p-2"
-                              >Retention Rate</span
+                  <div class="col-md-6" v-else>
+                    <div class="alert alert-info text-center">
+                      <h5>No Record Found</h5>
+                    </div>
+                  </div>
+                  <div
+                    class="col-md-6 mb-3"
+                    v-if="
+                      result_breakdown &&
+                      result_breakdown.results &&
+                      result_breakdown.results.length > 0
+                    "
+                  >
+                    <div class="card">
+                      <div class="card-body">
+                        <table
+                          class="table table-responsive-sm table-sm scheme-table table-striped table-bordered table-hover"
+                        >
+                          <thead>
+                            <tr style="background: #f5e4c1 !important">
+                              <th width="3%" rowspan="2">Content</th>
+
+                              <th width="3%" rowspan="2">
+                                <span
+                                  class="bg-warning badge badge-pill badge-success p-2"
+                                  >Retention Rate</span
+                                >
+                              </th>
+                              <th width="3%" rowspan="2">Top Learners</th>
+                              <th width="3%" rowspan="2">Average learners</th>
+                              <th width="3%" rowspan="2">Struggle Learner</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr
+                              v-for="(
+                                rbd, idx
+                              ) in result_breakdown_rate_retention.results"
+                              :key="idx"
                             >
-                          </th>
-                          <th width="3%" rowspan="2">Top Learners</th>
-                          <th width="3%" rowspan="2">Average learners</th>
-                          <th width="3%" rowspan="2">Struggle Learner</th>
-                        </tr>
-                      </thead>
-                    </table>
+                              <td>{{ rbd && rbd.topic }}</td>
+                              <td>
+                                {{
+                                  rbd &&
+                                  rbd.passed &&
+                                  rbd.passed.percentage + " %"
+                                }}
+                              </td>
+                              <td>
+                                {{
+                                  rbd &&
+                                  rbd.top_learners &&
+                                  rbd.top_learners.percentage + " %"
+                                }}
+                              </td>
+                              <td>
+                                {{
+                                  rbd &&
+                                  rbd.average_learners &&
+                                  rbd.average_learners.percentage + " %"
+                                }}
+                              </td>
+                              <td>
+                                {{
+                                  rbd &&
+                                  rbd.struggle_learners &&
+                                  rbd.struggle_learners.percentage + " %"
+                                }}
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6" v-else>
+                    <div class="alert alert-info text-center">
+                      <h5>No Record Found</h5>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -664,10 +877,10 @@ export default {
       subschid: this.$cookies.get("current_sub_school"),
       filter: {
         classDescId: "",
-        term_id: "",
         subjectId: "",
         progId: "",
         sessTermId: "",
+        weekId: "",
       },
       sesTermAll: "",
       class_descriptions: {},
@@ -675,8 +888,32 @@ export default {
       selectedClass: "",
       selectedSubj: "",
       selectedProg: "",
+      selectedWeek: "",
       groupedScheme: {},
       topicFilter: {},
+      school_programmes: {},
+      getWeekLoading: false,
+      weeks: {},
+      analytic: {},
+      chatComponentKey: 0,
+      loading: false,
+      result_breakdown: {},
+      result_breakdown_rate_retention: {},
+      chartdata: {
+        labels: [],
+        datasets: [
+          {
+            label: "Topics",
+            backgroundColor: "RGBA(37,0,191,0.32)",
+            borderColor: "RGBA(37,0,191,1)",
+            borderWidth: 1,
+            hoverBackgroundColor: "RGBA(225,0,0,0.23)",
+            hoverBorderColor: "RGBA(0,255,0,0.99)",
+            borderCapStyle: "round",
+            data: null,
+          },
+        ],
+      },
       chatoptions: {
         layout: {
           padding: {
@@ -715,84 +952,78 @@ export default {
         responsive: true,
         maintainAspectRatio: true,
       },
-      chartdata: {
-        labels: ["topic1", "topic2", "topic3"],
+      ////
+      chartdata1: {
+        labels: [],
         datasets: [
-         
           {
-            label: "Topic",
-            backgroundColor: "RGBA(0,254,0,0.32)",
-            borderColor: "RGBA(0,254,0,1)",
+            label: "Topics",
+            backgroundColor: "RGBA(37,0,191,0.32)",
+            borderColor: "RGBA(37,0,191,1)",
             borderWidth: 1,
             hoverBackgroundColor: "RGBA(225,0,0,0.23)",
             hoverBorderColor: "RGBA(0,255,0,0.99)",
             borderCapStyle: "round",
-            data: [40, 20, 12],
-          }
+            data: null,
+          },
         ],
       },
-      // chartOptions: {
-      //   responsive: true,
-      // },
-      //  {
-      //       label: "SubTopic",
-      //       backgroundColor: "RGBA(0,254,0,0.32)",
-      //       borderColor: "RGBA(0,254,0,1)",
-      //       borderWidth: 1,
-      //       hoverBackgroundColor: "RGBA(225,0,0,0.23)",
-      //       hoverBorderColor: "RGBA(0,255,0,0.99)",
-      //       borderCapStyle: "round",
-      //       data: [40, 20, 12],
-      //     },
+      chatoptions1: {
+        layout: {
+          padding: {
+            left: 0,
+            right: 8,
+            top: 0,
+            bottom: 0,
+          },
+        },
+        scales: {
+          yAxes: [
+            {
+              ticks: {
+                display: true,
+                beginAtZero: true,
+              },
+              gridLines: {
+                display: true,
+              },
+            },
+          ],
+          xAxes: [
+            {
+              ticks: {
+                display: true,
+              },
+              gridLines: {
+                display: true,
+              },
+            },
+          ],
+        },
+        legend: {
+          display: true,
+        },
+        responsive: true,
+        maintainAspectRatio: true,
+      },
+
+      ////
+      percentage_concept_understand: {},
+      percentage_retention_rate: {},
+      chartKey1: 0,
+      chartKey2: 1,
     };
   },
   methods: {
-    // //func to get scheme
-    // getScheme(filters = null, url = false) {
-    //   this.schemeLoading = true;
-    //   this.getData();
-    //   let uri = url
-    //     ? url
-    //     : this.route("digital_class.scheme_of_work.get_scheme_of_work");
-    //   axios
-    //     .post(uri, { filters: filters })
-    //     .then((res) => {
-    //       this.groupedScheme = res.data;
-    //       this.schemeLoading = false;
-    //     })
-    //     .catch((err) => {
-    //       // swal("Error", this.getMessage('failedMessage'), "error");
-    //       this.schemeLoading = false;
-    //     })
-    //     .finally(() => {
-    //       this.schemeLoading = false;
-    //     });
-    // },
-    // fetchScheme() {
-    //   this.getScheme(this.filter);
-    // },
-    //show edit scheme modal
-    // Get all Term
-    getAllTerm() {
-      this.loading = true;
-      axios
-        .get(this.route("api.get_term"))
-        .then((res) => {
-          this.sesTermAll = res.data;
-        })
-        .catch((err) => {
-          this.$swal("Error", "Error", "error");
-        })
-        .finally(() => {
-          this.loading = false;
-        });
-    },
     getClasses() {
       this.filter.classDescId = "";
       this.getClassesLoading = true;
 
       axios
-        .get("/api/classes/" + this.filter.progId)
+        .get(
+          "/digital_class/teacher_lesson_note/get_class_only/" +
+            this.filter.progId
+        )
         .then((res) => {
           this.class_descriptions = res.data.data;
         })
@@ -803,23 +1034,207 @@ export default {
           this.getClassesLoading = false;
         });
     },
+    getSubject() {
+      // this.filter.subjectId = "";
+      this.getSubjectLoading = true;
+      axios
+        .get(
+          "/digital_class/teacher_lesson_note/get_programme_subject/" +
+            this.filter.progId
+        )
+        .then((res) => {
+          this.subjects = res.data.data;
+        })
+        .catch((err) => {
+          //   swal("Error", this.getMessage("failedMessage"), "error");
+        })
+        .finally(() => {
+          this.getSubjectLoading = false;
+        });
+    },
 
-    // getSubject() {
-    //   this.filter.subjectId = "";
-    //   this.getSubjectLoading = true;
+    fetchData(filters = null, url = false) {
+      this.schemeLoading = true;
+      let uri = url
+        ? url
+        : this.route("digital_class.teacher_lesson_note.fetch_analytic");
+      axios
+        .post(uri, { filters: this.filter })
+        .then((res) => {
+          this.analytic = res.data[0];
+        })
+        .catch((err) => {
+          // swal("Error", this.getMessage('failedMessage'), "error");
+          this.schemeLoading = false;
+        })
+        .finally(() => {
+          this.schemeLoading = false;
+        });
+    },
+    fetchConceptUnderstandPercentageData(filters = null, url = false) {
+      this.schemeLoading = true;
+      let uri = url
+        ? url
+        : this.route(
+            "digital_class.teacher_lesson_note.teacher_lesson_note_percentage_concept_understand"
+          );
+      axios
+        .post(uri, { filters: this.filter })
+        .then((res) => {
+          this.percentage_concept_understand = res.data;
+        })
+        .catch((err) => {
+          // swal("Error", this.getMessage('failedMessage'), "error");
+          this.schemeLoading = false;
+        })
+        .finally(() => {
+          this.schemeLoading = false;
+        });
+    },
+    fetchConceptUnderstandGraphData(filters = null, url = false) {
+      this.schemeLoading = true;
+      this.loading = true;
+      let uri = url
+        ? url
+        : this.route(
+            "digital_class.teacher_lesson_note.teacher_lesson_note_graph_concept_understand"
+          );
+      axios
+        .post(uri, { filters: this.filter })
+        .then((res) => {
+          this.result_breakdown = res.data;
+          this.chartdata.labels = res && res.data && res.data.topics;
+          this.chartdata.datasets[0].label = "Topics";
+          this.chartdata.datasets[0].data =
+            res && res.data && res.data.passed_percentages;
+          this.chartKey1 += 1;
+        })
+        .catch((err) => {
+          this.schemeLoading = false;
+          this.loading = false;
+        })
+        .finally(() => {
+          this.schemeLoading = false;
+          this.loading = false;
+        });
+    },
+    fetchRetentionRatePercentageData(filters = null, url = false) {
+      this.schemeLoading = true;
+      let uri = url
+        ? url
+        : this.route(
+            "digital_class.teacher_lesson_note.teacher_lesson_note_percentage_retention_rate"
+          );
+      axios
+        .post(uri, { filters: this.filter })
+        .then((res) => {
+          this.percentage_retention_rate = res.data;
+        })
+        .catch((err) => {
+          // swal("Error", this.getMessage('failedMessage'), "error");
+          this.schemeLoading = false;
+        })
+        .finally(() => {
+          this.schemeLoading = false;
+        });
+    },
+    fetchRetentionRateGraphData(filters = null, url = false) {
+      this.schemeLoading = true;
+      let uri = url
+        ? url
+        : this.route(
+            "digital_class.teacher_lesson_note.teacher_lesson_note_graph_retention_rate"
+          );
+      axios
+        .post(uri, { filters: this.filter })
+        .then((res) => {
+          this.result_breakdown_rate_retention = res.data;
+          this.chartdata1.labels = res && res.data && res.data.topics;
+          this.chartdata1.datasets[0].label = "Topics";
+          this.chartdata1.datasets[0].data =
+            res && res.data && res.data.passed_percentages;
+          this.chartKey2 += 1;
+        })
+        .catch((err) => {
+          // swal("Error", this.getMessage('failedMessage'), "error");
+          this.schemeLoading = false;
+        })
+        .finally(() => {
+          this.schemeLoading = false;
+        });
+    },
+
+    getSchoolProgrammes() {
+      axios
+        .get(
+          "/digital_class/teacher_lesson_note/get_all_programmes/" +
+            this.filter.sessTermId
+        )
+        .then((res) => {
+          this.school_programmes = res.data.data;
+        });
+    },
+    getAllTerm() {
+      this.loading = true;
+      axios
+        .get(this.route("api.get_term"))
+        .then((res) => {
+          this.sesTermAll = res.data;
+          this.getSchoolProgrammes();
+        })
+        .catch((err) => {
+          this.$swal("Error", "Error", "error");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+
+    checkDropdownsFilled() {
+      if (
+        this.selectedTerm !== "" &&
+        this.selectedClass !== "" &&
+        this.selectedSubj !== "" &&
+        this.weeks !== ""
+      ) {
+        this.allDropdownsFilled = true;
+      } else {
+        this.allDropdownsFilled = false;
+      }
+    },
+    loadWeeks() {
+      this.getWeekLoading = true;
+
+      axios
+        .get("/digital_class/student_lesson_note/weeks")
+        .then((response) => {
+          this.weeks = response.data;
+        })
+        .catch((error) => {
+          this.loading = false;
+        })
+        .finally(() => (this.getWeekLoading = false));
+    },
+
+    reloadData() {
+      this.getAllTerm();
+      this.getSchoolProgrammes();
+    },
+
+    // getWeeks() {
+    //   this.loading = true;
     //   axios
-    //     .get("/api/programme-subject/" + this.filter.progId)
+    //     .get(this.route("digital_class.scheme_of_work.get_weeks"))
     //     .then((res) => {
-    //       this.subjects = res.data.data;
+    //       this.schemeWeeks = res.data;
     //     })
     //     .catch((err) => {
-    //       //   swal("Error", this.getMessage("failedMessage"), "error");
+    //       this.$swal("Error", "Error", "error");
     //     })
     //     .finally(() => {
-    //       this.getSubjectLoading = false;
+    //       this.loading = false;
     //     });
     // },
-
     getData() {
       this.selectedTerm = this.sesTermAll.filter(
         (e) => e.id == this.filter.sessTermId
@@ -833,38 +1248,7 @@ export default {
       this.selectedProg = this.school_programmes.filter(
         (e) => e.id == this.filter.progId
       );
-    },
-
-    checkDropdownsFilled() {
-      if (
-        this.selectedTerm !== "" &&
-        this.selectedClass !== "" &&
-        this.selectedSubj !== ""
-      ) {
-        this.allDropdownsFilled = true;
-      } else {
-        this.allDropdownsFilled = false;
-      }
-    },
-
-    reloadData() {
-      this.getAllTerm();
-      this.getSchoolProgrammes();
-    },
-
-    getWeeks() {
-      this.loading = true;
-      axios
-        .get(this.route("digital_class.scheme_of_work.get_weeks"))
-        .then((res) => {
-          this.schemeWeeks = res.data;
-        })
-        .catch((err) => {
-          this.$swal("Error", "Error", "error");
-        })
-        .finally(() => {
-          this.loading = false;
-        });
+      this.selectedWeek = this.weeks.filter((e) => e.id == this.filter.weekId);
     },
   },
 
@@ -877,12 +1261,18 @@ export default {
     selectedProg: "checkDropdownsFilled",
     selectedClass: "checkDropdownsFilled",
     selectedSubj: "checkDropdownsFilled",
+    selectedWeek: "checkDropdownsFilled",
   },
   mounted: function () {
+    // this.fetchConceptUnderstandPercentageData();
+    // this.fetchConceptUnderstandGraphData();
+    // this.fetchRetentionRatePercentageData();
+    // this.fetchRetentionRateGraphData();
     this.reloadData();
     this.filter.sessTermId = this.$page.props.active_session.term_id;
     this.checkDropdownsFilled();
-    this.getWeeks();
+    // this.getWeeks();
+    this.loadWeeks();
   },
 };
 </script>

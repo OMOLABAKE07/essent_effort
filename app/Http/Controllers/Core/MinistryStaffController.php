@@ -349,7 +349,9 @@ class MinistryStaffController extends Controller
                 'user_id' => $request->user_id,
                 'staff_type' => $request->staff_type,
                 'zonal_lga_id' => ($request->staff_type == "zonal") ? $request->zonal_lga_id : null,
-                'ministry_staff_category' => $request->ministry_staff_category
+                'ministry_staff_category' => $request->ministry_staff_category,
+                'status' => $request->staff_status
+
             ]);
         });
         return response()->json(['message' => "Ministry Staff updated Successfully"], 200);
