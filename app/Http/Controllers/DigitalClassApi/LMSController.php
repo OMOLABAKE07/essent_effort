@@ -339,7 +339,7 @@ class LMSController extends Controller
         return response()->json([
             'scheme_of_work_id' => $scheme_of_work_id,
             'quizProp' => $quiz,
-            'sub_id' => $sub_id->subject_id,
+            'sub_id' => $quiz->subject_id,
             'weekId' => $week_id
         ], 200);
     }
@@ -426,7 +426,7 @@ class LMSController extends Controller
 
 
         $answer = QuizAnswer::where('quiz_question_id', $request->input('question.id'))
-            ->where('user_id', $userId )
+            ->where('user_id', $userId)
             ->firstOrNew();
 
         $answer->quiz_question_id = $request->input('question.id');
@@ -509,11 +509,11 @@ class LMSController extends Controller
             ->where('id', $scheme_of_work_id)
             ->first();
 
-            return response()->json([
-                'scheme_of_work_id' => $scheme_of_work_id,
-                'quizProp' => $quiz,
-                'sub_id' => $sub_id->subject_id
-            ], 200);
+        return response()->json([
+            'scheme_of_work_id' => $scheme_of_work_id,
+            'quizProp' => $quiz,
+            'sub_id' => $sub_id->subject_id
+        ], 200);
     }
 
     public function fetchAnalytic(Request $request)
@@ -609,5 +609,170 @@ class LMSController extends Controller
             ->count();
         // dd($classInteraction);
         return response()->json(['classInteractionCount' => $classInteractionCount]);
+    }
+
+    public function attemptQuiz(Request $request)
+    {
+        $week_id = $request->input('week_id');
+        $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')->where('sw.week_id', $week_id)
+            ->select('sw.week_id as week_id')
+            ->first();
+        if ($quiz) {
+            return response()->json($quiz->week_id);
+        } else {
+        }
+    }
+
+    public function random_assessment(Request $request)
+    {
+        // $user = Auth::user();
+
+        // $user_id = Auth::user()->id;
+        // $active_session_term = getActiveSessionTerm();
+        // $term_id = $active_session_term->term_id;
+
+        $week_id = $request->input('week_id');
+        $user_id = $request->input('user_id');
+        $active_session_term = $request->input('active_session_term');
+        $term_id = $request->input('term_id');
+
+        $registrations = DB::table('registrations')
+            ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term])
+            ->first();
+
+        if ($registrations) {
+            $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
+                ->join('lesson_notes as ln', 'ln.scheme_of_work_id', 'sw.id')
+                ->join('subjects as su', 'sw.subject_id', '=', 'su.id')
+                ->join('class_programmes as cp', 'sw.class_programme_id', '=', 'cp.id')
+                ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
+                ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
+                // ->leftJoin('quiz_questions as qq', 'qq.quiz_id', '=', 'quizzes.id')
+                // ->leftJoin('quiz_styles as qs', 'qs.id', '=', 'qq.quiz_style_id')
+                // ->rightJoin('quiz_answers as qa', 'qa.quiz_question_id', '=', 'qq.id')
+                ->select('quizzes.*', 'su.subject_name', 'sw.id as scheme_of_work_id', 'ln.id as lesson_id', 'sw.week_id')
+                ->where('sw.week_id', $week_id)
+                ->where('cs.id', $registrations->class_school_id)
+                ->where('sw.term_id', $term_id)
+                ->groupBY('su.id', 'sw.id')
+                ->get();
+
+            $data = [];
+            foreach ($quiz as $quizes) {
+                $subjectData = [
+                    'subject_name' => $quizes->subject_name,
+                    'scheme_of_work_id' => $quizes->scheme_of_work_id,
+                    'quizzes' => Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
+                        ->join('lesson_notes as ln', 'ln.scheme_of_work_id', 'sw.id')
+                        ->where('quizzes.status', 'active')
+                        ->select('quizzes.*', 'ln.id as lesson_id', 'sw.week_id as week_id')
+                        ->with(['questions.style', 'questions.answer' => function ($query) use ($user_id) {
+                            $query->where('user_id', $user_id);
+                        }])
+                        ->where('sw.id', $quizes->scheme_of_work_id)
+                        ->get(),
+                ];
+
+                $data[] = $subjectData;
+            }
+            $data2 = [];
+            foreach ($data as $quizData) {
+                foreach ($quizData['quizzes'] as $quiz) {
+                    // foreach ($quiz as $quizes) {
+                    //     $data2[] = $quizes;
+                    // }
+                    $data2[] = $quiz;
+                }
+            }
+
+            $data3 = [];
+            foreach ($data2 as $quizData2) {
+                foreach ($quizData2['questions'] as $quizes) {
+                    $data3[] = $quizes;
+                }
+            }
+
+            return response()->json([
+                // 'userName' => $user->lname,
+                'quizProp' => $data2,
+                'quizQuestion' => $data3,
+                'week_id' => $week_id,
+            ], 200);
+        }
+    }
+
+    public function endExamRandom(Request $request)
+    {
+        try {
+            DB::transaction(function () use ($request) {
+                $quizIds = $request->input('quiz_ids');
+                $week_id = $request->input('week_id');
+                $userId = $request->input('user_id');
+                // $userId = Auth::user()->id;
+
+                foreach ($quizIds as $quizId) {
+                    // Fetch the user's latest quiz attempt
+                    $latestAttempt = QuizTotalScore::where('user_id', $userId)
+                        ->where('quiz_id', $quizId)
+                        ->orderBy('created_at', 'desc')
+                        ->first();
+
+                    $quizAnswers = QuizAnswer::where('user_id', $userId)
+                        ->whereHas('quizQuestion', function (Builder $query) use ($quizId) {
+                            $query->where('quiz_id', $quizId)->where('quiz_answers.week_id',  '!=', null);
+                        })
+                        ->get();
+
+                    $sum = 0;
+                    $totalCorrectAnswer = 0;
+
+                    foreach ($quizAnswers as $key => $a) {
+                        if ($a->chosen_opton == $a->correct_opton) {
+                            $mark = QuizQuestion::where('id', $a->quiz_question_id)->value('mark');
+                            $sum += $this->castToNumber($mark);
+                            $totalCorrectAnswer += 1;
+                        }
+                    }
+
+                    // Create a new QuizTotalScore record for each attempt
+                    $quiz = new QuizTotalScore([
+                        'user_id' => $userId,
+                        'quiz_id' => $quizId,
+                        'week_id' => $week_id,
+                        'total_correct_answer' => $totalCorrectAnswer,
+                        'score' => $sum,
+                    ]);
+
+                    $quiz->save();
+                }
+                // Fetch quiz details if needed
+                $quizDetails = Quiz::where('id', $quizId)->first();
+            });
+
+            return response()->json(['status' => 'success', 'message' => 'Quiz results saved successfully.'], 200);
+        } catch (\Exception $e) {
+            // Log the exception or handle it as needed
+            return response()->json(['status' => 'error', 'message' => 'An error occurred while saving quiz results.', 'error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function quizForQuizRandom(Request $request)
+    {
+        $week_id = $request->input('week_id');
+        $userId = $request->input('user_id');
+        $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
+            ->join('lesson_notes as ln', 'ln.scheme_of_work_id', 'sw.id')
+            ->select('quizzes.*', 'ln.id as lesson_id')
+            ->where('sw.week_id', $week_id)
+            ->with(['questions.style', 'questions.answer' => function ($query) {
+                $query->where('user_id', $userId);
+            }])->first();
+
+        $sub_id = DB::table('weeks')
+            ->where('id', $week_id)
+            ->first();
+
+
+        return $quiz;
     }
 }
