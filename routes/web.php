@@ -322,7 +322,7 @@ Route::get('/admission-info', [AdmissionController::class, 'admission_info'])->n
 Route::get('/admission-cutt-off-info/{admission_id}', [AdmissionController::class, 'admission_cutt_off_info'])->name('admission_cutt_off_info');
 Route::get('/list_result/{admission_id}/{school_id}', [AdmissionController::class, 'admission_result'])->name('admission_result');
 
-Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(function () {
+Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active'])->group(function () {
     /*
     |----------------------------------------------------
     |   AWARDS ROUTE
@@ -935,6 +935,14 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
             Route::match(['get', 'post'], '/get_scheme_of_work', [TeacherLessonNoteController::class, 'getSchemeOfWork'])->name('digital_class.get_scheme_of_work');
             Route::get('/get_topic', [TeacherLessonNoteController::class, 'getTopic'])->name('digital_class.get_topic');
             Route::get('/analytic', [TeacherLessonNoteController::class, 'analytic'])->name('digital_class.analytic');
+            Route::get('/get_class_subject_only/{class_id}', [TeacherLessonNoteController::class, 'getClassSubject'])->name('digital_class.get_class_subject_only');
+            Route::post('/fetch_analytic', [TeacherLessonNoteController::class, 'teacher_lesson_note'])->name('fetch_analytic');
+            //not weekly
+            Route::post('/teacher_lesson_note_percentage_concept_understand', [TeacherLessonNoteController::class, 'teacher_lesson_note_percentage_concept_understand'])->name('teacher_lesson_note_percentage_concept_understand');
+            Route::post('/teacher_lesson_note_graph_concept_understand', [TeacherLessonNoteController::class, 'teacher_lesson_note_graph_concept_understand'])->name('teacher_lesson_note_graph_concept_understand');
+            // weekly
+            Route::post('/teacher_lesson_note_percentage_retention_rate', [TeacherLessonNoteController::class, 'teacher_lesson_note_percentage_retention_rate'])->name('teacher_lesson_note_percentage_retention_rate');
+            Route::post('/teacher_lesson_note_graph_retention_rate', [TeacherLessonNoteController::class, 'teacher_lesson_note_graph_retention_rate'])->name('teacher_lesson_note_graph_retention_rate');
         });
         // End of Teacher Lesson Note route
 
@@ -1039,10 +1047,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
 
 
 
-
-
-
-    Route::get('/menu', [MenuContoller::class, 'menu'])->withoutMiddleware('restrict_private_school_admin')->name('menu');
+    Route::get('/menu', [MenuContoller::class, 'menu'])->withoutMiddleware(['restrict_private_school_admin', 'ensure_teacher_status_is_active'])->name('menu');
 
     Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard')->middleware(['student_has_uncompleted_form'])->withoutMiddleware('restrict_private_school_admin');
 
@@ -1507,6 +1512,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin'])->group(
             */
             Route::prefix('teachers')->name('teachers.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
                 Route::get('/', [TeacherController::class, 'index'])->name('index')->middleware('ensure_user_has_permission:core.users.teachers.index');
+                Route::get('/inactive_teacher', [TeacherController::class, 'inactiveTeacher'])->name('inactive_teacher')->withoutMiddleware('ensure_teacher_status_is_active');
                 Route::get('/get_excel', [TeacherController::class, 'exportToExcel'])->name('export_to_excel');
                 Route::get('/{school_id}/{session_term_id?}', [TeacherController::class, 'school_teachers'])->name('school_teacher');
                 // Route::get('/get-employement-status', [TeacherController::class, 'employement'])->name('employement');
