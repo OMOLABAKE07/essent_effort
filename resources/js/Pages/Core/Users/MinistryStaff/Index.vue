@@ -243,6 +243,7 @@
                         <th width="70%">Basic Info</th>
                         <th width="10%">Staff Category</th>
                         <th width="10%">Staff Type</th>
+                        <th width="10%">Staff Status</th>
                         <th width="5%">Action</th>
                       </tr>
                     </thead>
@@ -289,6 +290,11 @@
                             v-if="min_staff.staff_type == 'zonal'"
                           >
                           {{min_staff.lganame }}
+                          </div>
+                        </td>
+                        <td>
+                          <div class="badge badge-pill badge-alternate">
+                            {{ min_staff.status }}
                           </div>
                         </td>
                         <td>
