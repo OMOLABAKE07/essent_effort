@@ -71,7 +71,6 @@ class StudentLessonNoteController extends Controller
                 ->where('sw.term_id', $term_id)
                 ->groupBY('su.id', 'sw.id')
                 ->get();
-            // $schemeOfWorkIds = $quiz->pluck('scheme_of_work_id')->toArray();
 
             $data = [];
             foreach ($quiz as $quizes) {
@@ -101,21 +100,12 @@ class StudentLessonNoteController extends Controller
                 }
             }
 
-            // dd($data2);
-
-            // dd($data2);
-
             $data3 = [];
             foreach ($data2 as $quizData2) {
                 foreach ($quizData2['questions'] as $quizes) {
                     $data3[] = $quizes;
                 }
-                // $data3[] = $quizData2['questions'];
             }
-
-            // dd($data3);
-
-
 
             return Inertia::render('DigitalClass/StudentLessonNote/RandomAssessment', [
                 'userName' => $user->lname,
