@@ -608,20 +608,20 @@ class LinManagerController extends Controller
 				$student_manager_number_last_code = StudentNumberManager::where(['entry_session_id' => $student->session_id, 'school_id' => $sch->id])->first();
 				if (!is_null($student_manager_number_last_code)) {
 
-					$new_code = intval($student_manager_number_last_code->last_generated_code) + 5;
+					$new_code = intval($student_manager_number_last_code->last_generated_code) + 2;
 					$student_manager_number_last_code->last_generated_code = sprintf('%04d', $new_code);
 
 					$student_manager_number_last_code->save();
 				}
-				return $this->approveduplicate($student_id, $sch);
+			    $this->performApproveDuplicate($student, $sch);
 			} else {
-
 				return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
 			}
 		}
 	}
 	public function performApproveDuplicate($student, $sch)
 	{
+	    try {
 		$apistatus = false;
 
 		if (!empty($student->api_uuid)) {
@@ -633,6 +633,7 @@ class LinManagerController extends Controller
 		}
 
 		$activeSesTerm = getActiveSessionTerm()->id;
+		DB::beginTransaction();
 		$user = User::create([
 			'fname' => $student->fname,
 			'lname' => $student->lname,
@@ -646,7 +647,7 @@ class LinManagerController extends Controller
 			'password' => Hash::make('12345678'),
 			'user_type_id' => 4
 		]);
-		Student::create([
+		$created_student = Student::create([
 			'user_id' => $user->id,
 			'status' => 'active',
 			'school_id' => $sch->id,
@@ -662,7 +663,6 @@ class LinManagerController extends Controller
 			]);
 		}
 		if ($student->parent_surname) {
-			DB::transaction(function () use ($student, $user) {
 				$parent = User::where('phone', $student->parent_phone)->first();
 				// return $parent;
 				if (!$parent) {
@@ -704,7 +704,6 @@ class LinManagerController extends Controller
 						]
 					);
 				}
-			});
 		}
 		generate_student_number($sch->id);
 
@@ -721,8 +720,12 @@ class LinManagerController extends Controller
 				return response()->json(['status' => false, 'message' => $e->getMessage()]);
 			}
 		}
+		DB::commit();
 		return response()->json(['status' => true, 'message' => 'Action Sucessfull', 'data' => $lin_request->refresh()]);
-	}
+	    } catch (\Exception $e) {
+			return response()->json(['status' => false, 'message' => $e->getMessage()]);
+		}
+}
 
 
 
