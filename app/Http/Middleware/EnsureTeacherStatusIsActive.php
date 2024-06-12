@@ -20,7 +20,7 @@ class EnsureTeacherStatusIsActive
      */
     public function handle(Request $request, Closure $next)
     {
-        if (($request->user()->user_type_id == 3) && ($request->user()->teacher->staff_status != 'active')) {
+        if ((($request->user()->user_type_id == 3) && ($request->user()->teacher->staff_status != 'active')) || (($request->user()->user_type_id == 1) && ($request->user()->ministry_staff->status != 'active'))) {
 
             return redirect('core/users/teachers/inactive_teacher');
         }
