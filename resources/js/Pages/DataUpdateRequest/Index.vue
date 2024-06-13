@@ -722,7 +722,7 @@ export default {
     records: { data: [] },
     change_of_data_prove: "",
     analytics: {},
-    currentPg: null,
+    currentPg: 1,
   }),
   methods: {
     getLgas() {
@@ -824,6 +824,7 @@ export default {
     // method to get the next page of items
     getNextPage(k) {
       this.getPaginatedRequest(this.filters, k);
+      console.log(k,3433);
       this.currentPg = k;
     },
     changeStatus(id, status) {
@@ -849,7 +850,7 @@ export default {
             })
             .then((res) => {
               toastr.success("Data Update Request status updated successfully");
-              this.getPaginatedRequest(this.filters);
+              this.getPaginatedRequest(this.filters,this.currentPg);
             })
             .catch((err) => {
               if (err.response.status == 400) {
