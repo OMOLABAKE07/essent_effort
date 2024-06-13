@@ -824,7 +824,6 @@ export default {
     // method to get the next page of items
     getNextPage(k) {
       this.getPaginatedRequest(this.filters, k);
-      console.log(k,3433);
       this.currentPg = k;
     },
     changeStatus(id, status) {
@@ -850,7 +849,7 @@ export default {
             })
             .then((res) => {
               toastr.success("Data Update Request status updated successfully");
-              this.getPaginatedRequest(this.filters,this.currentPg);
+              this.getPaginatedRequest(this.filters, this.currentPg);
             })
             .catch((err) => {
               if (err.response.status == 400) {
