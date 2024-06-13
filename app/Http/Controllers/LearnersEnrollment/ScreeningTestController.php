@@ -653,7 +653,7 @@ class ScreeningTestController extends Controller
 
 
         if ($student && $student->classes_id != '10') {
-            return response()->json(['status' => false, 'message' => "The Learner {$student->userid} is not curretly in Primary 6 "]);
+            return response()->json(['status' => false, 'message' => "Learners {$student->userid} not in Primary 6/Active term "]);
         }
 
         if ($student && $student->id == '10') {
