@@ -278,7 +278,8 @@ export default {
 			analytics: {},
 			students: {},
 			current: {},
-			filter: {}
+			filter: {},
+			currentPg: 1,
 		};
 	},
 	methods: {
@@ -303,7 +304,7 @@ export default {
 						.then((res) => {
 							// if (res.data.status) {
 							this.$swal("Success", res.data.message, "success");
-							this.getStudent();
+							this.getStudent(this.currentPg);
 							// } else {
 							//   this.$swal("Error", res.data.message, "error");
 							// }
@@ -346,6 +347,7 @@ export default {
 		},
 		getNextPage(k) {
 			this.getStudent(k);
+			this.currentPg = k;
 		},
 		approve() {
 			this.loading = true
@@ -368,11 +370,11 @@ export default {
 						}), payload)
 						.then((res) => {
 							toastr.success(res.data.message);
-							this.getStudent()
+							this.getStudent(this.currentPg)
 						})
 						.catch((err) => {
 							toastr.error(err.response.data.message);
-							this.getStudent()
+							this.getStudent(this.currentPg)
 						})
 						.finally(() => {
 							this.loading = false
@@ -405,11 +407,11 @@ export default {
 						}), payload)
 						.then((res) => {
 							toastr.success(res.data.message);
-							this.getStudent()
+							this.getStudent(this.currentPg)
 						})
 						.catch((err) => {
 							toastr.error(err.response.data.message);
-							this.getStudent()
+							this.getStudent(this.currentPg)
 						})
 						.finally(() => {
 							this.loading = false
