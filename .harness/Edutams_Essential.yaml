@@ -1,0 +1,7 @@
+service:
+  name: Edutams Essential
+  identifier: Edutams_Essential
+  orgIdentifier: default
+  serviceDefinition:
+    spec: {}
+    type: Ssh

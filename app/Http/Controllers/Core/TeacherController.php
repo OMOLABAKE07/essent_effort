@@ -49,6 +49,11 @@ class TeacherController extends Controller
         return Inertia::render('Core/Users/Teacher/Index');
     }
 
+    public function inactiveTeacher()
+    {
+        return Inertia::render('Core/Users/Teacher/InactiveTeacher');
+    }
+
 
     public function check_school_class(Request $request)
     {
@@ -270,10 +275,10 @@ class TeacherController extends Controller
         if ($request->user()->ministry_staff) {
             switch ($request->user()->ministry_staff->ministry_staff_category) {
                 case 'subeb':
-                    $teachers->where('schools.school_type_id',  1);
+                    $teachers->where('schools.school_type_id',  1)->where('schools.school_category', 'public');
                     break;
                 case 'tescom':
-                    $teachers->where('schools.school_type_id', '>', 1);
+                    $teachers->where('schools.school_type_id', '>', 1)->where('schools.school_category', 'public');
                     break;
 
                 default:
@@ -286,6 +291,8 @@ class TeacherController extends Controller
         if ($request->user()->ministry_staff && $request->user()->ministry_staff->staff_type == 'zonal') {
             $teachers->where('schools.state_lga_id', $request->user()->ministry_staff->zonal_lga_id);
         }
+
+
 
         // restric teacher record for school Admin
         if ($request->user()->teacher /*&& $request->user()->teacher->is_school_admin == 'yes'*/) {

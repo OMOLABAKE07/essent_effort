@@ -36,7 +36,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $primaryKey = 'id';
 
-    protected $with = ['user_type', 'lga', 'teacher','ogun_teaches','teach_qualification','centre'];
+    protected $with = ['user_type', 'lga', 'teacher', 'ogun_teaches', 'teach_qualification', 'centre'];
 
     /**
      * The attributes that are mass assignable.
@@ -229,17 +229,17 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(ClassTeacher::class, 'user_id', 'id');
     }
 
-	public function teach_qualification(): HasOne
+    public function teach_qualification(): HasOne
     {
         return $this->hasOne(TeachQualification::class, 'user_id', 'id');
     }
 
-	public function ogun_teaches(): HasMany
+    public function ogun_teaches(): HasMany
     {
-        return $this->hasMany(OgunTeach::class,'user_id', 'id');
+        return $this->hasMany(OgunTeach::class, 'user_id', 'id');
     }
 
-	public function centre(): HasOne
+    public function centre(): HasOne
     {
         return $this->hasOne(TeachScreeningCentre::class, 'user_id', 'id');
     }
@@ -282,11 +282,10 @@ class User extends Authenticatable implements MustVerifyEmail
             // }
             // event(new UserCreated($instance));
             // $instance->assignRole('user');
-            if($user->user_type_id != 7){
+            if ($user->user_type_id != 7) {
                 $roles = Role::where('name', 'user')->first();
-            $user->roles()->attach($roles);
+                $user->roles()->attach($roles);
             }
-
         });
 
         static::updated(function ($user) {
