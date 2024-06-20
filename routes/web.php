@@ -2685,6 +2685,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::post('/multiple', [BECEController::class, 'downloadCsv'])->name('downloadCsv');
                 Route::post('/form/applicant_details', [BECEController::class, 'get_bece_form_applicant_details'])->name('get_bece_form_applicant_details');
                 Route::post('/downloadTemplate', [NewBeceController::class, 'download_bece_result_template'])->name('downloadTemplate');
+                Route::post('/downloadAttendanceTemplate', [NewBeceController::class, 'download_bece_attendance_template'])->name('downloadAttendanceTemplate');
                 Route::post('/uploadStudent', [BECEController::class, 'upload_multiple_student'])->name('upload-multiple-student');
                 Route::post('/uploadTemplate', [NewBeceController::class, 'upload_bece_result'])->name('uploadTemplate');
                 Route::get('/generateBeceCode/{admission_id}/{school_id}', [NewBeceController::class, 'generateBeceCode'])->name('generate_bece_code');

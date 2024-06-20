@@ -82,7 +82,7 @@
                             <select
                               class="form-control custom-select"
                               v-model="ses_term_id"
-                              @change="getWeeks(ses_term_id);"
+                              @change="getWeeks(ses_term_id)"
                             >
                               <option value="">-- Select Term --</option>
                               <option
@@ -345,35 +345,56 @@
                                   class="text-center mx-auto"
                                 >
                                   {{ wk }}<br />
-                                  <div v-if="students.data && index == getDayIndex()">
-                                      <div v-if="students.data && students.data[0] && students.data[0].attendances && students.data[0].attendances[0].holiday_date == current_day">
-                                       <p class="alert alert-warning p-0">Holiday set for this day</p>
-                                      </div>
-                                      <div v-else>      
-                                        <i
-                                          style="cursor: pointer"
-                                          class="pe-7s-check pe-2x font-weight-bold text-success"
-                                          v-if="
-                                            students.data && index == getDayIndex()
-                                          "
-                                          @click="markAllAttendancePresent()"
-                                        ></i>
-                                        <i
-                                          style="cursor: pointer"
-                                          class="pe-7s-close-circle pe-2x font-weight-bold text-danger"
-                                          v-if="
-                                            students.data && index == getDayIndex()
-                                          "
-                                          @click="markAllAttendanceAbsent()"
-                                        ></i>
-                                        <i  style="cursor: pointer"
-                                          class="pe-7s-less pe-2x font-weight-bold text-secondary" v-if="
-                                                              students.data && index == getDayIndex()
-                                                            " @click="markAllAttendanceYettobeMarked()"></i>
-                                      </div>
+                                  <div
+                                    v-if="
+                                      students.data && index == getDayIndex()
+                                    "
+                                  >
+                                    <div
+                                      v-if="
+                                        students.data &&
+                                        students.data[0] &&
+                                        students.data[0].attendances &&
+                                        students.data[0].attendances[0]
+                                          .holiday_date == current_day
+                                      "
+                                    >
+                                      <p class="alert alert-warning p-0">
+                                        Holiday set for this day
+                                      </p>
+                                    </div>
+                                    <div v-else>
+                                      <i
+                                        style="cursor: pointer"
+                                        class="pe-7s-check pe-2x font-weight-bold text-success"
+                                        v-if="
+                                          students.data &&
+                                          index == getDayIndex()
+                                        "
+                                        @click="markAllAttendancePresent()"
+                                      ></i>
+                                      <i
+                                        style="cursor: pointer"
+                                        class="pe-7s-close-circle pe-2x font-weight-bold text-danger"
+                                        v-if="
+                                          students.data &&
+                                          index == getDayIndex()
+                                        "
+                                        @click="markAllAttendanceAbsent()"
+                                      ></i>
+                                      <i
+                                        style="cursor: pointer"
+                                        class="pe-7s-less pe-2x font-weight-bold text-secondary"
+                                        v-if="
+                                          students.data &&
+                                          index == getDayIndex()
+                                        "
+                                        @click="
+                                          markAllAttendanceYettobeMarked()
+                                        "
+                                      ></i>
+                                    </div>
                                   </div>
-                                
-                                  
                                 </th>
                                 <th>
                                   Weekly <br />
@@ -400,25 +421,81 @@
                                   v-for="(wk, index) in reg.attendances"
                                   :key="index"
                                 >
-                                 <template v-if="wk.holiday_description">
-                                  <span>
-                                  {{wk.holiday_description}}
-                                  </span>
-                                </template>
-                                <template v-else>
-                                  <div
-                                    v-if="wk.date == current_day"
-                                    class="alert-success p-0"
-                                  >
+                                  <template v-if="wk.holiday_description">
+                                    <span>
+                                      {{ wk.holiday_description }}
+                                    </span>
+                                  </template>
+                                  <template v-else>
                                     <div
-                                      :id="'spin' + wk.id + index"
-                                      class="mySpin"
+                                      v-if="wk.date == current_day"
+                                      class="alert-success p-0"
                                     >
-                                      <span
-                                        class="fa fa-spinner fa-spin fa-2x"
-                                      ></span>
+                                      <div
+                                        :id="'spin' + wk.id + index"
+                                        class="mySpin"
+                                      >
+                                        <span
+                                          class="fa fa-spinner fa-spin fa-2x"
+                                        ></span>
+                                      </div>
+                                      <div
+                                        class=""
+                                        :id="'mark' + wk.id + index"
+                                      >
+                                        <div
+                                          v-if="
+                                            formatData(wk.content)[switchTime]
+                                              .is_present != NULL
+                                          "
+                                        >
+                                          <i
+                                            style="cursor: pointer"
+                                            class="pe-7s-check pe-2x font-weight-bold text-success"
+                                            v-if="
+                                              formatData(wk.content)[switchTime]
+                                                .is_present == true
+                                            "
+                                            @click="
+                                              markAttendance(
+                                                reg.id,
+                                                wk.id,
+                                                index
+                                              )
+                                            "
+                                          ></i>
+                                          <i
+                                            style="cursor: pointer"
+                                            class="pe-7s-close-circle pe-2x font-weight-bold text-danger"
+                                            v-if="
+                                              formatData(wk.content)[switchTime]
+                                                .is_present == false
+                                            "
+                                            @click="
+                                              markAttendance(
+                                                reg.id,
+                                                wk.id,
+                                                index
+                                              )
+                                            "
+                                          ></i>
+                                        </div>
+                                        <div v-else>
+                                          <i
+                                            style="cursor: pointer"
+                                            class="pe-7s-less pe-2x font-weight-bold text-secondary"
+                                            @click="
+                                              markAttendance(
+                                                reg.id,
+                                                wk.id,
+                                                index
+                                              )
+                                            "
+                                          ></i>
+                                        </div>
+                                      </div>
                                     </div>
-                                    <div class="" :id="'mark' + wk.id + index">
+                                    <div v-else>
                                       <div
                                         v-if="
                                           formatData(wk.content)[switchTime]
@@ -426,67 +503,26 @@
                                         "
                                       >
                                         <i
-                                          style="cursor: pointer"
                                           class="pe-7s-check pe-2x font-weight-bold text-success"
+                                          @click="errorClick()"
                                           v-if="
                                             formatData(wk.content)[switchTime]
-                                              .is_present == true
-                                          "
-                                          @click="
-                                            markAttendance(reg.id, wk.id, index)
+                                              .is_present == 1
                                           "
                                         ></i>
                                         <i
-                                          style="cursor: pointer"
                                           class="pe-7s-close-circle pe-2x font-weight-bold text-danger"
-                                          v-if="
-                                            formatData(wk.content)[switchTime]
-                                              .is_present == false
-                                          "
-                                          @click="
-                                            markAttendance(reg.id, wk.id, index)
-                                          "
+                                          v-else
                                         ></i>
                                       </div>
                                       <div v-else>
                                         <i
-                                          style="cursor: pointer"
                                           class="pe-7s-less pe-2x font-weight-bold text-secondary"
-                                          @click="
-                                            markAttendance(reg.id, wk.id, index)
-                                          "
+                                          @click="errorClick()"
                                         ></i>
                                       </div>
                                     </div>
-                                  </div>
-                                  <div v-else>
-                                    <div
-                                      v-if="
-                                        formatData(wk.content)[switchTime]
-                                          .is_present != NULL
-                                      "
-                                    >
-                                      <i
-                                        class="pe-7s-check pe-2x font-weight-bold text-success"
-                                        @click="errorClick()"
-                                        v-if="
-                                          formatData(wk.content)[switchTime]
-                                            .is_present == 1
-                                        "
-                                      ></i>
-                                      <i
-                                        class="pe-7s-close-circle pe-2x font-weight-bold text-danger"
-                                        v-else
-                                      ></i>
-                                    </div>
-                                    <div v-else>
-                                      <i
-                                        class="pe-7s-less pe-2x font-weight-bold text-secondary"
-                                        @click="errorClick()"
-                                      ></i>
-                                    </div>
-                                  </div>
-                                </template>
+                                  </template>
                                 </td>
                                 <td class="p-0 px-3">
                                   <span
@@ -578,7 +614,7 @@ export default {
         lga: "",
         school_type: "",
         school_category: "",
-        ses_term_id:""
+        ses_term_id: "",
       },
       class_school: {},
       classSchId: null,
@@ -622,7 +658,7 @@ export default {
         .then((res) => {
           this.st_active = res.data.data.id;
           this.ses_term_id = this.$page.props.active_session.id;
-          this.current_week = ""
+          this.current_week = "";
 
           this.session_term =
             res.data.data.session.session_name +
@@ -828,8 +864,8 @@ export default {
       });
     },
 
-	markAllAttendanceYettobeMarked(){
-		this.$swal({
+    markAllAttendanceYettobeMarked() {
+      this.$swal({
         icon: "warning",
         title: "Mark All Students Yet To be Marked both morning and afternoon",
         text: "Are you sure you want to Perform this operation ?",
@@ -875,7 +911,7 @@ export default {
           this.loading = false;
         }
       });
-	},
+    },
 
     formatData(data) {
       return JSON.parse(data);
@@ -906,8 +942,8 @@ export default {
 
     getWeekDays(filters = null, url = false) {
       this.students = {};
-     if(this.filters) this.filters.weekId = this.current_week;
-       console.log(this.filters.weekId)
+      if (this.filters) this.filters.weekId = this.current_week;
+      console.log(this.filters.weekId);
       this.loading = true;
       let uri = this.route("core.structure.attendance.get-date-range");
       axios
@@ -950,7 +986,7 @@ export default {
         });
     },
     getWeeks(filters = null, url = false) {
-          this.filters.ses_term_id = this.ses_term_id
+      this.filters.ses_term_id = this.ses_term_id;
       this.loading = true;
       let uri = this.route("core.structure.attendance.get-week");
       axios
@@ -958,7 +994,7 @@ export default {
         .then((res) => {
           this.loading = false;
           this.weeks = res.data;
-          this.getWeekDays()
+          this.getWeekDays();
         })
         .catch((err) => {
           this.loading = false;
@@ -1013,7 +1049,6 @@ export default {
       }
     },
     reloadData() {
-     
       this.getAttendanceConfig();
       this.getActiveSessTerm();
       this.getAllTerm();
@@ -1032,18 +1067,16 @@ export default {
     switchTime: function () {
       this.getRegisteredStudents(this.classSchId);
     },
-    ses_term_id: function(newSesTermId, oldSesTermId) {
-    this.filters.ses_term_id = newSesTermId;
+    ses_term_id: function (newSesTermId, oldSesTermId) {
+      this.filters.ses_term_id = newSesTermId;
 
-    this.getWeeks();
-   
-  },
-  weeks: function(newWeeks, oldWeeks) {
-    this.current_week = ''; 
-    this.weekDays = {}
-    this.getWeekDays(); 
-  },
-  
+      this.getWeeks();
+    },
+    weeks: function (newWeeks, oldWeeks) {
+      this.current_week = "";
+      this.weekDays = {};
+      this.getWeekDays();
+    },
   },
 };
 </script>
