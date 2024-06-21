@@ -1187,7 +1187,7 @@ class BeceController extends Controller
             JOIN new_beces b ON b.id = ber.bece_id AND b.admission_id = ber.admission_id
             JOIN users ON users.id = b.user_id
             WHERE b.admission_id = $admission_id
-            AND ber.ca_computed IS NULL
+            AND (ber.ca_computed IS NULL OR ber.ca_computed >= 0)
             AND b.prev_sch_id = $request->school_id
             AND b.form_submit_status = 'completed'
             AND b.applicant_number IS NOT NULL
@@ -1271,13 +1271,13 @@ class BeceController extends Controller
         $sheet->getRowDimension('2')->setRowHeight(20);                                 //  set row height for row 2
         $sheet->getRowDimension('3')->setRowHeight(20);                                 //  set row height for row 3
 
-        $sheet->mergeCells('A1:z1');                                                    //  merge cells A1 to I1
+        $sheet->mergeCells('A1:D1');                                                    //  merge cells A1 to I1
         $sheet->setCellValue('A1', 'Attendance Sheet for BECE');           //  set non editable data to merged cells starting from cell A1
-        $sheet->mergeCells('A2:z2');
+        $sheet->mergeCells('A2:D2');
         $sheet->getStyle('A2:z2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true);                                                    //  merge cells A2 to I2
         $sheet->setCellValue('A2', 'Ogun State Ministry of Education Science and Technology');              //  set non editable data to merged cells starting from cell A2
-        $sheet->mergeCells('A3:z3');                                                    //  merge cells A3 to I3
-        $sheet->getStyle('A3:z3')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true);
+        $sheet->mergeCells('A3:D3');                                                    //  merge cells A3 to I3
+        $sheet->getStyle('A3:d3')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true);
         $sheet->setCellValue('A3', 'Attendance Download for Basic Education Certification Examination');              //  set non editable data to merged cells starting from cell A3
         // $sheet->mergeCells('A4:z4');
 
@@ -1285,9 +1285,9 @@ class BeceController extends Controller
 
         $sheet->setCellValue('A4', '#');
         $sheet->getColumnDimension('A')->setWidth(4);
-        $sheet->setCellValue('B4', 'Form Number');            //  set cell B6 to non editable header (Form Number)
+        $sheet->setCellValue('B4', 'Fullname');            //  set cell B6 to non editable header (Form Number)
         $sheet->getColumnDimension('B')->setWidth(40);       //  set column width for column B
-        $sheet->setCellValue('C4', 'Fullname');              //  set cell C11 to non editable header (Fullname)
+        $sheet->setCellValue('C4', 'Form Number');              //  set cell C11 to non editable header (Fullname)
         $sheet->getColumnDimension('C')->setWidth(41);
 
         // auto generate serial numbers and fill into column A, starting from cell A11
