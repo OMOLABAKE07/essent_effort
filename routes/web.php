@@ -1522,6 +1522,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::post('/check_sch_class', [TeacherController::class, 'check_school_class'])->name('check_school_class');
                 Route::post('/multiple', [TeacherController::class, 'downloadCsv'])->name('downloadCsv');
                 Route::match(['post', 'get'], '/paginated', [TeacherController::class, 'getPaginatedTeachers'])->name('paginated');
+                Route::match(['post', 'get'], '/teachers-analytics', [TeacherController::class, 'TeacherAnalytics'])->name('teachers-analytics');
                 Route::post('/update-teacher', [TeacherController::class, 'edit'])->name('update_teacher')->middleware('ensure_user_has_permission:core.users.teachers.edit');
                 Route::post('/change-school', [TeacherController::class, 'change_school'])->name('change_school')->middleware('ensure_user_has_permission:core.users.teachers.change_school');
                 Route::post('/purge', [TeacherController::class, 'purge_teacher_data'])->name('purge')->middleware('ensure_user_has_permission:core.user.teacher.purge_allocation');

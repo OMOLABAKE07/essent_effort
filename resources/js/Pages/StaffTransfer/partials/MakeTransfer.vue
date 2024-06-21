@@ -331,6 +331,20 @@ export default {
           this.loading = false;
         });
     },
+
+    TeacherAnalyticData(filters=null,  url = false){
+      this.loading = true;
+      let uri = url ? url : this.route("core.users.teachers.teachers-analytics");
+      axios
+        .post(uri, { filters: filters })
+        .then((res) => {
+          this.teacher_analytics = res.data.data;
+        })
+        .catch((err) => {})
+        .finally(() => {
+          this.loading = false;
+        });
+    },
     getCurrent(data) {
       this.edit_teacher = data;
     },
@@ -346,7 +360,7 @@ export default {
           this.loading = false;
         });
     },
-    showSch(data) {
+    TeachersAnalytics(data) {
       this.sch_n = data.name;
       this.filters.school_id = data.id;
       this.sts = true;
@@ -388,6 +402,7 @@ export default {
     this.getUserType();
     this.getPaginatedTeachers();
     this.fetchMoestLgas();
+    this.TeacherAnalyticData()
   },
 }
 </script>
