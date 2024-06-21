@@ -55,7 +55,9 @@
             >
               <i class="pe-7s-cloud-download"></i>
               <span v-if="Dloading" class="fa fa-spinner fa-spin fa-2x"></span>
-              <span v-else style="font-size: 12px"> Download Template </span>
+              <span v-else style="font-size: 12px">
+                Download CASS Template
+              </span>
             </button>
             <br />
             <button
@@ -77,7 +79,9 @@
             >
               <i class="pe-7s-cloud-download"></i>
               <span v-if="Dloading" class="fa fa-spinner fa-spin fa-2x"></span>
-              <span v-else style="font-size: 12px"> Download Template </span>
+              <span v-else style="font-size: 12px">
+                Download CASS Template
+              </span>
             </button>
             <br />
             <button
@@ -103,7 +107,7 @@
               @click="downloadExcelAttendance"
             >
               <i class="pe-7s-cloud-download"></i>
-              <span v-if="Dloading" class="fa fa-spinner fa-spin fa-2x"></span>
+              <span v-if="D2loading" class="fa fa-spinner fa-spin fa-2x"></span>
               <span v-else style="font-size: 12px">
                 Download Attendance Template
               </span>
@@ -119,7 +123,7 @@
               @click="downloadExcelAttendance"
             >
               <i class="pe-7s-cloud-download"></i>
-              <span v-if="Dloading" class="fa fa-spinner fa-spin fa-2x"></span>
+              <span v-if="D2loading" class="fa fa-spinner fa-spin fa-2x"></span>
               <span v-else style="font-size: 12px">
                 Download Attendance Template
               </span>
@@ -844,6 +848,7 @@ export default {
     icon: "pe-7s-plane icon-gradient bg-tempting-azure",
     loading: false,
     Dloading: false,
+    D2loading: false,
     BeceStudentloading: true,
     admission_id: "",
     current_applicant_id: "",
@@ -999,7 +1004,7 @@ export default {
         showCloseButton: true,
       }).then((result) => {
         if (result.value) {
-          this.Dloading = true;
+          this.D2loading = true;
           axios({
             url: route(
               "learners_enrollment.bece.client.downloadAttendanceTemplate"
@@ -1029,10 +1034,10 @@ export default {
               document.body.appendChild(fileLink);
 
               fileLink.click();
-              this.Dloading = false;
+              this.D2loading = false;
             })
             .finally(() => {
-              this.Dloading = false;
+              this.D2loading = false;
             });
         } else {
           this.$swal("Cancelled", "Operation Cancelled", "info");
