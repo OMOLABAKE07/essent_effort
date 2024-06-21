@@ -44,7 +44,7 @@
                             <span
                               class="widget-numbers text-dark text-center acttxt"
                             >
-                              {{ school_analytics.total_primary || 9110 }}
+                              {{ teacher_analytics && teacher_analytics.total}}
                             </span>
                           </div>
                           <div
@@ -58,7 +58,7 @@
                                 style="font-weight: 500; font-size: 12px"
                               >
                                 {{
-                                  school_analytics.total_primary_public || 90
+                                  teacher_analytics && teacher_analytics.pry
                                 }}
                               </span>
                             </span>
@@ -70,7 +70,7 @@
                                 style="font-weight: 500; font-size: 12px"
                               >
                                 {{
-                                  school_analytics.total_primary_private || 90
+                                   teacher_analytics && teacher_analytics.junior
                                 }}
                               </span>
                             </span>
@@ -82,7 +82,7 @@
                                 style="font-weight: 500; font-size: 12px"
                               >
                                 {{
-                                  school_analytics.total_primary_private || 90
+                                  teacher_analytics && teacher_analytics.senior
                                 }}
                               </span>
                             </span>
@@ -94,7 +94,7 @@
                                 style="font-weight: 500; font-size: 12px"
                               >
                                 {{
-                                  school_analytics.total_primary_private || 90
+                                  teacher_analytics && teacher_analytics.comb
                                 }}
                               </span>
                             </span>
@@ -124,9 +124,10 @@
                               <div
                                 class="widget-numbers mt-0 fsize-3 text-success percent"
                               >
-                                {{ total_approved_school_percentage || 10 }}%
+                                {{ Math.floor(teacher_analytics.primaryInitiated / teacher_analytics.totalInitiated * 100)}}%
                               </div>
                             </div>
+
                             <div class="widget-content-right w-100 mt-2">
                               <div class="progress-bar-xs progress">
                                 <div
@@ -134,29 +135,29 @@
                                   style="background: #735087 !important"
                                   role="progressbar"
                                   :aria-valuenow="
-                                    total_approved_school_percentage || 10 + '%'
+                                    teacher_analytics && teacher_analytics.primaryInitiated
                                   "
                                   aria-valuemin="0"
                                   aria-valuemax="100"
-                                  :style="'width:' + 10 + '%'"
+                                  :style="{ width: (teacher_analytics.primaryInitiated / teacher_analytics.totalInitiated * 100) + '%' }"
                                 ></div>
-                                <!-- total_approved_school_percentage || -->
+                                
                               </div>
                               <span class="mt-1" style="display: inline-block">
                                 <strong class="h4 text-success"
                                   >{{
                                     Number(
-                                      total_approved_school || 95
+                                      teacher_analytics && teacher_analytics.primaryInitiated 
                                     ).toLocaleString()
                                   }}
                                   out of
                                   {{
                                     Number(
-                                      total_school || 1900
+                                      teacher_analytics && teacher_analytics.totalInitiated 
                                     ).toLocaleString()
                                   }}
                                   <span class="text-dark">
-                                    Transfer initiated
+                                    Total transfer initiated
                                   </span>
                                 </strong>
                               </span>
@@ -187,7 +188,7 @@
                               <div
                                 class="widget-numbers mt-0 fsize-3 text-success percent"
                               >
-                                {{ total_approved_school_percentage || 10 }}%
+                              {{ Math.floor(teacher_analytics.JuniorInitiated / teacher_analytics.totalInitiated * 100)}}%
                               </div>
                             </div>
                             <div class="widget-content-right w-100 mt-2">
@@ -197,13 +198,13 @@
                                   style="background: #735087 !important"
                                   role="progressbar"
                                   :aria-valuenow="
-                                    total_approved_school_percentage || 10 + '%'
+                                     teacher_analytics && teacher_analytics.JuniorInitiated
                                   "
                                   aria-valuemin="0"
                                   aria-valuemax="100"
-                                  :style="'width:' + 10 + '%'"
+                                  :style="{ width: (teacher_analytics.JuniorInitiated / teacher_analytics.totalInitiated * 100) + '%' }"
                                 ></div>
-                                <!-- total_approved_school_percentage || -->
+                                <!--  -->
                               </div>
                               <span
                                 class="text-center mt-1"
@@ -212,13 +213,13 @@
                                 <strong class="h4 text-success"
                                   >{{
                                     Number(
-                                      total_approved_school || 95
+                                      teacher_analytics && teacher_analytics.JuniorInitiated 
                                     ).toLocaleString()
                                   }}
                                   out of
                                   {{
                                     Number(
-                                      total_school || 1900
+                                      teacher_analytics && teacher_analytics.totalInitiated 
                                     ).toLocaleString()
                                   }}
                                   <span class="text-dark">
@@ -253,7 +254,7 @@
                               <div
                                 class="widget-numbers mt-0 fsize-3 text-success percent"
                               >
-                                {{ total_approved_school_percentage || 10 }}%
+                              {{ Math.floor(teacher_analytics.SeniorInitiated / teacher_analytics.totalInitiated * 100)}}%
                               </div>
                             </div>
                             <div class="widget-content-right w-100 mt-2">
@@ -263,13 +264,13 @@
                                   style="background: #735087 !important"
                                   role="progressbar"
                                   :aria-valuenow="
-                                    total_approved_school_percentage || 10 + '%'
+                                     teacher_analytics && teacher_analytics.SeniorInitiated
                                   "
                                   aria-valuemin="0"
                                   aria-valuemax="100"
-                                  :style="'width:' + 10 + '%'"
+                                  :style="{ width: (teacher_analytics.SeniorInitiated / teacher_analytics.totalInitiated * 100) + '%' }"
                                 ></div>
-                                <!-- total_approved_school_percentage || -->
+                                <!--  -->
                               </div>
                               <span
                                 class="text-center mt-1"
@@ -278,13 +279,14 @@
                                 <strong class="h4 text-success"
                                   >{{
                                     Number(
-                                      total_approved_school || 95
+                                      teacher_analytics && teacher_analytics.SeniorInitiated 
                                     ).toLocaleString()
                                   }}
                                   out of
                                   {{
                                     Number(
-                                      total_school || 1900
+                                      teacher_analytics && teacher_analytics.totalInitiated 
+                                      
                                     ).toLocaleString()
                                   }}
                                   <span class="text-dark">
@@ -317,7 +319,7 @@
                               <div
                                 class="widget-numbers mt-0 fsize-3 text-success percent"
                               >
-                                {{ total_approved_school_percentage || 10 }}%
+                              {{ Math.floor(teacher_analytics.combinedInitiated / teacher_analytics.totalInitiated * 100)}}%
                               </div>
                             </div>
                             <div class="widget-content-right w-100 mt-2">
@@ -327,13 +329,13 @@
                                   style="background: #735087 !important"
                                   role="progressbar"
                                   :aria-valuenow="
-                                    total_approved_school_percentage || 10 + '%'
+                                    teacher_analytics && teacher_analytics.combinedInitiated
                                   "
                                   aria-valuemin="0"
                                   aria-valuemax="100"
-                                  :style="'width:' + 10 + '%'"
+                                   :style="{ width: (teacher_analytics.combinedInitiated / teacher_analytics.totalInitiated * 100) + '%' }"
                                 ></div>
-                                <!-- total_approved_school_percentage || -->
+                                <!--  -->
                               </div>
                               <span
                                 class="text-center mt-1"
@@ -342,13 +344,13 @@
                                 <strong class="h4 text-success"
                                   >{{
                                     Number(
-                                      total_approved_school || 95
+                                      teacher_analytics && teacher_analytics.combinedInitiated 
                                     ).toLocaleString()
                                   }}
                                   out of
                                   {{
                                     Number(
-                                      total_school || 1900
+                                      teacher_analytics && teacher_analytics.totalInitiated 
                                     ).toLocaleString()
                                   }}
                                   <span class="text-dark">
@@ -693,7 +695,7 @@ export default {
       axios
         .post(uri, { filters: filters })
         .then((res) => {
-          this.teacher_analytics = res.data.data;
+          this.teacher_analytics = res.data;
         })
         .catch((err) => {})
         .finally(() => {
