@@ -692,7 +692,7 @@ class RegistrationController extends Controller
                     $join->on('h.holiday_date', '=', 'attendances.date')
                         ->where('h.session_term_id', '=', $request->filters['session_term_id']);
                 })
-                ->select('attendances.*', 'h.*', 'h.id as holiday_id', 'attendances.id as id');
+                ->select('attendances.*', 'h.*', 'h.id as holiday_id', 'attendances.id as id')->orderBy('attendances.date', 'asc');
         }])
             ->with(['user' => function ($user) {
                 $user->orderBy('lname', 'asc');
