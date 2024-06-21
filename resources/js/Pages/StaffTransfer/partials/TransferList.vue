@@ -300,18 +300,21 @@
                             </div>
 
                             <div>
-                                  <button
-                                    type="button"
-                                    tabindex="0"
-                                    class="dropdown-item"
-                                    @click="$bvModal.show('treat-transfer')"
-                                  >
-                                    <i
-                                      class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                                    ></i>
-                                    <span>Treat Transfer</span>
-                                  </button>
-                                </div>
+                              <button
+                                type="button"
+                                tabindex="0"
+                                class="dropdown-item"
+                                @click="
+                                  $bvModal.show('treat-transfer');
+                                  staff_no = user;
+                                "
+                              >
+                                <i
+                                  class="pe-7s-note icon-gradient bg-grow-early mr-2"
+                                ></i>
+                                <span>Treat Transfer</span>
+                              </button>
+                            </div>
                           </b-dropdown>
                         </div>
                       </td>
@@ -341,8 +344,8 @@
     <b-modal id="treat-transfer" size="xl" hide-footer title="Treat Transfer">
       <TreatTransfer
         :my_modal="this.$bvModal"
+        :staff_no="staff_no"
         @transfer-created="getTransferList()"
-
       />
     </b-modal>
     <!-- END Transfer TEACHER  Modal -->
@@ -365,8 +368,10 @@ export default {
     VueElementLoading,
     Pagination,
     toastr,
-    TreatTransfer
+    TreatTransfer,
   },
+  props: ["my_modal", "data", "staff_no"],
+
   data: () => ({
     heading: "TEACHER TRANSFER",
     subheading: "Transfer Teachers to other schools",
@@ -380,6 +385,7 @@ export default {
     school_type: {},
     sessions: {},
     schools_data: {},
+    staff_no: {},
   }),
   methods: {
     closeMe() {

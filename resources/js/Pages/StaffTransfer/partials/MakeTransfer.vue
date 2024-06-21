@@ -581,6 +581,23 @@
                                   <span>Initiate Transfer</span>
                                 </button>
                               </div>
+                              <div>
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="
+                                    $bvModal.show('make-transfer2');
+                                    staff_no = tch.userid;
+                                    staff_detail = tch;
+                                  "
+                                >
+                                  <i
+                                    class="pe-7s-note icon-gradient bg-grow-early mr-2"
+                                  ></i>
+                                  <span>Initiate Transfer 2 </span>
+                                </button>
+                              </div>
                             </b-dropdown>
                           </div>
                         </td>
@@ -620,6 +637,7 @@
       <Transfer2
         :my_modal="this.$bvModal"
         :staff_no="staff_no"
+        :staff_detail="staff_detail"
         @transfer-created="getPaginatedTeachers()"
       />
     </b-modal>
@@ -638,6 +656,7 @@ import vSelect from "vue-select";
 import Pagination from "@/Layout/Components/Pagination";
 export default {
   components: {
+    Transfer2,
     Transfer,
     Transfer2,
     toastr,
@@ -673,6 +692,7 @@ export default {
     teacher_analytics: {},
     analytics: {},
     school_analytics: {},
+    staff_detail: {},
   }),
   methods: {
     getSchoolType() {

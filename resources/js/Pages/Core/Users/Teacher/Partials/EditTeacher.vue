@@ -76,7 +76,12 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Date Of Birth</span>
               </div>
-              <input type="date" class="form-control" v-model="form.dob" required />
+              <input
+                type="date"
+                class="form-control"
+                v-model="form.dob"
+                required
+              />
             </div>
             <!-- <small class="text-danger" v-if="errors">{{
               errors.dob
@@ -284,26 +289,35 @@
           </div>
 
           <div class="col-md-6 mt-3 mb-3">
-              <div class="input-group">
-                  <div class="input-group-prepend">
-                      <span class="input-group-text">Staff Status</span>
-                  </div>
-                  <select name="" class="form-control custom-select" v-model="form.staff_status" required>
-                      <option value="">--Select--</option>
-                      <option value="active">Active</option>
-                      <option value="retired">Retired</option>
-                      <option value="inactive">Inactive</option>
-                      <option value="suspended">Suspended</option>
-                      <option value="dead">Dead</option>
-                      <option value="transferred">Transferred</option>
-                      <option value="suspended">Suspended</option>
-                      <option value="withdrawn from service">Withdrawn from service</option>
-                      <option value="sacked">Sacked</option>
-                      <option value="voluntary retirement">Voluntary Retirement</option>
-                      <option value="leave of absence">Leave Of Absence</option>
-                      <option value="resigned">Resigned</option>
-                  </select>
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Staff Status</span>
               </div>
+              <select
+                name=""
+                class="form-control custom-select"
+                v-model="form.staff_status"
+                required
+              >
+                <option value="">--Select--</option>
+                <option value="active">Active</option>
+                <option value="retired">Retired</option>
+                <option value="inactive">Inactive</option>
+                <option value="suspended">Suspended</option>
+                <option value="dead">Dead</option>
+                <option value="transferred">Transferred</option>
+                <option value="suspended">Suspended</option>
+                <option value="withdrawn from service">
+                  Withdrawn from service
+                </option>
+                <option value="sacked">Sacked</option>
+                <option value="voluntary retirement">
+                  Voluntary Retirement
+                </option>
+                <option value="leave of absence">Leave Of Absence</option>
+                <option value="resigned">Resigned</option>
+              </select>
+            </div>
           </div>
 
           <div class="row">
@@ -360,6 +374,18 @@
                     </select>
                   </div>
                 </div>
+                <div class="col-md-4 col-12 mb-3 mobile_padding">
+                  <div class="input-group">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text">Institution</span>
+                    </div>
+                    <input
+                      type="text"
+                      class="form-control"
+                      v-model="inp.institution_name"
+                    />
+                  </div>
+                </div>
                 <div class="col-md-4 col-12 mobile_padding">
                   <div class="input-group">
                     <div class="input-group-prepend">
@@ -405,12 +431,7 @@
                     v-if="i > 0"
                     type="button"
                     @click="removeSearchResult(i, searchInputs)"
-                    class="
-                      d-block d-md-none d-lg-none
-                      btn btn-danger
-                      mt-1
-                      fa fa-trash
-                    "
+                    class="d-block d-md-none d-lg-none btn btn-danger mt-1 fa fa-trash"
                   ></button>
                 </div>
               </div>
@@ -607,8 +628,8 @@ export default {
         "date_posted_to_school",
         this.form.date_posted_to_school
       );
-      form_data.append("staff_status",this.form.staff_status);
-      
+      form_data.append("staff_status", this.form.staff_status);
+
       form_data.append("qualifications", JSON.stringify(this.searchInputs));
       axios
         .post(this.route("core.users.teachers.update_teacher"), form_data)
@@ -730,15 +751,18 @@ export default {
         return {
           qualification: el.qualification_id,
           qualification_date: el.year,
+          institution_name: el.institution_name,
           is_highest: el.is_highest == "yes" ? true : false,
         };
       });
       let ind = this.searchInputs.map((el) => el.is_highest).indexOf(true);
       //    this.runProcess(ind)
     } else {
-      this.searchInputs = [{ qualification: "", qualification_date: "" }];
+      this.searchInputs = [
+        { qualification: "", qualification_date: "", institution_name: "" },
+      ];
     }
-    this.form.state_id = this.data.lga.state_id;
+    this.form.state_id = this.data && this.data.lga.state_id;
   },
 };
 </script>
