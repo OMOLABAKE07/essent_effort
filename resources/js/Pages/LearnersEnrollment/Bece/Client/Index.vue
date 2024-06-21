@@ -88,6 +88,44 @@
               Upload Result
             </button>
           </div>
+          <!-- attendance button -->
+
+          <div
+            class="card bg-secondary widget-chart"
+            v-if="
+              $page.props.auth.school.school_category == 'private' &&
+              applicantsCount &&
+              countIsPaid.length > 0
+            "
+          >
+            <button
+              class="btn btn-success px-0 btn-block"
+              @click="downloadExcelAttendance"
+            >
+              <i class="pe-7s-cloud-download"></i>
+              <span v-if="Dloading" class="fa fa-spinner fa-spin fa-2x"></span>
+              <span v-else style="font-size: 12px">
+                Download Attendance Template
+              </span>
+            </button>
+          </div>
+
+          <div
+            class="card bg-secondary widget-chart"
+            v-if="$page.props.auth.school.school_category != 'private'"
+          >
+            <button
+              class="btn btn-success px-0 btn-block"
+              @click="downloadExcelAttendance"
+            >
+              <i class="pe-7s-cloud-download"></i>
+              <span v-if="Dloading" class="fa fa-spinner fa-spin fa-2x"></span>
+              <span v-else style="font-size: 12px">
+                Download Attendance Template
+              </span>
+            </button>
+          </div>
+          <!-- end attendance -->
         </div>
         <div class="col-sm-10">
           <div class="mb-3 card">
@@ -912,6 +950,60 @@ export default {
           this.Dloading = true;
           axios({
             url: route("learners_enrollment.bece.client.downloadTemplate"),
+            method: "post",
+            data: {
+              applicantData: this.applicants,
+              school_id: this.$page.props.auth.school.id,
+              admId: this.admission ? this.admission : this.admissions.id,
+            },
+            responseType: "blob",
+          })
+            .then((response) => {
+              var fileURL = window.URL.createObjectURL(
+                new Blob([response.data])
+              );
+              var fileLink = document.createElement("a");
+
+              fileLink.href = fileURL;
+              fileLink.setAttribute(
+                "download",
+                this.$page.props.active_session.session.session_name +
+                  "_" +
+                  this.$page.props.auth.school.school_name +
+                  "_BECE_result_template.xlsx"
+              );
+              document.body.appendChild(fileLink);
+
+              fileLink.click();
+              this.Dloading = false;
+            })
+            .finally(() => {
+              this.Dloading = false;
+            });
+        } else {
+          this.$swal("Cancelled", "Operation Cancelled", "info");
+        }
+      });
+
+      //<!-- ///// -->
+    },
+    downloadExcelAttendance() {
+      this.$swal({
+        icon: "info",
+        title: "Download Student Excel template",
+        text: "Are you sure you are done generating all applicants Bece Code?",
+        showCancelButton: true,
+        confirmButtonText: "Yes Continue!",
+        cancelButtonText: "No, Exit!",
+        cancelButtonColor: "#d92550",
+        showCloseButton: true,
+      }).then((result) => {
+        if (result.value) {
+          this.Dloading = true;
+          axios({
+            url: route(
+              "learners_enrollment.bece.client.downloadAttendanceTemplate"
+            ),
             method: "post",
             data: {
               applicantData: this.applicants,
