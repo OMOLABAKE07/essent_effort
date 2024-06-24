@@ -298,6 +298,20 @@
                                 <!-- <span >No Action</span> -->
                               </button>
                             </div>
+
+                            <div>
+                                  <button
+                                    type="button"
+                                    tabindex="0"
+                                    class="dropdown-item"
+                                    @click="$bvModal.show('treat-transfer')"
+                                  >
+                                    <i
+                                      class="pe-7s-note icon-gradient bg-grow-early mr-2"
+                                    ></i>
+                                    <span>Treat Transfer</span>
+                                  </button>
+                                </div>
                           </b-dropdown>
                         </div>
                       </td>
@@ -323,12 +337,21 @@
         @transfer-created="getTransferList()"
       />
     </b-modal>
+
+    <b-modal id="treat-transfer" size="xl" hide-footer title="Treat Transfer">
+      <TreatTransfer
+        :my_modal="this.$bvModal"
+        @transfer-created="getTransferList()"
+
+      />
+    </b-modal>
     <!-- END Transfer TEACHER  Modal -->
   </div>
 </template>
 
 <script>
 import Transfer from "./Transfer";
+import TreatTransfer from "./TreatTransfer";
 import toastr from "toastr";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
@@ -342,6 +365,7 @@ export default {
     VueElementLoading,
     Pagination,
     toastr,
+    TreatTransfer
   },
   data: () => ({
     heading: "TEACHER TRANSFER",
@@ -358,6 +382,10 @@ export default {
     schools_data: {},
   }),
   methods: {
+    closeMe() {
+      this.$bvModal.hide("treat-transfer");
+    },
+
     getNextPage(k) {
       this.getTransferList(k);
     },

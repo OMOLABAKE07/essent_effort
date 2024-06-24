@@ -611,12 +611,25 @@
         @transfer-created="getPaginatedTeachers()"
       />
     </b-modal>
+    <b-modal
+      id="make-transfer2"
+      size="xl"
+      hide-footer
+      title="Initiate Transfer2"
+    >
+      <Transfer2
+        :my_modal="this.$bvModal"
+        :staff_no="staff_no"
+        @transfer-created="getPaginatedTeachers()"
+      />
+    </b-modal>
     <!-- END Transfer TEACHER  Modal -->
   </div>
 </template>
 
 <script>
 import Transfer from "./Transfer";
+import Transfer2 from "./Transfer2";
 import toastr from "toastr";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import VueElementLoading from "vue-element-loading";
@@ -626,6 +639,7 @@ import Pagination from "@/Layout/Components/Pagination";
 export default {
   components: {
     Transfer,
+    Transfer2,
     toastr,
     Pagination,
     "font-awesome-icon": FontAwesomeIcon,
