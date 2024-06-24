@@ -51,7 +51,7 @@ class StaffTransferController extends Controller
             )
             ->first();
         $user_id = User::where('userid', $teacher_id)->first()->id;
-        $currentYear = Carbon::now()->year;
+        $currentDate = Carbon::now()->format('Y-m-d');
         $trasfer_details = StaffTransfer::join('users', 'users.id', 'staff_transfers.user_id')
             ->leftjoin('teacher_qualifications as teacher_qualification', 'teacher_qualification.user_id', 'staff_transfers.user_id')
             ->leftjoin('qualifications as qualification', 'qualification.id', 'teacher_qualification.qualification_id')
@@ -81,6 +81,7 @@ class StaffTransferController extends Controller
                 'users.updated_at',
                 'users.address',
                 'users.id',
+                'tch.date_of_first_appointment',
                 'old_school.id as prev_sch_id',
                 'old_school.school_name as prev_sch_name',
                 'old_school.school_code as prev_sch_code',
@@ -99,12 +100,14 @@ class StaffTransferController extends Controller
                 'teachers_specialization.name as subject_expertise',
                 'teacher_qualification.year as active_year',
                 'teacher_qualification.institution_name as institution_name',
-                DB::raw("{$currentYear} - teacher_qualification.year as years_of_activity"),
+                DB::raw("FLOOR(DATEDIFF('$currentDate', tch.date_of_first_appointment) / 365) as years_of_activity"),
                 'qualification.name as qualification_name'
 
             )
             ->where(['staff_transfers.user_id' => $user_id, 'staff_transfers.status' => 'approved'])
             ->get();
+        // dd($trasfer_details);
+
 
         return response()->json([
             'status' => "true",
@@ -148,12 +151,12 @@ class StaffTransferController extends Controller
     public function get_transfer_list(Request $request)
     {
 
-        $currentYear = Carbon::now()->year;
+        $currentDate = Carbon::now()->format('Y-m-d');
         $trasfer_list = StaffTransfer::join('users', 'users.id', 'staff_transfers.user_id')
-            ->join('teacher_qualifications as teacher_qualification', 'teacher_qualification.user_id', 'staff_transfers.user_id')
-            ->join('qualifications as qualification', 'qualification.id', 'teacher_qualification.qualification_id')
-            ->join('teachers as tch', 'tch.user_id', 'teacher_qualification.user_id')
-            ->join('teachers_specializations as teachers_specialization', 'teachers_specialization.id', 'tch.specialization_id')
+            ->leftjoin('teacher_qualifications as teacher_qualification', 'teacher_qualification.user_id', 'staff_transfers.user_id')
+            ->leftjoin('qualifications as qualification', 'qualification.id', 'teacher_qualification.qualification_id')
+            ->leftjoin('teachers as tch', 'tch.user_id', 'teacher_qualification.user_id')
+            ->leftjoin('teachers_specializations as teachers_specialization', 'teachers_specialization.id', 'tch.specialization_id')
             ->join('schools as old_school', 'old_school.id', 'staff_transfers.old_school')
             ->join('schools as new_school', 'new_school.id', 'staff_transfers.new_school')
             ->join('state_lgas as lga', 'lga.id', 'old_school.state_lga_id')
@@ -171,7 +174,9 @@ class StaffTransferController extends Controller
                 'users.userid',
                 'users.sex',
                 'users.dob',
+                'users.dob as user_dob',
                 'users.image',
+                'users.image as user_image',
                 'users.lga_id',
                 'users.religion',
                 'users.created_at',
@@ -198,7 +203,7 @@ class StaffTransferController extends Controller
                 'teachers_specialization.name as subject_expertise',
                 'teacher_qualification.year as active_year',
                 'teacher_qualification.institution_name as institution_name',
-                DB::raw("{$currentYear} - teacher_qualification.year as years_of_activity"),
+                DB::raw("FLOOR(DATEDIFF('$currentDate', tch.date_of_first_appointment) / 365) as years_of_activity"),
                 'qualification.name as qualification_name'
             );
 

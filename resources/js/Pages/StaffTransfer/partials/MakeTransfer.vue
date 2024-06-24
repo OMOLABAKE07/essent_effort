@@ -639,18 +639,18 @@
       </div>
     </div>
     <!-- Transfer TEACHER  Modal -->
-    <b-modal id="make-transfer" size="lg" hide-footer title="Initiate Transfer">
+    <!-- <b-modal id="make-transfer" size="lg" hide-footer title="Initiate Transfer">
       <Transfer
         :my_modal="this.$bvModal"
         :staff_no="staff_no"
         @transfer-created="getPaginatedTeachers()"
       />
-    </b-modal>
+    </b-modal> -->
     <b-modal
       id="make-transfer2"
       size="xl"
       hide-footer
-      title="Initiate Transfer2"
+      title="Initiate Transfer"
     >
       <Transfer2
         :my_modal="this.$bvModal"
@@ -664,7 +664,7 @@
 </template>
 
 <script>
-import Transfer from "./Transfer";
+// import Transfer from "./Transfer";
 import Transfer2 from "./Transfer2";
 import toastr from "toastr";
 import { library } from "@fortawesome/fontawesome-svg-core";
@@ -674,8 +674,7 @@ import vSelect from "vue-select";
 import Pagination from "@/Layout/Components/Pagination";
 export default {
   components: {
-    Transfer2,
-    Transfer,
+    // Transfer,
     Transfer2,
     toastr,
     Pagination,

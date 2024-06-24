@@ -14,7 +14,7 @@
               <div class="card-body pt-0">
                 <div class="text-center">
                   <img
-                    :src="form.image"
+                  :src="form.user_image"
                     alt="individual image"
                     style="width: 50px; height: 50px; border-radius: 100%"
                   />
@@ -27,9 +27,7 @@
                     <span class="light-text">{{ form.userid }}</span>
                   </p>
                   <p class="text-center mb-0" style="word-spacing: 5px">
-                    {{
-                      (form.dob == null ? "Nill" : form.dob) + " " + form.sex
-                    }}
+                    {{ form.user_dob == null ? "Nill" : form.user_dob }} {{ form.sex }}
                   </p>
                 </div>
                 <hr />
@@ -448,6 +446,7 @@ export default {
   },
 
   methods: {
+    
     getDetails(teacher_id) {
       this.searchLoading = true;
       this.tableStatus = false;
@@ -508,11 +507,13 @@ export default {
             .then((res) => {
               this.loading = false;
               toastr.success("Transfer Approved Successfully");
-              this.getTransferList();
+          this.$emit("transfer-treated");
+
+              this.closeMe()
             })
             .catch((err) => {
               this.loading = false;
-              toastr.error("Unable approve transfer");
+              // toastr.error("Unable approve transfer");
             })
             .finally(() => {
               this.loading = false;
@@ -522,6 +523,9 @@ export default {
           this.loading = false;
         }
       });
+    },
+    closeMe() {
+      this.my_modal.hide("treat-transfer");
     },
 
     declineTransfer(data) {
@@ -547,12 +551,15 @@ export default {
             .post(url)
             .then((res) => {
               this.loading = false;
-              this.getTransferList();
               toastr.success("Transfer declined Successfully");
+          this.$emit("transfer-treated");
+
+              this.closeMe()
+              
             })
             .catch((err) => {
               this.loading = false;
-              toastr.error("Unable to decline transfer");
+              // toastr.error("Unable to decline transfer");
             })
             .finally(() => {
               this.loading = false;
@@ -563,6 +570,7 @@ export default {
         }
       });
     },
+    
   },
   mounted() {
     this.form = this.staff_no;

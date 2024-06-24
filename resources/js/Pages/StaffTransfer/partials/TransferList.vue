@@ -393,7 +393,7 @@
       <TreatTransfer
         :my_modal="this.$bvModal"
         :staff_no="staff_no"
-        @transfer-created="getTransferList()"
+        @transfer-treated="getTransferList()"
       />
     </b-modal>
     <!-- END Transfer TEACHER  Modal -->
@@ -427,14 +427,14 @@ export default {
     loading: false,
     currentTab: "tab1",
     transfer_list: {},
-    my_modal: Object,
+    // my_modal: Object,
     lgas: {},
     filters: {},
     school_type: {},
     sessions: {},
     schools_data: {},
     teacher_analytics: {},
-    staff_no: {},
+    // staff_no: {},
   }),
   methods: {
     closeMe() {
