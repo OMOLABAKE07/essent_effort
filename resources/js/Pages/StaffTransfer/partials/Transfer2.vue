@@ -475,12 +475,13 @@ export default {
   methods: {
     createTransfer() {
       this.loading = true;
-      let url = this.route("staff_transfer.createTransfer", {
-        teacher_data: this.teacher_data,
-        school_select: this.school_select,
-      });
+      let url = this.route("staff_transfer.createTransfer");
       axios
-        .post(url, this.form)
+        .post(url, {
+          teacher_data: this.teacher_data,
+          school_select: this.school_select,
+          fordata: this.form,
+        })
         .then((res) => {
           this.loading = false;
           toastr.success("Transfer made Successfully");

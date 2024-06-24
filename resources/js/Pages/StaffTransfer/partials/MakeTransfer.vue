@@ -565,7 +565,7 @@
                               <span slot="button-content">
                                 <font-awesome-icon icon="th" />
                               </span>
-                              <div>
+                              <!-- <div>
                                 <button
                                   type="button"
                                   tabindex="0"
@@ -580,7 +580,7 @@
                                   ></i>
                                   <span>Initiate Transfer</span>
                                 </button>
-                              </div>
+                              </div> -->
                               <div>
                                 <button
                                   type="button"
@@ -595,7 +595,7 @@
                                   <i
                                     class="pe-7s-note icon-gradient bg-grow-early mr-2"
                                   ></i>
-                                  <span>Initiate Transfer 2 </span>
+                                  <span>Initiate Transfer </span>
                                 </button>
                               </div>
                             </b-dropdown>
