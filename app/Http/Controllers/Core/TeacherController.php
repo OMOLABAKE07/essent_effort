@@ -320,6 +320,91 @@ class TeacherController extends Controller
         ]);
     }
 
+    public function TreatTeacherAnalytics(Request $request)
+    {
+         // query to fetch all the total trasnfer initiated Teacher transfer
+        $TeachersIniatedCounts = StaffTransfer::join('users', 'staff_transfers.user_id', '=', 'users.id')
+            ->join('schools', 'staff_transfers.new_school', '=', 'schools.id')
+            ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
+            ->select(
+                DB::raw('COUNT(CASE WHEN school_types.id = 1 THEN 1 END) as primary_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 2 THEN 1 END) as junior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 3 THEN 1 END) as senior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 4 THEN 1 END) as combined_school_teachers'),
+                DB::raw('COUNT(*) as total_active_teachers')
+            )
+            // ->where('teachers.status', '=', 'active')
+            ->first();
+
+        $primaryInitiated = $TeachersIniatedCounts->primary_school_teachers;
+        $combinedInitiated = $TeachersIniatedCounts->combined_school_teachers;
+        $SeniorInitiated = $TeachersIniatedCounts->senior_school_teachers;
+        $JuniorInitiated = $TeachersIniatedCounts->junior_school_teachers;
+        $totalInitiated = $TeachersIniatedCounts->total_active_teachers;
+
+         // query to fetch all the approved Teacher transfer
+        $approvedTeacher = StaffTransfer::join('users', 'staff_transfers.user_id', '=', 'users.id')
+            ->join('schools', 'staff_transfers.new_school', '=', 'schools.id')
+            ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
+            ->where('staff_transfers.status', 'approved') 
+            ->select(
+                DB::raw('COUNT(CASE WHEN school_types.id = 1 THEN 1 END) as primary_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 2 THEN 1 END) as junior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 3 THEN 1 END) as senior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 4 THEN 1 END) as combined_school_teachers'),
+                DB::raw('COUNT(*) as total_active_teachers')
+            )
+            ->first();
+
+        $approvedPrimary = $approvedTeacher->primary_school_teachers;
+        $approvedCombined = $approvedTeacher->combined_school_teachers;
+        $approvedSenior = $approvedTeacher->senior_school_teachers;
+        $approvedJunior = $approvedTeacher->junior_school_teachers;
+        $approvedTotal = $approvedTeacher->total_active_teachers;
+
+        // query to fetch all the pending Teacher transfer
+        $pendingTeacher = StaffTransfer::join('users', 'staff_transfers.user_id', '=', 'users.id')
+            ->join('schools', 'staff_transfers.new_school', '=', 'schools.id')
+            ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
+            ->where('staff_transfers.status', 'pending') 
+            ->select(
+                DB::raw('COUNT(CASE WHEN school_types.id = 1 THEN 1 END) as primary_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 2 THEN 1 END) as junior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 3 THEN 1 END) as senior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 4 THEN 1 END) as combined_school_teachers'),
+                DB::raw('COUNT(*) as total_active_teachers')
+            )
+            ->first();
+
+        $pendingPrimary = $pendingTeacher->primary_school_teachers;
+        $pendingCombined = $pendingTeacher->combined_school_teachers;
+        $pendingSenior = $pendingTeacher->senior_school_teachers;
+        $pendingJunior = $pendingTeacher->junior_school_teachers;
+        $pendingTotal = $pendingTeacher->total_active_teachers;
+        
+
+
+        return response()->json([
+            'primaryInitiated' => $primaryInitiated,
+            'combinedInitiated' => $combinedInitiated,
+            'SeniorInitiated' => $SeniorInitiated,
+            'JuniorInitiated' => $JuniorInitiated,
+            'totalInitiated' => $totalInitiated,
+
+            'approvedPrimary' => $approvedPrimary,
+            'approvedCombined'=> $approvedCombined,
+            'approvedSenior'=> $approvedSenior,
+            'approvedJunior' => $approvedJunior,
+            'approvedTotal' => $approvedTotal,
+
+            'pendingPrimary' => $pendingPrimary,
+            'pendingCombined'=> $pendingCombined,
+            'pendingSenior'=> $pendingSenior,
+            'pendingJunior' => $pendingJunior,
+            'pendingTotal' => $pendingTotal
+        ]);
+    }
+
     public function getPaginatedTeachers(Request $request)
     {
         // dd($request->filters);

@@ -35,21 +35,21 @@
                 >
                   <div class="cosl-md-4 ml-2 mr-0">
                     <div class="card mb-3 widget-chart widget-chart2 text-left">
-                      <div class="widget-chart-content">
+                      <div class="widget-chart-content p-2">
                         <div class="widget-chart-flex">
-                          <div class="widget-title">
-                            <span class="text-dark text-center">
+                          <div class="widget-title" style="padding-right: 20px">
+                            <span class=" text-center" style="color: #969ABE !important; font-weight: 700 !important;">
                               Active Teachers
                             </span>
                             <span
-                              class="widget-numbers text-dark text-center acttxt"
+                              class="widget-numbers text-dark text-center acttxt" style="font-weight: 800 !important; font-size: 12px !important"
                             >
                               {{ teacher_analytics && teacher_analytics.total}}
                             </span>
                           </div>
                           <div
                             class="widget-subtitle opacity-7 pl-3"
-                            style="border-left: 1px solid black"
+                            style="border-left: 1px solid black; padding-left: 20px"
                           >
                             <span>
                               Pry. -
@@ -90,7 +90,7 @@
                             <span>
                               Cmb. -
                               <span
-                                class="ml-3 text-right text-danger"
+                                class="ml-2 text-right text-danger"
                                 style="font-weight: 500; font-size: 12px"
                               >
                                 {{
@@ -107,7 +107,7 @@
                     <div
                       class="card-shadow mb-3 widget-chart widget-chart2 text-left card"
                     >
-                      <div class="widget-content p-0 w-100">
+                      <div class="widget-content p-0 pr-1">
                         <div class="widget-content-outer">
                           <div
                             class="widget-content-left fsize-1 mb-3 border-botom pt-4"
@@ -144,8 +144,11 @@
                                 
                               </div>
                               <span class="mt-1" style="display: inline-block">
-                                <strong class="h4 text-success"
-                                  >{{
+                                <span class="h4 text-success"
+                                  >
+                                  <i style="color: #D3B5B5;">
+
+                                  {{
                                     Number(
                                       teacher_analytics && teacher_analytics.primaryInitiated 
                                     ).toLocaleString()
@@ -156,10 +159,11 @@
                                       teacher_analytics && teacher_analytics.totalInitiated 
                                     ).toLocaleString()
                                   }}
+                                  </i>
                                   <span class="text-dark">
                                     Total transfer initiated
                                   </span>
-                                </strong>
+                                </span>
                               </span>
                             </div>
                           </div>
@@ -171,7 +175,7 @@
                     <div
                       class="card-shadow mb-3 widget-chart widget-chart2 text-left card"
                     >
-                      <div class="widget-content p-0 w-100">
+                      <div class="widget-content p-0 pr-1">
                         <div class="widget-content-outer">
                           <div
                             class="widget-content-left fsize-1 mb-3 border-botom pt-4"
@@ -210,8 +214,11 @@
                                 class="text-center mt-1"
                                 style="display: inline-block"
                               >
-                                <strong class="h4 text-success"
-                                  >{{
+                                <span class="h4 text-success"
+                                  >
+                                  <i style="color: #D3B5B5;">
+
+                                  {{
                                     Number(
                                       teacher_analytics && teacher_analytics.JuniorInitiated 
                                     ).toLocaleString()
@@ -222,10 +229,11 @@
                                       teacher_analytics && teacher_analytics.totalInitiated 
                                     ).toLocaleString()
                                   }}
+                                  </i>
                                   <span class="text-dark">
                                     Total transfer initiated
                                   </span>
-                                </strong>
+                                </span>
                               </span>
                             </div>
                           </div>
@@ -237,7 +245,7 @@
                     <div
                       class="card-shadow mb-3 widget-chart widget-chart2 text-left card"
                     >
-                      <div class="widget-content p-0 w-100">
+                      <div class="widget-content p-0  pr-1">
                         <div class="widget-content-outer">
                           <div
                             class="widget-content-left fsize-1 mb-3 border-botom pt-4"
@@ -276,8 +284,11 @@
                                 class="text-center mt-1"
                                 style="display: inline-block"
                               >
-                                <strong class="h4 text-success"
-                                  >{{
+                                <span class="h4 text-success"
+                                  >
+                                  <i style="color: #D3B5B5;">
+
+                                  {{
                                     Number(
                                       teacher_analytics && teacher_analytics.SeniorInitiated 
                                     ).toLocaleString()
@@ -289,10 +300,11 @@
                                       
                                     ).toLocaleString()
                                   }}
+                                  </i>
                                   <span class="text-dark">
                                     Total transfer initiated
                                   </span>
-                                </strong>
+                                </span>
                               </span>
                             </div>
                           </div>
@@ -304,7 +316,7 @@
                     <div
                       class="card-shadow mb-3 widget-chart widget-chart2 text-left card"
                     >
-                      <div class="widget-content p-0 w-100">
+                      <div class="widget-content p-0 pr-1">
                         <div class="widget-content-outer">
                           <div
                             class="widget-content-left fsize-1 mb-3 border-botom pt-4"
@@ -341,8 +353,11 @@
                                 class="text-center mt-1"
                                 style="display: inline-block"
                               >
-                                <strong class="h4 text-success"
-                                  >{{
+                                <span class="h4 text-successg"
+                                  >
+                                  <i style="color: #D3B5B5;">
+
+                                  {{
                                     Number(
                                       teacher_analytics && teacher_analytics.combinedInitiated 
                                     ).toLocaleString()
@@ -353,10 +368,11 @@
                                       teacher_analytics && teacher_analytics.totalInitiated 
                                     ).toLocaleString()
                                   }}
+                                  </i>
                                   <span class="text-dark">
                                     Total transfer initiated
                                   </span>
-                                </strong>
+                                </span>
                               </span>
                             </div>
                           </div>
