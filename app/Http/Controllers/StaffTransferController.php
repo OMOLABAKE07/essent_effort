@@ -10,6 +10,7 @@ use App\Models\StaffTransfer;
 use App\Models\Teacher;
 use App\Models\TeacherSchool;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -50,7 +51,12 @@ class StaffTransferController extends Controller
             )
             ->first();
         $user_id = User::where('userid', $teacher_id)->first()->id;
+        $currentYear = Carbon::now()->year;
         $trasfer_details = StaffTransfer::join('users', 'users.id', 'staff_transfers.user_id')
+            ->leftjoin('teacher_qualifications as teacher_qualification', 'teacher_qualification.user_id', 'staff_transfers.user_id')
+            ->leftjoin('qualifications as qualification', 'qualification.id', 'teacher_qualification.qualification_id')
+            ->leftjoin('teachers as tch', 'tch.user_id', 'teacher_qualification.user_id')
+            ->leftjoin('teachers_specializations as teachers_specialization', 'teachers_specialization.id', 'tch.specialization_id')
             ->join('schools as old_school', 'old_school.id', 'staff_transfers.old_school')
             ->join('schools as new_school', 'new_school.id', 'staff_transfers.new_school')
             ->join('state_lgas as lga', 'lga.id', 'old_school.state_lga_id')
@@ -89,7 +95,13 @@ class StaffTransferController extends Controller
                 'new_sch_type.type as new_sch_type',
                 'sessions.session_name',
                 'staff_transfers.status',
-                'staff_transfers.id as staff_transfers_id'
+                'staff_transfers.id as staff_transfers_id',
+                'teachers_specialization.name as subject_expertise',
+                'teacher_qualification.year as active_year',
+                'teacher_qualification.institution_name as institution_name',
+                DB::raw("{$currentYear} - teacher_qualification.year as years_of_activity"),
+                'qualification.name as qualification_name'
+
             )
             ->where(['staff_transfers.user_id' => $user_id, 'staff_transfers.status' => 'approved'])
             ->get();
@@ -135,7 +147,13 @@ class StaffTransferController extends Controller
     }
     public function get_transfer_list(Request $request)
     {
+
+        $currentYear = Carbon::now()->year;
         $trasfer_list = StaffTransfer::join('users', 'users.id', 'staff_transfers.user_id')
+            ->join('teacher_qualifications as teacher_qualification', 'teacher_qualification.user_id', 'staff_transfers.user_id')
+            ->join('qualifications as qualification', 'qualification.id', 'teacher_qualification.qualification_id')
+            ->join('teachers as tch', 'tch.user_id', 'teacher_qualification.user_id')
+            ->join('teachers_specializations as teachers_specialization', 'teachers_specialization.id', 'tch.specialization_id')
             ->join('schools as old_school', 'old_school.id', 'staff_transfers.old_school')
             ->join('schools as new_school', 'new_school.id', 'staff_transfers.new_school')
             ->join('state_lgas as lga', 'lga.id', 'old_school.state_lga_id')
@@ -160,6 +178,7 @@ class StaffTransferController extends Controller
                 'users.updated_at',
                 'users.address',
                 'users.id',
+                'users.id as uu_id',
                 'old_school.id as prev_sch_id',
                 'old_school.school_name as prev_sch_name',
                 'old_school.school_code as prev_sch_code',
@@ -175,7 +194,12 @@ class StaffTransferController extends Controller
                 'sessions.session_name',
                 'sessions.id as session_id',
                 'staff_transfers.status',
-                'staff_transfers.id as staff_transfers_id'
+                'staff_transfers.id as staff_transfers_id',
+                'teachers_specialization.name as subject_expertise',
+                'teacher_qualification.year as active_year',
+                'teacher_qualification.institution_name as institution_name',
+                DB::raw("{$currentYear} - teacher_qualification.year as years_of_activity"),
+                'qualification.name as qualification_name'
             );
 
 

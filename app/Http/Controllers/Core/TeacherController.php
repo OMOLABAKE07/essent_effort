@@ -149,6 +149,7 @@ class TeacherController extends Controller
                 TeacherQualification::create([
                     'user_id' => $last_entry_id,
                     'qualification_id' => $qualification->qualification,
+                    'institution_name' => $qualification->institution_name,
                     'year' => $qualification->qualification_date,
                     'is_highest' => $qualification->is_highest ? 'yes' : 'no'
                 ]);
@@ -674,6 +675,7 @@ class TeacherController extends Controller
                 TeacherQualification::create([
                     'user_id' => $request->id,
                     'qualification_id' => $qualification->qualification,
+                    'institution_name' => $qualification->institution_name,
                     'year' => $qualification->qualification_date,
                     'is_highest' => $qualification->is_highest ? 'yes' : 'no'
                 ]);

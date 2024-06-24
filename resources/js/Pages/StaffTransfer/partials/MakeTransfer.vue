@@ -583,7 +583,7 @@
                               <span slot="button-content">
                                 <font-awesome-icon icon="th" />
                               </span>
-                              <div>
+                              <!-- <div>
                                 <button
                                   type="button"
                                   tabindex="0"
@@ -597,6 +597,23 @@
                                     class="pe-7s-note icon-gradient bg-grow-early mr-2"
                                   ></i>
                                   <span>Initiate Transfer</span>
+                                </button>
+                              </div> -->
+                              <div>
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="
+                                    $bvModal.show('make-transfer2');
+                                    staff_no = tch.userid;
+                                    staff_detail = tch;
+                                  "
+                                >
+                                  <i
+                                    class="pe-7s-note icon-gradient bg-grow-early mr-2"
+                                  ></i>
+                                  <span>Initiate Transfer </span>
                                 </button>
                               </div>
                             </b-dropdown>
@@ -629,12 +646,26 @@
         @transfer-created="getPaginatedTeachers()"
       />
     </b-modal>
+    <b-modal
+      id="make-transfer2"
+      size="xl"
+      hide-footer
+      title="Initiate Transfer2"
+    >
+      <Transfer2
+        :my_modal="this.$bvModal"
+        :staff_no="staff_no"
+        :staff_detail="staff_detail"
+        @transfer-created="getPaginatedTeachers()"
+      />
+    </b-modal>
     <!-- END Transfer TEACHER  Modal -->
   </div>
 </template>
 
 <script>
 import Transfer from "./Transfer";
+import Transfer2 from "./Transfer2";
 import toastr from "toastr";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import VueElementLoading from "vue-element-loading";
@@ -643,7 +674,9 @@ import vSelect from "vue-select";
 import Pagination from "@/Layout/Components/Pagination";
 export default {
   components: {
+    Transfer2,
     Transfer,
+    Transfer2,
     toastr,
     Pagination,
     "font-awesome-icon": FontAwesomeIcon,
@@ -677,6 +710,7 @@ export default {
     teacher_analytics: {},
     analytics: {},
     school_analytics: {},
+    staff_detail: {},
   }),
   methods: {
     getSchoolType() {
