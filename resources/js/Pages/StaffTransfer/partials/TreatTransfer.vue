@@ -361,14 +361,7 @@
           </div>
         </div>
       </div>
-      <div class="d-block text-right card-footer">
-        <button type="button" class="mr-2 text-danger btn btn-link btn-sm">
-          Cancel
-        </button>
-        <!-- <button type="submit" class="btn btn-primary btn-sm">
-          Initiate Transfer
-        </button> -->
-      </div>
+      
     </form>
   </div>
 </template>
