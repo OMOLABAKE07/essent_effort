@@ -10,6 +10,7 @@ use App\Models\StaffTransfer;
 use App\Models\Teacher;
 use App\Models\TeacherSchool;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -50,7 +51,12 @@ class StaffTransferController extends Controller
             )
             ->first();
         $user_id = User::where('userid', $teacher_id)->first()->id;
+        $currentDate = Carbon::now()->format('Y-m-d');
         $trasfer_details = StaffTransfer::join('users', 'users.id', 'staff_transfers.user_id')
+            ->leftjoin('teacher_qualifications as teacher_qualification', 'teacher_qualification.user_id', 'staff_transfers.user_id')
+            ->leftjoin('qualifications as qualification', 'qualification.id', 'teacher_qualification.qualification_id')
+            ->leftjoin('teachers as tch', 'tch.user_id', 'teacher_qualification.user_id')
+            ->leftjoin('teachers_specializations as teachers_specialization', 'teachers_specialization.id', 'tch.specialization_id')
             ->join('schools as old_school', 'old_school.id', 'staff_transfers.old_school')
             ->join('schools as new_school', 'new_school.id', 'staff_transfers.new_school')
             ->join('state_lgas as lga', 'lga.id', 'old_school.state_lga_id')
@@ -75,6 +81,7 @@ class StaffTransferController extends Controller
                 'users.updated_at',
                 'users.address',
                 'users.id',
+                'tch.date_of_first_appointment',
                 'old_school.id as prev_sch_id',
                 'old_school.school_name as prev_sch_name',
                 'old_school.school_code as prev_sch_code',
@@ -89,10 +96,18 @@ class StaffTransferController extends Controller
                 'new_sch_type.type as new_sch_type',
                 'sessions.session_name',
                 'staff_transfers.status',
-                'staff_transfers.id as staff_transfers_id'
+                'staff_transfers.id as staff_transfers_id',
+                'teachers_specialization.name as subject_expertise',
+                'teacher_qualification.year as active_year',
+                'teacher_qualification.institution_name as institution_name',
+                DB::raw("FLOOR(DATEDIFF('$currentDate', tch.date_of_first_appointment) / 365) as years_of_activity"),
+                'qualification.name as qualification_name'
+
             )
             ->where(['staff_transfers.user_id' => $user_id, 'staff_transfers.status' => 'approved'])
             ->get();
+        // dd($trasfer_details);
+
 
         return response()->json([
             'status' => "true",
@@ -133,9 +148,15 @@ class StaffTransferController extends Controller
 
         return response()->json(['status' => "true", "message" => 'Transfer Successfull!!'], 200);
     }
-    public function get_transfer_list(Request $request)
+    public function get_transfer_list_pend(Request $request)
     {
-        $trasfer_list = StaffTransfer::join('users', 'users.id', 'staff_transfers.user_id')
+
+        $currentDate = Carbon::now()->format('Y-m-d');
+        $trasfer_list = StaffTransfer::where('staff_transfers.status', 'pending')->join('users', 'users.id', 'staff_transfers.user_id')
+            ->leftjoin('teacher_qualifications as teacher_qualification', 'teacher_qualification.user_id', 'staff_transfers.user_id')
+            ->leftjoin('qualifications as qualification', 'qualification.id', 'teacher_qualification.qualification_id')
+            ->leftjoin('teachers as tch', 'tch.user_id', 'teacher_qualification.user_id')
+            ->leftjoin('teachers_specializations as teachers_specialization', 'teachers_specialization.id', 'tch.specialization_id')
             ->join('schools as old_school', 'old_school.id', 'staff_transfers.old_school')
             ->join('schools as new_school', 'new_school.id', 'staff_transfers.new_school')
             ->join('state_lgas as lga', 'lga.id', 'old_school.state_lga_id')
@@ -153,13 +174,16 @@ class StaffTransferController extends Controller
                 'users.userid',
                 'users.sex',
                 'users.dob',
+                'users.dob as user_dob',
                 'users.image',
+                'users.image as user_image',
                 'users.lga_id',
                 'users.religion',
                 'users.created_at',
                 'users.updated_at',
                 'users.address',
                 'users.id',
+                'users.id as uu_id',
                 'old_school.id as prev_sch_id',
                 'old_school.school_name as prev_sch_name',
                 'old_school.school_code as prev_sch_code',
@@ -175,7 +199,193 @@ class StaffTransferController extends Controller
                 'sessions.session_name',
                 'sessions.id as session_id',
                 'staff_transfers.status',
-                'staff_transfers.id as staff_transfers_id'
+                'staff_transfers.id as staff_transfers_id',
+                'teachers_specialization.name as subject_expertise',
+                'teacher_qualification.year as active_year',
+                'teacher_qualification.institution_name as institution_name',
+                DB::raw("FLOOR(DATEDIFF('$currentDate', tch.date_of_first_appointment) / 365) as years_of_activity"),
+                'qualification.name as qualification_name'
+            );
+
+
+        if (!is_null($request->input('filters.lga'))) {
+            $trasfer_list->where('old_school.state_lga_id', $request->input('filters.lga'))
+                ->orWhere('new_school.state_lga_id', $request->input('filters.lga'));
+        }
+
+        if (!is_null($request->input('filters.session_id'))) {
+
+            $trasfer_list->where('sessions.id', '=', $request->input('filters.session_id'));
+        }
+
+        if ($request->has('filters.school_category') && !empty($request->input('filters.school_category'))) {
+            $trasfer_list->where('new_school.school_category', '=', $request->input('filters.school_category'))->orWhere('new_school.school_category', '=', $request->input('filters.school_category'));
+        }
+
+        if (!is_null($request->input('filters.search'))) {
+            $trasfer_list->where(function ($query) use ($request) {
+                $query->orWhere('old_school.school_name', 'like', '%' . $request->input('filters.search') . '%')
+                    ->orWhere('old_school.school_code', 'like', '%' . $request->input('filters.search') . '%')
+                    ->orWhere('fname', 'like', '%' . $request->input('filters.search') . '%')
+                    ->orWhere('mname', 'like', '%' . $request->input('filters.search') . '%')
+                    ->orWhere('lname', 'like', '%' . $request->input('filters.search') . '%')
+                    ->orWhere('email', 'like', '%' . $request->input('filters.search') . '%')
+                    ->orWhere('userid', 'like', '%' . $request->input('filters.search') . '%');
+            });
+        }
+        $trasfer_list = $trasfer_list->orderBy('staff_transfers.status', 'ASC')->orderBy('users.lname', 'ASC')
+            ->paginate(40);
+
+        return response()->json(['status' => "true", "data" => $trasfer_list], 200);
+    }
+    public function get_transfer_list_declined(Request $request)
+    {
+
+        $currentDate = Carbon::now()->format('Y-m-d');
+        $trasfer_list = StaffTransfer::where('staff_transfers.status', 'declined')->join('users', 'users.id', 'staff_transfers.user_id')
+            ->leftjoin('teacher_qualifications as teacher_qualification', 'teacher_qualification.user_id', 'staff_transfers.user_id')
+            ->leftjoin('qualifications as qualification', 'qualification.id', 'teacher_qualification.qualification_id')
+            ->leftjoin('teachers as tch', 'tch.user_id', 'teacher_qualification.user_id')
+            ->leftjoin('teachers_specializations as teachers_specialization', 'teachers_specialization.id', 'tch.specialization_id')
+            ->join('schools as old_school', 'old_school.id', 'staff_transfers.old_school')
+            ->join('schools as new_school', 'new_school.id', 'staff_transfers.new_school')
+            ->join('state_lgas as lga', 'lga.id', 'old_school.state_lga_id')
+            ->join('state_lgas as new_lga', 'new_lga.id', 'new_school.state_lga_id')
+            ->join('school_types as new_sch_type', 'new_sch_type.id', 'new_school.school_type_id')
+            ->join('school_types as old_sch_type', 'old_sch_type.id', 'old_school.school_type_id')
+            ->join('sessions', 'sessions.id', 'staff_transfers.session_id')
+            ->select(
+                'users.fname',
+                'users.mname',
+                'users.lname',
+                'users.email',
+                'users.phone',
+                'users.user_type_id',
+                'users.userid',
+                'users.sex',
+                'users.dob',
+                'users.dob as user_dob',
+                'users.image',
+                'users.image as user_image',
+                'users.lga_id',
+                'users.religion',
+                'users.created_at',
+                'users.updated_at',
+                'users.address',
+                'users.id',
+                'users.id as uu_id',
+                'old_school.id as prev_sch_id',
+                'old_school.school_name as prev_sch_name',
+                'old_school.school_code as prev_sch_code',
+                'new_school.school_code as new_sch_code',
+                'old_school.school_logo as prev_sch_logo',
+                'new_school.school_logo as new_sch_logo',
+                'lga.lganame as prev_sch_lga',
+                'new_lga.lganame as new_sch_lga',
+                'new_school.id as new_sch_id',
+                'new_school.school_name as new_sch_name',
+                'old_sch_type.type as old_sch_type',
+                'new_sch_type.type as new_sch_type',
+                'sessions.session_name',
+                'sessions.id as session_id',
+                'staff_transfers.status',
+                'staff_transfers.id as staff_transfers_id',
+                'teachers_specialization.name as subject_expertise',
+                'teacher_qualification.year as active_year',
+                'teacher_qualification.institution_name as institution_name',
+                DB::raw("FLOOR(DATEDIFF('$currentDate', tch.date_of_first_appointment) / 365) as years_of_activity"),
+                'qualification.name as qualification_name'
+            );
+
+
+        if (!is_null($request->input('filters.lga'))) {
+            $trasfer_list->where('old_school.state_lga_id', $request->input('filters.lga'))
+                ->orWhere('new_school.state_lga_id', $request->input('filters.lga'));
+        }
+
+        if (!is_null($request->input('filters.session_id'))) {
+
+            $trasfer_list->where('sessions.id', '=', $request->input('filters.session_id'));
+        }
+
+        if ($request->has('filters.school_category') && !empty($request->input('filters.school_category'))) {
+            $trasfer_list->where('new_school.school_category', '=', $request->input('filters.school_category'))->orWhere('new_school.school_category', '=', $request->input('filters.school_category'));
+        }
+
+        if (!is_null($request->input('filters.search'))) {
+            $trasfer_list->where(function ($query) use ($request) {
+                $query->orWhere('old_school.school_name', 'like', '%' . $request->input('filters.search') . '%')
+                    ->orWhere('old_school.school_code', 'like', '%' . $request->input('filters.search') . '%')
+                    ->orWhere('fname', 'like', '%' . $request->input('filters.search') . '%')
+                    ->orWhere('mname', 'like', '%' . $request->input('filters.search') . '%')
+                    ->orWhere('lname', 'like', '%' . $request->input('filters.search') . '%')
+                    ->orWhere('email', 'like', '%' . $request->input('filters.search') . '%')
+                    ->orWhere('userid', 'like', '%' . $request->input('filters.search') . '%');
+            });
+        }
+        $trasfer_list = $trasfer_list->orderBy('staff_transfers.status', 'ASC')->orderBy('users.lname', 'ASC')
+            ->paginate(40);
+
+        return response()->json(['status' => "true", "data" => $trasfer_list], 200);
+    }
+
+    public function get_transfer_list_approved(Request $request)
+    {
+
+        $currentDate = Carbon::now()->format('Y-m-d');
+        $trasfer_list = StaffTransfer::where('staff_transfers.status', 'approved')->join('users', 'users.id', 'staff_transfers.user_id')
+            ->leftjoin('teacher_qualifications as teacher_qualification', 'teacher_qualification.user_id', 'staff_transfers.user_id')
+            ->leftjoin('qualifications as qualification', 'qualification.id', 'teacher_qualification.qualification_id')
+            ->leftjoin('teachers as tch', 'tch.user_id', 'teacher_qualification.user_id')
+            ->leftjoin('teachers_specializations as teachers_specialization', 'teachers_specialization.id', 'tch.specialization_id')
+            ->join('schools as old_school', 'old_school.id', 'staff_transfers.old_school')
+            ->join('schools as new_school', 'new_school.id', 'staff_transfers.new_school')
+            ->join('state_lgas as lga', 'lga.id', 'old_school.state_lga_id')
+            ->join('state_lgas as new_lga', 'new_lga.id', 'new_school.state_lga_id')
+            ->join('school_types as new_sch_type', 'new_sch_type.id', 'new_school.school_type_id')
+            ->join('school_types as old_sch_type', 'old_sch_type.id', 'old_school.school_type_id')
+            ->join('sessions', 'sessions.id', 'staff_transfers.session_id')
+            ->select(
+                'users.fname',
+                'users.mname',
+                'users.lname',
+                'users.email',
+                'users.phone',
+                'users.user_type_id',
+                'users.userid',
+                'users.sex',
+                'users.dob',
+                'users.dob as user_dob',
+                'users.image',
+                'users.image as user_image',
+                'users.lga_id',
+                'users.religion',
+                'users.created_at',
+                'users.updated_at',
+                'users.address',
+                'users.id',
+                'users.id as uu_id',
+                'old_school.id as prev_sch_id',
+                'old_school.school_name as prev_sch_name',
+                'old_school.school_code as prev_sch_code',
+                'new_school.school_code as new_sch_code',
+                'old_school.school_logo as prev_sch_logo',
+                'new_school.school_logo as new_sch_logo',
+                'lga.lganame as prev_sch_lga',
+                'new_lga.lganame as new_sch_lga',
+                'new_school.id as new_sch_id',
+                'new_school.school_name as new_sch_name',
+                'old_sch_type.type as old_sch_type',
+                'new_sch_type.type as new_sch_type',
+                'sessions.session_name',
+                'sessions.id as session_id',
+                'staff_transfers.status',
+                'staff_transfers.id as staff_transfers_id',
+                'teachers_specialization.name as subject_expertise',
+                'teacher_qualification.year as active_year',
+                'teacher_qualification.institution_name as institution_name',
+                DB::raw("FLOOR(DATEDIFF('$currentDate', tch.date_of_first_appointment) / 365) as years_of_activity"),
+                'qualification.name as qualification_name'
             );
 
 
