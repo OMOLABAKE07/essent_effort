@@ -268,10 +268,10 @@ class TeacherController extends Controller
             ->join('schools', 'teachers.school_id', '=', 'schools.id')
             ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
             ->select(
-                DB::raw('COUNT(CASE WHEN school_types.type = "Primary School" THEN 1 END) as primary_school_teachers'),
-                DB::raw('COUNT(CASE WHEN school_types.type = "Combined Secondary School" THEN 1 END) as combined_school_teachers'),
-                DB::raw('COUNT(CASE WHEN school_types.type = "Senior Secondary School" THEN 1 END) as senior_school_teachers'),
-                DB::raw('COUNT(CASE WHEN school_types.type = "Junior Secondary School" THEN 1 END) as junior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.type = 1 THEN 1 END) as primary_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.type = 2 THEN 1 END) as junior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.type = 3 THEN 1 END) as senior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.type = 4 THEN 1 END) as combined_school_teachers'),
                 DB::raw('COUNT(*) as total_active_teachers')
             )
             ->where('teachers.status', '=', 'active')
