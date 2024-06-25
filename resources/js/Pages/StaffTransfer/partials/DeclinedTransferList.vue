@@ -334,7 +334,7 @@
               />
               <div
                 class="table-responsive"
-                v-if="transfer_list.data.length > 0"
+                v-if="transfer_list && transfer_list.data &&transfer_list.data.length > 0"
               >
                 <table class="table table-hover table-bordered">
                   <thead>
