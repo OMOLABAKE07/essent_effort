@@ -198,6 +198,8 @@ Route::prefix('lms')->name('lms.')->group(function () {
         Route::get('/random_assessment/{week_id}', [LMSController::class, 'random_assessment'])->name('random_assessment');
         Route::post('/endExamRandom', [LMSController::class, 'endExamRandom'])->name('lesson_note.endExamRandom');
         Route::get('/get-quiz-random/{week_id}', [LMSController::class, 'quizForQuizRandom'])->name('lesson_note.get_quiz_random');
+        Route::get('/weeks', [LMSController::class, 'fetchWeek'])->name('student_lesson_note.weeks');
+
 
 
         // Route::post('/get_all_students_requests', [LinManagerController::class, 'api_getAllStudentsRequests'])->name('get_all_students_requests');

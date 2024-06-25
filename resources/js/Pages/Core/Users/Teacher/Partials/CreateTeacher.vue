@@ -87,11 +87,16 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">Date Of Birth</span>
                   </div>
-                  <input type="date" class="form-control" v-model="form.date_of_birth" required />
+                  <input
+                    type="date"
+                    class="form-control"
+                    v-model="form.date_of_birth"
+                    required
+                  />
                 </div>
                 <small class="text-danger" v-if="errors">{{
                   errors.date_of_birth
-                  }}</small>
+                }}</small>
               </div>
               <div class="col-md-6 mb-3">
                 <div class="input-group">
@@ -105,7 +110,7 @@
                     required
                   />
                 </div>
-                
+
                 <small class="text-danger" v-if="errors">{{
                   errors.email
                 }}</small>
@@ -290,14 +295,13 @@
                 <div class="card-body">
                   <div class="table-responsive">
                     <table
-                      class="
-                        table table-sm table-striped table-bordered table-hover
-                      "
+                      class="table table-sm table-striped table-bordered table-hover"
                     >
                       <thead>
                         <tr>
                           <th>#</th>
                           <th>Qualification</th>
+                          <th>Institution Name</th>
                           <th>Date</th>
                           <th>Is Highest Qualification</th>
                           <th></th>
@@ -335,6 +339,20 @@
                           <td>
                             <div class="input-group">
                               <div class="input-group-prepend">
+                                <span class="input-group-text"
+                                  >Institution</span
+                                >
+                              </div>
+                              <input
+                                type="text"
+                                class="form-control"
+                                v-model="inp.institution_name"
+                              />
+                            </div>
+                          </td>
+                          <td>
+                            <div class="input-group">
+                              <div class="input-group-prepend">
                                 <span class="input-group-text">Date</span>
                               </div>
                               <select
@@ -356,12 +374,7 @@
                           </td>
                           <td>
                             <input
-                              class="
-                                form-check-input
-                                highest_qualifications
-                                ml-2
-                                mt-1
-                              "
+                              class="form-check-input highest_qualifications ml-2 mt-1"
                               :id="'flexRadioDefault' + i"
                               type="radio"
                               required
@@ -375,12 +388,7 @@
                               v-if="i > 0"
                               type="button"
                               @click="removeSearchResult(i, searchInputs)"
-                              class="
-                                d-block d-md-none d-lg-none
-                                btn btn-danger
-                                mt-1
-                                fa fa-trash
-                              "
+                              class="d-block d-md-none d-lg-none btn btn-danger mt-1 fa fa-trash"
                             ></button>
                           </td>
                         </tr>
@@ -606,7 +614,7 @@ export default {
       form_data.append("lname", this.form.lname);
       form_data.append("fname", this.form.fname);
       form_data.append("mname", this.form.mname);
-      form_data.append("date_of_birth",this.form.date_of_birth);
+      form_data.append("date_of_birth", this.form.date_of_birth);
       form_data.append("email", this.form.email);
       form_data.append("sex", this.form.sex);
       form_data.append("phone", this.form.phone);
@@ -755,7 +763,9 @@ export default {
     this.fetch_employement_status(),
       this.get_teachers_grades(),
       this.fetch_specialization(),
-      (this.searchInputs = [{ qualification: "", qualification_date: "" }]),
+      (this.searchInputs = [
+        { qualification: "", qualification_date: "", institution_name: "" },
+      ]),
       this.qualification(),
       this.setYears(),
       this.get_teachers_subjects(),
