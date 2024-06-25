@@ -1154,9 +1154,7 @@ class BeceController extends Controller
         $sch = School::where('id', $request->user()->teacher->school_id)->first();
 
         if ($sch->school_category == 'private') {
-            $applicant =  NewBece::with('user', function ($user) {
-                $user->orderBy('lname', 'ASC');
-            })
+            $applicant =  NewBece::join('users as u', 'u.id', 'new_beces.user_id')
                 ->join('new_transactions nt', function ($trans) {
                     $trans->on('new_beces.user_id', 'nt.paid_for')
                         ->where('nt.status', 'approved');
@@ -1168,7 +1166,11 @@ class BeceController extends Controller
                     'new_beces.form_submit_status' => 'completed'
                 ])
                 ->whereNotNull('new_beces.applicant_number')
-                ->get()->toArray();
+                ->orderBy('u.lname')
+                ->orderBy('u.fname')
+                ->orderBy('u.mname')
+                ->select('u.lname', 'u.fname', 'u.mname', 'new_beces.*')
+                ->get();
             // $applicant = DB::select("
             // SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed, COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
             // FROM new_bece_exam_results ber
@@ -1184,17 +1186,19 @@ class BeceController extends Controller
             // GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
             // ");
         } else {
-            $applicant =  NewBece::with('user', function ($user) {
-                $user->orderBy('lname', 'ASC');
-            })
+            $applicant =  NewBece::join('users as u', 'u.id', 'new_beces.user_id')
                 ->where([
                     'new_beces.admission_id' => $admission_id,
                     'new_beces.prev_sch_id' => $request->school_id,
                     'new_beces.form_submit_status' => 'completed'
                 ])
                 ->whereNotNull('new_beces.applicant_number')
-                ->get()->toArray();
-            dd($applicant);
+                ->orderBy('u.lname')
+                ->orderBy('u.fname')
+                ->orderBy('u.mname')
+                ->select('u.lname', 'u.fname', 'u.mname', 'new_beces.*')
+                ->get();
+            // dd($applicant);
             // $applicant = DB::select("
             // SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,
             // COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
