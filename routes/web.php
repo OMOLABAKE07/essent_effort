@@ -880,7 +880,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         // student Lesson Note Route
         Route::prefix('/student_lesson_note')->name('student_lesson_note.')->group(function () {
             Route::get('/', [StudentLessonNoteController::class, 'index'])->name('index');
-            Route::get('/z/lesson/{subject_id}', [StudentLessonNoteController::class, 'getSubjectLesson'])->name('digital_class.subject_assessment');
+            Route::get('/subject_assessment/lesson/{subject_id}', [StudentLessonNoteController::class, 'getSubjectLesson'])->name('digital_class.subject_assessment');
             Route::get('/subject_assessment/{subject_id}', [StudentLessonNoteController::class, 'subjectAssessment'])->name('subject_assessment');
             Route::get('/lesson_content/{scheme_of_work_id}', [StudentLessonNoteController::class, 'lessonContent'])->name('lesson_content');
             Route::get('/get/lesson_content/{scheme_of_work_id}', [StudentLessonNoteController::class, 'getLessonContent'])->name('get_lesson_content');
