@@ -45,7 +45,15 @@
                   <th>Learner Details</th>
                   <th>Placed From</th>
                   <th>Placement Type</th>
-                  <th>Action</th>
+                  <th
+                    v-if="
+                      $page.props.auth.user.user_type_id == 1 &&
+                      $page.props.auth.user.ministry_staff.staff_type != 'zonal'
+                    "
+                  >
+                    Action
+                  </th>
+                  <th v-else></th>
                 </tr>
               </thead>
               <tbody>
@@ -159,7 +167,14 @@
                     </div>
                   </td>
                   <td>
-                    <div class="btn-actions-pane-right actions-icon-btn">
+                    <div
+                      class="btn-actions-pane-right actions-icon-btn"
+                      v-if="
+                        $page.props.auth.user.user_type_id == 1 &&
+                        $page.props.auth.user.ministry_staff.staff_type !=
+                          'zonal'
+                      "
+                    >
                       <b-dropdown
                         toggle-class="btn-icon btn-icon-only"
                         variant="link"
@@ -184,6 +199,7 @@
                         </div>
                       </b-dropdown>
                     </div>
+                    <div v-else></div>
                   </td>
                 </tr>
               </tbody>

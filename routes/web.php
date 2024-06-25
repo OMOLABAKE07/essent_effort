@@ -880,7 +880,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         // student Lesson Note Route
         Route::prefix('/student_lesson_note')->name('student_lesson_note.')->group(function () {
             Route::get('/', [StudentLessonNoteController::class, 'index'])->name('index');
-            Route::get('/subject_assessment/lesson/{subject_id}', [StudentLessonNoteController::class, 'getSubjectLesson'])->name('digital_class.subject_assessment');
+            Route::get('/z/lesson/{subject_id}', [StudentLessonNoteController::class, 'getSubjectLesson'])->name('digital_class.subject_assessment');
             Route::get('/subject_assessment/{subject_id}', [StudentLessonNoteController::class, 'subjectAssessment'])->name('subject_assessment');
             Route::get('/lesson_content/{scheme_of_work_id}', [StudentLessonNoteController::class, 'lessonContent'])->name('lesson_content');
             Route::get('/get/lesson_content/{scheme_of_work_id}', [StudentLessonNoteController::class, 'getLessonContent'])->name('get_lesson_content');
@@ -1523,7 +1523,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::post('/multiple', [TeacherController::class, 'downloadCsv'])->name('downloadCsv');
                 Route::match(['post', 'get'], '/paginated', [TeacherController::class, 'getPaginatedTeachers'])->name('paginated');
                 Route::match(['post', 'get'], '/teachers-analytics', [TeacherController::class, 'TeacherAnalytics'])->name('teachers-analytics');
-                Route::match(['post', 'get'], '/teachers-treat-analytics', [TeacherController::class, 'TreatTeacherAnalytics'])->name('teachers-treat-analytics'); 
+                Route::match(['post', 'get'], '/teachers-treat-analytics', [TeacherController::class, 'TreatTeacherAnalytics'])->name('teachers-treat-analytics');
                 Route::post('/update-teacher', [TeacherController::class, 'edit'])->name('update_teacher')->middleware('ensure_user_has_permission:core.users.teachers.edit');
                 Route::post('/change-school', [TeacherController::class, 'change_school'])->name('change_school')->middleware('ensure_user_has_permission:core.users.teachers.change_school');
                 Route::post('/purge', [TeacherController::class, 'purge_teacher_data'])->name('purge')->middleware('ensure_user_has_permission:core.user.teacher.purge_allocation');
@@ -2040,7 +2040,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::get('/', [StaffTransferController::class, 'index'])->name('index')->middleware('ensure_user_has_permission:staff_transfer.index');
         Route::get('/searchedTeacher/{teacher_id}', [StaffTransferController::class, 'searchedTeacher'])->name('searchedTeacher');
         Route::post('/createTransfer', [StaffTransferController::class, 'createTransfer'])->name('createTransfer');
-        Route::post('/get_transfer_list', [StaffTransferController::class, 'get_transfer_list'])->name('get_transfer_list');
+        Route::post('/get_transfer_list_approved', [StaffTransferController::class, 'get_transfer_list_approved'])->name('get_transfer_list_approved');
+        Route::post('/get_transfer_list_pend', [StaffTransferController::class, 'get_transfer_list_pend'])->name('get_transfer_list_pend');
+        Route::post('/get_transfer_list_declined', [StaffTransferController::class, 'get_transfer_list_declined'])->name('get_transfer_list_declined');
         Route::post('/declineTransfer', [StaffTransferController::class, 'declineTransfer'])->name('declineTransfer');
         Route::post('/approveTransfer', [StaffTransferController::class, 'approveTransfer'])->name('approveTransfer');
         Route::match(['get', 'post'], '/get_schools', [StaffTransferController::class, 'get_schools'])->name('get');
@@ -2685,6 +2687,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::post('/multiple', [BECEController::class, 'downloadCsv'])->name('downloadCsv');
                 Route::post('/form/applicant_details', [BECEController::class, 'get_bece_form_applicant_details'])->name('get_bece_form_applicant_details');
                 Route::post('/downloadTemplate', [NewBeceController::class, 'download_bece_result_template'])->name('downloadTemplate');
+                Route::post('/downloadAttendanceTemplate', [NewBeceController::class, 'download_bece_attendance_template'])->name('downloadAttendanceTemplate');
                 Route::post('/uploadStudent', [BECEController::class, 'upload_multiple_student'])->name('upload-multiple-student');
                 Route::post('/uploadTemplate', [NewBeceController::class, 'upload_bece_result'])->name('uploadTemplate');
                 Route::get('/generateBeceCode/{admission_id}/{school_id}', [NewBeceController::class, 'generateBeceCode'])->name('generate_bece_code');
