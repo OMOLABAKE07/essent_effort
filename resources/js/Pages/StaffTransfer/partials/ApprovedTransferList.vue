@@ -334,7 +334,7 @@
               />
               <div
                 class="table-responsive"
-                v-if="transfer_list.data.length > 0"
+                v-if="transfer_list && transfer_list.data && transfer_list.data.length > 0"
               >
                 <table class="table table-hover table-bordered">
                   <thead>
@@ -500,7 +500,7 @@
                             <span slot="button-content">
                               <font-awesome-icon icon="th" />
                             </span>
-                            <div
+                            <!-- <div
                               v-if="
                                 user.status == 'pending' ||
                                 user.status == 'declined'
@@ -517,8 +517,8 @@
                                 ></i>
                                 <span>Approve Transfer</span>
                               </button>
-                            </div>
-                            <div v-if="user.status == 'pending'">
+                            </div> -->
+                            <!-- <div v-if="user.status == 'pending'">
                               <button
                                 type="button"
                                 tabindex="0"
@@ -529,9 +529,8 @@
                                   class="pe-7s-note icon-gradient bg-grow-early mr-2"
                                 ></i>
                                 <span>Decline Transfer</span>
-                                <!-- <span >No Action</span> -->
                               </button>
-                            </div>
+                            </div> -->
 
                             <div>
                               <button
@@ -736,6 +735,7 @@ export default {
         .then((res) => {
           if (res.data.status) {
             this.transfer_list = res.data.data;
+
           }
         })
         .catch((err) => {})
