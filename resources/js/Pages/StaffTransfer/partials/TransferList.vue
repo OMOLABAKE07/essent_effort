@@ -94,12 +94,12 @@ library.add(faTh);
 const TABS = [
   {
     title:
-      '<i class="badge badge-pill badge-primary">1</i> Approved. Transfer List',
+      '<i class="badge badge-pill badge-primary">1</i> Approved Transfer List',
     value: "tab1",
     disabled: false,
   },
   {
-    title: '<i class="badge badge-pill badge-primary">2</i> Pend Transfer List',
+    title: '<i class="badge badge-pill badge-primary">2</i> Pending Transfer List',
     value: "tab2",
     disabled: false,
   },

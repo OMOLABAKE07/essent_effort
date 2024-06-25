@@ -1154,56 +1154,63 @@ class BeceController extends Controller
         $sch = School::where('id', $request->user()->teacher->school_id)->first();
 
         if ($sch->school_category == 'private') {
-            $applicant = DB::select("
-            SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed, COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
-            FROM new_bece_exam_results ber
-            JOIN new_beces b ON b.id = ber.bece_id AND b.admission_id = ber.admission_id
-            JOIN new_transactions nt ON b.user_id = nt.paid_for and nt.status ='approved'
-            JOIN users ON users.id = b.user_id
-            AND payment_schedule_id = $last_admission_payment
-            WHERE b.admission_id = $admission_id
-            AND (ber.ca_computed IS NULL OR ber.ca_computed = 0)
-            AND b.prev_sch_id = $request->school_id
-            AND b.form_submit_status = 'completed'
-            AND b.applicant_number IS NOT NULL
-            GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
-            ");
+            $applicant =  NewBece::join('users as u', 'u.id', 'new_beces.user_id')
+                ->join('new_transactions nt', function ($trans) {
+                    $trans->on('new_beces.user_id', 'nt.paid_for')
+                        ->where('nt.status', 'approved');
+                })
+                ->where([
+                    'nt.payment_schedule_id' => $last_admission_payment,
+                    'new_beces.admission_id' => $admission_id,
+                    'new_beces.prev_sch_id' => $request->school_id,
+                    'new_beces.form_submit_status' => 'completed'
+                ])
+                ->whereNotNull('new_beces.applicant_number')
+                ->orderBy('u.lname')
+                ->orderBy('u.fname')
+                ->orderBy('u.mname')
+                ->select('u.lname', 'u.fname', 'u.mname', 'new_beces.*')
+                ->get();
             // $applicant = DB::select("
-            //     SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,
-            //     COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
-            //     FROM bece_exam_results ber
-            //     JOIN bece b ON b.id = ber.bece_id AND b.admission_id = ber.admission_id
-            //     JOIN users ON users.userid = b.learner_id
-            //     WHERE b.admission_id = $admission_id
-            //     AND b.prev_sch_id = $request->school_id
-            //     AND b.form_submit_status = 'completed'
-            //     GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
+            // SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed, COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
+            // FROM new_bece_exam_results ber
+            // JOIN new_beces b ON b.id = ber.bece_id AND b.admission_id = ber.admission_id
+            // JOIN new_transactions nt ON b.user_id = nt.paid_for and nt.status ='approved'
+            // JOIN users ON users.id = b.user_id
+            // AND payment_schedule_id = $last_admission_payment
+            // WHERE b.admission_id = $admission_id
+            // AND (ber.ca_computed IS NULL OR ber.ca_computed = 0)
+            // AND b.prev_sch_id = $request->school_id
+            // AND b.form_submit_status = 'completed'
+            // AND b.applicant_number IS NOT NULL
+            // GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
             // ");
         } else {
-            $applicant = DB::select("
-            SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,
-            COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
-            FROM new_bece_exam_results ber
-            JOIN new_beces b ON b.id = ber.bece_id AND b.admission_id = ber.admission_id
-            JOIN users ON users.id = b.user_id
-            WHERE b.admission_id = $admission_id
-            AND (ber.ca_computed IS NULL OR ber.ca_computed >= 0)
-            AND b.prev_sch_id = $request->school_id
-            AND b.form_submit_status = 'completed'
-            AND b.applicant_number IS NOT NULL
-            GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
-            ");
-
+            $applicant =  NewBece::join('users as u', 'u.id', 'new_beces.user_id')
+                ->where([
+                    'new_beces.admission_id' => $admission_id,
+                    'new_beces.prev_sch_id' => $request->school_id,
+                    'new_beces.form_submit_status' => 'completed'
+                ])
+                ->whereNotNull('new_beces.applicant_number')
+                ->orderBy('u.lname')
+                ->orderBy('u.fname')
+                ->orderBy('u.mname')
+                ->select('u.lname', 'u.fname', 'u.mname', 'new_beces.*')
+                ->get();
+            // dd($applicant);
             // $applicant = DB::select("
-            //     SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,
-            //     COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
-            //     FROM bece_exam_results ber
-            //     JOIN bece b ON b.id = ber.bece_id AND b.admission_id = ber.admission_id
-            //     JOIN users ON users.userid = b.learner_id
-            //     WHERE b.admission_id = $admission_id
-            //     AND b.prev_sch_id = $request->school_id
-            //     AND b.form_submit_status = 'completed'
-            //     GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
+            // SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,
+            // COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
+            // FROM new_bece_exam_results ber
+            // JOIN new_beces b ON b.id = ber.bece_id AND b.admission_id = ber.admission_id
+            // JOIN users ON users.id = b.user_id
+            // WHERE b.admission_id = $admission_id
+            // AND (ber.ca_computed IS NULL OR ber.ca_computed >= 0)
+            // AND b.prev_sch_id = $request->school_id
+            // AND b.form_submit_status = 'completed'
+            // AND b.applicant_number IS NOT NULL
+            // GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
             // ");
         }
 
