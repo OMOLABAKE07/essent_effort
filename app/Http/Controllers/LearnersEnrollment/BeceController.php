@@ -1264,10 +1264,17 @@ class BeceController extends Controller
         ];
 
         // $sheet->getStyle('A1:' . $alphabet[$no_of_count] . '6')->applyFromArray($styleArray);     // set cells A1 to D(max subject count) to be bold by picking formatting from the style array
-        $sheet->getStyle('A5:C5')->applyFromArray($outlineArray);
+        // $sheet->getStyle('A5:C5')->applyFromArray($outlineArray);
         $sheet->getStyle('A6')->applyFromArray($outlineArray);
         $sheet->getStyle('B6')->applyFromArray($outlineArray);
         $sheet->getStyle('C6')->applyFromArray($outlineArray);
+
+        $sheet->getStyle('A1')->applyFromArray($styleArray);
+        $sheet->getStyle('A2')->applyFromArray($styleArray);
+        $sheet->getStyle('A3')->applyFromArray($styleArray);
+        $sheet->getStyle('A4')->applyFromArray($styleArray);
+        $sheet->getStyle('A5')->applyFromArray($styleArray);
+
 
         $sheet->getStyle('A1:G1')->getFont()->getColor()->setARGB(Color::COLOR_WHITE);  //  set white font color for cell A1 to G1
         $sheet->getStyle('A1:G1')->getFill()->setFillType(Fill::FILL_SOLID);            //  set solid background style for cell A1 to G1
@@ -1277,29 +1284,37 @@ class BeceController extends Controller
         $sheet->getRowDimension('1')->setRowHeight(20);                                 //  set row height for row 1
         $sheet->getRowDimension('2')->setRowHeight(20);                                 //  set row height for row 2
         $sheet->getRowDimension('3')->setRowHeight(20);                                 //  set row height for row 3
+        $sheet->getRowDimension('4')->setRowHeight(20);                                 //  set row height for row 3
+        $sheet->getRowDimension('5')->setRowHeight(20);                                 //  set row height for row 3
 
         $sheet->mergeCells('A1:D1');                                                    //  merge cells A1 to I1
         $sheet->setCellValue('A1', 'Attendance Sheet for BECE');           //  set non editable data to merged cells starting from cell A1
         $sheet->mergeCells('A2:D2');
-        $sheet->getStyle('A2:z2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true);                                                    //  merge cells A2 to I2
+        $sheet->getStyle('A2:z2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true)->applyFromArray($styleArray);                                                    //  merge cells A2 to I2
         $sheet->setCellValue('A2', 'Ogun State Ministry of Education Science and Technology');              //  set non editable data to merged cells starting from cell A2
         $sheet->mergeCells('A3:D3');                                                    //  merge cells A3 to I3
-        $sheet->getStyle('A3:d3')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true);
+        $sheet->getStyle('A3:d3')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true)->applyFromArray($styleArray);
         $sheet->setCellValue('A3', 'Attendance Download for Basic Education Certification Examination');              //  set non editable data to merged cells starting from cell A3
-        // $sheet->mergeCells('A4:z4');
+        $sheet->mergeCells('A4:D4');
+        $sheet->getStyle('A4:D4')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true)->applyFromArray($styleArray);
 
-        $sheet->setCellValue('EE1', 'bece');
+        $sheet->setCellValue('A4', 'SCHOOL NAME :' . ' ' . $sch->school_name . '(' .  $sch->school_code . ')');
+        //  set non editable data to merged cells starting from cell A3
+        $sheet->getStyle('A5:D5')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true)->applyFromArray($styleArray);
+        $sheet->setCellValue('A5', '');
 
-        $sheet->setCellValue('A4', '#');
+        // $sheet->setCellValue('EE1', 'bece');
+
+        $sheet->setCellValue('A6', '#');
         $sheet->getColumnDimension('A')->setWidth(4);
-        $sheet->setCellValue('B4', 'Fullname');            //  set cell B6 to non editable header (Form Number)
+        $sheet->setCellValue('B6', 'Fullname');            //  set cell B6 to non editable header (Form Number)
         $sheet->getColumnDimension('B')->setWidth(40);       //  set column width for column B
-        $sheet->setCellValue('C4', 'Form Number');              //  set cell C11 to non editable header (Fullname)
+        $sheet->setCellValue('C6', 'Form Number');              //  set cell C11 to non editable header (Fullname)
         $sheet->getColumnDimension('C')->setWidth(41);
 
         // auto generate serial numbers and fill into column A, starting from cell A11
         $number = 0;
-        for ($cell = 5; $cell <= $row_number; $cell++) {
+        for ($cell = 7; $cell <= $row_number; $cell++) {
             $sheet->setCellValue('A' . $cell, $number += 1);
         }
 
@@ -1309,12 +1324,12 @@ class BeceController extends Controller
 
         //  auto fill applicants Details to appropriate column
         for ($cell = 0; $cell <= ($no_of_applicants - 1); $cell++) {
-            $sheet->getStyle('A' . ($cell + 5))->applyFromArray($outlineArray);
-            $sheet->setCellValue('B' . ($cell + 5), $applicant[$cell]->lname . " " . $applicant[$cell]->fname . " " . $applicant[$cell]->mname);               //  auto fill applicant fullname starting from column C
-            $sheet->setCellValue('C' . ($cell + 5), $applicant[$cell]->applicant_number);     //  auto fill applicant Form Number starting from column B
-            $sheet->getStyle('B' . ($cell + 5))->applyFromArray($outlineArray);
-            $sheet->getStyle('C' . ($cell + 5))->applyFromArray($outlineArray);
-            $sheet->setCellValue('FF' . ($cell + 5), $applicant[$cell]->id);          //  auto fill student uuid starting from column M
+            $sheet->getStyle('A' . ($cell + 7))->applyFromArray($outlineArray);
+            $sheet->setCellValue('B' . ($cell + 7), $applicant[$cell]->lname . " " . $applicant[$cell]->fname . " " . $applicant[$cell]->mname);               //  auto fill applicant fullname starting from column C
+            $sheet->setCellValue('C' . ($cell + 7), $applicant[$cell]->applicant_number);     //  auto fill applicant Form Number starting from column B
+            $sheet->getStyle('B' . ($cell + 7))->applyFromArray($outlineArray);
+            $sheet->getStyle('C' . ($cell + 7))->applyFromArray($outlineArray);
+            $sheet->setCellValue('FF' . ($cell + 7), $applicant[$cell]->id);          //  auto fill student uuid starting from column M
         }
 
         $writer = new Xlsx($spreadsheet);       // instantiate the writer class to identify data as a spreadsheet
