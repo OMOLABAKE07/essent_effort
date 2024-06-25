@@ -500,7 +500,7 @@
                             <span slot="button-content">
                               <font-awesome-icon icon="th" />
                             </span>
-                            <div
+                            <!-- <div
                               v-if="
                                 user.status == 'pending' ||
                                 user.status == 'declined'
@@ -529,9 +529,8 @@
                                   class="pe-7s-note icon-gradient bg-grow-early mr-2"
                                 ></i>
                                 <span>Decline Transfer</span>
-                                <!-- <span >No Action</span> -->
                               </button>
-                            </div>
+                            </div> -->
 
                             <div>
                               <button
