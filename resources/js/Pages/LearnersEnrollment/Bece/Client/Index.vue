@@ -1011,7 +1011,7 @@ export default {
             ),
             method: "post",
             data: {
-              applicantData: this.applicants,
+              // applicantData: this.applicants,
               school_id: this.$page.props.auth.school.id,
               admId: this.admission ? this.admission : this.admissions.id,
             },
