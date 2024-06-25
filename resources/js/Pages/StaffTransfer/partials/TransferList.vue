@@ -105,7 +105,7 @@ const TABS = [
   },
   {
     title:
-      '<i class="badge badge-pill badge-primary">2</i> Declined Transfer List',
+      '<i class="badge badge-pill badge-primary">3</i> Declined Transfer List',
     value: "tab3",
     disabled: false,
   },
