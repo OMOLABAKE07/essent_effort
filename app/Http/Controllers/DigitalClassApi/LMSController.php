@@ -14,6 +14,7 @@ use App\Models\QuizTotalScore;
 use App\Models\ReadingLessonNoteMode;
 use App\Models\SchemeOfWork;
 use App\Models\TrackQuizTaken;
+use App\Models\Week;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -774,5 +775,11 @@ class LMSController extends Controller
 
 
         return $quiz;
+    }
+
+    public function fetchWeek()
+    {
+        $data = Week::all();
+        return $data;
     }
 }
