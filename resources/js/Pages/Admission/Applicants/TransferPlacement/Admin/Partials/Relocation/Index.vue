@@ -348,7 +348,10 @@
                                 }}
                               </div>
                               <div class="widget-subheading">
-                                {{ ap.applicants && ap.applicants.main_user.gender }}
+                                {{
+                                  ap.applicants &&
+                                  ap.applicants.main_user.gender
+                                }}
                               </div>
                             </div>
                             <div class="widget-content-right">
@@ -497,7 +500,10 @@
                                 class="dropdown-item"
                                 v-if="
                                   (admin_status && ap.status == 'pending') ||
-                                  ap.status == 'declined'
+                                  (ap.status == 'declined' &&
+                                    $page.props.auth.user.user_type_id == 1 &&
+                                    $page.props.auth.user.ministry_staff
+                                      .staff_type != 'zonal')
                                 "
                                 @click="
                                   $bvModal.show('add-to-school');
@@ -512,7 +518,12 @@
                                 tabindex="0"
                                 class="dropdown-item"
                                 @click="reverseApplicantAdmission(ap.id)"
-                                v-if="admin_status"
+                                v-if="
+                                  admin_status &&
+                                  $page.props.auth.user.user_type_id == 1 &&
+                                  $page.props.auth.user.ministry_staff
+                                    .staff_type != 'zonal'
+                                "
                               >
                                 <i class="dropdown-icon lnr-inbox"></i>
                                 <span>Reverse Admission</span>
@@ -685,21 +696,19 @@
           />
         </b-modal>
         <b-modal
-      size="lg"
-      id="change-addmission"
-      title="Manage applicant transfer request"
-      hide-footer
-    >
-      <ChangeAddmission
-        :my_modal="$bvModal"
-        :payload="payload"
-        @admission-changed="getPaginatedRelocation(filters, currentLink)"
-      />
-    </b-modal>
+          size="lg"
+          id="change-addmission"
+          title="Manage applicant transfer request"
+          hide-footer
+        >
+          <ChangeAddmission
+            :my_modal="$bvModal"
+            :payload="payload"
+            @admission-changed="getPaginatedRelocation(filters, currentLink)"
+          />
+        </b-modal>
       </div>
-
     </transition>
-
   </div>
 </template>
 
@@ -779,17 +788,17 @@ export default {
       admin_status: true,
       showLga: false,
       admission: {},
-      payload:{}
+      payload: {},
     };
   },
   methods: {
     setCurrentStudent(data) {
-		const payload = {
-			'current_student':data,
-			'current_session':this.filters.ses_id,
-			'addmission' :this.admission,
-			'old_addmission_id' :this.filters.admission_id,
-		}
+      const payload = {
+        current_student: data,
+        current_session: this.filters.ses_id,
+        addmission: this.admission,
+        old_addmission_id: this.filters.admission_id,
+      };
       this.payload = payload;
     },
     fetchAdmission() {
