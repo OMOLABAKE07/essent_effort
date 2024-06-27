@@ -54,7 +54,7 @@
                 class="card-header-title font-size-lg text-capitalize font-weight-normal"
               >
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"></i>
-                Parent Manager 
+                Parent Manager
               </div>
 
               <div
@@ -129,6 +129,23 @@
                     />
                   </div>
                 </div>
+                <div class="col-md-3 mb-2">
+                  <div class="input-group">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text">School LGA</span>
+                    </div>
+                    <select
+                      class="form-control custom-select"
+                      v-model="filters.lga"
+                      @change="getPaginatedGuardians(filters)"
+                    >
+                      <option value="">--Choose LGA--</option>
+                      <option v-for="lga in lgas" :value="lga.id" :key="lga.id">
+                        {{ lga.lganame }}
+                      </option>
+                    </select>
+                  </div>
+                </div>
               </div>
 
               <!-- <div class="col-md-6" v-if="sts">
@@ -193,7 +210,9 @@
                                 </div>
                               </div>
                               <div class="widget-content-right">
-                                <!-- <div class="badge badge-danger">{{gd.userid}}</div> -->
+                                <div class="badge badge-danger">
+                                  {{ gd.lganame }}
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -428,15 +447,16 @@ export default {
       guardians_analytics: {},
       lgas: [],
       school_type: [],
+      currentPg: false,
     };
   },
   methods: {
     // method to get all teachers
     getPaginatedGuardians(filters = null, url = false) {
       this.loading = true;
-      let uri = this.route("core.users.parents.paginated");
+      let uri = url ? url : this.route("core.users.parents.paginated");
       axios
-        .post(uri, { filters: filters })
+        .post(uri, { filters: this.filters })
         .then((res) => {
           this.guardians = res.data.data;
           this.getAnalytics();
@@ -517,11 +537,15 @@ export default {
         })
         .catch((err) => {});
     },
+    getNextPage(k) {
+      this.getPaginatedGuardians(this.filters, k);
+      this.currentPg = k;
+    },
   },
   computed: {},
   mounted() {
     this.getUserType();
-    this.getPaginatedGuardians();
+    this.getPaginatedGuardians(this.filters);
     this.getSchoolType();
     this.fetchMoestLgas();
   },
