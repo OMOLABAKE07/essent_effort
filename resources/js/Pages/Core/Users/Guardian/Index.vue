@@ -54,7 +54,7 @@
                 class="card-header-title font-size-lg text-capitalize font-weight-normal"
               >
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"></i>
-                Parent Manager
+                Parent Manager 
               </div>
 
               <div
@@ -478,7 +478,7 @@ export default {
             method: "post",
             data: { id: rec.user_id },
             onFinish: (page) => {
-              location.reload();
+              // location.reload();
             },
           });
         } else {
