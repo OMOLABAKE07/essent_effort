@@ -331,14 +331,14 @@
                     >
                   </div>
                 </div>
-                <div class="py-3">
+                <!-- <div class="py-3">
                   <div class="" style="font-size: 10px; font-weight: bolder">
                     Available (Mathematic) teacher:
                     <span class="" style="font-size: 10px; font-weight: bolder"
                       >3</span
                     >
                   </div>
-                </div>
+                </div> -->
               </div>
             </div>
 

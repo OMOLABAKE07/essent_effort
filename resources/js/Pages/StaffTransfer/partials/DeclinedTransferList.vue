@@ -21,13 +21,13 @@
         </b-popover>
 
         <div class="card-body">
-          <div class="row mb-4">
+          <div class="row mb-4 d-flex justify-content-center">
             <div class="col-md-4">
               <div class="card mb-3 widget-chart widget-chart2">
                 <div class="widget-chart-content">
                   <div class="widget-chart-flex">
                     <div class="widget-title">
-                      <span class="text-center" style="color: #89ae3b">
+                      <span class="text-center" style="color: #89ae3b; font-size: 14px;">
                         Transfer Initiated
                       </span>
                       <span
@@ -99,20 +99,21 @@
                 </div>
               </div>
             </div>
+            
             <div class="col-md-4">
               <div class="card mb-3 widget-chart widget-chart2 text-left">
                 <div class="widget-chart-content">
                   <div class="widget-chart-flex">
                     <div class="widget-title">
-                      <span class="text-center" style="color: #89ae3b">
-                        Approved
+                      <span class="text-center" style="color: #89ae3b; font-size: 14px;">
+                        Declined
                       </span>
                       <span
                         class="widget-numbers text-dark text-center acttxt"
                         style="font-weight: 800; font-size: 13px"
                       >
                         {{
-                          teacher_analytics && teacher_analytics.approvedTotal
+                          teacher_analytics && teacher_analytics.declinedTotal
                         }}
                       </span>
                     </div>
@@ -128,7 +129,7 @@
                         >
                           {{
                             teacher_analytics &&
-                            teacher_analytics.approvedPrimary
+                            teacher_analytics.declinedPrimary
                           }}
                         </span>
                       </span>
@@ -140,8 +141,7 @@
                           style="font-weight: 500; font-size: 12px"
                         >
                           {{
-                            teacher_analytics &&
-                            teacher_analytics.approvedJunior
+                            teacher_analytics && teacher_analytics.declinedJunior
                           }}
                         </span>
                       </span>
@@ -153,8 +153,7 @@
                           style="font-weight: 500; font-size: 12px"
                         >
                           {{
-                            teacher_analytics &&
-                            teacher_analytics.approvedSenior
+                            teacher_analytics && teacher_analytics.declinedSenior
                           }}
                         </span>
                       </span>
@@ -167,82 +166,7 @@
                         >
                           {{
                             teacher_analytics &&
-                            teacher_analytics.approvedCombined
-                          }}
-                        </span>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <div class="card mb-3 widget-chart widget-chart2 text-left">
-                <div class="widget-chart-content">
-                  <div class="widget-chart-flex">
-                    <div class="widget-title">
-                      <span class="text-center" style="color: #89ae3b">
-                        Pending
-                      </span>
-                      <span
-                        class="widget-numbers text-dark text-center acttxt"
-                        style="font-weight: 800; font-size: 13px"
-                      >
-                        {{
-                          teacher_analytics && teacher_analytics.pendingTotal
-                        }}
-                      </span>
-                    </div>
-                    <div
-                      class="widget-subtitle opacity-7"
-                      style="border-left: 1px solid black; padding-left: 50px"
-                    >
-                      <span>
-                        Pry. -
-                        <span
-                          class="ml-3 text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                        >
-                          {{
-                            teacher_analytics &&
-                            teacher_analytics.pendingPrimary
-                          }}
-                        </span>
-                      </span>
-                      <br />
-                      <span>
-                        Jnr. -
-                        <span
-                          class="ml-3 text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                        >
-                          {{
-                            teacher_analytics && teacher_analytics.pendingJunior
-                          }}
-                        </span>
-                      </span>
-                      <br />
-                      <span>
-                        Snr. -
-                        <span
-                          class="ml-3 text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                        >
-                          {{
-                            teacher_analytics && teacher_analytics.pendingSenior
-                          }}
-                        </span>
-                      </span>
-                      <br />
-                      <span>
-                        Cmb. -
-                        <span
-                          class="text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                        >
-                          {{
-                            teacher_analytics &&
-                            teacher_analytics.pendingCombined
+                            teacher_analytics.declinedCombined
                           }}
                         </span>
                       </span>
