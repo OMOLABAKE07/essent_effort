@@ -382,7 +382,27 @@ class TeacherController extends Controller
         $pendingSenior = $pendingTeacher->senior_school_teachers;
         $pendingJunior = $pendingTeacher->junior_school_teachers;
         $pendingTotal = $pendingTeacher->total_active_teachers;
-        
+
+
+        // query to fetch all the pending Teacher transfer
+        $declinedTeacher = StaffTransfer::join('users', 'staff_transfers.user_id', '=', 'users.id')
+            ->join('schools', 'staff_transfers.new_school', '=', 'schools.id')
+            ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
+            ->where('staff_transfers.status', 'declined') 
+            ->select(
+                DB::raw('COUNT(CASE WHEN school_types.id = 1 THEN 1 END) as primary_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 2 THEN 1 END) as junior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 3 THEN 1 END) as senior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 4 THEN 1 END) as combined_school_teachers'),
+                DB::raw('COUNT(*) as total_active_teachers')
+            )
+            ->first();
+
+        $declinedPrimary = $declinedTeacher->primary_school_teachers;
+        $declinedCombined = $declinedTeacher->combined_school_teachers;
+        $declinedSenior = $declinedTeacher->senior_school_teachers;
+        $declinedJunior = $declinedTeacher->junior_school_teachers;
+        $declinedTotal = $declinedTeacher->total_active_teachers;
 
 
         return response()->json([
@@ -402,7 +422,13 @@ class TeacherController extends Controller
             'pendingCombined'=> $pendingCombined,
             'pendingSenior'=> $pendingSenior,
             'pendingJunior' => $pendingJunior,
-            'pendingTotal' => $pendingTotal
+            'pendingTotal' => $pendingTotal,
+
+            'declinedPrimary' => $declinedPrimary,
+            'declinedCombined'=> $declinedCombined,
+            'declinedSenior'=> $declinedSenior,
+            'declinedJunior' => $declinedJunior,
+            'declinedTotal' => $declinedTotal
         ]);
     }
 

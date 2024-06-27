@@ -21,13 +21,13 @@
         </b-popover>
 
         <div class="card-body">
-          <div class="row mb-4">
+          <div class="row mb-4 d-flex justify-content-center">
             <div class="col-md-4">
               <div class="card mb-3 widget-chart widget-chart2">
                 <div class="widget-chart-content">
                   <div class="widget-chart-flex">
                     <div class="widget-title">
-                      <span class="text-center" style="color: #89ae3b">
+                      <span class="text-center" style="color: #89ae3b; font-size: 14px;">
                         Transfer Initiated
                       </span>
                       <span
@@ -99,89 +99,13 @@
                 </div>
               </div>
             </div>
+            <!--  -->
             <div class="col-md-4">
               <div class="card mb-3 widget-chart widget-chart2 text-left">
                 <div class="widget-chart-content">
                   <div class="widget-chart-flex">
                     <div class="widget-title">
-                      <span class="text-center" style="color: #89ae3b">
-                        Approved
-                      </span>
-                      <span
-                        class="widget-numbers text-dark text-center acttxt"
-                        style="font-weight: 800; font-size: 13px"
-                      >
-                        {{
-                          teacher_analytics && teacher_analytics.approvedTotal
-                        }}
-                      </span>
-                    </div>
-                    <div
-                      class="widget-subtitle opacity-7"
-                      style="border-left: 1px solid black; padding-left: 50px"
-                    >
-                      <span>
-                        Pry. -
-                        <span
-                          class="ml-3 text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                        >
-                          {{
-                            teacher_analytics &&
-                            teacher_analytics.approvedPrimary
-                          }}
-                        </span>
-                      </span>
-                      <br />
-                      <span>
-                        Jnr. -
-                        <span
-                          class="ml-3 text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                        >
-                          {{
-                            teacher_analytics &&
-                            teacher_analytics.approvedJunior
-                          }}
-                        </span>
-                      </span>
-                      <br />
-                      <span>
-                        Snr. -
-                        <span
-                          class="ml-3 text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                        >
-                          {{
-                            teacher_analytics &&
-                            teacher_analytics.approvedSenior
-                          }}
-                        </span>
-                      </span>
-                      <br />
-                      <span>
-                        Cmb. -
-                        <span
-                          class="text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                        >
-                          {{
-                            teacher_analytics &&
-                            teacher_analytics.approvedCombined
-                          }}
-                        </span>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <div class="card mb-3 widget-chart widget-chart2 text-left">
-                <div class="widget-chart-content">
-                  <div class="widget-chart-flex">
-                    <div class="widget-title">
-                      <span class="text-center" style="color: #89ae3b">
+                      <span class="text-center" style="color: #89ae3b; font-size: 14px;">
                         Pending
                       </span>
                       <span
