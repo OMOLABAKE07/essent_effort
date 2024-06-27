@@ -21,13 +21,13 @@
         </b-popover>
 
         <div class="card-body">
-          <div class="row mb-4">
+          <div class="row mb-4 d-flex justify-content-center">
             <div class="col-md-4">
               <div class="card mb-3 widget-chart widget-chart2">
                 <div class="widget-chart-content">
                   <div class="widget-chart-flex">
                     <div class="widget-title">
-                      <span class="text-center" style="color: #89ae3b">
+                      <span class="text-center" style="color: #89ae3b; font-size: 14px;">
                         Transfer Initiated
                       </span>
                       <span
@@ -104,7 +104,7 @@
                 <div class="widget-chart-content">
                   <div class="widget-chart-flex">
                     <div class="widget-title">
-                      <span class="text-center" style="color: #89ae3b">
+                      <span class="text-center" style="color: #89ae3b; font-size: 14px;">
                         Approved
                       </span>
                       <span
@@ -176,7 +176,7 @@
                 </div>
               </div>
             </div>
-            <div class="col-md-4">
+            <!-- <div class="col-md-4">
               <div class="card mb-3 widget-chart widget-chart2 text-left">
                 <div class="widget-chart-content">
                   <div class="widget-chart-flex">
@@ -250,7 +250,7 @@
                   </div>
                 </div>
               </div>
-            </div>
+            </div> -->
           </div>
           <div class="row mb-3 px-4 my-4">
             <div class="col-md-3 mb-2">

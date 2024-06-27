@@ -113,13 +113,13 @@
                             class="widget-content-left fsize-1 mb-3 border-botom pt-4"
                           >
                             <div class="text-muted text-center opacity-6 pb-2">
-                              <strong class="text-dark htxt"
+                              <strong class="text-dark htxt" style="font-size: 13 !important;"
                                 >Primary School</strong
                               >
                             </div>
                           </div>
 
-                          <div class="widget-content-wrapper">
+                          <div class="widget-content-wrapper px-2">
                             <div class="widget-content-left pr-2 fsize-1">
                               <div
                                 class="widget-numbers mt-0 fsize-3 text-success percent"
@@ -128,7 +128,7 @@
                               </div>
                             </div>
 
-                            <div class="widget-content-right w-100 mt-2">
+                            <div class="widget-content-right mt-2">
                               <div class="progress-bar-xs progress">
                                 <div
                                   class="progress-bar bg-success"
@@ -146,7 +146,7 @@
                               <span class="mt-1" style="display: inline-block">
                                 <span class="h4 text-success"
                                   >
-                                  <i style="color: #D3B5B5;">
+                                  <i style="color: #c29d9d; font-size: 12px">
 
                                   {{
                                     Number(
@@ -160,8 +160,8 @@
                                     ).toLocaleString()
                                   }}
                                   </i>
-                                  <span class="text-dark">
-                                    Total transfer initiated
+                                  <span class="text-dark" style="font-size: 12px">
+                                    Treated
                                   </span>
                                 </span>
                               </span>
@@ -181,7 +181,7 @@
                             class="widget-content-left fsize-1 mb-3 border-botom pt-4"
                           >
                             <div class="text-muted text-center opacity-6 pb-2">
-                              <strong class="text-dark htxt"
+                              <strong class="text-dark htxt" style="font-size: 13 !important;"
                                 >Junior School</strong
                               >
                             </div>
@@ -216,7 +216,7 @@
                               >
                                 <span class="h4 text-success"
                                   >
-                                  <i style="color: #D3B5B5;">
+                                  <i style="color: #c29d9d; font-size: 12px">
 
                                   {{
                                     Number(
@@ -230,8 +230,8 @@
                                     ).toLocaleString()
                                   }}
                                   </i>
-                                  <span class="text-dark">
-                                    Total transfer initiated
+                                  <span class="text-dark" style="font-size: 12px">
+                                    Treated
                                   </span>
                                 </span>
                               </span>
@@ -251,7 +251,7 @@
                             class="widget-content-left fsize-1 mb-3 border-botom pt-4"
                           >
                             <div class="text-muted text-center opacity-6 pb-2">
-                              <strong class="text-dark htxt"
+                              <strong class="text-dark htxt" style="font-size: 13 !important;"
                                 >Secondary School</strong
                               >
                             </div>
@@ -286,7 +286,7 @@
                               >
                                 <span class="h4 text-success"
                                   >
-                                  <i style="color: #D3B5B5;">
+                                  <i style="color: #c29d9d; font-size: 12px">
 
                                   {{
                                     Number(
@@ -301,8 +301,8 @@
                                     ).toLocaleString()
                                   }}
                                   </i>
-                                  <span class="text-dark">
-                                    Total transfer initiated
+                                  <span class="text-dark" style="font-size: 12px">
+                                    Treated
                                   </span>
                                 </span>
                               </span>
@@ -322,7 +322,7 @@
                             class="widget-content-left fsize-1 mb-3 border-botom pt-4"
                           >
                             <div class="text-muted text-center opacity-6 pb-2">
-                              <strong class="text-dark htxt">Combined </strong>
+                              <strong class="text-dark htxt" style="font-size: 13 !important;">Combined </strong>
                             </div>
                           </div>
 
@@ -355,7 +355,7 @@
                               >
                                 <span class="h4 text-successg"
                                   >
-                                  <i style="color: #D3B5B5;">
+                                  <i style="color: #c29d9d; font-size: 12px">
 
                                   {{
                                     Number(
@@ -369,8 +369,8 @@
                                     ).toLocaleString()
                                   }}
                                   </i>
-                                  <span class="text-dark">
-                                    Total transfer initiated
+                                  <span class="text-dark" style="font-size: 12px">
+                                    Treated
                                   </span>
                                 </span>
                               </span>
@@ -818,7 +818,7 @@ export default {
   font-weight: 500 !important;
 }
 .htxt {
-  font-size: 11px !important;
+  font-size: 13px !important;
   color: #020202 !important;
   font-weight: 600 !important;
 }
