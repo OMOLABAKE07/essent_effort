@@ -474,7 +474,10 @@
                                     }}
                                   </div>
                                   <div class="widget-subheading">
-                                    {{ ap.applicants && ap.applicants.main_user.gender }}
+                                    {{
+                                      ap.applicants &&
+                                      ap.applicants.main_user.gender
+                                    }}
                                   </div>
                                 </div>
                                 <div class="widget-content-right">
@@ -628,7 +631,11 @@
                                     tabindex="0"
                                     class="dropdown-item"
                                     v-if="
-                                      admin_status && ap.status == 'pending'
+                                      admin_status &&
+                                      ap.status == 'pending' &&
+                                      $page.props.auth.user.user_type_id == 1 &&
+                                      $page.props.auth.user.ministry_staff
+                                        .staff_type != 'zonal'
                                     "
                                     @click="
                                       $bvModal.show('add-to-school');
@@ -692,7 +699,12 @@
                                   </inertia-link>
 
                                   <button
-                                    v-if="admin_status"
+                                    v-if="
+                                      admin_status &&
+                                      $page.props.auth.user.user_type_id == 1 &&
+                                      $page.props.auth.user.ministry_staff
+                                        .staff_type != 'zonal'
+                                    "
                                     type="button"
                                     tabindex="0"
                                     class="dropdown-item"
@@ -838,8 +850,10 @@
         >
           <ChangeAddmission
             :my_modal="$bvModal"
-			:payload="payload"
-      @admission-changed="getPaginatedSchoolTRansfer(filters, currentLink)"
+            :payload="payload"
+            @admission-changed="
+              getPaginatedSchoolTRansfer(filters, currentLink)
+            "
           />
         </b-modal>
       </div>
@@ -928,18 +942,18 @@ export default {
     };
   },
   methods: {
-    setOldaddm(data){
+    setOldaddm(data) {
       // console.log(data);
       this.filters.old_addmission_name = data;
     },
     setCurrentStudent(data) {
-		const payload = {
-			'current_student':data,
-			'current_session':this.filters.ses_id,
-			'addmission' :this.admission,
-			'old_addmission_id' :this.filters.admission_id,
-			'old_addmission_name' :this.filters.old_addmission_name
-		}
+      const payload = {
+        current_student: data,
+        current_session: this.filters.ses_id,
+        addmission: this.admission,
+        old_addmission_id: this.filters.admission_id,
+        old_addmission_name: this.filters.old_addmission_name,
+      };
       this.payload = payload;
     },
     getSchool(filters = null) {
@@ -980,7 +994,7 @@ export default {
         .post(uri, { filters: this.filters, school_transfer: true })
         .then((res) => {
           this.school_transfer = res.data;
-		  console.log(this.school_transfer);
+          console.log(this.school_transfer);
         })
         .catch((err) => {})
         .finally(() => {
