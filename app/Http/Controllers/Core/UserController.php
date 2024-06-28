@@ -354,12 +354,12 @@ class UserController extends Controller
         if ($user->user_type_id == 4) {
             if ($request->user()->can('core.users.students.login_as')) {
                 Auth::loginUsingId($request->id);
-                activity()->log('You login As ' .$user->userid.'-'.$user->fname.'-'.$user->lname.'-'.$user->mname);
+                activity()->log('You login As ' . $user->userid . '-' . $user->fname . '-' . $user->lname . '-' . $user->mname);
             }
         } else {
             if ($request->user()->can('core.users.teachers.login_as')) {
                 Auth::loginUsingId($request->id);
-                activity()->log('You login As ' . $user->userid.'-'.$user->fname.'-'.$user->lname.'-'.$user->mname);
+                activity()->log('You login As ' . $user->userid . '-' . $user->fname . '-' . $user->lname . '-' . $user->mname);
             }
         }
         return redirect()->route('dashboard');
