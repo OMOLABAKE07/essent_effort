@@ -129,7 +129,10 @@
                     />
                   </div>
                 </div>
-                <div class="col-md-3 mb-2">
+                <div
+                  class="col-md-3 mb-2"
+                  v-if="$page.props.auth.user.user_type_id == 1"
+                >
                   <div class="input-group">
                     <div class="input-group-prepend">
                       <span class="input-group-text">School LGA</span>
