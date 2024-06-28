@@ -46,9 +46,9 @@ class EdutamsDataUpdateRequestController extends Controller
 		}
 
 		if ($request->has('filters') && isset($request->filters['lga'])) {
-		    $data->whereHas('school',  function ($q) use  ($request) {
-		        $q->where('state_lga_id', $request->filters['lga']);
-		    });
+			$data->whereHas('school',  function ($q) use ($request) {
+				$q->where('state_lga_id', $request->filters['lga']);
+			});
 		}
 		if ($request->has('filters') && isset($request->filters['session_id'])) {
 			$data->where('session_id', $request->filters['session_id']);
@@ -265,12 +265,22 @@ class EdutamsDataUpdateRequestController extends Controller
 	public function getClasses($school_id)
 	{
 
+		// $data =  ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
+		// 	->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+		// 	->join('programmes', 'cp.programme_id', 'programmes.id')
+		// 	->join('classes as c', 'c.id', 'cp.classes_id')
+		// 	->select('c.name', 'cd.name as armname', 'class_schools.id as id', 'programmes.name as prog_name', 'cp.id as class_programme_id')
+		// 	->where(['class_schools.school_id' => $school_id, 'cd.name' => 'A'])->orderBy('class_schools.id')->get();
+
+
+		// replaced the filtering of the classes which is done by using cd.name to orderby the cd.class_programme_id
+
 		$data =  ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
 			->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
 			->join('programmes', 'cp.programme_id', 'programmes.id')
 			->join('classes as c', 'c.id', 'cp.classes_id')
 			->select('c.name', 'cd.name as armname', 'class_schools.id as id', 'programmes.name as prog_name', 'cp.id as class_programme_id')
-			->where(['class_schools.school_id' => $school_id, 'cd.name' => 'A'])->orderBy('class_schools.id')->get();
+			->where(['class_schools.school_id' => $school_id])->orderBy('class_schools.id')->groupBy('cd.class_programme_id')->get();
 
 		return $data;
 	}
