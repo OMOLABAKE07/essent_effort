@@ -11,13 +11,24 @@
             class="btn-actions-pane-right text-capitalize actions-icon-btn"
             v-if="broadsheet_data"
           >
-            <button
-              class="btn btn-primary"
-              v-if="filters.classId != '' && filters.session_id != ''"
-              @click="downloadBroadsheet"
-            >
-              <span class="fa fa-download mr-2"></span> Export Broadsheet
-            </button>
+           <div v-if="!($page.props.auth.user.user_type_id == 1 && $page.props.auth.user.ministry_staff.staff_type == 'zonal') &&
+                       ($page.props.auth.user.teacher && $page.props.auth.user.teacher.is_school_admin == 'yes')">
+              <button
+                class="btn btn-primary"
+                v-if="filters.classId != '' && filters.session_id != ''"
+                @click="downloadBroadsheet"
+              >
+                <span class="fa fa-download mr-2"></span> Export Broadsheet
+              </button>
+            </div>
+
+
+            <!-- (broadsheet_data &&
+                $page.props.auth.user.user_type_id == 1 &&
+                $page.props.auth.user.ministry_staff.staff_type != 'zonal') ||
+              ($page.props.auth.user.teacher &&
+                $page.props.auth.user.teacher.is_school_admin == 'yes')
+            " -->
 
             <!-- <a class="btn btn-success" :href="'/admission/admin/bece/view_dossier/'"
                   v-if="filters.classId != ''  && filters.session_id != '' &&
