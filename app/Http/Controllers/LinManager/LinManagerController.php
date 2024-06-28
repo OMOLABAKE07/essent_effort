@@ -305,7 +305,7 @@ class LinManagerController extends Controller
 				});
 			}
 		}
-		return response()->json(['status' => true, 'students' => $students->paginate(1), 'analytics' => $analytics]);
+		return response()->json(['status' => true, 'students' => $students->paginate(40), 'analytics' => $analytics]);
 	}
 
 	public function approve($school_code)
