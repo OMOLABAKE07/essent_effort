@@ -36,6 +36,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\Protection;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 use App\Models\DigitalContentTeacher;
+use App\Models\StaffTransfer;
 
 class TeacherController extends Controller
 {
@@ -148,6 +149,7 @@ class TeacherController extends Controller
                 TeacherQualification::create([
                     'user_id' => $last_entry_id,
                     'qualification_id' => $qualification->qualification,
+                    'institution_name' => $qualification->institution_name,
                     'year' => $qualification->qualification_date,
                     'is_highest' => $qualification->is_highest ? 'yes' : 'no'
                 ]);
@@ -259,6 +261,176 @@ class TeacherController extends Controller
         }
     }
 
+
+    public function TeacherAnalytics(Request $request)
+    {
+        $activeTeachersCounts = Teacher::join('users', 'teachers.user_id', '=', 'users.id')
+            ->join('schools', 'teachers.school_id', '=', 'schools.id')
+            ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
+            ->select(
+                DB::raw('COUNT(CASE WHEN school_types.id = 1 THEN 1 END) as primary_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 2 THEN 1 END) as junior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 3 THEN 1 END) as senior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 4 THEN 1 END) as combined_school_teachers'),
+                DB::raw('COUNT(*) as total_active_teachers')
+            )
+            ->where('teachers.status', '=', 'active')
+            ->first();
+
+        $primarySchoolTeachers = $activeTeachersCounts->primary_school_teachers;
+        $combinedSchoolTeachers = $activeTeachersCounts->combined_school_teachers;
+        $SeniorSchoolTeachers = $activeTeachersCounts->senior_school_teachers;
+        $JuniorSchoolTeachers = $activeTeachersCounts->junior_school_teachers;
+        $totalActiveTeachers = $activeTeachersCounts->total_active_teachers;
+        
+
+
+        $TeachersIniatedCounts = StaffTransfer::join('users', 'staff_transfers.user_id', '=', 'users.id')
+            ->join('schools', 'staff_transfers.new_school', '=', 'schools.id')
+            ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
+            ->select(
+                DB::raw('COUNT(CASE WHEN school_types.id = 1 THEN 1 END) as primary_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 2 THEN 1 END) as junior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 3 THEN 1 END) as senior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 4 THEN 1 END) as combined_school_teachers'),
+                DB::raw('COUNT(*) as total_active_teachers')
+            )
+            // ->where('teachers.status', '=', 'active')
+            ->first();
+
+        $primaryInitiated = $TeachersIniatedCounts->primary_school_teachers;
+        $combinedInitiated = $TeachersIniatedCounts->combined_school_teachers;
+        $SeniorInitiated = $TeachersIniatedCounts->senior_school_teachers;
+        $JuniorInitiated = $TeachersIniatedCounts->junior_school_teachers;
+        $totalInitiated = $TeachersIniatedCounts->total_active_teachers;
+
+
+        return response()->json([
+            'pry' => $primarySchoolTeachers,
+            'comb' => $combinedSchoolTeachers,
+            'senior' => $SeniorSchoolTeachers,
+            'junior' => $JuniorSchoolTeachers,
+            'total' => $totalActiveTeachers,
+
+            'primaryInitiated' => $primaryInitiated,
+            'combinedInitiated' => $combinedInitiated,
+            'SeniorInitiated' => $SeniorInitiated,
+            'JuniorInitiated' => $JuniorInitiated,
+            'totalInitiated' => $totalInitiated,
+
+        ]);
+    }
+
+    public function TreatTeacherAnalytics(Request $request)
+    {
+         // query to fetch all the total trasnfer initiated Teacher transfer
+        $TeachersIniatedCounts = StaffTransfer::join('users', 'staff_transfers.user_id', '=', 'users.id')
+            ->join('schools', 'staff_transfers.new_school', '=', 'schools.id')
+            ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
+            ->select(
+                DB::raw('COUNT(CASE WHEN school_types.id = 1 THEN 1 END) as primary_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 2 THEN 1 END) as junior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 3 THEN 1 END) as senior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 4 THEN 1 END) as combined_school_teachers'),
+                DB::raw('COUNT(*) as total_active_teachers')
+            )
+            // ->where('teachers.status', '=', 'active')
+            ->first();
+
+        $primaryInitiated = $TeachersIniatedCounts->primary_school_teachers;
+        $combinedInitiated = $TeachersIniatedCounts->combined_school_teachers;
+        $SeniorInitiated = $TeachersIniatedCounts->senior_school_teachers;
+        $JuniorInitiated = $TeachersIniatedCounts->junior_school_teachers;
+        $totalInitiated = $TeachersIniatedCounts->total_active_teachers;
+
+         // query to fetch all the approved Teacher transfer
+        $approvedTeacher = StaffTransfer::join('users', 'staff_transfers.user_id', '=', 'users.id')
+            ->join('schools', 'staff_transfers.new_school', '=', 'schools.id')
+            ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
+            ->where('staff_transfers.status', 'approved') 
+            ->select(
+                DB::raw('COUNT(CASE WHEN school_types.id = 1 THEN 1 END) as primary_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 2 THEN 1 END) as junior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 3 THEN 1 END) as senior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 4 THEN 1 END) as combined_school_teachers'),
+                DB::raw('COUNT(*) as total_active_teachers')
+            )
+            ->first();
+
+        $approvedPrimary = $approvedTeacher->primary_school_teachers;
+        $approvedCombined = $approvedTeacher->combined_school_teachers;
+        $approvedSenior = $approvedTeacher->senior_school_teachers;
+        $approvedJunior = $approvedTeacher->junior_school_teachers;
+        $approvedTotal = $approvedTeacher->total_active_teachers;
+
+        // query to fetch all the pending Teacher transfer
+        $pendingTeacher = StaffTransfer::join('users', 'staff_transfers.user_id', '=', 'users.id')
+            ->join('schools', 'staff_transfers.new_school', '=', 'schools.id')
+            ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
+            ->where('staff_transfers.status', 'pending') 
+            ->select(
+                DB::raw('COUNT(CASE WHEN school_types.id = 1 THEN 1 END) as primary_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 2 THEN 1 END) as junior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 3 THEN 1 END) as senior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 4 THEN 1 END) as combined_school_teachers'),
+                DB::raw('COUNT(*) as total_active_teachers')
+            )
+            ->first();
+
+        $pendingPrimary = $pendingTeacher->primary_school_teachers;
+        $pendingCombined = $pendingTeacher->combined_school_teachers;
+        $pendingSenior = $pendingTeacher->senior_school_teachers;
+        $pendingJunior = $pendingTeacher->junior_school_teachers;
+        $pendingTotal = $pendingTeacher->total_active_teachers;
+
+
+        // query to fetch all the pending Teacher transfer
+        $declinedTeacher = StaffTransfer::join('users', 'staff_transfers.user_id', '=', 'users.id')
+            ->join('schools', 'staff_transfers.new_school', '=', 'schools.id')
+            ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
+            ->where('staff_transfers.status', 'declined') 
+            ->select(
+                DB::raw('COUNT(CASE WHEN school_types.id = 1 THEN 1 END) as primary_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 2 THEN 1 END) as junior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 3 THEN 1 END) as senior_school_teachers'),
+                DB::raw('COUNT(CASE WHEN school_types.id = 4 THEN 1 END) as combined_school_teachers'),
+                DB::raw('COUNT(*) as total_active_teachers')
+            )
+            ->first();
+
+        $declinedPrimary = $declinedTeacher->primary_school_teachers;
+        $declinedCombined = $declinedTeacher->combined_school_teachers;
+        $declinedSenior = $declinedTeacher->senior_school_teachers;
+        $declinedJunior = $declinedTeacher->junior_school_teachers;
+        $declinedTotal = $declinedTeacher->total_active_teachers;
+
+
+        return response()->json([
+            'primaryInitiated' => $primaryInitiated,
+            'combinedInitiated' => $combinedInitiated,
+            'SeniorInitiated' => $SeniorInitiated,
+            'JuniorInitiated' => $JuniorInitiated,
+            'totalInitiated' => $totalInitiated,
+
+            'approvedPrimary' => $approvedPrimary,
+            'approvedCombined'=> $approvedCombined,
+            'approvedSenior'=> $approvedSenior,
+            'approvedJunior' => $approvedJunior,
+            'approvedTotal' => $approvedTotal,
+
+            'pendingPrimary' => $pendingPrimary,
+            'pendingCombined'=> $pendingCombined,
+            'pendingSenior'=> $pendingSenior,
+            'pendingJunior' => $pendingJunior,
+            'pendingTotal' => $pendingTotal,
+
+            'declinedPrimary' => $declinedPrimary,
+            'declinedCombined'=> $declinedCombined,
+            'declinedSenior'=> $declinedSenior,
+            'declinedJunior' => $declinedJunior,
+            'declinedTotal' => $declinedTotal
+        ]);
+    }
 
     public function getPaginatedTeachers(Request $request)
     {
@@ -529,6 +701,7 @@ class TeacherController extends Controller
                 TeacherQualification::create([
                     'user_id' => $request->id,
                     'qualification_id' => $qualification->qualification,
+                    'institution_name' => $qualification->institution_name,
                     'year' => $qualification->qualification_date,
                     'is_highest' => $qualification->is_highest ? 'yes' : 'no'
                 ]);

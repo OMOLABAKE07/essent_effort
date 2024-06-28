@@ -722,7 +722,7 @@ export default {
     records: { data: [] },
     change_of_data_prove: "",
     analytics: {},
-    currentPg: null,
+    currentPg: 1,
   }),
   methods: {
     getLgas() {
@@ -849,7 +849,7 @@ export default {
             })
             .then((res) => {
               toastr.success("Data Update Request status updated successfully");
-              this.getPaginatedRequest(this.filters);
+              this.getPaginatedRequest(this.filters, this.currentPg);
             })
             .catch((err) => {
               if (err.response.status == 400) {

@@ -76,7 +76,12 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Date Of Birth</span>
               </div>
-              <input type="date" class="form-control" v-model="form.dob" required />
+              <input
+                type="date"
+                class="form-control"
+                v-model="form.dob"
+                required
+              />
             </div>
             <!-- <small class="text-danger" v-if="errors">{{
               errors.dob
@@ -284,219 +289,222 @@
           </div>
 
           <div class="col-md-6 mt-3 mb-3">
-              <div class="input-group">
-                  <div class="input-group-prepend">
-                      <span class="input-group-text">Staff Status</span>
-                  </div>
-                  <select name="" class="form-control custom-select" v-model="form.staff_status" required>
-                      <option value="">--Select--</option>
-                      <option value="active">Active</option>
-                      <option value="retired">Retired</option>
-                      <option value="inactive">Inactive</option>
-                      <option value="suspended">Suspended</option>
-                      <option value="dead">Dead</option>
-                      <option value="transferred">Transferred</option>
-                      <option value="suspended">Suspended</option>
-                      <option value="withdrawn from service">Withdrawn from service</option>
-                      <option value="sacked">Sacked</option>
-                      <option value="voluntary retirement">Voluntary Retirement</option>
-                      <option value="leave of absence">Leave Of Absence</option>
-                      <option value="resigned">Resigned</option>
-                  </select>
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Staff Status</span>
               </div>
+              <select
+                name=""
+                class="form-control custom-select"
+                v-model="form.staff_status"
+                required
+              >
+                <option value="">--Select--</option>
+                <option value="active">Active</option>
+                <option value="retired">Retired</option>
+                <option value="inactive">Inactive</option>
+                <option value="suspended">Suspended</option>
+                <option value="dead">Dead</option>
+                <option value="transferred">Transferred</option>
+                <option value="suspended">Suspended</option>
+                <option value="withdrawn from service">
+                  Withdrawn from service
+                </option>
+                <option value="sacked">Sacked</option>
+                <option value="voluntary retirement">
+                  Voluntary Retirement
+                </option>
+                <option value="leave of absence">Leave Of Absence</option>
+                <option value="resigned">Resigned</option>
+              </select>
+            </div>
           </div>
 
-          <div class="row">
-            <div class="col-md-12 col-12 mt-1 mb-2">
-              <button
-                type="button"
-                @click="addSearchResult(searchInputs)"
-                class="btn btn-primary btn-md float-right mr-2"
-              >
-                <i class="mdi mdi-plus-circle" aria-hidden="true"></i>
-                Add Qualifications
-              </button>
-            </div>
-            <div class="row col-md-12">
-              <div class="col-md-8"></div>
-              <div class="col-md-2">
-                <span class="hide_heading"
-                  >Select Highest <br />
-                  Qualification</span
-                >
-              </div>
-              <div class="col-md-2"></div>
-            </div>
-            <div
-              class="row col-md-12 col-12 mobile_resp"
-              v-if="searchInputs.length > 0"
+          <div class="col-md-12 col-12 mt-3 mb-2">
+            <button
+              type="button"
+              @click="addSearchResult(searchInputs)"
+              class="btn btn-primary btn-md float-right mr-2"
             >
-              <div
-                class="row col-md-12 col-12 mobile_resp"
-                v-for="(inp, i) in searchInputs"
-                :key="'inp' + i"
+              <i class="mdi mdi-plus-circle" aria-hidden="true"></i>
+              Add Qualifications
+            </button>
+            <div class="table-responsive" v-if="searchInputs.length > 0">
+              <table
+                class="table table-sm table-striped table-bordered table-hover mt-5"
               >
-                <div class="col-md-4 col-12 mb-3 mobile_padding">
-                  <div class="input-group">
-                    <div class="input-group-prepend">
-                      <span class="input-group-text">Qualification</span>
-                    </div>
-                    <select
-                      name=""
-                      class="form-control custom-select"
-                      v-model="inp.qualification"
-                      :id="`search${i}`"
-                      @change="runProcess(i)"
-                      required
-                    >
-                      <option value="">--Select--</option>
-                      <option
-                        v-for="(qns, i) in qualifications"
-                        :key="i"
-                        :value="qns.id"
-                      >
-                        {{ qns.name }}
-                      </option>
-                    </select>
-                  </div>
-                </div>
-                <div class="col-md-4 col-12 mobile_padding">
-                  <div class="input-group">
-                    <div class="input-group-prepend">
-                      <span class="input-group-text">Date</span>
-                    </div>
-                    <select
-                      name=""
-                      class="form-control custom-select"
-                      v-model="inp.qualification_date"
-                      required
-                    >
-                      <option value="">--Select Year--</option>
-                      <option v-for="(year, i) in years" :key="i" :value="year">
-                        {{ year }}
-                      </option>
-                    </select>
-
-                    <!-- <input type="year" name="yearpicker" id="yearpicker" class="form-control" v-model="inp.qualification_date"  /> -->
-                  </div>
-                </div>
-
-                <div class="col-md-2 col-12 text-center display">
-                  <span>
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Select Highest
-                    Qualification</span
-                  >
-                </div>
-
-                <div class="col-md-2 col-12 mt-2 ml-4 mobile_padding1">
-                  <input
-                    class="form-check-input highest_qualifications ml-2 mt-1"
-                    :id="'flexRadioDefault' + i"
-                    type="radio"
-                    required
-                    name="flexRadioDefault"
-                    :value="inp.is_highest"
-                    v-model="inp.is_highest"
-                    @click="runProcess(i)"
-                  />
-                </div>
-                <div class="col-md-1 col-12 ml-4 mobile_padding2">
-                  <button
-                    v-if="i > 0"
-                    type="button"
-                    @click="removeSearchResult(i, searchInputs)"
-                    class="
-                      d-block d-md-none d-lg-none
-                      btn btn-danger
-                      mt-1
-                      fa fa-trash
-                    "
-                  ></button>
-                </div>
-              </div>
+                <thead>
+                  <tr>
+                    <th width="3%">#</th>
+                    <th width="30%">Qualification</th>
+                    <th width="30%">Institution Name</th>
+                    <th width="30%">Date</th>
+                    <th width="7%">Is Highest Qualification</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(inp, i) in searchInputs" :key="'inp' + i">
+                    <td>{{ i + 1 }}</td>
+                    <td>
+                      <div class="input-group">
+                        <div class="input-group-prepend">
+                          <span class="input-group-text">Qualification</span>
+                        </div>
+                        <select
+                          name=""
+                          class="form-control custom-select"
+                          v-model="inp.qualification"
+                          :id="`search${i}`"
+                          @change="runProcess(i)"
+                          required
+                        >
+                          <option value="">--Select--</option>
+                          <option
+                            v-for="(qns, i) in qualifications"
+                            :key="i"
+                            :value="qns.id"
+                          >
+                            {{ qns.name }}
+                          </option>
+                        </select>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="input-group">
+                        <div class="input-group-prepend">
+                          <span class="input-group-text">Institution</span>
+                        </div>
+                        <input
+                          type="text"
+                          class="form-control"
+                          v-model="inp.institution_name"
+                        />
+                      </div>
+                    </td>
+                    <td>
+                      <div class="input-group">
+                        <div class="input-group-prepend">
+                          <span class="input-group-text">Date</span>
+                        </div>
+                        <select
+                          name=""
+                          class="form-control custom-select"
+                          v-model="inp.qualification_date"
+                          required
+                        >
+                          <option value="">--Select Year--</option>
+                          <option
+                            v-for="(year, i) in years"
+                            :key="i"
+                            :value="year"
+                          >
+                            {{ year }}
+                          </option>
+                        </select>
+                      </div>
+                    </td>
+                    <td>
+                      <input
+                        class="form-check-input highest_qualifications ml-2 mt-1"
+                        :id="'flexRadioDefault' + i"
+                        type="radio"
+                        required
+                        name="flexRadioDefault"
+                        :value="inp.is_highest"
+                        v-model="inp.is_highest"
+                        @click="runProcess(i)"
+                      />
+                    </td>
+                    <td>
+                      <button
+                        v-if="i > 0"
+                        type="button"
+                        @click="removeSearchResult(i, searchInputs)"
+                        class="d-block d-md-none d-lg-none btn btn-danger mt-1 fa fa-trash"
+                      ></button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
 
-          <div class="row mt-3">
-            <div class="col-md-6 mb-3">
-              <div class="input-group">
-                <div class="input-group-prepend">
-                  <span class="input-group-text">Major Subject</span>
-                </div>
+          <!-- <div class="row mt-3"> -->
+          <div class="col-md-6 mt-2 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Major Subject</span>
+              </div>
 
-                <select
-                  name=""
-                  class="form-control custom-select"
-                  v-model="form.major_subject_id"
-                  required
+              <select
+                name=""
+                class="form-control custom-select"
+                v-model="form.major_subject_id"
+                required
+              >
+                <option value="">--Select--</option>
+                <option
+                  v-for="(sub, i) in teachers_subject"
+                  :key="i"
+                  :value="sub.id"
                 >
-                  <option value="">--Select--</option>
-                  <option
-                    v-for="(sub, i) in teachers_subject"
-                    :key="i"
-                    :value="sub.id"
-                  >
-                    {{ sub.subject_name }}
-                  </option>
-                </select>
-              </div>
+                  {{ sub.subject_name }}
+                </option>
+              </select>
             </div>
-            <div class="col-md-6 mb-3">
-              <div class="input-group">
-                <div class="input-group-prepend">
-                  <span class="input-group-text">Minor Subject</span>
-                </div>
+          </div>
+          <div class="col-md-6 mt-2 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Minor Subject</span>
+              </div>
 
-                <select
-                  name=""
-                  class="form-control custom-select"
-                  v-model="form.minor_subject_id"
-                  required
+              <select
+                name=""
+                class="form-control custom-select"
+                v-model="form.minor_subject_id"
+                required
+              >
+                <option value="">--Select--</option>
+                <option
+                  v-for="(subj, i) in teachers_subject"
+                  :key="i"
+                  :value="subj.id"
                 >
-                  <option value="">--Select--</option>
-                  <option
-                    v-for="(subj, i) in teachers_subject"
-                    :key="i"
-                    :value="subj.id"
-                  >
-                    {{ subj.subject_name }}
-                  </option>
-                </select>
-              </div>
+                  {{ subj.subject_name }}
+                </option>
+              </select>
             </div>
-            <div class="col-md-6 mb-3">
-              <div class="input-group">
-                <div class="input-group-prepend">
-                  <span class="input-group-text">Religion</span>
-                </div>
-                <select
-                  name=""
-                  class="form-control custom-select"
-                  v-model="form.religion"
-                >
-                  <option value="">--Select Religion--</option>
-                  <option value="Christianity">Christianity</option>
-                  <option value="Islam">Islam</option>
-                  <option value="Traditional">Traditional</option>
-                  <option value="others">Other</option>
-                </select>
+          </div>
+          <div class="col-md-6 mt-2 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Religion</span>
               </div>
-            </div>
-
-            <div class="col-md-6 mb-3">
-              <div class="input-group">
-                <div class="input-group-prepend">
-                  <span class="input-group-text"> Address</span>
-                </div>
-                <textarea
-                  class="form-control"
-                  v-model="form.address"
-                ></textarea>
-              </div>
+              <select
+                name=""
+                class="form-control custom-select"
+                v-model="form.religion"
+              >
+                <option value="">--Select Religion--</option>
+                <option value="Christianity">Christianity</option>
+                <option value="Islam">Islam</option>
+                <option value="Traditional">Traditional</option>
+                <option value="others">Other</option>
+              </select>
             </div>
           </div>
 
-          <div class="row"></div>
+          <div class="col-md-6 mt-2 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text"> Address</span>
+              </div>
+              <textarea class="form-control" v-model="form.address"></textarea>
+            </div>
+          </div>
+          <!-- </div> -->
         </div>
       </div>
       <div class="d-block text-right card-footer">
@@ -607,8 +615,8 @@ export default {
         "date_posted_to_school",
         this.form.date_posted_to_school
       );
-      form_data.append("staff_status",this.form.staff_status);
-      
+      form_data.append("staff_status", this.form.staff_status);
+
       form_data.append("qualifications", JSON.stringify(this.searchInputs));
       axios
         .post(this.route("core.users.teachers.update_teacher"), form_data)
@@ -730,15 +738,18 @@ export default {
         return {
           qualification: el.qualification_id,
           qualification_date: el.year,
+          institution_name: el.institution_name,
           is_highest: el.is_highest == "yes" ? true : false,
         };
       });
       let ind = this.searchInputs.map((el) => el.is_highest).indexOf(true);
       //    this.runProcess(ind)
     } else {
-      this.searchInputs = [{ qualification: "", qualification_date: "" }];
+      this.searchInputs = [
+        { qualification: "", qualification_date: "", institution_name: "" },
+      ];
     }
-    this.form.state_id = this.data.lga.state_id;
+    this.form.state_id = this.data && this.data.lga.state_id;
   },
 };
 </script>
@@ -752,7 +763,7 @@ export default {
   display: none;
 }
 
-@media only screen and (max-width: 850px) {
+/* @media only screen and (max-width: 850px) {
   .mobile_resp {
     padding-bottom: 35px;
   }
@@ -778,5 +789,5 @@ export default {
   .hide_heading {
     display: none;
   }
-}
+} */
 </style>
