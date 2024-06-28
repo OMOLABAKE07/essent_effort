@@ -319,7 +319,7 @@
           </div>
         </div>
       </form>
-      <div class="col-md-12">
+      <!-- <div class="col-md-12">
         <h4 class="my-3 mx-2"><i>For Admin Only !!!</i></h4>
       </div>
       <div class="col-md-12 mb-3" v-if="resemblance.length > 0">
@@ -336,13 +336,13 @@
                   <div class="widget-content p-0">
                     <div class="widget-content-wrapper">
                       <div class="widget-content-left mr-3">
-                        <!-- <img
+                        <img
 										width="42"
 										height="50"
 										:src="res.image"
 										alt=""
 										class="rounded"
-									  /> -->
+									  />
                       </div>
                       <div class="widget-content-left">
                         <div class="widget-heading">
@@ -385,7 +385,7 @@
             </tbody>
           </table>
         </VuePerfectScrollbar>
-      </div>
+      </div> -->
     </div>
     <div class="d-block text-right card-footer col-md-12">
       <button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">
@@ -407,13 +407,18 @@
         Reject Application
       </button>
     </div>
-    <b-modal size="lg" id="reason" hide-footer :title="'Give Reason For Rejection'">
+    <b-modal
+      size="lg"
+      id="reason"
+      hide-footer
+      :title="'Give Reason For Rejection'"
+    >
       <div class="main-card card">
-		<VueElementLoading
-        :active="loading"
-        spinner="line-scale"
-        color="var(--primary)"
-      />
+        <VueElementLoading
+          :active="loading"
+          spinner="line-scale"
+          color="var(--primary)"
+        />
         <div class="card-body">
           <div class="col-md-12 my-2">
             <div class="input-group">
@@ -597,7 +602,11 @@ export default {
               route("lin_manager.admin.merge_student", {
                 student_id: this.student.lin_id,
               }),
-              { user_id: res.userid , sch_code: this.form.school_code,student_id:res.id }
+              {
+                user_id: res.userid,
+                sch_code: this.form.school_code,
+                student_id: res.id,
+              }
             )
             .then((res) => {
               toastr.success(res.data.message);
@@ -605,8 +614,8 @@ export default {
               this.$emit("student-form-approved");
             })
             .catch((err) => {
-				toastr.error(err.response.data.message);
-			})
+              toastr.error(err.response.data.message);
+            })
             .finally(() => {
               this.loading = false;
               this.loading_text = "";
