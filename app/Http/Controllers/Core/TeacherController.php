@@ -282,7 +282,7 @@ class TeacherController extends Controller
         $SeniorSchoolTeachers = $activeTeachersCounts->senior_school_teachers;
         $JuniorSchoolTeachers = $activeTeachersCounts->junior_school_teachers;
         $totalActiveTeachers = $activeTeachersCounts->total_active_teachers;
-        
+
 
 
         $TeachersIniatedCounts = StaffTransfer::join('users', 'staff_transfers.user_id', '=', 'users.id')
@@ -323,7 +323,7 @@ class TeacherController extends Controller
 
     public function TreatTeacherAnalytics(Request $request)
     {
-         // query to fetch all the total trasnfer initiated Teacher transfer
+        // query to fetch all the total trasnfer initiated Teacher transfer
         $TeachersIniatedCounts = StaffTransfer::join('users', 'staff_transfers.user_id', '=', 'users.id')
             ->join('schools', 'staff_transfers.new_school', '=', 'schools.id')
             ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
@@ -343,11 +343,11 @@ class TeacherController extends Controller
         $JuniorInitiated = $TeachersIniatedCounts->junior_school_teachers;
         $totalInitiated = $TeachersIniatedCounts->total_active_teachers;
 
-         // query to fetch all the approved Teacher transfer
+        // query to fetch all the approved Teacher transfer
         $approvedTeacher = StaffTransfer::join('users', 'staff_transfers.user_id', '=', 'users.id')
             ->join('schools', 'staff_transfers.new_school', '=', 'schools.id')
             ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
-            ->where('staff_transfers.status', 'approved') 
+            ->where('staff_transfers.status', 'approved')
             ->select(
                 DB::raw('COUNT(CASE WHEN school_types.id = 1 THEN 1 END) as primary_school_teachers'),
                 DB::raw('COUNT(CASE WHEN school_types.id = 2 THEN 1 END) as junior_school_teachers'),
@@ -367,7 +367,7 @@ class TeacherController extends Controller
         $pendingTeacher = StaffTransfer::join('users', 'staff_transfers.user_id', '=', 'users.id')
             ->join('schools', 'staff_transfers.new_school', '=', 'schools.id')
             ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
-            ->where('staff_transfers.status', 'pending') 
+            ->where('staff_transfers.status', 'pending')
             ->select(
                 DB::raw('COUNT(CASE WHEN school_types.id = 1 THEN 1 END) as primary_school_teachers'),
                 DB::raw('COUNT(CASE WHEN school_types.id = 2 THEN 1 END) as junior_school_teachers'),
@@ -388,7 +388,7 @@ class TeacherController extends Controller
         $declinedTeacher = StaffTransfer::join('users', 'staff_transfers.user_id', '=', 'users.id')
             ->join('schools', 'staff_transfers.new_school', '=', 'schools.id')
             ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
-            ->where('staff_transfers.status', 'declined') 
+            ->where('staff_transfers.status', 'declined')
             ->select(
                 DB::raw('COUNT(CASE WHEN school_types.id = 1 THEN 1 END) as primary_school_teachers'),
                 DB::raw('COUNT(CASE WHEN school_types.id = 2 THEN 1 END) as junior_school_teachers'),
@@ -413,20 +413,20 @@ class TeacherController extends Controller
             'totalInitiated' => $totalInitiated,
 
             'approvedPrimary' => $approvedPrimary,
-            'approvedCombined'=> $approvedCombined,
-            'approvedSenior'=> $approvedSenior,
+            'approvedCombined' => $approvedCombined,
+            'approvedSenior' => $approvedSenior,
             'approvedJunior' => $approvedJunior,
             'approvedTotal' => $approvedTotal,
 
             'pendingPrimary' => $pendingPrimary,
-            'pendingCombined'=> $pendingCombined,
-            'pendingSenior'=> $pendingSenior,
+            'pendingCombined' => $pendingCombined,
+            'pendingSenior' => $pendingSenior,
             'pendingJunior' => $pendingJunior,
             'pendingTotal' => $pendingTotal,
 
             'declinedPrimary' => $declinedPrimary,
-            'declinedCombined'=> $declinedCombined,
-            'declinedSenior'=> $declinedSenior,
+            'declinedCombined' => $declinedCombined,
+            'declinedSenior' => $declinedSenior,
             'declinedJunior' => $declinedJunior,
             'declinedTotal' => $declinedTotal
         ]);
@@ -725,6 +725,17 @@ class TeacherController extends Controller
 
         return response()->json(['message' => "teacher updated Successfully"], 200);
     }
+    public function verify_profile(Request $request)
+    {
+        // dd($request->all());
+
+        $teacher = Teacher::where('user_id', $request->id)->first();
+        $teacher->is_verified = $request->status;
+        $verfied = $teacher->save();
+
+        return response()->json(['message' => "teacher Details Verfied Successfully"], 200);
+    }
+
 
     public function employement()
     {
@@ -811,7 +822,8 @@ class TeacherController extends Controller
             ->leftJoin('teachers as tch', 'tch.school_id', 'schools.id')
             ->leftJoin('users', 'tch.user_id', '=', 'users.id')
             ->select(DB::raw("st.*, COUNT(tch.user_id) AS 'TOTAL_TEACHERS',
-                            SUM(tch.profile_completed = 'yes') AS 'TOTAL_COMPL'"));
+                            SUM(tch.is_verfied = 'yes') AS 'TOTAL_COMPL'"));
+        // SUM(tch.profile_completed = 'yes') AS 'TOTAL_COMPL'"));
 
         if ($request->user()->ministry_staff) {
 
