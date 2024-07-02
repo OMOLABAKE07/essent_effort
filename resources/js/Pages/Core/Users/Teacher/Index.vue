@@ -236,7 +236,7 @@
                 <div class="widget-content-left fsize-1">
                   <div class="text-dark text-center">
                     <b
-                      >{{ ana.TOTAL_COMPL ? ana.TOTAL_COMPL : 0 }} Completed
+                      >{{ ana.TOTAL_COMPL ? ana.TOTAL_COMPL : 0 }} Verified
                       Profile
                     </b>
                   </div>
@@ -538,7 +538,7 @@
                                     {{
                                       tch.is_verified == "yes"
                                         ? "Profile Verified"
-                                        : "Verification Pending"
+                                        : "Pending Verification"
                                     }}
                                   </span>
                                 </div>
@@ -724,7 +724,8 @@
                                     tch.is_verified == 'yes' &&
                                     $page.props.auth.user.user_type_id == 1 &&
                                     $page.props.auth.user.ministry_staff
-                                      .staff_type == 'zonal'
+                                      .staff_type == 'zonal' &&
+                                    $page.props.auth.user.user_type_id == 1
                                   "
                                 >
                                   <button
@@ -1008,6 +1009,7 @@ export default {
             .then((res) => {
               toastr.success("Operation Successful", "success");
               this.getPaginatedTeachers(this.filters);
+              this.getAnalytics();
             })
             .catch((err) => {
               this.loading = false;

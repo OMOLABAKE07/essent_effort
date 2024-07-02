@@ -822,7 +822,7 @@ class TeacherController extends Controller
             ->leftJoin('teachers as tch', 'tch.school_id', 'schools.id')
             ->leftJoin('users', 'tch.user_id', '=', 'users.id')
             ->select(DB::raw("st.*, COUNT(tch.user_id) AS 'TOTAL_TEACHERS',
-                            SUM(tch.is_verfied = 'yes') AS 'TOTAL_COMPL'"));
+                            SUM(tch.is_verified = 'yes') AS 'TOTAL_COMPL'"));
         // SUM(tch.profile_completed = 'yes') AS 'TOTAL_COMPL'"));
 
         if ($request->user()->ministry_staff) {
