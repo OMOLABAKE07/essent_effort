@@ -1020,10 +1020,6 @@ class LMSController extends Controller
     public function getProgrammeSubject(Request $reg)
     {
 
-        $user_id = $reg->userId;
-        // $term_id = $reg->termId;
-        // $user_id = Auth::user()->id;
-
         try {
             $string = $reg['className'];
             $string2 = $reg['progCode'];
