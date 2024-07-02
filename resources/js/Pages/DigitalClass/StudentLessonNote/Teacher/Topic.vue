@@ -521,6 +521,7 @@ export default {
 
     //func to get scheme
     getScheme(weekId) {
+      console.log(this.filter.subjectId);
       this.loading = true;
       axios
         .get("/digital_class/teacher_lesson_note/get_topic", {
