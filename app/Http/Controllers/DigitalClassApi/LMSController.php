@@ -16,6 +16,7 @@ use App\Models\ReadingLessonNoteMode;
 use App\Models\RecordedVideo;
 use App\Models\SchemeOfWork;
 use App\Models\Student;
+use App\Models\Term;
 use App\Models\TrackQuizTaken;
 use App\Models\UserMonitor;
 use App\Models\Week;
@@ -77,6 +78,7 @@ class LMSController extends Controller
                 ->select('cp.id')
                 ->where(['prog.prog_code' => $new_code, 'cls.name' => $new_class_name, 'cls.status' => 'active'])->first();
 
+
             if ($class_programme) {
                 $scheme_of_work = DB::table('scheme_of_works as schm')
                     ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', 'schm.id')
@@ -121,6 +123,8 @@ class LMSController extends Controller
                     ->groupBy('subj.id')
                     ->orderByRaw('ISNULL(ln.content), subj.subject_name ASC')
                     ->get();
+
+
                 return $scheme_of_work;
             }
         } catch (\Exception $e) {
@@ -561,42 +565,46 @@ class LMSController extends Controller
     public function fetchAnalytic(Request $request)
     {
         // return $request->all();
-        $scheme_of_work_id = $request->input('scheme_id');
-        $user_id = $request->input('user_id');
-        $active_session_term = $request->input('active_session_term');
+        // $user_id = $request->input('user_id');
+        // $active_session_term = $request->input('active_session_term');
+
+        $user_id = $request->userId;
+        $scheme_of_work_id = $request->scheme_id;
+        $class_prog_id = $request->classProgId;
+
 
         $current_scheme = SchemeOfWork::where('id', $scheme_of_work_id)->first();
 
-        $registrations = DB::table('registrations')
-            ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term])
-            ->first();
+        // $registrations = DB::table('registrations')
+        //     ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term])
+        //     ->first();
 
-        if ($registrations) {
-            $lesson_analytics = DB::table('scheme_of_works as schm')
-                ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', 'schm.id')
-                ->join('class_programmes as cp', 'cp.id', 'schm.class_programme_id')
-                ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
-                ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
-                ->leftJoin('reading_lesson_note_modes as rn', function ($q) use ($user_id) {
-                    $q->on('rn.scheme_of_work_id', 'schm.id')
-                        ->where('rn.user_id', $user_id);
-                })
-                ->select(
-                    'schm.week_id',
-                    DB::raw('count(rn.scheme_of_work_id) as note_read_count'),
-                    DB::raw('count(CASE WHEN ln.content IS NOT NULL THEN 1 END) as content_count'),
-                )
-                ->where([
-                    'schm.week_id' => $current_scheme->week_id,
-                    'cs.id' => $registrations->class_school_id,
-                    'schm.term_id' => $current_scheme->term_id,
-                    'schm.subject_id' => $current_scheme->subject_id
-                ])
-                ->get();
+        // if ($registrations) {
+        $lesson_analytics = DB::table('scheme_of_works as schm')
+            ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', 'schm.id')
+            ->join('class_programmes as cp', 'cp.id', 'schm.class_programme_id')
+            // ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
+            // ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
+            ->leftJoin('reading_lesson_note_modes as rn', function ($q) use ($user_id) {
+                $q->on('rn.scheme_of_work_id', 'schm.id')
+                    ->where('rn.user_id', $user_id);
+            })
+            ->select(
+                'schm.week_id',
+                DB::raw('count(rn.scheme_of_work_id) as note_read_count'),
+                DB::raw('count(CASE WHEN ln.content IS NOT NULL THEN 1 END) as content_count'),
+            )
+            ->where([
+                'schm.week_id' => $current_scheme->week_id,
+                'cp.id' => $class_prog_id,
+                'schm.term_id' => $current_scheme->term_id,
+                'schm.subject_id' => $current_scheme->subject_id
+            ])
+            ->get();
 
-            // dd($lesson_analytics);
-            return $lesson_analytics;
-        }
+        // dd($lesson_analytics);
+        return $lesson_analytics;
+        // }
     }
 
     public function saveRating(Request $request)
@@ -828,53 +836,56 @@ class LMSController extends Controller
     /************
      * function to get all messages
      */
-    public function getMessages(Request $request){
+    public function getMessages(Request $request)
+    {
         // dd($request->input('modelID'));
-        switch($request->input('model')) {
+        switch ($request->input('model')) {
             case 'lessonNote':
-                $forum = LessonNote::find($request->input('modelID'));              
-              break;
+                $forum = LessonNote::find($request->input('modelID'));
+                break;
             case 'recordedVideo':
-                $forum = RecordedVideo::find($request->input('modelID'));     
-              break;           
-          }
-          if($request->schoolId) {
+                $forum = RecordedVideo::find($request->input('modelID'));
+                break;
+        }
+        if ($request->schoolId) {
             return $forum->forumChats()->with('user')->get();
-          }
-          return $forum->forumChats()->with('user')->get();
+        }
+        return $forum->forumChats()->with('user')->get();
     }
 
 
     /************
      * function to save images
      */
-    public function sendMessage(Request $request){
+    public function sendMessage(Request $request)
+    {
         $userId = $request->input('user_id');
-        switch($request->input('model')) {
+        switch ($request->input('model')) {
             case 'lessonNote':
-                $forum = LessonNote::find($request->input('modelID')); 
-                $this->recordStudentEngagement($request->input('modelID'), $request->input('model'), $userId );        
-              break;
+                $forum = LessonNote::find($request->input('modelID'));
+                $this->recordStudentEngagement($request->input('modelID'), $request->input('model'), $userId);
+                break;
             case 'recordedVideo':
                 $forum = RecordedVideo::find($request->input('modelID'));
-                $this->recordStudentEngagement($request->input('modelID'), $request->input('model'), $userId );
-              break;           
-          }
+                $this->recordStudentEngagement($request->input('modelID'), $request->input('model'), $userId);
+                break;
+        }
 
         $newMessages = $forum->forumChats()->create([
             'sender_id' =>  $userId,
             'message' => json_encode(['text' => $request->input('message'), 'media' => '', 'filename' =>  '']),
             'reply_to' => $request->input('reply'),
             'school_id' => $request->schoolId ?  $request->schoolId : NULL
-        ]);  
-        
+        ]);
+
         // broadcast(new ForumChatEvent($newMessages));
 
-        return  response()->json(['message'=> $newMessages]); 
+        return  response()->json(['message' => $newMessages]);
     }
 
 
-    public function deleteMessage(Request $request){
+    public function deleteMessage(Request $request)
+    {
         $forumChat = ForumChat::where('id', $request->input('id'))->first();
 
         $forumChatMessage = json_decode($forumChat->message, true);
@@ -884,124 +895,224 @@ class LMSController extends Controller
             if (file_exists(storage_path('app/public/forum/' . $forumChatMessage['filename']))) {
                 unlink(storage_path('app/public/forum/' . $forumChatMessage['filename']));
             }
-        }         
+        }
 
         $forumChat->delete();
 
         return response()->json(['status' => 'success', 'message' => 'message deleted successfully.'], 200);
-
     }
 
     public function sendFile(Request $request)
     {
         try {
-         $userId = $request->input('user_id');
+            $userId = $request->input('user_id');
 
             //code...
             $pos  = strpos($request->input('fileData'), ';');
             $type = explode(':', substr($request->input('fileData'), 0, $pos))[1];
             $name = time();
-            $typeExt = explode('/',$type)[1];
-            $ext='';
+            $typeExt = explode('/', $type)[1];
+            $ext = '';
             $filename = '';
             $tags = '';
-            $url='';
-            
+            $url = '';
+
             $allowedTypes = ['jpeg', 'jpg', 'gif', 'png', 'mp4', 'mpeg', 'avi', 'pdf', 'x-msvideo'];
-            if(!in_array($typeExt, $allowedTypes)){
+            if (!in_array($typeExt, $allowedTypes)) {
                 return response()->json(['error' => 'file type not supported'], 404);
             }
-           
-    
-            
+
+
+
             if (strpos($request->input('fileData'), ',') != false) {
                 $data = explode(',', $request->input('fileData'))[1];
             }
-    
+
             $data = base64_decode($data);
             $path = storage_path('app/public/forum/');
-            if(!File::isDirectory($path)){
+            if (!File::isDirectory($path)) {
                 File::makeDirectory($path, 0777, true, true);
             }
-            
-            if ($typeExt == 'jpeg' || $typeExt == 'gif' || $typeExt == 'png'){
+
+            if ($typeExt == 'jpeg' || $typeExt == 'gif' || $typeExt == 'png') {
                 $ext = 'jpg';
-                $filename  = $name.'.'.$ext;
-                $url = asset('storage/forum/'.$name.'.'.$ext);
+                $filename  = $name . '.' . $ext;
+                $url = asset('storage/forum/' . $name . '.' . $ext);
                 $tags = "<a href='$url' target='_blank'><img src='$url' class='img-fluid' style='max-width: 100%; max-height: 150px;'></a>";
-                
             }
-            if ($typeExt == 'mp4' || $typeExt == 'x-msvideo' || $typeExt == 'avi'){
+            if ($typeExt == 'mp4' || $typeExt == 'x-msvideo' || $typeExt == 'avi') {
                 $ext = 'mp4';
-                $filename  = $name.'.'.$ext;
-                $url = asset('storage/forum/'.$name.'.'.$ext);
-                $tags="<video controls style='max-width: 100%; max-height: 150px;'>
+                $filename  = $name . '.' . $ext;
+                $url = asset('storage/forum/' . $name . '.' . $ext);
+                $tags = "<video controls style='max-width: 100%; max-height: 150px;'>
                         <source src='$url'>
                     </video>";
             }
-            if ($typeExt == 'pdf'){
+            if ($typeExt == 'pdf') {
                 $ext = 'pdf';
-                $filename  = $name.'.'.$ext;
-                $url = asset('storage/forum/'.$name.'.'.$ext);
+                $filename  = $name . '.' . $ext;
+                $url = asset('storage/forum/' . $name . '.' . $ext);
                 $tags = "<object style='max-width: 100%; max-height: 150px;' data='$url'></object><a title='Download' target='_blank' href='$url'><i class='fa fa-download fa-x2 ml-3'></i></a>";
             }
-            if ($typeExt == 'mpeg'){
+            if ($typeExt == 'mpeg') {
                 $ext = 'mp3';
-                $filename  = $name.'.'.$ext;
-                $url = asset('storage/forum/'.$name.'.'.$ext);
+                $filename  = $name . '.' . $ext;
+                $url = asset('storage/forum/' . $name . '.' . $ext);
                 $tags = "<audio controls style='max-width: 100%; max-height: 150px;'>
                         <source src='$url'>
                     </audio>";
             }
-            
-            file_put_contents($path.$filename, $data);
-    
-            switch($request->input('model')) {
+
+            file_put_contents($path . $filename, $data);
+
+            switch ($request->input('model')) {
                 case 'lessonNote':
-                    $forum = LessonNote::find($request->input('modelID'));  
-                    $this->recordStudentEngagement($request->input('modelID'), $request->input('model'),  $userId);                                             
-                  break;
+                    $forum = LessonNote::find($request->input('modelID'));
+                    $this->recordStudentEngagement($request->input('modelID'), $request->input('model'),  $userId);
+                    break;
                 case 'recordedVideo':
                     $forum = RecordedVideo::find($request->input('modelID'));
-                    $this->recordStudentEngagement($request->input('modelID'), $request->input('model'),  $userId); 
-                  break;           
-              }
-    
+                    $this->recordStudentEngagement($request->input('modelID'), $request->input('model'),  $userId);
+                    break;
+            }
+
             $newMessages = $forum->forumChats()->create([
                 'sender_id' => Auth::id(),
                 'message' => json_encode(['text' => '', 'media' => $tags, 'filename' =>  $filename]),
                 'reply_to' => $request->input('reply') ? $request->input('reply') : NULL,
                 'school_id' => $request->schoolId ?  $request->schoolId : NULL
-            ]);   
-           
-            // broadcast(new ForumChatEvent($newMessages));
-    
-            return  response()->json(['message'=> $newMessages]);  
-        } catch (\Throwable $th) {
-            return  response()->json(['message'=> $th->getMessage()]); 
-        }
+            ]);
 
+            // broadcast(new ForumChatEvent($newMessages));
+
+            return  response()->json(['message' => $newMessages]);
+        } catch (\Throwable $th) {
+            return  response()->json(['message' => $th->getMessage()]);
+        }
     }
 
-    private function recordStudentEngagement($modelID, $model, $userId){
+    private function recordStudentEngagement($modelID, $model, $userId)
+    {
         // $userId = $request->input('user_id');
 
         if (Student::where('user_id', $userId)->count() > 0) { ///check if the logged in user is a student
 
-            switch($model) {
+            switch ($model) {
                 case 'lessonNote':
-                    $monitor =  UserMonitor::where([['monitorable_id', $modelID], ['monitorable_type', 'App\Models\LessonNote'], ['user_id', $userId]])->first();       
+                    $monitor =  UserMonitor::where([['monitorable_id', $modelID], ['monitorable_type', 'App\Models\LessonNote'], ['user_id', $userId]])->first();
                     break;
                 case 'recordedVideo':
                     $monitor =  UserMonitor::where([['monitorable_id', $modelID], ['monitorable_type', 'App\Models\RecordedVideo'], ['user_id', $userId]])->first();
-                    break;           
-            }            
-            if($monitor){
+                    break;
+            }
+            if ($monitor) {
                 $parameters = json_decode($monitor->parameters, true);
                 $parameters['engagement'] += 1;
                 $monitor->parameters = json_encode($parameters);
                 $monitor->save();
             }
-        } 
+        }
+    }
+
+
+    // Teacher's page APi function
+
+    public function getProgrammeSubject(Request $reg)
+    {
+
+        $user_id = $reg->userId;
+        // $term_id = $reg->termId;
+        // $user_id = Auth::user()->id;
+
+        try {
+            $string = $reg['className'];
+            $string2 = $reg['progCode'];
+            if ($string == 'CRECHE1') {
+                $new_class_name = 'CRECHE 1';
+            } else if ($string == 'CRECHE2') {
+                $new_class_name = 'CRECHE 2';
+            } else if ($string == 'KG1') {
+                $new_class_name = 'KG 1';
+            } else if ($string == 'KG2') {
+                $new_class_name = 'KG 2';
+            } else {
+                $new_class_name = substr($string, 0, 3) . " " . substr($string, -1);
+            }
+
+            if ($string2 == 'JSS') {
+                $new_code = 'JS';
+            } else if ($string2 == 'SSS_SCIENCE') {
+                $new_code = 'SS_SCIENCE';
+            } else if ($string2 == 'SSS_HUMANITIES') {
+                $new_code = 'SS_HUMANITIES';
+            } else if ($string2 == 'SSS_BUSINESS') {
+                $new_code = 'SS_BUSINESS';
+            } else if ($string2 == 'SSS_TECHNOLOGY') {
+                $new_code = 'SS_TECHNOLOGY';
+            } else if ($string2 == 'NUR') {
+                $new_code = 'KG';
+            } else if ($string2 == 'KG') {
+                $new_code = 'CRE';
+            } else {
+                $new_code = $string2;
+            }
+            $class_programme = DB::table('class_programmes as cp')
+                ->join('classes as cls', 'cls.id', 'cp.classes_id')
+                ->join('programmes as prog', 'prog.id', 'cp.programme_id')
+                ->select('cp.id')
+                ->where(['prog.prog_code' => $new_code, 'cls.name' => $new_class_name, 'cls.status' => 'active'])->first();
+            // dd($class_programme );
+
+            $scheme_of_work = DB::table('scheme_of_works as schm')
+                ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', 'schm.id')
+                ->join('class_programmes as cp', 'cp.id', 'schm.class_programme_id')
+                ->join('subjects as sub', 'schm.subject_id', '=', 'sub.id')
+                ->select('sub.subject_name as sub_name', 'sub.id as sub_id', 'cp.id as clas_prog_id')
+                ->where('cp.id', $class_programme->id)
+                ->groupBy('sub.id')
+                ->get();
+
+            return response()->json(['status' => true, 'data' => $scheme_of_work]);
+        } catch (\Throwable $th) {
+            return  response()->json(['message' => $th->getMessage()]);
+        }
+    }
+
+    public function getTopic(Request $request)
+    {
+        try {
+
+            // Retrieve parameters from the request
+            $weekId = $request->input('weekId');
+            $sessTermId = $request->input('sessTermId');
+            $class_prog_id = $request->input('class_prog_id');
+            $subjectId = $request->input('subjectId');
+
+            $topic_lessons = DB::table('scheme_of_works as scheme')
+                ->join('weeks as wk', 'scheme.week_id', '=', 'wk.id')
+                ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', '=', 'scheme.id')
+                ->leftJoin('quizzes as qz', 'qz.scheme_of_work_id', '=', 'scheme.id')
+                ->where('class_programme_id', $class_prog_id)
+                ->where('subject_id', $subjectId,)
+                ->where('term_id', $sessTermId)
+                ->where('week_id', $weekId)
+                ->Select(
+                    'scheme.*',
+                    'ln.*',
+                    'scheme.id as scheme_of_work_id',
+                    'wk.*',
+                    DB::raw(
+                        'COUNT(qz.id) as quiz_count'
+                        // DB::raw('SUM(COALESCE(1, 0)) as total_quiz_count'
+                    )
+                )->groupBy('scheme.id')->get();
+            // Calculate the sum of quiz counts
+
+            // dd($topic_lessons);
+
+            return $topic_lessons;
+        } catch (\Throwable $th) {
+            return  response()->json(['message' => $th->getMessage()]);
+        }
     }
 }
