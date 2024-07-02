@@ -1525,6 +1525,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::match(['post', 'get'], '/teachers-analytics', [TeacherController::class, 'TeacherAnalytics'])->name('teachers-analytics');
                 Route::match(['post', 'get'], '/teachers-treat-analytics', [TeacherController::class, 'TreatTeacherAnalytics'])->name('teachers-treat-analytics');
                 Route::post('/update-teacher', [TeacherController::class, 'edit'])->name('update_teacher')->middleware('ensure_user_has_permission:core.users.teachers.edit');
+                Route::post('/verify_profile', [TeacherController::class, 'verify_profile'])->name('verify_profile')->middleware('ensure_user_has_permission:core.users.teachers.edit');
                 Route::post('/change-school', [TeacherController::class, 'change_school'])->name('change_school')->middleware('ensure_user_has_permission:core.users.teachers.change_school');
                 Route::post('/purge', [TeacherController::class, 'purge_teacher_data'])->name('purge')->middleware('ensure_user_has_permission:core.user.teacher.purge_allocation');
                 Route::post('/purge_all/{school_id}', [TeacherController::class, 'purge_teacher_data_all'])->name('purge_all');

@@ -362,7 +362,6 @@ export default {
   },
   methods: {
     refresh() {
-      console.log(12333);
       if (this.currentPg) {
         this.getStudent(this.currentPg);
       } else {
@@ -423,7 +422,6 @@ export default {
         .then((res) => {
           this.students = res.data.students;
           this.analytics = res.data.analytics;
-          console.log(66556566);
         })
         .finally(() => {
           this.loading = false;
