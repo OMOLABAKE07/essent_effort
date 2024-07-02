@@ -201,6 +201,12 @@ Route::prefix('lms')->name('lms.')->group(function () {
         Route::get('/weeks', [LMSController::class, 'fetchWeek'])->name('student_lesson_note.weeks');
 
 
+        Route::prefix('/forum')->name('forum.')->group(function () {
+            Route::post('/messages', [LMSController::class, 'getMessages'])->name('messages');
+            Route::post('/messages/send', [LMSController::class, 'sendMessage'])->name('messages.send');
+            Route::post('/messages/delete', [LMSController::class, 'deleteMessage'])->name('messages.delete');
+            Route::post('/messages/send/file', [LMSController::class, 'sendFile'])->name('messages.send.file');
+        });
 
         // Route::post('/get_all_students_requests', [LinManagerController::class, 'api_getAllStudentsRequests'])->name('get_all_students_requests');
         // Route::post('/request_lin_status', [LinManagerController::class, 'request_lin_status'])->name('request_lin_status');
