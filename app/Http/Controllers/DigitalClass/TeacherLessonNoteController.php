@@ -853,7 +853,6 @@ class TeacherLessonNoteController extends Controller
 
     public function get_quiz_assesment(Request $request, $weekId, $topic)
     {
-        dd($topic);
         $sessTermId = $request->input('sessTermId');
         $classDescId = $request->input('classDescId');
         $progId = $request->input('progId');
