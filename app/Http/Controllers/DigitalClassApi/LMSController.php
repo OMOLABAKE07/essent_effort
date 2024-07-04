@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\DigitalClassApi;
 
 use App\Http\Controllers\Controller;
+use App\Models\ClassProgramme;
 use App\Models\ForumChat;
 use App\Models\LessonNote;
 use App\Models\LessonNoteRating;
@@ -564,9 +565,6 @@ class LMSController extends Controller
 
     public function fetchAnalytic(Request $request)
     {
-        // return $request->all();
-        // $user_id = $request->input('user_id');
-        // $active_session_term = $request->input('active_session_term');
 
         $user_id = $request->userId;
         $scheme_of_work_id = $request->scheme_id;
@@ -575,16 +573,9 @@ class LMSController extends Controller
 
         $current_scheme = SchemeOfWork::where('id', $scheme_of_work_id)->first();
 
-        // $registrations = DB::table('registrations')
-        //     ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term])
-        //     ->first();
-
-        // if ($registrations) {
         $lesson_analytics = DB::table('scheme_of_works as schm')
             ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', 'schm.id')
             ->join('class_programmes as cp', 'cp.id', 'schm.class_programme_id')
-            // ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
-            // ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
             ->leftJoin('reading_lesson_note_modes as rn', function ($q) use ($user_id) {
                 $q->on('rn.scheme_of_work_id', 'schm.id')
                     ->where('rn.user_id', $user_id);
@@ -602,9 +593,7 @@ class LMSController extends Controller
             ])
             ->get();
 
-        // dd($lesson_analytics);
         return $lesson_analytics;
-        // }
     }
 
     public function saveRating(Request $request)
@@ -612,11 +601,11 @@ class LMSController extends Controller
 
         // Get the user ID from the authenticated user
         $user_id = $request->input('user_id');
-        $user_type_id = $request->input('user_type_id');
-        // Check if the user_type_id is 4
-        if ($user_type_id !== 4) {
-            return response()->json(['message' => 'You do not have permission to save the rating.'], 403);
-        }
+        // $user_type_id = $request->input('user_type_id');
+        // // Check if the user_type_id is 4
+        // if ($user_type_id !== 4) {
+        //     return response()->json(['message' => 'You do not have permission to save the rating.'], 403);
+        // }
 
 
         // Save the rating to the database
@@ -1110,5 +1099,67 @@ class LMSController extends Controller
         } catch (\Throwable $th) {
             return  response()->json(['message' => $th->getMessage()]);
         }
+    }
+
+
+    public function viewContent(Request $request)
+    {
+        try {
+            $scheme_of_work_id = $request->scheme_of_work_id;
+            $lesson_note = DB::table('lesson_notes as ln')
+                ->join('scheme_of_works as sw', 'ln.scheme_of_work_id', '=', 'sw.id')
+                ->join('class_programmes as cp', 'cp.id', '=', 'sw.class_programme_id')
+                ->join('class_descriptions as cd', 'cd.class_programme_id', '=', 'cp.id')
+                ->select('sw.*', 'sw.topic', 'sw.subtopic', 'sw.subject_id', 'ln.*', "cd.id as class_description_id", 'cp.programme_id as prog_ig')
+                ->where('ln.scheme_of_work_id', $scheme_of_work_id)
+                ->orderBy('sw.id')
+                ->first();
+            // dd($lesson_note);
+            // Decode the content JSON and access the URLs
+            $content = json_decode($lesson_note->content);
+            if (is_object($content) && property_exists($content, 'word')) {
+                $wordContent = $content->word;
+            } else {
+                // Use a default value if 'word' property is not present
+                $wordContent = $content;
+            }
+
+            return response()->json([
+                'scheme_of_work_id' => $scheme_of_work_id,
+                'lesson_note' => $lesson_note,
+                'content' => $wordContent,
+            ], 200);
+        } catch (\Throwable $th) {
+            return  response()->json(['message' => $th->getMessage()]);
+        }
+    }
+
+    public function get_quiz_assesment(Request $request, $weekId, $topic)
+    {
+        $sessTermId = $request->input('sessTermId');
+        $classDescId = $request->input('classDescId');
+        $progId = $request->input('progId');
+        $subjectId = $request->input('subjectId');
+
+        $class_prog_id = ClassProgramme::where([
+            'classes_id' => $classDescId,
+            'programme_id' => $progId
+        ])->first()->id;
+        $scheme = SchemeOfWork::where('class_programme_id', $class_prog_id)
+            ->where('subject_id', $subjectId,)
+            ->where('term_id', $sessTermId)
+            ->where('week_id', $weekId)
+            ->where('topic', $topic);
+        $teacherQuizProps = Quiz::whereIn('scheme_of_work_id', $scheme->pluck('id')->toArray())
+            ->with(['questions.style', 'questions.answer'])->get();
+        $quizSubtopics = [];
+        foreach ($teacherQuizProps as $quiz) {
+            $scheme = $scheme->where('id', $quiz->scheme_of_work_id)->first();
+            $quizSubtopics[$quiz->id] = $scheme ? $scheme->subtopic : null;
+        }
+        foreach ($teacherQuizProps as $quiz) {
+            $quiz->subtopic = $quizSubtopics[$quiz->id];
+        }
+        return response()->json(['data' => $teacherQuizProps], 200);
     }
 }
