@@ -1137,14 +1137,9 @@ class LMSController extends Controller
     public function get_quiz_assesment(Request $request, $weekId, $topic)
     {
         $sessTermId = $request->input('sessTermId');
-        $classDescId = $request->input('classDescId');
-        $progId = $request->input('progId');
+        $class_prog_id = $request->input('class_prog_id');
         $subjectId = $request->input('subjectId');
 
-        $class_prog_id = ClassProgramme::where([
-            'classes_id' => $classDescId,
-            'programme_id' => $progId
-        ])->first()->id;
         $scheme = SchemeOfWork::where('class_programme_id', $class_prog_id)
             ->where('subject_id', $subjectId,)
             ->where('term_id', $sessTermId)
