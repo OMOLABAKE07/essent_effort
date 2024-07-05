@@ -193,10 +193,10 @@
                                                         {{
                 sub.total_assessment !== 0 && sub.taken_assessment !== null &&
                     sub.total_assessment !== null
-                    ? Math.floor((sub.taken_assessment / sub.total_assessment) *
-                        100)
-                    : 'N/A'
-            }}%
+                                                        ? Math.floor((sub.taken_assessment / sub.total_assessment) *
+                                                        100)
+                                                        : 'N/A'
+                                                        }}%
 
                                                     </span>
                                                     <div class="progress" style="width: 200px; height: 6px;">

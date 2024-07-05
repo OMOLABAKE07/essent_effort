@@ -236,7 +236,7 @@
                 <div class="widget-content-left fsize-1">
                   <div class="text-dark text-center">
                     <b
-                      >{{ ana.TOTAL_COMPL ? ana.TOTAL_COMPL : 0 }} Completed
+                      >{{ ana.TOTAL_COMPL ? ana.TOTAL_COMPL : 0 }} Verified
                       Profile
                     </b>
                   </div>
@@ -374,7 +374,17 @@
                     >
                       <option value="">--Choose--</option>
                       <option value="public">Public</option>
-                      <option value="private">Private</option>
+                      <option
+                        value="private"
+                        v-if="
+                          $page.props.auth.user.ministry_staff
+                            .ministry_staff_category != 'tescom' &&
+                          $page.props.auth.user.ministry_staff
+                            .ministry_staff_category != 'subeb'
+                        "
+                      >
+                        Private
+                      </option>
                     </select>
                   </div>
                 </div>
@@ -503,7 +513,7 @@
                                 </div>
                                 <div class="">
                                   {{ tch.phone }}
-                                  <span
+                                  <!-- <span
                                     class="badge"
                                     :class="
                                       tch.profile_completed == 'yes'
@@ -515,6 +525,20 @@
                                       tch.profile_completed == "yes"
                                         ? "Profile completed"
                                         : "Profile not completed"
+                                    }}
+                                  </span> -->
+                                  <span
+                                    class="badge"
+                                    :class="
+                                      tch.is_verified == 'yes'
+                                        ? 'badge-success'
+                                        : 'badge-secondary'
+                                    "
+                                  >
+                                    {{
+                                      tch.is_verified == "yes"
+                                        ? "Profile Verified"
+                                        : "Pending Verification"
                                     }}
                                   </span>
                                 </div>
@@ -695,6 +719,25 @@
                                   </button>
                                 </div>
 
+                                <div
+                                  v-if="
+                                    tch.is_verified == 'yes' &&
+                                    $page.props.auth.user.user_type_id == 1 &&
+                                    $page.props.auth.user.ministry_staff
+                                      .staff_type == 'zonal' &&
+                                    $page.props.auth.user.user_type_id == 1
+                                  "
+                                >
+                                  <button
+                                    type="button"
+                                    tabindex="0"
+                                    class="dropdown-item"
+                                    @click="reverseTeacherProfile(tch)"
+                                  >
+                                    <i class="dropdown-icon lnr-inbox"></i>
+                                    <span>Reverse Profile Verification</span>
+                                  </button>
+                                </div>
                                 <div v-if="tch.digital_content">
                                   <button
                                     type="button"
@@ -943,6 +986,44 @@ export default {
     };
   },
   methods: {
+    reverseTeacherProfile(data) {
+      this.$swal({
+        icon: "warning",
+        title: "Reverse Teacher's Profile   Verification",
+        text: "Are you sure you want to Perform this operation ?",
+        type: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes Continue!",
+        cancelButtonText: "No, Exit!",
+        cancelButtonColor: "#d92550",
+        showCloseButton: true,
+        showLoaderOnConfirm: true,
+      }).then((result) => {
+        if (result.value) {
+          this.loading = true;
+          let form_data = new FormData();
+          form_data.append("id", data.user_id);
+          form_data.append("status", "no");
+          axios
+            .post(this.route("core.users.teachers.verify_profile"), form_data)
+            .then((res) => {
+              toastr.success("Operation Successful", "success");
+              this.getPaginatedTeachers(this.filters);
+              this.getAnalytics();
+            })
+            .catch((err) => {
+              this.loading = false;
+              toastr.error("Incorrect Password Supplied", "error");
+            })
+            .finally(() => {
+              this.loading = false;
+            });
+        } else {
+          this.$swal("Cancelled", "Operation Cancelled", "info");
+          this.loading = false;
+        }
+      });
+    },
     selectTeacher(tch) {
       this.loading = true;
       axios

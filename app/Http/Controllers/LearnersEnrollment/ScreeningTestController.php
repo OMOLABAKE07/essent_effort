@@ -651,9 +651,9 @@ class ScreeningTestController extends Controller
             // ->where('session_term_id', $active_session->id - 1)->where('users.userid', $learner_id)->first();
             ->where('session_term_id', $active_session->id)->where('users.userid', $learner_id)->first();
 
-
         if ($student && $student->classes_id != '10') {
-            return response()->json(['status' => false, 'message' => "The Learner {$student->userid} is not curretly in Primary 6 "]);
+            return response()->json(['status' => false, 'message' => " Learner {$student->userid} not in Pry6/Active term "]);
+            // return response()->json(['status' => false, 'message' => "The Learner {$student->userid} is not curretly in Primary 6 "]);
         }
 
         if ($student && $student->id == '10') {
@@ -877,7 +877,7 @@ class ScreeningTestController extends Controller
 
         foreach ($applicant->admission->admission_payments as $payable) {
 
-            $my_transaction_count = NewTransaction::where(['paid_for' => $applicant->user->id, 'payment_schedule_id' =>  $payable->payment_schedule_id])->where('amount_paid', '>=', $payable->payment_schedule->amount)->where('status', 'approved')->count();
+            $my_transaction_count = NewTransaction::where(['paid_for' => $applicant->user->id, 'payment_schedule_id' =>  $payable->payment_schedule_id])->where('amount_paid', '>=', DB::raw($payable->payment_schedule->amount))->where('status', 'approved')->count();
             if ($my_transaction_count < 1) {
                 $pending_payables[] = $payable->toArray();
             }

@@ -28,7 +28,11 @@
     </div>
 
     <b-modal
-    v-if="$page.props.auth.user.user_type_id == 1"
+      v-if="
+        $page.props.auth.user.user_type_id == 1 &&
+        $page.props.auth.user.ministry_staff.staff_type != 'zonal' &&
+        $page.props.auth.user.user_type_id == 1
+      "
       id="update-quota"
       size="md"
       hide-footer
@@ -77,26 +81,6 @@ library.add(
   faArrowRight,
   faDotCircle
 );
-const TABS = [
-  {
-    title:
-      '<i class="badge badge-pill badge-primary">1</i>  Placement From Primary.',
-    value: "tab1",
-    disabled: false,
-  },
-  {
-    title:
-      '<i class="badge badge-pill badge-primary">2</i>  Placement To Secondary.',
-    value: "tab2",
-    disabled: false,
-  },
-  {
-    title:
-      '<i class="badge badge-pill badge-primary"><i class="fa fa-refresh fa-2x fa-spin"></i></i>  Update Primary School Quota.',
-    value: "tab3",
-    disabled: false,
-  },
-];
 
 export default {
   components: {
@@ -119,12 +103,41 @@ export default {
     filters: {},
     loading: false,
     form: {},
-    tabs: TABS,
+    // tabs: TABS,
     currentTab: "tab1",
 
     localGovt: [],
   }),
-
+  computed: {
+    tabs() {
+      let tabs = [
+        {
+          title:
+            '<i class="badge badge-pill badge-primary">1</i>  Placement From Primary.',
+          value: "tab1",
+          disabled: false,
+        },
+        {
+          title:
+            '<i class="badge badge-pill badge-primary">2</i>  Placement To Secondary.',
+          value: "tab2",
+          disabled: false,
+        },
+      ];
+      if (
+        this.$page.props.auth.user.user_type_id == 1 &&
+        this.$page.props.auth.user.ministry_staff.staff_type != "zonal"
+      ) {
+        tabs.push({
+          title:
+            '<i class="badge badge-pill badge-primary"><i class="fa fa-refresh fa-2x fa-spin"></i></i>  Update Primary School Quota.',
+          value: "tab3",
+          disabled: false,
+        });
+      }
+      return tabs;
+    },
+  },
   methods: {
     handleClick(newTab) {
       var tab = newTab.replace("tab", "");
@@ -134,9 +147,18 @@ export default {
       if (tab == "2") {
         this.currentTab = newTab;
       }
-      if (tab == "3") {
-        this.$bvModal.show("update-quota");
-        // this.updatePublicPrimarySchoolQuota();
+      // if (tab == "3") {
+      //   this.$bvModal.show("update-quota");
+      //   // this.updatePublicPrimarySchoolQuota();
+      // }
+
+      if (
+        this.$page.props.auth.user.user_type_id == 1 &&
+        this.$page.props.auth.user.ministry_staff.staff_type != "zonal"
+      ) {
+        if (tab == "3") {
+          this.$bvModal.show("update-quota");
+        }
       }
     },
 
