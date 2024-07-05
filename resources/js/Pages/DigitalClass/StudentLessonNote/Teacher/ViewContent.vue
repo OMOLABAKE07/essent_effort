@@ -558,8 +558,15 @@ export default {
           });
       }
     },
+    fetchMoestLgas() {
+      axios.get(this.route('api.get_moest_lga'))
+        .then(res => {
+            this.lgas = res.data;
+        })
+    },
 
     showSchoolInfo(data) {
+
       this.sch_n = data.school_id.school_name;
       this.form.school_id = data.school_id.id;
     },
@@ -569,6 +576,7 @@ export default {
 
   },
   mounted: function () {
+    this.fetchMoestLgas()
   },
 };
 </script>

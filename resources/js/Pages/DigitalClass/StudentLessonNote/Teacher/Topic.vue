@@ -481,7 +481,6 @@ export default {
     },
 
     getSubject() {
-      // this.filter.subjectId = "";
       this.getSubjectLoading = true;
       axios
         .get("/digital_class/teacher_lesson_note/get_programme_subject/" + this.filter.progId)
@@ -521,7 +520,6 @@ export default {
 
     //func to get scheme
     getScheme(weekId) {
-      console.log(this.filter.subjectId);
       this.loading = true;
       axios
         .get("/digital_class/teacher_lesson_note/get_topic", {
