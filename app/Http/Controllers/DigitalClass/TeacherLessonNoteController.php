@@ -47,10 +47,6 @@ class TeacherLessonNoteController extends Controller
 
     public function viewContent($scheme_of_work_id)
     {
-        // dd();
-        // $active_session_term = getActiveSessionTerm();
-        // $user = Auth::user();
-        // $user_id = $user->id;
         $lesson_note = DB::table('lesson_notes as ln')
             ->join('scheme_of_works as sw', 'ln.scheme_of_work_id', '=', 'sw.id')
             ->join('class_programmes as cp', 'cp.id', '=', 'sw.class_programme_id')
@@ -857,7 +853,6 @@ class TeacherLessonNoteController extends Controller
 
     public function get_quiz_assesment(Request $request, $weekId, $topic)
     {
-        // dd($topic);
         $sessTermId = $request->input('sessTermId');
         $classDescId = $request->input('classDescId');
         $progId = $request->input('progId');
