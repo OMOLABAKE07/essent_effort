@@ -179,6 +179,11 @@ Route::get('/get-teacher-subjects', [TeacherController::class, 'teachers_subject
 Route::get('/approved-schools', [TeacherController::class, 'teachers_subjects'])->name('teachers_subjects');
 Route::get('/search-student/{leaners_id}', [HomeController::class, 'getApplicantDetails'])->name('getApplicantDetails');
 
+Route::get('/download-list', [HomeController::class, 'DownloadList'])->name('DownloadList');
+Route::post('/excel-download-spa', [HomeController::class, 'excelDownloadSpa'])->name('exceldownloadspa');
+Route::post('/excel-download-hos-list', [HomeController::class, 'exceldownloadhoslist'])->name('exceldownloadhoslist');
+
+
 
 Route::prefix('edu-analytics')->name('edu_analytics.')->group(function () {
     Route::get('/', [HomeController::class, 'eduAnaytics'])->name('eduAnaytics');
