@@ -2,45 +2,43 @@
     <div>
         <div class="app-inner-layout__bottom-pane d-block text-center">
             <div class="mb-0 position-relative row form-group">
-            
+
                 <div class="col-8 col-sm-8" style="padding-right: 0;">
 
                     <div v-if="reply == true" class="alert alert-info" role="alert">
-                        <span v-html="this.currentMsg.message.text != '' ? this.currentMsg.message.text : this.currentMsg.message.media"></span>
+                        <span
+                            v-html="this.currentMsg.message.text != '' ? this.currentMsg.message.text : this.currentMsg.message.media"></span>
                         <button type="button" class="close" @click="dontReply()">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
 
-                    <input @keyup.enter.prevent="sendMessageInput" placeholder="Type your message here..."
-                        type="text" class="form-control-lg form-control" v-model="msg" style="
+                    <input @keyup.enter.prevent="sendMessageInput" placeholder="Type your message here..." type="text"
+                        class="form-control-lg form-control" v-model="msg" style="
                         border-radius: 30px !important;
-"                   >                  
+">
                 </div>
                 <div class="col-4 col-sm-4 p-0">
-                    <button class="btn btn-info b-circle" type="button"   @click.prevent="$bvModal.show('file-upload')"><i class="fa fa-paperclip"></i></button>
+                    <button class="btn btn-info b-circle" type="button" @click.prevent="$bvModal.show('file-upload')"><i
+                            class="fa fa-paperclip"></i></button>
                     <button class="btn btn-primary b-circle" @click.prevent="sendMessageInput()">
                         <i class="fa fa-paper-plane"></i>
                     </button>
-                </div>               
+                </div>
             </div>
         </div>
 
         <b-modal id="file-upload" hide-footer title="Attach File">
             <VueElementLoading :active="fileLoading" spinner="line-scale" color="var(--primary)" />
-            <file-upload :formTitle="formTitle" @file-type="setFileType" 
-                :imgType="'video/*, image/*, audio/*, application/pdf,.csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel, application/vnd.ms-word'" 
-                v-on:fileInputData="getInputData($event)" 
-            />
-            <p style="margin-top: 0 !important" class="text-small text-danger" v-if="(fileType != '') && (validateExt == false)">
-                *Only Image, Picture, Video, Mp3 files are allowed 
+            <file-upload :formTitle="formTitle" @file-type="setFileType"
+                :imgType="'video/*, image/*, audio/*, application/pdf,.csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel, application/vnd.ms-word'"
+                v-on:fileInputData="getInputData($event)" />
+            <p style="margin-top: 0 !important" class="text-small text-danger"
+                v-if="(fileType != '') && (validateExt == false)">
+                *Only Image, Picture, Video, Mp3 files are allowed
             </p>
             <div class="d-block text-right card-footer">
-                <button
-                type="button"
-                class="mr-2 btn btn-link btn-sm"
-                @click="closeMe('file-upload')"
-                >Cancel</button>
+                <button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe('file-upload')">Cancel</button>
                 <button type="submit" class="btn btn-primary btn-sm" @click="sendFile()"
                     :disabled="(fileType == '') || (validateExt == false)">Attach
                 </button>
@@ -59,33 +57,33 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
 import Spinner from "vue-spinkit";
 import {
-  faTrashAlt,
-  faCheck,
-  faCalendarAlt,
-  faAngleDown,
-  faAngleUp,
-  faTh,
-  faQrcode,
-  faCog,
-  faBusinessTime,
-  faSearch,
-  faStar,
+    faTrashAlt,
+    faCheck,
+    faCalendarAlt,
+    faAngleDown,
+    faAngleUp,
+    faTh,
+    faQrcode,
+    faCog,
+    faBusinessTime,
+    faSearch,
+    faStar,
 
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 
 library.add(
-  faTrashAlt,
-  faCheck,
-  faAngleDown,
-  faAngleUp,
-  faTh,
-  faCalendarAlt,
-  faQrcode,
-  faCog,
-  faBusinessTime,
- faSearch,
- faStar
+    faTrashAlt,
+    faCheck,
+    faAngleDown,
+    faAngleUp,
+    faTh,
+    faCalendarAlt,
+    faQrcode,
+    faCog,
+    faBusinessTime,
+    faSearch,
+    faStar
 
 );
 
@@ -98,31 +96,31 @@ export default {
         "file-upload": fileUpload
 
     },
-    mounted: function() {
+    mounted: function () {
     },
     layout: (h, page) => h(Main, [page]),
     props: {
-        receiverId:{
+        receiverId: {
             type: String
         },
-        modelID:{
+        modelID: {
             type: Number
         },
-        model:{
+        model: {
             type: String
         },
-        currentMsg:{
+        currentMsg: {
             type: Object
         }
     },
-    data: function() {
+    data: function () {
         return {
             reply: this.currentMsg.reply,
             loading: false,
             fileLoading: false,
             icon: "vsm-icon pe-7s-share",
             filter: {},
-            search:'',
+            search: '',
             isMobileOpen: false,
             msg: null,                  // Variable to hold the sent message data
             file: '',                   // Variable to store the file data emitted from the fileUpload component
@@ -137,52 +135,52 @@ export default {
         // function to send an event to the chatbody component to save messages in DB
         sendMessageInput() {
             if (this.msg !== null) {
-                this.$emit('send-message', {'msg':this.msg});
-                this.msg=null;
+                this.$emit('send-message', { 'msg': this.msg });
+                this.msg = null;
             }
         },
 
-        dontReply(){
+        dontReply() {
             this.currentMsg.reply = false
             this.reply = false
             this.$emit('dontReply')
         },
 
         // Method to send file attacment and save in the DB
-        sendFile(){
+        sendFile() {
             const data = new FormData;
             data.append('fileData', this.file);
             if (this.currentMsg.reply == true) {
-                data.append("reply", this.currentMsg.message.text != '' ? '<i>' + this.currentMsg.message.text + '</i>' : this.currentMsg.message.media);     
-            } 
+                data.append("reply", this.currentMsg.message.text != '' ? '<i>' + this.currentMsg.message.text + '</i>' : this.currentMsg.message.media);
+            }
             data.append('modelID', this.modelID);
             data.append('model', this.model);
             data.append('schoolId', this.$page.props.auth.school.id);
             this.fileLoading = true;
 
             axios({
-            method: 'post',
-            url: this.route("digital_class.forum.messages.send.file"),
-            data: data,
+                method: 'post',
+                url: this.route("digital_class.forum.messages.send.file"),
+                data: data,
             })
-            .then((response) => {
+                .then((response) => {
 
-                //handle success
-                this.fileLoading = false;
-                this.closeMe('file-upload');
-                this.$emit('send-file', response.data);  // emit the sent file to be listened to on the chatbody component
-            })
-            .catch((err) => {
+                    //handle success
+                    this.fileLoading = false;
+                    this.closeMe('file-upload');
+                    this.$emit('send-file', response.data);  // emit the sent file to be listened to on the chatbody component
+                })
+                .catch((err) => {
 
-                //handle error            
-                this.fileLoading = false;
-                this.$swal("Error", err.response.data.error, "error");
-            });
+                    //handle error            
+                    this.fileLoading = false;
+                    this.$swal("Error", err.response.data.error, "error");
+                });
 
         },
 
         // method to store the file data emitted by the fileUpload component into a variable
-        getInputData(data){
+        getInputData(data) {
             this.file = data;
         },
 
@@ -191,16 +189,16 @@ export default {
            ##  check if it is present in the allowed extensions array
         */
 
-        setFileType(type){
+        setFileType(type) {
             this.fileType = type;
-            const typeExt = ['jpeg','gif','png','mp4','x-msvideo','avi','pdf','mpeg']; /* allowed extensions array */
+            const typeExt = ['jpeg', 'gif', 'png', 'mp4', 'x-msvideo', 'avi', 'pdf', 'mpeg']; /* allowed extensions array */
             this.validateExt = typeExt.includes(this.fileType);
         },
 
         // Method to close modal
         closeMe(param) {
             this.$bvModal.hide(param);
-            this.fileType='';
+            this.fileType = '';
         }
     },
 
@@ -208,11 +206,13 @@ export default {
 </script>
 
 <style scoped>
-    .b-circle{
-        border-radius: 50% !important;
-        padding: 10px 12px;
-    }
-    .b-circle .fa-paper-plane, .b-circle .fa-paperclip {
-        font-size: 20px;
-    }
+.b-circle {
+    border-radius: 50% !important;
+    padding: 10px 12px;
+}
+
+.b-circle .fa-paper-plane,
+.b-circle .fa-paperclip {
+    font-size: 20px;
+}
 </style>
