@@ -1157,4 +1157,34 @@ class LMSController extends Controller
         }
         return response()->json(['data' => $teacherQuizProps], 200);
     }
+
+
+    public function fetchWeekForTeacher(Request $request)
+    {
+        $weekId = $request->input('weekId');
+        $sessTermId = $request->input('sessTermId');
+        $class_prog_id = $request->input('class_prog_id');
+        $subjectId = $request->input('subjectId');
+
+
+        $data = DB::table('scheme_of_works as scheme')
+            ->join('weeks as wk', 'scheme.week_id', '=', 'wk.id')
+            ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', '=', 'scheme.id')
+            ->leftJoin('quizzes as qz', 'qz.scheme_of_work_id', '=', 'scheme.id')
+            ->where('class_programme_id', $class_prog_id)
+            ->where('subject_id', $subjectId,)
+            ->where('term_id', $sessTermId)
+            ->where('week_id', $weekId)
+            ->Select(
+                'scheme.*',
+                'ln.*',
+                'scheme.id as scheme_of_work_id',
+                'wk.*',
+            )
+            ->groupBy('scheme.topic')
+            ->orderBy('week_id', 'desc')
+            ->get();
+
+        return $data;
+    }
 }
