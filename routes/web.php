@@ -145,6 +145,7 @@ use App\Http\Controllers\ScriptDistribution\AdminController as ScriptDistributio
 use App\Models\BeceApplicantPlacement;
 use App\Http\Controllers\WebController;
 use App\Models\SchoolClassQuota;
+use PhpParser\Node\Expr\List_;
 
 // use App\Http\Controllers\GeneralReport\StudentReportController;
 /*
@@ -179,11 +180,7 @@ Route::get('/get-teacher-subjects', [TeacherController::class, 'teachers_subject
 Route::get('/approved-schools', [TeacherController::class, 'teachers_subjects'])->name('teachers_subjects');
 Route::get('/search-student/{leaners_id}', [HomeController::class, 'getApplicantDetails'])->name('getApplicantDetails');
 
-Route::get('/download-list', [HomeController::class, 'DownloadList'])->name('DownloadList');
-Route::post('/excel-download-spa', [HomeController::class, 'excelDownloadSpa'])->name('exceldownloadspa');
-Route::post('/excel-download-hos-list', [HomeController::class, 'exceldownloadhoslist'])->name('exceldownloadhoslist');
-Route::post('/excel-download-enrollment-list', [HomeController::class, 'downloadExcelEnrollmentList'])->name('downloadExcelEnrollmentList');
-Route::post('/excel-download-moest-list', [HomeController::class, 'downloadExcelMoestList'])->name('downloadExcelMoestList');
+
 
 
 Route::prefix('edu-analytics')->name('edu_analytics.')->group(function () {
@@ -329,6 +326,15 @@ Route::get('/admission-cutt-off-info/{admission_id}', [AdmissionController::clas
 Route::get('/list_result/{admission_id}/{school_id}', [AdmissionController::class, 'admission_result'])->name('admission_result');
 
 Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active'])->group(function () {
+    // DOWNLOAD List
+
+    Route::get('/download-list', [HomeController::class, 'DownloadList'])->name('DownloadList');
+    Route::post('/excel-download-spa', [HomeController::class, 'excelDownloadSpa'])->name('exceldownloadspa');
+    Route::post('/excel-download-hos-list', [HomeController::class, 'exceldownloadhoslist'])->name('exceldownloadhoslist');
+    Route::post('/excel-download-enrollment-list', [HomeController::class, 'downloadExcelEnrollmentList'])->name('downloadExcelEnrollmentList');
+    Route::post('/excel-download-moest-list', [HomeController::class, 'downloadExcelMoestList'])->name('downloadExcelMoestList');
+
+
     /*
     |----------------------------------------------------
     |   AWARDS ROUTE
