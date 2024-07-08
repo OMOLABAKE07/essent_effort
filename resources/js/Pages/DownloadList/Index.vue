@@ -8,18 +8,23 @@
 
     <transition name="fade" mode="out-in">
       <div>
-        <div class="card-hover-shadow-2x mb-3 card">
+        <div class="card">
           <div class="card-body">
-            <div class="scroll-area-lg">
+            <div>
               <VueElementLoading
                 :active="loading"
                 spinner="line-scale"
                 color="var(--primary)"
               />
               <div>
+                <div class="alert alert-warning text-center">
+                  <i class="fas fa-info-circle"></i>
+                  <b
+                    >CLICK ON THE DOWNLOAD BUTTON TO DOWNLOAD SPECIFIC LIST YOU
+                    WANT</b
+                  >
+                </div>
                 <div class="row">
-                  <!-- v-for="(s, i) in sims.data"
-                    :key="i" -->
                   <div class="col-md-3 mt-2 mb-2">
                     <div
                       class="card border shadow-md"
@@ -49,11 +54,11 @@
                           </div>
                         </div>
                         <div class="mb-2 text-center">
-                          <h6 style="font-size: 20px !important">
+                          <h6 class="head">
                             <strong>SCHOOL SPA LIST</strong>
                           </h6>
                         </div>
-                        <div class="my-2 mt-4 mb-2">
+                        <div class="my-1 mt-2 mb-1">
                           <button
                             class="btn btn-success btn-sm float-right"
                             type="button"
@@ -68,6 +73,52 @@
                     </div>
                   </div>
 
+                  <div class="col-md-3 mt-2 mb-2">
+                    <div
+                      class="card border shadow-md"
+                      style="height: 90% !important"
+                    >
+                      <div class="card-body" style="cursor: pointer">
+                        <div class="d-flex justify-content-between mt-2 mb-3">
+                          <div></div>
+                          <div class="input-group w-25 d-none">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text">Filter</span>
+                            </div>
+                            <select
+                              class="form-control custom-select"
+                              v-model="filters.session_term_id"
+                            >
+                              <option value="">--select--</option>
+                              <option
+                                v-for="item in session_term"
+                                :key="item.id"
+                                :value="item.id"
+                              >
+                                {{ item.session_name }} {{ item.term_name }}
+                              </option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="mb-2 text-center">
+                          <h6 class="head">
+                            <strong>MOEST LIST</strong>
+                          </h6>
+                        </div>
+                        <div class="my-1 mt-1 mb-1">
+                          <button
+                            class="btn btn-success btn-sm float-right"
+                            type="button"
+                            @click="downloadMoestList"
+                          >
+                            DOWNLOAD &nbsp;&nbsp;<i
+                              class="dropdown-icon lnr-inbox"
+                            ></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                   <!--  -->
                   <div class="col-md-3 mt-2 mb-2">
                     <div
@@ -75,7 +126,7 @@
                       style="height: 90% !important"
                     >
                       <div class="card-body" style="cursor: pointer">
-                        <div class="d-flex justify-content-between mt-1 mb-2">
+                        <div class="d-flex justify-content-between">
                           <div></div>
                           <div class="input-group w-25">
                             <div class="input-group-prepend">
@@ -97,16 +148,62 @@
                             </select>
                           </div>
                         </div>
-                        <div class="mb-1 text-center">
-                          <h6 style="font-size: 20px !important">
+                        <div class="text-center">
+                          <h6 class="head">
                             <strong>SCHOOL HOS LIST</strong>
                           </h6>
                         </div>
-                        <div class="my-2 mt-2 mb-2">
+                        <div class="my-1">
                           <button
                             class="btn btn-success btn-sm float-right"
                             type="button"
                             @click="downloadHosExcelList"
+                          >
+                            DOWNLOAD <i class="dropdown-icon lnr-inbox"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <!--  -->
+                  <div class="col-md-3 mt-2 mb-2">
+                    <div
+                      class="card shadow-md border"
+                      style="height: 90% !important"
+                    >
+                      <div class="card-body" style="cursor: pointer">
+                        <div class="d-flex justify-content-between">
+                          <div></div>
+                          <div class="input-group w-25">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text">Filter</span>
+                            </div>
+                            <select
+                              class="form-control custom-select"
+                              v-model="filters.session_term_id"
+                              @change="getAnalyticsData()"
+                            >
+                              <option value="">--select--</option>
+                              <option
+                                v-for="item in session_term"
+                                :key="item.id"
+                                :value="item.id"
+                              >
+                                {{ item.session_name }} {{ item.term_name }}
+                              </option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="text-center">
+                          <h6 class="head">
+                            <strong>ENROLLMENT ANAL. LIST</strong>
+                          </h6>
+                        </div>
+                        <div class="my-1">
+                          <button
+                            class="btn btn-success btn-sm float-right"
+                            type="button"
+                            @click="downloadExcelEnrollmentList"
                           >
                             DOWNLOAD <i class="dropdown-icon lnr-inbox"></i>
                           </button>
@@ -247,10 +344,63 @@ export default {
           this.loading = false;
         });
     },
+    downloadExcelEnrollmentList() {
+      this.loading = true;
+      axios({
+        url: route("downloadExcelEnrollmentList"),
+        method: "post",
+        responseType: "blob",
+        data: {
+          filters: this.filters,
+        },
+      })
+        .then((response) => {
+          var fileURL = window.URL.createObjectURL(new Blob([response.data]));
+          var fileLink = document.createElement("a");
+
+          fileLink.href = fileURL;
+          fileLink.setAttribute("download", "school_enrollment_list.xlsx");
+
+          document.body.appendChild(fileLink);
+
+          fileLink.click();
+          this.loading = false;
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+    downloadMoestList() {
+      this.loading = true;
+      axios({
+        url: route("downloadExcelMoestList"),
+        method: "post",
+        responseType: "blob",
+      })
+        .then((response) => {
+          var fileURL = window.URL.createObjectURL(new Blob([response.data]));
+          var fileLink = document.createElement("a");
+
+          fileLink.href = fileURL;
+          fileLink.setAttribute("download", "MOEST_list.xlsx");
+
+          document.body.appendChild(fileLink);
+
+          fileLink.click();
+          this.loading = false;
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
   },
 
   layout: (h, page) => h(Main, [page]),
 };
 </script>
 
-<style></style>
+<style scoped>
+.head {
+  font-size: 20px !important;
+}
+</style>

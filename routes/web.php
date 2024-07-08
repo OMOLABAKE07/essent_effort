@@ -182,7 +182,8 @@ Route::get('/search-student/{leaners_id}', [HomeController::class, 'getApplicant
 Route::get('/download-list', [HomeController::class, 'DownloadList'])->name('DownloadList');
 Route::post('/excel-download-spa', [HomeController::class, 'excelDownloadSpa'])->name('exceldownloadspa');
 Route::post('/excel-download-hos-list', [HomeController::class, 'exceldownloadhoslist'])->name('exceldownloadhoslist');
-
+Route::post('/excel-download-enrollment-list', [HomeController::class, 'downloadExcelEnrollmentList'])->name('downloadExcelEnrollmentList');
+Route::post('/excel-download-moest-list', [HomeController::class, 'downloadExcelMoestList'])->name('downloadExcelMoestList');
 
 
 Route::prefix('edu-analytics')->name('edu_analytics.')->group(function () {
