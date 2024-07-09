@@ -5,15 +5,10 @@
         <div class="card-header">
           <h4 class="card-title">Result Broadsheet</h4>
           <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
-            <button
-              class="btn btn-primary"
-              v-if="
-                filters.classId != '' &&
-                filters.programme_id != '' &&
-                filters.session_term_id != ''
-              "
-              @click="downloadBroadsheet"
-            >
+            <button class="btn btn-primary" v-if="filters.classId != '' &&
+              filters.programme_id != '' &&
+              filters.session_term_id != ''
+              " @click="downloadBroadsheet">
               <span class="fa fa-print mr-2"></span> Export Broadsheet
             </button>
           </div>
@@ -21,98 +16,55 @@
         <div class="card-body">
           <!-- Filter section -->
           <div class="row">
-            <div
-              class="col-md-3 mb-3"
-              v-if="this.$page.props.auth.user.user_type_id == 1"
-            >
+            <div class="col-md-3 mb-3" v-if="this.$page.props.auth.user.user_type_id == 1">
               <div class="input-group">
                 <div class="input-group-prepend">
                   <span class="input-group-text">LGA</span>
                 </div>
-                <select
-                  class="form-control custom-select"
-                  v-model="filters.lga"
-                  @change="getSchools"
-                >
+                <select class="form-control custom-select" v-model="filters.lga" @change="getSchools">
                   <option value="">-- choose one --</option>
-                  <option
-                    v-for="(lg, index) in localGovt"
-                    :key="index"
-                    :value="lg.id"
-                  >
+                  <option v-for="(lg, index) in localGovt" :key="index" :value="lg.id">
                     {{ lg.lganame }}
                   </option>
                 </select>
               </div>
             </div>
-            <div
-              class="col-md-3 mb-3"
-              v-if="this.$page.props.auth.user.user_type_id == 1"
-            >
+            <div class="col-md-3 mb-3" v-if="this.$page.props.auth.user.user_type_id == 1">
               <div class="input-group">
                 <div class="input-group-prepend">
                   <span class="input-group-text">Category</span>
                 </div>
-                <select
-                  class="form-control custom-select"
-                  v-model="filters.school_category"
-                  @change="getSchools"
-                >
+                <select class="form-control custom-select" v-model="filters.school_category" @change="getSchools">
                   <option value="">-- choose one --</option>
                   <option value="public">Public</option>
                   <option value="private">Private</option>
                 </select>
               </div>
             </div>
-            <div
-              class="col-md-3 mb-3"
-              v-if="this.$page.props.auth.user.user_type_id == 1"
-            >
+            <div class="col-md-3 mb-3" v-if="this.$page.props.auth.user.user_type_id == 1">
               <div class="input-group">
                 <div class="input-group-prepend">
                   <span class="input-group-text">School Type</span>
                 </div>
-                <select
-                  class="form-control custom-select"
-                  v-model="filters.school_type"
-                  @change="getSchools"
-                >
+                <select class="form-control custom-select" v-model="filters.school_type" @change="getSchools">
                   <option value="">-- choose type --</option>
-                  <option
-                    v-for="(typ, index) in schoolType"
-                    :key="index"
-                    :value="typ.id"
-                  >
+                  <option v-for="(typ, index) in schoolType" :key="index" :value="typ.id">
                     {{ typ.type }}
                   </option>
                 </select>
               </div>
             </div>
-            <div
-              class="col-md-3 mb-3"
-              v-if="this.$page.props.auth.user.user_type_id == 1"
-            >
+            <div class="col-md-3 mb-3" v-if="this.$page.props.auth.user.user_type_id == 1">
               <div class="input-group">
                 <div class="input-group-prepend">
-                  <span
-                    class="input-group-text"
-                    v-if="getSchoolLoading == true"
-                  >
+                  <span class="input-group-text" v-if="getSchoolLoading == true">
                     <i class="fa fa-spinner fa-pulse fa-1x"></i>
                   </span>
                   <span class="input-group-text" v-else>School</span>
                 </div>
-                <select
-                  class="form-control custom-select"
-                  v-model="filters.school_id"
-                  @change="getSchoolProgrammes"
-                >
+                <select class="form-control custom-select" v-model="filters.school_id" @change="getSchoolProgrammes">
                   <option value="">-- choose School --</option>
-                  <option
-                    v-for="(sch, index) in schools"
-                    :key="index"
-                    :value="sch.id"
-                  >
+                  <option v-for="(sch, index) in schools" :key="index" :value="sch.id">
                     {{ sch.school_name }}
                   </option>
                 </select>
@@ -123,17 +75,9 @@
                 <div class="input-group-prepend">
                   <span class="input-group-text">Session Term</span>
                 </div>
-                <select
-                  class="form-control custom-select"
-                  v-model="filters.session_term_id"
-                >
+                <select class="form-control custom-select" v-model="filters.session_term_id">
                   <option value="">--select--</option>
-                  <option
-                    v-for="item in session_term"
-                    :key="item.id"
-                    :value="item.id"
-                    @click="term = item"
-                  >
+                  <option v-for="item in session_term" :key="item.id" :value="item.id" @click="term = item">
                     {{ item.session_name }} {{ item.term_name }}
                   </option>
                 </select>
@@ -144,61 +88,38 @@
                 <div class="input-group-prepend">
                   <span class="input-group-text">Programme</span>
                 </div>
-                <select
-                  class="form-control custom-select"
-                  v-model="filters.programme_id"
-                  @change="
-                    getClasses(filters.programme_id);
-                    getClassArm();
-                  "
-                >
+                <select class="form-control custom-select" v-model="filters.programme_id" @change="
+              getClasses(filters.programme_id);
+            getClassArm();
+            ">
                   <option value="">--Select Programme--</option>
-                  <option
-                    v-for="program in school_programmes"
-                    :key="program.id"
-                    :value="program.id"
-                  >
+                  <option v-for="program in school_programmes" :key="program.id" :value="program.id">
                     {{ program.name }}
                   </option>
                 </select>
               </div>
             </div>
 
-            <div
-              class="col-md-3 mb-3"
-              v-if="
-                this.$page.props.auth.user.user_type_id == 1 ||
-                $page.props.is_current_school_head ||
-                $page.props.auth.user.teacher
-              "
-            >
+            <div class="col-md-3 mb-3" v-if="this.$page.props.auth.user.user_type_id == 1 ||
+              $page.props.is_current_school_head ||
+              $page.props.auth.user.teacher
+              ">
               <div class="input-group">
                 <div class="input-group-prepend">
-                  <span
-                    class="input-group-text"
-                    v-if="getClassesLoading == true"
-                  >
+                  <span class="input-group-text" v-if="getClassesLoading == true">
                     <i class="fa fa-spinner fa-pulse fa-1x"></i>
                   </span>
                   <span class="input-group-text" v-else>Class</span>
                 </div>
-                <select
-                  class="form-control custom-select"
-                  v-model="filters.classId"
-                  @change="
-                    page = 1;
-                    noMore = false;
-                    clearArmfilter();
-                    getBroadsheetData();
-                    getClassArm();
-                  "
-                >
+                <select class="form-control custom-select" v-model="filters.classId" @change="
+              page = 1;
+            noMore = false;
+            clearArmfilter();
+            getBroadsheetData();
+            getClassArm();
+            ">
                   <option value="">-- Select Class --</option>
-                  <option
-                    v-for="(cls, index) in classes"
-                    :key="index"
-                    :value="cls.id"
-                  >
+                  <option v-for="(cls, index) in classes" :key="index" :value="cls.id">
                     {{ cls.name }}
                   </option>
                 </select>
@@ -210,29 +131,18 @@
                 To add class teachers Comment, Select Class Arm<br />
                 <div class="input-group">
                   <div class="input-group-prepend">
-                    <span
-                      class="input-group-text"
-                      v-if="getClassArmLoading == true"
-                    >
+                    <span class="input-group-text" v-if="getClassArmLoading == true">
                       <i class="fa fa-spinner fa-pulse fa-1x"></i>
                     </span>
                     <span class="input-group-text" v-else>Class Arm</span>
                   </div>
                   <!-- clearClassfilter(); -->
-                  <select
-                    class="form-control custom-select"
-                    v-model="filters.class_desc_id"
-                    @change="
-                      page = 1;
-                      getBroadsheetData();
-                    "
-                  >
+                  <select class="form-control custom-select" v-model="filters.class_desc_id" @change="
+              page = 1;
+            getBroadsheetData();
+            ">
                     <option value="">-- Select Arm --</option>
-                    <option
-                      v-for="cls in class_arms"
-                      :key="cls.id"
-                      :value="cls.id"
-                    >
+                    <option v-for="cls in class_arms" :key="cls.id" :value="cls.id">
                       {{ cls.class_name }} {{ cls.name }}
                     </option>
                   </select>
@@ -240,25 +150,17 @@
               </div>
             </div>
 
-            <div
-              class="col-md-3 mb-3"
-              v-if="
-                filters.classId != null &&
-                filters.programme_id != '' &&
-                filters.session_term_id != '' &&
-                broadsheet_data.result_publish &&
-                broadsheet_data.result_publish.spa_publish == 'yes'
-              "
-            >
+            <div class="col-md-3 mb-3" v-if="filters.classId != null &&
+              filters.programme_id != '' &&
+              filters.session_term_id != '' &&
+              broadsheet_data.result_publish &&
+              broadsheet_data.result_publish.spa_publish == 'yes'
+              ">
               <div class="input-group">
                 <div class="input-group-prepend">
                   <span class="input-group-text">Performance</span>
                 </div>
-                <select
-                  class="form-control custom-select"
-                  v-model="filters.perf_range"
-                  @change="getBroadsheetData()"
-                >
+                <select class="form-control custom-select" v-model="filters.perf_range" @change="getBroadsheetData()">
                   <option value="">-- Select Range --</option>
                   <option value="3">Best 3</option>
                   <option value="5">Best 5</option>
@@ -273,30 +175,20 @@
               </div>
             </div>
           </div>
-          <VueElementLoading
-            :active="loading"
-            spinner="line-scale"
-            color="var(--primary)"
-          />
+          <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
           <div class="row" v-if="broadsheet_data" :key="render_key">
             <div class="col-md-12">
               <div class="card card-body">
-                <div
-                  class="row"
-                  v-if="broadsheet_data.unsubmited_results.length > 0"
-                >
+                <div class="row" v-if="broadsheet_data.unsubmited_results.length > 0">
                   <div class="col-md-12">
                     <div class="alert alert-danger">
                       Error! This Broadsheet is not ready for approval and
                       publising. The following result are yet to be submitted by
                       the subject teachers;
                       <ul>
-                        <li
-                          v-for="(
+                        <li v-for="(
                             unsub_res, i
-                          ) in broadsheet_data.unsubmited_results"
-                          :key="i"
-                        >
+                          ) in broadsheet_data.unsubmited_results" :key="i">
                           {{ unsub_res.subject_name }} for
                           {{ unsub_res.class_name }}-{{ unsub_res.arm_name }}
                         </li>
@@ -305,48 +197,26 @@
                   </div>
                 </div>
 
-                <div
-                  class="row"
-                  v-if="
-                    broadsheet_data.unsubmited_results.length < 1 &&
-                    filters.class_desc_id < 1
-                  "
-                >
-                  <div
-                    class="col-md-6"
-                    v-if="
-                      ($page.props.auth.user.teacher &&
-                        $page.props.auth.user.teacher.is_school_admin ==
-                          'yes') ||
-                      $page.props.is_current_school_head
-                    "
-                  >
-                    <VueElementLoading
-                      :active="spa_action_loading"
-                      spinner="line-scale"
-                      color="var(--primary)"
-                    />
-                    <div
-                      class="alert alert-info"
-                      v-if="broadsheet_data.result_publish.spa_publish != 'yes'"
-                    >
+                <div class="row" v-if="broadsheet_data.unsubmited_results.length < 1 &&
+              filters.class_desc_id < 1
+              ">
+                  <div class="col-md-6" v-if="($page.props.auth.user.teacher &&
+                $page.props.auth.user.teacher.is_school_admin ==
+                'yes') ||
+              $page.props.is_current_school_head
+              ">
+                    <VueElementLoading :active="spa_action_loading" spinner="line-scale" color="var(--primary)" />
+                    <div class="alert alert-info" v-if="broadsheet_data.result_publish.spa_publish != 'yes'">
                       <h6>SPA Approval Status</h6>
                       <p>This Broadsheet is Now Ready for Approval</p>
-                      <button
-                        class="btn btn-sm btn-primary"
-                        @click="spaApprove"
-                      >
+                      <button class="btn btn-sm btn-primary" @click="spaApprove">
                         Approve this Broadsheet
                       </button>
                     </div>
-                    <div
-                      class="alert alert-success"
-                      v-if="
-                        broadsheet_data.result_publish.spa_publish == 'yes' &&
-                        broadsheet_data.result_publish.head_of_school_publish !=
-                          'yes'
-                      "
-                    >
+                    <div class="alert alert-success" v-if="broadsheet_data.result_publish.spa_publish == 'yes' &&
+              broadsheet_data.result_publish.head_of_school_publish !=
+              'yes'
+              ">
                       <h6>SPA Approval Status</h6>
                       <p>
                         This Broadsheet has been APPROVED and awaiting School
@@ -355,122 +225,72 @@
                       <div class="alert alert-danger">
                         Do you want to Reverse the Approval to make Changes to
                         the RESULT? <br />
-                        <button
-                          class="btn btn-sm btn-danger"
-                          @click="spaDisapproveEntire"
-                        >
+                        <button class="btn btn-sm btn-danger" @click="spaDisapproveEntire">
                           Disapprove Entire Result
                         </button>
-                        <button
-                          class="btn btn-sm btn-info"
-                          @click="toggleSelectedSubject"
-                        >
+                        <button class="btn btn-sm btn-info" @click="toggleSelectedSubject">
                           {{
-                            enable_checker
-                              ? "cancel"
-                              : "Disapprove Selected Result"
-                          }}
+              enable_checker
+                ? "cancel"
+                : "Disapprove Selected Result"
+            }}
                         </button>
                         <br />
                         <p v-if="enable_checker">
                           Select the subject you wish to disaprove and click the
                           submit button below <br />
-                          <button
-                            class="btn btn-sm btn-primary"
-                            :disabled="filters.checkedSubjects.length < 1"
-                            @click="spaDisapproveSelective"
-                          >
+                          <button class="btn btn-sm btn-primary" :disabled="filters.checkedSubjects.length < 1"
+                            @click="spaDisapproveSelective">
                             Submit
                           </button>
                         </p>
                       </div>
-                      <div
-                        class="alert alert-primary"
-                        v-if="
-                          broadsheet_data &&
-                          broadsheet_data.session_term.term.id == 3
-                        "
-                      >
+                      <div class="alert alert-primary" v-if="broadsheet_data &&
+              broadsheet_data.session_term.term.id == 3
+              ">
                         Recommend learners for promotion based on promotion
                         criteria setting<br />
-                        <button
-                          class="btn btn-focus mr-3"
-                          @click="getPromotionList"
-                        >
+                        <button class="btn btn-focus mr-3" @click="getPromotionList">
                           Recommend Promotion
                         </button>
                       </div>
                     </div>
                   </div>
-                  <div
-                    class="col-md-6"
-                    v-if="
-                      $page.props.is_current_school_head ||
-                      $page.props.auth.user.user_type_id == 1
-                    "
-                  >
-                    <VueElementLoading
-                      :active="hos_action_loading"
-                      spinner="line-scale"
-                      color="var(--primary)"
-                    />
-                    <div
-                      class="alert alert-primary"
-                      v-if="
-                        broadsheet_data &&
-                        broadsheet_data.session_term.term.id == 3 &&
-                        !terminalClasses.includes(filters.classId)
-                      "
-                    >
+                  <div class="col-md-6" v-if="$page.props.is_current_school_head ||
+              $page.props.auth.user.user_type_id == 1
+              ">
+                    <VueElementLoading :active="hos_action_loading" spinner="line-scale" color="var(--primary)" />
+                    <div class="alert alert-primary" v-if="broadsheet_data &&
+              broadsheet_data.session_term.term.id == 3 &&
+              !terminalClasses.includes(filters.classId)
+              ">
                       Approve promotion list and move promoted learners to next
                       class <br />
-                      <button
-                        v-if="
-                          $page.props.is_current_school_head &&
-                          selnextclass.length > 0
-                        "
-                        class="btn btn-alternate"
-                        @click="usePromotionList"
-                      >
+                      <button v-if="$page.props.is_current_school_head &&
+              selnextclass.length > 0
+              " class="btn btn-alternate" @click="usePromotionList">
                         Post Recommendation
                       </button>
                     </div>
-                    <div
-                      class="alert alert-info"
-                      v-if="
-                        broadsheet_data.result_publish.spa_publish == 'yes' &&
-                        broadsheet_data.result_publish.head_of_school_publish !=
-                          'yes'
-                      "
-                    >
+                    <div class="alert alert-info" v-if="broadsheet_data.result_publish.spa_publish == 'yes' &&
+              broadsheet_data.result_publish.head_of_school_publish !=
+              'yes'
+              ">
                       <h6>HoS Approval Status</h6>
                       <p>This Broadsheet is Now Ready for Final Approval</p>
-                      <button
-                        class="btn btn-sm btn-primary"
-                        @click="hosApprove"
-                      >
+                      <button class="btn btn-sm btn-primary" @click="hosApprove">
                         Publish this Broadsheet
                       </button>
                     </div>
-                    <div
-                      class="alert alert-success"
-                      v-if="
-                        broadsheet_data.result_publish.spa_publish == 'yes' &&
-                        broadsheet_data.result_publish.head_of_school_publish ==
-                          'yes'
-                      "
-                    >
+                    <div class="alert alert-success" v-if="broadsheet_data.result_publish.spa_publish == 'yes' &&
+              broadsheet_data.result_publish.head_of_school_publish ==
+              'yes'
+              ">
                       <h6>HoS Approval Status</h6>
                       This Broadsheet has been APPROVED/PUBLISHED
 
-                      <div
-                        class="alert alert-danger"
-                        v-if="$page.props.auth.user.user_type_id == 1"
-                      >
-                        <button
-                          class="btn btn-sm btn-danger"
-                          @click="hosDisapprove"
-                        >
+                      <div class="alert alert-danger" v-if="$page.props.auth.user.user_type_id == 1">
+                        <button class="btn btn-sm btn-danger" @click="hosDisapprove">
                           Unpublish this Broadsheet
                         </button>
                       </div>
@@ -479,46 +299,31 @@
                         Do you wish to Reverse this Broadsheet? Kindly meet your
                         ZEO/Ministry
                         <br />
-                        <button
-                          class="btn btn-sm btn-danger"
-                          @click="
-                            hosDisapprove &&
-                              has_permission(
-                                'core.structure.school.result.unpublish'
-                              )
-                          "
-                        >
+                        <button class="btn btn-sm btn-danger" @click="
+              hosDisapprove &&
+              has_permission(
+                'core.structure.school.result.unpublish'
+              )
+              ">
                           Unpublish this Broadsheet
                         </button>
                       </div>
                     </div>
                   </div>
                   <div class="col-md-6">
-                    <button
-                      class="btn btn-primary float-right mb-3"
-                      @click="update()"
-                    >
+                    <button class="btn btn-primary float-right mb-3" @click="update()">
                       Update Promoted Student
                     </button>
                   </div>
                 </div>
                 <div>
-                  <div
-                    class="text-right mb-3"
-                    v-if="broadsheet_data.result_publish.spa_publish == 'yes'"
-                  >
-                    <button
-                      v-if="filters.class_desc_id > 0"
-                      class="btn btn-success mr-3"
-                      @click="generateComment('class_teacher')"
-                    >
+                  <div class="text-right mb-3" v-if="broadsheet_data.result_publish.spa_publish == 'yes'">
+                    <button v-if="filters.class_desc_id > 0" class="btn btn-success mr-3"
+                      @click="generateComment('class_teacher')">
                       Generate comment
                     </button>
-                    <button
-                      v-if="$page.props.is_current_school_head"
-                      class="btn btn-success mr-3"
-                      @click="generateComment('head_of_school')"
-                    >
+                    <button v-if="$page.props.is_current_school_head" class="btn btn-success mr-3"
+                      @click="generateComment('head_of_school')">
                       Generate comment
                     </button>
                   </div>
@@ -536,8 +341,8 @@
                         <td>Session</td>
                         <td class="font-weight-bold">
                           {{
-                            broadsheet_data.session_term.session.session_name
-                          }}
+              broadsheet_data.session_term.session.session_name
+            }}
                         </td>
                         <td>Term</td>
                         <td class="font-weight-bold">
@@ -549,318 +354,216 @@
                       <VuePerfectScrollbar>
                         <table class="table table-bordered table-hover">
                           <tr>
-                            <td
-                              rowspan="2"
-                              style="
+                            <td rowspan="2" style="
                                 background-color: #fc9d49;
                                 color: #ffffff;
                                 text-align: center;
                                 vertical-align: middle;
                                 min-width: 400px;
-                              "
-                              class="fixed-column"
-                            >
+                              " class="fixed-column">
                               Student Info
                             </td>
-                            <td
-                              v-for="subject in broadsheet_data.subjects"
-                              :key="subject.id"
-                              colspan="4"
-                              style="
+                            <td v-for="subject in broadsheet_data.subjects" :key="subject.id" colspan="4" style="
                                 background-color: #ffcb15;
                                 text-align: center;
                                 font-weight: 750;
-                              "
-                            >
+                              ">
                               {{ subject.subject_name }}
-                              <input
-                                type="checkbox"
-                                id="jack"
-                                v-if="enable_checker && subject.id"
-                                :value="subject.id"
-                                v-model="filters.checkedSubjects"
-                              />
-                              <input
-                                type="checkbox"
-                                id="jack"
-                                v-if="enable_checker && subject.group_id"
-                                :value="subject.group_id"
-                                v-model="filters.checkedGroupSubjects"
-                              />
+                              <input type="checkbox" id="jack" v-if="enable_checker && subject.id" :value="subject.id"
+                                v-model="filters.checkedSubjects" />
+                              <input type="checkbox" id="jack" v-if="enable_checker && subject.group_id"
+                                :value="subject.group_id" v-model="filters.checkedGroupSubjects" />
                             </td>
-                            <td
-                              style="
+                            <td style="
                                 background-color: #ffcb15;
                                 text-align: center;
                                 font-weight: 750;
-                              "
-                              v-if="broadsheet_data.session_term.term.id == 3"
-                              colspan="7"
-                            >
+                              " v-if="broadsheet_data.session_term.term.id == 3" colspan="7">
                               SUMMARY
                             </td>
-                            <td
-                              style="
+                            <td style="
                                 background-color: #ffcb15;
                                 text-align: center;
                                 font-weight: 750;
-                              "
-                              v-else
-                              colspan="4"
-                            >
+                              " v-else colspan="4">
                               SUMMARY
                             </td>
-                            <td
-                              style="
+                            <td style="
                                 background-color: #ffcb15;
                                 text-align: center;
                                 font-weight: 750;
-                              "
-                              colspan="8"
-                              v-if="broadsheet_data.session_term.term.id == 3"
-                            >
+                              " colspan="8" v-if="broadsheet_data.session_term.term.id == 3">
                               Comment, BMI AND promotion settings
                             </td>
-                            <td
-                              v-else
-                              style="
+                            <td v-else style="
                                 background-color: #ffcb15;
                                 text-align: center;
                                 font-weight: 750;
-                              "
-                              colspan="4"
-                            >
+                              " colspan="4">
                               Comment AND BMI settings
                             </td>
                           </tr>
                           <tr>
-                            <template
-                              v-for="(subject2, ind) in broadsheet_data.subjects
-                                .length"
-                            >
-                              <td
-                                style="
+                            <template v-for="(subject2, ind) in broadsheet_data.subjects
+              .length">
+                              <td style="
                                   background-color: #c3dfe3;
                                   vertical-align: middle;
                                   font-weight: 700;
                                   color: #111111;
-                                "
-                                :key="'l_ca' + ind"
-                              >
-                                <span class="slant"
-                                  >C.A ({{
-                                    broadsheet_data.subjects[ind].obtainable_ca
-                                  }})</span
-                                >
+                                " :key="'l_ca' + ind">
+                                <span class="slant">C.A ({{
+              broadsheet_data.subjects[ind].obtainable_ca
+            }})</span>
                               </td>
-                              <td
-                                style="
+                              <td style="
                                   background-color: #c3dfe3;
                                   vertical-align: middle;
                                   font-weight: 700;
                                   color: #111111;
-                                "
-                                :key="'l_ex' + ind"
-                              >
-                                <span class="slant"
-                                  >EXAM ({{
-                                    broadsheet_data.subjects[ind]
-                                      .obtainable_exam
-                                  }})</span
-                                >
+                                " :key="'l_ex' + ind">
+                                <span class="slant">EXAM ({{
+              broadsheet_data.subjects[ind]
+                .obtainable_exam
+            }})</span>
                               </td>
-                              <td
-                                style="
+                              <td style="
                                   background-color: #0ca6e8;
                                   vertical-align: middle;
                                   font-weight: 700;
                                   color: #111111;
-                                "
-                                :key="'l_tot' + ind"
-                              >
-                                <span class="slant"
-                                  >TOTAL ({{
-                                    broadsheet_data.subjects[ind]
-                                      .obtainable_total
-                                  }})</span
-                                >
+                                " :key="'l_tot' + ind">
+                                <span class="slant">TOTAL ({{
+              broadsheet_data.subjects[ind]
+                .obtainable_total
+            }})</span>
                               </td>
-                              <td
-                                style="
+                              <td style="
                                   background-color: #0ca6e8;
                                   vertical-align: middle;
                                   font-weight: 700;
                                   color: #111111;
-                                "
-                                :key="'l_gr' + ind"
-                              >
+                                " :key="'l_gr' + ind">
                                 <span class="slant">GRADE </span>
                               </td>
                             </template>
-                            <template
-                              v-if="broadsheet_data.session_term.term.id == 3"
-                            >
-                              <td
-                                style="
+                            <template v-if="broadsheet_data.session_term.term.id == 3">
+                              <td style="
                                   background-color: #ffcb15;
                                   vertical-align: middle;
                                   font-weight: 700;
                                   color: #111111;
-                                "
-                              >
-                                <span class="slant"
-                                  >First Term Average score</span
-                                >
+                                ">
+                                <span class="slant">First Term Average score</span>
                               </td>
-                              <td
-                                style="
+                              <td style="
                                   background-color: #ffcb15;
                                   vertical-align: middle;
                                   font-weight: 700;
                                   color: #111111;
-                                "
-                              >
-                                <span class="slant"
-                                  >Second Term Average score</span
-                                >
+                                ">
+                                <span class="slant">Second Term Average score</span>
                               </td>
-                              <td
-                                style="
+                              <td style="
                                   background-color: #ffcb15;
                                   vertical-align: middle;
                                   font-weight: 700;
                                   color: #111111;
-                                "
-                              >
-                                <span class="slant"
-                                  >Third Term Average Score</span
-                                >
+                                ">
+                                <span class="slant">Third Term Average Score</span>
                               </td>
                             </template>
-                            <td
-                              style="
+                            <td style="
                                 background-color: #ffcb15;
                                 vertical-align: middle;
                                 font-weight: 700;
                                 color: #111111;
-                              "
-                            >
+                              ">
                               <span class="slant">Cumm. weighted average</span>
                             </td>
-                            <td
-                              style="
+                            <td style="
                                 background-color: #ffcb15;
                                 vertical-align: middle;
                                 font-weight: 700;
                                 color: #111111;
-                              "
-                            >
+                              ">
                               <span class="slant">Position</span>
                             </td>
-                            <td
-                              style="
+                            <td style="
                                 background-color: #ffcb15;
                                 vertical-align: middle;
                                 font-weight: 700;
                                 color: #111111;
-                              "
-                            >
+                              ">
                               <span class="slant">Number of Subject Taken</span>
                             </td>
-                            <td
-                              style="
+                            <td style="
                                 background-color: #ffcb15;
                                 vertical-align: middle;
                                 font-weight: 700;
                                 color: #111111;
-                              "
-                            >
+                              ">
                               <span class="slant">Remarks</span>
                             </td>
-                            <template
-                              v-if="broadsheet_data.session_term.term.id == 3"
-                            >
-                              <td
-                                style="
+                            <template v-if="broadsheet_data.session_term.term.id == 3">
+                              <td style="
                                   background-color: #ffcb15;
                                   vertical-align: middle;
                                   font-weight: 700;
                                   color: #111111;
-                                "
-                              >
+                                ">
                                 <span class="slant">Recommendation</span>
                               </td>
-                              <td
-                                style="
+                              <td style="
                                   vertical-align: middle;
                                   font-weight: 700;
                                   color: #111111;
-                                "
-                              >
-                                <span
-                                  class="slant"
-                                  v-if="
-                                    ($page.props.auth.user.teacher &&
-                                      $page.props.auth.user.teacher
-                                        .is_school_admin == 'yes') ||
-                                    $page.props.is_current_school_head
-                                  "
-                                  >Promotion Action</span
-                                >
+                                ">
+                                <span class="slant" v-if="($page.props.auth.user.teacher &&
+                $page.props.auth.user.teacher
+                  .is_school_admin == 'yes') ||
+              $page.props.is_current_school_head
+              ">Promotion Action</span>
                               </td>
-                              <td
-                                style="
+                              <td style="
                                   background-color: #0ca6e8;
                                   vertical-align: middle;
                                   font-weight: 700;
                                   color: #111111;
-                                "
-                                class="text-center"
-                                v-if="
-                                  ($page.props.auth.user.teacher &&
-                                    $page.props.auth.user.teacher
-                                      .is_school_admin == 'yes') ||
-                                  $page.props.is_current_school_head
-                                "
-                              >
+                                " class="text-center" v-if="($page.props.auth.user.teacher &&
+                $page.props.auth.user.teacher
+                  .is_school_admin == 'yes') ||
+              $page.props.is_current_school_head
+              ">
                                 <span class="text-center">Next Class</span>
                               </td>
                             </template>
-                            <td
-                              style="
+                            <td style="
                                 vertical-align: middle;
                                 font-weight: 700;
                                 color: #111111;
-                              "
-                            >
+                              ">
                               Class Teacher Comment
                             </td>
-                            <td
-                              style="
+                            <td style="
                                 vertical-align: middle;
                                 font-weight: 700;
                                 color: #111111;
-                              "
-                            >
+                              ">
                               Head of School Comment
                             </td>
-                            <td
-                              style="
+                            <td style="
                                 vertical-align: middle;
                                 font-weight: 700;
                                 color: #111111;
-                              "
-                            >
+                              ">
                               Comment Action
                             </td>
                           </tr>
 
-                          <tr
-                            v-for="(
+                          <tr v-for="(
                               reg_result, index
-                            ) in broadsheet_data.registrations"
-                            :key="index"
-                          >
+                            ) in broadsheet_data.registrations" :key="index">
                             <td class="fixed-column">
                               <div class="widget-content p-0">
                                 <div class="widget-content-wrapper">
@@ -870,17 +573,10 @@
                                     </div>
                                   </div>
                                   <div class="widget-content-left mr-3">
-                                    <img
-                                      width="42"
-                                      height="50"
-                                      :src="
-                                        reg_result.user
-                                          ? reg_result.user.image
-                                          : 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848'
-                                      "
-                                      alt=""
-                                      class="rounded"
-                                    />
+                                    <img width="42" height="50" :src="reg_result.user
+                ? reg_result.user.image
+                : 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848'
+              " alt="" class="rounded" />
                                   </div>
                                   <div class="widget-content-left">
                                     <div class="widget-heading">
@@ -890,373 +586,261 @@
                                     </div>
                                     <div class="widget-subheading">
                                       <span class="text-capitalize">{{
-                                        reg_result.user?.sex
-                                      }}</span>
+              reg_result.user?.sex
+            }}</span>
                                     </div>
                                   </div>
                                   <div class="widget-content-right">
-                                    <div
-                                      class="badge badge-danger"
-                                      v-if="reg_result.user.userid"
-                                    >
+                                    <div class="badge badge-danger" v-if="reg_result.user.userid">
                                       {{
-                                        reg_result.user
-                                          ? reg_result.user.userid
-                                          : "_"
-                                      }}
+              reg_result.user
+                ? reg_result.user.userid
+                : "_"
+            }}
                                     </div>
                                   </div>
                                 </div>
                               </div>
                             </td>
 
-                            <template
-                              v-for="(result, idx) in reg_result.results"
-                            >
-                              <td
-                                style="
+                            <template v-for="(result, idx) in reg_result.results">
+                              <td style="
                                   background-color: #b0cbcf;
                                   font-weight: 600;
                                   color: #333333;
                                   vertical-align: middle;
-                                "
-                                :key="'ca_score' + idx"
-                              >
+                                " :key="'ca_score' + idx">
                                 {{ result.score.ca_total }}
                               </td>
-                              <td
-                                style="
+                              <td style="
                                   background-color: #b0cbcf;
                                   font-weight: 600;
                                   color: #333333;
                                   vertical-align: middle;
-                                "
-                                :key="'ex_score' + idx"
-                              >
+                                " :key="'ex_score' + idx">
                                 {{ result.score.exam_score }}
                               </td>
-                              <td
-                                style="
+                              <td style="
                                   font-weight: 600;
                                   color: #333333;
                                   vertical-align: middle;
-                                "
-                                :key="'to_score' + idx"
-                              >
+                                " :key="'to_score' + idx">
                                 {{ result.score.overall_total }}
                               </td>
-                              <td
-                                style="
+                              <td style="
                                   font-weight: 600;
                                   color: #333333;
                                   vertical-align: middle;
-                                "
-                                :key="'grd' + idx"
-                              >
+                                " :key="'grd' + idx">
                                 {{ result.score.grade }}
                               </td>
                             </template>
-                            <template
-                              v-if="broadsheet_data.session_term.term.id == 3"
-                            >
-                              <td
-                                style="
+                            <template v-if="broadsheet_data.session_term.term.id == 3">
+                              <td style="
                                   background-color: #ffcb15;
                                   font-weight: 600;
                                   color: #333333;
                                   vertical-align: middle;
-                                "
-                              >
+                                ">
                                 {{ reg_result.first_term_average }}
                               </td>
-                              <td
-                                style="
+                              <td style="
                                   background-color: #ffcb15;
                                   font-weight: 600;
                                   color: #333333;
                                   vertical-align: middle;
-                                "
-                              >
+                                ">
                                 {{ reg_result.second_term_average }}
                               </td>
-                              <td
-                                style="
+                              <td style="
                                   background-color: #ffcb15;
                                   font-weight: 600;
                                   color: #333333;
                                   vertical-align: middle;
-                                "
-                              >
+                                ">
                                 {{ reg_result.third_term_average }}
                               </td>
-                              <td
-                                style="
+                              <td style="
                                   background-color: #ffcb15;
                                   font-weight: 600;
                                   color: #333333;
                                   vertical-align: middle;
-                                "
-                              >
+                                ">
                                 {{ reg_result.all_term_average }}
                               </td>
-                              <td
-                                style="
+                              <td style="
                                   background-color: #ffcb15;
                                   font-weight: 600;
                                   color: #333333;
                                   vertical-align: middle;
-                                "
-                              >
+                                ">
                                 {{ reg_result.all_term_overall_class_position }}
                               </td>
                             </template>
                             <template v-else>
-                              <td
-                                style="
+                              <td style="
                                   background-color: #ffcb15;
                                   font-weight: 600;
                                   color: #333333;
                                   vertical-align: middle;
-                                "
-                              >
+                                ">
                                 {{ reg_result.student_average }}
                               </td>
-                              <td
-                                style="
+                              <td style="
                                   background-color: #ffcb15;
                                   font-weight: 600;
                                   color: #333333;
                                   vertical-align: middle;
-                                "
-                              >
+                                ">
                                 {{ reg_result.overall_class_position }}
                               </td>
                             </template>
-                            <td
-                              style="
+                            <td style="
                                 background-color: #ffcb15;
                                 font-weight: 600;
                                 color: #333333;
                                 vertical-align: middle;
-                              "
-                            >
+                              ">
                               {{ reg_result.subjects_taken }}
                             </td>
-                            <td
-                              style="
+                            <td style="
                                 font-weight: 600;
                                 color: #333333;
                                 vertical-align: middle;
-                              "
-                            >
+                              ">
                               {{ "-" }}
                             </td>
-                            <template
-                              v-if="broadsheet_data.session_term.term.id == 3"
-                            >
-                              <td
-                                :key="promotionRefreshKey"
-                                class="text-capitalize"
-                                style="
+                            <template v-if="broadsheet_data.session_term.term.id == 3">
+                              <td :key="promotionRefreshKey" class="text-capitalize" style="
                                   font-weight: 600;
                                   color: #333333;
                                   vertical-align: middle;
-                                "
-                              >
+                                ">
                                 {{ reg_result.promotion_recommendation }}
                               </td>
-                              <td
-                                v-if="
-                                  ($page.props.auth.user.teacher &&
-                                    $page.props.auth.user.teacher
-                                      .is_school_admin == 'yes') ||
-                                  $page.props.is_current_school_head
-                                "
-                                :key="promotionRefreshKey2"
-                                style="
+                              <td v-if="($page.props.auth.user.teacher &&
+                $page.props.auth.user.teacher
+                  .is_school_admin == 'yes') ||
+              $page.props.is_current_school_head
+              " :key="promotionRefreshKey2" style="
                                   font-weight: 600;
                                   color: #333333;
                                   vertical-align: middle;
                                   cursor: pointer;
-                                "
-                              >
+                                ">
                                 <div :id="'spin' + index" class="mySpin">
-                                  <span
-                                    class="fa fa-spinner fa-spin fa-2x"
-                                  ></span>
+                                  <span class="fa fa-spinner fa-spin fa-2x"></span>
                                 </div>
                                 <div :id="'mark' + index">
-                                  <span
-                                    v-if="
-                                      reg_result.promotion_recommendation ===
-                                      'promoted'
-                                    "
-                                  >
+                                  <span v-if="reg_result.promotion_recommendation ===
+              'promoted'
+              ">
                                     ✔️
                                   </span>
-                                  <span
-                                    v-else-if="
-                                      reg_result.promotion_recommendation ===
-                                      'graduated'
-                                    "
-                                  >
+                                  <span v-else-if="reg_result.promotion_recommendation ===
+              'graduated'
+              ">
                                     📛
                                   </span>
-                                  <span
-                                    @click="
-                                      changePromotionStatus(
-                                        index,
-                                        'not promoted'
-                                      )
-                                    "
-                                    v-else-if="
-                                      reg_result.promotion_recommendation ===
-                                      'promoted on trial'
-                                    "
-                                    >🟤</span
-                                  >
-                                  <span
-                                    @click="
-                                      changePromotionStatus(
-                                        index,
-                                        'not promoted'
-                                      )
-                                    "
-                                    v-else-if="
-                                      reg_result.promotion_recommendation ===
-                                      'advised to repeat'
-                                    "
-                                    >⭕</span
-                                  >
+                                  <span @click="
+              changePromotionStatus(
+                index,
+                'not promoted'
+              )
+              " v-else-if="reg_result.promotion_recommendation ===
+              'promoted on trial'
+              ">🟤</span>
+                                  <span @click="
+              changePromotionStatus(
+                index,
+                'not promoted'
+              )
+              " v-else-if="reg_result.promotion_recommendation ===
+              'advised to repeat'
+              ">⭕</span>
                                   <span v-else :id="`promotion${index}`">
                                     ❌
                                   </span>
-                                  <b-popover
-                                    :target="`promotion${index}`"
-                                    :placement="'bottom'"
-                                    triggers="click focus"
-                                    custom-class="my-popover-class"
-                                  >
-                                    <b-button
-                                      variant="success"
-                                      class="mr-3"
-                                      @click="
-                                        changePromotionStatus(
-                                          index,
-                                          'promoted on trial'
-                                        )
-                                      "
-                                    >
+                                  <b-popover :target="`promotion${index}`" :placement="'bottom'" triggers="click focus"
+                                    custom-class="my-popover-class">
+                                    <b-button variant="success" class="mr-3" @click="
+              changePromotionStatus(
+                index,
+                'promoted on trial'
+              )
+              ">
                                       Promote on Trial
                                     </b-button>
-                                    <b-button
-                                      variant="danger"
-                                      @click="
-                                        changePromotionStatus(
-                                          index,
-                                          'advised to repeat'
-                                        )
-                                      "
-                                    >
+                                    <b-button variant="danger" @click="
+              changePromotionStatus(
+                index,
+                'advised to repeat'
+              )
+              ">
                                       Advise to Repeat
                                     </b-button>
                                   </b-popover>
                                 </div>
                               </td>
-                              <td
-                                v-if="
-                                  ($page.props.auth.user.teacher &&
-                                    $page.props.auth.user.teacher
-                                      .is_school_admin == 'yes') ||
-                                  $page.props.is_current_school_head
-                                "
-                                style="
+                              <td v-if="($page.props.auth.user.teacher &&
+                $page.props.auth.user.teacher
+                  .is_school_admin == 'yes') ||
+              $page.props.is_current_school_head
+              " style="
                                   font-weight: 600;
                                   color: #333333;
                                   vertical-align: middle;
-                                "
-                              >
-                                <select
-                                  v-model="selnextclass[index]"
-                                  class="form-control custom-select"
-                                  v-if="
-                                    reg_result.promotion_recommendation ===
-                                      'promoted' ||
-                                    reg_result.promotion_recommendation ===
-                                      'promoted on trial'
-                                  "
-                                  style="width: 90px"
-                                >
-                                  <option
-                                    v-for="c in nextClass"
-                                    :key="c.id"
-                                    :value="c.id"
-                                  >
+                                ">
+                                <select v-model="selnextclass[index]" class="form-control custom-select" v-if="reg_result.promotion_recommendation ===
+              'promoted' ||
+              reg_result.promotion_recommendation ===
+              'promoted on trial'
+              " style="width: 90px">
+                                  <option v-for="c in nextClass" :key="c.id" :value="c.id">
                                     {{ c.class_name }} {{ c.arm_name }}
                                   </option>
                                 </select>
                                 <span v-else> - </span>
                               </td>
                             </template>
-                            <td
-                              style="
+                            <td style="
                                 font-weight: 600;
                                 color: #333333;
                                 vertical-align: middle;
-                              "
-                            >
+                              ">
                               {{ reg_result.class_teachers_comment }}
                             </td>
-                            <td
-                              style="
+                            <td style="
                                 font-weight: 600;
                                 color: #333333;
                                 vertical-align: middle;
-                              "
-                            >
+                              ">
                               {{ reg_result.hos_comment }}
                             </td>
                             <td>
-                              <b-dropdown
-                                v-if="
-                                  filters.class_desc_id > 0 ||
-                                  $page.props.is_current_school_head
-                                "
-                                no-flip
-                                text="Add/Edit"
-                                class="dropdown-menu-rounded"
-                                variant="primary"
-                              >
-                                <button
-                                  v-if="filters.class_desc_id > 0"
-                                  type="button"
-                                  tabindex="0"
-                                  class="dropdown-item"
-                                  @click="
-                                    setSelectedRegDate(
-                                      index,
-                                      reg_result.class_teachers_comment,
-                                      reg_result.id
-                                    ),
-                                      $bvModal.show('teachers-comment')
-                                  "
-                                >
+                              <b-dropdown v-if="filters.class_desc_id > 0 ||
+              $page.props.is_current_school_head
+              " no-flip text="Add/Edit" class="dropdown-menu-rounded" variant="primary">
+                                <button v-if="filters.class_desc_id > 0" type="button" tabindex="0"
+                                  class="dropdown-item" @click="
+              setSelectedRegDate(
+                index,
+                reg_result.class_teachers_comment,
+                reg_result.id
+              ),
+              $bvModal.show('teachers-comment')
+              ">
                                   Class Teacher
                                 </button>
-                                <button
-                                  v-if="$page.props.is_current_school_head"
-                                  type="button"
-                                  tabindex="0"
-                                  class="dropdown-item"
-                                  @click="
-                                    setSelectedRegDate(
-                                      index,
-                                      reg_result.hos_comment,
-                                      reg_result.id
-                                    ),
-                                      $bvModal.show('hos-comment')
-                                  "
-                                >
+                                <button v-if="$page.props.is_current_school_head" type="button" tabindex="0"
+                                  class="dropdown-item" @click="
+              setSelectedRegDate(
+                index,
+                reg_result.hos_comment,
+                reg_result.id
+              ),
+              $bvModal.show('hos-comment')
+              ">
                                   HoS Comment
                                 </button>
                               </b-dropdown>
@@ -1264,34 +848,23 @@
                           </tr>
                         </table>
                         <!-- <div v-if="noMore">No more data</div> -->
-                        <infinite-loading
-                          :identifier="infiniteId"
-                          spinner="spiral"
-                          @distance="2"
-                          @infinite="getBroadsheetData"
-                          v-if="!noMore && !isLoading"
-                        ></infinite-loading>
+                        <infinite-loading :identifier="infiniteId" spinner="spiral" @distance="2"
+                          @infinite="getBroadsheetData" v-if="!noMore && !isLoading"></infinite-loading>
                       </VuePerfectScrollbar>
                     </div>
                   </div>
                 </div>
                 <div v-if="noMore" class="my-4">
-                  <div
-                    class="row"
-                    v-if="broadsheet_data.unsubmited_results.length > 0"
-                  >
+                  <div class="row" v-if="broadsheet_data.unsubmited_results.length > 0">
                     <div class="col-md-12">
                       <div class="alert alert-danger">
                         Error! This Broadsheet is not ready for approval and
                         publising. The following result are yet to be submitted
                         by the subject teachers;
                         <ul>
-                          <li
-                            v-for="(
+                          <li v-for="(
                               unsub_res, i
-                            ) in broadsheet_data.unsubmited_results"
-                            :key="i"
-                          >
+                            ) in broadsheet_data.unsubmited_results" :key="i">
                             {{ unsub_res.subject_name }} for
                             {{ unsub_res.class_name }}-{{ unsub_res.arm_name }}
                           </li>
@@ -1300,50 +873,27 @@
                     </div>
                   </div>
 
-                  <div
-                    class="row"
-                    v-if="
-                      broadsheet_data.unsubmited_results.length < 1 &&
-                      filters.class_desc_id < 1
-                    "
-                  >
-                    <div
-                      class="col-md-6"
-                      v-if="
-                        ($page.props.auth.user.teacher &&
-                          $page.props.auth.user.teacher.is_school_admin ==
-                            'yes') ||
-                        $page.props.is_current_school_head
-                      "
-                    >
-                      <VueElementLoading
-                        :active="spa_action_loading"
-                        spinner="line-scale"
-                        color="var(--primary)"
-                      />
-                      <div
-                        class="alert alert-info"
-                        v-if="
-                          broadsheet_data.result_publish.spa_publish != 'yes'
-                        "
-                      >
+                  <div class="row" v-if="broadsheet_data.unsubmited_results.length < 1 &&
+              filters.class_desc_id < 1
+              ">
+                    <div class="col-md-6" v-if="($page.props.auth.user.teacher &&
+                $page.props.auth.user.teacher.is_school_admin ==
+                'yes') ||
+              $page.props.is_current_school_head
+              ">
+                      <VueElementLoading :active="spa_action_loading" spinner="line-scale" color="var(--primary)" />
+                      <div class="alert alert-info" v-if="broadsheet_data.result_publish.spa_publish != 'yes'
+              ">
                         <h6>SPA Approval Status</h6>
                         <p>This Broadsheet is Now Ready for Approval</p>
-                        <button
-                          class="btn btn-sm btn-primary"
-                          @click="spaApprove"
-                        >
+                        <button class="btn btn-sm btn-primary" @click="spaApprove">
                           Approve this Broadsheet
                         </button>
                       </div>
-                      <div
-                        class="alert alert-success"
-                        v-if="
-                          broadsheet_data.result_publish.spa_publish == 'yes' &&
-                          broadsheet_data.result_publish
-                            .head_of_school_publish != 'yes'
-                        "
-                      >
+                      <div class="alert alert-success" v-if="broadsheet_data.result_publish.spa_publish == 'yes' &&
+              broadsheet_data.result_publish
+                .head_of_school_publish != 'yes'
+              ">
                         <h6>SPA Approval Status</h6>
                         <p>
                           This Broadsheet has been APPROVED and awaiting School
@@ -1352,122 +902,72 @@
                         <div class="alert alert-danger">
                           Do you want to Reverse the Approval to make Changes to
                           the RESULT? <br />
-                          <button
-                            class="btn btn-sm btn-danger"
-                            @click="spaDisapproveEntire"
-                          >
+                          <button class="btn btn-sm btn-danger" @click="spaDisapproveEntire">
                             Disapprove Entire Result
                           </button>
-                          <button
-                            class="btn btn-sm btn-info"
-                            @click="toggleSelectedSubject"
-                          >
+                          <button class="btn btn-sm btn-info" @click="toggleSelectedSubject">
                             {{
-                              enable_checker
-                                ? "cancel"
-                                : "Disapprove Selected Result"
-                            }}
+              enable_checker
+                ? "cancel"
+                : "Disapprove Selected Result"
+            }}
                           </button>
                           <br />
                           <p v-if="enable_checker">
                             Select the subject you wish to disaprove and click
                             the submit button below <br />
-                            <button
-                              class="btn btn-sm btn-primary"
-                              :disabled="filters.checkedSubjects.length < 1"
-                              @click="spaDisapproveSelective"
-                            >
+                            <button class="btn btn-sm btn-primary" :disabled="filters.checkedSubjects.length < 1"
+                              @click="spaDisapproveSelective">
                               Submit
                             </button>
                           </p>
                         </div>
-                        <div
-                          class="alert alert-primary"
-                          v-if="
-                            broadsheet_data &&
-                            broadsheet_data.session_term.term.id == 3
-                          "
-                        >
+                        <div class="alert alert-primary" v-if="broadsheet_data &&
+              broadsheet_data.session_term.term.id == 3
+              ">
                           Recommend learners for promotion based on promotion
                           criteria setting<br />
-                          <button
-                            class="btn btn-focus mr-3"
-                            @click="getPromotionList"
-                          >
+                          <button class="btn btn-focus mr-3" @click="getPromotionList">
                             Recommend Promotion
                           </button>
                         </div>
                       </div>
                     </div>
-                    <div
-                      class="col-md-6"
-                      v-if="
-                        $page.props.is_current_school_head ||
-                        $page.props.auth.user.user_type_id == 1
-                      "
-                    >
-                      <VueElementLoading
-                        :active="hos_action_loading"
-                        spinner="line-scale"
-                        color="var(--primary)"
-                      />
-                      <div
-                        class="alert alert-primary"
-                        v-if="
-                          broadsheet_data &&
-                          broadsheet_data.session_term.term.id == 3 &&
-                          !terminalClasses.includes(filters.classId)
-                        "
-                      >
+                    <div class="col-md-6" v-if="$page.props.is_current_school_head ||
+              $page.props.auth.user.user_type_id == 1
+              ">
+                      <VueElementLoading :active="hos_action_loading" spinner="line-scale" color="var(--primary)" />
+                      <div class="alert alert-primary" v-if="broadsheet_data &&
+              broadsheet_data.session_term.term.id == 3 &&
+              !terminalClasses.includes(filters.classId)
+              ">
                         Approve promotion list and move promoted learners to
                         next class <br />
-                        <button
-                          v-if="
-                            $page.props.is_current_school_head &&
-                            selnextclass.length > 0
-                          "
-                          class="btn btn-alternate"
-                          @click="usePromotionList"
-                        >
+                        <button v-if="$page.props.is_current_school_head &&
+              selnextclass.length > 0
+              " class="btn btn-alternate" @click="usePromotionList">
                           Post Recommendation
                         </button>
                       </div>
-                      <div
-                        class="alert alert-info"
-                        v-if="
-                          broadsheet_data.result_publish.spa_publish == 'yes' &&
-                          broadsheet_data.result_publish
-                            .head_of_school_publish != 'yes'
-                        "
-                      >
+                      <div class="alert alert-info" v-if="broadsheet_data.result_publish.spa_publish == 'yes' &&
+              broadsheet_data.result_publish
+                .head_of_school_publish != 'yes'
+              ">
                         <h6>HoS Approval Status</h6>
                         <p>This Broadsheet is Now Ready for Final Approval</p>
-                        <button
-                          class="btn btn-sm btn-primary"
-                          @click="hosApprove"
-                        >
+                        <button class="btn btn-sm btn-primary" @click="hosApprove">
                           Publish this Broadsheet
                         </button>
                       </div>
-                      <div
-                        class="alert alert-success"
-                        v-if="
-                          broadsheet_data.result_publish.spa_publish == 'yes' &&
-                          broadsheet_data.result_publish
-                            .head_of_school_publish == 'yes'
-                        "
-                      >
+                      <div class="alert alert-success" v-if="broadsheet_data.result_publish.spa_publish == 'yes' &&
+              broadsheet_data.result_publish
+                .head_of_school_publish == 'yes'
+              ">
                         <h6>HoS Approval Status</h6>
                         This Broadsheet has been APPROVED/PUBLISHED
 
-                        <div
-                          class="alert alert-danger"
-                          v-if="$page.props.auth.user.user_type_id == 1"
-                        >
-                          <button
-                            class="btn btn-sm btn-danger"
-                            @click="hosDisapprove"
-                          >
+                        <div class="alert alert-danger" v-if="$page.props.auth.user.user_type_id == 1">
+                          <button class="btn btn-sm btn-danger" @click="hosDisapprove">
                             Unpublish this Broadsheet
                           </button>
                         </div>
@@ -1476,46 +976,31 @@
                           Do you wish to Reverse this Broadsheet? Kindly meet
                           your ZEO/Ministry
                           <br />
-                          <button
-                            class="btn btn-sm btn-danger"
-                            @click="
-                              hosDisapprove &&
-                                has_permission(
-                                  'core.structure.school.result.unpublish'
-                                )
-                            "
-                          >
+                          <button class="btn btn-sm btn-danger" @click="
+              hosDisapprove &&
+              has_permission(
+                'core.structure.school.result.unpublish'
+              )
+              ">
                             Unpublish this Broadsheet
                           </button>
                         </div>
                       </div>
                     </div>
                     <div class="col-md-6">
-                      <button
-                        class="btn btn-primary float-right mb-3"
-                        @click="update()"
-                      >
+                      <button class="btn btn-primary float-right mb-3" @click="update()">
                         Update Promoted Student
                       </button>
                     </div>
                   </div>
                   <div>
-                    <div
-                      class="text-right mb-3"
-                      v-if="broadsheet_data.result_publish.spa_publish == 'yes'"
-                    >
-                      <button
-                        v-if="filters.class_desc_id > 0"
-                        class="btn btn-success mr-3"
-                        @click="generateComment('class_teacher')"
-                      >
+                    <div class="text-right mb-3" v-if="broadsheet_data.result_publish.spa_publish == 'yes'">
+                      <button v-if="filters.class_desc_id > 0" class="btn btn-success mr-3"
+                        @click="generateComment('class_teacher')">
                         Generate comment
                       </button>
-                      <button
-                        v-if="$page.props.is_current_school_head"
-                        class="btn btn-success mr-3"
-                        @click="generateComment('head_of_school')"
-                      >
+                      <button v-if="$page.props.is_current_school_head" class="btn btn-success mr-3"
+                        @click="generateComment('head_of_school')">
                         Generate comment
                       </button>
                     </div>
@@ -1528,11 +1013,8 @@
 
         <!-- class teacher comment modal  -->
         <b-modal id="teachers-comment" hide-footer title="Teacher Comment">
-          <ClassTeacherComment
-            @teacher_comment_added="showClassTeacherAdded"
-            :my_modal="this.$bvModal"
-            :registration="selected_reg_data"
-          />
+          <ClassTeacherComment @teacher_comment_added="showClassTeacherAdded" :my_modal="this.$bvModal"
+            :registration="selected_reg_data" />
         </b-modal>
         <b-modal id="warning" hide-footer>
           <div class="alert alert-warning" role="alert">
@@ -1540,22 +1022,14 @@
             presence of all students before proceeding with the approval process
           </div>
           <div class="d-block text-right card-footer">
-            <button
-              type="button"
-              class="mr-2 btn btn-link btn-sm float-right"
-              @click="closeMe"
-            >
+            <button type="button" class="mr-2 btn btn-link btn-sm float-right" @click="closeMe">
               Cancel
             </button>
           </div>
         </b-modal>
         <!-- School Head comment modal  -->
         <b-modal id="hos-comment" hide-footer title="School Head Comment">
-          <HosComment
-            @hos_comment_added="showHosAdded"
-            :my_modal="this.$bvModal"
-            :registration="selected_reg_data"
-          />
+          <HosComment @hos_comment_added="showHosAdded" :my_modal="this.$bvModal" :registration="selected_reg_data" />
         </b-modal>
       </div>
     </transition>
@@ -1716,7 +1190,7 @@ export default {
         .then((res) => {
           toastr["success"]("Operation successful", "Success");
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
 
     generateComment(type) {
@@ -1759,7 +1233,7 @@ export default {
         .then((res) => {
           this.schoolType = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
 
     getSessionTerm() {
@@ -1788,7 +1262,7 @@ export default {
         .then((res) => {
           this.schools = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.getSchoolLoading = false;
         });
@@ -1799,9 +1273,9 @@ export default {
       axios
         .get(
           "/api/classes/" +
-            id +
-            "?session_term_id=" +
-            this.filters.session_term_id
+          id +
+          "?session_term_id=" +
+          this.filters.session_term_id
         )
         .then((res) => {
           this.classes = res.data.data;
@@ -1832,7 +1306,7 @@ export default {
       }
     },
 
-    getClassTeacherArms() {},
+    getClassTeacherArms() { },
 
     toggleSelectedSubject() {
       this.enable_checker = !this.enable_checker;
@@ -2035,11 +1509,11 @@ export default {
           fileLink.setAttribute(
             "download",
             this.activeTerm.session_name +
-              "_" +
-              this.activeTerm.term_name +
-              "_" +
-              this.broadsheet_data.school.school_name +
-              "_broadsheet.xlsx"
+            "_" +
+            this.activeTerm.term_name +
+            "_" +
+            this.broadsheet_data.school.school_name +
+            "_broadsheet.xlsx"
           );
           document.body.appendChild(fileLink);
 
@@ -2069,8 +1543,8 @@ export default {
               this.$route("result.admin.broadsheet.spa.calculate_cummulative"),
               { data: [this.broadsheet_data, this.filters] }
             )
-            .then((res) => {})
-            .catch((err) => {})
+            .then((res) => { })
+            .catch((err) => { })
             .finally(() => {
               this.spa_action_loading = false;
               this.getBroadsheetData();

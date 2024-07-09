@@ -6,15 +6,16 @@
                 <vue-circle
                     :progress="(Math.floor((analytics.length > 0 ? analytics[0].note_read_count : 0) / (analytics.length > 0 ? analytics[0].content_count : 0) * 100))"
                     :size="50" :reverse="false" line-cap="round" empty-fill="rgba(0, 0, 0, .08)"
-                    :animation-start-value="0.0" :start-angle="90" insert-mode="append" :thickness="7" :show-percent="true">
+                    :animation-start-value="0.0" :start-angle="90" insert-mode="append" :thickness="7"
+                    :show-percent="true">
                 </vue-circle>
             </div>
             <div class="" style="font-size: 11px; margin-left:5px ;">
-                <span style="font-weight: 800;"> Progress for week {{analytics ? analytics[0].week_id : 0}} 
+                <span style="font-weight: 800;"> Progress for week {{ analytics ? analytics[0].week_id : 0 }}
                 </span>
                 <div class="">
                     <span style="font-weight: 800;">{{ (analytics ? (analytics[0].note_read_count) : 0
-                    ) + '/' + (analytics ? (analytics[0].content_count) : 0) }}</span> Contents
+        ) + '/' + (analytics ? (analytics[0].content_count) : 0) }}</span> Contents
                 </div>
 
             </div>
@@ -167,7 +168,7 @@ export default {
                 });
         },
 
-        classInteraction(){
+        classInteraction() {
             axios.post("/digital_class/student_lesson_note/get-intereaction", {
                 lesson_note_Id: this.lessonNoteId,
             })

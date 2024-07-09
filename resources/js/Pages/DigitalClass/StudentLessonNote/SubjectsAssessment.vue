@@ -93,7 +93,8 @@
                                                         </span> -->
                                                         <span v-if="sub.qz_scheme_of_work_id != null">
                                                             <template>
-                                                                <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === sub.qz_scheme_of_work_id)">
+                                                                <span
+                                                                    v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === sub.qz_scheme_of_work_id)">
                                                                     <span class="btn btn-secondary"
                                                                         style="cursor: not-allowed; text-decoration: none;">
                                                                         <span class="py-0 px-1"
@@ -106,7 +107,7 @@
                                                                     style="text-decoration: none;"
                                                                     :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id">
                                                                     <span class="py-0 px-1"
-                                                                        style="font-siz: 11px; color: black;">Take
+                                                                        style="font-size: 11px; color: black;">Take
                                                                         Quiz</span>
                                                                 </inertia-link>
                                                             </template>

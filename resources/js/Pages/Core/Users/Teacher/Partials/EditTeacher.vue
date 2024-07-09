@@ -1,6 +1,6 @@
 <template>
   <div class="main-card card">
-    <form @submit.prevent="updateTeacher" enctype="multipart/form-data">
+    <form enctype="multipart/form-data">
       <VueElementLoading
         :active="loading"
         spinner="line-scale"
@@ -511,8 +511,23 @@
         <button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">
           Cancel
         </button>
-        <button type="submit" class="btn btn-primary btn-sm">
+        <button
+          type="button"
+          class="btn btn-primary btn-sm"
+          @click.prevent="updateTeacher()"
+        >
           Update Teacher
+        </button>
+        <button
+          type="button"
+          class="btn btn-alternate btn-sm"
+          @click.prevent="VerfyTeacher()"
+          v-if="
+            $page.props.auth.user.user_type_id == 1 &&
+            $page.props.auth.user.ministry_staff.staff_type == 'zonal'
+          "
+        >
+          Verify
         </button>
       </div>
     </form>
@@ -631,6 +646,41 @@ export default {
         .finally(() => {
           this.loading = false;
         });
+    },
+
+    VerfyTeacher() {
+      this.$swal({
+        icon: "info",
+        title: "Verify Teacher Profile",
+        text: "Are you sure you want to verify this teacher profile?",
+        showCancelButton: true,
+        confirmButtonText: "Yes Continue!",
+        cancelButtonText: "No, Exit!",
+        cancelButtonColor: "#d92550",
+        showCloseButton: true,
+      }).then((result) => {
+        if (result.value) {
+          this.loading = true;
+          let form_data = new FormData();
+          form_data.append("id", this.form.user_id);
+          form_data.append("status", "yes");
+          axios
+            .post(this.route("core.users.teachers.verify_profile"), form_data)
+            .then((res) => {
+              this.closeMe();
+              this.$emit("updated");
+              toastr.success("Teacher Profile Verified Successfully");
+            })
+            .catch((err) => {
+              toastr.error("Unable to update teacher");
+            })
+            .finally(() => {
+              this.loading = false;
+            });
+        } else {
+          this.$swal("Cancelled", "Operation Cancelled", "info");
+        }
+      });
     },
     closeMe() {
       this.my_modal.hide("edit-teacher");

@@ -1,21 +1,12 @@
 <template>
   <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
+    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
     <div class="card-hover-shadow-2x mb-3 card">
       <div class="card-header-tab card-header">
-        <div
-          class="card-header-title font-size-lg text-capitalize font-weight-normal"
-        >
+        <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
           <i class="header-icon lnr-list icon-gradient bg-amy-crisp"></i>
           Scheme of Work for
-          <span
-            v-if="selectedTerm && selectedClass && selectedProg && selectedSubj"
-            class="ml-1 font-weight-bold"
-          >
+          <span v-if="selectedTerm && selectedClass && selectedProg && selectedSubj" class="ml-1 font-weight-bold">
             {{ selectedTerm[0].session_name }}
             {{ selectedTerm[0].term_name }}
             {{ selectedProg[0].name }} -
@@ -23,11 +14,7 @@
           </span>
         </div>
         <div class="btn-actions-pane-right mr-2">
-          <button
-            v-if="allDropdownsFilled"
-            class="btn btn-sm btn-primary btn-block"
-            @click="AddMultipleSchemeOfWork"
-          >
+          <button v-if="allDropdownsFilled" class="btn btn-sm btn-primary btn-block" @click="AddMultipleSchemeOfWork">
             Add Scheme Of Work
           </button>
         </div>
@@ -40,16 +27,9 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Term</span>
               </div>
-              <select
-                class="form-control custom-select"
-                v-model="filter.sessTermId"
-              >
+              <select class="form-control custom-select" v-model="filter.sessTermId">
                 <option value="">-- Select Term --</option>
-                <option
-                  v-for="term in sesTermAll"
-                  :key="term.id"
-                  :value="term.id"
-                >
+                <option v-for="term in sesTermAll" :key="term.id" :value="term.id">
                   {{ term.term_name }}
                 </option>
               </select>
@@ -61,17 +41,9 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Programme</span>
               </div>
-              <select
-                class="form-control custom-select"
-                v-model="filter.progId"
-                @change="getClasses(filter.progId)"
-              >
+              <select class="form-control custom-select" v-model="filter.progId" @change="getClasses(filter.progId)">
                 <option value="">--Select Programme--</option>
-                <option
-                  v-for="prog in school_programmes"
-                  :key="prog.id"
-                  :value="prog.id"
-                >
+                <option v-for="prog in school_programmes" :key="prog.id" :value="prog.id">
                   {{ prog.name }}
                 </option>
               </select>
@@ -86,17 +58,10 @@
                 </span>
                 <span class="input-group-text" v-else>Class</span>
               </div>
-              <select
-                class="form-control custom-select"
-                v-model="filter.classDescId"
-                @change="getSubject(filter.classDescId)"
-              >
+              <select class="form-control custom-select" v-model="filter.classDescId"
+                @change="getSubject(filter.classDescId)">
                 <option value="">-- Select Class --</option>
-                <option
-                  v-for="class_desc in class_descriptions"
-                  :key="class_desc.id"
-                  :value="class_desc.id"
-                >
+                <option v-for="class_desc in class_descriptions" :key="class_desc.id" :value="class_desc.id">
                   {{ class_desc.name }}
                 </option>
               </select>
@@ -111,60 +76,33 @@
                 </span>
                 <span class="input-group-text" v-else>Subject</span>
               </div>
-              <select
-                class="form-control custom-select"
-                v-model="filter.subjectId"
-              >
+              <select class="form-control custom-select" v-model="filter.subjectId">
                 <option value="">-- Select Subject --</option>
-                <option
-                  v-for="subj in subjects"
-                  :key="subj.subject_id"
-                  :value="subj.subject_id"
-                >
+                <option v-for="subj in subjects" :key="subj.subject_id" :value="subj.subject_id">
                   {{ subj.subject_name }}
                 </option>
               </select>
             </div>
           </div>
           <div class="col-md-1 mb-2 d-flex align-items-center">
-            <button
-              class="btn btn-sm btn-alternate btn-block"
-              @click="fetchScheme"
-            >
+            <button class="btn btn-sm btn-alternate btn-block" @click="fetchScheme">
               FETCH
             </button>
           </div>
         </div>
         <br />
-        <div
-          class="alert alert-warning text-center"
-          v-if="
-            !filter.sessTermId ||
-            !filter.progId ||
-            !filter.subjectId ||
-            !filter.classDescId
-          "
-        >
+        <div class="alert alert-warning text-center" v-if="!filter.sessTermId ||
+      !filter.progId ||
+      !filter.subjectId ||
+      !filter.classDescId
+      ">
           <i class="fas fa-info-circle"></i>
           <b>Select all filters to fetch scheme of work</b>
         </div>
-        <div
-          v-else
-          class="scroll-area-lg"
-          style="overflow-x: scroll !important; height: 1000px"
-        >
-          <VueElementLoading
-            :active="schemeLoading"
-            spinner="line-scale"
-            color="var(--primary)"
-          />
-          <div
-            class="mb-3 card card-body shadow-none table-responsive-lg"
-            v-if="groupedScheme.length != ''"
-          >
-            <table
-              class="table table-responsive-sm table-sm scheme-table table-striped table-bordered table-hover"
-            >
+        <div v-else class="scroll-area-lg" style="overflow-x: scroll !important; height: 1000px">
+          <VueElementLoading :active="schemeLoading" spinner="line-scale" color="var(--primary)" />
+          <div class="mb-3 card card-body shadow-none table-responsive-lg" v-if="groupedScheme.length != ''">
+            <table class="table table-responsive-sm table-sm scheme-table table-striped table-bordered table-hover">
               <thead>
                 <tr>
                   <!-- <th width="5%" rowspan="2">#</th> -->
@@ -193,21 +131,14 @@
 
               <tbody>
                 <template v-for="(week, i) in groupedScheme">
-                  <tr
-                    v-if="
-                      i == 0 ||
-                      week.week_name !== groupedScheme[i - 1].week_name ||
-                      week.topic_reference_id !==
-                        groupedScheme[i - 1].topic_reference_id
-                    "
-                    :key="i"
-                  >
-                    <td
-                      v-if="
-                        i == 0 ||
-                        week.week_name !== groupedScheme[i - 1].week_name
-                      "
-                    >
+                  <tr v-if="i == 0 ||
+      week.week_name !== groupedScheme[i - 1].week_name ||
+      week.topic_reference_id !==
+      groupedScheme[i - 1].topic_reference_id
+      " :key="i">
+                    <td v-if="i == 0 ||
+      week.week_name !== groupedScheme[i - 1].week_name
+      ">
                       {{ week.week_name }}
                     </td>
                     <td v-else></td>
@@ -218,27 +149,20 @@
                         <span>
                           {{ week.topic }}
                         </span>
-                        <span
-                          class="ml-2"
-                          v-if="
-                            userHasPermission(
-                              'digital_class.scheme_of_work.edit'
-                            )
-                          "
-                        >
-                          <i
-                            @click="
-                              editModal2();
-                              setCurrent(week);
-                              setCurrentEditTopic(filter);
-                            "
-                            class="pe-7s-note icon-gradient bg-happy-itmeo"
-                            style="cursor: pointer; font-size: 20px"
-                          ></i>
+                        <span class="ml-2" v-if="userHasPermission(
+      'digital_class.scheme_of_work.edit'
+    )
+      ">
+                          <i @click="
+      editModal2();
+    setCurrent(week);
+    setCurrentEditTopic(filter);
+    " class="pe-7s-note icon-gradient bg-happy-itmeo"
+                            style="cursor: pointer; font-size: 20px"></i>
                         </span>
                       </div>
                       <div v-else>
-                      <!-- <button class="btn btn-sm btn-alternate btn-block" v-if="$page.props.auth.user.user_type.id == 1" @click="setTopic();setCurrent(week);
+                        <!-- <button class="btn btn-sm btn-alternate btn-block" v-if="$page.props.auth.user.user_type.id == 1" @click="setTopic();setCurrent(week);
                               setCurrentEditTopic(filter);">set Topic</button> -->
                       </div>
                       <!-- <button class="btn btn" v-else @click="setTopic();setCurrent(week);
@@ -254,195 +178,125 @@
                     <!-- <td>{{ week.instructional_resources }}</td> -->
                     <!-- <td>{{ week.teaching_note }}</td> -->
                     <td>{{ week.resource_links }}</td>
-					<td>
-						<span v-if=" week.lesson_note_upload == 'true'" class="ml-2"
-							>✔️</span
-						>
-                  	</td>
                     <td>
-                      <div
-                        class="btn-actions-pane-right text-center text-capitalize actions-icon-btn"
-                        v-if="week.subtopic != null"
-                      >
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                      <span v-if="week.lesson_note_upload == 'true'" class="ml-2">✔️</span>
+                    </td>
+                    <td>
+                      <div class="btn-actions-pane-right text-center text-capitalize actions-icon-btn"
+                        v-if="week.subtopic != null">
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <font-awesome-icon icon="th" />
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click="
-                                viewMoreModal();
-                                setCurrent(week);
-                              "
-                              v-if="
-                                userHasPermission(
-                                  'digital_class.scheme_of_work.edit'
-                                )
-                              "
-                            >
-                              <i
-                                v-if="week.subtopic !== ''"
-                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2 mt-2"
-                              ></i>
+                            <button type="button" tabindex="0" class="dropdown-item" @click="
+      viewMoreModal();
+    setCurrent(week);
+    " v-if="userHasPermission(
+      'digital_class.scheme_of_work.edit'
+    )
+      ">
+                              <i v-if="week.subtopic !== ''"
+                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2 mt-2"></i>
                               <span>View More</span>
                             </button>
                           </div>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click="
-                                editModal();
-                                setCurrent(week);
-                              "
-                              v-if="
-                                userHasPermission(
-                                  'digital_class.scheme_of_work.edit'
-                                )
-                              "
-                            >
-                              <i
-                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                              ></i>
+                            <button type="button" tabindex="0" class="dropdown-item" @click="
+      editModal();
+    setCurrent(week);
+    " v-if="userHasPermission(
+      'digital_class.scheme_of_work.edit'
+    )
+      ">
+                              <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                               <span>Edit Content</span>
                             </button>
                           </div>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click="addMoreSubtopic(), setCurrent(week)"
-                            >
+                            <button type="button" tabindex="0" class="dropdown-item"
+                              @click="addMoreSubtopic(), setCurrent(week)">
                               <!-- v-if="
                                 userHasPermission(
                                   'digital_class.scheme_of_work.edit'
                                 )
                               " -->
-                              <i
-                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                              ></i>
+                              <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                               <span>Add Subtopic</span>
                             </button>
                           </div>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click="
-                                deleteContent(week.id, week);
-                                setCurrent(week);
-                              "
-                              v-if="
-                                userHasPermission(
-                                  'digital_class.scheme_of_work.edit'
-                                )
-                              "
-                            >
-                              <i
-                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                              ></i>
+                            <button type="button" tabindex="0" class="dropdown-item" @click="
+      deleteContent(week.id, week);
+    setCurrent(week);
+    " v-if="userHasPermission(
+      'digital_class.scheme_of_work.edit'
+    )
+      ">
+                              <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                               <span>Delete Content</span>
                             </button>
                           </div>
 
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click="
-                                deleteTopic(week.id, week);
-                                setCurrent(week);
-                              "
-                              v-if="
-                                userHasPermission(
-                                  'digital_class.scheme_of_work.edit'
-                                )
-                              "
-                            >
-                              <i
-                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                              ></i>
+                            <button type="button" tabindex="0" class="dropdown-item" @click="
+      deleteTopic(week.id, week);
+    setCurrent(week);
+    " v-if="userHasPermission(
+      'digital_class.scheme_of_work.edit'
+    )
+      ">
+                              <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                               <span>Delete Topic</span>
                             </button>
                           </div>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click="
-                                $bvModal.show('add-content');
-                                setCurrent(week);
-                              "
-                            >
+                            <button type="button" tabindex="0" class="dropdown-item" @click="
+      $bvModal.show('add-content');
+    setCurrent(week);
+    ">
                               <!-- v-if="
                                 userHasPermission(
                                   'digital_class.scheme_of_work.edit'
                                 )
                               " -->
-                              <i
-                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                              ></i>
+                              <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                               <span>Upload Lesson Note</span>
                             </button>
                           </div>
-						  <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-							  v-if="week.lesson_note_upload == 'true'"
-                              @click="
-							  	deleteLessonNote(week.id);
-                              "
-                            >
+                          <div>
+                            <button type="button" tabindex="0" class="dropdown-item"
+                              v-if="week.lesson_note_upload == 'true'" @click="
+      deleteLessonNote(week.id);
+    ">
                               <!-- v-if="
                                 userHasPermission(
                                   'digital_class.scheme_of_work.edit'
                                 )
                               " -->
-                              <i
-                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                              ></i>
+                              <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                               <span>Delete Lesson Note</span>
                             </button>
                           </div>
 
                           <div>
-                            <inertia-link
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              :href="`/digital_class/lesson_note/view_content?id=${week.id}`"
-                              target="_blank"
-                            >
+                            <inertia-link type="button" tabindex="0" class="dropdown-item"
+                              :href="`/digital_class/lesson_note/view_content?id=${week.id}`" target="_blank">
                               <!-- v-if="
                                 userHasPermission(
                                   'digital_class.scheme_of_work.edit'
                                 )
                               " -->
-                              <i
-                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                              ></i>
+                              <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                               <span>View Lesson Note Content</span>
                             </inertia-link>
                           </div>
                         </b-dropdown>
                       </div>
                       <div v-if="week.topic == null">
-                      <button class="btn btn-sm btn-alternate btn-block" v-if="$page.props.auth.user.user_type.id == 1" @click="setTopic();setCurrent(week);
-                              ">set Topic</button>
+                        <button class="btn btn-sm btn-alternate btn-block"
+                          v-if="$page.props.auth.user.user_type.id == 1" @click="setTopic(); setCurrent(week);
+    ">set Topic</button>
                       </div>
                     </td>
                   </tr>
@@ -460,188 +314,117 @@
                     <td>{{ week.instructional_resources }}</td>
                     <td>{{ week.teaching_note }}</td> -->
                     <td>{{ week.resource_links }}</td>
-					<td>
-						<span v-if=" week.lesson_note_upload == 'true'" class="ml-2"
-							>✔️</span
-						>
-                  	</td>
                     <td>
-                      <div
-                        class="btn-actions-pane-right text-center text-capitalize actions-icon-btn"
-                        v-if="week.subtopic != null"
-                      >
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                      <span v-if="week.lesson_note_upload == 'true'" class="ml-2">✔️</span>
+                    </td>
+                    <td>
+                      <div class="btn-actions-pane-right text-center text-capitalize actions-icon-btn"
+                        v-if="week.subtopic != null">
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <font-awesome-icon icon="th" />
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click="
-                                viewMoreModal();
-                                setCurrent(week);
-                              "
-                              v-if="
-                                userHasPermission(
-                                  'digital_class.scheme_of_work.edit'
-                                )
-                              "
-                            >
-                              <i
-                                v-if="week.subtopic !== ''"
-                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2 mt-2"
-                              ></i>
+                            <button type="button" tabindex="0" class="dropdown-item" @click="
+      viewMoreModal();
+    setCurrent(week);
+    " v-if="userHasPermission(
+      'digital_class.scheme_of_work.edit'
+    )
+      ">
+                              <i v-if="week.subtopic !== ''"
+                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2 mt-2"></i>
                               <span>View More</span>
                             </button>
                           </div>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click="
-                                editModal();
-                                setCurrent(week);
-                              "
-                              v-if="
-                                userHasPermission(
-                                  'digital_class.scheme_of_work.edit'
-                                )
-                              "
-                            >
-                              <i
-                                v-if="week.subtopic !== ''"
-                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2 mt-2"
-                              ></i>
+                            <button type="button" tabindex="0" class="dropdown-item" @click="
+      editModal();
+    setCurrent(week);
+    " v-if="userHasPermission(
+      'digital_class.scheme_of_work.edit'
+    )
+      ">
+                              <i v-if="week.subtopic !== ''"
+                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2 mt-2"></i>
                               <span>Edit Content</span>
                             </button>
                           </div>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click="addMoreSubtopic(), setCurrent(week)"
-                            >
+                            <button type="button" tabindex="0" class="dropdown-item"
+                              @click="addMoreSubtopic(), setCurrent(week)">
                               <!-- v-if="
                                 userHasPermission(
                                   'digital_class.scheme_of_work.edit'
                                 )
                               " -->
-                              <i
-                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                              ></i>
+                              <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                               <span>Add Subtopic</span>
                             </button>
                           </div>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click="
-                                deleteContent(week.id, week);
-                                setCurrent(week);
-                              "
-                              v-if="
-                                userHasPermission(
-                                  'digital_class.scheme_of_work.edit'
-                                )
-                              "
-                            >
-                              <i
-                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                              ></i>
+                            <button type="button" tabindex="0" class="dropdown-item" @click="
+      deleteContent(week.id, week);
+    setCurrent(week);
+    " v-if="userHasPermission(
+      'digital_class.scheme_of_work.edit'
+    )
+      ">
+                              <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                               <span>Delete Content</span>
                             </button>
                           </div>
 
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click="
-                                deleteTopic(week.id, week);
-                                setCurrent(week);
-                              "
-                              v-if="
-                                userHasPermission(
-                                  'digital_class.scheme_of_work.edit'
-                                )
-                              "
-                            >
-                              <i
-                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                              ></i>
+                            <button type="button" tabindex="0" class="dropdown-item" @click="
+      deleteTopic(week.id, week);
+    setCurrent(week);
+    " v-if="userHasPermission(
+      'digital_class.scheme_of_work.edit'
+    )
+      ">
+                              <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                               <span>Delete Topic</span>
                             </button>
                           </div>
 
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click="
-                                $bvModal.show('add-content');
-                                setCurrent(week);
-                              "
-                            >
+                            <button type="button" tabindex="0" class="dropdown-item" @click="
+      $bvModal.show('add-content');
+    setCurrent(week);
+    ">
                               <!-- v-if="
                                 userHasPermission(
                                   'digital_class.scheme_of_work.edit'
                                 )
                               " -->
-                              <i
-                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                              ></i>
+                              <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                               <span>Upload Lesson Note</span>
                             </button>
                           </div>
-						  <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-							  v-if="week.lesson_note_upload == 'true'"
-                              @click="
-							  	deleteLessonNote(week.id);
-                              "
-                            >
+                          <div>
+                            <button type="button" tabindex="0" class="dropdown-item"
+                              v-if="week.lesson_note_upload == 'true'" @click="
+      deleteLessonNote(week.id);
+    ">
                               <!-- v-if="
                                 userHasPermission(
                                   'digital_class.scheme_of_work.edit'
                                 )
                               " -->
-                              <i
-                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                              ></i>
+                              <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                               <span>Delete Lesson Note</span>
                             </button>
                           </div>
                           <div>
-                            <inertia-link
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              :href="`/digital_class/lesson_note/view_content?id=${week.id}`"
-                              target="_blank"
-                            >
+                            <inertia-link type="button" tabindex="0" class="dropdown-item"
+                              :href="`/digital_class/lesson_note/view_content?id=${week.id}`" target="_blank">
                               <!-- v-if="
                                 userHasPermission(
                                   'digital_class.scheme_of_work.edit'
                                 )
                               " -->
-                              <i
-                                class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                              ></i>
+                              <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                               <span>View Lesson Note Content</span>
                             </inertia-link>
                           </div>
@@ -666,11 +449,7 @@
         Edit for {{ selectedTerm[0].term_name }} - {{ selectedClass[0].name }}
         {{ selectedProg[0].name }} - {{ selectedSubj[0].subject_name }}
       </template>
-      <EditScheme
-        :scheme="currentScheme"
-        :filter="filter"
-        @scheme-edited="getScheme(filter)"
-      />
+      <EditScheme :scheme="currentScheme" :filter="filter" @scheme-edited="getScheme(filter)" />
     </b-modal>
 
     <b-modal id="edit-scheme-topic" hide-footer>
@@ -678,18 +457,10 @@
         Edit for {{ selectedTerm[0].term_name }} - {{ selectedClass[0].name }}
         {{ selectedProg[0].name }} - {{ selectedSubj[0].subject_name }}
       </template>
-      <EditSchemeTopic
-        :scheme="currentScheme"
-        :filter="filter"
-        :scheme_term_all="sesTermAll"
-        :scheme_prog_all="school_programmes"
-        @get_scheme_class="getClasses()"
-        :scheme_class_desc="class_descriptions"
-        @scheme-edited="getScheme(filter)"
-        :getClassesLoading="getClassesLoading"
-        :class_descriptions="class_descriptions"
-        :schemeWeeks="schemeWeeks"
-      />
+      <EditSchemeTopic :scheme="currentScheme" :filter="filter" :scheme_term_all="sesTermAll"
+        :scheme_prog_all="school_programmes" @get_scheme_class="getClasses()" :scheme_class_desc="class_descriptions"
+        @scheme-edited="getScheme(filter)" :getClassesLoading="getClassesLoading"
+        :class_descriptions="class_descriptions" :schemeWeeks="schemeWeeks" />
     </b-modal>
 
     <b-modal id="add-multiple-scheme" size="xl" hide-footer>
@@ -698,11 +469,7 @@
         {{ selectedClass[0].name }} - {{ selectedProg[0].name }} -
         {{ selectedTerm[0].term_name }}
       </template>
-      <AddScheme
-        :scheme="currentScheme"
-        :filter="filter"
-        @scheme-added="getScheme(filter)"
-      />
+      <AddScheme :scheme="currentScheme" :filter="filter" @scheme-added="getScheme(filter)" />
     </b-modal>
 
     <b-modal id="view-more-scheme" size="xl" hide-footer>
@@ -711,21 +478,13 @@
         {{ selectedClass[0].name }} {{ selectedProg[0].name }} -
         {{ selectedSubj[0].subject_name }}
       </template>
-      <ViewMoreScheme
-        :scheme="currentScheme"
-        :filter="filter"
-        @scheme-edited="getScheme(filter)"
-      />
+      <ViewMoreScheme :scheme="currentScheme" :filter="filter" @scheme-edited="getScheme(filter)" />
     </b-modal>
 
     <b-modal id="add-content" hide-footer>
       <template v-slot:modal-title> Add Content </template>
 
-      <addContent
-        :my_modal="this.$bvModal"
-        :currentScheme="currentScheme"
-        :filter="filter"
-      />
+      <addContent :my_modal="this.$bvModal" :currentScheme="currentScheme" :filter="filter" />
     </b-modal>
 
     <b-modal id="add-more-subtopic-scheme" size="xl" hide-footer>
@@ -734,11 +493,7 @@
         {{ selectedClass[0].name }} - {{ selectedProg[0].name }} -
         {{ selectedTerm[0].term_name }}
       </template>
-      <AddSubTopic
-        :scheme="currentScheme"
-        :filter="filter"
-        @scheme-added="getScheme(filter)"
-      />
+      <AddSubTopic :scheme="currentScheme" :filter="filter" @scheme-added="getScheme(filter)" />
     </b-modal>
     <b-modal id="set-topic" size="xl" hide-footer>
       <template v-slot:modal-title>
@@ -746,12 +501,8 @@
         {{ selectedClass[0].name }} - {{ selectedProg[0].name }} -
         {{ selectedTerm[0].term_name }}
       </template>
-      <SetTopic
-        :scheme="currentScheme"
-        :getScheme="getScheme"
-        @scheme-topic-set="getScheme"
-        :my_modal="this.$bvModal"
-      />
+      <SetTopic :scheme="currentScheme" :getScheme="getScheme" @scheme-topic-set="getScheme"
+        :my_modal="this.$bvModal" />
     </b-modal>
   </div>
 </template>
@@ -845,6 +596,7 @@ export default {
       selectedProg: "",
       groupedScheme: {},
       topicFilter: {},
+      schemeWeeks: ''
     };
   },
   methods: {
@@ -872,8 +624,8 @@ export default {
     fetchScheme() {
       this.getScheme(this.filter);
     },
-     //show edit scheme modal
-     setTopic() {
+    //show edit scheme modal
+    setTopic() {
       this.$bvModal.show("set-topic");
     },
     //show edit scheme modal
@@ -1068,7 +820,7 @@ export default {
       });
     },
 
-	deleteLessonNote(id) {
+    deleteLessonNote(id) {
       this.$swal({
         icon: "warning",
         title: `Delete Lesson Note`,
@@ -1083,7 +835,7 @@ export default {
         showLoaderOnConfirm: true,
       }).then((result) => {
         if (result.value) {
-			this.schemeLoading = true
+          this.schemeLoading = true
           axios
             .post(route("digital_class.scheme_of_work.delete_lessonnote"), {
               scheme_of_work_id: id,
@@ -1146,6 +898,7 @@ export default {
     width: 1000px !important;
   }
 }
+
 .subtopic-list {
   list-style-type: none;
   margin: 0;

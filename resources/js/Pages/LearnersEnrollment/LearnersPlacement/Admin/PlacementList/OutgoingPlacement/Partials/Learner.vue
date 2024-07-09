@@ -187,6 +187,7 @@ export default {
         prev_school_id: this.selected_data.id,
         session_id: this.selected_data.session_id,
       },
+      loading_text: "",
     };
   },
 
