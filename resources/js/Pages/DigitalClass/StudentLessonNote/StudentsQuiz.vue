@@ -868,7 +868,6 @@ export default {
               this.$page.props.auth.user.id +
               "/" +
               this.weekId
-          ); /////to display report component
         })
         .catch((err) => {
           // this.$swal("Error", "Errorrrrr", "error");
