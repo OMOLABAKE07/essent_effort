@@ -417,6 +417,7 @@ export default {
   mounted() {
     this.loadWeekTopics();
     // this.getQuestions()
+    console.log(this.topic_reference_id);
   },
 
   watch: {},
