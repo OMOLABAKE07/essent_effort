@@ -921,7 +921,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::get('/', [TeacherLessonNoteController::class, 'index'])->name('index');
             Route::get('/index-two', [TeacherLessonNoteController::class, 'indexTwo'])->name('index-two');
             Route::get('/show_quiz_report', [TeacherLessonNoteController::class, 'showQuizReport'])->name('show_quiz_report');
-            Route::get('/get_quiz_assesment/{week_id}/{topic}', [TeacherLessonNoteController::class, 'get_quiz_assesment'])->name('get_quiz_assesment');
+            Route::get('/get_quiz_assesment/{week_id}/{topic_reference_id}', [TeacherLessonNoteController::class, 'get_quiz_assesment'])->name('get_quiz_assesment');
             Route::get('/weeks', [TeacherLessonNoteController::class, 'fetchWeekForTeacher'])->name('student_lesson_note.weeks');
 
             Route::match(['get', 'post'], '/topic', [TeacherLessonNoteController::class, 'topic'])->name('topic');

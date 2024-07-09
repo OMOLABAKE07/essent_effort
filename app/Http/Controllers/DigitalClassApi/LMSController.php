@@ -1134,7 +1134,7 @@ class LMSController extends Controller
         }
     }
 
-    public function get_quiz_assesment(Request $request, $weekId, $topic)
+    public function get_quiz_assesment(Request $request, $weekId, $topic_reference_id)
     {
         $sessTermId = $request->input('sessTermId');
         $class_prog_id = $request->input('class_prog_id');
@@ -1144,7 +1144,7 @@ class LMSController extends Controller
             ->where('subject_id', $subjectId,)
             ->where('term_id', $sessTermId)
             ->where('week_id', $weekId)
-            ->where('topic', $topic);
+            ->where('topic_reference_id', $topic_reference_id);
         $teacherQuizProps = Quiz::whereIn('scheme_of_work_id', $scheme->pluck('id')->toArray())
             ->with(['questions.style', 'questions.answer'])->get();
         $quizSubtopics = [];
