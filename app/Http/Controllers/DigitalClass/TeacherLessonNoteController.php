@@ -836,7 +836,7 @@ class TeacherLessonNoteController extends Controller
         $classDescId = $request->input('classDescId');
         $progId = $request->input('progId');
         $subjectId = $request->input('subjectId');
-        $topic = $request->input('topic');
+        $topic_reference_id = $request->input('topic_reference_id');
 
         return Inertia::render(
             'DigitalClass/StudentLessonNote/Teacher/ShowQuizReport',
@@ -846,18 +846,17 @@ class TeacherLessonNoteController extends Controller
                 'classDescId' =>  $classDescId,
                 'progId' =>  $progId,
                 'subjectId' =>  $subjectId,
-                'topic' =>  $topic,
+                'topic' =>  $topic_reference_id,
             ]
         );
     }
 
-    public function get_quiz_assesment(Request $request, $weekId, $topic)
+    public function get_quiz_assesment(Request $request, $weekId, $topic_reference_id)
     {
         $sessTermId = $request->input('sessTermId');
         $classDescId = $request->input('classDescId');
         $progId = $request->input('progId');
         $subjectId = $request->input('subjectId');
-        // $topic = $request->input('topic');
 
         $class_prog_id = ClassProgramme::where([
             'classes_id' => $classDescId,
@@ -868,7 +867,7 @@ class TeacherLessonNoteController extends Controller
             ->where('subject_id', $subjectId,)
             ->where('term_id', $sessTermId)
             ->where('week_id', $weekId)
-            ->where('topic', $topic);
+            ->where('topic_reference_id', $topic_reference_id);
         $teacherQuizProps = Quiz::whereIn('scheme_of_work_id', $scheme->pluck('id')->toArray())
             ->with(['questions.style', 'questions.answer'])->get();
         // $teacherQuizProps->each(function ($quizProp) use ($scheme) {

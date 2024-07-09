@@ -219,7 +219,7 @@ Route::prefix('lms')->name('lms.')->group(function () {
         Route::get('/get_programme_subject_api', [LMSController::class, 'getProgrammeSubject'])->name('digital_class.get_programme_subject_api');
         Route::get('/get_topic_api', [LMSController::class, 'getTopic'])->name('digital_class.get_topic_api');
         Route::get('/view_content', [LMSController::class, 'viewContent'])->name('view-content');
-        Route::get('/get_quiz_assesment/{week_id}/{topic}', [LMSController::class, 'get_quiz_assesment'])->name('get_quiz_assesment');
+        Route::get('/get_quiz_assesment/{week_id}/{topic_reference_id}', [LMSController::class, 'get_quiz_assesment'])->name('get_quiz_assesment');
         Route::get('/weeks', [LMSController::class, 'fetchWeekForTeacher'])->name('student_lesson_note.weeks');
 
 
