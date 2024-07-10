@@ -145,6 +145,7 @@ use App\Http\Controllers\ScriptDistribution\AdminController as ScriptDistributio
 use App\Models\BeceApplicantPlacement;
 use App\Http\Controllers\WebController;
 use App\Models\SchoolClassQuota;
+use PhpParser\Node\Expr\List_;
 
 // use App\Http\Controllers\GeneralReport\StudentReportController;
 /*
@@ -178,6 +179,8 @@ Route::get('/get-teacher-grade', [TeacherController::class, 'teachers_grades'])-
 Route::get('/get-teacher-subjects', [TeacherController::class, 'teachers_subjects'])->name('teachers_subjects');
 Route::get('/approved-schools', [TeacherController::class, 'teachers_subjects'])->name('teachers_subjects');
 Route::get('/search-student/{leaners_id}', [HomeController::class, 'getApplicantDetails'])->name('getApplicantDetails');
+
+
 
 
 Route::prefix('edu-analytics')->name('edu_analytics.')->group(function () {
@@ -323,6 +326,15 @@ Route::get('/admission-cutt-off-info/{admission_id}', [AdmissionController::clas
 Route::get('/list_result/{admission_id}/{school_id}', [AdmissionController::class, 'admission_result'])->name('admission_result');
 
 Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active'])->group(function () {
+    // DOWNLOAD List
+
+    Route::get('/download-list', [HomeController::class, 'DownloadList'])->name('DownloadList');
+    Route::post('/excel-download-spa', [HomeController::class, 'excelDownloadSpa'])->name('exceldownloadspa');
+    Route::post('/excel-download-hos-list', [HomeController::class, 'exceldownloadhoslist'])->name('exceldownloadhoslist');
+    Route::post('/excel-download-enrollment-list', [HomeController::class, 'downloadExcelEnrollmentList'])->name('downloadExcelEnrollmentList');
+    Route::post('/excel-download-moest-list', [HomeController::class, 'downloadExcelMoestList'])->name('downloadExcelMoestList');
+
+
     /*
     |----------------------------------------------------
     |   AWARDS ROUTE
@@ -1525,6 +1537,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::match(['post', 'get'], '/teachers-analytics', [TeacherController::class, 'TeacherAnalytics'])->name('teachers-analytics');
                 Route::match(['post', 'get'], '/teachers-treat-analytics', [TeacherController::class, 'TreatTeacherAnalytics'])->name('teachers-treat-analytics');
                 Route::post('/update-teacher', [TeacherController::class, 'edit'])->name('update_teacher')->middleware('ensure_user_has_permission:core.users.teachers.edit');
+                Route::post('/verify_profile', [TeacherController::class, 'verify_profile'])->name('verify_profile')->middleware('ensure_user_has_permission:core.users.teachers.edit');
                 Route::post('/change-school', [TeacherController::class, 'change_school'])->name('change_school')->middleware('ensure_user_has_permission:core.users.teachers.change_school');
                 Route::post('/purge', [TeacherController::class, 'purge_teacher_data'])->name('purge')->middleware('ensure_user_has_permission:core.user.teacher.purge_allocation');
                 Route::post('/purge_all/{school_id}', [TeacherController::class, 'purge_teacher_data_all'])->name('purge_all');

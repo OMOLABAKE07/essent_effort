@@ -11,15 +11,832 @@ use App\Models\ClassSchool;
 use App\Models\ClassTeacher;
 use App\Models\Registration;
 use App\Models\SchoolType;
+use App\Models\SessionTerm;
 use App\Models\StateLga;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Inertia\Inertia;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Color;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Protection;
 
 class HomeController extends Controller
 {
+    // method to render DownloadList page 
+    function DownloadList(Request $request)
+    {
+        return inertia('DownloadList/Index');
+    }
+    public function excelDownloadSpa(Request $request)
+    {
+        try {
+
+
+            $spa_list = DB::select("SELECT sch.school_code, sch.school_name, lga.lganame as school_LGA, CONCAT(u.lname, ' ', u.fname, ' ', u.mname) AS SPA_name, u.email as SPA_email, u.phone as SPA_phone, u.sex as SPA_gender , u.userid as SPA_OGNUMBER
+                            FROM schools sch LEFT JOIN teachers tch ON tch.school_id = sch.id AND tch.is_school_admin = 'yes'
+                            LEFT JOIN users u on u.id = tch.user_id
+                            LEFT JOIN state_lgas lga ON lga.id = sch.state_lga_id
+                            WHERE sch.school_category = 'private'");
+
+
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+
+
+            $no_of_spa_lists =  count($spa_list);
+            $row_number = ($no_of_spa_lists + 5) - 1;
+            // auto generate serial numbers and fill into column A, starting from cell A11
+
+
+
+            //  set workbook metadata
+            $spreadsheet->getProperties()
+                ->setCreator('OGUNMOEST BECE Attendance Upload')
+                ->setLastModifiedBy("Administrator")
+                ->setTitle("Result upload for OGUNMOEST Basic Examination")
+                ->setSubject("result")
+                ->setManager("8ukkjkii")
+                ->setDescription("Generated result template for OGUNMOEST BECE Result upload")
+                ->setKeywords("office 2007 openxml Result ")
+                ->setCategory("Uploadable Result format ");
+
+
+            //  get active sheet from the spreadsheet class
+            $sheet = $spreadsheet->getActiveSheet();
+            // Array containing Bold fomatting for defined cells
+            $styleArray = [
+                'font' => [
+                    'bold' => true,
+                ]
+            ];
+
+            //  Array containing border outline for defined cells
+            $outlineArray = [
+                'borders' => [
+                    'outline' => [
+                        'borderStyle' => Border::BORDER_THICK,
+                        // 'color' => ['argb' => '000']
+                    ],
+                ],
+            ];
+
+
+            $sheet->getStyle('A1')->applyFromArray($styleArray);
+            $sheet->getStyle('A2')->applyFromArray($styleArray);
+            $sheet->getStyle('A3')->applyFromArray($styleArray);
+            $sheet->getStyle('A4')->applyFromArray($styleArray);
+            $sheet->getStyle('A5')->applyFromArray($styleArray);
+
+
+            $sheet->getStyle('A1:G1')->getFont()->getColor()->setARGB(Color::COLOR_WHITE);  //  set white font color for cell A1 to G1
+            $sheet->getStyle('A1:G1')->getFill()->setFillType(Fill::FILL_SOLID);            //  set solid background style for cell A1 to G1
+            $sheet->getStyle('A1:G1')->getFill()->getStartColor()->setARGB('FF0000');       //  set red background color for cell A1 to G1
+            $sheet->getStyle('A1:D4')->getAlignment()->setWrapText(true);                   //  Add text wrap for cell A1 to D4
+
+            $sheet->getRowDimension('1')->setRowHeight(20);                                 //  set row height for row 1
+            $sheet->getRowDimension('2')->setRowHeight(20);                                 //  set row height for row 2
+            $sheet->getRowDimension('3')->setRowHeight(20);                                 //  set row height for row 3
+            $sheet->getRowDimension('4')->setRowHeight(20);                                 //  set row height for row 3
+            $sheet->getRowDimension('5')->setRowHeight(20);                                 //  set row height for row 3
+
+
+
+            $sheet->mergeCells('A1:D1');
+            $sheet->setCellValue('A1', 'SCHOOL SPA DOWNLOAD LIST SHEET');
+            $sheet->mergeCells('A2:D2');
+            $sheet->getStyle('A2:z2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true)->applyFromArray($styleArray);                                                    //  merge cells A2 to I2
+            $sheet->setCellValue('A2', 'Ogun State Ministry of Education Science and Technology');              //  set non editable data to merged cells starting from cell A2
+            $sheet->mergeCells('A3:D3');
+            $sheet->getStyle('A3:z3')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true)->applyFromArray($styleArray);                                                    //  merge cells A2 to I2
+            $sheet->setCellValue('A3', 'SCHOOL SPA DOWNLOAD LIST SHEET');
+
+
+            $sheet->setCellValue('A4', '#');
+            $sheet->getColumnDimension('A')->setWidth(4);
+            $sheet->setCellValue('B4', 'FULLNAME');
+
+
+            $sheet->getColumnDimension('B')->setWidth(40);
+            $sheet->setCellValue('C4', 'OG NUMBER');
+            $sheet->getColumnDimension('C')->setWidth(20);
+
+
+            $sheet->setCellValue('D4', 'GENDER');
+            $sheet->getColumnDimension('D')->setWidth(41);
+
+
+            $sheet->setCellValue('E4', 'EMAIL');
+            $sheet->getColumnDimension('E')->setWidth(25);
+
+            $sheet->setCellValue('F4', 'PHONE NUMBER');
+            $sheet->getColumnDimension('F')->setWidth(60);
+
+            $sheet->setCellValue('G4', 'SCHOOL NAME');
+            $sheet->getColumnDimension('G')->setWidth(25);
+
+            $sheet->setCellValue('H4', 'SCHOOL LGA');
+            $sheet->getColumnDimension('H')->setWidth(25);
+
+            $sheet->setCellValue('I4', 'SCHOOL CODE');
+            $sheet->getColumnDimension('I')->setWidth(25);
+            // 
+
+
+            $number = 0;
+            for ($cell = 7; $cell <= $row_number; $cell++) {
+                $sheet->setCellValue('A' . $cell, $number += 1);
+            }
+
+
+            for ($cell = 0; $cell <= ($no_of_spa_lists - 1); $cell++) {
+                $sheet->getStyle('A' . ($cell + 5));
+                $sheet->setCellValue('B' . ($cell + 5), $spa_list[$cell]->SPA_name);
+                $sheet->setCellValue('C' . ($cell + 5), $spa_list[$cell]->SPA_OGNUMBER); //
+                $sheet->setCellValue('D' . ($cell + 5), $spa_list[$cell]->SPA_gender);
+                $sheet->setCellValue('E' . ($cell + 5), $spa_list[$cell]->SPA_email);
+                $sheet->setCellValue('F' . ($cell + 5), $spa_list[$cell]->SPA_phone);
+                $sheet->setCellValue('G' . ($cell + 5), $spa_list[$cell]->school_name);
+                $sheet->setCellValue('H' . ($cell + 5), $spa_list[$cell]->school_LGA);
+                $sheet->setCellValue('I' . ($cell + 5), $spa_list[$cell]->school_code);
+            }
+
+
+
+            $writer = new Xlsx($spreadsheet);
+            $sheet = $spreadsheet->getActiveSheet();
+
+
+
+
+            //     set header info
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-disposition: attachment; filename=hello world.xlsx');
+            header('Cache-Control: max-age=0');
+
+            if (ob_get_contents())
+                ob_end_clean();
+
+            //  return spreadsheet to the client side for download
+            return $writer->save('php://output');
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+    }
+    public function exceldownloadhoslist(Request $request)
+    {
+
+        try {
+
+            $session_term_id = $request->filters['session_term_id'];
+            $session_term = SessionTerm::join('sessions as s', 's.id', 'session_terms.session_id')
+                ->join('terms as t', 't.id', 'session_terms.term_id')->select('*', 'session_terms.id as id', 'session_terms.status as status')
+                ->where('session_terms.id', $session_term_id)
+                ->first();
+            $session_term_name =  ' ' . $session_term->session_name . ' ' . $session_term->term_name;
+
+            $hos_list = DB::select("SELECT sch.school_code, sch.school_name, sch.school_category, lga.lganame as school_LGA, CONCAT(u.lname, ' ', u.fname, ' ', u.mname) AS HOS_name, u.email as HOS_email, u.phone as HOS_phone , u.sex as HOS_gender , u.userid as HOS_OGNUMBER
+                                    FROM appointments ap 
+                                    JOIN schools sch ON sch.id = ap.school_id
+                                    JOIN users u on u.id = ap.user_id
+                                    JOIN state_lgas lga ON lga.id = sch.state_lga_id
+                                    WHERE session_term_id = $session_term_id AND position_id = 1");
+
+
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+
+
+            $no_of_hos_lists =  count($hos_list);
+            $row_number = ($no_of_hos_lists + 5) - 1;
+            // auto generate serial numbers and fill into column A, starting from cell A11
+
+
+
+            //  set workbook metadata
+            $spreadsheet->getProperties()
+                ->setCreator('OGUNMOEST HOS LIST')
+                ->setLastModifiedBy("Administrator")
+                ->setTitle("School HOS LIST")
+                ->setSubject("result")
+                ->setManager("8ukkjkii")
+                ->setDescription("GENERATED SCHOOL HOS LIST")
+                ->setKeywords("office 2007 openxml Result ")
+                ->setCategory("Uploadable Result format ");
+
+
+            //  get active sheet from the spreadsheet class
+            $sheet = $spreadsheet->getActiveSheet();
+            // Array containing Bold fomatting for defined cells
+            $styleArray = [
+                'font' => [
+                    'bold' => true,
+                ]
+            ];
+
+            //  Array containing border outline for defined cells
+            $outlineArray = [
+                'borders' => [
+                    'outline' => [
+                        'borderStyle' => Border::BORDER_THICK,
+                        // 'color' => ['argb' => '000']
+                    ],
+                ],
+            ];
+
+
+            $sheet->getStyle('A1')->applyFromArray($styleArray);
+            $sheet->getStyle('A2')->applyFromArray($styleArray);
+            $sheet->getStyle('A3')->applyFromArray($styleArray);
+            $sheet->getStyle('A4')->applyFromArray($styleArray);
+            $sheet->getStyle('A5')->applyFromArray($styleArray);
+
+
+            $sheet->getStyle('A1:G1')->getFont()->getColor()->setARGB(Color::COLOR_WHITE);  //  set white font color for cell A1 to G1
+            $sheet->getStyle('A1:G1')->getFill()->setFillType(Fill::FILL_SOLID);            //  set solid background style for cell A1 to G1
+            $sheet->getStyle('A1:G1')->getFill()->getStartColor()->setARGB('FF0000');       //  set red background color for cell A1 to G1
+            $sheet->getStyle('A1:D4')->getAlignment()->setWrapText(true);                   //  Add text wrap for cell A1 to D4
+
+            $sheet->getRowDimension('1')->setRowHeight(20);                                 //  set row height for row 1
+            $sheet->getRowDimension('2')->setRowHeight(20);                                 //  set row height for row 2
+            $sheet->getRowDimension('3')->setRowHeight(20);                                 //  set row height for row 3
+            $sheet->getRowDimension('4')->setRowHeight(20);                                 //  set row height for row 3
+            $sheet->getRowDimension('5')->setRowHeight(20);                                 //  set row height for row 3
+
+
+
+            $sheet->mergeCells('A1:D1');
+            $sheet->setCellValue('A1', 'SCHOOL HOS DOWNLOAD LIST SHEET');
+            $sheet->mergeCells('A2:D2');
+            $sheet->getStyle('A2:z2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true)->applyFromArray($styleArray);                                                    //  merge cells A2 to I2
+            $sheet->setCellValue('A2', 'Ogun State Ministry of Education Science and Technology');              //  set non editable data to merged cells starting from cell A2
+            $sheet->mergeCells('A3:D3');
+            $sheet->getStyle('A3:z3')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true)->applyFromArray($styleArray);                                                    //  merge cells A2 to I2
+            $sheet->setCellValue('A3', 'SCHOOL HOS DOWNLOAD LIST SHEET FOR ' . $session_term_name);
+
+
+            $sheet->setCellValue('A4', '#');
+            $sheet->getColumnDimension('A')->setWidth(4);
+            $sheet->setCellValue('B4', 'FULLNAME');
+
+
+            $sheet->getColumnDimension('B')->setWidth(40);
+            $sheet->setCellValue('C4', 'OG NUMBER');
+            $sheet->getColumnDimension('C')->setWidth(20);
+
+
+            $sheet->setCellValue('D4', 'GENDER');
+            $sheet->getColumnDimension('D')->setWidth(41);
+
+
+            $sheet->setCellValue('E4', 'EMAIL');
+            $sheet->getColumnDimension('E')->setWidth(25);
+
+            $sheet->setCellValue('F4', 'PHONE NUMBER');
+            $sheet->getColumnDimension('F')->setWidth(60);
+
+            $sheet->setCellValue('G4', 'SCHOOL NAME');
+            $sheet->getColumnDimension('G')->setWidth(25);
+
+            $sheet->setCellValue('H4', 'SCHOOL LGA');
+            $sheet->getColumnDimension('H')->setWidth(25);
+
+            $sheet->setCellValue('I4', 'SCHOOL CODE');
+            $sheet->getColumnDimension('I')->setWidth(25);
+            // 
+
+            $number = 0;
+            for ($cell = 7; $cell <= $row_number; $cell++) {
+                $sheet->setCellValue('A' . $cell, $number += 1);
+            }
+
+
+            for ($cell = 0; $cell <= ($no_of_hos_lists - 1); $cell++) {
+                $sheet->getStyle('A' . ($cell + 5));
+                $sheet->setCellValue('B' . ($cell + 5), $hos_list[$cell]->HOS_name);
+                $sheet->setCellValue('C' . ($cell + 5), $hos_list[$cell]->HOS_OGNUMBER); //
+                $sheet->setCellValue('D' . ($cell + 5), $hos_list[$cell]->HOS_gender);
+                $sheet->setCellValue('E' . ($cell + 5), $hos_list[$cell]->HOS_email);
+                $sheet->setCellValue('F' . ($cell + 5), $hos_list[$cell]->HOS_phone);
+                $sheet->setCellValue('G' . ($cell + 5), $hos_list[$cell]->school_name);
+                $sheet->setCellValue('H' . ($cell + 5), $hos_list[$cell]->school_LGA);
+                $sheet->setCellValue('I' . ($cell + 5), $hos_list[$cell]->school_code);
+            }
+
+
+
+            $writer = new Xlsx($spreadsheet);
+            $sheet = $spreadsheet->getActiveSheet();
+
+
+
+
+            //     set header info
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-disposition: attachment; filename=hello world.xlsx');
+            header('Cache-Control: max-age=0');
+
+            if (ob_get_contents())
+                ob_end_clean();
+
+            //  return spreadsheet to the client side for download
+            return $writer->save('php://output');
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+    }
+
+    public function downloadExcelEnrollmentList(Request $request)
+    {
+
+        try {
+
+            $session_term_id = $request->filters['session_term_id'];
+            $session_term = SessionTerm::join('sessions as s', 's.id', 'session_terms.session_id')
+                ->join('terms as t', 't.id', 'session_terms.term_id')->select('*', 'session_terms.id as id', 'session_terms.status as status')
+                ->where('session_terms.id', $session_term_id)
+                ->first();
+            $session_term_name =  ' ' . $session_term->session_name . ' ' . $session_term->term_name;
+            // dd($session_term_name);
+
+            $enrollment_list = DB::select("SELECT  s.id, 
+                s.school_name, 
+                s.school_code, 
+                sl.lganame, 
+                st.type AS school_type, 
+                s.school_category,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 1 THEN 1 ELSE 0 END) AS tot_kg1, 
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 1 THEN 1 ELSE 0 END) AS tot_male_kg1, 
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 1 THEN 1 ELSE 0 END) AS tot_female_kg1, 
+                SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 3 THEN 1 ELSE 0 END) AS tot_nur1,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 3 THEN 1 ELSE 0 END) AS tot_male_nur1,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 3 THEN 1 ELSE 0 END) AS tot_female_nur1,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 4 THEN 1 ELSE 0 END) AS tot_nur2,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 4 THEN 1 ELSE 0 END) AS tot_male_nur2,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 4 THEN 1 ELSE 0 END) AS tot_female_nur2,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 5 THEN 1 ELSE 0 END) AS tot_pry1,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 5 THEN 1 ELSE 0 END) AS tot_male_pry1,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 5 THEN 1 ELSE 0 END) AS tot_female_pry1,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 6 THEN 1 ELSE 0 END) AS tot_pry2,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 6 THEN 1 ELSE 0 END) AS tot_male_pry2,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 6 THEN 1 ELSE 0 END) AS tot_female_pry2,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 7 THEN 1 ELSE 0 END) AS tot_pry3,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 7 THEN 1 ELSE 0 END) AS tot_male_pry3,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 7 THEN 1 ELSE 0 END) AS tot_female_pry3,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 8 THEN 1 ELSE 0 END) AS tot_pry4,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 8 THEN 1 ELSE 0 END) AS tot_male_pry4,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 8 THEN 1 ELSE 0 END) AS tot_female_pry4,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 9 THEN 1 ELSE 0 END) AS tot_pry5,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 9 THEN 1 ELSE 0 END) AS tot_male_pry5,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 9 THEN 1 ELSE 0 END) AS tot_female_pry5,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 10 THEN 1 ELSE 0 END) AS tot_pry6,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 10 THEN 1 ELSE 0 END) AS tot_male_pry6,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 10 THEN 1 ELSE 0 END) AS tot_female_pry6,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 11 THEN 1 ELSE 0 END) AS tot_jss1,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 11 THEN 1 ELSE 0 END) AS tot_male_jss1,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 11 THEN 1 ELSE 0 END) AS tot_female_jss1,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 12 THEN 1 ELSE 0 END) AS tot_jss2,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 12 THEN 1 ELSE 0 END) AS tot_male_jss2,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 12 THEN 1 ELSE 0 END) AS tot_female_jss2,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 13 THEN 1 ELSE 0 END) AS tot_jss3,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 13 THEN 1 ELSE 0 END) AS tot_male_jss3,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 13 THEN 1 ELSE 0 END) AS tot_female_jss3,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 14 THEN 1 ELSE 0 END) AS tot_sss1,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 14 THEN 1 ELSE 0 END) AS tot_male_sss1,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 14 THEN 1 ELSE 0 END) AS tot_female_sss1,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 15 THEN 1 ELSE 0 END) AS tot_sss2,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 15 THEN 1 ELSE 0 END) AS tot_male_sss2,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 15 THEN 1 ELSE 0 END) AS tot_female_sss2,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 16 THEN 1 ELSE 0 END) AS tot_sss3,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 16 THEN 1 ELSE 0 END) AS tot_male_sss3,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 16 THEN 1 ELSE 0 END) AS tot_female_sss3
+            FROM 
+                schools s
+                JOIN state_lgas sl ON s.state_lga_id = sl.id
+                JOIN registrations r ON r.school_id = s.id 
+                JOIN users u ON r.user_id = u.id 
+                JOIN class_schools cs ON r.class_school_id = cs.id
+                JOIN class_descriptions cd ON cs.class_description_id = cd.id
+                JOIN class_programmes cp ON cd.class_programme_id = cp.id
+                JOIN classes c ON cp.classes_id = c.id
+                JOIN school_types st ON st.id = s.school_type_id
+            WHERE  
+                s.school_type_id > 1 
+                AND r.session_term_id = $session_term_id
+            GROUP BY 
+                s.id
+            ORDER BY 
+                s.school_name;
+        ");
+
+
+
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+
+
+            $no_of_enrollment_lists =  count($enrollment_list);
+            $row_number = ($no_of_enrollment_lists + 5) - 1;
+            // auto generate serial numbers and fill into column A, starting from cell A11
+
+
+
+            //  set workbook metadata
+            $spreadsheet->getProperties()
+                ->setCreator('OGUNMOEST ENROLLMENT LIST')
+                ->setLastModifiedBy("Administrator")
+                ->setTitle("School ENROLLMENT LIST")
+                ->setSubject("result")
+                ->setManager("8ukkjkii")
+                ->setDescription("GENERATED SCHOOL HOS LIST")
+                ->setKeywords("office 2007 openxml Result ")
+                ->setCategory("Uploadable Result format ");
+
+
+            //  get active sheet from the spreadsheet class
+            $sheet = $spreadsheet->getActiveSheet();
+            // Array containing Bold fomatting for defined cells
+            $styleArray = [
+                'font' => [
+                    'bold' => true,
+                ]
+            ];
+
+            //  Array containing border outline for defined cells
+            $outlineArray = [
+                'borders' => [
+                    'outline' => [
+                        'borderStyle' => Border::BORDER_THICK,
+                        // 'color' => ['argb' => '000']
+                    ],
+                ],
+            ];
+
+
+            $sheet->getStyle('A1')->applyFromArray($styleArray);
+            $sheet->getStyle('A2')->applyFromArray($styleArray);
+            $sheet->getStyle('A3')->applyFromArray($styleArray);
+            $sheet->getStyle('A4')->applyFromArray($styleArray);
+            $sheet->getStyle('A5')->applyFromArray($styleArray);
+
+
+            $sheet->getStyle('A1:G1')->getFont()->getColor()->setARGB(Color::COLOR_WHITE);  //  set white font color for cell A1 to G1
+            $sheet->getStyle('A1:G1')->getFill()->setFillType(Fill::FILL_SOLID);            //  set solid background style for cell A1 to G1
+            $sheet->getStyle('A1:G1')->getFill()->getStartColor()->setARGB('FF0000');       //  set red background color for cell A1 to G1
+            $sheet->getStyle('A1:D4')->getAlignment()->setWrapText(true);                   //  Add text wrap for cell A1 to D4
+
+            $sheet->getRowDimension('1')->setRowHeight(20);                                 //  set row height for row 1
+            $sheet->getRowDimension('2')->setRowHeight(20);                                 //  set row height for row 2
+            $sheet->getRowDimension('3')->setRowHeight(20);                                 //  set row height for row 3
+            $sheet->getRowDimension('4')->setRowHeight(20);                                 //  set row height for row 3
+            $sheet->getRowDimension('5')->setRowHeight(20);                                 //  set row height for row 3
+
+
+
+            $sheet->mergeCells('A1:D1');
+            $sheet->setCellValue('A1', 'SCHOOL ENROLLMENT DOWNLOAD LIST SHEET');
+            $sheet->mergeCells('A2:D2');
+            $sheet->getStyle('A2:z2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true)->applyFromArray($styleArray);                                                    //  merge cells A2 to I2
+            $sheet->setCellValue('A2', 'Ogun State Ministry of Education Science and Technology');              //  set non editable data to merged cells starting from cell A2
+            $sheet->mergeCells('A3:D3');
+            $sheet->getStyle('A3:z3')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true)->applyFromArray($styleArray);                                                    //  merge cells A2 to I2
+            $sheet->setCellValue('A3', 'SCHOOL ENROLLMENT DOWNLOAD LIST SHEET FOR' . $session_term_name);
+
+
+            $sheet->setCellValue('A4', '#');
+            $sheet->getColumnDimension('A')->setWidth(4);
+
+            $sheet->setCellValue('B4', 'SCHOOL NAME');
+            $sheet->getColumnDimension('B')->setWidth(40);
+
+            $sheet->setCellValue('C4', 'SCHOOL CODE');
+            $sheet->getColumnDimension('C')->setWidth(20);
+
+            $sheet->setCellValue('D4', 'LGA NAME');
+            $sheet->getColumnDimension('D')->setWidth(41);
+
+            $sheet->setCellValue('E4', 'SCHOOL TYPE');
+            $sheet->getColumnDimension('E')->setWidth(25);
+
+            $sheet->setCellValue('F4', 'SCHOOL CATEGORY');
+            $sheet->getColumnDimension('F')->setWidth(60);
+
+            $sheet->setCellValue('G4', 'TOTAL KG 1');
+            $sheet->getColumnDimension('G')->setWidth(25);
+
+            $sheet->setCellValue('H4', 'TOTAL MALE KG 1');
+            $sheet->getColumnDimension('H')->setWidth(25);
+
+            $sheet->setCellValue('I4', 'TOTAL FEMALE KG 1');
+            $sheet->getColumnDimension('I')->setWidth(25);
+
+            $sheet->setCellValue('J4', 'TOTAL NUR 1');
+            $sheet->getColumnDimension('J')->setWidth(25);
+
+            $sheet->setCellValue('K4', 'TOTAL MALE NUR 1');
+            $sheet->getColumnDimension('K')->setWidth(25);
+
+            $sheet->setCellValue('L4', 'TOTAL FEMALE NUR 1');
+            $sheet->getColumnDimension('L')->setWidth(25);
+
+            $sheet->setCellValue('M4', 'TOTAL NUR 2');
+            $sheet->getColumnDimension('M')->setWidth(25);
+
+            $sheet->setCellValue('N4', 'TOTAL MALE NUR 2');
+            $sheet->getColumnDimension('N')->setWidth(25);
+
+            $sheet->setCellValue('O4', 'TOTAL FEMALE NUR 2');
+            $sheet->getColumnDimension('O')->setWidth(25);
+
+            $sheet->setCellValue('P4', 'TOTAL PRY 1');
+            $sheet->getColumnDimension('P')->setWidth(25);
+
+            $sheet->setCellValue('Q4', 'TOTAL MALE PRY 1');
+            $sheet->getColumnDimension('Q')->setWidth(25);
+
+            $sheet->setCellValue('R4', 'TOTAL FEMALE PRY 1');
+            $sheet->getColumnDimension('R')->setWidth(25);
+
+            $sheet->setCellValue('S4', 'TOTAL PRY 2');
+            $sheet->getColumnDimension('S')->setWidth(25);
+
+            $sheet->setCellValue('T4', 'TOTAL MALE PRY 2');
+            $sheet->getColumnDimension('T')->setWidth(25);
+
+            $sheet->setCellValue('U4', 'TOTAL FEMALE PRY 2');
+            $sheet->getColumnDimension('U')->setWidth(25);
+
+            $sheet->setCellValue('V4', 'TOTAL PRY 3');
+            $sheet->getColumnDimension('V')->setWidth(25);
+
+            $sheet->setCellValue('W4', 'TOTAL MALE PRY 3');
+            $sheet->getColumnDimension('W')->setWidth(25);
+
+            $sheet->setCellValue('X4', 'TOTAL FEMALE PRY 3');
+            $sheet->getColumnDimension('X')->setWidth(25);
+
+            $sheet->setCellValue('Y4', 'TOTAL PRY 4');
+            $sheet->getColumnDimension('Y')->setWidth(25);
+
+            $sheet->setCellValue('Z4', 'TOTAL MALE PRY 4');
+            $sheet->getColumnDimension('Z')->setWidth(25);
+
+            $sheet->setCellValue('AA4', 'TOTAL FEMALE PRY 4');
+            $sheet->getColumnDimension('AA')->setWidth(25);
+
+            $sheet->setCellValue('AB4', 'TOTAL PRY 5');
+            $sheet->getColumnDimension('AB')->setWidth(25);
+
+            $sheet->setCellValue('AC4', 'TOTAL MALE PRY 5');
+            $sheet->getColumnDimension('AC')->setWidth(25);
+
+            $sheet->setCellValue('AD4', 'TOTAL FEMALE PRY 5');
+            $sheet->getColumnDimension('AD')->setWidth(25);
+
+            $sheet->setCellValue('AE4', 'TOTAL PRY 6');
+            $sheet->getColumnDimension('AE')->setWidth(25);
+
+            $sheet->setCellValue('AF4', 'TOTAL MALE PRY 6');
+            $sheet->getColumnDimension('AF')->setWidth(25);
+
+            $sheet->setCellValue('AG4', 'TOTAL FEMALE PRY 6');
+            $sheet->getColumnDimension('AG')->setWidth(25);
+
+            $sheet->setCellValue('AH4', 'TOTAL JSS 1');
+            $sheet->getColumnDimension('AH')->setWidth(25);
+
+            $sheet->setCellValue('AI4', 'TOTAL MALE JSS 1');
+            $sheet->getColumnDimension('AI')->setWidth(25);
+
+            $sheet->setCellValue('AJ4', 'TOTAL FEMALE JSS 1');
+            $sheet->getColumnDimension('AJ')->setWidth(25);
+
+            $sheet->setCellValue('AK4', 'TOTAL JSS 2');
+            $sheet->getColumnDimension('AK')->setWidth(25);
+
+            $sheet->setCellValue('AL4', 'TOTAL MALE JSS 2');
+            $sheet->getColumnDimension('AL')->setWidth(25);
+
+            $sheet->setCellValue('AM4', 'TOTAL FEMALE JSS 2');
+            $sheet->getColumnDimension('AM')->setWidth(25);
+
+            $sheet->setCellValue('AN4', 'TOTAL JSS 3');
+            $sheet->getColumnDimension('AN')->setWidth(25);
+
+            $sheet->setCellValue('AO4', 'TOTAL MALE JSS 3');
+            $sheet->getColumnDimension('AO')->setWidth(25);
+
+            $sheet->setCellValue('AP4', 'TOTAL FEMALE JSS 3');
+            $sheet->getColumnDimension('AP')->setWidth(25);
+
+            $sheet->setCellValue('AQ4', 'TOTAL SSS 1');
+            $sheet->getColumnDimension('AQ')->setWidth(25);
+
+            $sheet->setCellValue('AR4', 'TOTAL MALE SSS 1');
+            $sheet->getColumnDimension('AR')->setWidth(25);
+
+            $sheet->setCellValue('AS4', 'TOTAL FEMALE SSS 1');
+            $sheet->getColumnDimension('AS')->setWidth(25);
+
+            $sheet->setCellValue('AT4', 'TOTAL SSS 2');
+            $sheet->getColumnDimension('AT')->setWidth(25);
+
+            $sheet->setCellValue('AU4', 'TOTAL MALE SSS 2');
+            $sheet->getColumnDimension('AU')->setWidth(25);
+
+            $sheet->setCellValue('AV4', 'TOTAL FEMALE SSS 2');
+            $sheet->getColumnDimension('AV')->setWidth(25);
+
+            $sheet->setCellValue('AW4', 'TOTAL SSS 3');
+            $sheet->getColumnDimension('AW')->setWidth(25);
+
+            $sheet->setCellValue('AX4', 'TOTAL MALE SSS 3');
+            $sheet->getColumnDimension('AX')->setWidth(25);
+
+            $sheet->setCellValue('AY4', 'TOTAL FEMALE SSS 3');
+            $sheet->getColumnDimension('AY')->setWidth(25);
+
+
+            $columns = [
+                'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
+                'AA', 'AB', 'AC', 'AD', 'AE', 'AF', 'AG', 'AH', 'AI', 'AJ', 'AK', 'AL', 'AM', 'AN', 'AO', 'AP', 'AQ', 'AR', 'AS', 'AT', 'AU', 'AV', 'AW', 'AX', 'AY'
+            ];
+
+            $fields = [
+                'school_name', 'school_code', 'lganame', 'school_type', 'school_category', 'tot_kg1', 'tot_male_kg1', 'tot_female_kg1', 'tot_nur1', 'tot_male_nur1', 'tot_female_nur1',
+                'tot_nur2', 'tot_male_nur2', 'tot_female_nur2', 'tot_pry1', 'tot_male_pry1', 'tot_female_pry1', 'tot_pry2', 'tot_male_pry2', 'tot_female_pry2',
+                'tot_pry3', 'tot_male_pry3', 'tot_female_pry3', 'tot_pry4', 'tot_male_pry4', 'tot_female_pry4', 'tot_pry5', 'tot_male_pry5', 'tot_female_pry5',
+                'tot_pry6', 'tot_male_pry6', 'tot_female_pry6', 'tot_jss1', 'tot_male_jss1', 'tot_female_jss1', 'tot_jss2', 'tot_male_jss2', 'tot_female_jss2',
+                'tot_jss3', 'tot_male_jss3', 'tot_female_jss3', 'tot_sss1', 'tot_male_sss1', 'tot_female_sss1', 'tot_sss2', 'tot_male_sss2', 'tot_female_sss2',
+                'tot_sss3', 'tot_male_sss3', 'tot_female_sss3'
+            ];
+
+            for ($cell = 0; $cell <= ($no_of_enrollment_lists - 1); $cell++) {
+                $row = $cell + 5;
+
+                // Set the index in the 'A' column
+                $sheet->getStyle('A' . $row)->applyFromArray($styleArray);
+                $sheet->setCellValue('A' . $row, $cell + 1);
+
+                // Fill in the rest of the data
+                foreach ($fields as $index => $field) {
+                    $column = $columns[$index];
+                    $sheet->getStyle($column . $row);
+                    $sheet->setCellValue($column . $row, $enrollment_list[$cell]->$field);
+                }
+            }
+
+
+
+
+            $writer = new Xlsx($spreadsheet);
+            $sheet = $spreadsheet->getActiveSheet();
+
+
+
+
+            //     set header info
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-disposition: attachment; filename=hello world.xlsx');
+            header('Cache-Control: max-age=0');
+
+            if (ob_get_contents())
+                ob_end_clean();
+
+            //  return spreadsheet to the client side for download
+            return $writer->save('php://output');
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+    }
+    public function downloadExcelMoestList(Request $request)
+    {
+        try {
+            // Fetch data from database
+            $moest_list = DB::select("
+                SELECT 
+                    ms.staff_type AS STAFF_TYPE, 
+                    ms.status AS `STATUS`,
+                    ms.ministry_staff_category AS CATEGORY,
+                    lga.lganame AS LGANAME, 
+                    CONCAT(u.lname, ' ', u.fname, ' ', u.mname) AS FULLNAME, 
+                    u.email AS EMAIL, 
+                    u.phone AS PHONE, 
+                    u.sex AS GENDER, 
+                    u.userid AS OGNUMBER
+                FROM 
+                    ministry_staff ms 
+                JOIN 
+                    users u ON u.id = ms.user_id
+                LEFT JOIN 
+                    state_lgas lga ON lga.id = ms.zonal_lga_id
+                WHERE 
+                    ms.staff_type = 'administrative' OR ms.staff_type = 'zonal'
+            ");
+
+            // Create a new Spreadsheet object
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+
+            // Set metadata for the workbook
+            $spreadsheet->getProperties()
+                ->setCreator('OGUNMOEST MINISTRY STAFF LIST')
+                ->setLastModifiedBy("Administrator")
+                ->setTitle("MINISTRY STAFF LIST")
+                ->setSubject("Generated Result")
+                ->setDescription("Generated Ministry Staff List")
+                ->setKeywords("office 2007 openxml Result ")
+                ->setCategory("Uploadable Result format ");
+
+            // Apply styles and formatting
+            $styleArray = [
+                'font' => ['bold' => true],
+                // 'borders' => ['outline' => ['borderStyle' => Border::BORDER_THICK]],
+            ];
+
+            // Apply styles to specific cells
+            $sheet->getStyle('A1:A5')->applyFromArray($styleArray);
+            $sheet->getStyle('A1:G1')->getFont()->getColor()->setARGB(Color::COLOR_WHITE);
+            $sheet->getStyle('A1:G1')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FF0000');
+            $sheet->getStyle('A1:D4')->getAlignment()->setWrapText(true);
+            $sheet->getRowDimension('1')->setRowHeight(20);
+            $sheet->getRowDimension('2')->setRowHeight(20);
+            $sheet->getRowDimension('3')->setRowHeight(20);
+            $sheet->getRowDimension('4')->setRowHeight(20);
+            $sheet->getRowDimension('5')->setRowHeight(20);
+
+            // Merge cells and set values
+            $sheet->mergeCells('A1:D1')->setCellValue('A1', 'MINISTRY STAFF LIST SHEET');
+            $sheet->mergeCells('A2:D2')->setCellValue('A2', 'Ogun State Ministry of Education Science and Technology');
+            $sheet->mergeCells('A3:D3')->setCellValue('A3', 'MINISTRY STAFF LIST SHEET');
+            $sheet->setCellValue('A4', '#');
+            $sheet->getColumnDimension('A')->setWidth(4);
+            $sheet->setCellValue('B4', 'FULLNAME');
+            $sheet->getColumnDimension('B')->setWidth(40);
+            $sheet->setCellValue('C4', 'OG NUMBER');
+            $sheet->getColumnDimension('C')->setWidth(20);
+            $sheet->setCellValue('D4', 'GENDER');
+            $sheet->getColumnDimension('D')->setWidth(41);
+            $sheet->setCellValue('E4', 'EMAIL');
+            $sheet->getColumnDimension('E')->setWidth(25);
+            $sheet->setCellValue('F4', 'PHONE NUMBER');
+            $sheet->getColumnDimension('F')->setWidth(60);
+            $sheet->setCellValue('G4', 'LGA NAME');
+            $sheet->getColumnDimension('G')->setWidth(60);
+            $sheet->setCellValue('H4', 'CATEGORY');
+            $sheet->getColumnDimension('H')->setWidth(60);
+            $sheet->setCellValue('I4', 'STAFF TYPE');
+            $sheet->getColumnDimension('I')->setWidth(60);
+            $sheet->setCellValue('J4', 'STATUS');
+            $sheet->getColumnDimension('J')->setWidth(60);
+
+            // Define columns and corresponding fields
+            $columns = ['B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+            $fields = ['FULLNAME', 'OGNUMBER', 'GENDER', 'EMAIL', 'PHONE', 'LGANAME', 'CATEGORY', 'STAFF_TYPE', 'STATUS'];
+
+            // Populate data into the spreadsheet
+            $no_of_moest_lists = count($moest_list);
+            for ($cell = 0; $cell < $no_of_moest_lists; $cell++) {
+                $row = $cell + 5;
+                $sheet->getStyle('A' . $row)->applyFromArray($styleArray);
+                $sheet->setCellValue('A' . $row, $cell + 1); // Serial number
+
+                foreach ($fields as $index => $field) {
+                    $column = $columns[$index];
+                    $sheet->getStyle($column . $row);
+                    $sheet->setCellValue($column . $row, $moest_list[$cell]->$field);
+                }
+            }
+
+            // Create and save the Excel file
+            $writer = new Xlsx($spreadsheet);
+            $fileName = "ministry_staff_list.xlsx";
+
+            // Set HTTP headers for file download
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-Disposition: attachment;filename="' . $fileName . '"');
+            header('Cache-Control: max-age=0');
+
+            // Clear output buffer before sending spreadsheet
+            if (ob_get_contents()) ob_end_clean();
+
+            // Send spreadsheet file to client
+            $writer->save('php://output');
+            exit;
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+    }
+
+
+
+
     function dashboard(Request $request)
     {
         // if ($request->user()->user_type == 'parent') {
@@ -289,7 +1106,8 @@ class HomeController extends Controller
 
     public function get_school_analytics(Request $request)
     {
-        $analytics = School::select(DB::raw("COUNT(id) AS total_school,
+        $analytics = School::select(DB::raw(
+            "COUNT(id) AS total_school,
                         SUM(school_category = 'public') AS total_public,
                         SUM(school_category = 'private') AS total_private,
                         SUM(school_category = 'private' AND school_abbreviation IS NOT NULL) AS total_active_private,
@@ -321,22 +1139,22 @@ class HomeController extends Controller
 						ROUND((SUM(CASE WHEN is_model = 'yes' THEN 1 ELSE 0 END) /COUNT(id)) * 100) AS percentage_technical
 						"
 
-					));
+        ));
         $analytics->where('schools.status', 'active');
 
-		$teachers_analytics = User::join('teachers as t', 't.user_id' , 'users.id')
-			->join('schools as s', 's.id', 't.school_id')
-			->where('user_type_id' , 3);
+        $teachers_analytics = User::join('teachers as t', 't.user_id', 'users.id')
+            ->join('schools as s', 's.id', 't.school_id')
+            ->where('user_type_id', 3);
 
-		$learners_analytics = User::join('students as s', 's.user_id' , 'users.id')
-									->join('schools as sch', 'sch.id', 's.school_id')
-									->where('user_type_id' , 4);
+        $learners_analytics = User::join('students as s', 's.user_id', 'users.id')
+            ->join('schools as sch', 'sch.id', 's.school_id')
+            ->where('user_type_id', 4);
 
-		// DB::table('students')
-		// ->join('schools as s', 's.id', 'students.school_id');
+        // DB::table('students')
+        // ->join('schools as s', 's.id', 'students.school_id');
 
-		$teachers_analytics
-		->select(DB::raw("COUNT(user_id) AS total_teachers,
+        $teachers_analytics
+            ->select(DB::raw("COUNT(user_id) AS total_teachers,
 			SUM(sex = 'male') AS total_male,
 			SUM(sex = 'female') AS total_female,
 			SUM(school_category = 'public') AS total_public,
@@ -354,8 +1172,8 @@ class HomeController extends Controller
 			ROUND((SUM(CASE WHEN is_model = 'yes' THEN 1 ELSE 0 END) / COUNT(user_id)) * 100) AS percentage_technical
 		"));
 
-		$learners_analytics
-		->select(DB::raw("COUNT(users.id) AS total_learners,
+        $learners_analytics
+            ->select(DB::raw("COUNT(users.id) AS total_learners,
 			SUM(school_category = 'public') AS total_public,
 			SUM(sex = 'male') AS total_male,
 			SUM(sex = 'female') AS total_female,
@@ -378,9 +1196,9 @@ class HomeController extends Controller
             }
         }
         $data = $analytics->first();
-		$teacher = $teachers_analytics->first();
-		$learners = $learners_analytics->first();
-        return response()->json(['status' => true, 'data' => $data, 'teacher_analytics' => $teacher,'learners_analytics' => $learners]);
+        $teacher = $teachers_analytics->first();
+        $learners = $learners_analytics->first();
+        return response()->json(['status' => true, 'data' => $data, 'teacher_analytics' => $teacher, 'learners_analytics' => $learners]);
     }
     public function get_school_type(Request $request)
     {

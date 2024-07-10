@@ -149,6 +149,7 @@
                       </span>
                     </div>
                   </div>
+
                 </div>
                 <div class="card-body">
                   <div class="row mt-lg-2 mt-2 mt-sm-1">
@@ -325,7 +326,7 @@
 
           </div>
         </div>
-        
+
       </div>
     </transition>
   </div>
