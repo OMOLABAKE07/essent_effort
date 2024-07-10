@@ -369,10 +369,7 @@ export default {
         quiz_ids: quizIds,
         week_id: this.week_id
       });
-      // var formData = new Form({
-      //   id: this.quiz[0].id,
-      //   // week_id: this.week_id,
-      // })
+      
       formData.post('/digital_class/student_lesson_note/endExamRandom')
         .then((res) => {
           toastr["success"]("Success", "Success");
@@ -388,26 +385,6 @@ export default {
     },
 
 
-
-    // saveAnswer(event) {
-    //   var formData = new Form({
-    //     question: event.question,
-    //     chosen: event.selectedAnswer,
-    //     text: event.answer,
-    //     week_id: this.week_id
-    //   })
-    //   formData.post('/digital_class/student_lesson_note/saveAnswer')
-    //     .then((res) => {
-    //       console.log(res.data, 444);
-    //       toastr["success"]("Success", "Success");
-    //       this.getQuiz()
-    //       // this.saveTime()
-    //     })
-    //     .catch((err) => {
-    //       swal("Error", "Error", "error");
-    //     })
-    // },
-
     getQuiz() {
       axios
         .get("/digital_class/student_lesson_note/get-quiz-random/" + this.$page.props.week_id)
@@ -418,21 +395,7 @@ export default {
           this.nextQuestion()
         })
     },
-    // nextQuestion() {
-    //   this.randomNum = Math.random()
-    //   this.questionData.forEach((q, index) => {
-    //     if (q.id == this.questionItems[0].id) {
-    //       this.initialPage = index + 2
-
-    //     }
-
-    //   });
-    //   const currentQuestionIndex = this.questionData.findIndex(q => q.id === this.questionItems[0].id);
-
-    //   if (currentQuestionIndex !== -1 && currentQuestionIndex < this.questionData.length - 1) {
-    //     this.currentQuestionIndex = currentQuestionIndex + 2;
-    //   }
-    // },
+   
     saveAnswer(event) {
       var formData = new Form({
         question: event.question,
@@ -442,17 +405,19 @@ export default {
       });
       formData.post('/digital_class/student_lesson_note/saveAnswer')
         .then((res) => {
-          console.log('Server response:', res.data); // Debugging statement
-          if (res.data.chosen_opton == res.data.correct_opton) {
-            toastr["success"]("Correct answer!", "Success");
-            this.correctAnswer = true;
+
+          //check for wrong answer and correct option
+          // if (res.data.chosen_opton == res.data.correct_opton) {
+          //   toastr["success"]("Correct answer!", "Success");
+            // this.correctAnswer = true;
             this.nextQuestion();  // Proceed to next question if the answer is correct
-          } else {
-            // toastr["error"]("Wrong answer, please try again.", "Error");
-            this.$swal("Wrong answer, please try again.", "Operation Cancelled", "error");
+          // } 
+          // else {
+          //   // toastr["error"]("Wrong answer, please try again.", "Error");
+          //   this.$swal("Wrong answer, please try again.", "Operation Cancelled", "error");
             
-            this.correctAnswer = false;
-          }
+          //   this.correctAnswer = false;
+          // }
           // No need to call getQuiz() unless you want to refresh quiz data
         })
         .catch((err) => {
@@ -461,7 +426,7 @@ export default {
         });
     },
     nextQuestion() {
-      if (this.correctAnswer) {
+      // if (this.correctAnswer) {
         this.randomNum = Math.random()
         this.questionData.forEach((q, index) => {
           if (q.id == this.questionItems[0].id) {
@@ -472,10 +437,11 @@ export default {
         if (currentQuestionIndex !== -1 && currentQuestionIndex < this.questionData.length - 1) {
           this.currentQuestionIndex = currentQuestionIndex + 2;
         }
-        this.correctAnswer = false;  // Reset for next question
-      } else {
-        toastr["error"]("Please choose the correct answer to proceed.", "Error");
-      }
+        // this.correctAnswer = false;  // Reset for next question
+      // } 
+      // else {
+      //   toastr["error"]("Please choose the correct answer to proceed.", "Error");
+      // }
     },
     previousQuestion() {
       this.randomNum = Math.random()

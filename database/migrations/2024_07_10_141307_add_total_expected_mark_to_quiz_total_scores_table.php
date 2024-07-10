@@ -14,7 +14,7 @@ class AddTotalExpectedMarkToQuizTotalScoresTable extends Migration
     public function up()
     {
         Schema::table('quiz_total_scores', function (Blueprint $table) {
-            $table->string('total_expected_mark')->nullable();
+            $table->string('total_expected_mark')->nullable()->after('total_correct_answer');
         });
     }
 
@@ -26,8 +26,7 @@ class AddTotalExpectedMarkToQuizTotalScoresTable extends Migration
     public function down()
     {
         Schema::table('quiz_total_scores', function (Blueprint $table) {
-            $table->string('total_expected_mark')->nullable();
-            
+            $table->string('total_expected_mark')->nullable()->after('total_correct_answer');
         });
     }
 }

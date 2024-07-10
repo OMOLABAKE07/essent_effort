@@ -719,6 +719,10 @@ class StudentLessonNoteController extends Controller
 
                 $sum = 0;
                 $totalCorrectAnswer = 0;
+                $total_mark = QuizQuestion::where('quiz_id', $quizId)
+                ->select(DB::raw('SUM(mark) as total_mark'))
+                ->pluck('total_mark')
+                ->first();
 
                 foreach ($quizAnswers as $key => $a) {
                     if ($a->chosen_opton == $a->correct_opton) {
@@ -736,6 +740,7 @@ class StudentLessonNoteController extends Controller
                     'week_id' => $week_id,
                     'total_correct_answer' => $totalCorrectAnswer,
                     'score' => $sum,
+                    'total_expected_mark' => $total_mark
                 ]);
 
                 $quiz->save();
