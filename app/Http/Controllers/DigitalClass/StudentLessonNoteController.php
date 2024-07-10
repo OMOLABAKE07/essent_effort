@@ -7,6 +7,7 @@ use App\Models\ForumChat;
 use App\Models\LessonNoteRating;
 use App\Models\LessonNoteVisit;
 use App\Models\Quiz;
+use App\Models\QuizAnalytic;
 use App\Models\QuizAnswer;
 use App\Models\QuizDuration;
 use App\Models\QuizQuestion;
@@ -517,6 +518,10 @@ class StudentLessonNoteController extends Controller
 
             $sum = 0;
             $totalCorrectAnswer = 0;
+            $total_mark = QuizQuestion::where('quiz_id', $quizId)
+                ->select(DB::raw('SUM(mark) as total_mark'))
+                ->pluck('total_mark')
+                ->first();
 
             foreach ($quizAnswers as $key => $a) {
                 if ($a->chosen_opton == $a->correct_opton) {
@@ -558,8 +563,23 @@ class StudentLessonNoteController extends Controller
                     'user_id' => $userId,
                     'quiz_id' => $quizId,
                     'week_id' => $week_id,
+                    'total_expected_mark' => $total_mark
                 ]
             );
+
+            $total_percentage_score = ($sum / $quiz->total_expected_mark) * 100;
+
+            if ($total_percentage_score >= 70) {
+                // Create the quiz analytic record
+                $quiz = QuizAnalytic::create([
+                    'user_id' => $userId,
+                    'quiz_id' => $quizId,
+                    'category_type' => 'top_learner',
+                    'count' => 0
+                ]);
+            }
+
+
 
 
             $quiz->save();
@@ -567,6 +587,114 @@ class StudentLessonNoteController extends Controller
             $quizDetails = Quiz::where('id', $request->input('id'))->first();
         });
     }
+
+    public function retake_endExam(Request $request)
+    {
+
+        DB::transaction(function () use ($request) {
+            $quizId = $request->input('id');
+            $userId = Auth::user()->id;
+            $week_id = $request->input('week_id');
+            // dd($week_id);
+            // Fetch the user's latest quiz attempt
+            $latestAttempt = QuizTotalScore::where('user_id', $userId)
+                ->where('quiz_id', $quizId)
+                ->orderBy('created_at', 'desc')
+                ->first();
+
+            $quizAnswers = QuizAnswer::where('user_id', $userId)
+                ->whereHas('quizQuestion', function (Builder $query) use ($quizId) {
+                    $query->where('quiz_id', $quizId);
+                })
+                ->get();
+
+            $sum = 0;
+            $totalCorrectAnswer = 0;
+            $total_mark = QuizQuestion::where('quiz_id', $quizId)
+                ->select(DB::raw('SUM(mark) as total_mark'))
+                ->pluck('total_mark')
+                ->first();
+
+            foreach ($quizAnswers as $key => $a) {
+                if ($a->chosen_opton == $a->correct_opton) {
+                    $mark = QuizQuestion::where('id', $a->quiz_question_id)->value('mark');
+                    $sum += $this->castToNumber($mark);
+                    $totalCorrectAnswer += 1;
+                }
+            }
+
+            $quiz = QuizDuration::firstOrNew([
+                'user_id' =>  Auth::user()->id,
+                'quiz_id' => $quizId
+            ]);
+
+            $quiz->time_started =  Carbon::parse($request->input('start'));
+            $quiz->time_ended =  Carbon::parse($request->input('end'));
+            $quiz->score =  $sum;
+            $quiz->save();
+
+            $quiz = QuizTotalScore::updateOrCreate(
+                [
+                    'user_id' => $userId,
+                    'quiz_id' => $quizId,
+                    'week_id' => $week_id,
+                ],
+                [
+                    'total_correct_answer' => $totalCorrectAnswer,
+                    'score' => $sum,
+                    'user_id' => $userId,
+                    'quiz_id' => $quizId,
+                    'week_id' => $week_id,
+                    'total_expected_mark' => $total_mark
+                ]
+            );
+
+            // Calculate total percentage score
+        $total_percentage_score = ($sum / $total_mark) * 100;
+
+        // Determine category_type and handle count for QuizAnalytic
+        if ($total_percentage_score >= 70) {
+            // User is an average learner and cannot retake the quiz
+            $category_type = 'average_learner';
+            $count = 1;
+        } elseif ($total_percentage_score < 50) {
+            // User is a struggle learner
+            $category_type = 'struggle_learner';
+            $count = 1;
+
+            // Check if the struggle learner has attempted before
+            $existingQuizAnalytic = QuizAnalytic::where([
+                'user_id' => $userId,
+                'quiz_id' => $quizId,
+                'category_type' => 'struggle_learner',
+            ])->first();
+
+            if ($existingQuizAnalytic && $existingQuizAnalytic->count >= 1) {
+                $count = $existingQuizAnalytic->count + 1;
+            }
+        } else {
+            // User is neither average nor struggle learner, do nothing
+            return;
+        }
+
+        // Save or update QuizAnalytic
+        QuizAnalytic::updateOrCreate(
+            [
+                'user_id' => $userId,
+                'quiz_id' => $quizId,
+                'category_type' => $category_type,
+            ],
+            [
+                'count' => $count,
+            ]
+        );
+
+            $quiz->save();
+
+            $quizDetails = Quiz::where('id', $request->input('id'))->first();
+        });
+    }
+
 
     public function endExamRandom(Request $request)
     {
@@ -682,7 +810,7 @@ class StudentLessonNoteController extends Controller
     }
 
 
-    public function getSubjectLesson($sub_id, )
+    public function getSubjectLesson($sub_id,)
     {
         // dd($sub_id);
         $user = Auth::user(); // Get the authenticated user

@@ -38,4 +38,9 @@ class Quiz extends Model
     {
         return $this->morphMany(UserRating::class, 'ratingable');
     }
+
+    public function quizAnalytics()
+    {
+        return $this->hasMany(QuizAnalytic::class);
+    }
 }

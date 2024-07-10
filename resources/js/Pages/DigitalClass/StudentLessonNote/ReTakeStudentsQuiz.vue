@@ -310,8 +310,7 @@
                                                                         style="text-decoration: none;"
                                                                         :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id">
                                                                         <span class="py-0 px-1"
-                                                                            style="font-size: 11px; color: black;">Take
-                                                                            Quiz</span>
+                                                                            style="font-size: 11px; color: black;">Take Quiz</span>
                                                                     </inertia-link>
                                                                 </template>
                                                             </div>
@@ -350,9 +349,9 @@
                                                 {{ userName }} ...</h3>
                                         </div>
                                         <div style="margin-left: 50px;">
-                                            <p class="mt-3" style="font-size: 15px; font-weight: 700px;">By the end of
-                                                this
-                                                lesson, You should be able to:</p>
+                                            <p class="mt-3" style="font-size: 15px; font-weight: 700px;">
+                                                By the end ofthis lesson, You should be able to:
+                                            </p> 
                                             <ul>
                                                 <li> {{ selectedLearningObjective }}</li>
                                             </ul>
@@ -608,7 +607,7 @@ export default {
             var formData = new Form({
                 id: this.quiz.id,
             })
-            formData.post('/digital_class/student_lesson_note/endExam')
+            formData.post('/digital_class/student_lesson_note/retake_endExam')
                 .then((res) => {
                     toastr["success"]("Success", "Success");
                     eventBus.$emit('exam-ended', res.data);
@@ -628,19 +627,19 @@ export default {
             });
             formData.post('/digital_class/student_lesson_note/saveAnswer')
                 .then((res) => {
-                    if (res.data.chosen_opton == res.data.correct_opton) {
-                        toastr["success"]("Correct answer!", "Success");
-                        this.correctAnswer = true;
+                    // if (res.data.chosen_opton == res.data.correct_opton) {
+                    //     toastr["success"]("Correct answer!", "Success");
+                        // this.correctAnswer = true;
                         this.nextQuestion();
-                    } else {
+                    // } else {
                         // toastr["error"]("Wrong answer, please try again.", "Error");
-                        this.$swal("Wrong answer, please try again.", "Operation Cancelled", "error");
-                        this.correctAnswer = false;
-                    }
+                        // this.$swal("Wrong answer, please try again.", "Operation Cancelled", "error");
+                        // this.correctAnswer = false;
+                    // }
                     // No need to call getQuiz() unless you want to refresh quiz data
                 })
                 .catch((err) => {
-                    console.error('Error saving answer:', err); // Debugging statement
+                    // console.error('Error saving answer:', err); // Debugging statement
                     this.$swal("Cancelled", "Operation Cancelled", "error");
                 });
         },
@@ -657,7 +656,7 @@ export default {
         },
 
         nextQuestion() {
-            if (this.correctAnswer) {
+            // if (this.correctAnswer) {
                 this.randomNum = Math.random()
                 this.questionData.forEach((q, index) => {
                     if (q.id == this.questionItems[0].id) {
@@ -668,10 +667,11 @@ export default {
                 if (currentQuestionIndex !== -1 && currentQuestionIndex < this.questionData.length - 1) {
                     this.currentQuestionIndex = currentQuestionIndex + 2;
                 }
-                this.correctAnswer = false;  // Reset for next question
-            } else {
-                toastr["error"]("Please choose the correct answer to proceed.", "Error");
-            }
+                // this.correctAnswer = false;  // Reset for next question
+            // } 
+            // else {
+            //     toastr["error"]("Please choose the correct answer to proceed.", "Error");
+            // }
         },
         previousQuestion() {
             this.randomNum = Math.random()
