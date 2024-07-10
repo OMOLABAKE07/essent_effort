@@ -607,6 +607,8 @@ class LinManagerController extends Controller
 			if ($errorCode == 23000) {
 				$student_manager_number_last_code = StudentNumberManager::where(['entry_session_id' => $student->session_id, 'school_id' => $sch->id])->first();
 				if (!is_null($student_manager_number_last_code)) {
+<<<<<<< HEAD
+=======
 
 					$new_code = intval($student_manager_number_last_code->last_generated_code) + 2;
 					$student_manager_number_last_code->last_generated_code = sprintf('%04d', $new_code);
@@ -623,6 +625,7 @@ class LinManagerController extends Controller
 	{
 		try {
 			$apistatus = false;
+>>>>>>> develop
 
 					$new_code = intval($student_manager_number_last_code->last_generated_code) + 5;
 					$student_manager_number_last_code->last_generated_code = sprintf('%04d', $new_code);
@@ -716,6 +719,13 @@ class LinManagerController extends Controller
 			} catch (\Exception $e) {
 				return response()->json(['status' => false, 'message' => $e->getMessage()]);
 			}
+<<<<<<< HEAD
+=======
+			DB::commit();
+			return response()->json(['status' => true, 'message' => 'Action Sucessfull', 'data' => $lin_request->refresh()]);
+		} catch (\Exception $e) {
+			return response()->json(['status' => false, 'message' => $e->getMessage()]);
+>>>>>>> develop
 		}
 	}
 
