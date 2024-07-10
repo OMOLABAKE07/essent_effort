@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ClassProgramme;
 use App\Models\ClassSchool;
 use App\Models\LessonNote;
+use App\Models\LessonNoteVisit;
 use App\Models\Programme;
 use App\Models\ProgrammeSubject;
 use App\Models\Quiz;
@@ -23,6 +24,28 @@ use Mpdf\Tag\Select;
 
 class TeacherLessonNoteController extends Controller
 {
+    public function recordVisit(Request $request)
+    {
+        $user_id = $request->input('user_id');
+        $lesson_note_id = $request->input('lesson_note_id');
+        $scheme_of_work_id = $request->input('scheme_of_work_id');
+        // dd($lesson_note_id);
+
+        $visitRecord = LessonNoteVisit::firstOrNew([
+            'user_id' => $user_id,
+            'scheme_of_work_id' => $scheme_of_work_id,
+            'lesson_note_id' => $lesson_note_id,
+            'category' => 'teacher'
+        ]);
+
+        // Increment the visit count
+        $visitRecord->count++;
+
+        // dd($visitRecord);
+        $visitRecord->save();
+
+        return response()->json(['message' => 'Visit recorded successfully']);
+    }
     public function index()
     {
         return Inertia::render('DigitalClass/StudentLessonNote/Teacher/Topic');

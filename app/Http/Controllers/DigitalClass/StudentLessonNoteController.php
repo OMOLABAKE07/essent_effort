@@ -248,6 +248,7 @@ class StudentLessonNoteController extends Controller
             'user_id' => $user_id,
             'scheme_of_work_id' => $scheme_of_work_id,
             'lesson_note_id' => $lesson_note_id,
+            'category' => 'student'
         ]);
 
         // Increment the visit count
@@ -272,6 +273,7 @@ class StudentLessonNoteController extends Controller
             'scheme_of_work_id' => $scheme_of_work_id,
             'lesson_note_id' => $lesson_note_id,
             'quiz_id' => $quiz_id,
+            'category' => 'student'
         ]);
 
         // Increment the visit count
@@ -682,7 +684,7 @@ class StudentLessonNoteController extends Controller
     }
 
 
-    public function getSubjectLesson($sub_id, )
+    public function getSubjectLesson($sub_id,)
     {
         // dd($sub_id);
         $user = Auth::user(); // Get the authenticated user

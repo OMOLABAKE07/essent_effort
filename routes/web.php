@@ -931,6 +931,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         // Teacher Lesson Note Route
         Route::prefix('/teacher_lesson_note')->name('teacher_lesson_note.')->group(function () {
             Route::get('/', [TeacherLessonNoteController::class, 'index'])->name('index');
+            Route::post('/record-visit', [TeacherLessonNoteController::class, 'recordVisit'])->name('quiz.record-visit');
             Route::get('/index-two', [TeacherLessonNoteController::class, 'indexTwo'])->name('index-two');
             Route::get('/show_quiz_report', [TeacherLessonNoteController::class, 'showQuizReport'])->name('show_quiz_report');
             Route::get('/get_quiz_assesment/{week_id}/{topic_reference_id}', [TeacherLessonNoteController::class, 'get_quiz_assesment'])->name('get_quiz_assesment');
