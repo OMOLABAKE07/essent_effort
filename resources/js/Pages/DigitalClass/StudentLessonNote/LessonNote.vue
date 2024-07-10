@@ -23,7 +23,8 @@
                                 </span>
                                 <template v-if="lessonNote[0].qz_scheme_id != null">
 
-                                    <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === lessonNote[0].qz_scheme_id)" 
+                                    <span
+                                        v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === lessonNote[0].qz_scheme_id)"
                                         class="" style="font-size: 15px; color: white;">
                                         <span class="btn btn-secondary mr-2"
                                             style="cursor: not-allowed; text-decoration: none; font-weight: 800; font-size: 15px; color: white;">
@@ -35,7 +36,7 @@
                                     </span>
 
                                     <inertia-link v-else class="btn btn-primary"
-                                        :href="`/digital_class/student_lesson_note/student_assessment/` + this.scheme_of_work_id  + '/' + lessonNote[0].week_id">
+                                        :href="`/digital_class/student_lesson_note/student_assessment/` + this.scheme_of_work_id + '/' + lessonNote[0].week_id">
                                         <span class=" mr-2"
                                             style="font-weight: 800; font-size: 15px; color: white;">Take
                                             Assessment</span>
@@ -97,8 +98,8 @@
                                                                     <div class="d-flex">
                                                                         <div class="w-70">
                                                                             <p class="lesson">{{
-                                                                                capitalizeFirstLetter(sub.subtopic)
-                                                                            }}
+                capitalizeFirstLetter(sub.subtopic)
+            }}
                                                                             </p>
                                                                         </div>
 
@@ -119,7 +120,8 @@
 
                                                                                 <template
                                                                                     v-if="sub.qz_scheme_of_work_id != null">
-                                                                                    <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === sub.qz_scheme_of_work_id)"
+                                                                                    <span
+                                                                                        v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === sub.qz_scheme_of_work_id)"
                                                                                         class="btn btn-secondary p-0"
                                                                                         @click="$event.stopPropagation()"
                                                                                         style="font-size: 10px; color: white; cursor: not-allowed; text-decoration: none;">
@@ -160,7 +162,8 @@
 
                                                                                 <template
                                                                                     v-if="sub.qz_scheme_of_work_id != null">
-                                                                                    <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === sub.qz_scheme_of_work_id)"
+                                                                                    <span
+                                                                                        v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === sub.qz_scheme_of_work_id)"
                                                                                         class="btn btn-secondary p-0"
                                                                                         @click="$event.stopPropagation()"
                                                                                         style="font-size: 10px; color:
@@ -254,7 +257,9 @@
                                 </button> -->
                                 <template v-if="lessonNote[0].qz_scheme_id != null">
 
-                                    <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === lessonNote[0].qz_scheme_id)" class="" style="font-size: 15px; color: white;">
+                                    <span
+                                        v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === lessonNote[0].qz_scheme_id)"
+                                        class="" style="font-size: 15px; color: white;">
                                         <span class="btn btn-secondary mr-2"
                                             style="cursor: not-allowed; text-decoration: none; font-weight: 800; font-size: 15px; color: white;">
                                             Take Assessment
@@ -908,7 +913,6 @@ export default {
         this.fetchMoestLgas()
         this.toggleLessonNotes(0)
         this.recordVisit()
-        console.log(this.lesson, 333);
 
         this.showModal3 = true
         this.saveReadingMode()

@@ -1141,6 +1141,217 @@ class BeceController extends Controller
         //  return spreadsheet to the client side for download
         return $writer->save('php://output');
     }
+    public function download_bece_attendance_template(Request $request)
+    {
+
+        try {
+
+
+            // $applicant = $request->applicantData;
+            // dd($request->admId, $request->school_id);
+            //  get applicants from input data sent from the Vue end and hold in variable
+            // dd($request->admId);
+
+            $admission_id = $request->admId;
+            $admission_payment = AdmissionPayment::where('admission_id', $admission_id)->get();
+            $last_admission_payment = $admission_payment[count($admission_payment) - 1]->payment_schedule_id;
+            $sch = School::where('id', $request->user()->teacher->school_id)->first();
+
+            if ($sch->school_category == 'private') {
+                $applicant =  NewBece::join('users as u', 'u.id', 'new_beces.user_id')
+                    ->join('new_transactions as nt', function ($trans) {
+                        $trans->on('new_beces.user_id', 'nt.paid_for')
+                            ->where('nt.status', 'approved');
+                    })
+                    ->where([
+                        'nt.payment_schedule_id' => $last_admission_payment,
+                        'new_beces.admission_id' => $admission_id,
+                        'new_beces.prev_sch_id' => $request->school_id,
+                        'new_beces.form_submit_status' => 'completed'
+                    ])
+                    ->whereNotNull('new_beces.applicant_number')
+                    ->orderBy('u.lname')
+                    ->orderBy('u.fname')
+                    ->orderBy('u.mname')
+                    ->select('u.lname', 'u.fname', 'u.mname', 'new_beces.*')
+                    ->get();
+                // $applicant = DB::select("
+                // SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed, COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
+                // FROM new_bece_exam_results ber
+                // JOIN new_beces b ON b.id = ber.bece_id AND b.admission_id = ber.admission_id
+                // JOIN new_transactions nt ON b.user_id = nt.paid_for and nt.status ='approved'
+                // JOIN users ON users.id = b.user_id
+                // AND payment_schedule_id = $last_admission_payment
+                // WHERE b.admission_id = $admission_id
+                // AND (ber.ca_computed IS NULL OR ber.ca_computed = 0)
+                // AND b.prev_sch_id = $request->school_id
+                // AND b.form_submit_status = 'completed'
+                // AND b.applicant_number IS NOT NULL
+                // GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
+                // ");
+            } else {
+                $applicant =  NewBece::join('users as u', 'u.id', 'new_beces.user_id')
+                    ->where([
+                        'new_beces.admission_id' => $admission_id,
+                        'new_beces.prev_sch_id' => $request->school_id,
+                        'new_beces.form_submit_status' => 'completed'
+                    ])
+                    ->whereNotNull('new_beces.applicant_number')
+                    ->orderBy('u.lname')
+                    ->orderBy('u.fname')
+                    ->orderBy('u.mname')
+                    ->select('u.lname', 'u.fname', 'u.mname', 'new_beces.*')
+                    ->get();
+                // dd($applicant);
+                // $applicant = DB::select("
+                // SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,
+                // COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
+                // FROM new_bece_exam_results ber
+                // JOIN new_beces b ON b.id = ber.bece_id AND b.admission_id = ber.admission_id
+                // JOIN users ON users.id = b.user_id
+                // WHERE b.admission_id = $admission_id
+                // AND (ber.ca_computed IS NULL OR ber.ca_computed >= 0)
+                // AND b.prev_sch_id = $request->school_id
+                // AND b.form_submit_status = 'completed'
+                // AND b.applicant_number IS NOT NULL
+                // GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
+                // ");
+            }
+
+            $no_of_applicants =  count($applicant);
+            $row_number = ($no_of_applicants + 5) - 1;                       //  calculate the max row number for the selected class to be uploaded
+
+            //  declare a new spreadsheet class
+            $spreadsheet = new Spreadsheet();
+            $security = $spreadsheet->getSecurity();
+
+            $security->setLockWindows(true);
+            $security->setLockStructure(true);
+            $security->setWorkbookPassword("!OgunMoest2#");
+
+            //  set workbook metadata
+            $spreadsheet->getProperties()
+                ->setCreator('OGUNMOEST BECE Attendance Upload')
+                ->setLastModifiedBy("Administrator")
+                ->setTitle("Result upload for OGUNMOEST Basic Examination")
+                ->setSubject("result")
+                ->setManager("8ukkjkii")
+                ->setDescription("Generated result template for OGUNMOEST BECE Result upload")
+                ->setKeywords("office 2007 openxml Result ")
+                ->setCategory("Uploadable Result format ");
+
+            //  get active sheet from the spreadsheet class
+            $sheet = $spreadsheet->getActiveSheet();
+
+            $sheet->protectCells('A1:CC6', 'James');     //  protect cell A1 to D6 with password to avoid editing
+            $sheet->getProtection()->setSheet(true);    //  prevent all other cells from being editable
+
+            // $sheet->getStyle('D7:' . $alphabet[$no_of_count] . $row_number)->getProtection()->setLocked(Protection::PROTECTION_UNPROTECTED);    //  make cell D6 to the max number of subjects multiplied by number of CAs columns editable
+            // $sheet->getColumnDimension('EE')->setVisible(false);    // Hide column EE (this holds the values of exam type Id (BECE))
+            // $sheet->getColumnDimension('FF')->setVisible(false);    // Hide column FF (this holds the values of applicant ID)
+
+            // Array containing Bold fomatting for defined cells
+            $styleArray = [
+                'font' => [
+                    'bold' => true,
+                ]
+            ];
+
+            //  Array containing border outline for defined cells
+            $outlineArray = [
+                'borders' => [
+                    'outline' => [
+                        'borderStyle' => Border::BORDER_THICK,
+                        //'color' => ['argb' => 'FFFF0000'],
+                    ],
+                ],
+            ];
+
+            // $sheet->getStyle('A1:' . $alphabet[$no_of_count] . '6')->applyFromArray($styleArray);     // set cells A1 to D(max subject count) to be bold by picking formatting from the style array
+            // $sheet->getStyle('A5:C5')->applyFromArray($outlineArray);
+            $sheet->getStyle('A6')->applyFromArray($outlineArray);
+            $sheet->getStyle('B6')->applyFromArray($outlineArray);
+            $sheet->getStyle('C6')->applyFromArray($outlineArray);
+
+            $sheet->getStyle('A1')->applyFromArray($styleArray);
+            $sheet->getStyle('A2')->applyFromArray($styleArray);
+            $sheet->getStyle('A3')->applyFromArray($styleArray);
+            $sheet->getStyle('A4')->applyFromArray($styleArray);
+            $sheet->getStyle('A5')->applyFromArray($styleArray);
+
+
+            $sheet->getStyle('A1:G1')->getFont()->getColor()->setARGB(Color::COLOR_WHITE);  //  set white font color for cell A1 to G1
+            $sheet->getStyle('A1:G1')->getFill()->setFillType(Fill::FILL_SOLID);            //  set solid background style for cell A1 to G1
+            $sheet->getStyle('A1:G1')->getFill()->getStartColor()->setARGB('FF0000');       //  set red background color for cell A1 to G1
+            $sheet->getStyle('A1:D4')->getAlignment()->setWrapText(true);                   //  Add text wrap for cell A1 to D4
+
+            $sheet->getRowDimension('1')->setRowHeight(20);                                 //  set row height for row 1
+            $sheet->getRowDimension('2')->setRowHeight(20);                                 //  set row height for row 2
+            $sheet->getRowDimension('3')->setRowHeight(20);                                 //  set row height for row 3
+            $sheet->getRowDimension('4')->setRowHeight(20);                                 //  set row height for row 3
+            $sheet->getRowDimension('5')->setRowHeight(20);                                 //  set row height for row 3
+
+            $sheet->mergeCells('A1:D1');                                                    //  merge cells A1 to I1
+            $sheet->setCellValue('A1', 'Attendance Sheet for BECE');           //  set non editable data to merged cells starting from cell A1
+            $sheet->mergeCells('A2:D2');
+            $sheet->getStyle('A2:z2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true)->applyFromArray($styleArray);                                                    //  merge cells A2 to I2
+            $sheet->setCellValue('A2', 'Ogun State Ministry of Education Science and Technology');              //  set non editable data to merged cells starting from cell A2
+            $sheet->mergeCells('A3:D3');                                                    //  merge cells A3 to I3
+            $sheet->getStyle('A3:d3')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true)->applyFromArray($styleArray);
+            $sheet->setCellValue('A3', 'Attendance Download for Basic Education Certification Examination');              //  set non editable data to merged cells starting from cell A3
+            $sheet->mergeCells('A4:D4');
+            $sheet->getStyle('A4:D4')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true)->applyFromArray($styleArray);
+
+            $sheet->setCellValue('A4', 'SCHOOL NAME :' . ' ' . $sch->school_name . '(' .  $sch->school_code . ')');
+            //  set non editable data to merged cells starting from cell A3
+            $sheet->getStyle('A5:D5')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true)->applyFromArray($styleArray);
+            $sheet->setCellValue('A5', '');
+
+            // $sheet->setCellValue('EE1', 'bece');
+
+            $sheet->setCellValue('A6', '#');
+            $sheet->getColumnDimension('A')->setWidth(4);
+            $sheet->setCellValue('B6', 'Fullname');            //  set cell B6 to non editable header (Form Number)
+            $sheet->getColumnDimension('B')->setWidth(40);       //  set column width for column B
+            $sheet->setCellValue('C6', 'Form Number');              //  set cell C11 to non editable header (Fullname)
+            $sheet->getColumnDimension('C')->setWidth(41);
+
+            // auto generate serial numbers and fill into column A, starting from cell A11
+            $number = 0;
+            for ($cell = 7; $cell <= $row_number; $cell++) {
+                $sheet->setCellValue('A' . $cell, $number += 1);
+            }
+
+
+            // $applicant = $applicant->get()->toArray();
+            // dd($applicant);
+
+            //  auto fill applicants Details to appropriate column
+            for ($cell = 0; $cell <= ($no_of_applicants - 1); $cell++) {
+                $sheet->getStyle('A' . ($cell + 7))->applyFromArray($outlineArray);
+                $sheet->setCellValue('B' . ($cell + 7), $applicant[$cell]->lname . " " . $applicant[$cell]->fname . " " . $applicant[$cell]->mname);               //  auto fill applicant fullname starting from column C
+                $sheet->setCellValue('C' . ($cell + 7), $applicant[$cell]->applicant_number);     //  auto fill applicant Form Number starting from column B
+                $sheet->getStyle('B' . ($cell + 7))->applyFromArray($outlineArray);
+                $sheet->getStyle('C' . ($cell + 7))->applyFromArray($outlineArray);
+                $sheet->setCellValue('FF' . ($cell + 7), $applicant[$cell]->id);          //  auto fill student uuid starting from column M
+            }
+
+            $writer = new Xlsx($spreadsheet);       // instantiate the writer class to identify data as a spreadsheet
+
+            //     set header info
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-disposition: attachment; filename=hello world.xlsx');
+            header('Cache-Control: max-age=0');
+
+            if (ob_get_contents())
+                ob_end_clean();
+
+            //  return spreadsheet to the client side for download
+            return $writer->save('php://output');
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+    }
 
 
     public function upload_bece_result(Request $request)

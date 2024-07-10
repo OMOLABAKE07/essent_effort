@@ -853,7 +853,7 @@ export default {
         this.filters.school_id = this.schoolId;
       }
       axios({
-        url: "/core/users/students/download_student_details",
+        url: "/students/download_student_details",
         method: "post",
         data: {
           filters: this.filters,

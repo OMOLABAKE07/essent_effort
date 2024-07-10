@@ -124,12 +124,16 @@
           <i class="header-icon lnr-apartment mr-3 text-muted opacity-6"></i>
           School Quota Information
 
-          <span class="position-absolute" style="right: 1%" v-if="$page.props.auth.user.user_type_id == 1">
+          <span
+            class="position-absolute"
+            style="right: 1%"
+            v-if="$page.props.auth.user.user_type_id == 1"
+          >
             <button class="btn btn-info ml-2" @click="downloadCSV()">
               Download CSV
             </button>
             <button class="btn btn-primary" @click="print()">
-              <i class="fa fa-print" ></i> Print
+              <i class="fa fa-print"></i> Print
             </button>
           </span>
         </div>
@@ -308,72 +312,76 @@
                 </tr>
               </tbody>
             </table>
-          <vue-easy-print tableShow ref="easyPrint" v-if="schools_data_print.length">
-            <table class="table table-bordered table-striped table-hover m-2">
-              <thead>
-                <tr>
-                  <th width="5%">#</th>
-                  <th width="60%">School Details</th>
-                  <th width="10%" class="text-center">Quota</th>
-                  <th width="10%" class="text-center">Total Placed</th>
-                  <th width="10%" class="text-center">Remaining Quota</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="(sch, ind) in schools_data_print" :key="ind">
-                  <td>{{ ind + 1 }}</td>
-                  <td>
-                    <div class="widget-content p-0">
-                      <div class="widget-content-wrapper">
-                        <div class="widget-content-left mr-3">
-                          <img
-                            width="42"
-                            height="50"
-                            :src="sch.school_logo"
-                            alt=""
-                            class="rounded"
-                          />
-                        </div>
-                        <div class="widget-content-left">
-                          <div class="widget-heading">
-                            {{ sch.school_name }} {{ sch.lga.lganame }}
+            <vue-easy-print
+              tableShow
+              ref="easyPrint"
+              v-if="schools_data_print.length"
+            >
+              <table class="table table-bordered table-striped table-hover m-2">
+                <thead>
+                  <tr>
+                    <th width="5%">#</th>
+                    <th width="60%">School Details</th>
+                    <th width="10%" class="text-center">Quota</th>
+                    <th width="10%" class="text-center">Total Placed</th>
+                    <th width="10%" class="text-center">Remaining Quota</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(sch, ind) in schools_data_print" :key="ind">
+                    <td>{{ ind + 1 }}</td>
+                    <td>
+                      <div class="widget-content p-0">
+                        <div class="widget-content-wrapper">
+                          <div class="widget-content-left mr-3">
+                            <img
+                              width="42"
+                              height="50"
+                              :src="sch.school_logo"
+                              alt=""
+                              class="rounded"
+                            />
                           </div>
-                          <div class="widget-subheading">
-                            {{ sch.school_category }} ({{
-                              sch.school_category
-                            }})
+                          <div class="widget-content-left">
+                            <div class="widget-heading">
+                              {{ sch.school_name }} {{ sch.lga.lganame }}
+                            </div>
+                            <div class="widget-subheading">
+                              {{ sch.school_category }} ({{
+                                sch.school_category
+                              }})
+                            </div>
                           </div>
-                        </div>
-                        <div class="widget-content-right">
-                          <div class="badge badge-danger">
-                            {{ sch.school_code }}
-                          </div>
-                          <div
-                            class="widget-content-left"
-                            v-if="sch.longitude && sch.latitude"
-                          >
-                            <inertia-link :href="'/location/' + sch.schid">
-                              <span
-                                class="fa fa-map-marker fa-2x"
-                                title="View Location Google Map"
-                              ></span>
-                            </inertia-link>
+                          <div class="widget-content-right">
+                            <div class="badge badge-danger">
+                              {{ sch.school_code }}
+                            </div>
+                            <div
+                              class="widget-content-left"
+                              v-if="sch.longitude && sch.latitude"
+                            >
+                              <inertia-link :href="'/location/' + sch.schid">
+                                <span
+                                  class="fa fa-map-marker fa-2x"
+                                  title="View Location Google Map"
+                                ></span>
+                              </inertia-link>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  </td>
-                  <th class="table-info text-center">{{ sch.quota }}</th>
-                  <th class="table-success text-center">
-                    {{ sch.tot_placed }}
-                  </th>
-                  <th class="table-warning text-center">
-                    {{ sch.quota - sch.tot_placed }}
-                  </th>
-                </tr>
-              </tbody>
-            </table>
-          </vue-easy-print>
+                    </td>
+                    <th class="table-info text-center">{{ sch.quota }}</th>
+                    <th class="table-success text-center">
+                      {{ sch.tot_placed }}
+                    </th>
+                    <th class="table-warning text-center">
+                      {{ sch.quota - sch.tot_placed }}
+                    </th>
+                  </tr>
+                </tbody>
+              </table>
+            </vue-easy-print>
           </div>
           <div class="alert alert-danger" v-else>
             No record found use the filter to query the needed data.
@@ -452,13 +460,15 @@ export default {
       schools_data: {},
       loading: false,
       current_data: {},
-      schools_data_print:[]
+      schools_data_print: [],
+      analyticsLoading: false,
+      loading_text: "",
     };
   },
   methods: {
-    printDoc(){
-      this.$refs.easyPrint.print()
-      this.schools_data_print=[]
+    printDoc() {
+      this.$refs.easyPrint.print();
+      this.schools_data_print = [];
     },
     print() {
       this.loading = true;
@@ -472,7 +482,7 @@ export default {
         .post(uri, { filters: this.filters })
         .then((res) => {
           this.schools_data_print = res.data.data;
-          this.printDoc()
+          this.printDoc();
         })
         .catch((err) => {
           this.loading = false;
@@ -493,7 +503,7 @@ export default {
         method: "post",
         responseType: "blob",
         data: {
-          filters: this.filters 
+          filters: this.filters,
         },
       })
         .then((response) => {
@@ -504,8 +514,8 @@ export default {
 
           fileLink.setAttribute(
             "download",
-            
-              "School Quota Information.csv"
+
+            "School Quota Information.csv"
           );
           document.body.appendChild(fileLink);
 

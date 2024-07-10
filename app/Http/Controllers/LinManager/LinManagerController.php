@@ -608,6 +608,22 @@ class LinManagerController extends Controller
 				$student_manager_number_last_code = StudentNumberManager::where(['entry_session_id' => $student->session_id, 'school_id' => $sch->id])->first();
 				if (!is_null($student_manager_number_last_code)) {
 
+					$new_code = intval($student_manager_number_last_code->last_generated_code) + 2;
+					$student_manager_number_last_code->last_generated_code = sprintf('%04d', $new_code);
+
+					$student_manager_number_last_code->save();
+				}
+				$this->performApproveDuplicate($student, $sch);
+			} else {
+				return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
+			}
+		}
+	}
+	public function performApproveDuplicate($student, $sch)
+	{
+		try {
+			$apistatus = false;
+
 					$new_code = intval($student_manager_number_last_code->last_generated_code) + 5;
 					$student_manager_number_last_code->last_generated_code = sprintf('%04d', $new_code);
 
@@ -618,43 +634,23 @@ class LinManagerController extends Controller
 
 				return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
 			}
-		}
-	}
-	public function performApproveDuplicate($student, $sch)
-	{
-		$apistatus = false;
 
-		if (!empty($student->api_uuid)) {
-			$check_webhook = SchoolWebhook::where(['school_code' => $student->school_code, 'type' => 'lin_generation'])->first();
-			if (empty($check_webhook)) {
-				return response()->json(['message' => 'Please set your webhook url'], 500);
-			}
-			$apistatus = true;
-		}
-
-		$activeSesTerm = getActiveSessionTerm()->id;
-		$user = User::create([
-			'fname' => $student->fname,
-			'lname' => $student->lname,
-			'mname' => $student->mname,
-			'sex' => $student->sex,
-			'image' =>   $student->image,
-			'dob' => $student->dob,
-			'lga_id' => $student->lga_id,
-			'address' => $student->address,
-			'email_verified_at' => Carbon::now(),
-			'password' => Hash::make('12345678'),
-			'user_type_id' => 4
-		]);
-		Student::create([
-			'user_id' => $user->id,
-			'status' => 'active',
-			'school_id' => $sch->id,
-			'entry_session_id' => $student->session_id,
-			'profile_completed' => 'no'
-		]);
-		if ($student->class_school_id) {
-			$registration = Registration::create([
+			$activeSesTerm = getActiveSessionTerm()->id;
+			DB::beginTransaction();
+			$user = User::create([
+				'fname' => $student->fname,
+				'lname' => $student->lname,
+				'mname' => $student->mname,
+				'sex' => $student->sex,
+				'image' =>   $student->image,
+				'dob' => $student->dob,
+				'lga_id' => $student->lga_id,
+				'address' => $student->address,
+				'email_verified_at' => Carbon::now(),
+				'password' => Hash::make('12345678'),
+				'user_type_id' => 4
+			]);
+			$created_student = Student::create([
 				'user_id' => $user->id,
 				'school_id' => $sch->id,
 				'class_school_id' => $student->class_school_id,
@@ -721,7 +717,6 @@ class LinManagerController extends Controller
 				return response()->json(['status' => false, 'message' => $e->getMessage()]);
 			}
 		}
-		return response()->json(['status' => true, 'message' => 'Action Sucessfull', 'data' => $lin_request->refresh()]);
 	}
 
 

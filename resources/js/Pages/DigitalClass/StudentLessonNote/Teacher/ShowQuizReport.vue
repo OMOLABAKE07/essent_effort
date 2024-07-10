@@ -336,7 +336,6 @@ export default {
       }
       this.Loading = true;
       this.selectedWeekId = ind !== undefined ? ind : weekId;
-      // this.topic = localTopic;
 
       axios
         .get(`/digital_class/teacher_lesson_note/get_quiz_assesment/${weekId}/${topic}`, {
@@ -418,6 +417,7 @@ export default {
   mounted() {
     this.loadWeekTopics();
     // this.getQuestions()
+    console.log(this.topic_reference_id);
   },
 
   watch: {},

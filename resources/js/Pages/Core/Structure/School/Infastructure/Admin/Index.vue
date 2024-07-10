@@ -29,7 +29,14 @@
         </b-card>
       </div>
 
-      <div class="col-md-12" v-if="currentTab === 'tab2'">
+      <div
+        class="col-md-12"
+        v-if="
+          currentTab == 'tab2' &&
+          $page.props.auth.user.user_type_id == 1 &&
+          $page.props.auth.user.ministry_staff.staff_type != 'zonal'
+        "
+      >
         <b-card class="mb-3" no-body>
           <template v-slot:title></template>
           <div class="row">
@@ -90,35 +97,51 @@ export default {
     Graphical,
   },
   layout: (h, page) => h(Main, [page]),
-  data: () => ({
-    heading: "Schools Infrastructure Data ",
-    subheading: "",
-    icon: "pe-7s-study icon-gradient bg-ripe-malin",
-
-    tabs: [
-      {
-        title:
-          '<i class="badge badge-pill badge-primary">1.</i>  Infrastructure Analysis.',
-        value: "tab1",
-        disabled: false,
-      },
-      {
-        title:
-          '<i class="badge badge-pill badge-primary">2.</i>  Infrastructure Report.',
-        value: "tab2",
-        disabled: false,
-      },
-    ],
-    currentTab: "tab1",
-  }),
+  data() {
+    return {
+      heading: "Schools Infrastructure Data",
+      subheading: "",
+      icon: "pe-7s-study icon-gradient bg-ripe-malin",
+      currentTab: "tab1",
+    };
+  },
+  computed: {
+    tabs() {
+      let tabs = [
+        {
+          title:
+            '<i class="badge badge-pill badge-primary">1.</i> Infrastructure Analysis.',
+          value: "tab1",
+          disabled: false,
+        },
+      ];
+      if (
+        this.$page.props.auth.user.user_type_id == 1 &&
+        this.$page.props.auth.user.ministry_staff.staff_type != "zonal"
+      ) {
+        tabs.push({
+          title:
+            '<i class="badge badge-pill badge-primary">2.</i> Infrastructure Report.',
+          value: "tab2",
+          disabled: false,
+        });
+      }
+      return tabs;
+    },
+  },
   methods: {
     handleClick(newTab) {
       var tab = newTab.replace("tab", "");
       if (tab == "1") {
         this.currentTab = newTab;
       }
-      if (tab == "2") {
-        this.currentTab = newTab;
+      if (
+        this.$page.props.auth.user.user_type_id == 1 &&
+        this.$page.props.auth.user.ministry_staff.staff_type != "zonal"
+      ) {
+        if (tab == "2") {
+          this.currentTab = newTab;
+        }
       }
     },
   },

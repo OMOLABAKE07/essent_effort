@@ -149,6 +149,7 @@
                       </span>
                     </div>
                   </div>
+
                 </div>
                 <div class="card-body">
                   <div class="row mt-lg-2 mt-2 mt-sm-1">
@@ -227,7 +228,7 @@
                         <div class="card-body card_hover">
                           <div v-if="topics[0].totalQuizCount > 0">
                             <inertia-link
-                              :href="`/digital_class/teacher_lesson_note/show_quiz_report/?weekId=${topics[0].subtopics[0].weekId}&sessTermId=${filter.sessTermId}&classDescId=${filter.classDescId}&progId=${filter.progId}&progId=${filter.progId}&subjectId=${filter.subjectId}&topic=${topic.topic}`"
+                              :href="`/digital_class/teacher_lesson_note/show_quiz_report/?weekId=${topics[0].subtopics[0].weekId}&sessTermId=${filter.sessTermId}&classDescId=${filter.classDescId}&progId=${filter.progId}&progId=${filter.progId}&subjectId=${filter.subjectId}&topic_reference_id=${topic.topic_reference_id}`"
                               style="text-decoration: none;">
                               <div class="row">
                                 <div class="ml-2 mb-3" style="background-color: #0a6914 !important;
@@ -325,7 +326,7 @@
 
           </div>
         </div>
-        
+
       </div>
     </transition>
   </div>
@@ -481,7 +482,6 @@ export default {
     },
 
     getSubject() {
-      // this.filter.subjectId = "";
       this.getSubjectLoading = true;
       axios
         .get("/digital_class/teacher_lesson_note/get_programme_subject/" + this.filter.progId)
@@ -557,7 +557,7 @@ export default {
     fetchTopicSubtopic(data) {
       const topics = [];
       data.forEach(item => {
-        const existingTopic = topics.find(topic => topic.topic === item.topic);
+        const existingTopic = topics.find(topic => topic.topic_reference_id === item.topic_reference_id);
         if (existingTopic) {
           existingTopic.subtopics.push({
             subtopic: item.subtopic,
@@ -571,6 +571,7 @@ export default {
         } else {
           topics.push({
             topic: item.topic,
+            topic_reference_id: item.topic_reference_id,
             showLessonNotes: false,
             subtopics: [{
               subtopic: item.subtopic,
