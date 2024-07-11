@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class QuizAnswer extends Model
 {
     use HasFactory;
+    protected $guarded = [];
 
     public function quizQuestion()
     {
