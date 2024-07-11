@@ -634,31 +634,29 @@ export default {
     endCallBack(event) {
       this.endExam();
     },
+   
     endExam() {
-      console.log(this.weekId, 1233);
-
       this.saveTime();
+
       var formData = new Form({
         id: this.quiz.id,
         start: this.startTime,
         end: this.endTime,
         week_id: this.weekId,
       });
+
       formData
         .post("/digital_class/student_lesson_note/endExam")
         .then((res) => {
-          toastr["success"]("Success", "Success");
+          toastr.success("Success", "Success");
           eventBus.$emit("exam-ended", res.data);
           this.$inertia.visit(
-            "/digital_class/student_lesson_note/completed/" +
-            this.quiz.id +
-            "/" +
-            this.$page.props.auth.user.id +
-            "/" +
-            this.weekId
-          ); /////to display report component
+            `/digital_class/student_lesson_note/completed/${this.quiz.id}/${this.$page.props.auth.user.id}/${this.weekId}`
+          );
         })
         .catch((err) => {
+          // Handle the error appropriately
+          console.error("Error:", err);
           // this.$swal("Error", "Errorrrrr", "error");
         });
     },

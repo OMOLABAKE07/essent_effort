@@ -481,7 +481,6 @@ class LMSController extends Controller
         $answer->chosen_opton = $chosen_opt;
         $answer->correct_opton = $ans;
         $answer->week_id = $week_id;
-
         $answer->save();
         return response()->json(['success' => 'Answer saved successfully'], 200);
     }

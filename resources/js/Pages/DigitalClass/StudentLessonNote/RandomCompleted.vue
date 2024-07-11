@@ -77,8 +77,8 @@
                                 line-height: 20px;
                                 border-right: 1px solid #000; 
                               " class="assessment">
-                                {{ Number((Number(totalCorrectAnswerSum) / questionCount) * 100) }}%
-                                <p style="font-size: 10px;">Correct</p>
+                                {{ Number((Number(totalCorrectAnswerSum) / SumtotalExpectedMark) * 100) }}%
+                                <p style="font-size: 10px;">Score</p>
                               </div>
                             </div>
                             <div class="pl-2">
@@ -98,7 +98,7 @@
                                 color: #544e4e;
                                 line-height: 20px;
                               " class="assessment">
-                                {{ Number(totalCorrectAnswerSum) }}
+                                {{ Number(SumOftotalCorrectAnswer) }}
                                 <p style="font-size: 10px;">Correct</p>
                               </div>
                             </div>
@@ -109,7 +109,7 @@
                   </div>
                   <div class="card-body bg-gray px-md-5 px-sm-1">
                     <div class="main p-3">
-                      <div v-if="Number((Number(totalCorrectAnswerSum) / questionCount) * 100) < 50"
+                      <div v-if="Number((Number(totalCorrectAnswerSum) / SumtotalExpectedMark) * 100) < 50"
                         class="body-div mt-3" style="
                                 background-color: #f8f8f8;
                                 text-align: center;
@@ -310,7 +310,9 @@
         examinedData: Object | Array,
         questionCount: Number,
         totalMark: Number,
-        totalCorrectAnswerSum: Number
+        totalCorrectAnswerSum: Number,
+        SumOftotalCorrectAnswer:Number,
+        SumtotalExpectedMark: Number
     },
     components: {
       PageTitle,
