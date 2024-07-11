@@ -16,8 +16,7 @@ class CreateQuizAnswersTable extends Migration
         Schema::create('quiz_answers', function (Blueprint $table) {
             $table->id();
             $table->foreignId('quiz_question_id')->references('id')->on('quiz_questions');
-            $table->uuid('user_id');
-            $table->foreign('user_id')->references('id')->on('users');
+            $table->string('user_id');
             $table->string('chosen_opton');
             $table->string('correct_opton');
             $table->timestamps();
