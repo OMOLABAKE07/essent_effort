@@ -960,6 +960,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
         Route::prefix('/lesson_note')->name('lesson_note.')->group(function () {
+            Route::post('/record-visit', [LessonNoteController::class, 'recordVisit'])->name('quiz.record-visit');
             Route::get('/', [LessonNoteController::class, 'index'])->name('index')->middleware('ensure_user_has_permission:digital_class.lesson_note.index');
             Route::get('rating/get', [LessonNoteController::class, 'get_rating_categories'])->name('rating.get');
             Route::get('/classroom', [LessonNoteController::class, 'classroom'])->name('classroom.index')->middleware('ensure_user_has_permission:digital_class.lesson_note.content.join_class');
