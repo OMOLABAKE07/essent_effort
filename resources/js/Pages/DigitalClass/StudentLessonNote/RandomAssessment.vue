@@ -370,7 +370,7 @@ export default {
         week_id: this.week_id
       });
       
-      formData.post('/digital_class/student_lesson_note/endExamRandom')
+      formData.post('/digital_class/student_lesson_note/weekly_endExam')
         .then((res) => {
           toastr["success"]("Success", "Success");
           eventBus.$emit('exam-ended', res.data);

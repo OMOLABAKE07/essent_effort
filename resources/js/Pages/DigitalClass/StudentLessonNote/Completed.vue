@@ -144,8 +144,8 @@
                               line-height: 20px;
                               border-right: 1px solid #000; 
                             " class="assessment">
-                              {{ Number((Number(examinedData.total_correct_answer) / questionCount) * 100) }}%
-                              <p style="font-size: 10px;">Correct</p>
+                              {{ Number((Number(examinedData.score) / examinedData.total_expected_mark) * 100) }}%
+                              <p style="font-size: 10px;">Score</p>
                             </div>
                           </div>
                           <div class="pl-2">
@@ -176,7 +176,7 @@
                 </div>
                 <div class="card-body bg-gray px-md-5 px-sm-1">
                   <div class="main p-3">
-                    <div v-if="Number((Number(examinedData.total_correct_answer) / questionCount) * 100) < 50"
+                    <div v-if="Number((Number(examinedData.score) / examinedData.total_expected_mark) * 100) < 50"
                       class="body-div mt-3" style="
                               background-color: #f8f8f8;
                               text-align: center;
@@ -288,7 +288,7 @@
                                 <!-- </inertia-link> -->
                               </button>
                             </div>
-                            <div class="col-md-6" v-if="((Number(examinedData.total_correct_answer) / questionCount) * 100) < 70">
+                            <div class="col-md-6" v-if="((Number(examinedData.score) / examinedData.total_expected_mark) * 100) < 70">
                               <inertia-link
                                 :href="`/digital_class/student_lesson_note/retake_student_assessment/` + quizData.scheme_of_work_id">
                                 <button class="p-2" style="

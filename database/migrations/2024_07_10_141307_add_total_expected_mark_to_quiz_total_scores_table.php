@@ -15,6 +15,8 @@ class AddTotalExpectedMarkToQuizTotalScoresTable extends Migration
     {
         Schema::table('quiz_total_scores', function (Blueprint $table) {
             $table->string('total_expected_mark')->nullable()->after('total_correct_answer');
+            $table->enum('quiz_type', ['main_quiz', 'retake_quiz', 'weekly_quiz'])->nullable()->after('total_correct_answer');
+            
         });
     }
 
@@ -27,6 +29,8 @@ class AddTotalExpectedMarkToQuizTotalScoresTable extends Migration
     {
         Schema::table('quiz_total_scores', function (Blueprint $table) {
             $table->string('total_expected_mark')->nullable()->after('total_correct_answer');
+            $table->enum('quiz_type', ['main_quiz', 'retake_quiz', 'weekly_quiz'])->nullable()->after('total_correct_answer');
+
         });
     }
 }

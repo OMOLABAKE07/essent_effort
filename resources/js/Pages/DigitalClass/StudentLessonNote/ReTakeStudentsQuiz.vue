@@ -422,6 +422,7 @@ Vue.component('jw-pagination', JwPagination);
 export default {
     props: {
         quizProp: Object,
+        quizAnalytics: Array
     },
     components: {
         PageTitle,
@@ -619,28 +620,61 @@ export default {
                     // this.$swal("Error", "Errorrrrr", "error");
                 })
         },
+        // saveAnswer(event) {
+        //     var formData = new Form({
+        //         question: event.question,
+        //         chosen: event.selectedAnswer,
+        //         text: event.answer,
+        //     });
+        //     formData.post('/digital_class/student_lesson_note/saveAnswer')
+        //         .then((res) => {
+        //             if (res.data.chosen_opton == res.data.correct_opton) {
+        //                 toastr["success"]("Correct answer!", "Success");
+        //                 this.correctAnswer = true;
+        //                 this.nextQuestion();
+        //             } else {
+        //                 toastr["error"]("Wrong answer, please try again.", "Error");
+        //                 this.$swal("Wrong answer, please try again.", "Operation Cancelled", "error");
+        //                 this.correctAnswer = false;
+        //             }
+        //             // No need to call getQuiz() unless you want to refresh quiz data
+        //         })
+        //         .catch((err) => {
+        //             // console.error('Error saving answer:', err); // Debugging statement
+        //             this.$swal("Cancelled", "Operation Cancelled", "error");
+        //         });
+        // },
+
+
         saveAnswer(event) {
             var formData = new Form({
                 question: event.question,
                 chosen: event.selectedAnswer,
                 text: event.answer,
             });
+
             formData.post('/digital_class/student_lesson_note/saveAnswer')
                 .then((res) => {
-                    // if (res.data.chosen_opton == res.data.correct_opton) {
-                    //     toastr["success"]("Correct answer!", "Success");
-                        // this.correctAnswer = true;
+                    // Check if the user is a struggle_learner
+                    if (this.quizAnalytics[0] && this.quizAnalytics[0].category_type === 'struggle_learner') {
+                        // Check if the answer is correct
+                        if (res.data.chosen_opton == res.data.correct_opton) {
+                            toastr["success"]("Correct answer!", "Success");
+                            this.correctAnswer = true;
+                            this.nextQuestion();
+                        } else {
+                            toastr["error"]("Wrong answer, please try again.", "Error");
+                            this.$swal("Wrong answer, please try again.", "Operation Cancelled", "error");
+                            this.correctAnswer = false;
+                        }
+                    } else {
+                        // For non-struggle learners, just move to the next question
                         this.nextQuestion();
-                    // } else {
-                        // toastr["error"]("Wrong answer, please try again.", "Error");
-                        // this.$swal("Wrong answer, please try again.", "Operation Cancelled", "error");
-                        // this.correctAnswer = false;
-                    // }
-                    // No need to call getQuiz() unless you want to refresh quiz data
+                    }
                 })
                 .catch((err) => {
-                    // console.error('Error saving answer:', err); // Debugging statement
-                    this.$swal("Cancelled", "Operation Cancelled", "error");
+                    console.error('Error saving answer:', err); // Debugging statement
+                    // Handle the error appropriately, e.g., show an alert
                 });
         },
 
