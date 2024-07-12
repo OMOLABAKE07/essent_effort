@@ -233,8 +233,8 @@
                 <option value="">-- Select Subject --</option>
                 <option
                   v-for="subj in subjects"
-                  :key="subj.id"
-                  :value="subj.id"
+                  :key="subj.sub_id"
+                  :value="subj.sub_id"
                 >
                   {{ subj.subject_name }}
                 </option>
@@ -383,13 +383,7 @@
                                       font-weight: 600;
                                     "
                                   >
-                                    <strong>{{
-                                      (percentage_concept_understand &&
-                                        percentage_concept_understand.top_learners &&
-                                        percentage_concept_understand
-                                          .top_learners.percentage + " % ") ||
-                                      0 + "%"
-                                    }}</strong>
+                                    <strong>{{ top_learner + "%" }}</strong>
                                   </h3>
                                 </div>
                                 <div class="border-bottom mt-2 mb-2">
@@ -409,14 +403,7 @@
                                       font-weight: 600;
                                     "
                                   >
-                                    <strong>{{
-                                      (percentage_concept_understand &&
-                                        percentage_concept_understand.average_learners &&
-                                        percentage_concept_understand
-                                          .average_learners.percentage +
-                                          " % ") ||
-                                      0 + "%"
-                                    }}</strong>
+                                    <strong>{{ avg_learner + "%" }}</strong>
                                   </h3>
                                 </div>
                                 <div class="border-bottom mt-2 mb-2">
@@ -437,14 +424,7 @@
                                     "
                                   >
                                     <strong>
-                                      {{
-                                        (percentage_concept_understand &&
-                                          percentage_concept_understand.struggle_learners &&
-                                          percentage_concept_understand
-                                            .struggle_learners.percentage +
-                                            " % ") ||
-                                        0 + "%"
-                                      }}
+                                      {{ struggle_learner + "%" }}
                                     </strong>
                                   </h3>
                                 </div>
@@ -1012,6 +992,9 @@ export default {
       percentage_retention_rate: {},
       chartKey1: 0,
       chartKey2: 1,
+      top_learner: 0,
+      struggle_learner: 0,
+      avg_learner: 0,
     };
   },
   methods: {
@@ -1027,12 +1010,10 @@ export default {
         .then((res) => {
           this.class_descriptions = res.data.data;
         })
-        .catch((err) => {
-          swal("Error", this.getMessage("failedMessage"), "error");
+        .catch((error) => {
+          this.loading = false;
         })
-        .finally(() => {
-          this.getClassesLoading = false;
-        });
+        .finally(() => (this.getWeekLoading = false));
     },
     getSubject() {
       // this.filter.subjectId = "";
@@ -1081,7 +1062,9 @@ export default {
       axios
         .post(uri, { filters: this.filter })
         .then((res) => {
-          this.percentage_concept_understand = res.data;
+          this.top_learner = res.data.top_percentage;
+          this.struggle_learner = res.data.struggle_percentage;
+          this.avg_learner = res.data.avg_percentage;
         })
         .catch((err) => {
           // swal("Error", this.getMessage('failedMessage'), "error");
@@ -1102,11 +1085,12 @@ export default {
       axios
         .post(uri, { filters: this.filter })
         .then((res) => {
-          this.result_breakdown = res.data;
-          this.chartdata.labels = res && res.data && res.data.topics;
-          this.chartdata.datasets[0].label = "Topics";
+          console.log(res.data, 2333);
+          this.chartdata.labels =
+            res && res.data && res.data.map((item) => item.sub_topic_name);
+          this.chartdata.datasets[0].label = "Rate(%)";
           this.chartdata.datasets[0].data =
-            res && res.data && res.data.passed_percentages;
+            res && res.data && res.data.map((item) => item.concept_score);
           this.chartKey1 += 1;
         })
         .catch((err) => {

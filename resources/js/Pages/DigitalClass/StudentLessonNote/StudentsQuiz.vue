@@ -861,6 +861,7 @@ export default {
         .then((res) => {
           toastr["success"]("Success", "Success");
           eventBus.$emit("exam-ended", res.data);
+          this.removeBlurEventListener();
           this.$inertia.visit(
             "/digital_class/student_lesson_note/completed/" +
               this.quiz.id +
@@ -873,6 +874,9 @@ export default {
         .catch((err) => {
           // this.$swal("Error", "Errorrrrr", "error");
         });
+    },
+    removeBlurEventListener() {
+      window.onblur = null;
     },
     saveAnswer(event) {
       console.log(event, 333);
