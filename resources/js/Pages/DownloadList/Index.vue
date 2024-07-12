@@ -33,7 +33,7 @@
                       <div class="card-body" style="cursor: pointer">
                         <div class="d-flex justify-content-between mt-2 mb-3">
                           <div></div>
-                          <div class="input-group w-25 d-none">
+                          <div class="input-group w-50 d-none">
                             <div class="input-group-prepend">
                               <span class="input-group-text">Filter</span>
                             </div>
@@ -81,7 +81,7 @@
                       <div class="card-body" style="cursor: pointer">
                         <div class="d-flex justify-content-between mt-2 mb-3">
                           <div></div>
-                          <div class="input-group w-25 d-none">
+                          <div class="input-group w-50 d-none">
                             <div class="input-group-prepend">
                               <span class="input-group-text">Filter</span>
                             </div>
@@ -128,7 +128,7 @@
                       <div class="card-body" style="cursor: pointer">
                         <div class="d-flex justify-content-between">
                           <div></div>
-                          <div class="input-group w-25">
+                          <div class="input-group w-50">
                             <div class="input-group-prepend">
                               <span class="input-group-text">Filter</span>
                             </div>
@@ -172,9 +172,9 @@
                       style="height: 90% !important"
                     >
                       <div class="card-body" style="cursor: pointer">
-                        <div class="d-flex justify-content-between">
+                        <div class="d-flex justify-content-between p-0">
                           <div></div>
-                          <div class="input-group w-25">
+                          <div class="input-group w-50">
                             <div class="input-group-prepend">
                               <span class="input-group-text">Filter</span>
                             </div>
