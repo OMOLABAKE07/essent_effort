@@ -222,23 +222,14 @@
                       <div class="col-md-4">
                         <div class="d-flex">
                           <div class="pl-2">
-                            <div
-                              style="
-                                font-size: 15px;
-                                color: #544e4e;
-                                line-height: 20px;
-                                border-right: 1px solid #000;
-                              "
-                              class="assessment"
-                            >
-                              {{
-                                Number(
-                                  (Number(examinedData.score) /
-                                    examinedData.total_expected_mark) *
-                                    100
-                                )
-                              }}%
-                              <p style="font-size: 10px">Score</p>
+                            <div style="
+                              font-size: 15px;
+                              color: #544e4e;
+                              line-height: 20px;
+                              border-right: 1px solid #000; 
+                            " class="assessment">
+                              {{ Number((Number(examinedData.score) / examinedData.total_expected_mark) * 100) }}%
+                              <p style="font-size: 10px;">Score</p>
                             </div>
                           </div>
                           <div class="pl-2">
@@ -275,21 +266,12 @@
                 </div>
                 <div class="card-body bg-gray px-md-5 px-sm-1">
                   <div class="main p-3">
-                    <div
-                      v-if="
-                        Number(
-                          (Number(examinedData.score) /
-                            examinedData.total_expected_mark) *
-                            100
-                        ) < 50
-                      "
-                      class="body-div mt-3"
-                      style="background-color: #f8f8f8; text-align: center"
-                    >
-                      <div
-                        class="card p-md-4"
-                        style="border-top: 4px solid #7db117 !important"
-                      >
+                    <div v-if="Number((Number(examinedData.score) / examinedData.total_expected_mark) * 100) < 50"
+                      class="body-div mt-3" style="
+                              background-color: #f8f8f8;
+                              text-align: center;
+                            ">
+                      <div class="card p-md-4" style="border-top: 4px solid #7db117 !important">
                         <div class="card-body">
                           <div>
                             <img
@@ -421,10 +403,24 @@
                             </div>
                           </div>
                           <div class="row" style="margin-top: 20px !important">
+
                             <div class="col-md-6 mx-auto">
-                              <button
-                                class="p-2"
-                                style="
+
+                              <button class="p-2" style="
+                                background: #7db117 !important;
+                                color: #f8f8f8;
+                                border-radius: 4px;
+                              " @click="proceedToNextLesson">
+                                <!-- <inertia-link
+                                  :href="'/digital_class/student_lesson_note/lesson_content/' + scheme_of_work_id"> -->
+                                PROCEED TO NEXT LESSON <i class="fa fa-arrow-right mr-2"></i>
+                                <!-- </inertia-link> -->
+                              </button>
+                            </div>
+                            <div class="col-md-6" v-if="((Number(examinedData.score) / examinedData.total_expected_mark) * 100) < 70">
+                              <inertia-link
+                                :href="`/digital_class/student_lesson_note/retake_student_assessment/` + quizData.scheme_of_work_id">
+                                <button class="p-2" style="
                                   background: #7db117 !important;
                                   color: #f8f8f8;
                                   border-radius: 4px;

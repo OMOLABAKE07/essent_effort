@@ -910,7 +910,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::get('/get-quiz/{scheme_of_work_id}', [StudentLessonNoteController::class, 'quizForQuizStarted'])->name('student_lesson_note.get_quiz');
             Route::get('/get-quiz-random/{week_id}', [StudentLessonNoteController::class, 'quizForQuizRandom'])->name('student_lesson_note.get_quiz_random');
             Route::post('/endExam', [StudentLessonNoteController::class, 'endExam'])->name('student_lesson_note.endExam');
-            Route::post('/endExamRandom', [StudentLessonNoteController::class, 'endExamRandom'])->name('student_lesson_note.endExamRandom');
+            Route::post('/retake_endExam', [StudentLessonNoteController::class, 'retake_endExam'])->name('student_lesson_note.retake_endExam');
+            Route::post('/weekly_endExam', [StudentLessonNoteController::class, 'weekly_endExam'])->name('student_lesson_note.weekly_endExam');
             Route::post('/saveAnswer', [StudentLessonNoteController::class, 'saveAnswer'])->name('quiz.student.saveAnswer');
             Route::post('/save-reading-mode', [StudentLessonNoteController::class, 'saveReadingMode'])->name('quiz.save-reading-mode');
             Route::post('/record-visit', [StudentLessonNoteController::class, 'recordVisit'])->name('quiz.record-visit');
