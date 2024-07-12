@@ -522,14 +522,18 @@
             $page.props.auth.user.user_type_id == 1 &&
             $page.props.auth.user.ministry_staff.staff_type == 'zonal'
           " -->
+        <!-- v-if="
+            $page.props.auth.roles.includes('zonal_officer') ||
+            $page.props.auth.roles.includes('super_admin') ||
+            $page.props.auth.roles.includes('ministry_staff')
+          " -->
         <button
           type="button"
           class="btn btn-alternate btn-sm"
           @click.prevent="VerfyTeacher()"
           v-if="
-            $page.props.auth.roles.includes('zonal_officer') ||
-            $page.props.auth.roles.includes('super_admin') ||
-            $page.props.auth.roles.includes('ministry_staff')
+            $page.props.auth.user.ministry_staff &&
+            $page.props.auth.user.ministry_staff.staff_type == 'administrative'
           "
         >
           Verify
