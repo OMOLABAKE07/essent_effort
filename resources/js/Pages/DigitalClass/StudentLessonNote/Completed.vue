@@ -1,7 +1,11 @@
 <template>
   <transition name="fade" mode="out-in">
     <div>
-      <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
+      <page-title
+        :heading="heading"
+        :subheading="subheading"
+        :icon="icon"
+      ></page-title>
 
       <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
@@ -11,7 +15,11 @@
       </nav>
 
       <div class="main-card mb-3">
-        <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+        <VueElementLoading
+          :active="loading"
+          spinner="line-scale"
+          color="var(--primary)"
+        />
 
         <div class="row">
           <div class="col-md-8">
@@ -21,7 +29,10 @@
 
             <!-- Button to Toggle -->
             <div class="button-container ml-3">
-              <button @click="toggleContent" class="mobile-toggle-button btn-success btn-sm">
+              <button
+                @click="toggleContent"
+                class="mobile-toggle-button btn-success btn-sm"
+              >
                 Take Assessment
               </button>
             </div>
@@ -35,53 +46,110 @@
               </div>
               <div class="card">
                 <div class="p-3 mt-2">
-                  <div v-for="(week, index) in uniqueWeeks" :key="index" class="mb-4">
-                    <div class="week-heading text-sm ml-2" @click="toggleLessonNotes(index)">
-                      <img src="/images/Vector_icon.png" class="w-5" alt="">
-                      <span style="
-                        font-weight: 800 !important;
-                        font-size: 10px;">
-                        {{ capitalizeLetter(week.week_name) }}: <span style="font-weight: 400;">Outline</span>
+                  <div
+                    v-for="(week, index) in uniqueWeeks"
+                    :key="index"
+                    class="mb-4"
+                  >
+                    <div
+                      class="week-heading text-sm ml-2"
+                      @click="toggleLessonNotes(index)"
+                    >
+                      <img src="/images/Vector_icon.png" class="w-5" alt="" />
+                      <span
+                        style="font-weight: 800 !important; font-size: 10px"
+                      >
+                        {{ capitalizeLetter(week.week_name) }}:
+                        <span style="font-weight: 400">Outline</span>
                       </span>
                       <div class="float-right mr-2">
-
-                        <span class="fa fa-angle-down ml-auto float-right mr-2 mt-2" v-if="activeIndex !== index" style="
-                          font-weight: 800 !important;
-                          font-size: 17px;
-                          ">
+                        <span
+                          class="fa fa-angle-down ml-auto float-right mr-2 mt-2"
+                          v-if="activeIndex !== index"
+                          style="font-weight: 800 !important; font-size: 17px"
+                        >
                         </span>
-                        <span v-else class="fa fa-angle-up ml-auto float-right mr-2 mt-2" style="
-                          font-weight: 800 !important;
-                          font-size: 13px;
-                          ">
+                        <span
+                          v-else
+                          class="fa fa-angle-up ml-auto float-right mr-2 mt-2"
+                          style="font-weight: 800 !important; font-size: 13px"
+                        >
                         </span>
                       </div>
                     </div>
                     <transition name="slide-fade">
-                      <div class="lesson-notes pl-5" v-if="activeIndex === index">
-                        <div v-for="(topic, topicIndex) in week.subtopics" :key="topicIndex">
+                      <div
+                        class="lesson-notes pl-5"
+                        v-if="activeIndex === index"
+                      >
+                        <div
+                          v-for="(topic, topicIndex) in week.subtopics"
+                          :key="topicIndex"
+                        >
                           <div class="topic-heading text-sm ml-2">
                             <span class="week-heading">
-                              Topic: {{ (topic.topic) }}
+                              Topic: {{ topic.topic }}
                             </span>
-                            <div v-for="(sub, subIndex) in topic.subtopics" :key="subIndex"
-                              :class="{ 'active-lesson': subIndex === activeLessonIndex, 'active-bg-color': sub.scheme_of_work_id === quizData.scheme_of_work_id }"
-                              style="border: 1px solid black; cursor: pointer; display: flex; 
-                            justify-content: space-between; margin-bottom: 10px; padding: 0 10px;
-                            padding-top: 10px !important; ">
-                              <div style="flex: 1;">
-                                <span class="mb-2" style="font-size: 13px; font-weight: 800; color: #000000;">
+                            <div
+                              v-for="(sub, subIndex) in topic.subtopics"
+                              :key="subIndex"
+                              :class="{
+                                'active-lesson': subIndex === activeLessonIndex,
+                                'active-bg-color':
+                                  sub.scheme_of_work_id ===
+                                  quizData.scheme_of_work_id,
+                              }"
+                              style="
+                                border: 1px solid black;
+                                cursor: pointer;
+                                display: flex;
+                                justify-content: space-between;
+                                margin-bottom: 10px;
+                                padding: 0 10px;
+                                padding-top: 10px !important;
+                              "
+                            >
+                              <div style="flex: 1">
+                                <span
+                                  class="mb-2"
+                                  style="
+                                    font-size: 13px;
+                                    font-weight: 800;
+                                    color: #000000;
+                                  "
+                                >
                                   Lesson {{ subIndex + 1 }}:
                                 </span>
                                 <div>
-                                  <p class="lesson">{{ capitalizeFirstLetter(sub.subtopic) }}</p>
+                                  <p class="lesson">
+                                    {{ capitalizeFirstLetter(sub.subtopic) }}
+                                  </p>
                                 </div>
                               </div>
-                              <div class="mt-2" style="flex-shrink: 0;"
-                                v-if="sub.scheme_of_work_id === quizData.scheme_of_work_id">
-                                <span class="btn btn-alternate text-white mr-1" v-if="sub.lesson_id != null"
-                                  @click="showLessonModal(sub.scheme_of_work_id, topicIndex, subIndex)"
-                                  style="font-size: 11px; color: black; padding: 4px;">
+                              <div
+                                class="mt-2"
+                                style="flex-shrink: 0"
+                                v-if="
+                                  sub.scheme_of_work_id ===
+                                  quizData.scheme_of_work_id
+                                "
+                              >
+                                <span
+                                  class="btn btn-alternate text-white mr-1"
+                                  v-if="sub.lesson_id != null"
+                                  @click="
+                                    showLessonModal(
+                                      sub.scheme_of_work_id,
+                                      topicIndex,
+                                      subIndex
+                                    )
+                                  "
+                                  style="
+                                    font-size: 11px;
+                                    color: black;
+                                    padding: 4px;
+                                  "
+                                >
                                   <span>View Note</span>
                                 </span>
                                 <!-- <span class="btn btn-primary" v-if="sub.qz_scheme_of_work_id != null"
@@ -92,26 +160,45 @@
                                     <span class="" style="font-size: 11px; color: black;">Take Quiz</span>
                                   </inertia-link>
                                 </span> -->
-                                <template v-if="sub.qz_scheme_of_work_id != null">
-                                  <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === sub.qz_scheme_of_work_id)"
-                                   class="btn btn-secondary p-1" @click="$event.stopPropagation()"
-                                    style="font-size: 11px; color: white; cursor: not-allowed; text-decoration: none;">
-
-                                    <span>Take Quiz
-
-                                    </span>
+                                <template
+                                  v-if="sub.qz_scheme_of_work_id != null"
+                                >
+                                  <span
+                                    v-if="
+                                      quizVisitCount &&
+                                      quizVisitCount.scheme_of_work_id ===
+                                        sub.qz_scheme_of_work_id
+                                    "
+                                    class="btn btn-secondary p-1"
+                                    @click="$event.stopPropagation()"
+                                    style="
+                                      font-size: 11px;
+                                      color: white;
+                                      cursor: not-allowed;
+                                      text-decoration: none;
+                                    "
+                                  >
+                                    <span>Take Quiz </span>
                                   </span>
-                                  <inertia-link v-else class="p-0" style="text-decoration: none;"
-                                    :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id">
-                                    <button class="btn btn-primary form-control p-0" @click="$event.stopPropagation()"
-                                      style="font-size: 11px; color: black;">
-
-                                      <span>Take Quiz
-
-                                      </span>
+                                  <inertia-link
+                                    v-else
+                                    class="p-0"
+                                    style="text-decoration: none"
+                                    :href="
+                                      '/digital_class/student_lesson_note/student_assessment/' +
+                                      sub.scheme_of_work_id +
+                                      '/' +
+                                      sub.week_id
+                                    "
+                                  >
+                                    <button
+                                      class="btn btn-primary form-control p-0"
+                                      @click="$event.stopPropagation()"
+                                      style="font-size: 11px; color: black"
+                                    >
+                                      <span>Take Quiz </span>
                                     </button>
                                   </inertia-link>
-                                  
                                 </template>
                               </div>
                             </div>
@@ -120,7 +207,6 @@
                       </div>
                     </transition>
                   </div>
-
                 </div>
               </div>
             </div>
@@ -131,42 +217,55 @@
                     <div class="row">
                       <div class="col-md-6">
                         <span class="qm mr-3">?</span>
-                        <span class="q-title">
-                          Assessment Completed
-                        </span>
+                        <span class="q-title"> Assessment Completed </span>
                       </div>
                       <div class="col-md-4">
                         <div class="d-flex">
                           <div class="pl-2">
-                            <div style="
-                              font-size: 15px;
-                              color: #544e4e;
-                              line-height: 20px;
-                              border-right: 1px solid #000; 
-                            " class="assessment">
-                              {{ Number((Number(examinedData.total_correct_answer) / questionCount) * 100) }}%
-                              <p style="font-size: 10px;">Correct</p>
+                            <div
+                              style="
+                                font-size: 15px;
+                                color: #544e4e;
+                                line-height: 20px;
+                                border-right: 1px solid #000;
+                              "
+                              class="assessment"
+                            >
+                              {{
+                                Number(
+                                  (Number(examinedData.score) /
+                                    examinedData.total_expected_mark) *
+                                    100
+                                )
+                              }}%
+                              <p style="font-size: 10px">Score</p>
                             </div>
                           </div>
                           <div class="pl-2">
-                            <div style="
-                              font-size: 15px;
-                              color: #544e4e;
-                              line-height: 20px;
-                              border-right: 1px solid #000; 
-                            " class="assessment">
+                            <div
+                              style="
+                                font-size: 15px;
+                                color: #544e4e;
+                                line-height: 20px;
+                                border-right: 1px solid #000;
+                              "
+                              class="assessment"
+                            >
                               {{ questionCount }}
-                              <p style="font-size: 10px;">Questions</p>
+                              <p style="font-size: 10px">Questions</p>
                             </div>
                           </div>
                           <div class="pl-2">
-                            <div style="
-                              font-size: 15px;
-                              color: #544e4e;
-                              line-height: 20px;
-                            " class="assessment">
+                            <div
+                              style="
+                                font-size: 15px;
+                                color: #544e4e;
+                                line-height: 20px;
+                              "
+                              class="assessment"
+                            >
                               {{ Number(examinedData.total_correct_answer) }}
-                              <p style="font-size: 10px;">Correct</p>
+                              <p style="font-size: 10px">Correct</p>
                             </div>
                           </div>
                         </div>
@@ -176,43 +275,70 @@
                 </div>
                 <div class="card-body bg-gray px-md-5 px-sm-1">
                   <div class="main p-3">
-                    <div v-if="Number((Number(examinedData.total_correct_answer) / questionCount) * 100) < 50"
-                      class="body-div mt-3" style="
-                              background-color: #f8f8f8;
-                              text-align: center;
-                            ">
-                      <div class="card p-md-4" style="border-top: 4px solid #7db117 !important">
+                    <div
+                      v-if="
+                        Number(
+                          (Number(examinedData.score) /
+                            examinedData.total_expected_mark) *
+                            100
+                        ) < 50
+                      "
+                      class="body-div mt-3"
+                      style="background-color: #f8f8f8; text-align: center"
+                    >
+                      <div
+                        class="card p-md-4"
+                        style="border-top: 4px solid #7db117 !important"
+                      >
                         <div class="card-body">
                           <div>
-                            <img class="img-fluid" src="/images/dont_give_up.png" alt="" />
+                            <img
+                              class="img-fluid"
+                              src="/images/dont_give_up.png"
+                              alt=""
+                            />
                           </div>
                           <div class="p-md-4 p-sm-1">
                             <div>
-                              <h2 style="
-                                        font-weight: 700;
-                                        color: #000000;
-                                        font-size: 20px;
-                                      ">
+                              <h2
+                                style="
+                                  font-weight: 700;
+                                  color: #000000;
+                                  font-size: 20px;
+                                "
+                              >
                                 Don’t Give Up !!!
                               </h2>
                             </div>
-                            <div style="text-align: center; border: 1px dashed #dbdbdb" class="mt-3 mb-3 p-2">
+                            <div
+                              style="
+                                text-align: center;
+                                border: 1px dashed #dbdbdb;
+                              "
+                              class="mt-3 mb-3 p-2"
+                            >
                               <div>
-                                <h5 class="mb-md-3 text-sm c" style="
-                                  font-weight: 500;
-                                  color: #353333;
-                                  font-size: 15px;
-                                ">
-                                  Take a moment to review the Note again,
-                                  to help you understand the concept.
+                                <h5
+                                  class="mb-md-3 text-sm c"
+                                  style="
+                                    font-weight: 500;
+                                    color: #353333;
+                                    font-size: 15px;
+                                  "
+                                >
+                                  Take a moment to review the Note again, to
+                                  help you understand the concept.
                                 </h5>
-                                <p class="text-sm c" style="
-                                  font-weight: 500;
-                                  color: #353333;
-                                  line-height: 10px;
-                                  font-size: 12px;
-                                  font-style: italic;
-                                ">
+                                <p
+                                  class="text-sm c"
+                                  style="
+                                    font-weight: 500;
+                                    color: #353333;
+                                    line-height: 10px;
+                                    font-size: 12px;
+                                    font-style: italic;
+                                  "
+                                >
                                   Keep Pushing forward and success will be
                                   within reach.
                                 </p>
@@ -222,28 +348,40 @@
                           <div class="row" style="margin-top: 20px !important">
                             <div class="col-md-6">
                               <inertia-link
-                                :href="`/digital_class/student_lesson_note/lesson_content/` + quizData.scheme_of_work_id">
-
-                                <button class="p-2" style="
-                                  background: #7db117 !important;
-                                  color: #f8f8f8;
-                                  border-radius: 4px;
-                                ">
+                                :href="
+                                  `/digital_class/student_lesson_note/lesson_content/` +
+                                  quizData.scheme_of_work_id
+                                "
+                              >
+                                <button
+                                  class="p-2"
+                                  style="
+                                    background: #7db117 !important;
+                                    color: #f8f8f8;
+                                    border-radius: 4px;
+                                  "
+                                >
                                   REVIEW NOTE
                                 </button>
                               </inertia-link>
                             </div>
                             <div class="col-md-6">
                               <inertia-link
-                                :href="`/digital_class/student_lesson_note/retake_student_assessment/` + quizData.scheme_of_work_id">
-                                <button class="p-2" style="
-                                  background: #7db117 !important;
-                                  color: #f8f8f8;
-                                  border-radius: 4px;
-                                ">
+                                :href="
+                                  `/digital_class/student_lesson_note/retake_student_assessment/` +
+                                  quizData.scheme_of_work_id
+                                "
+                              >
+                                <button
+                                  class="p-2"
+                                  style="
+                                    background: #7db117 !important;
+                                    color: #f8f8f8;
+                                    border-radius: 4px;
+                                  "
+                                >
                                   RETAKE ASS.
                                 </button>
-
                               </inertia-link>
                             </div>
                           </div>
@@ -252,53 +390,79 @@
                     </div>
 
                     <!-- /// ard for score higher than 50% -->
-                    <div v-else class="body-div mt-3" style="
-                              background-color: #f8f8f8;
-                              text-align: center;
-                            ">
-                      <div class="card p-md-4" style="border-top: 4px solid #7db117 !important">
+                    <div
+                      v-else
+                      class="body-div mt-3"
+                      style="background-color: #f8f8f8; text-align: center"
+                    >
+                      <div
+                        class="card p-md-4"
+                        style="border-top: 4px solid #7db117 !important"
+                      >
                         <div class="card-body">
                           <div>
-                            <img class="img-fluid" src="/images/well_done.png" alt="" />
+                            <img
+                              class="img-fluid"
+                              src="/images/well_done.png"
+                              alt=""
+                            />
                           </div>
                           <div class="p-md-4 p-sm-1">
                             <div>
-                              <h2 style="
-                                font-weight: 700;
-                                color: #000000;
-                                font-size: 20px;
-                              ">
+                              <h2
+                                style="
+                                  font-weight: 700;
+                                  color: #000000;
+                                  font-size: 20px;
+                                "
+                              >
                                 Great Job {{ $page.props.auth.user.lname }} !!!
                               </h2>
                             </div>
-
                           </div>
                           <div class="row" style="margin-top: 20px !important">
-
-                            <div class="col-md-6">
-
-                              <button class="p-2" style="
-                                background: #7db117 !important;
-                                color: #f8f8f8;
-                                border-radius: 4px;
-                              " @click="proceedToNextLesson">
-                                <!-- <inertia-link
-                                  :href="'/digital_class/student_lesson_note/lesson_content/' + scheme_of_work_id"> -->
-                                PROCEED TO NEXT LESSON <i class="fa fa-arrow-right mr-2"></i>
-                                <!-- </inertia-link> -->
-                              </button>
-                            </div>
-                            <div class="col-md-6">
-                              <inertia-link
-                                :href="`/digital_class/student_lesson_note/retake_student_assessment/` + quizData.scheme_of_work_id">
-                                <button class="p-2" style="
+                            <div class="col-md-6 mx-auto">
+                              <button
+                                class="p-2"
+                                style="
                                   background: #7db117 !important;
                                   color: #f8f8f8;
                                   border-radius: 4px;
-                                ">
+                                "
+                                @click="proceedToNextLesson"
+                              >
+                                <!-- <inertia-link
+                                  :href="'/digital_class/student_lesson_note/lesson_content/' + scheme_of_work_id"> -->
+                                PROCEED TO NEXT LESSON
+                                <i class="fa fa-arrow-right mr-2"></i>
+                                <!-- </inertia-link> -->
+                              </button>
+                            </div>
+                            <div
+                              class="col-md-6"
+                              v-if="
+                                (Number(examinedData.score) /
+                                  examinedData.total_expected_mark) *
+                                  100 <
+                                70
+                              "
+                            >
+                              <inertia-link
+                                :href="
+                                  `/digital_class/student_lesson_note/retake_student_assessment/` +
+                                  quizData.scheme_of_work_id
+                                "
+                              >
+                                <button
+                                  class="p-2"
+                                  style="
+                                    background: #7db117 !important;
+                                    color: #f8f8f8;
+                                    border-radius: 4px;
+                                  "
+                                >
                                   RETAKE ASS.
                                 </button>
-
                               </inertia-link>
                             </div>
                           </div>
@@ -314,8 +478,11 @@
           <div class="col-md-4">
             <div class="card mb-3">
               <div class="p-3 text-center">
-                <div class="btn btn-success py-2 px-5" @click="proceedToNextLesson"
-                  style="font-size: 15px; font-weight: 700;">
+                <div
+                  class="btn btn-success py-2 px-5"
+                  @click="proceedToNextLesson"
+                  style="font-size: 15px; font-weight: 700"
+                >
                   Go to Next Lsson <i class="fa fa-arrow-right mr-2"></i>
                 </div>
               </div>
@@ -329,50 +496,101 @@
               </div>
               <div class="card scroll-area-lg">
                 <div class="p-3 mt-2">
-                  <div v-for="(week, index) in uniqueWeeks" :key="index" class="mb-4">
-                    <div class="week-heading text-sm ml-2" @click="toggleLessonNotes(index)">
-                      <img src="/images/Vector_icon.png" class="w-5" alt="">
-                      <span style="
-                                                font-weight: 800 !important;
-                                                font-size: 12px;">
-                        {{ (week.week_name) }}: <span style="font-weight: 400;">Outline</span>
+                  <div
+                    v-for="(week, index) in uniqueWeeks"
+                    :key="index"
+                    class="mb-4"
+                  >
+                    <div
+                      class="week-heading text-sm ml-2"
+                      @click="toggleLessonNotes(index)"
+                    >
+                      <img src="/images/Vector_icon.png" class="w-5" alt="" />
+                      <span
+                        style="font-weight: 800 !important; font-size: 12px"
+                      >
+                        {{ week.week_name }}:
+                        <span style="font-weight: 400">Outline</span>
                       </span>
-                      <span class="fa fa-angle-down ml-3 mt-1" v-if="activeIndex !== index" style="
-                                                font-weight: 800 !important;
-                                                font-size: 17px;
-                                            ">
+                      <span
+                        class="fa fa-angle-down ml-3 mt-1"
+                        v-if="activeIndex !== index"
+                        style="font-weight: 800 !important; font-size: 17px"
+                      >
                       </span>
-                      <span v-else class="fa fa-angle-up ml-3 mt-1" style="
-                                            font-weight: 800 !important;
-                                            font-size: 13px;
-                                            ">
+                      <span
+                        v-else
+                        class="fa fa-angle-up ml-3 mt-1"
+                        style="font-weight: 800 !important; font-size: 13px"
+                      >
                       </span>
                     </div>
                     <transition name="slide-fade">
-                      <div class="lesson-notes pl-5" v-if="activeIndex === index" style="">
-                        <div v-for="(topic, topicIndex) in week.subtopics" :key="topicIndex">
+                      <div
+                        class="lesson-notes pl-5"
+                        v-if="activeIndex === index"
+                        style=""
+                      >
+                        <div
+                          v-for="(topic, topicIndex) in week.subtopics"
+                          :key="topicIndex"
+                        >
                           <div class="topic-heading text-sm ml-2">
                             <span class="week-heading">
-                              Topic: {{ (topic.topic) }}
+                              Topic: {{ topic.topic }}
                             </span>
-                            <div v-for="(sub, subIndex) in topic.subtopics" :key="subIndex" class="lesson_note_subtopic"
-                              :class="{ 'active-lesson': subIndex === activeLessonIndex, 'active-bg-color': sub.scheme_of_work_id === quizData.scheme_of_work_id }"
-                              style="border: 1px solid black; cursor: pointer; display: flex; 
-                                                            justify-content: space-between; margin-bottom: 10px; padding: 0 10px;
-                                                            padding-top: 10px !important;">
-                              <div style="flex: 1;">
-                                <span class="mb-2" style="font-size: 13px; font-weight: 800; color: #000000;">
+                            <div
+                              v-for="(sub, subIndex) in topic.subtopics"
+                              :key="subIndex"
+                              class="lesson_note_subtopic"
+                              :class="{
+                                'active-lesson': subIndex === activeLessonIndex,
+                                'active-bg-color':
+                                  sub.scheme_of_work_id ===
+                                  quizData.scheme_of_work_id,
+                              }"
+                              style="
+                                border: 1px solid black;
+                                cursor: pointer;
+                                display: flex;
+                                justify-content: space-between;
+                                margin-bottom: 10px;
+                                padding: 0 10px;
+                                padding-top: 10px !important;
+                              "
+                            >
+                              <div style="flex: 1">
+                                <span
+                                  class="mb-2"
+                                  style="
+                                    font-size: 13px;
+                                    font-weight: 800;
+                                    color: #000000;
+                                  "
+                                >
                                   Lesson {{ subIndex + 1 }}:
                                 </span>
                                 <div>
-                                  <p class="lesson">{{ (sub.subtopic)
-                                    }}</p>
+                                  <p class="lesson">{{ sub.subtopic }}</p>
                                 </div>
                               </div>
-                              <div class="mt-2" style="flex-shrink: 0;">
-                                <span class="btn btn-alternate text-white mr-1" v-if="sub.lesson_id != null"
-                                  @click="showLessonModal(sub.scheme_of_work_id, topicIndex, subIndex)"
-                                  style="font-size: 11px; color: black; padding: 4px;">
+                              <div class="mt-2" style="flex-shrink: 0">
+                                <span
+                                  class="btn btn-alternate text-white mr-1"
+                                  v-if="sub.lesson_id != null"
+                                  @click="
+                                    showLessonModal(
+                                      sub.scheme_of_work_id,
+                                      topicIndex,
+                                      subIndex
+                                    )
+                                  "
+                                  style="
+                                    font-size: 11px;
+                                    color: black;
+                                    padding: 4px;
+                                  "
+                                >
                                   <span>View Note </span>
                                 </span>
                                 <!-- <span class="btn btn-primary" v-if="sub.qz_scheme_of_work_id != null"
@@ -385,18 +603,44 @@
                                   </inertia-link>
                                 </span> -->
                                 <span v-if="sub.qz_scheme_of_work_id != null">
-                                  <span v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === sub.qz_scheme_of_work_id)">
-                                    <span class="btn btn-secondary" style="cursor: not-allowed; text-decoration: none;">
-                                      <span class="py-0 px-1" style="font-size: 11px; color: black;">Take
-                                        Quiz</span>
+                                  <span
+                                    v-if="
+                                      quizVisitCount &&
+                                      quizVisitCount.scheme_of_work_id ===
+                                        sub.qz_scheme_of_work_id
+                                    "
+                                  >
+                                    <span
+                                      class="btn btn-secondary"
+                                      style="
+                                        cursor: not-allowed;
+                                        text-decoration: none;
+                                      "
+                                    >
+                                      <span
+                                        class="py-0 px-1"
+                                        style="font-size: 11px; color: black"
+                                        >Take Quiz</span
+                                      >
                                     </span>
                                   </span>
-                                  <inertia-link v-else class="btn btn-primary" style="text-decoration: none;"
-                                    :href="'/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id">
-                                    <span class="py-0 px-1" style="font-size: 11px; color: black;">Take
-                                      Quiz</span>
+                                  <inertia-link
+                                    v-else
+                                    class="btn btn-primary"
+                                    style="text-decoration: none"
+                                    :href="
+                                      '/digital_class/student_lesson_note/student_assessment/' +
+                                      sub.scheme_of_work_id +
+                                      '/' +
+                                      sub.week_id
+                                    "
+                                  >
+                                    <span
+                                      class="py-0 px-1"
+                                      style="font-size: 11px; color: black"
+                                      >Take Quiz</span
+                                    >
                                   </inertia-link>
-
                                 </span>
                               </div>
                             </div>
@@ -405,46 +649,78 @@
                       </div>
                     </transition>
                   </div>
-
                 </div>
               </div>
             </div>
           </div>
-
         </div>
 
-
         <div class="">
-          <b-modal class="custom-modal" v-model="showModal" hide-footer :no-close-on-backdrop="true" hide-header
-            :hide-header-close="true">
+          <b-modal
+            class="custom-modal"
+            v-model="showModal"
+            hide-footer
+            :no-close-on-backdrop="true"
+            hide-header
+            :hide-header-close="true"
+          >
             <div class="popup">
-              <div class="alert show " role="alert" id="alert">
-                <div class=" mt-4">
-                  <i class="fa fa-times-circle-o" aria-hidden="true" @click="dismiss"></i>
+              <div class="alert show" role="alert" id="alert">
+                <div class="mt-4">
+                  <i
+                    class="fa fa-times-circle-o"
+                    aria-hidden="true"
+                    @click="dismiss"
+                  ></i>
                   <div class="px-md-5 pt-md-3">
-                    <h3 class="text-center" style="font-size: 25px; font-weight: 800;">Learning Outcome:
+                    <h3
+                      class="text-center"
+                      style="font-size: 25px; font-weight: 800"
+                    >
+                      Learning Outcome:
                     </h3>
-                    <div class="d-flex" style="position: relative;">
+                    <div class="d-flex" style="position: relative">
                       <div>
-                        <img src="/images/emoji_Hi.png" class="image-fluid" alt="">
+                        <img
+                          src="/images/emoji_Hi.png"
+                          class="image-fluid"
+                          alt=""
+                        />
                       </div>
-                      <h3 style="font-size: 20px; top: 38px; left: 94px; font-weight: 700; position: absolute;">
-                        {{ userName }} ...</h3>
+                      <h3
+                        style="
+                          font-size: 20px;
+                          top: 38px;
+                          left: 94px;
+                          font-weight: 700;
+                          position: absolute;
+                        "
+                      >
+                        {{ userName }} ...
+                      </h3>
                     </div>
-                    <div style="margin-left: 50px;">
-                      <p class="mt-3" style="font-size: 15px; font-weight: 700px;">By the end of this
-                        lesson, You should be able to:</p>
+                    <div style="margin-left: 50px">
+                      <p
+                        class="mt-3"
+                        style="font-size: 15px; font-weight: 700px"
+                      >
+                        By the end of this lesson, You should be able to:
+                      </p>
                       <ul>
-                        <li> {{ selectedLearningObjective }}</li>
+                        <li>{{ selectedLearningObjective }}</li>
                       </ul>
                       <p>Let's get started</p>
                     </div>
                     <div class="text-center">
-                      <inertia-link :href="'/digital_class/student_lesson_note/lesson_content/' + schemeOfWorkId"
-                        @click="handleInertiaLink" class="btn btn-success text-white">Let's Get
-                        Started
-                        Now</inertia-link>
-
+                      <inertia-link
+                        :href="
+                          '/digital_class/student_lesson_note/lesson_content/' +
+                          schemeOfWorkId
+                        "
+                        @click="handleInertiaLink"
+                        class="btn btn-success text-white"
+                        >Let's Get Started Now</inertia-link
+                      >
                     </div>
                   </div>
                 </div>
@@ -452,7 +728,6 @@
             </div>
           </b-modal>
         </div>
-
       </div>
     </div>
   </transition>
@@ -528,9 +803,9 @@ export default {
       subjectLesson: [],
       subId: this.$page.props.quizData.subject_id,
       userName: this.$page.props.auth.user.lname,
-      schemeOfWorkId: '',
+      schemeOfWorkId: "",
       currentLessonIndex: 0,
-      quizVisitCount: 0
+      quizVisitCount: 0,
     };
   },
   metaInfo() {
@@ -539,19 +814,18 @@ export default {
     };
   },
   methods: {
-
-
     proceedToNextLesson() {
       // Find the index of the current lesson in the subjectLesson array
       const currentIndex = this.subjectLesson.findIndex(
-        lesson => lesson.scheme_of_work_id === this.quizData.scheme_of_work_id
+        (lesson) => lesson.scheme_of_work_id === this.quizData.scheme_of_work_id
       );
 
       // Check if there is a next lesson
       if (currentIndex < this.subjectLesson.length - 1) {
         // Start from the next lesson
         for (let i = currentIndex + 1; i < this.subjectLesson.length; i++) {
-          const nextLessonSchemeOfWorkId = this.subjectLesson[i].scheme_of_work_id;
+          const nextLessonSchemeOfWorkId =
+            this.subjectLesson[i].scheme_of_work_id;
 
           // Check if the next lesson's scheme_of_work_id is different from the current one
           if (nextLessonSchemeOfWorkId !== this.quizData.scheme_of_work_id) {
@@ -574,8 +848,7 @@ export default {
 
     goBack() {
       window.onpopstate = (event) => {
-
-        const newUrl = '/digital_class/student_lesson_note/';
+        const newUrl = "/digital_class/student_lesson_note/";
         window.history.replaceState({}, document.title, newUrl);
         this.$inertia.visit(newUrl);
       };
@@ -583,24 +856,27 @@ export default {
 
     capitalizeFirstLetter(word) {
       // return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-      if (word && typeof word === 'string' && word.length > 0) {
+      if (word && typeof word === "string" && word.length > 0) {
         return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
       }
-      return '';
+      return "";
     },
     capitalizeLetter(word) {
       return word.toUpperCase();
     },
     dismiss() {
       this.showPopup = false;
-      this.showModal = false
+      this.showModal = false;
     },
     // toggleLessonNotes(index) {
     //   this.weeks[index].showLessonNotes = !this.weeks[index].showLessonNotes;
     // },
     fetchSubjectTopic() {
       this.loading = true;
-      axios.get(`/digital_class/student_lesson_note/subject_assessment/lesson/${this.subId}`)
+      axios
+        .get(
+          `/digital_class/student_lesson_note/subject_assessment/lesson/${this.subId}`
+        )
         .then((response) => {
           this.subjectLesson = response.data[0];
           this.quizVisitCount = response.data[1];
@@ -620,11 +896,13 @@ export default {
     },
     showLessonModal(schemeOfWorkId, topicIndex, subIndex) {
       // Store the learning_objective of the selected subtopic
-      this.selectedLearningObjective = this.uniqueWeeks[this.activeIndex].subtopics[topicIndex].subtopics[subIndex].learning_objective;
+      this.selectedLearningObjective =
+        this.uniqueWeeks[this.activeIndex].subtopics[topicIndex].subtopics[
+          subIndex
+        ].learning_objective;
       this.subIndexs = subIndex + 1;
       // Set the scheme_of_work_id to be used in the link
       this.schemeOfWorkId = schemeOfWorkId;
-
 
       // Show the modal
       this.showModal = true;
@@ -642,7 +920,7 @@ export default {
       }
     },
     handleInertiaLink() {
-      eventBus.$emit('lesson-index-selected', this.subIndexs);
+      eventBus.$emit("lesson-index-selected", this.subIndexs);
       // console.log('Emitted lesson index fron function:', this.subIndexs);
     },
     answer(question, index, answer) {
@@ -658,18 +936,17 @@ export default {
     previous() {
       this.$emit("visitPrevious");
     },
-
   },
   mounted() {
-    this.fetchSubjectTopic(this.subId)
-    this.toggleLessonNotes(0)
+    this.fetchSubjectTopic(this.subId);
+    this.toggleLessonNotes(0);
 
-    window.onpopstate = (event) => {
+    // window.onpopstate = (event) => {
 
-      const newUrl = '/digital_class/student_lesson_note/';
-      window.history.replaceState({}, document.title, newUrl);
-      this.$inertia.visit(newUrl);
-    };
+    //   const newUrl = '/digital_class/student_lesson_note/';
+    //   window.history.replaceState({}, document.title, newUrl);
+    //   this.$inertia.visit(newUrl);
+    // };
 
     // this.examinedData.forEach(examined => {
     //   if (examined.mname == null) {
@@ -687,41 +964,17 @@ export default {
   },
 
   computed: {
-
-    // uniqueWeeks() {
-    //   if (!this.subjectLesson || !this.subjectLesson.length) {
-    //     return [];
-    //   }
-    //   const uniqueWeeks = [];
-    //   this.subjectLesson.forEach(sub => {
-    //     const existingWeek = uniqueWeeks.find(week => week.week_name === sub.week_name);
-    //     if (existingWeek) {
-    //       existingWeek.subtopics.push({
-    //         ...sub,
-    //         learning_objective: sub.learning_objective,
-
-    //       });
-    //     } else {
-    //       uniqueWeeks.push({
-    //         week_name: sub.week_name,
-    //         subtopics: [{
-    //           ...sub,
-    //           learning_objective: sub.learning_objective,
-
-    //         }],
-    //         topic: sub.topic
-    //       });
-    //     }
-    //   });
-    //   return uniqueWeeks;
-    // }
     uniqueWeeks() {
       // Modify your uniqueWeeks computation to group by week and then by topic
       const uniqueWeeks = [];
-      this.subjectLesson.forEach(sub => {
-        const existingWeek = uniqueWeeks.find(week => week.week_name === sub.week_name);
+      this.subjectLesson.forEach((sub) => {
+        const existingWeek = uniqueWeeks.find(
+          (week) => week.week_name === sub.week_name
+        );
         if (existingWeek) {
-          const existingTopic = existingWeek.subtopics.find(topic => topic.topic === sub.topic);
+          const existingTopic = existingWeek.subtopics.find(
+            (topic) => topic.topic === sub.topic
+          );
           if (existingTopic) {
             existingTopic.subtopics.push({
               ...sub,
@@ -730,22 +983,28 @@ export default {
           } else {
             existingWeek.subtopics.push({
               topic: sub.topic,
-              subtopics: [{
-                ...sub,
-                learning_objective: sub.learning_objective,
-              }],
+              subtopics: [
+                {
+                  ...sub,
+                  learning_objective: sub.learning_objective,
+                },
+              ],
             });
           }
         } else {
           uniqueWeeks.push({
             week_name: sub.week_name,
-            subtopics: [{
-              topic: sub.topic,
-              subtopics: [{
-                ...sub,
-                learning_objective: sub.learning_objective,
-              }],
-            }],
+            subtopics: [
+              {
+                topic: sub.topic,
+                subtopics: [
+                  {
+                    ...sub,
+                    learning_objective: sub.learning_objective,
+                  },
+                ],
+              },
+            ],
           });
         }
       });
@@ -754,13 +1013,12 @@ export default {
   },
 
   created() {
-
     const lesson_note_Id = this.$page.props.quizData.id;
-    localStorage.setItem('lesson_note_Id', lesson_note_Id);
+    localStorage.setItem("lesson_note_Id", lesson_note_Id);
 
     // Save scheme_of_work_id to local storage
     const schemeOfWorkId = this.$page.props.quizData.scheme_of_work_id;
-    localStorage.setItem('scheme_of_work_id', schemeOfWorkId);
+    localStorage.setItem("scheme_of_work_id", schemeOfWorkId);
   },
 
   watch: {},
@@ -769,12 +1027,11 @@ export default {
 
 <style scoped lang="scss">
 .active-bg-color {
-  background-color: honeydew !important
+  background-color: honeydew !important;
 }
 
 :deep label {
   font-size: 16px !important;
-
 }
 
 :deep .Rate .icon {
@@ -784,7 +1041,6 @@ export default {
 }
 
 @media (max-width: 768px) {
-
   :deep .Rate .icon {
     margin: -5px !important;
     width: 23px !important;
@@ -818,7 +1074,7 @@ export default {
 }
 
 .qm {
-  background: #7DB117;
+  background: #7db117;
   padding-left: 7px;
   padding-right: 7px;
   font-size: 20px !important;
@@ -831,7 +1087,6 @@ export default {
 .q-title {
   font-size: 15px;
   font-weight: 700;
-
 }
 
 .mobile-dropdown-content {
@@ -866,7 +1121,6 @@ export default {
 }
 
 @media (max-width: 768px) {
-
   .bg-gray {
     background: #f8f8f8 !important;
     padding: 5px !important;
@@ -937,7 +1191,6 @@ export default {
   // background: #e4ecd4;
 }
 
-
 :deep .modal-backdrop {
   background-color: rgba(0, 0, 0, 0.794) !important;
 }
@@ -945,10 +1198,10 @@ export default {
 :deep .modal-content {
   /* border: 1px solid rgba(0, 0, 0, 0.2) !important; */
   /* border:  1rem solid #7DB117; */
-  border-top: 0.5rem solid #7DB117;
+  border-top: 0.5rem solid #7db117;
   border-radius: 1.2rem !important;
   /* background-color: #e2f0d9 !important; */
-  background-color: #FFFFFF !important;
+  background-color: #ffffff !important;
 }
 
 :deep .modal-body {
@@ -1009,11 +1262,11 @@ export default {
 .inputClass[type="radio"] {
   display: none;
 
-  &:not(:disabled)~label {
+  &:not(:disabled) ~ label {
     cursor: pointer;
   }
 
-  &:disabled~.labelClass {
+  &:disabled ~ .labelClass {
     color: hsla(150, 5%, 75%, 1);
     border-color: hsla(150, 5%, 75%, 1);
     box-shadow: none;
@@ -1035,7 +1288,7 @@ export default {
   position: relative;
 }
 
-.inputClass[type="radio"]:checked+.labelClass {
+.inputClass[type="radio"]:checked + .labelClass {
   background: hsla(150, 75%, 50%, 1);
   color: hsla(215, 0%, 100%, 1);
   box-shadow: 0px 0px 20px hsla(150, 100%, 50%, 0.75);
@@ -1082,37 +1335,37 @@ mfrac {
   font-size: 1em;
 }
 
-mfrac>* {
+mfrac > * {
   line-height: 1.3em;
   font-size: 0.9em;
 }
 
-mfrac>*:first-child {
+mfrac > *:first-child {
   display: inline-table;
   vertical-align: text-bottom;
 }
 
-mfrac>*+* {
+mfrac > * + * {
   border-top: solid thin;
   display: table-row;
 }
 
-mfrac[linethickness="0"]>*+* {
+mfrac[linethickness="0"] > * + * {
   border-top: none;
 }
 
-mfrac[linethickness="2"]>*+*,
-mfrac[linethickness="thick"]>*+* {
+mfrac[linethickness="2"] > * + *,
+mfrac[linethickness="thick"] > * + * {
   border-top: solid medium;
 }
 
-mfrac[numalign="left"]>*:first-child,
-mfrac[denalign="left"]>*+* {
+mfrac[numalign="left"] > *:first-child,
+mfrac[denalign="left"] > * + * {
   text-align: left;
 }
 
-mfrac[numalign="right"]>*:first-child,
-mfrac[denalign="right"]>*+* {
+mfrac[numalign="right"] > *:first-child,
+mfrac[denalign="right"] > * + * {
   text-align: right;
 }
 
@@ -1142,7 +1395,7 @@ msup {
   direction: rtl;
 }
 
-msub>* {
+msub > * {
   display: table-row;
 }
 
@@ -1150,47 +1403,47 @@ none {
   content: "\A0";
 }
 
-msubsup>*,
-msup>* {
+msubsup > *,
+msup > * {
   display: table-row;
   direction: ltr;
   text-align: left;
 }
 
-mmultiscripts>* {
+mmultiscripts > * {
   display: none;
 }
 
-mmultiscripts>*:first-child,
-mmultiscripts>mprescripts+* {
+mmultiscripts > *:first-child,
+mmultiscripts > mprescripts + * {
   display: table-row;
 }
 
-mmultiscripts>mprescripts+*+* {
+mmultiscripts > mprescripts + * + * {
   display: table-header-group;
 }
 
-msub>*:first-child:after,
-msub>*+*:before,
-msubsup>*:first-child:before,
-msup>*:first-child:before,
-mmultiscripts>*:first-child:before {
+msub > *:first-child:after,
+msub > * + *:before,
+msubsup > *:first-child:before,
+msup > *:first-child:before,
+mmultiscripts > *:first-child:before {
   display: table-cell;
   content: "\A0";
 }
 
-msubsup>*+*+*,
-msup>*+* {
+msubsup > * + * + *,
+msup > * + * {
   display: table-header-group;
 }
 
-msub>*+*,
-msup>*+*,
-msubsup>*+*,
-munder>*+*,
-mover>*+*,
-munderover>*+*,
-mmultiscripts>*+* {
+msub > * + *,
+msup > * + *,
+msubsup > * + *,
+munder > * + *,
+mover > * + *,
+munderover > * + *,
+mmultiscripts > * + * {
   font-size: 0.7em;
 }
 
@@ -1202,14 +1455,14 @@ mover {
   text-align: center;
 }
 
-munder>*,
-munderover>*,
-mover>* {
+munder > *,
+munderover > *,
+mover > * {
   display: table-row;
 }
 
-mover>*+*,
-munderover>*+*+* {
+mover > * + *,
+munderover > * + * + * {
   display: table-header-group;
 }
 
@@ -1237,7 +1490,7 @@ msqrt:before {
 }
 
 msqrt:before,
-mroot>*+*:after {
+mroot > * + *:after {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAOCAYAAAArMezNAAAArklEQVR42mNgIAzkgJiRgYpAGIgnAfFvIF4JxKyUGsgOxKVA/ASI5wCxHRBvA+K9QMxHrqGRQLweiDOBmBdJnAWI5wPxeSAWJ8VAPSBOAWJTAuo6gPguEKsQY6gQEPOQ4Ih8IH4JxCYMNABhQPwOiN1pYbgzEL8C4hhaGG4AxM+BuJgWhisB8W0g7qOF4SJAfBqIl1EjI6EDbiDeAcQ7SUxlRAGQa5cA8RkGGoFeACG1GGdqegJfAAAAAElFTkSuQmCC");
 }
 
@@ -1246,26 +1499,26 @@ mroot {
   direction: rtl;
 }
 
-mroot>* {
+mroot > * {
   display: table-cell;
   direction: ltr;
   text-align: left;
 }
 
-mroot>*:first-child {
+mroot > *:first-child {
   border-top: solid 1px;
   border-left: groove 2px;
   padding: 2px 5px 0 3px;
 }
 
-mroot>*+* {
+mroot > * + * {
   vertical-align: bottom;
   text-align: right;
   font-size: 0.7em;
   line-height: 1em;
 }
 
-mroot>*+*:after {
+mroot > * + *:after {
   display: block;
   content: "";
   width: 22px;
@@ -1282,136 +1535,136 @@ mfenced {
   margin: 1px;
 }
 
-mfenced>*:first-child {
+mfenced > *:first-child {
   display: table-row;
 }
 
-mfenced>*+* {
+mfenced > * + * {
   display: none;
 }
 
-mfenced>*:before,
-mfenced>*:after {
+mfenced > *:before,
+mfenced > *:after {
   display: table-cell;
   content: "\A0";
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
 
-mfenced>*:before {
+mfenced > *:before {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAABQCAYAAAAZQFV3AAABtElEQVR42s2ZK0hEURCGr8UiPhYVRJAFoxssFtsafDXRKLogNpNNDDazTSxiMYhoMdtWsAibtKhssCj4ALWIoM4s58Awdb7gD3+45eO8z5z/FgWnfnEfAWoTz4tHCJhCdsQDBGxKXBd3EbBl8a14kIBtiF+pMdsS/4pnCNic+Ed8SMAq4g/xM7HWetIEaFdrROtOEuySgE0kmHqB2FKNBLtP3yGtmtatRWGd4scEexF3RIHrpnV7xGRcG+BsFDZuYO/i9ihw3wCPicn4NMDFKHDJwNS9UeCBgTWJ2W0a4GkUVnbd3YwCaw44TY6fOnyQ3hjYE3FUfRngVRQ45Lp7FgVWHXA3Clyhl8y2A4ZvtyMHnIwCzx1wLAq8cMDRKLDhgMNR4J0DlqPABwcsRYFvDtgdBX47YPHvgHiX8UnBlw2+sPGthx8O+PGFH7D4FVAt4EsKv0bxi16FliIqvFjCyzm84FShJbEfR6Rox58V+MNHhT7NVPjjUYU+b1X4AxyPCFRoiKHCYxYVGgRloVGVCg/TVGjcl4UGklloZJqFhrpZaOychQbjWWh0b7co9nPBqvX74w/Kju1j59IjnwAAAABJRU5ErkJggg==");
 }
 
-mfenced>*:after {
+mfenced > *:after {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAABQCAYAAAAZQFV3AAABl0lEQVR42s3ZPyhFYRjH8ddiEa5cJaVbd2SwWGwM/m1yR3FKNpNNBpvZJossBonFbKMs6k4s6A4Wyp/CIoXfqXd4etbnOzj1Wz+97znv3+eklFJV6UvwM6TMK20k2q9sZxx7upRzZYpEB5RbZYl+p6/KOonOKL/KJokeKD/KHAWWY/RZ+VCGKbTIXS8/VIVCLzN6TIGNDJaZIMBySt5nsElN0VXTyhUC7FBeMviodBLormnlGgHOGvCaANuVd4OOEeiRAfcIcMGAn8TH6TVgmUWilS0D7hPgiQFbBLjhul2LgtMOLKJg1YHIe3wy4A0BXhnwKwFL2qnr9mAU3HHgOD10lqNg4cCtKDjpwMMoOOrAsyg44sCLKFh3YDMK1hx4FwV7HPgQBbsd+EbMZwt+/zsQ7zL+UfBhgw9sfOrhiwO+fOELLL4F4JsUvo3iGz16FMEPS/hxDj9w4kdi9NCOXyvwiw96NcMvj/j1Fr2A4yUCtIiBl1nwQhBaqkKLaXi5Dy1IoiVTtKiLlp3Rwjhaukd/LqC/P/4AwHbtY0GeJ20AAAAASUVORK5CYII=");
 }
 
-mfenced[open="["]>*:before {
+mfenced[open="["] > *:before {
   border-style: solid;
   border-width: 1px 0 1px 1px;
   background-image: none;
 }
 
-mfenced[close="]"]>*:after {
+mfenced[close="]"] > *:after {
   border-style: solid;
   border-width: 1px 1px 1px 0;
   background-image: none;
 }
 
-mfenced[open="\2016"]>*:before {
+mfenced[open="\2016"] > *:before {
   border-style: double;
   border-width: 0 0 0 3px;
   background-image: none;
 }
 
-mfenced[close="\2016"]>*:after {
+mfenced[close="\2016"] > *:after {
   border-style: double;
   border-width: 0 3px 0 0;
   background-image: none;
 }
 
-mfenced[open="\27e6"]>*:before {
+mfenced[open="\27e6"] > *:before {
   border-style: double;
   border-width: 2px 0 2px 3px;
   background-image: none;
 }
 
-mfenced[close="\27e7"]>*:after {
+mfenced[close="\27e7"] > *:after {
   border-style: double;
   border-width: 2px 3px 2px 0;
   background-image: none;
 }
 
-mfenced[open="|"]>*:before {
+mfenced[open="|"] > *:before {
   border-style: solid;
   border-width: 0 0 0 1px;
   background-image: none;
 }
 
-mfenced[close="|"]>*:after {
+mfenced[close="|"] > *:after {
   border-style: solid;
   border-width: 0 1px 0 0;
   background-image: none;
 }
 
-mfenced[open="\230a"]>*:before {
+mfenced[open="\230a"] > *:before {
   border-style: solid;
   border-width: 0 0 1px 1px;
   background-image: none;
 }
 
-mfenced[close="\230b"]>*:after {
+mfenced[close="\230b"] > *:after {
   border-style: solid;
   border-width: 0 1px 1px 0;
   background-image: none;
 }
 
-mfenced[open="\2308"]>*:before {
+mfenced[open="\2308"] > *:before {
   border-style: solid;
   border-width: 1px 0 0 1px;
   background-image: none;
 }
 
-mfenced[close="\2309"]>*:after {
+mfenced[close="\2309"] > *:after {
   border-style: solid;
   border-width: 1px 1px 0 0;
   background-image: none;
 }
 
-mfenced[open="{"]>*:before {
+mfenced[open="{"] > *:before {
   content: "\A0\A0";
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAABQCAYAAAAZQFV3AAABuklEQVR42rWZuy9EURCHj0c8Qta7pRMh0WgUqBQqG4leNGRL2VZpO6GiIYobHf+DhIiSf8AjFBIkmwiNRNZvsmdjtM53J/naL+fec+7MnLkhpMeoWBZDoi1F1C12REW0pK6qQ1yIY+AJQ5M4ES+inxCWRU2UCFmXeBWfokAIN+PqMkJmG1GNwnlCWIyyL9FJCI+i8IqQNcfNMOE2IZyNMmOJPHvGGCHMouw7NQE04iYKHwlZazwqJjwjhJPu/R0SwkUn3CKEa05YJhOCsUoI95ywSAhPnXCGEF464QQhvHbCEUJ4SwvvnXCQED47YQ8hrNLCdydEUlfNkRwFJ3sjhONOeE4IF5zwgBD61LVBCPfDb3GaSpUNiI8o3CVWV4myu1Bv45J3176QBzGdKlsRT6FeP9r/I7DPqU8MizmxLnpTVoQL8UfOfVNyOTa5HGz808slOeDpC0+weAkIAS5SFngZxQs93orgzRLezuENJ94S4007fq3ALz741Qy/POLXW/wCboGOCCzwIQY+ZsEHQfioygIdpoWQw7gPH0j6RJFRQnyo689kiRLig/HGBmGj+0agPxd8/Pn98QMoXcSZw6bNQwAAAABJRU5ErkJggg==");
 }
 
-mfenced[close="}"]>*:after {
+mfenced[close="}"] > *:after {
   content: "\A0\A0";
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAABQCAYAAAAZQFV3AAABoklEQVR42sWZvUpDQRBGxx+iosS/2GoXJIKNjYVapbAyCPbBRrEMaS1NJ1ppo1gEO30HQZGU+gIxooWgQkC0ESR+iwOZBzjghdMe9t7dnZ39rplZRkyJDZE38OkTNXEgRkjxubgRg5RwQryKC9FDSXdER1QpYVZ8iTcxTEnrPspdSlh0YZuaoCHx7dISNcqGC88o4b4L0+T0EsJ1FyaWCeFsECJrMhWOHxfWqe/45MJ7SnjlwrSE+gnhafiO84RwLwjXCGE1CLcI4WYQIoWiFIRHhHApCC8J4VwQ3hLCmSC8o4VNQpgLwhYhHA3CF1rYJoSZIPygKk4ngDzvQZglhNdBWCCEJ0G4SggrBpewBeseVsfUxBy68FNMEsLU1j24tEaNclE8+o4pUNIB+ztnnkXZwGdMbIsVMS3GfZv+vxB9ZXRS8GWDLmx86+HFAS9feIHFjwD0kMKPUfygx1sRvFnC2zm84cRbYrxpx68V+MUHv5rhl0f8eotfwNGIAA8x8JgFD4LwqAoN0/C4Dw8k0cgUD3XR2BkPxrHoHvu5gP7++AUnfMSZodLInwAAAABJRU5ErkJggg==");
 }
 
-mfenced[open="\27e8"]>*:before,
-mfenced[open="\2329"]>*:before {
+mfenced[open="\27e8"] > *:before,
+mfenced[open="\2329"] > *:before {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAABZCAYAAAA+TwS/AAAB50lEQVR42s2ZPyiFURiHj7+Lrkhks0goEqtFWSilW8oqg5GULExWk5K6g26ZrFI3i24Go8kkkWQwSPkTA673lzOcvu7kfZSnfuvTe77vnO+c834hsORgX+gjZR2WIVI4T8oaLGukcNYyTgoPLfWUbNiyR1ZXtOQpWbvl0dJECfVmDyhZneXWMkcJZywfljZKeGIpUzKt2YplkRLuRmEXIdMze7OcUdWtxurWqalyE4UDhDAfZZfUcMtRuEnIBqNMGSWEhSi7t9R4Za2W1ygsENWtJMOd9MpqLddR9mRp9Aqnk+r2ieEeJ8JZr6zf8hVl75Zmr3Anqa7klbVYXhLhgle4nMg+LZ0emVbCVSI89VY3lcgqcWK7OMoIuz2y3mSqKOfe6rYz1W14ZJq4zxnhiEe4lJHdeKfKRUa45RFOZGTKmEdYysgews+2+St6MlNFKXqq26oy3GmP8K6KsPVfVYg/Q/wt/8k8xFcKvpb/5GuDfw8F/sUW6J4i8F0P35cFenIQ+NlGoKcvgZ8PBXqCFfgZG78FhADfUwR+kwoBvusJ/DYqygG8Lwv8Ro/3HATaFRF430agnSWB974E2p0TeP8Q73AKtAcr8C6xKAawjy3wTrtA/wUI/G8F/j9FzNNC/J+U6KOFuW87Lt0vtp6NAwAAAABJRU5ErkJggg==");
 }
 
-mfenced[close="\27e9"]>*:after,
-mfenced[close="\232A"]>*:after {
+mfenced[close="\27e9"] > *:after,
+mfenced[close="\232A"] > *:after {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAABZCAYAAAA+TwS/AAAByElEQVR42s2ZPSjFURiH/z4XkZvIZpFQJFaLslDqdkvdVQYjqZuFyWq6JXUH3TJZpW4WyWA0mSS6yWCQ8hGDr9+pdzid7vY+g1PP+vSe//89H+97sizLOjN4jNDCCdFHS5dp4aZoI4WzokgKW8UxPe0DMUkKC6JKCjvEs+glpUf2x7GxJO5FCyXsEV9ikYzyTJyTwlXxa2scGQMm3CejvBQf9k2RsWVRblDCMRPWyRS6MWmBEu6Y8IwSTpswME4Im8SjCStUlBUTvoscIZyPpl0ihO3ixYR3opmQHkZR5glhMRKeEsIu8WnCHzFKSGtRlHuEcCUSvolur7BffEfSdSLKi0h4ayvJNUqRMLDgFQ4mwhNi2leRMKTQsFe4nUS56xVOJcJXS3zXqCfSNa+wnAivvSk0kwgDcx5hOFafEmHNO+1qIgwpNOQR5htMu+wR5hoIH/5VhOg3xP8ynof4SkHXMr7b4PshumPjZwp+6qHnMn5zwO826O0Lvx/iN1j0jo1XAXidglZSeK2HV6N4vYxW9HjPAe+KoH0bvLOE975CmmDdObx/iHc40R4s3iXG+9hopx1/C8BfK/D3FPTFB3+Twl/N0He9P0bV3S+iamc2AAAAAElFTkSuQmCC");
 }
 
-mfenced[open=""]>*:before,
-mfenced[close=""]>*:after {
+mfenced[open=""] > *:before,
+mfenced[close=""] > *:after {
   content: normal;
 }
 
-mover>*+mo[fence="true"],
-munder>*+mo[fence="true"] {
+mover > * + mo[fence="true"],
+munder > * + mo[fence="true"] {
   content: "\A0";
   line-height: 1ex;
   background-size: 100% 100%;
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAAAUCAYAAAAa2LrXAAABxElEQVR42u2YsUsCURzHnxlncmJlttYWkeDi4pBNDU6J0C4tRmPc2phb2KSL0iBt9T8EhTjWP2CFDoInCFKLINe3+gaH1ekdZ6S8L3yWd+/d7/v7+t5xpxD/WwqRcqhlIuVQa0TKoXaIlANlwCHJyDjsaQs0wRJpckxqhFZADnSBZhrXOJbjHCkoyF2VBFlQBC/AAM/AZ5rr45jBOUWuSfIewWkNYR5EwR4bOgEFcA2q4B7UwRNocRf1GMRvPIL4D7XivGa1tscaLdas00OVngr0mKXnKHv4E82BBI9TBTyA/oiG7DAA50C18KByzsDFun32UmFvCfbqihZAClwA3UXT73TALSiBYxCz4SvGNSXeo+OyN509p5iBbanc6l2L3dIAN6AMTvnrHbDoNoiAdRIGi2SSn2aKqU7YVD9CTyl61Oi5zB4aFru6yyzUcQx4eHN9aIvXwBlIg00xm9+nCntLs9fa0CNKZzYeq+N6xcmvfCbsAv8MhjWu/MygwkwMZvTtWAfAHWiDIzHFrwUTVJDZtJlVwHwxDy5BSOY0UiFmlf8a2BCfb/hS9pRjdmIfeGUetuVldmJVZuFYH9nJv8ydS3kDn8bEmYaXZFsAAAAASUVORK5CYII=");
 }
 
-munder>*+mo[fence="true"] {
+munder > * + mo[fence="true"] {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAAAUCAYAAAAa2LrXAAABzElEQVR42u2Xv0tCURzFrxlPRbEyW2uLSHBxccimBqdEaJcWozFcG3MLm3RRGqSt/oegEEf7B6zQQVBBkFoEsfPsCA8zX+9m0Y974LNc773f7znvPrlPCCE0oSSrYXYrKgdpDbPbA3aVhWXZmZ1YB2mVh2Wlmd1QGXABfCoXU/mYVcY46AG3oAkOgVfl9EZeZtNkVp7xCU5wCQbgGRTBDnD949BczKDITAbMyPneAhtIgRYn6/RAGZyCONgQf/Pqo9FbnF7L9D7KocVsbB/ZzA2OQcewgZE+qIFrUAAn3HwfxMAWCIA14gcLRPviEEZ1/Ib6AfYUY48p9lyghxo9TfLaYRZumYacLHo+dipnQRvcgDw4AiELfYW4Js892jPurUXPsWmvq1XNgQifnv6fcDd2xD+LfgLOTJ60m3P6M6zbo5civUXo9Vs0D4JgFyR51LPgCpRABVTBA2jwdeiaGLoH4Qm1wvxt2touazRYs8oeSuwpyx6T7DlID79S+rVgE0RpKAeeGMQjcBjmOjg24Jwc10S5h7p2Ucvi9Ybf4es0Uopjac5RMpF+qupgkdQ5pmRBCXBAEioOOW0TJUmtEiVJLRElSWnih393vwCZOsSZn592GQAAAABJRU5ErkJggg==");
 }
 
@@ -1506,19 +1759,19 @@ mtable[columnlines="dashed"] {
   border-collapse: collapse;
 }
 
-mtable[rowlines="solid"]>mtr+mtr {
+mtable[rowlines="solid"] > mtr + mtr {
   border-top: solid thin;
 }
 
-mtable[rowlines="dashed"]>mtr+mtr {
+mtable[rowlines="dashed"] > mtr + mtr {
   border-top: dashed thin;
 }
 
-mtable[columnlines="solid"]>mtr>mtd+mtd {
+mtable[columnlines="solid"] > mtr > mtd + mtd {
   border-left: solid thin;
 }
 
-mtable[columnlines="dashed"]>mtr>mtd+mtd {
+mtable[columnlines="dashed"] > mtr > mtd + mtd {
   border-left: dashed thin;
 }
 
@@ -1563,7 +1816,7 @@ mo[largeop="true"] {
 }
 
 mo[form="infix"],
-*+mo {
+* + mo {
   padding: 0 0.3ex;
 }
 
@@ -1739,29 +1992,29 @@ msline {
   border-bottom: solid thin;
 }
 
-mstack>*,
-mlongdiv>mn:first-child {
+mstack > *,
+mlongdiv > mn:first-child {
   display: table-row;
 }
 
-mlongdiv>*:first-child+* {
+mlongdiv > *:first-child + * {
   display: table-cell;
 }
 
-mlongdiv>*:first-child+*+* {
+mlongdiv > *:first-child + * + * {
   border-top: solid thin;
 }
 
-mlongdiv>*:first-child:before {
+mlongdiv > *:first-child:before {
   display: table-cell;
   content: "\a0";
 }
 
-mlongdiv>*:first-child+*:after {
+mlongdiv > *:first-child + *:after {
   content: ")";
 }
 
-mlongdiv>* {
+mlongdiv > * {
   display: block;
 }
 
@@ -1769,12 +2022,12 @@ mscarry {
   display: none;
 }
 
-maction>*+* {
+maction > * + * {
   display: none;
 }
 
-maction[actiontype="tooltip"]:focus>*+*,
-maction[actiontype="tooltip"]:hover>*+* {
+maction[actiontype="tooltip"]:focus > * + *,
+maction[actiontype="tooltip"]:hover > * + * {
   position: fixed;
   display: block;
   top: 0;
