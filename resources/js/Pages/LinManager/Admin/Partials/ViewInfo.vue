@@ -319,7 +319,7 @@
           </div>
         </div>
       </form>
-      <!-- <div class="col-md-12">
+      <div class="col-md-12">
         <h4 class="my-3 mx-2"><i>For Admin Only !!!</i></h4>
       </div>
       <div class="col-md-12 mb-3" v-if="resemblance.length > 0">
@@ -337,12 +337,12 @@
                     <div class="widget-content-wrapper">
                       <div class="widget-content-left mr-3">
                         <img
-										width="42"
-										height="50"
-										:src="res.image"
-										alt=""
-										class="rounded"
-									  />
+                          width="42"
+                          height="50"
+                          :src="res.image"
+                          alt=""
+                          class="rounded"
+                        />
                       </div>
                       <div class="widget-content-left">
                         <div class="widget-heading">
@@ -371,7 +371,7 @@
                   }}
                 </td>
 
-                <td>
+                <!-- <td>
                   <button
                     class="btn btn-sm btn-primary mt-2"
                     type="button"
@@ -380,12 +380,12 @@
                   >
                     merge
                   </button>
-                </td>
+                </td> -->
               </tr>
             </tbody>
           </table>
         </VuePerfectScrollbar>
-      </div> -->
+      </div>
     </div>
     <div class="d-block text-right card-footer col-md-12">
       <button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">
