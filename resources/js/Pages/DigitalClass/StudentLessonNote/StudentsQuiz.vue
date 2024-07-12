@@ -650,7 +650,6 @@ export default {
         .then((res) => {
           toastr.success("Success", "Success");
           eventBus.$emit("exam-ended", res.data);
-          this.removeBlurEventListener(); 
           this.$inertia.visit(
             `/digital_class/student_lesson_note/completed/${this.quiz.id}/${this.$page.props.auth.user.id}/${this.weekId}`
           );
@@ -660,9 +659,6 @@ export default {
           console.error("Error:", err);
           // this.$swal("Error", "Errorrrrr", "error");
         });
-    },
-    removeBlurEventListener() {
-      window.onblur = null;
     },
     saveAnswer(event) {
       console.log(event, 333);
