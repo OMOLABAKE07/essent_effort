@@ -1132,11 +1132,12 @@ export default {
       axios
         .post(uri, { filters: this.filter })
         .then((res) => {
-          this.result_breakdown_rate_retention = res.data;
-          this.chartdata1.labels = res && res.data && res.data.topics;
-          this.chartdata1.datasets[0].label = "Topics";
+          this.chartdata1.labels =
+            res && res.data && res.data.map((item) => item.subtopic);
+          this.chartdata1.datasets[0].label = "Rate(%)";
           this.chartdata1.datasets[0].data =
-            res && res.data && res.data.passed_percentages;
+            res && res.data && res.data.map((item) => item.retention_rate);
+
           this.chartKey2 += 1;
         })
         .catch((err) => {

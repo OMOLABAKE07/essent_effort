@@ -282,19 +282,26 @@ class TeacherLessonNoteController extends Controller
                 // Count total unique students
                 $totalStudentsCount = $top_learners->where('user_id')->count();
 
+                // dd($topLearnersCount, $averageLearnersCount, $struggleLearnersCount, $totalStudentsCount);
 
-                $top_percentage = ($topLearnersCount / ($totalStudentsCount * 100));
 
-                $avg_percentage = ($averageLearnersCount / $totalStudentsCount) * 100;
 
-                $struggle_percentage = ($struggleLearnersCount / $totalStudentsCount) * 100;
+                $top_percentage = ($topLearnersCount) / ($totalStudentsCount) *  100;
+
+                $avg_percentage = ($averageLearnersCount) / ($totalStudentsCount) * 100;
+
+                $struggle_percentage = ($struggleLearnersCount) / ($totalStudentsCount) * 100;
+
+
+
+
 
 
                 return response()->json([
-                    'top_percentage' => $top_percentage,
-                    'avg_percentage' => $avg_percentage,
-                    'struggle_percentage' => $struggle_percentage,
-                    'total_students' => $totalStudentsCount,
+                    'top_percentage' => round($top_percentage, 2),
+                    'avg_percentage' =>  round($avg_percentage, 2),
+                    'struggle_percentage' =>  round($struggle_percentage, 2),
+                    'total_students' => round($totalStudentsCount, 2),
                 ]);
             }
         } catch (\Exception $e) {
@@ -584,88 +591,90 @@ class TeacherLessonNoteController extends Controller
                 ->first();
 
             if ($registrations) {
-                $concept_understand = DB::table('quiz_total_scores as qts')
-                    ->join('quizzes as qz', 'qts.quiz_id', 'qz.id')
-                    ->join('scheme_of_works as schm', 'qz.scheme_of_work_id', 'schm.id')
-                    ->join('class_programmes as cp', 'schm.class_programme_id', 'cp.id')
-                    ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
-                    ->leftJoin('class_schools as cs', 'cd.id', 'cs.class_description_id')
+                $retention_rate_data = DB::table('quiz_total_scores as qts')
+                    ->join('quizzes as qz', 'qts.quiz_id', '=', 'qz.id')
+                    ->join('scheme_of_works as schm', 'qz.scheme_of_work_id', '=', 'schm.id')
                     ->where('schm.subject_id', $subjectId)
                     ->where('schm.term_id', $term_id)
-                    ->where('cs.id', $registrations->class_school_id)
+                    ->where('qts.quiz_type', 'weekly_quiz')
                     ->where('qts.week_id', $week_id)
-                    ->select('schm.topic', 'qts.user_id', DB::raw('sum(qts.score) as sum_score'), 'qts.score')
-                    ->groupBy('qts.user_id', 'schm.topic')
+                    ->select(
+                        'qz.id as quiz_id',
+                        'schm.subtopic',
+                        'qts.user_id',
+                        'qts.score',
+                        'qts.total_expected_mark' // Assuming total_expected_mark is available in the quizzes table
+                    )
+                    ->groupBy('qz.id', 'schm.subtopic', 'qts.user_id', 'qts.score')
                     ->get();
 
-                $results = [];
-                $topics = [];
-                $passed_percentages = [];
 
-                $grouped_by_topic = $concept_understand->groupBy('topic');
+                // Define weights as percentages
+                $weights = [
+                    'top_learner' => 85,
+                    'average_learner' => 59,
+                    'struggle_learner' => 24,
+                ];
 
-                foreach ($grouped_by_topic as $topic => $students) {
-                    // Add the topic to the topics array
-                    $topics[] = $topic;
+                // Retrieve data
+                $subtopic_counts = [];
 
-                    // Determine the maximum possible score for the quizzes
-                    $max_possible_score = $students->max('score');
+                // Loop through each item in $retention_rate_data
+                foreach ($retention_rate_data as $item) {
+                    $quiz_id = $item->quiz_id;
+                    $subtopic = $item->subtopic;
+                    $score = $item->score;
+                    $total_expected_mark = $item->total_expected_mark;
 
-                    // Define the average score threshold as half of the maximum possible score
-                    $average_score_threshold = $max_possible_score / 2;
+                    // Calculate score percentage
+                    $score_percentage = ($score / $total_expected_mark) * 100;
 
-                    $top_learners_count = 0;
-                    $average_learners_count = 0;
-                    $struggle_learners_count = 0;
-                    $total_students = $students->count();
-
-                    foreach ($students as $student) {
-                        if ($student->score > $average_score_threshold) {
-                            $top_learners_count++;
-                        } elseif ($student->score == $average_score_threshold) {
-                            $average_learners_count++;
-                        } else {
-                            $struggle_learners_count++;
-                        }
+                    // Classify learners based on their score percentages
+                    if ($score_percentage >= $weights['top_learner']) {
+                        $category_type = 'top_learner';
+                    } elseif ($score_percentage >= $weights['average_learner']) {
+                        $category_type = 'average_learner';
+                    } else {
+                        $category_type = 'struggle_learner';
                     }
 
-                    $top_learners_percentage = ($top_learners_count / $total_students) * 100;
-                    $average_learners_percentage = ($average_learners_count / $total_students) * 100;
-                    $struggle_learners_percentage = ($struggle_learners_count / $total_students) * 100;
+                    // Ensure the subtopic exists in the $subtopic_counts array
+                    if (!isset($subtopic_counts[$subtopic])) {
+                        $subtopic_counts[$subtopic] = [
+                            'top_learner' => 0,
+                            'average_learner' => 0,
+                            'struggle_learner' => 0,
+                        ];
+                    }
 
-                    $passed_percentage = $top_learners_percentage + $average_learners_percentage;
+                    // Increment the respective learner type count
+                    $subtopic_counts[$subtopic][$category_type]++;
+                }
 
-                    // Add the passed percentage to the passed_percentages array
-                    $passed_percentages[] = $passed_percentage;
+                // Initialize an array to store the final retention scores
+                $retention_scores = [];
 
-                    $results[] = [
-                        'topic' => $topic,
-                        'top_learners' => [
-                            'count' => $top_learners_count,
-                            'percentage' => $top_learners_percentage
-                        ],
-                        'average_learners' => [
-                            'count' => $average_learners_count,
-                            'percentage' => $average_learners_percentage
-                        ],
-                        'struggle_learners' => [
-                            'count' => $struggle_learners_count,
-                            'percentage' => $struggle_learners_percentage
-                        ],
-                        'passed' => [
-                            'percentage' => $passed_percentage
-                        ],
-                        'failed' => [
-                            'percentage' => $struggle_learners_percentage
-                        ]
+                // Loop through each item in $subtopic_counts to calculate retention rates
+                foreach ($subtopic_counts as $subtopic => $learnerCounts) {
+                    // Calculate total learners for each category
+                    $total_learners = $learnerCounts['top_learner'] + $learnerCounts['average_learner'] + $learnerCounts['struggle_learner'];
+
+                    // Calculate weighted scores
+                    $total_weighted_score = ($learnerCounts['top_learner'] * $weights['top_learner']) +
+                        ($learnerCounts['average_learner'] * $weights['average_learner']) +
+                        ($learnerCounts['struggle_learner'] * $weights['struggle_learner']);
+
+                    // Calculate retention rate percentage
+                    $retention_rate_percentage = ($total_weighted_score / $total_learners);
+
+                    // Store the result in $retention_scores array
+                    $retention_scores[] = [
+                        'subtopic' => $subtopic,
+                        'retention_rate' => round($retention_rate_percentage, 2), // Rounded to 2 decimal places
                     ];
                 }
 
-                return response()->json([
-                    'topics' => $topics,
-                    'passed_percentages' => $passed_percentages,
-                    'results' => $results
-                ]);
+                return response()->json($retention_scores);
             }
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);

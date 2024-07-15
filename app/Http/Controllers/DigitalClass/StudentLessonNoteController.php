@@ -275,7 +275,7 @@ class StudentLessonNoteController extends Controller
             'scheme_of_work_id' => $scheme_of_work_id,
             'lesson_note_id' => $lesson_note_id,
             'quiz_id' => $quiz_id,
-            'category' => 'student'
+            // 'category' => 'student'
         ]);
 
         // Increment the visit count
@@ -342,12 +342,12 @@ class StudentLessonNoteController extends Controller
         $sub_id = DB::table('scheme_of_works')
             ->where('id', $scheme_of_work_id)
             ->first();
-        $quizAnalytics = QuizAnalytic::where(['quiz_id'=> $quiz->id, 'user_id'=> $userId])->get()->toArray();
+        $quizAnalytics = QuizAnalytic::where(['quiz_id' => $quiz->id, 'user_id' => $userId])->get()->toArray();
         return Inertia::render('DigitalClass/StudentLessonNote/ReTakeStudentsQuiz', [
             'scheme_of_work_id' => $scheme_of_work_id,
             'quizProp' => $quiz,
             'sub_id' => $sub_id->subject_id,
-            'quizAnalytics'=> $quizAnalytics
+            'quizAnalytics' => $quizAnalytics
         ]);
     }
 
@@ -425,8 +425,8 @@ class StudentLessonNoteController extends Controller
             }
         }
         $totalCorrectAnswerSum = array_sum(array_column($examinedData, 'score'));
-        $SumOftotalCorrectAnswer= array_sum(array_column($examinedData, 'total_correct_answer'));
-        $SumTotalExpectedMark= array_sum(array_column($examinedData, 'total_expected_mark'));
+        $SumOftotalCorrectAnswer = array_sum(array_column($examinedData, 'total_correct_answer'));
+        $SumTotalExpectedMark = array_sum(array_column($examinedData, 'total_expected_mark'));
 
         // dd($SumTotalExpectedMark);
 
@@ -436,13 +436,13 @@ class StudentLessonNoteController extends Controller
         // dd($total_mark);
 
         return Inertia::render('DigitalClass/StudentLessonNote/RandomCompleted', [
-            'quizData' => $quiz, 
-            'totalCorrectAnswerSum' => $totalCorrectAnswerSum, 
-            "SumOftotalCorrectAnswer"=> $SumOftotalCorrectAnswer, 
-            'examinedData' => $examinedData, 
-            'questionCount' => $question_count, 
+            'quizData' => $quiz,
+            'totalCorrectAnswerSum' => $totalCorrectAnswerSum,
+            "SumOftotalCorrectAnswer" => $SumOftotalCorrectAnswer,
+            'examinedData' => $examinedData,
+            'questionCount' => $question_count,
             'totalMark' => round($total_mark),
-            'SumtotalExpectedMark'=> $SumTotalExpectedMark
+            'SumtotalExpectedMark' => $SumTotalExpectedMark
         ]);
     }
 
@@ -638,82 +638,82 @@ class StudentLessonNoteController extends Controller
                     'total_expected_mark' => $total_mark
                 ]
             );
-        $quizAnalytics = QuizAnalytic::where(['quiz_id'=> $quizId, 'user_id'=> $userId, 'category_type'=> 'struggle_learner' ])->get()->toArray();
-        // dd($quizAnalytics[0]['category_type']);
+            $quizAnalytics = QuizAnalytic::where(['quiz_id' => $quizId, 'user_id' => $userId, 'category_type' => 'struggle_learner'])->get()->toArray();
+            // dd($quizAnalytics[0]['category_type']);
             // Calculate total percentage score
-        $total_percentage_score = ($sum / $total_mark) * 100;
-        if ($total_percentage_score >= 70) {
-            // Check if the user is a struggle learner who has attempted the quiz before
-            $existingQuizAnalytic = QuizAnalytic::where([
-                'user_id' => $userId,
-                'quiz_id' => $quizId,
-                'category_type' => 'struggle_learner',
-            ])->first();
-        
-            if (!$existingQuizAnalytic) {
-                // User is an average learner and has not attempted the quiz as a struggle learner
-                $category_type = 'average_learner';
+            $total_percentage_score = ($sum / $total_mark) * 100;
+            if ($total_percentage_score >= 70) {
+                // Check if the user is a struggle learner who has attempted the quiz before
+                $existingQuizAnalytic = QuizAnalytic::where([
+                    'user_id' => $userId,
+                    'quiz_id' => $quizId,
+                    'category_type' => 'struggle_learner',
+                ])->first();
+
+                if (!$existingQuizAnalytic) {
+                    // User is an average learner and has not attempted the quiz as a struggle learner
+                    $category_type = 'average_learner';
+                    $count = 1;
+                } else {
+                    // User is a struggle learner and has attempted the quiz before, do not update to average_learner
+                    return;
+                }
+            } elseif ($total_percentage_score < 50) {
+                // User is a struggle learner
+                $category_type = 'struggle_learner';
                 $count = 1;
+
+                // Check if the struggle learner has attempted before
+                $existingQuizAnalytic = QuizAnalytic::where([
+                    'user_id' => $userId,
+                    'quiz_id' => $quizId,
+                    'category_type' => 'struggle_learner',
+                ])->first();
+
+                if ($existingQuizAnalytic) {
+                    $count = $existingQuizAnalytic->count + 1;
+                }
             } else {
-                // User is a struggle learner and has attempted the quiz before, do not update to average_learner
+                // User is neither average nor struggle learner, do nothing
                 return;
             }
-        } elseif ($total_percentage_score < 50) {
-            // User is a struggle learner
-            $category_type = 'struggle_learner';
-            $count = 1;
-        
-            // Check if the struggle learner has attempted before
-            $existingQuizAnalytic = QuizAnalytic::where([
-                'user_id' => $userId,
-                'quiz_id' => $quizId,
-                'category_type' => 'struggle_learner',
-            ])->first();
-        
-            if ($existingQuizAnalytic) {
-                $count = $existingQuizAnalytic->count + 1;
-            }
-        } else {
-            // User is neither average nor struggle learner, do nothing
-            return;
-        }
 
-        // // Determine category_type and handle count for QuizAnalytic
-        // if (($total_percentage_score >= 70)) {
-        //     // User is an average learner and cannot retake the quiz
-        //     $category_type = 'average_learner';
-        //     $count = 1;
-        // } elseif ($total_percentage_score < 50) {
-        //     // User is a struggle learner
-        //     $category_type = 'struggle_learner';
-        //     $count = 1;
+            // // Determine category_type and handle count for QuizAnalytic
+            // if (($total_percentage_score >= 70)) {
+            //     // User is an average learner and cannot retake the quiz
+            //     $category_type = 'average_learner';
+            //     $count = 1;
+            // } elseif ($total_percentage_score < 50) {
+            //     // User is a struggle learner
+            //     $category_type = 'struggle_learner';
+            //     $count = 1;
 
-        //     // Check if the struggle learner has attempted before
-        //     $existingQuizAnalytic = QuizAnalytic::where([
-        //         'user_id' => $userId,
-        //         'quiz_id' => $quizId,
-        //         'category_type' => 'struggle_learner',
-        //     ])->first();
+            //     // Check if the struggle learner has attempted before
+            //     $existingQuizAnalytic = QuizAnalytic::where([
+            //         'user_id' => $userId,
+            //         'quiz_id' => $quizId,
+            //         'category_type' => 'struggle_learner',
+            //     ])->first();
 
-        //     if ($existingQuizAnalytic && $existingQuizAnalytic->count >= 1) {
-        //         $count = $existingQuizAnalytic->count + 1;
-        //     }
-        // } else {
-        //     // User is neither average nor struggle learner, do nothing
-        //     return;
-        // }
+            //     if ($existingQuizAnalytic && $existingQuizAnalytic->count >= 1) {
+            //         $count = $existingQuizAnalytic->count + 1;
+            //     }
+            // } else {
+            //     // User is neither average nor struggle learner, do nothing
+            //     return;
+            // }
 
-        // Save or update QuizAnalytic
-        QuizAnalytic::updateOrCreate(
-            [
-                'user_id' => $userId,
-                'quiz_id' => $quizId,
-                'category_type' => $category_type,
-            ],
-            [
-                'count' => $count,
-            ]
-        );
+            // Save or update QuizAnalytic
+            QuizAnalytic::updateOrCreate(
+                [
+                    'user_id' => $userId,
+                    'quiz_id' => $quizId,
+                    'category_type' => $category_type,
+                ],
+                [
+                    'count' => $count,
+                ]
+            );
 
             $quiz->save();
 
@@ -746,9 +746,9 @@ class StudentLessonNoteController extends Controller
                 $sum = 0;
                 $totalCorrectAnswer = 0;
                 $total_mark = QuizQuestion::where('quiz_id', $quizId)
-                ->select(DB::raw('SUM(mark) as total_mark'))
-                ->pluck('total_mark')
-                ->first();
+                    ->select(DB::raw('SUM(mark) as total_mark'))
+                    ->pluck('total_mark')
+                    ->first();
 
                 foreach ($quizAnswers as $key => $a) {
                     if ($a->chosen_opton == $a->correct_opton) {
@@ -768,7 +768,7 @@ class StudentLessonNoteController extends Controller
                     'score' => $sum,
                     'total_expected_mark' => $total_mark,
                     'quiz_type' => 'weekly_quiz',
-                    
+
                 ]);
 
                 $quiz->save();
