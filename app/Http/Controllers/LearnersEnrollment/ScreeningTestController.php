@@ -1281,7 +1281,7 @@ class ScreeningTestController extends Controller
             }
         }
 
-        $applicants->where('form_submit_status', 'submitted');
+        // $applicants->where('form_submit_status', 'submitted');
 
         return response()->json(['status' => true, 'data' => $applicants->orderBy('form_number')->paginate(20)]);
     }
@@ -1392,7 +1392,8 @@ class ScreeningTestController extends Controller
         FROM screening_test_applicants stap
         JOIN users u ON stap.user_id = u.id
         LEFT JOIN schools s ON s.id = stap.prev_sch_id
-        WHERE stap.form_submit_status = 'submitted' AND stap.admission_id = $admission_id GROUP BY stap.admission_id");
+        WHERE stap.admission_id = $admission_id GROUP BY stap.admission_id");
+        // stap.form_submit_status = 'submitted' AND 
 
 
         return response()->json(['status' => true, 'data' => $data[0]]);
