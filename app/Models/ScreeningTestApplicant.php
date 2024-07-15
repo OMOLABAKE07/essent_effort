@@ -68,7 +68,8 @@ class ScreeningTestApplicant extends Model
 
         static::updated(function ($applicant) {
             $admission = Admission::without(['admissionSchoolCutoff'])
-                ->where('apptype_id', 1)
+                ->whereIn('apptype_id', [1, 7])
+                // ->where('apptype_id', 1)
                 ->where('id', $applicant->admission_id)->lockForUpdate()->first();
 
             if (empty($applicant->form_number) || $applicant->form_number = "") {
@@ -87,7 +88,8 @@ class ScreeningTestApplicant extends Model
         static::created(function ($applicant) {
 
             $admission = Admission::without(['admissionSchoolCutoff'])
-                ->where('apptype_id', 1)
+                // ->where('apptype_id', 1)
+                ->whereIn('apptype_id', [1, 7])
                 ->where('id', $applicant->admission_id)->lockForUpdate()->first();
 
             if (empty($applicant->form_number) || $applicant->form_number = "") {
