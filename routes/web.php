@@ -2508,12 +2508,16 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                     });
                 });
             });
+            Route::get('/get_all_subject', [TechnicalScreeningTestController::class, 'get_all_subject'])->name('get_all_subject');
+            Route::post('/map_tech_school_to_subject', [TechnicalScreeningTestController::class, 'map_tech_school_to_subject'])->name('map_tech_school_to_subject');
+            Route::post('/school_subject', [TechnicalScreeningTestController::class, 'school_subject'])->name('school_subject');
+
 
             Route::prefix('client')->name('client.')->group(function () {
                 Route::get('/', [TechnicalScreeningTestController::class, 'clientIndex'])->name('index')->withoutMiddleware('permission:learners_enrollment.screening_test.client.index');
                 Route::post('/create', [TechnicalScreeningTestController::class, 'createApplication'])->name('create');
                 Route::match(['get', 'post'], '/my_applications', [TechnicalScreeningTestController::class, 'getMyApplication'])->name('my_applicants');
-                Route::get('/get_primary_six_learners/{learner_id}', [TechnicalScreeningTestController::class, 'getPrimaySixLearner'])->name('get_primary_six_learner');
+                Route::get('/get_technical_learner/{learner_id}', [TechnicalScreeningTestController::class, 'getTechnicalLearner'])->name('get_technical_learner');
 
                 Route::prefix('form')->name('form.')->group(function () {
                     Route::get('/{applicant_id}', [TechnicalScreeningTestController::class, 'applicantionForm'])->name('index');

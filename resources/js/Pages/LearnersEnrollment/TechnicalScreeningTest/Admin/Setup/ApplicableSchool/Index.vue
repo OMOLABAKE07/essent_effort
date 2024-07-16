@@ -8,7 +8,7 @@
               class="card-header-title font-size-lg text-capitalize font-weight-normal"
             >
               <i class="header-icon lnr-dice mr-3 text-muted opacity-6"> </i>
-              Manage Applicable Technical Schools
+              Manage Ogun State Technical & Vocational Education Board(OGSTVEB)
             </div>
           </div>
           <div class="card-body">
@@ -177,6 +177,21 @@
                                   ></i>
                                   <span>Set Cut-Off & Quota</span>
                                 </button>
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  v-if="dt.asco_id > 0"
+                                  @click="
+                                    setCurrentSchool(dt);
+                                    $bvModal.show('manage_school_subject');
+                                  "
+                                >
+                                  <i
+                                    class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
+                                  ></i>
+                                  <span>Manage School Subject</span>
+                                </button>
                               </div>
                             </b-dropdown>
                           </div>
@@ -202,6 +217,18 @@
           :current_data="current_school"
         />
       </b-modal>
+      <b-modal
+        id="manage_school_subject"
+        hide-footer
+        title="Manage Technical School Subject"
+        size="xl"
+      >
+        <ManageSchoolSubject
+          :my_modal="this.$bvModal"
+          @admission-updated="getAllPaginatedAdmission(filters)"
+          :current_data="current_school"
+        />
+      </b-modal>
     </div>
   </transition>
 </template>
@@ -210,6 +237,7 @@
 import { library } from "@fortawesome/fontawesome-svg-core";
 import VueElementLoading from "vue-element-loading";
 import SetQuota from "./Partials/SetCutOff";
+import ManageSchoolSubject from "./Partials/ManageSubject.vue";
 
 import {
   faTrashAlt,
@@ -238,6 +266,7 @@ export default {
     VueElementLoading,
     "font-awesome-icon": FontAwesomeIcon,
     SetQuota,
+    ManageSchoolSubject,
   },
   props: {
     admission: Object,

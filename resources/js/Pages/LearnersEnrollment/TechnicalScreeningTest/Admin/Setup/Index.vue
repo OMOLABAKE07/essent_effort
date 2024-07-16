@@ -316,7 +316,7 @@
       id="applicable-schools"
       size="xl"
       hide-footer
-      title="Applicable Flagship Schools"
+      title="Applicable Ogun State Technical & Vocational Education Board"
     >
       <ManageApplicableSchool :admission="current_admission" />
     </b-modal>
@@ -380,9 +380,9 @@ export default {
   },
   data() {
     return {
-      heading: "Technical Screening Test Manage page",
+      heading: "Ogun State Technical and Vocational Education Board(OGVTEB)",
       subheading:
-        "Management of Technical Screening Application into Technical Schools ",
+        "Mangement Ogun State Technical and Vocational Education Board(OGVTEB) Application into Technical Schools ",
       loading: false,
       icon: "pe-7s-plane icon-gradient bg-tempting-azure",
       filters: {},

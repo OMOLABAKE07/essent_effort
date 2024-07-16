@@ -300,25 +300,41 @@
                               </div>
                               <div class="widget-content-left">
                                 <div class="widget-heading">
-                                  {{ applicant.prev_school.school_name }}
+                                  {{
+                                    applicant &&
+                                    applicant.prev_school &&
+                                    applicant.prev_school.school_name
+                                  }}
                                 </div>
                               </div>
                               <div class="widget-content-right">
                                 <div class="badge badge-danger">
-                                  {{ applicant.prev_school.school_code }}
+                                  {{
+                                    applicant &&
+                                    applicant.prev_school &&
+                                    applicant.prev_school.school_code
+                                  }}
                                 </div>
                               </div>
                             </div>
                           </div>
                         </div>
                       </td>
-                      <td>{{ applicant.school_choice_one.school_name }}</td>
+                      <td>
+                        {{
+                          applicant &&
+                          applicant.school_choice_one &&
+                          applicant.school_choice_one.school_name
+                        }}
+                      </td>
                       <td>
                         <div
                           class="badge"
                           :class="{
                             'badge-success':
                               applicant.form_submit_status == 'submitted',
+                            'badge-info':
+                              applicant.form_submit_status == 'pending',
                           }"
                         >
                           {{ applicant.form_submit_status }}
@@ -328,7 +344,11 @@
 
                       <td>
                         <div v-if="applicant.admitted_school != null">
-                          {{ applicant.admitted_school.school_name }}
+                          {{
+                            applicant &&
+                            applicant.admitted_school &&
+                            applicant.admitted_school.school_name
+                          }}
                         </div>
                         <div v-else>
                           <div class="alert alert-danger">

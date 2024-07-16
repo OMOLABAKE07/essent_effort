@@ -129,7 +129,7 @@
                 class="card-header-title font-size-lg text-capitalize font-weight-normal"
               >
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"> </i>
-                Form
+                Application Form
               </div>
               <div
                 class="btn-actions-pane-right text-capitalize actions-icon-btn"
@@ -169,8 +169,9 @@
                 <h5>A. GENERAL INFROMATION</h5>
                 <p>
                   Please note that this form is not a guarantee of admission
-                  into any of the Ogun State Model Colleges but your eligibility
-                  for writing the screening test. Therefore ensure that you fill
+                  into any of the Ogun State Technical & Vocational Education
+                  Board (OGSTVEB) but your eligibility for writing the technical
+                  School screening test. Therefore ensure that you fill
                   appropriately and submit after completion.
                 </p>
                 <p>
@@ -636,7 +637,7 @@
                               <div class="input-group">
                                 <div class="input-group-prepend">
                                   <span class="input-group-text"
-                                    >Year Admitted to Primary One</span
+                                    >Year Admitted to Class</span
                                   >
                                 </div>
                                 <input
@@ -662,12 +663,8 @@
                                   required
                                 >
                                   <option value="">-- choose --</option>
-                                  <option value="Primary 1">Primary 1</option>
-                                  <option value="Primary 2">Primary 2</option>
-                                  <option value="Primary 3">Primary 3</option>
-                                  <option value="Primary 4">Primary 4</option>
-                                  <option value="Primary 5">Primary 5</option>
-                                  <option value="Primary 6">Primary 6</option>
+                                  <option value="JSS 3">JSS 3</option>
+                                  <option value="SSS 3">SSS 3</option>
                                 </select>
                               </div>
                             </div>
@@ -753,7 +750,7 @@
                             </div>
                           </div>
 
-                          <div class="col-sm-8 mb-3">
+                          <div class="col-sm-4 mb-3">
                             <div class="input-group">
                               <div class="input-group-prepend">
                                 <span
@@ -770,6 +767,11 @@
                                 class="form-control custom-select"
                                 v-model="form.school_choice1.school_id"
                                 required
+                                @change="
+                                  getSchoolSubject(
+                                    form.school_choice1.school_id
+                                  )
+                                "
                               >
                                 <option value="">-- choose --</option>
                                 <option
@@ -779,6 +781,38 @@
                                 >
                                   {{ sch.school_name }} (
                                   {{ sch.school_code }} )
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-4 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span
+                                  class="input-group-text"
+                                  v-if="school_subject_loading == true"
+                                >
+                                  <i class="fa fa-spinner fa-pulse fa-1x"></i>
+                                </span>
+                                <span class="input-group-text" v-else
+                                  >Mapped Subject</span
+                                >
+                              </div>
+                              <select
+                                class="form-control custom-select"
+                                v-model="
+                                  form.school_choice1.technical_subject_map_id
+                                "
+                                required
+                              >
+                                <option value="">-- choose --</option>
+                                <option
+                                  v-for="sub in subjects"
+                                  :key="sub.subject_id"
+                                  :value="sub.subject_id"
+                                >
+                                  {{ sub.subject_name }} (
+                                  {{ sub.subject_code }} )
                                 </option>
                               </select>
                             </div>
@@ -813,7 +847,7 @@
                               </select>
                             </div>
                           </div>
-                          <div class="col-sm-8 mb-3">
+                          <div class="col-sm-4 mb-3">
                             <div class="input-group">
                               <div class="input-group-prepend">
                                 <span
@@ -830,6 +864,11 @@
                                 class="form-control custom-select"
                                 v-model="form.school_choice2.school_id"
                                 required
+                                @change="
+                                  getSchoolSubject2(
+                                    form.school_choice2.school_id
+                                  )
+                                "
                               >
                                 <option value="">-- choose --</option>
                                 <option
@@ -839,6 +878,38 @@
                                 >
                                   {{ sch.school_name }} (
                                   {{ sch.school_code }} )
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-4 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span
+                                  class="input-group-text"
+                                  v-if="school_subject_loading2 == true"
+                                >
+                                  <i class="fa fa-spinner fa-pulse fa-1x"></i>
+                                </span>
+                                <span class="input-group-text" v-else
+                                  >Mapped Subject</span
+                                >
+                              </div>
+                              <select
+                                class="form-control custom-select"
+                                v-model="
+                                  form.school_choice2.technical_subject_map_id2
+                                "
+                                required
+                              >
+                                <option value="">-- choose --</option>
+                                <option
+                                  v-for="sub in subjects2"
+                                  :key="sub.subject_id"
+                                  :value="sub.subject_id"
+                                >
+                                  {{ sub.subject_name }} (
+                                  {{ sub.subject_code }} )
                                 </option>
                               </select>
                             </div>
@@ -873,7 +944,7 @@
                               </select>
                             </div>
                           </div>
-                          <div class="col-sm-8 mb-3">
+                          <div class="col-sm-4 mb-3">
                             <div class="input-group">
                               <div class="input-group-prepend">
                                 <span
@@ -890,6 +961,11 @@
                                 class="form-control custom-select"
                                 v-model="form.school_choice3.school_id"
                                 required
+                                @change="
+                                  getSchoolSubject3(
+                                    form.school_choice3.school_id
+                                  )
+                                "
                               >
                                 <option value="">-- choose --</option>
                                 <option
@@ -899,6 +975,38 @@
                                 >
                                   {{ sch.school_name }} (
                                   {{ sch.school_code }} )
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-4 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span
+                                  class="input-group-text"
+                                  v-if="school_subject_loading3 == true"
+                                >
+                                  <i class="fa fa-spinner fa-pulse fa-1x"></i>
+                                </span>
+                                <span class="input-group-text" v-else
+                                  >Mapped Subject</span
+                                >
+                              </div>
+                              <select
+                                class="form-control custom-select"
+                                v-model="
+                                  form.school_choice3.technical_subject_map_id3
+                                "
+                                required
+                              >
+                                <option value="">-- choose --</option>
+                                <option
+                                  v-for="sub in subjects3"
+                                  :key="sub.subject_id"
+                                  :value="sub.subject_id"
+                                >
+                                  {{ sub.subject_name }} (
+                                  {{ sub.subject_code }} )
                                 </option>
                               </select>
                             </div>
@@ -994,7 +1102,7 @@ export default {
       getSchoolTwoLoading: false,
       getSchoolThreeLoading: false,
       hideFormStatus: false,
-      heading: "Technical Screening Test Application",
+      heading: "Ogun State Technical & Vocational Education Board (OGSTVEB)",
       subheading: ".",
       icon: "pe-7s-plane icon-gradient bg-tempting-azure",
       form: {
@@ -1039,6 +1147,10 @@ export default {
           school_id:
             this.applicant.school_choice_one &&
             this.applicant.school_choice_one.id,
+          technical_subject_map_id:
+            this.applicant &&
+            this.applicant.school_choice_one &&
+            this.applicant.school_choice_one.subject_id1,
         },
         school_choice2: {
           lga_id:
@@ -1047,6 +1159,9 @@ export default {
           school_id:
             this.applicant.school_choice_two &&
             this.applicant.school_choice_two.id,
+          technical_subject_map_id2:
+            this.applicant.school_choice_two &&
+            this.applicant.school_choice_two.subject_id2,
         },
         school_choice3: {
           lga_id:
@@ -1055,6 +1170,9 @@ export default {
           school_id:
             this.applicant.school_choice_three &&
             this.applicant.school_choice_three.id,
+          technical_subject_map_id3:
+            this.applicant.school_choice_three &&
+            this.applicant.school_choice_three.subject_id3,
         },
       },
       my_payables: [],
@@ -1087,6 +1205,12 @@ export default {
       flagFileError: false,
       selected_payable: {},
       check_platform_paid: "",
+      subjects: {},
+      subjects2: {},
+      subjects3: {},
+      school_subject_loading3: false,
+      school_subject_loading2: false,
+      school_subject_loading: false,
     };
   },
 
@@ -1209,6 +1333,63 @@ export default {
           this.getSchoolThreeLoading = false;
         });
     },
+    getSchoolSubject(school_id) {
+      this.school_subject_loading = true;
+      axios
+        .post(
+          this.route(
+            "learners_enrollment.technical_screening_test.school_subject",
+            {
+              school_id: school_id,
+            }
+          )
+        )
+        .then((res) => {
+          this.subjects = res.data.data;
+        })
+        .catch((err) => {})
+        .finally(() => {
+          this.school_subject_loading = false;
+        });
+    },
+    getSchoolSubject2(school_id) {
+      this.school_subject_loading2 = true;
+      axios
+        .post(
+          this.route(
+            "learners_enrollment.technical_screening_test.school_subject",
+            {
+              school_id: school_id,
+            }
+          )
+        )
+        .then((res) => {
+          this.subjects2 = res.data.data;
+        })
+        .catch((err) => {})
+        .finally(() => {
+          this.school_subject_loading2 = false;
+        });
+    },
+    getSchoolSubject3(school_id) {
+      this.school_subject_loading3 = true;
+      axios
+        .post(
+          this.route(
+            "learners_enrollment.technical_screening_test.school_subject",
+            {
+              school_id: school_id,
+            }
+          )
+        )
+        .then((res) => {
+          this.subjects3 = res.data.data;
+        })
+        .catch((err) => {})
+        .finally(() => {
+          this.school_subject_loading3 = false;
+        });
+    },
     submitApplication() {
       this.$swal({
         icon: "warning",
@@ -1304,10 +1485,13 @@ export default {
     this.fetchOgunLga();
     this.fetchLgaOrigin(this.form.user.stid);
     this.fetchPrevSchoolLga(this.form.prev_sch.state_id);
-    this.getSchoolChoiceOne(this.form.school_choice1.lga_id);
-    this.getSchoolChoiceTwo(this.form.school_choice2.lga_id);
-    this.getSchoolChoiceThree(this.form.school_choice3.lga_id);
+    // this.getSchoolChoiceOne(this.form.school_choice1.lga_id);
+    // this.getSchoolChoiceTwo(this.form.school_choice2.lga_id);
+    // this.getSchoolChoiceThree(this.form.school_choice3.lga_id);
     this.hideFormStatus = this.applicant.user.userid ? true : false;
+    // this.getSchoolSubject(this.form.school_choice1.school_id);
+    // this.getSchoolSubject2(this.form.school_choice2.school_id);
+    // this.getSchoolSubject3(this.form.school_choice3.school_id);
   },
 };
 </script>

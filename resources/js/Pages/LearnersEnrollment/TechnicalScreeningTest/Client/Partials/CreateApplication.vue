@@ -543,7 +543,7 @@ export default {
       axios
         .get(
           route(
-            "learners_enrollment.technical_screening_test.client.get_primary_six_learner",
+            "learners_enrollment.technical_screening_test.client.get_technical_learner",
             { learner_id: learner_id }
           )
         )

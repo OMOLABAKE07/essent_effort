@@ -23,6 +23,8 @@ use App\Models\PaymentSchedule;
 use Illuminate\Support\Facades\Route;
 use App\Models\ScreeningTestApplicant;
 use App\Models\ScreeningTestApplicantPlacement;
+use App\Models\Subject;
+use App\Models\TechnicalSchoolSubjectMapping;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -51,9 +53,53 @@ class TechnicalScreeningTestController extends Controller
      */
     public function processApplication(Request $request)
     {
-        return Inertia::render("LearnersEnrollment/TecnicalScreeningTest/Admin/Process/Index");
+        return Inertia::render("LearnersEnrollment/TechnicalScreeningTest/Admin/Process/Index");
     }
 
+
+    public function get_all_subject(Request $request)
+    {
+        $school_id = $request->school_id;
+        $subjects = Subject::leftJoin('technical_school_subject_mappings', function ($join) use ($school_id) {
+            $join->on('subjects.id', '=', 'technical_school_subject_mappings.subject_id')
+                ->where('technical_school_subject_mappings.school_id', '=', $school_id);
+        })->where('subjects.category', 'Elective')
+            ->select('subjects.*', 'technical_school_subject_mappings.id as mapping_id')
+            ->get();
+        $subjects = $subjects->map(function ($subject) {
+            $subject->is_mapped = !is_null($subject->mapping_id);
+            return $subject;
+        });
+
+        return response()->json(['data' => $subjects]);
+    }
+
+    public function map_tech_school_to_subject(Request $request)
+    {
+        $school_id =  $request->school_id;
+        if (is_array($request->subjectIds)) {
+            foreach ($request->subjectIds as $subject_id) {
+                TechnicalSchoolSubjectMapping::updateOrCreate(
+                    [
+                        'school_id' => $school_id,
+                        'subject_id' => $subject_id,
+                    ]
+                );
+            }
+            return true;
+        } else {
+            return response()->json(['error' => 'Invalid Subject Id Required'], 400);
+        }
+    }
+
+    public function school_subject(Request $request)
+    {
+        $school_id =  $request->school_id;
+        $technical_subject = TechnicalSchoolSubjectMapping::join('subjects', 'subjects.id', 'technical_school_subject_mappings.subject_id')->where('school_id', $school_id)
+            ->select('technical_school_subject_mappings.subject_id as tech_sch_map_sub_id', 'subjects.*', 'subjects.id as subject_id')
+            ->get();
+        return response()->json(['data' => $technical_subject]);
+    }
 
 
     public function applicableSchools(Request $request, $admission_id)
@@ -638,7 +684,7 @@ class TechnicalScreeningTestController extends Controller
      * @param [type] $learner_id
      * @return void
      */
-    public function getPrimaySixLearner(Request $request, $learner_id)
+    public function getTechnicalLearner(Request $request, $learner_id)
     {
         $active_session =  getActiveSessionTerm();
 
@@ -650,14 +696,15 @@ class TechnicalScreeningTestController extends Controller
             ->join('classes', 'classes.id', 'class_programmes.classes_id')
             ->select('registrations.*', 'classes.*', 'class_programmes.classes_id')
             // ->where('session_term_id', $active_session->id - 1)->where('users.userid', $learner_id)->first();
-            ->where('session_term_id', $active_session->id)->where('users.userid', $learner_id)->first();
+            ->where('session_term_id', $active_session->id)
+            ->where('users.userid', $learner_id)->first();
 
-        if (($student && $student->classes_id != '13') &&  ($student && $student->classes_id != '13')) {
+        if (($student && $student->classes_id != 13) &&  ($student && $student->classes_id != 16)) {
             return response()->json(['status' => false, 'message' => " Learner {$student->userid} not in JSS3/SSS3 (Active term)"]);
             // return response()->json(['status' => false, 'message' => "The Learner {$student->userid} is not curretly in Primary 6 "]);
         }
 
-        if ($student && $student->id == '10') {
+        if ($student && $student->id == '13' || $student && $student->id == '16') {
             return response()->json(['status' => true, 'data' => $student]);
         }
 
@@ -931,6 +978,13 @@ class TechnicalScreeningTestController extends Controller
         $screening_applicant->sch_choice_two = $request->school_choice2['school_id'];
         $screening_applicant->sch_choice_three = $request->school_choice3['school_id'];
 
+
+        //subject map sect
+        $screening_applicant->subject_id1 = $request->school_choice1['technical_subject_map_id'];
+        $screening_applicant->subject_id2 = $request->school_choice2['technical_subject_map_id2'];
+        $screening_applicant->subject_id3 = $request->school_choice3['technical_subject_map_id3'];
+
+
         $screening_applicant->p_address = $request->screening['p_address'];
 
         if ($request->prev_sch['id']  && $request->prev_sch['id'] > 0) {
@@ -956,7 +1010,7 @@ class TechnicalScreeningTestController extends Controller
         $screening_applicant->save();
 
         // return response()->json(['status' => true, 'message' => "Application from completed"]);
-        return redirect(route('learners_enrollment.screening_test.client.index'));
+        return redirect(route('learners_enrollment.technical_screening_test.client.index'));
     }
 
 
@@ -1226,7 +1280,7 @@ class TechnicalScreeningTestController extends Controller
      */
     public function reportPage(Request $request)
     {
-        return Inertia::render("LearnersEnrollment/ScreeningTest/Admin/Report/Index");
+        return Inertia::render("LearnersEnrollment/TechnicalScreeningTest/Admin/Report/Index");
     }
 
 
@@ -1287,7 +1341,7 @@ class TechnicalScreeningTestController extends Controller
             }
         }
 
-        $applicants->where('form_submit_status', 'submitted');
+        // $applicants->where('form_submit_status', 'submitted');
 
         return response()->json(['status' => true, 'data' => $applicants->orderBy('form_number')->paginate(20)]);
     }
@@ -1398,7 +1452,8 @@ class TechnicalScreeningTestController extends Controller
         FROM screening_test_applicants stap
         JOIN users u ON stap.user_id = u.id
         LEFT JOIN schools s ON s.id = stap.prev_sch_id
-        WHERE stap.form_submit_status = 'submitted' AND stap.admission_id = $admission_id GROUP BY stap.admission_id");
+        WHERE stap.admission_id = $admission_id GROUP BY stap.admission_id");
+        // WHERE stap.form_submit_status = 'submitted' AND 
 
 
         return response()->json(['status' => true, 'data' => $data[0]]);

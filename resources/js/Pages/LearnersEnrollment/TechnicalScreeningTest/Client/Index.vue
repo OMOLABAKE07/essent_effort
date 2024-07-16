@@ -397,8 +397,8 @@ export default {
   layout: (h, page) => h(Main, [page]),
   data() {
     return {
-      heading: "Technical Screening Test Application Page",
-      subheading: "Apply for the Application. ",
+      heading: "Ogun State Technical & Vocational Education Board (OGSTVEB)",
+      subheading: "Application Page",
       loading: false,
       loading_text: "",
       icon: "fa fa-user-plus icon-gradient bg-tempting-azure",
