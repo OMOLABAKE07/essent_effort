@@ -76,7 +76,7 @@
     </div>
     <div class="col-md-12" v-else>
       <div class="alert alert-danger">
-        Sorry, This Screening Test Application active for processing
+        Sorry, This Application active for processing
       </div>
     </div>
   </div>

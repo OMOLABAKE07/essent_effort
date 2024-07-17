@@ -11,8 +11,8 @@
           <div class="alert alert-info">
             <b>Note!</b> Identification Number (LIN) is REQUIRED for all
             Applicants from Public and Private Schools in Ogun State to COMPLETE
-            the online Screening Test Application. Applicants should contact
-            their School Heads for the LIN.
+            the online Ogun State Technical & Vocational Education Board
+            (OGSTVEB). Applicants should contact their School Heads for the LIN.
           </div>
         </div>
         <div class="col-md-6">
@@ -325,7 +325,7 @@
       id="create-application"
       size="lg"
       hide-footer
-      title="Create Application for Screening Test."
+      title="Create Application for Ogun State Technical & Vocational Education Board (OGSTVEB)."
     >
       <CreateApplication
         :my_modal="this.$bvModal"
