@@ -97,6 +97,9 @@ class TeacherLessonNoteController extends Controller
             ]
         );
     }
+
+
+    // 
     public function teacher_lesson_note(Request $request)
     {
         try {
@@ -133,38 +136,6 @@ class TeacherLessonNoteController extends Controller
                 ->first();
 
 
-            // if ($registrations) {
-            //     $lesson_analytics = DB::table('scheme_of_works as schm')
-            //         ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', 'schm.id')
-            //         ->join('class_programmes as cp', 'cp.id', 'schm.class_programme_id')
-            //         ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
-            //         ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
-            //         ->leftJoin('reading_lesson_note_modes as rn', function ($q) use ($user_id) {
-            //             $q->on('rn.scheme_of_work_id', 'schm.id');
-            //             // ->where('rn.user_id', $user_id);
-            //         })
-            //         ->select(
-            //             'schm.week_id',
-            //             DB::raw('count(rn.scheme_of_work_id) as note_read_count'),
-            //             DB::raw('count(CASE WHEN ln.content IS NOT NULL THEN 1 END) as content_count'),
-            //         )
-            //         ->where([
-            //             'schm.week_id' => $week_id,
-            //             'cs.id' => $registrations->class_school_id,
-            //             'schm.term_id' => $term_id,
-            //             'schm.subject_id' => $subjectId
-            //         ])
-            //         ->get();
-            // }
-
-            // dd($lesson_analytics);
-            // return $lesson_analytics;
-
-
-
-            // $registrations = DB::table('registrations')
-            //     ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term->id])
-            //     ->first();
             if ($registrations) {
                 $scheme_of_work = DB::table('scheme_of_works as schm')
                     ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', 'schm.id')
@@ -216,7 +187,240 @@ class TeacherLessonNoteController extends Controller
             return $e->getMessage();
         }
     }
+
     // not weekly
+    public function fetch_analytic_concept_understand(Request $request)
+    {
+        try {
+            $user_id = Auth::user()->id;
+            $active_session_term = getActiveSessionTerm();
+            $term_id = $active_session_term->term_id ?? $request['filters']['sessTermId'];
+            $progId = $request['filters']['progId'];
+            $week_id = $request['filters']['weekId'];
+            $subjectId = $request['filters']['subjectId'];
+            $classDescId = $request['filters']['classDescId'];
+
+            // Get the class school ID based on the provided filters
+            $class_school_id = DB::table('subject_teachers as st')
+                ->join('session_terms as sesst', 'st.session_term_id', '=', 'sesst.id')
+                ->join('class_schools as cs', 'st.class_school_id', '=', 'cs.id')
+                ->join('class_descriptions as cd', 'cs.class_description_id', '=', 'cd.id')
+                ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
+                ->join('programmes as pr', 'cp.programme_id', '=', 'pr.id')
+                ->join('classes as cl', 'cp.classes_id', '=', 'cl.id')
+                ->where('st.user_id', $user_id)
+                ->where('cp.programme_id', $progId)
+                ->where('cd.id', $classDescId)
+                ->where('st.subject_id', $subjectId)
+                ->value('cs.id');
+
+            // Check if there are any registrations for the given class school ID and session term ID
+            $registrations = DB::table('registrations')
+                ->where(['class_school_id' => $class_school_id, 'session_term_id' => $active_session_term->id])
+                ->first();
+
+            if ($registrations) {
+                // Retrieve data including question marks, correct answers, etc.
+                $concept_understand = DB::table('quiz_total_scores as qts')
+                    ->join('quizzes as qz', 'qts.quiz_id', '=', 'qz.id')
+                    ->join('quiz_questions as qq', 'qq.quiz_id', '=', 'qz.id')
+                    ->join('scheme_of_works as schm', 'qz.scheme_of_work_id', '=', 'schm.id')
+                    ->join('quiz_analytics as qa', 'qa.quiz_id', 'qz.id')
+                    ->where('schm.subject_id', $subjectId)
+                    ->where('schm.term_id', $term_id)
+                    ->select(
+                        'qz.id as quiz_id',
+                        'schm.subtopic',
+                        'qa.user_id',
+                        'qa.category_type'
+                    )
+                    ->distinct()
+                    ->get();
+
+                if (!empty($week_id)) {
+                    $concept_understand->where('qts.week_id', $week_id);
+                }
+
+                $subtopic_counts = [];
+
+                // Loop through each item in $quiz_analytics
+                foreach ($concept_understand as $item) {
+                    $quiz_id = $item->quiz_id;
+                    $subtopic = $item->subtopic;
+                    $category_type = $item->category_type;
+
+                    // Ensure the subtopic exists in the $subtopic_counts array
+                    if (!isset($subtopic_counts[$subtopic])) {
+                        $subtopic_counts[$subtopic] = [];
+                    }
+
+                    // Ensure the quiz_id exists in the subtopic array
+                    if (!isset($subtopic_counts[$subtopic][$quiz_id])) {
+                        $subtopic_counts[$subtopic][$quiz_id] = [
+                            'top_learner' => 0,
+                            'average_learner' => 0,
+                            'struggle_learner' => 0,
+                        ];
+                    }
+
+                    // Increment the respective learner type count
+                    switch ($category_type) {
+                        case 'top_learner':
+                            $subtopic_counts[$subtopic][$quiz_id]['top_learner']++;
+                            break;
+                        case 'average_learner':
+                            $subtopic_counts[$subtopic][$quiz_id]['average_learner']++;
+                            break;
+                        case 'struggle_learner':
+                            $subtopic_counts[$subtopic][$quiz_id]['struggle_learner']++;
+                            break;
+                        default:
+                            // Handle unexpected category types if needed
+                            break;
+                    }
+                }
+
+                // Initialize an array to store the final conceptual scores
+                $concept_scores = [];
+
+                // Define weights
+                $weights = [
+                    'top_learner' => 85,
+                    'average_learner' => 59,
+                    'struggle_learner' => 24,
+                ];
+
+                // Loop through each item in $indexed_counts to calculate percentages
+                foreach ($subtopic_counts as $subtopic => $quizData) {
+                    foreach ($quizData as $quiz_id => $learnerCounts) {
+                        // Calculate total learners
+                        $totalLearners = $learnerCounts['top_learner'] + $learnerCounts['average_learner'] + $learnerCounts['struggle_learner'];
+
+                        // Calculate weighted score based on counts and weights
+                        $weightedScore = (
+                            $learnerCounts['top_learner'] * $weights['top_learner'] +
+                            $learnerCounts['average_learner'] * $weights['average_learner'] +
+                            $learnerCounts['struggle_learner'] * $weights['struggle_learner']
+                        );
+
+                        // Calculate conceptual understanding percentage
+                        $percentage = ($weightedScore / ($totalLearners * 100)) * 100;
+
+                        // Store the result in $concept_scores array
+                        $concept_scores[] = [
+                            'quiz_id' => $quiz_id,
+                            'concept_score' => round($percentage, 2), // Rounded to 2 decimal places
+                            'sub_topic_name' => $subtopic,
+                        ];
+                    }
+                }
+
+                // Calculate the overall average concept understanding percentage
+                $totalConceptScore = array_sum(array_column($concept_scores, 'concept_score'));
+                $totalSubtopics = count($concept_scores);
+                $overallConceptUnderstanding = $totalSubtopics > 0 ? round($totalConceptScore / $totalSubtopics, 2) : 0;
+
+                return response()->json([
+                    'concept_scores' => $concept_scores,
+                    'overall_concept_understanding' => $overallConceptUnderstanding
+                ]);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function fetch_analytic_note_read_assessment_taken(Request $request)
+    {
+        try {
+
+            $user_id = Auth::user()->id;
+            $active_session_term = getActiveSessionTerm();
+            $term_id = $active_session_term->term_id ?? $request['filters']['sessTermId'];
+            $progId = $request['filters']['progId'];
+            $week_id = $request['filters']['weekId'];
+            $subjectId = $request['filters']['subjectId'];
+            $classDescId = $request['filters']['classDescId'];
+
+
+
+            $get_classess = DB::table('subject_teachers as st')
+                ->join('session_terms as sesst', 'st.session_term_id', '=', 'sesst.id')
+                ->join('class_schools as cs', 'st.class_school_id', '=', 'cs.id')
+                ->join('class_descriptions as cd', 'cs.class_description_id', '=', 'cd.id')
+                ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
+                ->join('programmes as pr', 'cp.programme_id', '=', 'pr.id')
+                ->join('classes as cl', 'cp.classes_id', '=', 'cl.id')
+                ->where('st.user_id', $user_id)
+                ->where('cp.programme_id', $progId)
+                ->where('cd.id', $classDescId)
+                ->where('st.subject_id', $subjectId)
+                ->distinct()
+                ->select('cs.id as class_school_id')
+                ->first();
+
+
+
+            $registrations = DB::table('registrations')
+                ->where(['class_school_id' => $get_classess->class_school_id, 'session_term_id' => $active_session_term->id])
+                ->first();
+
+
+            if ($registrations) {
+                $scheme_of_work = DB::table('scheme_of_works as schm')
+                    ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', 'schm.id')
+                    ->join('class_programmes as cp', 'cp.id', 'schm.class_programme_id')
+                    ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
+                    ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
+                    ->leftJoin('reading_lesson_note_modes as rn', function ($q) {
+                        $q->on('rn.scheme_of_work_id', 'schm.id')
+                            ->on('rn.lesson_note_id', 'ln.id');
+                        // ->where('rn.reading_mode', 'Yes');
+                    })
+                    ->leftJoin('quizzes as qz', function ($q) {
+                        $q->on('qz.scheme_of_work_id', 'schm.id')
+                            ->join('quiz_total_scores as qt', 'qt.quiz_id', 'qz.id')
+                            ->where('qz.status', 'active');
+                    })
+                    ->leftJoin('quizzes as qzs', function ($q) {
+                        $q->on('qzs.scheme_of_work_id', 'schm.id')
+                            ->where('qzs.status', 'active');
+                    })
+                    ->leftJoin('track_quiz_takens as tqt', function ($q) {
+                        $q->on('tqt.quiz_id', 'qz.id')
+                            ->on('tqt.scheme_of_work_id', 'schm.id')
+                            ->on('tqt.lesson_note_id', 'ln.id');
+                    })
+                    ->leftJoin('subjects as subj', 'subj.id', 'schm.subject_id')
+                    ->select(
+                        DB::raw('count(DISTINCT rn.scheme_of_work_id) as note_read_count'),
+                        DB::raw('count(DISTINCT qz.id) as taken_assessment')
+                    )
+                    ->where([
+                        'schm.subject_id' => $subjectId,
+                        'cs.id' => $registrations->class_school_id,
+                        'schm.term_id' => $term_id
+                    ])
+                    ->groupBy('subj.id')
+                    ->get();
+
+                if (!empty($week_id)) {
+                    $scheme_of_work->where('schm.week_id', $week_id);
+                }
+
+                return $scheme_of_work;
+            }
+
+            // return $scheme_of_work;
+        } catch (\Exception $e) {
+            return $e->getMessage();
+        }
+        // Logic for fetching note read assessment taken data and calculating percentage of concept understanding
+
+
+    }
+
+
     public function teacher_lesson_note_percentage_concept_understand(Request $request)
     {
         try {
@@ -265,6 +469,8 @@ class TeacherLessonNoteController extends Controller
                     ->distinct()
                     ->get();
 
+                // dd($top_learners);
+
                 // Count top learners
                 $topLearnersCount = $top_learners->where('category_type', 'top_learner')->count();
 
@@ -275,8 +481,9 @@ class TeacherLessonNoteController extends Controller
                 $struggleLearnersCount = $top_learners->where('category_type', 'struggle_learner')->count();
 
                 // Count total unique students
-                $totalStudentsCount = $top_learners->pluck('user_id')->unique()->count();
+                $totalStudentsCount = $top_learners->pluck('user_id')->count();
 
+                // dd($topLearnersCount, $averageLearnersCount, $struggleLearnersCount, $totalStudentsCount);
                 // Initialize percentages
                 $top_percentage = 0;
                 $avg_percentage = 0;
@@ -288,6 +495,8 @@ class TeacherLessonNoteController extends Controller
                     $avg_percentage = ($averageLearnersCount / $totalStudentsCount) * 100;
                     $struggle_percentage = ($struggleLearnersCount / $totalStudentsCount) * 100;
                 }
+                // dd($top_percentage, $avg_percentage, $struggle_percentage);
+
 
                 return response()->json([
                     'top_percentage' => round($top_percentage, 2),
@@ -432,161 +641,8 @@ class TeacherLessonNoteController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
     // for table data
-
-    // public function teacher_lesson_note_combined_concept_understand(Request $request)
-    // {
-    //     try {
-    //         $user_id = Auth::user()->id;
-    //         $active_session_term = getActiveSessionTerm();
-    //         $term_id = $active_session_term->term_id ?? $request['filters']['sessTermId'];
-    //         $progId = $request['filters']['progId'];
-    //         $subjectId = $request['filters']['subjectId'];
-    //         $classDescId = $request['filters']['classDescId'];
-
-    //         // Get the class school ID based on the provided filters
-    //         $class_school_id = DB::table('subject_teachers as st')
-    //             ->join('session_terms as sesst', 'st.session_term_id', '=', 'sesst.id')
-    //             ->join('class_schools as cs', 'st.class_school_id', '=', 'cs.id')
-    //             ->join('class_descriptions as cd', 'cs.class_description_id', '=', 'cd.id')
-    //             ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
-    //             ->join('programmes as pr', 'cp.programme_id', '=', 'pr.id')
-    //             ->join('classes as cl', 'cp.classes_id', '=', 'cl.id')
-    //             ->where('st.user_id', $user_id)
-    //             ->where('cp.programme_id', $progId)
-    //             ->where('cd.id', $classDescId)
-    //             ->where('st.subject_id', $subjectId)
-    //             ->value('cs.id');
-
-    //         // Check if there are any registrations for the given class school ID and session term ID
-    //         $registrations = DB::table('registrations')
-    //             ->where(['class_school_id' => $class_school_id, 'session_term_id' => $active_session_term->id])
-    //             ->first();
-
-    //         if ($registrations) {
-    //             // Retrieve data for concept understanding
-    //             $concept_understand = DB::table('quiz_total_scores as qts')
-    //                 ->join('quizzes as qz', 'qts.quiz_id', '=', 'qz.id')
-    //                 ->join('quiz_questions as qq', 'qq.quiz_id', '=', 'qz.id')
-    //                 ->join('scheme_of_works as schm', 'qz.scheme_of_work_id', '=', 'schm.id')
-    //                 ->join('quiz_analytics as qa', 'qa.quiz_id', 'qz.id')
-    //                 ->where('schm.subject_id', $subjectId)
-    //                 ->where('schm.term_id', $term_id)
-    //                 ->select(
-    //                     'qz.id as quiz_id',
-    //                     'schm.subtopic',
-    //                     'qa.user_id',
-    //                     'qa.category_type'
-    //                 )
-    //                 ->distinct()
-    //                 ->get();
-
-    //             $subtopic_counts = [];
-
-    //             foreach ($concept_understand as $item) {
-    //                 $quiz_id = $item->quiz_id;
-    //                 $subtopic = $item->subtopic;
-    //                 $category_type = $item->category_type;
-
-    //                 if (!isset($subtopic_counts[$subtopic])) {
-    //                     $subtopic_counts[$subtopic] = [];
-    //                 }
-
-    //                 if (!isset($subtopic_counts[$subtopic][$quiz_id])) {
-    //                     $subtopic_counts[$subtopic][$quiz_id] = [
-    //                         'top_learner' => 0,
-    //                         'average_learner' => 0,
-    //                         'struggle_learner' => 0,
-    //                     ];
-    //                 }
-
-    //                 switch ($category_type) {
-    //                     case 'top_learner':
-    //                         $subtopic_counts[$subtopic][$quiz_id]['top_learner']++;
-    //                         break;
-    //                     case 'average_learner':
-    //                         $subtopic_counts[$subtopic][$quiz_id]['average_learner']++;
-    //                         break;
-    //                     case 'struggle_learner':
-    //                         $subtopic_counts[$subtopic][$quiz_id]['struggle_learner']++;
-    //                         break;
-    //                     default:
-    //                         break;
-    //                 }
-    //             }
-
-    //             $concept_scores = [];
-    //             $weights = [
-    //                 'top_learner' => 85,
-    //                 'average_learner' => 59,
-    //                 'struggle_learner' => 24,
-    //             ];
-
-    //             foreach ($subtopic_counts as $subtopic => $quizData) {
-    //                 foreach ($quizData as $quiz_id => $learnerCounts) {
-    //                     $totalLearners = $learnerCounts['top_learner'] + $learnerCounts['average_learner'] + $learnerCounts['struggle_learner'];
-    //                     $weightedScore = (
-    //                         $learnerCounts['top_learner'] * $weights['top_learner'] +
-    //                         $learnerCounts['average_learner'] * $weights['average_learner'] +
-    //                         $learnerCounts['struggle_learner'] * $weights['struggle_learner']
-    //                     );
-    //                     $percentage = ($weightedScore / ($totalLearners * 100)) * 100;
-
-    //                     if (!isset($concept_scores[$subtopic])) {
-    //                         $concept_scores[$subtopic] = [
-    //                             'top_learner' => 0,
-    //                             'average_learner' => 0,
-    //                             'struggle_learner' => 0,
-    //                             'total_students' => 0,
-    //                             'concept_score' => 0
-    //                         ];
-    //                     }
-
-    //                     $concept_scores[$subtopic]['concept_score'] += round($percentage, 2);
-    //                 }
-    //             }
-
-    //             // Retrieve percentage data for concept understanding
-    //             $top_learners = DB::table('quiz_total_scores as qts')
-    //                 ->join('quizzes as qz', 'qts.quiz_id', '=', 'qz.id')
-    //                 ->join('quiz_questions as qq', 'qq.quiz_id', '=', 'qz.id')
-    //                 ->join('scheme_of_works as schm', 'qz.scheme_of_work_id', '=', 'schm.id')
-    //                 ->join('quiz_analytics as qa', 'qa.quiz_id', '=', 'qz.id')
-    //                 ->where('schm.subject_id', $subjectId)
-    //                 ->where('schm.term_id', $term_id)
-    //                 ->select(
-    //                     'qz.id as quiz_id',
-    //                     'schm.subtopic',
-    //                     'qa.category_type',
-    //                     'qa.user_id'
-    //                 )
-    //                 ->distinct()
-    //                 ->get();
-
-    //             $topLearnersCount = $top_learners->where('category_type', 'top_learner')->count();
-    //             $averageLearnersCount = $top_learners->where('category_type', 'average_learner')->count();
-    //             $struggleLearnersCount = $top_learners->where('category_type', 'struggle_learner')->count();
-    //             $totalStudentsCount = $top_learners->count();
-
-    //             $top_percentage = ($topLearnersCount / $totalStudentsCount) * 100;
-    //             $avg_percentage = ($averageLearnersCount / $totalStudentsCount) * 100;
-    //             $struggle_percentage = ($struggleLearnersCount / $totalStudentsCount) * 100;
-
-    //             foreach ($concept_scores as $subtopic => $scores) {
-    //                 $concept_scores[$subtopic]['top_percentage'] = round($top_percentage, 2);
-    //                 $concept_scores[$subtopic]['avg_percentage'] = round($avg_percentage, 2);
-    //                 $concept_scores[$subtopic]['struggle_percentage'] = round($struggle_percentage, 2);
-    //                 $concept_scores[$subtopic]['total_students'] = $totalStudentsCount;
-    //             }
-    //             // B(~gc2%Y^%1^
-
-    //             return response()->json($concept_scores);
-    //         }
-    //     } catch (\Exception $e) {
-    //         return response()->json(['error' => $e->getMessage()], 500);
-    //     }
-    // }
-
     public function teacher_lesson_note_combined_concept_understand(Request $request)
     {
         try {
@@ -704,9 +760,6 @@ class TeacherLessonNoteController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
-
-
-
 
     //weekly
     public function teacher_lesson_note_percentage_retention_rate(Request $request)
@@ -973,133 +1026,6 @@ class TeacherLessonNoteController extends Controller
         }
     }
 
-
-    // public function teacher_lesson_note_combined_retention_rate(Request $request)
-    // {
-    //     try {
-    //         $user_id = Auth::user()->id;
-    //         $active_session_term = getActiveSessionTerm();
-    //         $term_id = $active_session_term->term_id ?? $request['filters']['sessTermId'];
-    //         $progId = $request['filters']['progId'];
-    //         $week_id = $request['filters']['weekId'];
-    //         $subjectId = $request['filters']['subjectId'];
-    //         $classDescId = $request['filters']['classDescId'];
-
-    //         $get_classess = DB::table('subject_teachers as st')
-    //             ->join('session_terms as sesst', 'st.session_term_id', '=', 'sesst.id')
-    //             ->join('class_schools as cs', 'st.class_school_id', '=', 'cs.id')
-    //             ->join('class_descriptions as cd', 'cs.class_description_id', '=', 'cd.id')
-    //             ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
-    //             ->join('programmes as pr', 'cp.programme_id', '=', 'pr.id')
-    //             ->join('classes as cl', 'cp.classes_id', '=', 'cl.id')
-    //             ->where('st.user_id', $user_id)
-    //             ->where('cp.programme_id', $progId)
-    //             ->where('cd.id', $classDescId)
-    //             ->where('st.subject_id', $subjectId)
-    //             ->distinct()
-    //             ->select('cs.id as class_school_id')
-    //             ->first();
-
-    //         $registrations = DB::table('registrations')
-    //             ->where(['class_school_id' => $get_classess->class_school_id, 'session_term_id' => $active_session_term->id])
-    //             ->first();
-
-    //         if ($registrations) {
-    //             $retention_rate_data = DB::table('quiz_total_scores as qts')
-    //                 ->join('quizzes as qz', 'qts.quiz_id', '=', 'qz.id')
-    //                 ->join('scheme_of_works as schm', 'qz.scheme_of_work_id', '=', 'schm.id')
-    //                 ->where('schm.subject_id', $subjectId)
-    //                 ->where('schm.term_id', $term_id)
-    //                 ->where('qts.quiz_type', 'weekly_quiz')
-    //                 ->where('qts.week_id', $week_id)
-    //                 ->select(
-    //                     'qz.id as quiz_id',
-    //                     'schm.subtopic',
-    //                     'qts.user_id',
-    //                     'qts.score',
-    //                     'qts.total_expected_mark'
-    //                 )
-    //                 ->groupBy('qz.id', 'schm.subtopic', 'qts.user_id', 'qts.score')
-    //                 ->get();
-
-    //             // Define weights based on median ranges (0-39, 40-69, 70-100)
-    //             $weights = [
-    //                 'top_learner' => 70,        // High range
-    //                 'average_learner' => 40,    // Medium range
-    //                 'struggle_learner' => 0,    // Low range
-    //             ];
-
-    //             // Initialize subtopic scores array
-    //             $subtopic_scores = [];
-
-    //             // Loop through each quiz result to classify learners and calculate counts
-    //             foreach ($retention_rate_data as $item) {
-    //                 $subtopic = $item->subtopic;
-    //                 $score = $item->score;
-    //                 $total_expected_mark = $item->total_expected_mark;
-
-    //                 // Calculate score percentage
-    //                 $score_percentage = ($score / $total_expected_mark) * 100;
-
-    //                 // Initialize subtopic if not already initialized
-    //                 if (!isset($subtopic_scores[$subtopic])) {
-    //                     $subtopic_scores[$subtopic] = [
-    //                         'learner_count' => 0,
-    //                         'top_learner_count' => 0,
-    //                         'average_learner_count' => 0,
-    //                         'struggle_learner_count' => 0,
-    //                     ];
-    //                 }
-
-    //                 // Increment total learner count for the subtopic
-    //                 $subtopic_scores[$subtopic]['learner_count']++;
-
-    //                 // Classify learner based on score percentage and median ranges
-    //                 if ($score_percentage >= $weights['top_learner']) {
-    //                     $subtopic_scores[$subtopic]['top_learner_count']++;
-    //                 } elseif ($score_percentage >= $weights['average_learner']) {
-    //                     $subtopic_scores[$subtopic]['average_learner_count']++;
-    //                 } else {
-    //                     $subtopic_scores[$subtopic]['struggle_learner_count']++;
-    //                 }
-    //             }
-
-    //             // Calculate retention rates and percentages
-    //             $retention_scores = [];
-    //             foreach ($subtopic_scores as $subtopic => $scores) {
-    //                 $total_learners_subtopic = $scores['learner_count'];
-
-    //                 // Calculate weighted score
-    //                 $total_weighted_score = ($scores['top_learner_count'] * $weights['top_learner']) +
-    //                     ($scores['average_learner_count'] * $weights['average_learner']) +
-    //                     ($scores['struggle_learner_count'] * $weights['struggle_learner']);
-
-    //                 // Calculate retention rate percentage
-    //                 $retention_rate_percentage = ($total_weighted_score / $total_learners_subtopic);
-
-    //                 // Calculate percentages for each learner type within the subtopic
-    //                 $top_percentage_subtopic = ($scores['top_learner_count'] / $total_learners_subtopic) * 100;
-    //                 $avg_percentage_subtopic = ($scores['average_learner_count'] / $total_learners_subtopic) * 100;
-    //                 $struggle_percentage_subtopic = ($scores['struggle_learner_count'] / $total_learners_subtopic) * 100;
-
-    //                 // Store the result in $retention_scores array
-    //                 $retention_scores[] = [
-    //                     'content' => $subtopic,
-    //                     'retetion_rate' => round($retention_rate_percentage, 2),
-    //                     'top_learners' => round($top_percentage_subtopic, 2),
-    //                     'average_learners' => round($avg_percentage_subtopic, 2),
-    //                     'struggle_learners' => round($struggle_percentage_subtopic, 2),
-    //                 ];
-    //             }
-
-    //             return response()->json([
-    //                 'retention_scores' => $retention_scores,
-    //             ]);
-    //         }
-    //     } catch (\Exception $e) {
-    //         return response()->json(['error' => $e->getMessage()], 500);
-    //     }
-    // }
     public function teacher_lesson_note_combined_retention_rate(Request $request)
     {
         try {
@@ -1243,6 +1169,139 @@ class TeacherLessonNoteController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
+    public function fetch_analytic_retention_rate(Request $request)
+    {
+        try {
+            $user_id = Auth::user()->id;
+            $active_session_term = getActiveSessionTerm();
+            $term_id = $active_session_term->term_id ?? $request['filters']['sessTermId'];
+            $progId = $request['filters']['progId'];
+            $week_id = $request['filters']['weekId'];
+            $subjectId = $request['filters']['subjectId'];
+            $classDescId = $request['filters']['classDescId'];
+
+            $get_classess = DB::table('subject_teachers as st')
+                ->join('session_terms as sesst', 'st.session_term_id', '=', 'sesst.id')
+                ->join('class_schools as cs', 'st.class_school_id', '=', 'cs.id')
+                ->join('class_descriptions as cd', 'cs.class_description_id', '=', 'cd.id')
+                ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
+                ->join('programmes as pr', 'cp.programme_id', '=', 'pr.id')
+                ->join('classes as cl', 'cp.classes_id', '=', 'cl.id')
+                ->where('st.user_id', $user_id)
+                ->where('cp.programme_id', $progId)
+                ->where('cd.id', $classDescId)
+                ->where('st.subject_id', $subjectId)
+                ->distinct()
+                ->select('cs.id as class_school_id')
+                ->first();
+
+            $registrations = DB::table('registrations')
+                ->where(['class_school_id' => $get_classess->class_school_id, 'session_term_id' => $active_session_term->id])
+                ->first();
+
+            if ($registrations) {
+                $retention_rate_data = DB::table('quiz_total_scores as qts')
+                    ->join('quizzes as qz', 'qts.quiz_id', '=', 'qz.id')
+                    ->join('scheme_of_works as schm', 'qz.scheme_of_work_id', '=', 'schm.id')
+                    ->where('schm.subject_id', $subjectId)
+                    ->where('schm.term_id', $term_id)
+                    ->where('qts.quiz_type', 'weekly_quiz')
+                    // ->where('qts.week_id', $week_id)
+                    ->select(
+                        'qz.id as quiz_id',
+                        'schm.subtopic',
+                        'qts.user_id',
+                        'qts.score',
+                        'qts.total_expected_mark' // Assuming total_expected_mark is available in the quizzes table
+                    )
+                    ->groupBy('qz.id', 'schm.subtopic', 'qts.user_id', 'qts.score')
+                    ->get();
+
+                if (!empty($week_id)) {
+                    $retention_rate_data->where('qts.week_id', $week_id);
+                }
+                // Define weights as percentages
+                $weights = [
+                    'top_learner' => 85,
+                    'average_learner' => 59,
+                    'struggle_learner' => 24,
+                ];
+
+                // Retrieve data
+                $subtopic_counts = [];
+
+                // Loop through each item in $retention_rate_data
+                foreach ($retention_rate_data as $item) {
+                    $quiz_id = $item->quiz_id;
+                    $subtopic = $item->subtopic;
+                    $score = $item->score;
+                    $total_expected_mark = $item->total_expected_mark;
+
+                    // Calculate score percentage
+                    $score_percentage = ($score / $total_expected_mark) * 100;
+
+                    // Classify learners based on their score percentages
+                    if ($score_percentage >= $weights['top_learner']) {
+                        $category_type = 'top_learner';
+                    } elseif ($score_percentage >= $weights['average_learner']) {
+                        $category_type = 'average_learner';
+                    } else {
+                        $category_type = 'struggle_learner';
+                    }
+
+                    // Ensure the subtopic exists in the $subtopic_counts array
+                    if (!isset($subtopic_counts[$subtopic])) {
+                        $subtopic_counts[$subtopic] = [
+                            'top_learner' => 0,
+                            'average_learner' => 0,
+                            'struggle_learner' => 0,
+                        ];
+                    }
+
+                    // Increment the respective learner type count
+                    $subtopic_counts[$subtopic][$category_type]++;
+                }
+
+                // Initialize an array to store the final retention scores
+                $retention_scores = [];
+
+                // Loop through each item in $subtopic_counts to calculate retention rates
+                foreach ($subtopic_counts as $subtopic => $learnerCounts) {
+                    // Calculate total learners for each category
+                    $total_learners = $learnerCounts['top_learner'] + $learnerCounts['average_learner'] + $learnerCounts['struggle_learner'];
+
+                    // Calculate weighted scores
+                    $total_weighted_score = ($learnerCounts['top_learner'] * $weights['top_learner']) +
+                        ($learnerCounts['average_learner'] * $weights['average_learner']) +
+                        ($learnerCounts['struggle_learner'] * $weights['struggle_learner']);
+
+                    // Calculate retention rate percentage
+                    $retention_rate_percentage = ($total_weighted_score / $total_learners);
+
+                    // Store the result in $retention_scores array
+                    $retention_scores[] = [
+                        'subtopic' => $subtopic,
+                        'retention_rate' => round($retention_rate_percentage, 2), // Rounded to 2 decimal places
+                    ];
+                }
+
+                // Calculate the overall average retention rate
+                $totalRetentionRate = array_sum(array_column($retention_scores, 'retention_rate'));
+                $totalSubtopics = count($retention_scores);
+                $overallRetentionRate = $totalSubtopics > 0 ? round($totalRetentionRate / $totalSubtopics, 2) : 0;
+
+                return response()->json([
+                    'retention_scores' => $retention_scores,
+                    'overall_retention_rate' => $overallRetentionRate
+                ]);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+
 
 
     public function get_all_term()

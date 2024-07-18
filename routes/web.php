@@ -950,6 +950,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::get('/analytic', [TeacherLessonNoteController::class, 'analytic'])->name('digital_class.analytic');
             Route::get('/get_class_subject_only/{class_id}', [TeacherLessonNoteController::class, 'getClassSubject'])->name('digital_class.get_class_subject_only');
             Route::post('/fetch_analytic', [TeacherLessonNoteController::class, 'teacher_lesson_note'])->name('fetch_analytic');
+            Route::post('/fetch_analytic_concept_understand', [TeacherLessonNoteController::class, 'fetch_analytic_concept_understand'])->name('fetch_analytic_concept_understand');
+            Route::post('/fetch_analytic_retention_rate', [TeacherLessonNoteController::class, 'fetch_analytic_retention_rate'])->name('fetch_analytic_retention_rate');
+            Route::post('/analytic_note_read_assessment_take', [TeacherLessonNoteController::class, 'fetch_analytic_note_read_assessment_taken'])->name('analytic_note_read_assessment_take');
             //not weekly
             Route::post('/teacher_lesson_note_percentage_concept_understand', [TeacherLessonNoteController::class, 'teacher_lesson_note_percentage_concept_understand'])->name('teacher_lesson_note_percentage_concept_understand');
             Route::post('/teacher_lesson_note_graph_concept_understand', [TeacherLessonNoteController::class, 'teacher_lesson_note_graph_concept_understand'])->name('teacher_lesson_note_graph_concept_understand');
