@@ -27,13 +27,9 @@
                     $bvModal.show('view-all-student-analytic');
                   "
                   >Learners : (<strong
-                    >{{
-                      Number(analytics.tot_approved_lin).toLocaleString()
-                    }}
+                    >{{ Number(analytics.tot_approved_lin).toLocaleString() }}
                     out of
-                    {{
-                      Number(analytics.tot_lin_request).toLocaleString()
-                    }}
+                    {{ Number(analytics.tot_lin_request).toLocaleString() }}
                     Approved</strong
                   >)</span
                 >
@@ -92,13 +88,9 @@
                     $bvModal.show('view-all-student-analytic');
                   "
                   >Learners : (<strong
-                    >{{
-                      Number(analytics.tot_pending_lin).toLocaleString()
-                    }}
+                    >{{ Number(analytics.tot_pending_lin).toLocaleString() }}
                     out of
-                    {{
-                      Number(analytics.tot_lin_request).toLocaleString()
-                    }}
+                    {{ Number(analytics.tot_lin_request).toLocaleString() }}
                     Pending</strong
                   >)</span
                 >
@@ -157,13 +149,9 @@
                     $bvModal.show('view-all-student-analytic');
                   "
                   >Learners : (<strong
-                    >{{
-                      Number(analytics.tot_rejected_lin).toLocaleString()
-                    }}
+                    >{{ Number(analytics.tot_rejected_lin).toLocaleString() }}
                     out of
-                    {{
-                      Number(analytics.tot_lin_request).toLocaleString()
-                    }}
+                    {{ Number(analytics.tot_lin_request).toLocaleString() }}
                     Rejected</strong
                   >)</span
                 >
@@ -327,12 +315,16 @@
                       }"
                     >
                       {{ stu.lin_status }}
-
                     </div>
                   </td>
 
                   <td>
                     <div
+                      v-if="
+                        $page.props.auth.user.user_type_id == 1 &&
+                        $page.props.auth.user.ministry_staff.staff_type !=
+                          'zonal'
+                      "
                       class="btn-actions-pane-right text-capitalize actions-icon-btn"
                     >
                       <!-- v-if="stu.learner_id = ''" -->
@@ -477,11 +469,11 @@
       :title="'Give Reason For Rejection'"
     >
       <div class="main-card card">
-		<VueElementLoading
-			:active="loading"
-			spinner="line-scale"
-			color="var(--primary)"
-		/>
+        <VueElementLoading
+          :active="loading"
+          spinner="line-scale"
+          color="var(--primary)"
+        />
         <div class="card-body">
           <div class="col-md-12 my-2">
             <div class="input-group">
@@ -562,8 +554,8 @@ export default {
       anal_student_ap: {},
       status: "",
       reason: "",
-	    reason_detail:"",
-      currentPg: null
+      reason_detail: "",
+      currentPg: null,
     };
   },
   methods: {
@@ -653,7 +645,7 @@ export default {
     },
     getNextPage(k) {
       this.getStudent(k);
-      this.currentPg = k
+      this.currentPg = k;
     },
     approve() {
       this.loading = true;
@@ -713,14 +705,14 @@ export default {
             .post(
               this.route("lin_manager.admin.reject_all", {
                 school_code: this.school.school_code,
-				reason: this.reason
+                reason: this.reason,
               }),
               payload
             )
             .then((res) => {
               toastr.success(res.data.message);
-			  this.my_modal.hide("reason");
-			  this.reason = ""
+              this.my_modal.hide("reason");
+              this.reason = "";
               this.getStudent(this.currentPg);
             })
             .catch((err) => {
@@ -736,9 +728,9 @@ export default {
         }
       });
     },
-	closerej() {
+    closerej() {
       this.my_modal.hide("reason");
-    }
+    },
   },
   mounted() {
     this.getStudent();
