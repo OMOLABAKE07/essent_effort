@@ -29,6 +29,8 @@ class ClassesController extends Controller
             $code = ['S_SEC'];
         if($school->school_type_id == 4)
             $code = ['J_SEC', 'S_SEC'];
+        if($school->school_type_id == 5)
+            $code = ['J_SEC', 'S_SEC', 'TECH'];
 
         $data =  Classes::whereIn('school_type_code', $code)->get();
 
@@ -76,6 +78,8 @@ class ClassesController extends Controller
             $code = ['S_SEC'];
         if($school->school_type_id == 4)
             $code = ['J_SEC', 'S_SEC'];
+        if($school->school_type_id == 5)
+            $code = ['J_SEC', 'S_SEC', 'TECH'];
             
             $data =  ClassProgramme::join('classes as cl', 'cl.id', 'class_programmes.classes_id')
                     ->join('programmes as p', 'p.id', 'class_programmes.programme_id')
