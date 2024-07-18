@@ -300,19 +300,33 @@
                               </div>
                               <div class="widget-content-left">
                                 <div class="widget-heading">
-                                  {{ applicant.prev_school.school_name }}
+                                  {{
+                                    applicant &&
+                                    applicant.prev_school &&
+                                    applicant.prev_school.school_name
+                                  }}
                                 </div>
                               </div>
                               <div class="widget-content-right">
                                 <div class="badge badge-danger">
-                                  {{ applicant.prev_school.school_code }}
+                                  {{
+                                    applicant &&
+                                    applicant.prev_school &&
+                                    applicant.prev_school.school_code
+                                  }}
                                 </div>
                               </div>
                             </div>
                           </div>
                         </div>
                       </td>
-                      <td>{{ applicant.school_choice_one.school_name }}</td>
+                      <td>
+                        {{
+                          applicant &&
+                          applicant.school_choice_one &&
+                          applicant.school_choice_one.school_name
+                        }}
+                      </td>
                       <td>
                         <div
                           class="badge"
@@ -328,7 +342,11 @@
 
                       <td>
                         <div v-if="applicant.admitted_school != null">
-                          {{ applicant.admitted_school.school_name }}
+                          {{
+                            applicant &&
+                            applicant.admitted_school &&
+                            applicant.admitted_school.school_name
+                          }}
                         </div>
                         <div v-else>
                           <div class="alert alert-danger">
@@ -353,7 +371,9 @@
                                 type="button"
                                 tabindex="0"
                                 class="dropdown-item"
-                                 v-if="has_permission('core.users.students.login_as')"
+                                v-if="
+                                  has_permission('core.users.students.login_as')
+                                "
                                 @click="doLoginAs(applicant.user)"
                               >
                                 <i
@@ -485,7 +505,11 @@
                     </tr>
                     <tr>
                       <th>School Name</th>
-                      <th>{{ current.user.school_name }}</th>
+                      <th>
+                        {{
+                          current && current.user && current.user.school_name
+                        }}
+                      </th>
                     </tr>
                     <tr>
                       <th>Gender</th>
@@ -638,7 +662,9 @@ export default {
       this.loading_text = "Fetching you applicantions record. Please wait... ";
       let uri = url
         ? url
-        : route("learners_enrollment.screening_test.admin.manage.all_applicant");
+        : route(
+            "learners_enrollment.screening_test.admin.manage.all_applicant"
+          );
       axios
         .post(uri, { filters: filters })
         .then((res) => {
