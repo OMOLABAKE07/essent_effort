@@ -277,6 +277,8 @@
                 fetchConceptUnderstandGraphData();
                 fetchRetentionRatePercentageData();
                 fetchRetentionRateGraphData();
+                fetch_combined_retention_rate();
+                fetch_combined_concept_understand();
               "
             >
               FETCH
@@ -540,9 +542,8 @@
                                   <strong>
                                     <strong>{{
                                       (percentage_retention_rate &&
-                                        percentage_retention_rate.top_learners &&
-                                        percentage_retention_rate.top_learners
-                                          .percentage + " % ") ||
+                                        percentage_retention_rate.overall_top_percentage +
+                                          " % ") ||
                                       0 + "%"
                                     }}</strong></strong
                                   >
@@ -568,9 +569,7 @@
                                   <strong>
                                     <strong>{{
                                       (percentage_retention_rate &&
-                                        percentage_retention_rate.average_learners &&
-                                        percentage_retention_rate
-                                          .average_learners.percentage +
+                                        percentage_retention_rate.overall_avg_percentage +
                                           " % ") ||
                                       0 + "%"
                                     }}</strong></strong
@@ -597,9 +596,7 @@
                                   <strong>
                                     <strong>{{
                                       (percentage_retention_rate &&
-                                        percentage_retention_rate.struggle_learners &&
-                                        percentage_retention_rate
-                                          .struggle_learners.percentage +
+                                        percentage_retention_rate.overall_struggle_percentage +
                                           " % ") ||
                                       0 + "%"
                                     }}</strong></strong
@@ -710,9 +707,8 @@
                   <div
                     class="col-md-6 mb-3"
                     v-if="
-                      result_breakdown &&
-                      result_breakdown.results &&
-                      result_breakdown.results.length > 0
+                      result_breakdown_rate_retention &&
+                      result_breakdown_rate_retention.length > 0
                     "
                   >
                     <div class="card">
@@ -739,37 +735,21 @@
                             <tr
                               v-for="(
                                 rbd, idx
-                              ) in result_breakdown_rate_retention.results"
+                              ) in result_breakdown_rate_retention"
                               :key="idx"
                             >
-                              <td>{{ rbd && rbd.topic }}</td>
+                              <td>{{ rbd && rbd.content }}</td>
                               <td>
-                                {{
-                                  rbd &&
-                                  rbd.passed &&
-                                  rbd.passed.percentage + " %"
-                                }}
+                                {{ rbd && rbd.retention_rate + " %" }}
                               </td>
                               <td>
-                                {{
-                                  rbd &&
-                                  rbd.top_learners &&
-                                  rbd.top_learners.percentage + " %"
-                                }}
+                                {{ rbd && rbd.top_learners + " %" }}
                               </td>
                               <td>
-                                {{
-                                  rbd &&
-                                  rbd.average_learners &&
-                                  rbd.average_learners.percentage + " %"
-                                }}
+                                {{ rbd && rbd.average_learners + " %" }}
                               </td>
                               <td>
-                                {{
-                                  rbd &&
-                                  rbd.struggle_learners &&
-                                  rbd.struggle_learners.percentage + " %"
-                                }}
+                                {{ rbd && rbd.struggle_learners + " %" }}
                               </td>
                             </tr>
                           </tbody>
@@ -1102,6 +1082,28 @@ export default {
           this.loading = false;
         });
     },
+    fetch_combined_concept_understand(filters = null, url = false) {
+      this.schemeLoading = true;
+      let uri = url
+        ? url
+        : this.route(
+            "digital_class.teacher_lesson_note.teacher_lesson_note_combined_concept_understand"
+          );
+      axios
+        .post(uri, { filters: this.filter })
+        .then((res) => {
+          console.log(res.data, 333);
+        })
+        .catch((err) => {
+          // swal("Error", this.getMessage('failedMessage'), "error");
+          this.schemeLoading = false;
+        })
+        .finally(() => {
+          this.schemeLoading = false;
+        });
+    },
+
+    //
     fetchRetentionRatePercentageData(filters = null, url = false) {
       this.schemeLoading = true;
       let uri = url
@@ -1139,6 +1141,26 @@ export default {
             res && res.data && res.data.map((item) => item.retention_rate);
 
           this.chartKey2 += 1;
+        })
+        .catch((err) => {
+          // swal("Error", this.getMessage('failedMessage'), "error");
+          this.schemeLoading = false;
+        })
+        .finally(() => {
+          this.schemeLoading = false;
+        });
+    },
+    fetch_combined_retention_rate(filters = null, url = false) {
+      this.schemeLoading = true;
+      let uri = url
+        ? url
+        : this.route(
+            "digital_class.teacher_lesson_note.teacher_lesson_note_combined_retention_rate"
+          );
+      axios
+        .post(uri, { filters: this.filter })
+        .then((res) => {
+          this.result_breakdown_rate_retention = res.data.retention_scores;
         })
         .catch((err) => {
           // swal("Error", this.getMessage('failedMessage'), "error");

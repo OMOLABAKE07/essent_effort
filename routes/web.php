@@ -953,9 +953,11 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             //not weekly
             Route::post('/teacher_lesson_note_percentage_concept_understand', [TeacherLessonNoteController::class, 'teacher_lesson_note_percentage_concept_understand'])->name('teacher_lesson_note_percentage_concept_understand');
             Route::post('/teacher_lesson_note_graph_concept_understand', [TeacherLessonNoteController::class, 'teacher_lesson_note_graph_concept_understand'])->name('teacher_lesson_note_graph_concept_understand');
+            Route::post('/teacher_lesson_note_combined_concept_understand', [TeacherLessonNoteController::class, 'teacher_lesson_note_combined_concept_understand'])->name('teacher_lesson_note_combined_concept_understand');
             // weekly
             Route::post('/teacher_lesson_note_percentage_retention_rate', [TeacherLessonNoteController::class, 'teacher_lesson_note_percentage_retention_rate'])->name('teacher_lesson_note_percentage_retention_rate');
             Route::post('/teacher_lesson_note_graph_retention_rate', [TeacherLessonNoteController::class, 'teacher_lesson_note_graph_retention_rate'])->name('teacher_lesson_note_graph_retention_rate');
+            Route::post('/teacher_lesson_note_combined_retention_rate', [TeacherLessonNoteController::class, 'teacher_lesson_note_combined_retention_rate'])->name('teacher_lesson_note_combined_retention_rate');
         });
         // End of Teacher Lesson Note route
 

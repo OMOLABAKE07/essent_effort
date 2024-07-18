@@ -539,13 +539,11 @@ class StudentLessonNoteController extends Controller
             //     'week_id' => $week_id,
             // ]);
 
-            $quiz = QuizTotalScore::updateOrCreate(
-                [
-                    'user_id' => $userId,
-                    'quiz_id' => $quizId,
-                    'week_id' => $week_id,
-                ],
-                [
+            $check = QuizTotalScore::where('quiz_id', $quizId)->where('week_id', $week_id)->where('user_id', $userId)
+                ->where('quiz_type', 'weekly_quiz')->first();
+            // count($check->toArray()) > 0
+            if ($check) {
+                $quiz = QuizTotalScore::create([
                     'total_correct_answer' => $totalCorrectAnswer,
                     'score' => $sum,
                     'user_id' => $userId,
@@ -553,8 +551,28 @@ class StudentLessonNoteController extends Controller
                     'week_id' => $week_id,
                     'quiz_type' => 'main_quiz',
                     'total_expected_mark' => $total_mark
-                ]
-            );
+                ]);
+            } else {
+                $quiz = QuizTotalScore::updateOrCreate(
+                    [
+                        'user_id' => $userId,
+                        'quiz_id' => $quizId,
+                        'week_id' => $week_id,
+                    ],
+                    [
+                        'total_correct_answer' => $totalCorrectAnswer,
+                        'score' => $sum,
+                        'user_id' => $userId,
+                        'quiz_id' => $quizId,
+                        'week_id' => $week_id,
+                        'quiz_type' => 'main_quiz',
+                        'total_expected_mark' => $total_mark
+                    ]
+                );
+            }
+
+
+
 
             $total_percentage_score = ($sum / $quiz->total_expected_mark) * 100;
 
@@ -622,13 +640,14 @@ class StudentLessonNoteController extends Controller
             $quiz->score =  $sum;
             $quiz->save();
 
-            $quiz = QuizTotalScore::updateOrCreate(
-                [
-                    'user_id' => $userId,
-                    'quiz_id' => $quizId,
-                    'week_id' => $week_id,
-                ],
-                [
+            $check = QuizTotalScore::where('quiz_id', $quizId)->where('week_id', $week_id)->where('user_id', $userId)
+                // ->where('quiz_type', 'weekly_quiz')
+                ->where('quiz_type', 'main_quiz')
+                ->first();
+            // dd($check);
+
+            if ($check) {
+                $quiz =  QuizTotalScore::create([
                     'total_correct_answer' => $totalCorrectAnswer,
                     'score' => $sum,
                     'user_id' => $userId,
@@ -636,8 +655,45 @@ class StudentLessonNoteController extends Controller
                     'week_id' => $week_id,
                     'quiz_type' => 'retake_quiz',
                     'total_expected_mark' => $total_mark
-                ]
-            );
+                ]);
+            } else {
+                $quiz = QuizTotalScore::updateOrCreate(
+                    [
+                        'user_id' => $userId,
+                        'quiz_id' => $quizId,
+                        'week_id' => $week_id,
+                    ],
+                    [
+                        'total_correct_answer' => $totalCorrectAnswer,
+                        'score' => $sum,
+                        'user_id' => $userId,
+                        'quiz_id' => $quizId,
+                        'week_id' => $week_id,
+                        'quiz_type' => 'retake_quiz',
+                        'total_expected_mark' => $total_mark
+                    ]
+                );
+            }
+
+
+
+
+            // $quiz = QuizTotalScore::updateOrCreate(
+            //     [
+            //         'user_id' => $userId,
+            //         'quiz_id' => $quizId,
+            //         'week_id' => $week_id,
+            //     ],
+            //     [
+            //         'total_correct_answer' => $totalCorrectAnswer,
+            //         'score' => $sum,
+            //         'user_id' => $userId,
+            //         'quiz_id' => $quizId,
+            //         'week_id' => $week_id,
+            //         'quiz_type' => 'retake_quiz',
+            //         'total_expected_mark' => $total_mark
+            //     ]
+            // );
             $quizAnalytics = QuizAnalytic::where(['quiz_id' => $quizId, 'user_id' => $userId, 'category_type' => 'struggle_learner'])->get()->toArray();
             // dd($quizAnalytics[0]['category_type']);
             // Calculate total percentage score
