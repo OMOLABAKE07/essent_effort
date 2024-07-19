@@ -421,43 +421,49 @@ class TechnicalScreeningTestController extends Controller
      */
     public function createAdmission(Request $request)
     {
-        $this->validate($request, [
-            'admission_name' => 'required',
-            'session_id' => 'required ',
-            'status' => 'required',
-            'apply_status' => 'required',
-            'amount' => 'required',
-            'exam_date_and_time' => 'required',
-            'resumption_date_and_time' => 'sometimes',
-            // 'admission_payments' => 'required:array'
-        ]);
+        try {
 
-        $admission = Admission::updateOrCreate([
-            'admission_name' => $request->input('admission_name'),
-            'session_id' => $request->input('session_id'),
-            'apptype_id' => 7,
-            'status' => $request->input('status'),
-            'apply_status' => $request->input('apply_status'),
-            'amount' => $request->input('amount'),
-            'cut_off' => $request->input('cut_off'),
-            'exam_date_and_time' => $request->input('exam_date_and_time'),
-            'resumption_date_and_time' => $request->input('resumption_date_and_time')
-        ]);
 
-        if ($admission) {
-            foreach ($request->input('admission_payments') as $key => $value) {
-                AdmissionPayment::create([
-                    'payment_schedule_id' => $value['id'],
-                    'admission_id' => $admission->id,
-                    'order' => $key + 1,
-                    'status' => 'active'
-                ]);
+            $this->validate($request, [
+                'admission_name' => 'required',
+                'session_id' => 'required ',
+                'status' => 'required',
+                'apply_status' => 'required',
+                'amount' => 'required',
+                'exam_date_and_time' => 'required',
+                'resumption_date_and_time' => 'sometimes',
+                // 'admission_payments' => 'required:array'
+            ]);
+
+            $admission = Admission::updateOrCreate([
+                'admission_name' => $request->input('admission_name'),
+                'session_id' => $request->input('session_id'),
+                'apptype_id' => 7,
+                'status' => $request->input('status'),
+                'apply_status' => $request->input('apply_status'),
+                'amount' => $request->input('amount'),
+                'cut_off' => $request->input('cut_off'),
+                'exam_date_and_time' => $request->input('exam_date_and_time'),
+                'resumption_date_and_time' => $request->input('resumption_date_and_time')
+            ]);
+
+            if ($admission) {
+                foreach ($request->input('admission_payments') as $key => $value) {
+                    AdmissionPayment::create([
+                        'payment_schedule_id' => $value['id'],
+                        'admission_id' => $admission->id,
+                        'order' => $key + 1,
+                        'status' => 'active'
+                    ]);
+                }
+
+                return response()->json(['message' => 'Admission Created successfully']);
             }
 
-            return response()->json(['message' => 'Admission Created successfully']);
+            return response()->json(['error' => 'Error Creating Session']);
+        } catch (\Throwable $th) {
+            return $th->getMessage();
         }
-
-        return response()->json(['error' => 'Error Creating Session']);
     }
 
 
@@ -470,27 +476,33 @@ class TechnicalScreeningTestController extends Controller
      */
     public function editAdmission(Request $request, $admission_id)
     {
-        $request->validate([
-            'admission_name' => 'required',
-            'session_id' => 'required',
-            'status' => 'required',
-            'apply_status' => 'required',
-            'amount' => 'required',
-            'exam_date_and_time' => 'required',
-            'resumption_date_and_time' => 'sometimes',
-        ]);
-        $admission  = Admission::where('id', $admission_id);
-        $admission->update([
-            'admission_name' => $request->admission_name,
-            'session_id' => $request->session_id,
-            'status' => $request->status,
-            'apply_status' => $request->apply_status,
-            'amount' => $request->amount,
-            'cut_off' => $request->cut_off,
-            'exam_date_and_time' => $request->exam_date_and_time,
-            'resumption_date_and_time' => $request->input('resumption_date_and_time')
-        ]);
-        return response()->json(['message' => "Admission Successfully Updated!!!"], 200);
+        try {
+
+
+            $request->validate([
+                'admission_name' => 'required',
+                'session_id' => 'required',
+                'status' => 'required',
+                'apply_status' => 'required',
+                'amount' => 'required',
+                'exam_date_and_time' => 'required',
+                'resumption_date_and_time' => 'sometimes',
+            ]);
+            $admission  = Admission::where('id', $admission_id);
+            $admission->update([
+                'admission_name' => $request->admission_name,
+                'session_id' => $request->session_id,
+                'status' => $request->status,
+                'apply_status' => $request->apply_status,
+                'amount' => $request->amount,
+                'cut_off' => $request->cut_off,
+                'exam_date_and_time' => $request->exam_date_and_time,
+                'resumption_date_and_time' => $request->input('resumption_date_and_time')
+            ]);
+            return response()->json(['message' => "Admission Successfully Updated!!!"], 200);
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
     }
 
 

@@ -17,7 +17,8 @@ class ApplicationTypeSeeder extends Seeder
         $admin = array(
             array(
                 'id' => 1,
-                'apptype_name' => "Common Entrance",
+                'apptype_name' => "Screening Test",
+                // 'apptype_name' => "Common Entrance",
                 'status' =>  'active'
             ),
             array(
@@ -43,6 +44,11 @@ class ApplicationTypeSeeder extends Seeder
             array(
                 'id' => 6,
                 'apptype_name' => "School transfer",
+                'status' =>  'active'
+            ),
+            array(
+                'id' => 7,
+                'apptype_name' => "Technical Screening Test",
                 'status' =>  'active'
             )
         );
