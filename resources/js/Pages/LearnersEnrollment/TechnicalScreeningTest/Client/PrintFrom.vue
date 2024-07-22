@@ -60,12 +60,12 @@
                           STATE
                         </h3>
                         <p class="others">
-                          APPLICATION FOR SCREENING TEST INTO ANY OF OGUN STATE
-                          FLAGSHIP SCHOOLS FOR <br />
+                          APPLICATION FOR SCREENING TEST INTO OGUN STATE
+                          TECHNICAL & VOCATIONAL SCHOOLS FOR <br />
                           {{ applicant.admission.session.session_name }}
                           ACADEMIC SESSION
                         </p>
-                        <p class="others">SCREENING TEST APPLICATION FORM</p>
+                        <p class="others">APPLICATION FORM</p>
                       </div>
                     </div>
                     <div class="col-sm-12">

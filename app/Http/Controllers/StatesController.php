@@ -36,6 +36,16 @@ class StatesController extends Controller
     }
 
 
+    public function technical_lgas(Request $request, $id)
+    {
+        if (!$id) {
+            return StateLga::all();
+        }
+        return StateLga::where('state_id', $id)
+            ->whereIn('id', [566, 569, 565, 567, 572, 574, 582])->with('state')->get();
+    }
+
+
     public function lgas(Request $request, $id)
     {
         if (!$id) {
