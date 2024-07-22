@@ -594,7 +594,7 @@
                                 >
                                   <option value="">-- choose --</option>
                                   <option
-                                    v-for="state in states"
+                                    v-for="state in all_states"
                                     :key="state.id"
                                     :value="state.id"
                                   >
