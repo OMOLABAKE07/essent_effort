@@ -716,7 +716,10 @@ class OgunTeachController extends Controller
 		);
 
 		$roles = ModelsRole::whereIn('name', ['teacher', 'user'])->get();
-
+		$ogun_teach_role = ModelsRole::where('name', 'ogun_teach')->first();
+		if ($ogun_teach_role) {
+			$user->roles()->detach($ogun_teach_role);
+		}
 		foreach ($roles as $key => $role) {
 			$record = DB::select("SELECT * FROM `model_has_roles` where model_id = '$user->id' and role_id = $role->id");
 			if (empty($record))
@@ -724,6 +727,8 @@ class OgunTeachController extends Controller
 		}
 
 		$teach->is_enrolled = 'true';
+		$user->user_type_id = 3;
+		$user->save();
 		$teach->save();
 		return response()->json(['message' => 'Action Sucessful'], 200);
 	}
