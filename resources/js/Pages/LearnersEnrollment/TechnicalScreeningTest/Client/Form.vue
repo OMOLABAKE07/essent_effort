@@ -469,7 +469,7 @@
                           class="header-icon lnr-dice mr-3 text-muted opacity-6"
                         >
                         </i>
-                        PRIMARY SCHOOL ATTENDED
+                        TECHNICAL SCHOOL ATTENDED
                       </div>
                     </div>
                     <div class="card-body">
@@ -594,7 +594,7 @@
                                 >
                                   <option value="">-- choose --</option>
                                   <option
-                                    v-for="state in states"
+                                    v-for="state in all_states"
                                     :key="state.id"
                                     :value="state.id"
                                   >
@@ -715,8 +715,8 @@
                     </div>
                     <div class="card-body">
                       <div class="alert alert-info">
-                        Pls choose the choice of school you want to enrol your
-                        ward to.<br />
+                        Pls choose the choice of school and subject of choice
+                        you want to enrol your ward to.<br />
                         <b style="color: red"
                           >Please note that your 1st choice of school will
                           automatically serve as your Examination Centre.</b
@@ -795,7 +795,7 @@
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
                                 <span class="input-group-text" v-else
-                                  >Mapped Subject</span
+                                  >Subject Choice</span
                                 >
                               </div>
                               <select
@@ -892,7 +892,7 @@
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
                                 <span class="input-group-text" v-else
-                                  >Mapped Subject</span
+                                  >Subject Choice</span
                                 >
                               </div>
                               <select
@@ -989,7 +989,7 @@
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
                                 <span class="input-group-text" v-else
-                                  >Mapped Subject</span
+                                  >Subject Choice</span
                                 >
                               </div>
                               <select
@@ -1131,9 +1131,12 @@ export default {
           name: this.applicant.prev_sch_name,
           category: this.applicant.prev_sch_category,
           address: this.applicant.prev_sch_address,
-          stid:
+          state_id:
             this.applicant.prev_school_lga &&
             this.applicant.prev_school_lga.state_id,
+          // state_id:
+          //   this.applicant.prev_school_lga &&
+          //   this.applicant.prev_school_lga.state_id,
           lga_id: this.applicant.prev_school_lga_id,
           year_one: this.applicant.prev_sch_year_one,
           cur_class: this.applicant.prev_sch_cur_class,
@@ -1148,9 +1151,10 @@ export default {
             this.applicant.school_choice_one &&
             this.applicant.school_choice_one.id,
           technical_subject_map_id:
-            this.applicant &&
-            this.applicant.school_choice_one &&
-            this.applicant.school_choice_one.subject_id1,
+            (this.applicant &&
+              this.applicant.school_choice_one &&
+              this.applicant.school_choice_one.subject_id1) ??
+            (this.applicant && this.applicant.subject_id1),
         },
         school_choice2: {
           lga_id:
@@ -1160,8 +1164,9 @@ export default {
             this.applicant.school_choice_two &&
             this.applicant.school_choice_two.id,
           technical_subject_map_id2:
-            this.applicant.school_choice_two &&
-            this.applicant.school_choice_two.subject_id2,
+            (this.applicant.school_choice_two &&
+              this.applicant.school_choice_two.subject_id2) ??
+            (this.applicant && this.applicant.subject_id2),
         },
         school_choice3: {
           lga_id:
@@ -1171,8 +1176,9 @@ export default {
             this.applicant.school_choice_three &&
             this.applicant.school_choice_three.id,
           technical_subject_map_id3:
-            this.applicant.school_choice_three &&
-            this.applicant.school_choice_three.subject_id3,
+            (this.applicant.school_choice_three &&
+              this.applicant.school_choice_three.subject_id3) ??
+            (this.applicant && this.applicant.subject_id3),
         },
       },
       my_payables: [],
@@ -1265,9 +1271,17 @@ export default {
           this.lgaLoading = false;
         });
     },
-    fetchOgunLga() {
+    // fetchOgunLga() {
+    //   axios
+    //     .get("/api/state/lgas/27")
+    //     .then((res) => {
+    //       this.ogunLgas = res.data;
+    //     })
+    //     .catch((err) => {});
+    // },
+    fetchOgunTecnhnicalLga() {
       axios
-        .get("/api/state/lgas/27")
+        .get("/api/state/technical_lgas/27")
         .then((res) => {
           this.ogunLgas = res.data;
         })
@@ -1415,6 +1429,15 @@ export default {
               "info"
             );
           }
+          if (this.form.user.learner_id == null) {
+            if (!this.form.prev_sch.image) {
+              return this.$swal(
+                "Cancelled",
+                "Please Upload Previous School Result",
+                "info"
+              );
+            }
+          }
 
           this.loading = true;
           this.loading_text = "Submitting application form. Please wait...";
@@ -1482,16 +1505,17 @@ export default {
     this.determinMyPayable();
     this.fetchStates();
     this.fetchAllStates();
-    this.fetchOgunLga();
+    this.fetchOgunTecnhnicalLga();
     this.fetchLgaOrigin(this.form.user.stid);
     this.fetchPrevSchoolLga(this.form.prev_sch.state_id);
-    // this.getSchoolChoiceOne(this.form.school_choice1.lga_id);
-    // this.getSchoolChoiceTwo(this.form.school_choice2.lga_id);
-    // this.getSchoolChoiceThree(this.form.school_choice3.lga_id);
+    this.getSchoolChoiceOne(this.form.school_choice1.lga_id);
+    this.getSchoolChoiceTwo(this.form.school_choice2.lga_id);
+    this.getSchoolChoiceThree(this.form.school_choice3.lga_id);
     this.hideFormStatus = this.applicant.user.userid ? true : false;
-    // this.getSchoolSubject(this.form.school_choice1.school_id);
-    // this.getSchoolSubject2(this.form.school_choice2.school_id);
-    // this.getSchoolSubject3(this.form.school_choice3.school_id);
+
+    this.getSchoolSubject(this.form.school_choice1.school_id);
+    this.getSchoolSubject2(this.form.school_choice2.school_id);
+    this.getSchoolSubject3(this.form.school_choice3.school_id);
   },
 };
 </script>
