@@ -27,6 +27,7 @@ class StatesController extends Controller
 
     public function getState(Request $request)
     {
+
         return StateLga::where('id', $request->id)->first();
     }
 
