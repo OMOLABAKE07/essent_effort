@@ -329,7 +329,7 @@
     >
       <CreateApplication
         :my_modal="this.$bvModal"
-        @applicant-created="getMyApplication()"
+        @applicantcreated="getMyApplication()"
       />
     </b-modal>
 

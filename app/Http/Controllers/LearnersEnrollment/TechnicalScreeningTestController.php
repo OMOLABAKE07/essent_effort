@@ -741,66 +741,73 @@ class TechnicalScreeningTestController extends Controller
                 ->where('apply_status', 'active')->count();
 
             if ($admission < 1) {
-                return response()->json(['status' => false, 'message' => "The application is either not exist or closed"]);
+                return response()->json(['status' => false, 'message' => "The application is either not exist or closed"], 500);
             } else {
-                if ($request->has('user_id')) {
-                    $student_school = Student::where('user_id', $request->user_id)->first();
+                $check_already_applied_within_state = ScreeningTestApplicant::where('user_id', $request->user_id)->first();
+                $check_already_applied_outside_state = User::where(['lname' => $request->lname, 'fname' => $request->fname, 'mname' => $request->mname, 'sex' => $request->gender, 'dob' => $request->dob, 'user_type_id' => 4])->first();
 
-                    $applicant = ScreeningTestApplicant::updateOrCreate(['user_id' => $request->user_id, 'admission_id' => $request->admission_id], ['prev_sch_id' => $student_school->school_id]);
+                if (is_null($check_already_applied_within_state) && is_null($check_already_applied_outside_state)) {
+                    if ($request->has('user_id')) {
+                        $student_school = Student::where('user_id', $request->user_id)->first();
 
-                    // $applicant->prev_sch_id = $student_school->school_id;
-                    if ($request->user()->user_type_id != 4) {
-                        $applicant->agent_user_id = $request->user()->id;
-                    }
-                    $applicant->save();
+                        $applicant = ScreeningTestApplicant::updateOrCreate(['user_id' => $request->user_id, 'admission_id' => $request->admission_id], ['prev_sch_id' => $student_school->school_id]);
 
-                    return response()->json(['status' => true, 'message' => "Application Created"]);
-                } else {
-                    $user = User::where(['lname' => $request->lname, 'fname' => $request->fname, 'mname' => $request->mname, 'sex' => $request->gender, 'dob' => $request->dob, 'user_type_id' => 4])->first();
-                    if ($user) {
-                        $active_session =  getActiveSessionTerm();
-
-                        $registration = Registration::without(['class_school', 'subjects', 'session_term'])
-                            ->join('users', 'registrations.user_id', 'users.id')
-                            ->join('class_schools', 'class_schools.id', 'registrations.class_school_id')
-                            ->join('class_descriptions', 'class_schools.class_description_id', 'class_descriptions.id')
-                            ->join('class_programmes', 'class_programmes.id', 'class_descriptions.class_programme_id')
-                            ->join('classes', 'classes.id', 'class_programmes.classes_id')
-                            ->whereIn('classes.id', [13, 16])
-                            ->where([
-                                'session_term_id' => $active_session->id,
-                                'users.id' => $user->id
-                            ])->count();
-
-                        if ($registration > 0) {
-                            return response()->json(['status' => false, 'message' => "This Learner information you provided already exist.", 'additional_data' => $user->toArray(), 'allow_apply' => true]);
-                        } else {
-                            return response()->json(['status' => false, 'message' => "This Learner information you provided already exist. However the learner is currently not in Primary 6", 'additional_data' => $user->toArray(), 'allow_apply' => false]);
+                        // $applicant->prev_sch_id = $student_school->school_id;
+                        if ($request->user()->user_type_id != 4) {
+                            $applicant->agent_user_id = $request->user()->id;
                         }
+                        $applicant->save();
+
+                        return response()->json(['status' => true, 'message' => "Application Created"]);
                     } else {
-                        // dd('to be created ', $request->all());
-                        DB::transaction(function () use ($request) {
-                            $user = new User();
-                            $user->lname = $request->input('lname');
-                            $user->user_type_id = 4;
-                            $user->fname = $request->input('fname');
-                            $user->mname = $request->input('mname');
-                            $user->sex = $request->input('gender');
-                            $user->dob = $request->input('dob');
-                            $user->lga_id = $request->input('lga_id');
-                            $user->email_verified_at = now();
-                            $user->password = bcrypt('12345678');
+                        $user = User::where(['lname' => $request->lname, 'fname' => $request->fname, 'mname' => $request->mname, 'sex' => $request->gender, 'dob' => $request->dob, 'user_type_id' => 4])->first();
+                        if ($user) {
+                            $active_session =  getActiveSessionTerm();
 
-                            $user->save();
+                            $registration = Registration::without(['class_school', 'subjects', 'session_term'])
+                                ->join('users', 'registrations.user_id', 'users.id')
+                                ->join('class_schools', 'class_schools.id', 'registrations.class_school_id')
+                                ->join('class_descriptions', 'class_schools.class_description_id', 'class_descriptions.id')
+                                ->join('class_programmes', 'class_programmes.id', 'class_descriptions.class_programme_id')
+                                ->join('classes', 'classes.id', 'class_programmes.classes_id')
+                                ->whereIn('classes.id', [13, 16])
+                                ->where([
+                                    'session_term_id' => $active_session->id,
+                                    'users.id' => $user->id
+                                ])->count();
 
-                            $applicant = ScreeningTestApplicant::updateOrCreate(['user_id' => $user->id, 'admission_id' => $request->input('admission_id')]);
-                            if ($request->user()->user_type_id != 4) {
-                                $applicant->agent_user_id = $request->user()->id;
-                                $applicant->save();
+                            if ($registration > 0) {
+                                return response()->json(['status' => false, 'message' => "This Learner information you provided already exist.", 'additional_data' => $user->toArray(), 'allow_apply' => true]);
+                            } else {
+                                return response()->json(['status' => false, 'message' => "This Learner information you provided already exist. However the learner is currently not in Primary 6", 'additional_data' => $user->toArray(), 'allow_apply' => false]);
                             }
-                            return response()->json(['status' => true, 'message' => "Application Created"]);
-                        });
+                        } else {
+                            // dd('to be created ', $request->all());
+                            DB::transaction(function () use ($request) {
+                                $user = new User();
+                                $user->lname = $request->input('lname');
+                                $user->user_type_id = 4;
+                                $user->fname = $request->input('fname');
+                                $user->mname = $request->input('mname');
+                                $user->sex = $request->input('gender');
+                                $user->dob = $request->input('dob');
+                                $user->lga_id = $request->input('lga_id');
+                                $user->email_verified_at = now();
+                                $user->password = bcrypt('12345678');
+
+                                $user->save();
+
+                                $applicant = ScreeningTestApplicant::updateOrCreate(['user_id' => $user->id, 'admission_id' => $request->input('admission_id')]);
+                                if ($request->user()->user_type_id != 4) {
+                                    $applicant->agent_user_id = $request->user()->id;
+                                    $applicant->save();
+                                }
+                                return response()->json(['status' => true, 'message' => "Application Created"]);
+                            });
+                        }
                     }
+                } else {
+                    return response()->json(['status' => false, 'message' => "Applicant Already Exist"], 500);
                 }
             }
         } catch (\Throwable $th) {
