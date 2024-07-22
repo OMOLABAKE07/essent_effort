@@ -425,7 +425,7 @@ export default {
           if (res.data.status) {
             toastr.success("Account Created Successfully", "Success");
             this.closeMe();
-            this.$emit("applicant-created");
+            this.$emit("applicantcreated");
           } else {
             this.errorMsg = res.data.message;
             let html =
@@ -493,6 +493,7 @@ export default {
           this.loading = false;
           this.loading_text = "";
           this.closeMe();
+          this.$emit("applicantcreated");
         });
     },
     closeMe() {

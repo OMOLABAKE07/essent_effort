@@ -1423,6 +1423,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::get('/states', [StatesController::class, 'states'])->name('states')->withoutMiddleware(['auth', 'verified']);
         Route::get('/states_without_ogun', [StatesController::class, 'states_without_ogun'])->name('states_without_ogun')->withoutMiddleware(['auth', 'verified']);
         Route::get('/state/lgas/{id}', [StatesController::class, 'lgas'])->name('lgas')->withoutMiddleware(['auth', 'verified']);
+        Route::get('/state/technical_lgas/{id}', [StatesController::class, 'technical_lgas'])->name('technical_lgas')->withoutMiddleware(['auth', 'verified']);
         Route::get('/state/fetchPrimarySchool/{lgaid}', [StatesController::class, 'fetchPrimarySchool'])->name('fetchPrimarySchool')->withoutMiddleware(['auth', 'verified']);
         Route::get('/state/fetchSecondarySchool/{lgaid}/{sch_type}', [StatesController::class, 'fetchSecondarySchool'])->name('fetchSecondarySchool')->withoutMiddleware(['auth', 'verified']);
         Route::get('/state/school_type', [StatesController::class, 'school_type'])->name('school_type')->withoutMiddleware(['auth', 'verified']);
