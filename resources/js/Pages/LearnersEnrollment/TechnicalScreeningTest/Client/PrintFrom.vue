@@ -72,13 +72,14 @@
                       <h3 class="info pt-2">A. General Information</h3>
                       <p>
                         Please note that this form is not a guarantee of
-                        admission into any of the Ogun State Flagship Schools
-                        but your eligibility for writing the screening test.
-                        Therefore ensure that you fill appropriately and submit
-                        after completion. Ensure that you enter your preferred
-                        school of choice and other available options to allow
-                        shedding of candidates in case the 1st choice is
-                        filled-up as request for change of choice of school
+                        admission into any of the Ogun State Technical &
+                        Vocational Education Board (OGSTVEB) but your
+                        eligibility for writing the technical School screening
+                        test. Therefore ensure that you fill appropriately and
+                        submit after completion. Ensure that you enter your
+                        preferred school of choice and other available options
+                        to allow shedding of candidates in case the 1st choice
+                        is filled-up as request for change of choice of school
                         shall not be entertained without valid reason(s). Your
                         1st choice of school will automatically serve as your
                         Examination Centre. Candidates are to give full, correct
@@ -176,7 +177,7 @@
                           </tbody>
                         </table>
                       </div>
-                      <h3 class="info pt-2">C. Primary School Attended</h3>
+                      <h3 class="info pt-2">C. Previous School Attended</h3>
                       <div class="table-responsive">
                         <table
                           class="table table-hover table-bordered table-sm"
@@ -362,8 +363,8 @@
                           STATE
                         </h3>
                         <p class="others">
-                          APPLICATION FOR SCREENING TEST INTO ANY OF OGUN STATE
-                          FLAGSHIP SCHOOLS FOR <br />
+                          APPLICATION FOR SCREENING TEST INTO OGUN STATE
+                          TECHNICAL & VOCATIONAL SCHOOLS FOR <br />
                           {{ applicant.admission.session.session_name }}
                           ACADEMIC SESSION
                         </p>

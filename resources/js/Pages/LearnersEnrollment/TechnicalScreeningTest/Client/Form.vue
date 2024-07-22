@@ -715,8 +715,8 @@
                     </div>
                     <div class="card-body">
                       <div class="alert alert-info">
-                        Pls choose the choice of school you want to enrol your
-                        ward to.<br />
+                        Pls choose the choice of school and subject of choice
+                        you want to enrol your ward to.<br />
                         <b style="color: red"
                           >Please note that your 1st choice of school will
                           automatically serve as your Examination Centre.</b
@@ -795,7 +795,7 @@
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
                                 <span class="input-group-text" v-else
-                                  >Mapped Subject</span
+                                  >Subject Choice</span
                                 >
                               </div>
                               <select
@@ -892,7 +892,7 @@
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
                                 <span class="input-group-text" v-else
-                                  >Mapped Subject</span
+                                  >Subject Choice</span
                                 >
                               </div>
                               <select
@@ -989,7 +989,7 @@
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
                                 <span class="input-group-text" v-else
-                                  >Mapped Subject</span
+                                  >Subject Choice</span
                                 >
                               </div>
                               <select

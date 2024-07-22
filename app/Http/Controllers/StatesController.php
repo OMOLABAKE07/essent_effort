@@ -41,8 +41,9 @@ class StatesController extends Controller
         if (!$id) {
             return StateLga::all();
         }
-        return StateLga::where('state_id', $id)
-            ->whereIn('id', [566, 569, 565, 567, 572, 574, 582])->with('state')->get();
+
+
+        return StateLga::select('state_lgas.*')->join('schools', 'schools.state_lga_id', 'state_lgas.id')->where('state_lgas.state_id', $id)->where('schools.school_type_id', 5)->with('state')->get();
     }
 
 
