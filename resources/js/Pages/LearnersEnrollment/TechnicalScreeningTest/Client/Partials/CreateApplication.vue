@@ -81,7 +81,7 @@
                   <form @submit.prevent="createApplication">
                     <div class="row">
                       <div class="col-md-3">
-                        <img :src="details.user.image" alt="" class="w-100" />
+                        <img :src="details.user?.image" alt="" class="w-100" />
                       </div>
                       <div class="col-md-9">
                         <table class="table table-bordered table-sm">
@@ -93,31 +93,31 @@
                             <th>Fullname</th>
                             <td colspan="3">
                               {{
-                                details.user.lname +
+                                details.user?.lname +
                                 " " +
-                                details.user.fname +
+                                details.user?.fname +
                                 " " +
-                                details.user.mname
+                                details.user?.mname
                               }}
                             </td>
                           </tr>
                           <tr>
                             <th>Gender</th>
-                            <td>{{ details.user.sex }}</td>
+                            <td>{{ details.user?.sex }}</td>
                             <th>Date of Birth</th>
                             <td>{{ details.user.dob }}</td>
                           </tr>
 
                           <tr>
                             <th>Address</th>
-                            <td colspan="3">{{ details.user.address }}</td>
+                            <td colspan="3">{{ details.user?.address }}</td>
                           </tr>
 
                           <tr>
                             <th>Current School Info.</th>
                             <td colspan="3">
-                              {{ details.school.school_name }} ({{
-                                details.school.school_code
+                              {{ details.school?.school_name }} ({{
+                                details.school?.school_code
                               }})
                             </td>
                           </tr>
@@ -565,7 +565,7 @@ export default {
             this.form.prev_sch_head_teacher = res.data.prev_sch_head_teacher;
             this.form.prev_sch_address = res.data.school_address;
             this.form.prev_sch_category = res.data.school_category;
-            this.form.type = "Screening Test";
+            this.form.type = "Technical Screening Test";
           } else {
             this.$swal("Error", res.data.message, "error");
             this.searchLoading = false;
