@@ -1,31 +1,27 @@
 <template>
   <div class="">
     <VueElementLoading
-        :active="loading"
-        spinner="line-scale"
-        color="var(--primary)"
+      :active="loading"
+      spinner="line-scale"
+      color="var(--primary)"
     />
     <div class="row">
-        <div class="col-md-4 mt-4 mb-5">
-            <div class="input-group">
-                <div class="input-group-prepend">
-                    <span class="input-group-text">Session</span>
-                </div>
-                <select
-                    class="form-control custom-select"
-                    v-model="filters.session_id"
-                >
-                    <option value="">--select--</option>
-                    <option
-                        v-for="item in session"
-                        :key="item.id"
-                        :value="item.id"
-                    >
-                        {{ item.session_name }}
-                    </option>
-                </select>
-            </div>
+      <div class="col-md-4 mt-4 mb-5">
+        <div class="input-group">
+          <div class="input-group-prepend">
+            <span class="input-group-text">Session</span>
+          </div>
+          <select
+            class="form-control custom-select"
+            v-model="filters.session_id"
+          >
+            <option value="">--select--</option>
+            <option v-for="item in session" :key="item.id" :value="item.id">
+              {{ item.session_name }}
+            </option>
+          </select>
         </div>
+      </div>
     </div>
     <div class="row" v-if="admissions.admissions.length">
       <div
@@ -33,9 +29,7 @@
         v-for="(adm, index) in admissions.admissions"
         :key="index"
       >
-        <inertia-link
-          :href="geturl(adm.apptype_id)"
-        >
+        <inertia-link :href="geturl(adm.apptype_id)">
           <div class="card mb-3 widget-chart widget-chart2 text-left">
             <div class="widget-chart-content">
               <div>
@@ -63,11 +57,11 @@
       </div>
     </div>
     <div class="row" v-else>
-        <div class="col-12">
-            <div class="alert alert-warning text-center">
-                <h4><b>No Admissions set for selected session</b></h4>
-            </div>
+      <div class="col-12">
+        <div class="alert alert-warning text-center">
+          <h4><b>No Admissions set for selected session</b></h4>
         </div>
+      </div>
     </div>
   </div>
 </template>
@@ -86,23 +80,31 @@ export default {
     loading: false,
     session: {},
     filters: {
-        session_id: '',
+      session_id: "",
     },
   }),
 
   methods: {
     geturl(id) {
+      if (id == 1) return "/learners_enrollment/screening_test/client";
       if (id == 6) return "/admission/transfer_placement/school_transfer";
       if (id == 3) return "/admission/transfer_placement/special_placement";
 
       if (id == 4) return "/admission/transfer_placement/relocation";
+
+      if (id == 7)
+        return "/learners_enrollment/technical_screening_test/client";
 
       return "/admission/client/ce";
     },
     getAllAdmissions() {
       this.loading = true;
       axios
-        .get(route("admission.all-admission", {session_id: this.filters.session_id}))
+        .get(
+          route("admission.all-admission", {
+            session_id: this.filters.session_id,
+          })
+        )
         .then((res) => {
           this.admissions = res.data;
         })
@@ -132,10 +134,10 @@ export default {
     this.getAllSession();
   },
   watch: {
-    'filters.session_id': function () {
-        this.getAllAdmissions()
-    }
-  }
+    "filters.session_id": function () {
+      this.getAllAdmissions();
+    },
+  },
 };
 </script>
 

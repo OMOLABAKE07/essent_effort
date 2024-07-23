@@ -655,6 +655,7 @@ class TechnicalScreeningTestController extends Controller
         $user_type = $request->user()->user_type_id;
 
         $applicants = ScreeningTestApplicant::with(['user', 'school_choice_one', 'admitted_school', 'admission'])
+            ->where('screening_test_sch_type', 'technical')
             ->leftJoin('admission_school_cut_offs as ascof', function ($join) {
                 $join->on('ascof.school_id', '=', 'screening_test_applicants.sch_choice_one')
                     ->on('ascof.admission_id', '=', 'screening_test_applicants.admission_id');
@@ -756,6 +757,8 @@ class TechnicalScreeningTestController extends Controller
                         if ($request->user()->user_type_id != 4) {
                             $applicant->agent_user_id = $request->user()->id;
                         }
+                        $applicant->screening_test_sch_type = 'technical';
+
                         $applicant->save();
 
                         return response()->json(['status' => true, 'message' => "Application Created"]);
@@ -795,13 +798,15 @@ class TechnicalScreeningTestController extends Controller
                                 $user->email_verified_at = now();
                                 $user->password = bcrypt('12345678');
 
+
                                 $user->save();
 
                                 $applicant = ScreeningTestApplicant::updateOrCreate(['user_id' => $user->id, 'admission_id' => $request->input('admission_id')]);
+                                $applicant->screening_test_sch_type = 'technical';
                                 if ($request->user()->user_type_id != 4) {
                                     $applicant->agent_user_id = $request->user()->id;
-                                    $applicant->save();
                                 }
+                                $applicant->save();
                                 return response()->json(['status' => true, 'message' => "Application Created"]);
                             });
                         }
