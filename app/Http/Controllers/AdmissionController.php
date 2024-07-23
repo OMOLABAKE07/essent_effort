@@ -1029,6 +1029,10 @@ class AdmissionController extends Controller
     {
         return Inertia::render('Admission/Apply/Apply');
     }
+    public function technical_application()
+    {
+        return Inertia::render('Admission/Apply/TechnicalScreeningTestApply');
+    }
 
     public function transfer()
     {

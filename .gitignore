@@ -22,3 +22,4 @@ composer.lock
 /public/storage
 /public/error_log
 error_log
+ogsera_edu_moest.sql

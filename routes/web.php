@@ -112,6 +112,7 @@ use App\Http\Controllers\Admissions\TransferPlacement\SpecialPlacement;
 use App\Http\Controllers\Awards\AdminController as AwardAdminController;
 use App\Http\Controllers\Admissions\BecePlacement\BecePlacementController;
 use App\Http\Controllers\Admissions\QuotaController as AdmissionsQuotaController;
+use App\Http\Controllers\Admissions\TechnicalScreeningTestController as AdmissionsTechnicalScreeningTestController;
 use App\Http\Controllers\Admissions\TransferPlacement\RelocationController;
 use App\Http\Controllers\Attendance\TakeAttendance\TakeAttendanceController;
 use App\Http\Controllers\Admissions\TransferPlacement\SchoolTransferController;
@@ -322,6 +323,7 @@ Route::get('/test', function () {
 Route::post('/register-agent', [ProfileController::class, 'registerAgent'])->name('register_agent');
 
 Route::get('/apply', [AdmissionController::class, 'apply'])->name('apply');
+Route::get('/tvet', [AdmissionController::class, 'technical_application'])->name('technical-application');
 Route::get('/transfer', [AdmissionController::class, 'transfer'])->name('private.transfer');
 Route::get('/placement', [AdmissionController::class, 'placement'])->name('placement');
 Route::get('/admission-info', [AdmissionController::class, 'admission_info'])->name('admission_info');
@@ -1111,6 +1113,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::post('/getCeAdmissionAnalytics/{admission_id}', [AdmissionController::class, 'getCeAdmissionAnalytics'])->name('getCeAdmissionAnalytics');
         Route::get('/transfer_admission/{app_type}', [AdmissionController::class, 'getTransferAdmissions'])->name('getTransferAdmissions');
         Route::get('/applicant_details/{leaners_id}', [AdmissionController::class, 'getApplicantDetails'])->name('getApplicantDetails');
+        Route::get('/technical_applicant_details/{leaners_id}', [AdmissionController::class, 'getTechnicalLearner'])->name('technical_applicant_details');
         Route::get('/applicant_details_screening/{leaners_id}', [AdmissionController::class, 'getApplicantDetailScreening'])->name('getApplicantDetailScreening');
         Route::get('/applicant_details_transfer/{leaners_id}', [AdmissionController::class, 'getApplicantDetailTransfer'])->name('getApplicantDetailTransfer');
         Route::get('/applicant_details2/{leaners_id}/{session_id}', [AdmissionController::class, 'getApplicantDetailsForPublic'])->name('getApplicantDetailsForPublic');

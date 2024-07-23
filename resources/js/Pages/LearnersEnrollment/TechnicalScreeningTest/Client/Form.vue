@@ -469,7 +469,7 @@
                           class="header-icon lnr-dice mr-3 text-muted opacity-6"
                         >
                         </i>
-                        TECHNICAL SCHOOL ATTENDED
+                        SCHOOL ATTENDED
                       </div>
                     </div>
                     <div class="card-body">
