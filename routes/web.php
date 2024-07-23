@@ -207,6 +207,8 @@ Route::get('/process_promotion', [HomeController::class, 'process_promotion']);
 
 Route::get('/approved-schools', [HomeController::class, 'getApprovedSchools']);
 
+Route::get('/phet_analytics', [WebController::class, 'fetch_phet_analytic'])->name('phet_analytic');
+
 
 Route::get('/update_all_declined_transaction', function () {
 
@@ -1419,7 +1421,6 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
     Route::prefix('api')->name('api.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
-        Route::get('/phet_analytics', [WebController::class, 'fetch_phet_analytic'])->name('phet_analytic')->withoutMiddleware(['auth', 'verified']);
         Route::get('/states', [StatesController::class, 'states'])->name('states')->withoutMiddleware(['auth', 'verified']);
         Route::get('/states_without_ogun', [StatesController::class, 'states_without_ogun'])->name('states_without_ogun')->withoutMiddleware(['auth', 'verified']);
         Route::get('/state/lgas/{id}', [StatesController::class, 'lgas'])->name('lgas')->withoutMiddleware(['auth', 'verified']);

@@ -39,7 +39,7 @@ class SchMappingController extends Controller
         $authMinStaff = auth()->user()->id;
         $getZeoLga = MinistryStaff::select('zonal_lga_id')->where('user_id', $authMinStaff)->first();
         $loggedInZeoLga = $getZeoLga->zonal_lga_id;
-        $getSchUnderZEO = School::select('*')->where(['state_lga_id'=> $loggedInZeoLga, 'school_category'=>'public'])->whereIn( "school_type_id", [2, 4])->get();
+        $getSchUnderZEO = School::select('*')->where(['state_lga_id'=> $loggedInZeoLga, 'school_category'=>'public'])->whereIn( "school_type_id", [2, 4, 5])->get();
         
         return response()->json(['status' => true, 'data' => $getSchUnderZEO ]);
 
