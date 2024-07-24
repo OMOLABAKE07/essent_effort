@@ -112,6 +112,7 @@ use App\Http\Controllers\Admissions\TransferPlacement\SpecialPlacement;
 use App\Http\Controllers\Awards\AdminController as AwardAdminController;
 use App\Http\Controllers\Admissions\BecePlacement\BecePlacementController;
 use App\Http\Controllers\Admissions\QuotaController as AdmissionsQuotaController;
+use App\Http\Controllers\Admissions\TechnicalScreeningTestController as AdmissionsTechnicalScreeningTestController;
 use App\Http\Controllers\Admissions\TransferPlacement\RelocationController;
 use App\Http\Controllers\Attendance\TakeAttendance\TakeAttendanceController;
 use App\Http\Controllers\Admissions\TransferPlacement\SchoolTransferController;
@@ -134,6 +135,7 @@ use App\Http\Controllers\DigitalContent\DigitalContentController;
 use App\Http\Controllers\DigitalContent\DigitalContentCreatorController;
 use App\Http\Controllers\DigitalContent\DigitalCoordinatorReviewerController;
 use App\Http\Controllers\DigitalContent\UploadReportController;
+use App\Http\Controllers\LearnersEnrollment\TechnicalScreeningTestController;
 use App\Http\Controllers\LinManager\LinManagerController;
 use App\Http\Controllers\NewTransferController;
 use App\Http\Controllers\OgunTeachController;
@@ -205,6 +207,8 @@ Route::post('/analytics', [HomeController::class, 'get_school_analytics'])->name
 Route::get('/process_promotion', [HomeController::class, 'process_promotion']);
 
 Route::get('/approved-schools', [HomeController::class, 'getApprovedSchools']);
+
+Route::get('/phet_analytics', [WebController::class, 'fetch_phet_analytic'])->name('phet_analytic');
 
 
 Route::get('/update_all_declined_transaction', function () {
@@ -319,6 +323,7 @@ Route::get('/test', function () {
 Route::post('/register-agent', [ProfileController::class, 'registerAgent'])->name('register_agent');
 
 Route::get('/apply', [AdmissionController::class, 'apply'])->name('apply');
+Route::get('/tvet', [AdmissionController::class, 'technical_application'])->name('technical-application');
 Route::get('/transfer', [AdmissionController::class, 'transfer'])->name('private.transfer');
 Route::get('/placement', [AdmissionController::class, 'placement'])->name('placement');
 Route::get('/admission-info', [AdmissionController::class, 'admission_info'])->name('admission_info');
@@ -1115,6 +1120,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::post('/getCeAdmissionAnalytics/{admission_id}', [AdmissionController::class, 'getCeAdmissionAnalytics'])->name('getCeAdmissionAnalytics');
         Route::get('/transfer_admission/{app_type}', [AdmissionController::class, 'getTransferAdmissions'])->name('getTransferAdmissions');
         Route::get('/applicant_details/{leaners_id}', [AdmissionController::class, 'getApplicantDetails'])->name('getApplicantDetails');
+        Route::get('/technical_applicant_details/{leaners_id}', [AdmissionController::class, 'getTechnicalLearner'])->name('technical_applicant_details');
         Route::get('/applicant_details_screening/{leaners_id}', [AdmissionController::class, 'getApplicantDetailScreening'])->name('getApplicantDetailScreening');
         Route::get('/applicant_details_transfer/{leaners_id}', [AdmissionController::class, 'getApplicantDetailTransfer'])->name('getApplicantDetailTransfer');
         Route::get('/applicant_details2/{leaners_id}/{session_id}', [AdmissionController::class, 'getApplicantDetailsForPublic'])->name('getApplicantDetailsForPublic');
@@ -1425,10 +1431,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
     Route::prefix('api')->name('api.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
-        Route::get('/phet_analytics', [WebController::class, 'fetch_phet_analytic'])->name('phet_analytic')->withoutMiddleware(['auth', 'verified']);
         Route::get('/states', [StatesController::class, 'states'])->name('states')->withoutMiddleware(['auth', 'verified']);
         Route::get('/states_without_ogun', [StatesController::class, 'states_without_ogun'])->name('states_without_ogun')->withoutMiddleware(['auth', 'verified']);
         Route::get('/state/lgas/{id}', [StatesController::class, 'lgas'])->name('lgas')->withoutMiddleware(['auth', 'verified']);
+        Route::get('/state/technical_lgas/{id}', [StatesController::class, 'technical_lgas'])->name('technical_lgas')->withoutMiddleware(['auth', 'verified']);
         Route::get('/state/fetchPrimarySchool/{lgaid}', [StatesController::class, 'fetchPrimarySchool'])->name('fetchPrimarySchool')->withoutMiddleware(['auth', 'verified']);
         Route::get('/state/fetchSecondarySchool/{lgaid}/{sch_type}', [StatesController::class, 'fetchSecondarySchool'])->name('fetchSecondarySchool')->withoutMiddleware(['auth', 'verified']);
         Route::get('/state/school_type', [StatesController::class, 'school_type'])->name('school_type')->withoutMiddleware(['auth', 'verified']);
@@ -2389,7 +2395,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 });
             });
         });
-
+        // screeningtest
         Route::prefix('screening_test')->name('screening_test.')->group(function () {
             Route::prefix('admin')->name('admin.')->group(function () {
                 Route::prefix('setup')->name('setup.')->group(function () {
@@ -2460,6 +2466,84 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::prefix('payment')->name('payment.')->group(function () {
                     Route::get('/determine_pay/{applicant_id}', [ScreeningTestController::class, 'determinMyPayable'])->name('get_my_payables');
                     Route::post('/history/{applicant_id}', [ScreeningTestController::class, 'myPaymentHistory'])->name('get_my_pay_history');
+                });
+            });
+        });
+        // technicalscreeningtest
+        Route::prefix('technical_screening_test')->name('technical_screening_test.')->group(function () {
+            Route::prefix('admin')->name('admin.')->group(function () {
+                Route::prefix('setup')->name('setup.')->group(function () {
+                    Route::get('/', [TechnicalScreeningTestController::class, 'setup'])->name('index')->middleware('permission:learners_enrollment.screening_test.admin.setup.index');
+                    Route::post('/admissions/create', [TechnicalScreeningTestController::class, 'createAdmission'])->name('create_admission')->middleware('permission:learners_enrollment.screening_test.admin.setup.create_admission');
+                    Route::match(['get', 'post'], '/admissions/{fetch_type?}', [TechnicalScreeningTestController::class, 'getAllPaginatedAdmissions'])->name('get_all_paginated_admission');
+                    Route::get('/admissions/status/{status_type}', [TechnicalScreeningTestController::class, 'getActiveAdmission'])->name('get_active_admission');
+
+                    Route::put('/admissions/update/{admission_id}', [TechnicalScreeningTestController::class, 'editAdmission'])->name('update_admission')->middleware('permission:learners_enrollment.screening_test.admin.setup.update_admission');
+                    Route::delete('/admissions/delete/{admission_id}', [TechnicalScreeningTestController::class, 'deleteAdmission'])->name('delete_admission')->middleware('permission:learners_enrollment.screening_test.admin.setup.delete_admission');
+                    Route::post('/toggle_result_enablement', [TechnicalScreeningTestController::class, 'toggleResultResultEnablement'])->name('toggle_result_enablement')->middleware('permission:learners_enrollment.screening_test.admin.setup.update_admission');
+
+                    Route::prefix('applicable_schools')->name('applicable_schools.')->group(function () {
+                        Route::get('/{admission_id}', [TechnicalScreeningTestController::class, 'getAllApplicableSchools'])->name('all_schools');
+                        Route::post('/enable', [TechnicalScreeningTestController::class, 'enableSchool'])->name('enable_schools')->middleware('permission:learners_enrollment.screening_test.admin.setup.applicable_schools.manage');
+                        Route::post('/disable', [TechnicalScreeningTestController::class, 'disableSchool'])->name('disable_schools')->middleware('permission:learners_enrollment.screening_test.admin.setup.applicable_schools.manage');
+                        Route::post('/set_cutoff_and_quota', [TechnicalScreeningTestController::class, 'setCutoffAndQuota'])->name('set_cutoff_and_quota')->middleware('permission:learners_enrollment.screening_test.admin.setup.applicable_schools.manage_cutoff_and_quota');
+                    });
+                });
+
+                Route::prefix('process')->name('process.')->group(function () {
+
+                    Route::get('/', [TechnicalScreeningTestController::class, 'processApplication'])->name('index')->middleware('permission:learners_enrollment.screening_test.admin.process.index');
+                    Route::get('/applicable_schools/{admission_id}', [TechnicalScreeningTestController::class, 'applicableSchools'])->name('applicable_schools');
+                    Route::post('/get_student', [TechnicalScreeningTestController::class, 'getStudent'])->name('get_student');
+                    Route::post('/get_student_by_change', [TechnicalScreeningTestController::class, 'getStudentByChange'])->name('get_student_by_change');
+                    Route::post('/print_student', [TechnicalScreeningTestController::class, 'printStudent'])->name('print_student');
+                    Route::post('/download_csv', [TechnicalScreeningTestController::class, 'downloadCSV'])->name('downloadCSV');
+                    Route::post('/download_csv_admitted_by_change', [TechnicalScreeningTestController::class, 'downloadCSVOfChage'])->name('downloadCSVOfChage');
+                    Route::get('/admit_applicant/{admission_school_cut_off_id}', [TechnicalScreeningTestController::class, 'admitApplicant'])->name('admit_applicant');
+                });
+
+                Route::prefix('report')->name('report.')->group(function () {
+                    Route::get('/', [TechnicalScreeningTestController::class, 'reportPage'])->name('index')->middleware('permission:learners_enrollment.screening_test.admin.report.index');
+                });
+
+                Route::prefix('manage')->name('manage.')->group(function () {
+                    Route::get('/', [TechnicalScreeningTestController::class, 'manageApplicantPage'])->name('index')->withoutMiddleware('permission:learners_enrollment.screening_test.admin.manage.index');
+                    Route::post('/reverse', [TechnicalScreeningTestController::class, 'reverseApplication'])->name('reverse')->withoutMiddleware('permission:learners_enrollment.screening_test.admin.manage.index');
+                    Route::match(['get', 'post'], '/get_all_applicants', [TechnicalScreeningTestController::class, 'getAllApplicants'])->name('all_applicant');
+                    Route::get('/get_analytics/{admission_id}', [TechnicalScreeningTestController::class, 'getAnalytics'])->name('get_analytics');
+
+                    Route::prefix('applicants_outside_state')->name('applicants_outside_state.')->group(function () {
+                        Route::match(['get', 'post'], '/get_all', [TechnicalScreeningTestController::class, 'getAllApplicantsOutsideState'])->name('get_all');
+                        Route::put('/{applicant_id}/approve_form', [TechnicalScreeningTestController::class, 'approveApplicant'])->name('approve_form')->middleware('permission:learners_enrollment.screening_test.admin.applicants_outside_state.approve_form');
+                        Route::get('/{applicant_id}/name_resemblance', [TechnicalScreeningTestController::class, 'getNameResemblance'])->name('get_name_resemblance');
+                        Route::post('/{applicant_id}/merge', [TechnicalScreeningTestController::class, 'mergeStudent'])->name('merge_student');
+                    });
+                });
+            });
+            Route::get('/get_all_subject', [TechnicalScreeningTestController::class, 'get_all_subject'])->name('get_all_subject');
+            Route::post('/map_tech_school_to_subject', [TechnicalScreeningTestController::class, 'map_tech_school_to_subject'])->name('map_tech_school_to_subject');
+            Route::post('/school_subject', [TechnicalScreeningTestController::class, 'school_subject'])->name('school_subject');
+
+
+            Route::prefix('client')->name('client.')->group(function () {
+                Route::get('/', [TechnicalScreeningTestController::class, 'clientIndex'])->name('index')->withoutMiddleware('permission:learners_enrollment.screening_test.client.index');
+                Route::post('/create', [TechnicalScreeningTestController::class, 'createApplication'])->name('create');
+                Route::match(['get', 'post'], '/my_applications', [TechnicalScreeningTestController::class, 'getMyApplication'])->name('my_applicants');
+                Route::get('/get_technical_learner/{learner_id}', [TechnicalScreeningTestController::class, 'getTechnicalLearner'])->name('get_technical_learner');
+
+                Route::prefix('form')->name('form.')->group(function () {
+                    Route::get('/{applicant_id}', [TechnicalScreeningTestController::class, 'applicantionForm'])->name('index');
+                    Route::get('/{applicant_id}/print', [TechnicalScreeningTestController::class, 'printScreeningFrom'])->name('print');
+                    Route::get('/{applicant_id}/reverse_submission', [TechnicalScreeningTestController::class, 'reverseFormSubmission'])->name('reverse_submission');
+                    Route::get('/{applicant_id}/print_admission_letter', [TechnicalScreeningTestController::class, 'printAdmissionLetter'])->name('print_admission_letter');
+                    Route::post('/{admission_id}/schools', [TechnicalScreeningTestController::class, 'getFlagshipSchools'])->name('get_admission_schools');
+                    Route::post('/{applicant_id}/complete', [TechnicalScreeningTestController::class, 'submitApplicationForm'])->name('submit');
+                    Route::post('/{applicant_id}/change_school', [TechnicalScreeningTestController::class, 'changeSchool'])->name('change_school');
+                });
+
+                Route::prefix('payment')->name('payment.')->group(function () {
+                    Route::get('/determine_pay/{applicant_id}', [TechnicalScreeningTestController::class, 'determinMyPayable'])->name('get_my_payables');
+                    Route::post('/history/{applicant_id}', [TechnicalScreeningTestController::class, 'myPaymentHistory'])->name('get_my_pay_history');
                 });
             });
         });
