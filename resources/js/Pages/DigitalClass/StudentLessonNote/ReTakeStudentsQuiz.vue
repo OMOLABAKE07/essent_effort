@@ -859,6 +859,9 @@ export default {
     endExam() {
       var formData = new Form({
         id: this.quiz.id,
+        start: this.startTime,
+        end: this.endTime,
+        week_id: this.weekId,
       });
       formData
         .post("/digital_class/student_lesson_note/retake_endExam")

@@ -386,7 +386,7 @@ class StudentLessonNoteController extends Controller
     {
         $quizIds = $request->input('quizIds');
         $quizIdsArray = explode(',', $quizIds);
-        // dd($quizIdsArray);
+        dd($quizIdsArray);
 
         // dd($quizIdsArray);
         // Rest of your method...
@@ -597,7 +597,6 @@ class StudentLessonNoteController extends Controller
 
     public function retake_endExam(Request $request)
     {
-
         DB::transaction(function () use ($request) {
             $quizId = $request->input('id');
             $userId = Auth::user()->id;
