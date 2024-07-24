@@ -485,11 +485,11 @@ class LMSController extends Controller
         return response()->json(['success' => 'Answer saved successfully'], 200);
     }
 
-    public function completed(Request $request)
+    public function completed($quiz_id, $user_id, $week_id)
     {
-        $quiz_id = $request->input('id');
-        $user_id =  $request->input('user_id');
-        $week_id = $request->input('week_id', null);
+        // $quiz_id = $request->input('id');
+        // $user_id =  $request->input('user_id');
+        // $week_id = $request->input('week_id', null);
 
         // Convert 'null' string to actual null value if necessary
         $week_id = $week_id === 'null' ? null : $week_id;
