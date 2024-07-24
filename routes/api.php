@@ -184,7 +184,9 @@ Route::prefix('lms')->name('lms.')->group(function () {
         Route::post('/save-reading-mode', [LMSController::class, 'saveReadingMode'])->name('quiz.save-reading-mode');
         Route::post('/student_assessment/{scheme_of_work_id}/{user_id}/{week_id}', [LMSController::class, 'studentAssessment'])->name('student_assessment');
         Route::post('/endExam', [LMSController::class, 'endExam'])->name('student_lesson_note.endExam');
-        Route::post('/completed/{quiz_id}/{user_id}/{week_id?}', [LMSController::class, 'completed'])->name('completed');
+        Route::post('/retake_endExam', [LMSController::class, 'retake_endExam'])->name('student_lesson_note.retake_endExam');
+        Route::post('/weekly_endExam', [LMSController::class, 'weekly_endExam'])->name('student_lesson_note.weekly_endExam');
+        Route::get('/completed/{quiz_id}/{user_id}/{week_id?}', [LMSController::class, 'completed'])->name('completed');
         Route::post('/saveAnswer', [LMSController::class, 'saveAnswer'])->name('quiz.student.saveAnswer');
         Route::post('/get-quiz/{scheme_of_work_id}', [LMSController::class, 'quizForQuizStarted'])->name('student_lesson_note.get_quiz');
         Route::post('/record-quiz-visit', [LMSController::class, 'recordQuizVisit'])->name('quiz.record-quiz-visit');
@@ -197,6 +199,7 @@ Route::prefix('lms')->name('lms.')->group(function () {
         Route::get('/attempt/{week_id}', [LMSController::class, 'attemptQuiz'])->name('attempt');
         Route::get('/random_assessment/{week_id}', [LMSController::class, 'random_assessment'])->name('random_assessment');
         Route::post('/endExamRandom', [LMSController::class, 'endExamRandom'])->name('lesson_note.endExamRandom');
+        Route::get('/completedRandom/{user_id}', [LMSController::class, 'completedRandom'])->name('completedRandom');
         Route::get('/get-quiz-random/{week_id}', [LMSController::class, 'quizForQuizRandom'])->name('lesson_note.get_quiz_random');
         Route::get('/weeks', [LMSController::class, 'fetchWeek'])->name('student_lesson_note.weeks');
 
@@ -223,27 +226,25 @@ Route::prefix('lms')->name('lms.')->group(function () {
         Route::get('/weeks', [LMSController::class, 'fetchWeekForTeacher'])->name('student_lesson_note.weeks');
 
 
-    //     Route::get('/', [LMSController::class, 'index'])->name('index');
-    //     Route::get('/index-two', [LMSController::class, 'indexTwo'])->name('index-two');
-    //     // Route::get('/view-content', [LMSController::class, 'viewContent'])->name('view-content');
-    //     Route::get('/show_quiz_report', [LMSController::class, 'showQuizReport'])->name('show_quiz_report');
-    //     Route::get('/get_quiz_assesment/{week_id}/{topic}', [LMSController::class, 'get_quiz_assesment'])->name('get_quiz_assesment');
-    //     Route::get('/weeks', [LMSController::class, 'fetchWeekForTeacher'])->name('student_lesson_note.weeks');
+        //     Route::get('/', [LMSController::class, 'index'])->name('index');
+        //     Route::get('/index-two', [LMSController::class, 'indexTwo'])->name('index-two');
+        //     // Route::get('/view-content', [LMSController::class, 'viewContent'])->name('view-content');
+        //     Route::get('/show_quiz_report', [LMSController::class, 'showQuizReport'])->name('show_quiz_report');
+        //     Route::get('/get_quiz_assesment/{week_id}/{topic}', [LMSController::class, 'get_quiz_assesment'])->name('get_quiz_assesment');
+        //     Route::get('/weeks', [LMSController::class, 'fetchWeekForTeacher'])->name('student_lesson_note.weeks');
 
-    //     Route::match(['get', 'post'], '/topic', [LMSController::class, 'topic'])->name('topic');
+        //     Route::match(['get', 'post'], '/topic', [LMSController::class, 'topic'])->name('topic');
 
-       
-    //     Route::match(['get', 'post'], '/get_scheme_of_work', [LMSController::class, 'getSchemeOfWork'])->name('digital_class.get_scheme_of_work');
-    //     Route::get('/analytic', [LMSController::class, 'analytic'])->name('digital_class.analytic');
-    //     Route::get('/get_class_subject_only/{class_id}', [LMSController::class, 'getClassSubject'])->name('digital_class.get_class_subject_only');
-    //     Route::post('/fetch_analytic', [LMSController::class, 'teacher_lesson_note'])->name('fetch_analytic');
-    //     //not weekly
-    //     Route::post('/teacher_lesson_note_percentage_concept_understand', [LMSController::class, 'teacher_lesson_note_percentage_concept_understand'])->name('teacher_lesson_note_percentage_concept_understand');
-    //     Route::post('/teacher_lesson_note_graph_concept_understand', [LMSController::class, 'teacher_lesson_note_graph_concept_understand'])->name('teacher_lesson_note_graph_concept_understand');
-    //     // weekly
-    //     Route::post('/teacher_lesson_note_percentage_retention_rate', [LMSController::class, 'teacher_lesson_note_percentage_retention_rate'])->name('teacher_lesson_note_percentage_retention_rate');
-    //     Route::post('/teacher_lesson_note_graph_retention_rate', [LMSController::class, 'teacher_lesson_note_graph_retention_rate'])->name('teacher_lesson_note_graph_retention_rate');
+
+        //     Route::match(['get', 'post'], '/get_scheme_of_work', [LMSController::class, 'getSchemeOfWork'])->name('digital_class.get_scheme_of_work');
+        //     Route::get('/analytic', [LMSController::class, 'analytic'])->name('digital_class.analytic');
+        //     Route::get('/get_class_subject_only/{class_id}', [LMSController::class, 'getClassSubject'])->name('digital_class.get_class_subject_only');
+        //     Route::post('/fetch_analytic', [LMSController::class, 'teacher_lesson_note'])->name('fetch_analytic');
+        //     //not weekly
+        //     Route::post('/teacher_lesson_note_percentage_concept_understand', [LMSController::class, 'teacher_lesson_note_percentage_concept_understand'])->name('teacher_lesson_note_percentage_concept_understand');
+        //     Route::post('/teacher_lesson_note_graph_concept_understand', [LMSController::class, 'teacher_lesson_note_graph_concept_understand'])->name('teacher_lesson_note_graph_concept_understand');
+        //     // weekly
+        //     Route::post('/teacher_lesson_note_percentage_retention_rate', [LMSController::class, 'teacher_lesson_note_percentage_retention_rate'])->name('teacher_lesson_note_percentage_retention_rate');
+        //     Route::post('/teacher_lesson_note_graph_retention_rate', [LMSController::class, 'teacher_lesson_note_graph_retention_rate'])->name('teacher_lesson_note_graph_retention_rate');
     });
-
-    
 });

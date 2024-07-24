@@ -937,6 +937,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         // Teacher Lesson Note Route
         Route::prefix('/teacher_lesson_note')->name('teacher_lesson_note.')->group(function () {
             Route::get('/', [TeacherLessonNoteController::class, 'index'])->name('index');
+            Route::post('/record-visit', [TeacherLessonNoteController::class, 'recordVisit'])->name('quiz.record-visit');
             Route::get('/index-two', [TeacherLessonNoteController::class, 'indexTwo'])->name('index-two');
             Route::get('/show_quiz_report', [TeacherLessonNoteController::class, 'showQuizReport'])->name('show_quiz_report');
             Route::get('/get_quiz_assesment/{week_id}/{topic_reference_id}', [TeacherLessonNoteController::class, 'get_quiz_assesment'])->name('get_quiz_assesment');
@@ -954,17 +955,23 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::get('/analytic', [TeacherLessonNoteController::class, 'analytic'])->name('digital_class.analytic');
             Route::get('/get_class_subject_only/{class_id}', [TeacherLessonNoteController::class, 'getClassSubject'])->name('digital_class.get_class_subject_only');
             Route::post('/fetch_analytic', [TeacherLessonNoteController::class, 'teacher_lesson_note'])->name('fetch_analytic');
+            Route::post('/fetch_analytic_concept_understand', [TeacherLessonNoteController::class, 'fetch_analytic_concept_understand'])->name('fetch_analytic_concept_understand');
+            Route::post('/fetch_analytic_retention_rate', [TeacherLessonNoteController::class, 'fetch_analytic_retention_rate'])->name('fetch_analytic_retention_rate');
+            Route::post('/analytic_note_read_assessment_take', [TeacherLessonNoteController::class, 'fetch_analytic_note_read_assessment_taken'])->name('analytic_note_read_assessment_take');
             //not weekly
             Route::post('/teacher_lesson_note_percentage_concept_understand', [TeacherLessonNoteController::class, 'teacher_lesson_note_percentage_concept_understand'])->name('teacher_lesson_note_percentage_concept_understand');
             Route::post('/teacher_lesson_note_graph_concept_understand', [TeacherLessonNoteController::class, 'teacher_lesson_note_graph_concept_understand'])->name('teacher_lesson_note_graph_concept_understand');
+            Route::post('/teacher_lesson_note_combined_concept_understand', [TeacherLessonNoteController::class, 'teacher_lesson_note_combined_concept_understand'])->name('teacher_lesson_note_combined_concept_understand');
             // weekly
             Route::post('/teacher_lesson_note_percentage_retention_rate', [TeacherLessonNoteController::class, 'teacher_lesson_note_percentage_retention_rate'])->name('teacher_lesson_note_percentage_retention_rate');
             Route::post('/teacher_lesson_note_graph_retention_rate', [TeacherLessonNoteController::class, 'teacher_lesson_note_graph_retention_rate'])->name('teacher_lesson_note_graph_retention_rate');
+            Route::post('/teacher_lesson_note_combined_retention_rate', [TeacherLessonNoteController::class, 'teacher_lesson_note_combined_retention_rate'])->name('teacher_lesson_note_combined_retention_rate');
         });
         // End of Teacher Lesson Note route
 
 
         Route::prefix('/lesson_note')->name('lesson_note.')->group(function () {
+            Route::post('/record-visit', [LessonNoteController::class, 'recordVisit'])->name('quiz.record-visit');
             Route::get('/', [LessonNoteController::class, 'index'])->name('index')->middleware('ensure_user_has_permission:digital_class.lesson_note.index');
             Route::get('rating/get', [LessonNoteController::class, 'get_rating_categories'])->name('rating.get');
             Route::get('/classroom', [LessonNoteController::class, 'classroom'])->name('classroom.index')->middleware('ensure_user_has_permission:digital_class.lesson_note.content.join_class');

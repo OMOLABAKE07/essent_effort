@@ -2,7 +2,11 @@
   <div>
     <transition name="fade" mode="out-in">
       <div>
-        <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
+        <page-title
+          :heading="heading"
+          :subheading="subheading"
+          :icon="icon"
+        ></page-title>
         <nav aria-label="breadcrumb">
           <ol class="breadcrumb">
             <li class="breadcrumb-item">Dashboard</li>
@@ -17,17 +21,22 @@
             <div class="row">
               <div class="col-md-12">
                 <div class="card mt-4 mt-lg-4 mt-md-4">
-                  <div class="card-header p-4 shadow-md" style="
+                  <div
+                    class="card-header p-4 shadow-md"
+                    style="
                       background-color: #fafffc !important;
                       border-bottom: none !important;
-                    ">
+                    "
+                  >
                     <div class="d-flex px-1">
                       <div>
-                        <strong style="
+                        <strong
+                          style="
                             color: #000000;
                             font-weight: 500;
                             font-size: 15px !important;
-                          ">LESSON NOTE CONTENT
+                          "
+                          >LESSON NOTE CONTENT
                         </strong>
                         <span class="px-4 py-2 btn-g text-center mt-md-3 ml-3">
                           Week {{ lesson_note.week_id }}
@@ -35,10 +44,16 @@
                       </div>
                     </div>
                     <div class="ml-auto">
-                      <button class="p-2" style="font-size: 12px;
-                           background: #7db117 !important;
-                            color: #f8f8f8;
-                            border-radius: 4px;" @click="downloadNote">
+                      <button
+                        class="p-2"
+                        style="
+                          font-size: 12px;
+                          background: #7db117 !important;
+                          color: #f8f8f8;
+                          border-radius: 4px;
+                        "
+                        @click="downloadNote"
+                      >
                         <!-- <inertia-link href="/digital_class/student_lesson_note/subject_assessment" class="text-dark"
                           style="text-decoration: none"> -->
 
@@ -46,26 +61,35 @@
                         <!-- </inertia-link> -->
                       </button>
                     </div>
-                    <inertia-link class="ml-auto"
+                    <inertia-link
+                      class="ml-auto"
                       :href="`/digital_class/teacher_lesson_note/show_quiz_report/?weekId=${lesson_note.week_id}&sessTermId=${sessTermId}&classDescId=${lesson_note.class_description_id}&progId=${lesson_note.prog_ig}&subjectId=${lesson_note.subject_id}&topic=${lesson_note.topic}`"
-                      style="text-decoration: none;">
+                      style="text-decoration: none"
+                    >
                       <div class="ml-auto">
                         <div class="">
-                          <button class="p-2" style="
-                            background: #7db117 !important;
-                            color: #f8f8f8;
-                            border-radius: 4px;
-                          ">
+                          <button
+                            class="p-2"
+                            style="
+                              background: #7db117 !important;
+                              color: #f8f8f8;
+                              border-radius: 4px;
+                            "
+                          >
                             View Ass. Questions
                           </button>
                         </div>
                       </div>
                     </inertia-link>
                     <div class="ml-auto">
-                      <button class="btn btn-sm btn-white p-1" style="
-                            font-size: 17px;
-                            background-color: #f6f9f2 !important;
-                          " @click="goBack">
+                      <button
+                        class="btn btn-sm btn-white p-1"
+                        style="
+                          font-size: 17px;
+                          background-color: #f6f9f2 !important;
+                        "
+                        @click="goBack"
+                      >
                         <i class="fa fa-arrow-left mr-2"></i>Back
                       </button>
                     </div>
@@ -77,101 +101,146 @@
                           <div class="card-body">
                             <div class="row">
                               <div class="col-md-6 mb-2">
-                                <div class="px-3 p-1" style="
+                                <div
+                                  class="px-3 p-1"
+                                  style="
                                     background-color: #eff5e9 !important;
                                     border-radius: 5px !important;
-                                  ">
-                                  <h3 class="" style="
+                                  "
+                                >
+                                  <h3
+                                    class=""
+                                    style="
                                       font-size: 17px !important;
                                       font-weight: 500 !important;
                                       color: #000000 !important;
-                                    ">
+                                    "
+                                  >
                                     <strong>Topic</strong>
                                   </h3>
-                                  <p class="text-dark" style="
+                                  <p
+                                    class="text-dark"
+                                    style="
                                       font-size: 15px !important;
                                       font-weight: 400 !important;
-                                    ">
+                                    "
+                                  >
                                     {{ lesson_note.topic }}
                                   </p>
                                 </div>
                               </div>
                               <div class="col-md-6 mb-2">
-                                <div class="px-3 p-1" style="
+                                <div
+                                  class="px-3 p-1"
+                                  style="
                                     background-color: #eff5e9 !important;
                                     border-radius: 5px !important;
-                                  ">
-                                  <h3 class="" style="
+                                  "
+                                >
+                                  <h3
+                                    class=""
+                                    style="
                                       font-size: 17px !important;
                                       font-weight: 500 !important;
                                       color: #000000 !important;
-                                    ">
+                                    "
+                                  >
                                     <strong>Sub-Topic</strong>
                                   </h3>
-                                  <p class="text-dark" style="
+                                  <p
+                                    class="text-dark"
+                                    style="
                                       font-size: 15px !important;
                                       font-weight: 400 !important;
-                                    ">
+                                    "
+                                  >
                                     {{ lesson_note.subtopic }}
                                   </p>
                                 </div>
                               </div>
                               <div class="col-md-6 mb-2">
-                                <div class="px-3 p-1" style="
+                                <div
+                                  class="px-3 p-1"
+                                  style="
                                     background-color: #eff5e9 !important;
                                     border-radius: 5px !important;
-                                  ">
-                                  <h3 class="" style="
+                                  "
+                                >
+                                  <h3
+                                    class=""
+                                    style="
                                       font-size: 17px !important;
                                       font-weight: 500 !important;
                                       color: #000000 !important;
-                                    ">
+                                    "
+                                  >
                                     <strong>Starter</strong>
                                   </h3>
-                                  <p class="text-dark" style="
+                                  <p
+                                    class="text-dark"
+                                    style="
                                       font-size: 15px !important;
                                       font-weight: 400 !important;
-                                    ">
+                                    "
+                                  >
                                     {{ lesson_note.starter }}
                                   </p>
                                 </div>
                               </div>
                               <div class="col-md-6 mb-2">
-                                <div class="px-3 p-1" style="
+                                <div
+                                  class="px-3 p-1"
+                                  style="
                                     background-color: #eff5e9 !important;
                                     border-radius: 5px !important;
-                                  ">
-                                  <h3 class="" style="
+                                  "
+                                >
+                                  <h3
+                                    class=""
+                                    style="
                                       font-size: 17px !important;
                                       font-weight: 500 !important;
                                       color: #000000 !important;
-                                    ">
+                                    "
+                                  >
                                     <strong>Learning Objectives</strong>
                                   </h3>
-                                  <p class="text-dark" style="
+                                  <p
+                                    class="text-dark"
+                                    style="
                                       font-size: 15px !important;
                                       font-weight: 400 !important;
-                                    ">
+                                    "
+                                  >
                                     {{ lesson_note.learning_objective }}
                                   </p>
                                 </div>
                               </div>
                               <div class="col-md-6 mb-2">
-                                <div class="px-3 p-1" style="
+                                <div
+                                  class="px-3 p-1"
+                                  style="
                                     background-color: #eff5e9 !important;
                                     border-radius: 5px !important;
-                                  ">
-                                  <h3 class="" style="
+                                  "
+                                >
+                                  <h3
+                                    class=""
+                                    style="
                                       font-size: 17px !important;
                                       font-weight: 500 !important;
                                       color: #000000 !important;
-                                    ">
+                                    "
+                                  >
                                     <strong>Teacher's Activivty</strong>
                                   </h3>
-                                  <p class="text-dark mb-0" style="
+                                  <p
+                                    class="text-dark mb-0"
+                                    style="
                                       font-size: 15px !important;
                                       font-weight: 400 !important;
-                                    ">
+                                    "
+                                  >
                                     - {{ lesson_note.teacher_activity }}
                                   </p>
                                   <!-- <p class="text-dark" style="
@@ -184,65 +253,92 @@
                                 </div>
                               </div>
                               <div class="col-md-6 mb-2">
-                                <div class="px-3 p-1" style="
+                                <div
+                                  class="px-3 p-1"
+                                  style="
                                     background-color: #eff5e9 !important;
                                     border-radius: 5px !important;
-                                  ">
-                                  <h3 class="" style="
+                                  "
+                                >
+                                  <h3
+                                    class=""
+                                    style="
                                       font-size: 17px !important;
                                       font-weight: 500 !important;
                                       color: #000000 !important;
-                                    ">
+                                    "
+                                  >
                                     <strong>Learner's Activity</strong>
                                   </h3>
-                                  <p class="text-dark" style="
+                                  <p
+                                    class="text-dark"
+                                    style="
                                       font-size: 15px !important;
                                       font-weight: 400 !important;
-                                    ">
+                                    "
+                                  >
                                     {{ lesson_note.learner_activity }}
                                   </p>
                                 </div>
                               </div>
 
                               <div class="col-md-6 mb-2">
-                                <div class="px-3 p-1" style="
+                                <div
+                                  class="px-3 p-1"
+                                  style="
                                     background-color: #eff5e9 !important;
                                     border-radius: 5px !important;
-                                  ">
-                                  <h3 class="" style="
+                                  "
+                                >
+                                  <h3
+                                    class=""
+                                    style="
                                       font-size: 17px !important;
                                       font-weight: 500 !important;
                                       color: #000000 !important;
-                                    ">
+                                    "
+                                  >
                                     <strong>Practical Approach</strong>
                                   </h3>
-                                  <p class="text-dark" style="
+                                  <p
+                                    class="text-dark"
+                                    style="
                                       font-size: 15px !important;
                                       font-weight: 400 !important;
-                                    ">
+                                    "
+                                  >
                                     {{ lesson_note.practical_approach }}
                                   </p>
                                 </div>
                               </div>
                               <div class="col-md-6 mb-2">
-                                <div class="px-3 p-1" style="
+                                <div
+                                  class="px-3 p-1"
+                                  style="
                                     background-color: #eff5e9 !important;
                                     border-radius: 5px !important;
-                                  ">
-                                  <h3 class="" style="
+                                  "
+                                >
+                                  <h3
+                                    class=""
+                                    style="
                                       font-size: 17px !important;
                                       font-weight: 500 !important;
                                       color: #000000 !important;
-                                    ">
-                                    <strong>Instructional Resources and References
+                                    "
+                                  >
+                                    <strong
+                                      >Instructional Resources and References
                                     </strong>
                                   </h3>
-                                  <p class="text-dark mb-0" style="
+                                  <p
+                                    class="text-dark mb-0"
+                                    style="
                                       font-size: 15px !important;
                                       font-weight: 400 !important;
-                                    ">
+                                    "
+                                  >
                                     {{ lesson_note.instructional_resources }}
-
                                   </p>
                                   <!-- <p class="text-dark" style="
                                       font-size: 15px !important;
@@ -254,24 +350,31 @@
                                 </div>
                               </div>
                               <div class="col-md-12 mb-2">
-                                <div class="px-3 p-1" style="
+                                <div
+                                  class="px-3 p-1"
+                                  style="
                                     background-color: #eff5e9 !important;
                                     border-radius: 5px !important;
-                                  ">
-                                  <h3 class="" style="
+                                  "
+                                >
+                                  <h3
+                                    class=""
+                                    style="
                                       font-size: 17px !important;
                                       font-weight: 500 !important;
                                       color: #000000 !important;
-                                    ">
-                                    <strong>Resouces Link
-                                    </strong>
+                                    "
+                                  >
+                                    <strong>Resouces Link </strong>
                                   </h3>
-                                  <p class="text-dark mb-0" style="
+                                  <p
+                                    class="text-dark mb-0"
+                                    style="
                                       font-size: 15px !important;
                                       font-weight: 400 !important;
-                                    ">
+                                    "
+                                  >
                                     {{ lesson_note.resource_links }}
-
                                   </p>
                                   <!-- <p class="text-dark" style="
                                       font-size: 15px !important;
@@ -283,10 +386,13 @@
                                 </div>
                               </div>
                               <div class="col-md-12 mt-3 mb-2">
-                                <div class="main-topic" style="
+                                <div
+                                  class="main-topic"
+                                  style="
                                     border: 4px solid #cae0b7;
                                     border-top: none;
-                                  ">
+                                  "
+                                >
                                   <!-- <div class="input-group mb-1" style="background-color: #cae0b7">
                                     <div class="input-group-prepend mr-1" style="border-right: 4px solid white">
                                       <span class="btn px-5" style="
@@ -342,7 +448,10 @@
                                   </div> -->
                                   <div ref="lessonContent">
                                     <!-- {{ content[0] }} -->
-                                    <VueDocPreview :value="content[0]" type="office" />
+                                    <VueDocPreview
+                                      :value="content[0]"
+                                      type="office"
+                                    />
                                   </div>
                                 </div>
                               </div>
@@ -366,13 +475,22 @@
                                 <div class="col-md-12 mb-3">
                                   <div class="input-group">
                                     <div class="input-group-prepend">
-                                      <span class="input-group-text">School LGA</span>
+                                      <span class="input-group-text"
+                                        >School LGA</span
+                                      >
                                     </div>
-                                    <select class="form-control custom-select" v-model="filters.lga"
-                                      @change="getSchool(filters)">
+                                    <select
+                                      class="form-control custom-select"
+                                      v-model="filters.lga"
+                                      @change="getSchool(filters)"
+                                    >
                                       <option value="">--Choose LGA--</option>
-                                      <option v-for="lga in lgas" :value="lga.id" :key="lga.id">{{ lga.lganame
-                                        }}
+                                      <option
+                                        v-for="lga in lgas"
+                                        :value="lga.id"
+                                        :key="lga.id"
+                                      >
+                                        {{ lga.lganame }}
                                       </option>
                                     </select>
                                   </div>
@@ -382,21 +500,33 @@
                                     <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                   </span>
                                   <span>
-                                    <v-select label="school_name" v-model="filters.school_id" :options="schools"
-                                      @input="showSchoolInfo(filters);"></v-select>
+                                    <v-select
+                                      label="school_name"
+                                      v-model="filters.school_id"
+                                      :options="schools"
+                                      @input="showSchoolInfo(filters)"
+                                    ></v-select>
                                   </span>
                                 </div>
-                                <div class="col-md-4 mb-2 d-flex align-items-center">
-                                  <button class="btn btn-sm btn-alternate btn-block" @click=fetchData>
+                                <div
+                                  class="col-md-4 mb-2 d-flex align-items-center"
+                                >
+                                  <button
+                                    class="btn btn-sm btn-alternate btn-block"
+                                    @click="fetchData"
+                                  >
                                     FETCH
                                   </button>
                                 </div>
                               </div>
                             </div>
                           </div>
-                          <Forum :modelID="lesson_note.id" :model="'lessonNote'" :sendChat="false"></Forum>
+                          <Forum
+                            :modelID="lesson_note.id"
+                            :model="'lessonNote'"
+                            :sendChat="false"
+                          ></Forum>
                         </div>
-
                       </div>
                     </div>
                   </div>
@@ -421,7 +551,7 @@ import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
 import VueElementLoading from "vue-element-loading";
-import VueDocPreview from 'vue-doc-preview'
+import VueDocPreview from "vue-doc-preview";
 import Slick from "vue-slick";
 import Spinner from "vue-spinkit";
 import toastr from "toastr";
@@ -462,7 +592,7 @@ export default {
   props: {
     // lesson: Object,
     content: Array,
-    lesson_note: Array
+    lesson_note: Array,
   },
   components: {
     PageTitle,
@@ -481,7 +611,6 @@ export default {
   layout: (h, page) => h(Main, [page]),
   data() {
     return {
-
       heading: "View Lesson Note content",
       // this.lesson.staff_subject.scheme_of_work.subject.subject_name,
       subheading: "",
@@ -528,6 +657,22 @@ export default {
     };
   },
   methods: {
+    recordVisit() {
+      axios
+        .post("/digital_class/teacher_lesson_note/record-visit", {
+          lesson_note_id: this.$page.props.lesson_note?.id,
+          scheme_of_work_id: this.$page.props.scheme_of_work_id,
+          user_id: this.$page.props.auth?.user?.id,
+        })
+        .then((response) => {
+          // Handle success if needed
+          // console.log(response.data);
+        })
+        .catch((error) => {
+          // Handle error if needed
+          console.error("Error:", error);
+        });
+    },
     goBack() {
       window.history.back();
     },
@@ -536,7 +681,7 @@ export default {
       const noteUrl = this.content[0];
 
       // Open a new window or tab to trigger the download
-      window.open(noteUrl, '_blank');
+      window.open(noteUrl, "_blank");
     },
 
     getSchool(filters = null) {
@@ -552,31 +697,29 @@ export default {
           .then((res) => {
             this.schools = res.data.data;
           })
-          .catch((err) => { })
+          .catch((err) => {})
           .finally(() => {
             this.schoolLoading = false;
           });
       }
     },
     fetchMoestLgas() {
-      axios.get(this.route('api.get_moest_lga'))
-        .then(res => {
-            this.lgas = res.data;
-        })
+      axios.get(this.route("api.get_moest_lga")).then((res) => {
+        this.lgas = res.data;
+      });
     },
 
     showSchoolInfo(data) {
-
       this.sch_n = data.school_id.school_name;
       this.form.school_id = data.school_id.id;
     },
     fetchData() {
       eventBus.$emit("fetchMessages", this.form);
     },
-
   },
   mounted: function () {
-    this.fetchMoestLgas()
+    this.recordVisit();
+    this.fetchMoestLgas();
   },
 };
 </script>
