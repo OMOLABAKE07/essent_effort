@@ -211,6 +211,75 @@
                       </div>
                     </div>
                   </div>
+                  <div class="col-md-3 mt-2 mb-2">
+                    <div
+                      class="card shadow-md border"
+                      style="height: 90% !important"
+                    >
+                      <div class="card-body" style="cursor: pointer">
+                        <div class="d-flex justify-content-between p-0">
+                          <div class="row">
+                            <div class="col-md-6">
+                              <div class="input-group">
+                                <div class="input-group-prepend">
+                                  <span class="input-group-text">L.G.A</span>
+                                </div>
+                                <select
+                                  class="form-control custom-select"
+                                  v-model="filters.lga_id"
+                                  required
+                                >
+                                  <option value="">-- choose --</option>
+                                  <option
+                                    v-for="lga in ogunLgas"
+                                    :key="lga.id"
+                                    :value="lga.id"
+                                  >
+                                    {{ lga.lganame }}
+                                  </option>
+                                </select>
+                              </div>
+                            </div>
+                            <div class="col-md-6">
+                              <div class="input-group">
+                                <div class="input-group-prepend">
+                                  <span class="input-group-text">Filter</span>
+                                </div>
+                                <select
+                                  class="form-control custom-select"
+                                  v-model="filters.session_id"
+                                >
+                                  <option value="">--select--</option>
+                                  <option
+                                    v-for="(item, idx) in session_term"
+                                    :key="idx"
+                                    :value="item.session_id"
+                                  >
+                                    {{ item.session_name }}
+                                  </option>
+                                </select>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="text-center">
+                          <h6 class="head">
+                            <strong>BECE DOWNLOAD. LIST</strong>
+                          </h6>
+                        </div>
+                        <div class="my-1">
+                          <button
+                            class="btn btn-success btn-sm float-right"
+                            type="button"
+                            :disabled="!filters.lga_id || !filters.session_id"
+                            @click="downloadBeceEnrollmentList"
+                          >
+                            DOWNLOAD <i class="dropdown-icon lnr-inbox"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
               <!-- <div v-else class="alert alert-info shadow-sm">
@@ -275,14 +344,17 @@ export default {
       loading: false,
 
       session_term: {},
+      ogunLgas: {},
 
       filters: {
         session_id: "",
+        lga_id: "",
       },
     };
   },
   mounted() {
     this.getSessionTerm();
+    this.fetchLga();
   },
   methods: {
     getSessionTerm() {
@@ -370,6 +442,32 @@ export default {
           this.loading = false;
         });
     },
+    downloadBeceEnrollmentList() {
+      this.loading = true;
+      axios({
+        url: route("becedownloadExcelList"),
+        method: "post",
+        responseType: "blob",
+        data: {
+          filters: this.filters,
+        },
+      })
+        .then((response) => {
+          var fileURL = window.URL.createObjectURL(new Blob([response.data]));
+          var fileLink = document.createElement("a");
+
+          fileLink.href = fileURL;
+          fileLink.setAttribute("download", "school_enrollment_list.xlsx");
+
+          document.body.appendChild(fileLink);
+
+          fileLink.click();
+          this.loading = false;
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
     downloadMoestList() {
       this.loading = true;
       axios({
@@ -392,6 +490,14 @@ export default {
         .finally(() => {
           this.loading = false;
         });
+    },
+    fetchLga() {
+      axios
+        .get("/api/state/lgas/27")
+        .then((res) => {
+          this.ogunLgas = res.data;
+        })
+        .catch((err) => {});
     },
   },
 

@@ -833,6 +833,142 @@ class HomeController extends Controller
             return $th->getMessage();
         }
     }
+    public function becedownloadExcelList(Request $request)
+    {
+        try {
+            $session_id = $request->filters['session_id'];
+            $lga_id = $request->filters['lga_id'];
+
+            // Get the admission by session id
+            $admission = Admission::where('session_id', $session_id)->where('apptype_id', 2)->first();
+
+            if (is_null($admission)) {
+                return response()->json(['message' => 'No admission found for the selected session'], 500);
+            }
+
+            // Define grade ranges
+            $grades = [
+                'A (70 - 100)' => [70, 100],
+                'B (60 - 69)' => [60, 69],
+                'C (50 - 59)' => [50, 59],
+                'D (40 - 49)' => [40, 49],
+                'E (30 - 39)' => [30, 39],
+                'F (0 - 29)' => [0, 29],
+            ];
+
+            // Loop 1: Prepare SELECT clause for score ranges
+            $selects = [];
+            foreach ($grades as $grade => [$lowerBound, $upperBound]) {
+                $upperBound = $upperBound === 100 ? '100' : $upperBound . '.99'; // Handle exact 100
+                $selects[] = DB::raw("SUM(CASE WHEN total_score BETWEEN $lowerBound AND $upperBound THEN 1 ELSE 0 END) AS `score_$grade`");
+            }
+
+            $results = DB::table('new_bece_exam_results as ber')
+                ->join('new_beces as nb', 'nb.id', '=', 'ber.bece_id')
+                ->join('subjects as s', 's.id', '=', 'ber.subject_id')
+                ->join('schools as sch', 'sch.id', '=', 'nb.prev_sch_id')
+                ->select('s.id', 's.subject_name', ...$selects)
+                ->where('nb.admission_id', $admission->id)
+                ->where('sch.state_lga_id', $lga_id)
+                ->groupBy('s.id')
+                ->get();
+
+            // Calculate the total number of learners
+            $totalLearners = DB::table('new_beces as nb')
+                ->join('new_bece_exam_results as ber', 'ber.bece_id', '=', 'nb.id')
+                ->join('schools as sch', 'sch.id', '=', 'nb.prev_sch_id')
+                ->where('nb.admission_id', $admission->id)
+                ->where('sch.state_lga_id', $lga_id)
+                ->distinct('nb.user_id')
+                ->count('nb.user_id');
+
+            $lga_name = StateLga::where('id', $lga_id)->first();
+
+            // Loop 2: Process results and calculate total scores
+            $formattedResults = [];
+            foreach ($results as $result) {
+                $resultArray = (array)$result;
+                $resultArray['total'] = array_sum(array_values(array_filter($resultArray, fn ($key) => strpos($key, 'score_') === 0, ARRAY_FILTER_USE_KEY)));
+                $formattedResults[] = $resultArray;
+            }
+
+            // Create a new Spreadsheet object
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+
+            $styleArray = [
+                'font' => ['bold' => true],
+                'alignment' => ['horizontal' => 'center', 'vertical' => 'center'],
+                'borders' => [
+                    'allBorders' => ['borderStyle' => Border::BORDER_THICK, 'color' => ['argb' => '00000000']]
+                ],
+            ];
+
+            // Apply styles and set static values
+            $sheet->getStyle('A1:G1')->applyFromArray($styleArray)
+                ->getFont()->getColor()->setARGB(Color::COLOR_WHITE);
+            $sheet->getStyle('A1:G1')->getFill()->setFillType(Fill::FILL_SOLID)
+                ->getStartColor()->setARGB('FF0000');
+            $sheet->getStyle('A1:D4')->getAlignment()->setWrapText(true);
+
+            foreach (range(1, 5) as $row) {
+                $sheet->getRowDimension($row)->setRowHeight(20);
+            }
+
+            $sheet->mergeCells('A1:D1')->setCellValue('A1', 'SCHOOL BECE DOWNLOAD LIST SHEET');
+            $sheet->mergeCells('A2:D2')->setCellValue('A2', 'OGUN STATE MINISTRY OF EDUCATION SCIENCE AND TECHNOLOGY')
+                ->getStyle('A2:Z2')->applyFromArray($styleArray)->getAlignment()->setWrapText(true);
+            $sheet->mergeCells('A3:D3')->setCellValue('A3', 'DEPARTMENT OF PLANNING, RESEARCH AND STATISTICS')
+                ->getStyle('A3:Z3')->applyFromArray($styleArray)->getAlignment()->setWrapText(true);
+
+            // Header row
+            $headerRow = array_merge(['Grade'], array_keys($grades), ['Total']);
+            foreach ($headerRow as $colIndex => $header) {
+                $columnLetter = chr(65 + $colIndex);
+                $sheet->setCellValue("$columnLetter" . '4', $header)->getStyle("$columnLetter" . '4')->applyFromArray($styleArray);
+                $sheet->getColumnDimension($columnLetter)->setWidth(20);
+            }
+            $sheet->getRowDimension(4)->setRowHeight(30);
+
+            // Loop 3: Populate data
+            $rowIndex = 5;
+            foreach ($formattedResults as $result) {
+                $sheet->setCellValue('A' . $rowIndex, $result['subject_name']);
+                foreach ($grades as $grade => [$lowerBound, $upperBound]) {
+                    $columnLetter = chr(66 + array_search($grade, array_keys($grades)));
+                    $scoreColumn = "score_$grade";
+                    $sheet->setCellValue("$columnLetter" . $rowIndex, $result[$scoreColumn] ?? 0);
+                }
+                $totalColumn = chr(66 + count($grades));
+                $sheet->setCellValue("$totalColumn" . $rowIndex, $result['total']);
+                $sheet->getRowDimension($rowIndex)->setRowHeight(20);
+                $rowIndex++;
+            }
+
+            // Apply border style to the entire data range
+            $dataRange = 'A4:' . chr(65 + count($headerRow) - 1) . ($rowIndex - 1);
+            $sheet->getStyle($dataRange)->applyFromArray($styleArray);
+
+            // Create and save the Excel file
+            $writer = new Xlsx($spreadsheet);
+            $fileName = "ministry_staff_list.xlsx";
+
+            // Set HTTP headers for file download
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-Disposition: attachment;filename="' . $fileName . '"');
+            header('Cache-Control: max-age=0');
+
+            // Clear output buffer before sending spreadsheet
+            if (ob_get_contents()) ob_end_clean();
+
+            // Send spreadsheet file to client
+            $writer->save('php://output');
+            exit;
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+    }
+
 
 
 
