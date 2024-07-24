@@ -386,8 +386,6 @@ class StudentLessonNoteController extends Controller
     {
         $quizIds = $request->input('quizIds');
         $quizIdsArray = explode(',', $quizIds);
-        dd($quizIdsArray);
-
         // dd($quizIdsArray);
         // Rest of your method...
 
