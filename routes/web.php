@@ -339,6 +339,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
     Route::post('/excel-download-enrollment-list', [HomeController::class, 'downloadExcelEnrollmentList'])->name('downloadExcelEnrollmentList');
     Route::post('/excel-download-moest-list', [HomeController::class, 'downloadExcelMoestList'])->name('downloadExcelMoestList');
     Route::post('/excel-download-bece-list', [HomeController::class, 'becedownloadExcelList'])->name('becedownloadExcelList');
+    Route::get('/get-bece-list', [HomeController::class, 'getBeceDownloadAdmission'])->name('getBeceDownloadAdmission');
 
 
     /*

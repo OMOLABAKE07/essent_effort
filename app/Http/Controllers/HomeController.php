@@ -7,6 +7,7 @@ use App\Models\Session;
 use App\Models\Admission;
 use App\Models\Applicant;
 use App\Models\Appointment;
+use App\Models\BeceResultGrade;
 use App\Models\ClassSchool;
 use App\Models\ClassTeacher;
 use App\Models\Registration;
@@ -833,36 +834,39 @@ class HomeController extends Controller
             return $th->getMessage();
         }
     }
+    public function getBeceDownloadAdmission()
+    {
+        $admission = Admission::where('apptype_id', 2)->get();
+        return  $admission;
+    }
+
     public function becedownloadExcelList(Request $request)
     {
         try {
-            $session_id = $request->filters['session_id'];
+            $admission_id = $request->filters['admission_id'];
             $lga_id = $request->filters['lga_id'];
 
             // Get the admission by session id
-            $admission = Admission::where('session_id', $session_id)->where('apptype_id', 2)->first();
+            $admission = Admission::where('id', $admission_id)->where('apptype_id', 2)->first();
 
             if (is_null($admission)) {
                 return response()->json(['message' => 'No admission found for the selected session'], 500);
             }
 
-            // Define grade ranges
-            $grades = [
-                'A (70 - 100)' => [70, 100],
-                'B (60 - 69)' => [60, 69],
-                'C (50 - 59)' => [50, 59],
-                'D (40 - 49)' => [40, 49],
-                'E (30 - 39)' => [30, 39],
-                'F (0 - 29)' => [0, 29],
-            ];
+            $grades = BeceResultGrade::where('admission_id', $admission->id)->get();
 
-            // Loop 1: Prepare SELECT clause for score ranges
-            $selects = [];
-            foreach ($grades as $grade => [$lowerBound, $upperBound]) {
-                $upperBound = $upperBound === 100 ? '100' : $upperBound . '.99'; // Handle exact 100
-                $selects[] = DB::raw("SUM(CASE WHEN total_score BETWEEN $lowerBound AND $upperBound THEN 1 ELSE 0 END) AS `score_$grade`");
+            if ($grades->isEmpty()) {
+                return response()->json(['message' => 'No grade range found for the selected admission'], 500);
             }
 
+            // Prepare SELECT clause for score ranges
+            $selects = [];
+            foreach ($grades as $grade) {
+                $upperBound = $grade->max_score == 100 ? '100' : $grade->max_score . '.99'; // Handle exact 100
+                $selects[] = DB::raw("SUM(CASE WHEN ber.total_score BETWEEN {$grade->min_score} AND $upperBound THEN 1 ELSE 0 END) AS `score_{$grade->grade}`");
+            }
+
+            // Fetch results in a single query and calculate totals
             $results = DB::table('new_bece_exam_results as ber')
                 ->join('new_beces as nb', 'nb.id', '=', 'ber.bece_id')
                 ->join('subjects as s', 's.id', '=', 'ber.subject_id')
@@ -871,7 +875,12 @@ class HomeController extends Controller
                 ->where('nb.admission_id', $admission->id)
                 ->where('sch.state_lga_id', $lga_id)
                 ->groupBy('s.id')
-                ->get();
+                ->get()
+                ->map(function ($result) {
+                    $resultArray = (array)$result;
+                    $resultArray['total'] = array_sum(array_values(array_filter($resultArray, fn ($key) => strpos($key, 'score_') === 0, ARRAY_FILTER_USE_KEY)));
+                    return $resultArray;
+                });
 
             // Calculate the total number of learners
             $totalLearners = DB::table('new_beces as nb')
@@ -883,14 +892,7 @@ class HomeController extends Controller
                 ->count('nb.user_id');
 
             $lga_name = StateLga::where('id', $lga_id)->first();
-
-            // Loop 2: Process results and calculate total scores
-            $formattedResults = [];
-            foreach ($results as $result) {
-                $resultArray = (array)$result;
-                $resultArray['total'] = array_sum(array_values(array_filter($resultArray, fn ($key) => strpos($key, 'score_') === 0, ARRAY_FILTER_USE_KEY)));
-                $formattedResults[] = $resultArray;
-            }
+            $session = Session::where('id', $admission->session_id)->first();
 
             // Create a new Spreadsheet object
             $spreadsheet = new Spreadsheet();
@@ -904,10 +906,12 @@ class HomeController extends Controller
                 ],
             ];
 
+
+
             // Apply styles and set static values
-            $sheet->getStyle('A1:G1')->applyFromArray($styleArray)
+            $sheet->getStyle('A1:F1')->applyFromArray($styleArray)
                 ->getFont()->getColor()->setARGB(Color::COLOR_WHITE);
-            $sheet->getStyle('A1:G1')->getFill()->setFillType(Fill::FILL_SOLID)
+            $sheet->getStyle('A1:F1')->getFill()->setFillType(Fill::FILL_SOLID)
                 ->getStartColor()->setARGB('FF0000');
             $sheet->getStyle('A1:D4')->getAlignment()->setWrapText(true);
 
@@ -915,28 +919,45 @@ class HomeController extends Controller
                 $sheet->getRowDimension($row)->setRowHeight(20);
             }
 
-            $sheet->mergeCells('A1:D1')->setCellValue('A1', 'SCHOOL BECE DOWNLOAD LIST SHEET');
-            $sheet->mergeCells('A2:D2')->setCellValue('A2', 'OGUN STATE MINISTRY OF EDUCATION SCIENCE AND TECHNOLOGY')
-                ->getStyle('A2:Z2')->applyFromArray($styleArray)->getAlignment()->setWrapText(true);
-            $sheet->mergeCells('A3:D3')->setCellValue('A3', 'DEPARTMENT OF PLANNING, RESEARCH AND STATISTICS')
-                ->getStyle('A3:Z3')->applyFromArray($styleArray)->getAlignment()->setWrapText(true);
+            $sheet->mergeCells('A1:F1')->setCellValue('A1', 'SCHOOL BECE DOWNLOAD LIST SHEET FOR ' . $session->session_name . ' ' . 'session');
+            $sheet->mergeCells('A2:F2')->setCellValue('A2', 'OGUN STATE MINISTRY OF EDUCATION SCIENCE AND TECHNOLOGY')
+                ->getStyle('A2:F2')->applyFromArray($styleArray)->getAlignment()->setWrapText(true);
+            $sheet->mergeCells('A3:F3')->setCellValue('A3', 'DEPARTMENT OF PLANNING, RESEARCH AND STATISTICS')
+                ->getStyle('A3:F3')->applyFromArray($styleArray)->getAlignment()->setWrapText(true);
+
+            $sheet->mergeCells('A4:F4')->setCellValue('A4', 'ZONE : ' . ' ' .  $lga_name->lganame)
+                ->getStyle('A4:F4')->applyFromArray($styleArray)->getAlignment()->setWrapText(true);
 
             // Header row
-            $headerRow = array_merge(['Grade'], array_keys($grades), ['Total']);
+            $headerRow = ['GRADE'];
+            foreach ($grades as $grade) {
+                $headerRow[] = "{$grade->grade} ({$grade->min_score} - {$grade->max_score})";
+            }
+            $headerRow[] = 'Total';
+            $headerRow[] = 'Total Learners who sat for the exam';
+
             foreach ($headerRow as $colIndex => $header) {
                 $columnLetter = chr(65 + $colIndex);
-                $sheet->setCellValue("$columnLetter" . '4', $header)->getStyle("$columnLetter" . '4')->applyFromArray($styleArray);
+                $sheet->setCellValue("$columnLetter" . '5', $header)->getStyle("$columnLetter" . '5')->applyFromArray($styleArray);
                 $sheet->getColumnDimension($columnLetter)->setWidth(20);
             }
-            $sheet->getRowDimension(4)->setRowHeight(30);
+            $sheet->getRowDimension(5)->setRowHeight(30);
 
-            // Loop 3: Populate data
-            $rowIndex = 5;
-            foreach ($formattedResults as $result) {
+            // Alignment style for the subject column
+            $leftAlignStyle = [
+                'alignment' => ['horizontal' => 'left'],
+            ];
+
+            // Populate data
+            $rowIndex = 6;
+            foreach ($results as $result) {
                 $sheet->setCellValue('A' . $rowIndex, $result['subject_name']);
-                foreach ($grades as $grade => [$lowerBound, $upperBound]) {
-                    $columnLetter = chr(66 + array_search($grade, array_keys($grades)));
-                    $scoreColumn = "score_$grade";
+                $sheet->getStyle('A' . $rowIndex)->applyFromArray($leftAlignStyle); // Ensure left alignment for subject column
+                $sheet->getColumnDimension('A')->setWidth(30); // Set the width of the subject column
+
+                foreach ($grades as $grade) {
+                    $columnLetter = chr(66 + $grades->pluck('grade')->search($grade->grade));
+                    $scoreColumn = "score_{$grade->grade}";
                     $sheet->setCellValue("$columnLetter" . $rowIndex, $result[$scoreColumn] ?? 0);
                 }
                 $totalColumn = chr(66 + count($grades));
@@ -945,13 +966,28 @@ class HomeController extends Controller
                 $rowIndex++;
             }
 
+            // Merge cells for the "Total Learners who sat for the exam" header
+            $mergeRange = chr(65 + count($headerRow) - 1) . '5:' . chr(65 + count($headerRow) - 1) . '5';
+            $sheet->mergeCells($mergeRange)
+                ->setCellValue(chr(65 + count($headerRow) - 1) . '5', 'Total Learners who sat for the exam')
+                ->getStyle($mergeRange)->applyFromArray($styleArray);
+
+            // Increase the width of the cell
+            $sheet->getColumnDimension(chr(65 + count($headerRow) - 1))->setWidth(30);
+
+            // Merge the cell to display the total learners count at the end of the header row
+            $sheet->mergeCells(chr(65 + count($headerRow) - 1) . '6:' . chr(65 + count($headerRow) - 1) . ($rowIndex - 1))
+                ->setCellValue(chr(65 + count($headerRow) - 1) . '6', $totalLearners)
+                ->getStyle(chr(65 + count($headerRow) - 1) . '6')->applyFromArray($styleArray)
+                ->getAlignment()->setHorizontal('center');
+
             // Apply border style to the entire data range
-            $dataRange = 'A4:' . chr(65 + count($headerRow) - 1) . ($rowIndex - 1);
+            $dataRange = 'A1:' . chr(65 + count($headerRow) - 1) . ($rowIndex - 1);
             $sheet->getStyle($dataRange)->applyFromArray($styleArray);
 
             // Create and save the Excel file
             $writer = new Xlsx($spreadsheet);
-            $fileName = "ministry_staff_list.xlsx";
+            $fileName = $session->session_name . ' session.xlsx';
 
             // Set HTTP headers for file download
             header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -965,9 +1001,14 @@ class HomeController extends Controller
             $writer->save('php://output');
             exit;
         } catch (\Throwable $th) {
-            return $th->getMessage();
+            return response()->json(['message' => $th->getMessage()], 500);
         }
     }
+
+
+
+
+
 
 
 

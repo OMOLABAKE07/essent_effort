@@ -211,7 +211,7 @@
                       </div>
                     </div>
                   </div>
-                  <div class="col-md-3 mt-2 mb-2">
+                  <div class="col-md-5 mt-2 mb-2">
                     <div
                       class="card shadow-md border"
                       style="height: 90% !important"
@@ -219,7 +219,7 @@
                       <div class="card-body" style="cursor: pointer">
                         <div class="d-flex justify-content-between p-0">
                           <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-6 mb-2">
                               <div class="input-group">
                                 <div class="input-group-prepend">
                                   <span class="input-group-text">L.G.A</span>
@@ -240,29 +240,29 @@
                                 </select>
                               </div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-6 mb-2">
                               <div class="input-group">
                                 <div class="input-group-prepend">
                                   <span class="input-group-text">Filter</span>
                                 </div>
                                 <select
                                   class="form-control custom-select"
-                                  v-model="filters.session_id"
+                                  v-model="filters.admission_id"
                                 >
                                   <option value="">--select--</option>
                                   <option
-                                    v-for="(item, idx) in session_term"
+                                    v-for="(item, idx) in admissions"
                                     :key="idx"
-                                    :value="item.session_id"
+                                    :value="item.id"
                                   >
-                                    {{ item.session_name }}
+                                    {{ item.admission_name }}
                                   </option>
                                 </select>
                               </div>
                             </div>
                           </div>
                         </div>
-                        <div class="text-center">
+                        <div class="text-center mt-1">
                           <h6 class="head">
                             <strong>BECE DOWNLOAD. LIST</strong>
                           </h6>
@@ -271,7 +271,7 @@
                           <button
                             class="btn btn-success btn-sm float-right"
                             type="button"
-                            :disabled="!filters.lga_id || !filters.session_id"
+                            :disabled="!filters.lga_id || !filters.admission_id"
                             @click="downloadBeceEnrollmentList"
                           >
                             DOWNLOAD <i class="dropdown-icon lnr-inbox"></i>
@@ -348,13 +348,16 @@ export default {
 
       filters: {
         session_id: "",
+        admission_id: "",
         lga_id: "",
       },
+      admissions: {},
     };
   },
   mounted() {
     this.getSessionTerm();
     this.fetchLga();
+    this.getBeceAdmission();
   },
   methods: {
     getSessionTerm() {
@@ -457,7 +460,7 @@ export default {
           var fileLink = document.createElement("a");
 
           fileLink.href = fileURL;
-          fileLink.setAttribute("download", "school_enrollment_list.xlsx");
+          fileLink.setAttribute("download", "bece_download_list.xlsx");
 
           document.body.appendChild(fileLink);
 
@@ -490,6 +493,11 @@ export default {
         .finally(() => {
           this.loading = false;
         });
+    },
+    getBeceAdmission() {
+      axios.get("get-bece-list").then((res) => {
+        this.admissions = res.data;
+      });
     },
     fetchLga() {
       axios
