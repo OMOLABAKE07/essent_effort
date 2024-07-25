@@ -895,6 +895,7 @@ class HomeController extends Controller
             $session = Session::where('id', $admission->session_id)->first();
 
             // Create a new Spreadsheet object
+
             $spreadsheet = new Spreadsheet();
             $sheet = $spreadsheet->getActiveSheet();
 
