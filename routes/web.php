@@ -112,6 +112,7 @@ use App\Http\Controllers\Admissions\TransferPlacement\SpecialPlacement;
 use App\Http\Controllers\Awards\AdminController as AwardAdminController;
 use App\Http\Controllers\Admissions\BecePlacement\BecePlacementController;
 use App\Http\Controllers\Admissions\QuotaController as AdmissionsQuotaController;
+use App\Http\Controllers\Admissions\TechnicalScreeningTestController as AdmissionsTechnicalScreeningTestController;
 use App\Http\Controllers\Admissions\TransferPlacement\RelocationController;
 use App\Http\Controllers\Attendance\TakeAttendance\TakeAttendanceController;
 use App\Http\Controllers\Admissions\TransferPlacement\SchoolTransferController;
@@ -205,6 +206,8 @@ Route::post('/analytics', [HomeController::class, 'get_school_analytics'])->name
 Route::get('/process_promotion', [HomeController::class, 'process_promotion']);
 
 Route::get('/approved-schools', [HomeController::class, 'getApprovedSchools']);
+
+Route::get('/phet_analytics', [WebController::class, 'fetch_phet_analytic'])->name('phet_analytic');
 
 
 Route::get('/update_all_declined_transaction', function () {
@@ -319,6 +322,7 @@ Route::get('/test', function () {
 Route::post('/register-agent', [ProfileController::class, 'registerAgent'])->name('register_agent');
 
 Route::get('/apply', [AdmissionController::class, 'apply'])->name('apply');
+Route::get('/tvet', [AdmissionController::class, 'technical_application'])->name('technical-application');
 Route::get('/transfer', [AdmissionController::class, 'transfer'])->name('private.transfer');
 Route::get('/placement', [AdmissionController::class, 'placement'])->name('placement');
 Route::get('/admission-info', [AdmissionController::class, 'admission_info'])->name('admission_info');
@@ -932,6 +936,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         // Teacher Lesson Note Route
         Route::prefix('/teacher_lesson_note')->name('teacher_lesson_note.')->group(function () {
             Route::get('/', [TeacherLessonNoteController::class, 'index'])->name('index');
+            Route::post('/record-visit', [TeacherLessonNoteController::class, 'recordVisit'])->name('quiz.record-visit');
             Route::get('/index-two', [TeacherLessonNoteController::class, 'indexTwo'])->name('index-two');
             Route::get('/show_quiz_report', [TeacherLessonNoteController::class, 'showQuizReport'])->name('show_quiz_report');
             Route::get('/get_quiz_assesment/{week_id}/{topic_reference_id}', [TeacherLessonNoteController::class, 'get_quiz_assesment'])->name('get_quiz_assesment');
@@ -949,17 +954,23 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::get('/analytic', [TeacherLessonNoteController::class, 'analytic'])->name('digital_class.analytic');
             Route::get('/get_class_subject_only/{class_id}', [TeacherLessonNoteController::class, 'getClassSubject'])->name('digital_class.get_class_subject_only');
             Route::post('/fetch_analytic', [TeacherLessonNoteController::class, 'teacher_lesson_note'])->name('fetch_analytic');
+            Route::post('/fetch_analytic_concept_understand', [TeacherLessonNoteController::class, 'fetch_analytic_concept_understand'])->name('fetch_analytic_concept_understand');
+            Route::post('/fetch_analytic_retention_rate', [TeacherLessonNoteController::class, 'fetch_analytic_retention_rate'])->name('fetch_analytic_retention_rate');
+            Route::post('/analytic_note_read_assessment_take', [TeacherLessonNoteController::class, 'fetch_analytic_note_read_assessment_taken'])->name('analytic_note_read_assessment_take');
             //not weekly
             Route::post('/teacher_lesson_note_percentage_concept_understand', [TeacherLessonNoteController::class, 'teacher_lesson_note_percentage_concept_understand'])->name('teacher_lesson_note_percentage_concept_understand');
             Route::post('/teacher_lesson_note_graph_concept_understand', [TeacherLessonNoteController::class, 'teacher_lesson_note_graph_concept_understand'])->name('teacher_lesson_note_graph_concept_understand');
+            Route::post('/teacher_lesson_note_combined_concept_understand', [TeacherLessonNoteController::class, 'teacher_lesson_note_combined_concept_understand'])->name('teacher_lesson_note_combined_concept_understand');
             // weekly
             Route::post('/teacher_lesson_note_percentage_retention_rate', [TeacherLessonNoteController::class, 'teacher_lesson_note_percentage_retention_rate'])->name('teacher_lesson_note_percentage_retention_rate');
             Route::post('/teacher_lesson_note_graph_retention_rate', [TeacherLessonNoteController::class, 'teacher_lesson_note_graph_retention_rate'])->name('teacher_lesson_note_graph_retention_rate');
+            Route::post('/teacher_lesson_note_combined_retention_rate', [TeacherLessonNoteController::class, 'teacher_lesson_note_combined_retention_rate'])->name('teacher_lesson_note_combined_retention_rate');
         });
         // End of Teacher Lesson Note route
 
 
         Route::prefix('/lesson_note')->name('lesson_note.')->group(function () {
+            Route::post('/record-visit', [LessonNoteController::class, 'recordVisit'])->name('quiz.record-visit');
             Route::get('/', [LessonNoteController::class, 'index'])->name('index')->middleware('ensure_user_has_permission:digital_class.lesson_note.index');
             Route::get('rating/get', [LessonNoteController::class, 'get_rating_categories'])->name('rating.get');
             Route::get('/classroom', [LessonNoteController::class, 'classroom'])->name('classroom.index')->middleware('ensure_user_has_permission:digital_class.lesson_note.content.join_class');
@@ -1108,6 +1119,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::post('/getCeAdmissionAnalytics/{admission_id}', [AdmissionController::class, 'getCeAdmissionAnalytics'])->name('getCeAdmissionAnalytics');
         Route::get('/transfer_admission/{app_type}', [AdmissionController::class, 'getTransferAdmissions'])->name('getTransferAdmissions');
         Route::get('/applicant_details/{leaners_id}', [AdmissionController::class, 'getApplicantDetails'])->name('getApplicantDetails');
+        Route::get('/technical_applicant_details/{leaners_id}', [AdmissionController::class, 'getTechnicalLearner'])->name('technical_applicant_details');
         Route::get('/applicant_details_screening/{leaners_id}', [AdmissionController::class, 'getApplicantDetailScreening'])->name('getApplicantDetailScreening');
         Route::get('/applicant_details_transfer/{leaners_id}', [AdmissionController::class, 'getApplicantDetailTransfer'])->name('getApplicantDetailTransfer');
         Route::get('/applicant_details2/{leaners_id}/{session_id}', [AdmissionController::class, 'getApplicantDetailsForPublic'])->name('getApplicantDetailsForPublic');
@@ -1418,10 +1430,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
     Route::prefix('api')->name('api.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
-        Route::get('/phet_analytics', [WebController::class, 'fetch_phet_analytic'])->name('phet_analytic')->withoutMiddleware(['auth', 'verified']);
         Route::get('/states', [StatesController::class, 'states'])->name('states')->withoutMiddleware(['auth', 'verified']);
         Route::get('/states_without_ogun', [StatesController::class, 'states_without_ogun'])->name('states_without_ogun')->withoutMiddleware(['auth', 'verified']);
         Route::get('/state/lgas/{id}', [StatesController::class, 'lgas'])->name('lgas')->withoutMiddleware(['auth', 'verified']);
+        Route::get('/state/technical_lgas/{id}', [StatesController::class, 'technical_lgas'])->name('technical_lgas')->withoutMiddleware(['auth', 'verified']);
         Route::get('/state/fetchPrimarySchool/{lgaid}', [StatesController::class, 'fetchPrimarySchool'])->name('fetchPrimarySchool')->withoutMiddleware(['auth', 'verified']);
         Route::get('/state/fetchSecondarySchool/{lgaid}/{sch_type}', [StatesController::class, 'fetchSecondarySchool'])->name('fetchSecondarySchool')->withoutMiddleware(['auth', 'verified']);
         Route::get('/state/school_type', [StatesController::class, 'school_type'])->name('school_type')->withoutMiddleware(['auth', 'verified']);

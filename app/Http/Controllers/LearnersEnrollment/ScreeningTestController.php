@@ -596,6 +596,7 @@ class ScreeningTestController extends Controller
         $user_type = $request->user()->user_type_id;
 
         $applicants = ScreeningTestApplicant::with(['user', 'school_choice_one', 'admitted_school', 'admission'])
+            ->where('screening_test_sch_type', 'flagship')
             ->leftJoin('admission_school_cut_offs as ascof', function ($join) {
                 $join->on('ascof.school_id', '=', 'screening_test_applicants.sch_choice_one')
                     ->on('ascof.admission_id', '=', 'screening_test_applicants.admission_id');
