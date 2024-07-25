@@ -499,20 +499,27 @@ class LMSController extends Controller
         $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
             ->join('lesson_notes as ln', 'ln.scheme_of_work_id', 'sw.id')
             ->where('quizzes.id', $quiz_id)->first();
-        $examined = QuizTotalScore::join('users as u', 'u.id', 'quiz_total_scores.user_id')
-            ->select(
-                'quiz_total_scores.quiz_id',
-                'quiz_total_scores.week_id',
-                'u.lname',
-                'u.fname',
-                'u.mname',
-                'u.image',
-                'u.userid',
-                'quiz_total_scores.user_id as examinee_id',
-                'quiz_total_scores.score',
-                'quiz_total_scores.total_correct_answer',
+        // $examined = QuizTotalScore::join('users as u', 'u.id', 'quiz_total_scores.user_id')
+        //     ->select(
+        //         'quiz_total_scores.quiz_id',
+        //         'quiz_total_scores.week_id',
+        //         'u.lname',
+        //         'u.fname',
+        //         'u.mname',
+        //         'u.image',
+        //         'u.userid',
+        //         'quiz_total_scores.user_id as examinee_id',
+        //         'quiz_total_scores.score',
+        //         'quiz_total_scores.total_correct_answer',
 
-            )
+        //     )
+        $examined = QuizTotalScore::select(
+            'quiz_total_scores.quiz_id',
+            'quiz_total_scores.week_id',
+            'quiz_total_scores.user_id as examinee_id',
+            'quiz_total_scores.score',
+            'quiz_total_scores.total_correct_answer'
+        )
             ->where([
                 'quiz_total_scores.quiz_id' => $quiz_id,
                 'quiz_total_scores.user_id' => $user_id,
@@ -1013,20 +1020,28 @@ class LMSController extends Controller
         $examinedData = [];
 
         foreach ($quizIdsArray as $quizId) {
-            $lastExamined = QuizTotalScore::join('users as u', 'u.id', 'quiz_total_scores.user_id')
-                ->select(
-                    'quiz_total_scores.quiz_id',
-                    'quiz_total_scores.week_id',
-                    'u.lname',
-                    'u.fname',
-                    'u.mname',
-                    'u.image',
-                    'u.userid',
-                    'quiz_total_scores.user_id as examinee_id',
-                    'quiz_total_scores.score',
-                    'quiz_total_scores.total_correct_answer',
-                    'quiz_total_scores.total_expected_mark',
-                )
+            // $lastExamined = QuizTotalScore::join('users as u', 'u.id', 'quiz_total_scores.user_id')
+            //     ->select(
+            //         'quiz_total_scores.quiz_id',
+            //         'quiz_total_scores.week_id',
+            //         'u.lname',
+            //         'u.fname',
+            //         'u.mname',
+            //         'u.image',
+            //         'u.userid',
+            //         'quiz_total_scores.user_id as examinee_id',
+            //         'quiz_total_scores.score',
+            //         'quiz_total_scores.total_correct_answer',
+            //         'quiz_total_scores.total_expected_mark',
+            //     )
+            $lastExamined = QuizTotalScore::select(
+                'quiz_total_scores.quiz_id',
+                'quiz_total_scores.week_id',
+                'quiz_total_scores.user_id as examinee_id',
+                'quiz_total_scores.score',
+                'quiz_total_scores.total_correct_answer',
+                'quiz_total_scores.total_expected_mark',
+            )
                 ->where('quiz_total_scores.quiz_id', $quizId)
                 ->where('quiz_total_scores.user_id', $user_id)
                 ->where('quiz_total_scores.week_id', '!=', null)
