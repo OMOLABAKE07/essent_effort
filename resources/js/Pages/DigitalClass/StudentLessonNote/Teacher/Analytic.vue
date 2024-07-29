@@ -9,15 +9,35 @@
       <div class="card-body">
         <div class="row mb-4">
           <div class="col-md-3">
-            <div class="card mb-3 widget-content">
+            <div
+              class="card mb-3 widget-content"
+              style="
+                height: 80% !important;
+                border: 0.57px solid #0a6914 !important;
+              "
+            >
               <div class="widget-content-wrapper d-flex">
                 <div>
-                  <div>
-                    <h2 style="font-weight: 600; font-size: 14px">
-                      <b>{{ overall_concept_understanding + "%" }}</b>
-                    </h2>
+                  <div class="row">
+                    <div class="col-md-4 col-4">
+                      <div
+                        class="p-3 text-center img-fluid"
+                        style="
+                          border-radius: 2px !important;
+                          background-color: #7db082 !important;
+                        "
+                      >
+                        <img
+                          src="./brain_head.png"
+                          alt="brain"
+                          class="img-fluid"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-md-8 col-8"></div>
                   </div>
-                  <div class="widget-heading">
+
+                  <div class="widget-heading border-bottom mt-2 mb-3">
                     <h6
                       class="font-weight-bolder"
                       style="font-weight: 600; font-size: 12px"
@@ -25,28 +45,34 @@
                       Concept Understanding
                     </h6>
                   </div>
-                </div>
-                <div>
-                  <div
-                    class="bg-success text-center w-50 p-3 img-fluid ml-auto"
-                    style="border-radius: 2px !important"
-                  >
-                    <img src="./brain_head.png" alt="brain" class="img-fluid" />
+                  <div>
+                    <h2 style="font-weight: 600; font-size: 14px">
+                      <b>{{ overall_concept_understanding + "%" }}</b>
+                    </h2>
                   </div>
                 </div>
               </div>
             </div>
           </div>
           <div class="col-md-3">
-            <div class="card mb-3 widget-content">
-              <div class="widget-content-wrapper d-flex">
-                <div>
-                  <div>
-                    <h2 style="font-weight: 600; font-size: 14px">
-                      <b>{{ overall_retention_rate + "%" }}</b>
-                    </h2>
+            <div
+              class="card mb-1 widget-content"
+              style="
+                height: 40% !important;
+                border: 0.57px solid #0a6914 !important;
+              "
+            >
+              <div class="widget-content-wrapper row no-gutters">
+                <div class="col-md-3 col-3">
+                  <div
+                    class="bg-primary text-center p-3 img-fluid"
+                    style="border-radius: 2px !important"
+                  >
+                    <img src="./Group_img.png" alt="brain" class="img-fluid" />
                   </div>
-                  <div class="widget-heading">
+                </div>
+                <div class="col-md-9 pl-md-2 col-9 pl-2">
+                  <div class="widget-heading border-bottom mt-2 mb-1">
                     <h6
                       class="font-weight-bolder"
                       style="font-weight: 600; font-size: 12px"
@@ -54,45 +80,29 @@
                       Retention Rate
                     </h6>
                   </div>
-                </div>
-                <div>
-                  <div
-                    class="bg-primary text-center w-50 p-3 img-fluid ml-auto"
-                    style="border-radius: 2px !important"
-                  >
-                    <img src="./Group_img.png" alt="brain" class="img-fluid" />
+                  <div>
+                    <h2 style="font-weight: 600; font-size: 14px">
+                      <b>{{ overall_retention_rate + "%" }}</b>
+                    </h2>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-
-          <div class="col-md-3">
-            <div class="card mb-3 widget-content">
-              <div class="widget-content-wrapper d-flex">
-                <div>
-                  <div>
-                    <h2 style="font-weight: 600; font-size: 14px">
-                      <b>{{
-                        (analytic_note_read_assessment_taken &&
-                          analytic_note_read_assessment_taken.note_read_count) ||
-                        0
-                      }}</b>
-                    </h2>
-                  </div>
-                  <div class="widget-heading">
-                    <h6
-                      class="font-weight-bolder"
-                      style="font-weight: 600; font-size: 12px"
-                    >
-                      No. Of Note Read
-                    </h6>
-                  </div>
-                </div>
-                <div>
+            <div
+              class="card widget-content"
+              style="
+                height: 40% !important;
+                border: 0.57px solid #0a6914 !important;
+              "
+            >
+              <div class="widget-content-wrapper row no-gutters">
+                <div class="col-md-3 col-3">
                   <div
-                    class="bg-info text-center w-50 p-3 img-fluid ml-auto"
-                    style="border-radius: 2px !important"
+                    class="text-center p-3 img-fluid"
+                    style="
+                      border-radius: 2px !important;
+                      background-color: #7db082 !important;
+                    "
                   >
                     <img
                       src="./Group_img_two.png"
@@ -101,23 +111,55 @@
                     />
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-3">
-            <div class="card mb-3 widget-content">
-              <div class="widget-content-wrapper d-flex">
-                <div>
+                <div class="col-md-9 col-9 pl-md-2 pl-2">
+                  <div class="widget-heading border-bottom mt-2 mb-1">
+                    <h6
+                      class="font-weight-bolder"
+                      style="font-weight: 600; font-size: 12px"
+                    >
+                      No. Of Note Read
+                    </h6>
+                  </div>
                   <div>
                     <h2 style="font-weight: 600; font-size: 14px">
                       <b>{{
                         (analytic_note_read_assessment_taken &&
-                          analytic_note_read_assessment_taken.taken_assessment) ||
-                        0
+                          analytic_note_read_assessment_taken.note_read_count) ||
+                        0 + "%"
                       }}</b>
                     </h2>
                   </div>
-                  <div class="widget-heading">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div
+              class="card mb-3 widget-content"
+              style="
+                height: 80% !important;
+                border: 0.57px solid #0a6914 !important;
+              "
+            >
+              <div class="widget-content-wrapper d-flex">
+                <div>
+                  <div class="row">
+                    <div class="col-md-4 col-4">
+                      <div
+                        class="p-3 text-center img-fluid"
+                        style="
+                          border-radius: 2px !important;
+                          background-color: #7db082 !important;
+                        "
+                      >
+                        <img src="./rocket.png" alt="brain" class="img-fluid" />
+                      </div>
+                    </div>
+                    <div class="col-md-8 col-8"></div>
+                  </div>
+
+                  <div class="widget-heading border-bottom mt-2 mb-3">
                     <h6
                       class="font-weight-bolder"
                       style="font-weight: 600; font-size: 12px"
@@ -125,13 +167,98 @@
                       No. Of Assessment Taken
                     </h6>
                   </div>
+                  <div>
+                    <h2 style="font-weight: 600; font-size: 14px">
+                      <b>{{
+                        (analytic_note_read_assessment_taken &&
+                          analytic_note_read_assessment_taken.taken_assessment) ||
+                        0 + "%"
+                      }}</b>
+                    </h2>
+                  </div>
                 </div>
-                <div>
-                  <div
-                    class="bg-warning text-center w-50 p-3 img-fluid ml-auto"
-                    style="border-radius: 2px !important"
-                  >
-                    <img src="./rocket.png" alt="brain" class="img-fluid" />
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div
+              class="card mb-3 widget-content"
+              style="
+                height: 80% !important;
+                border: 0.57px solid #0a6914 !important;
+              "
+            >
+              <div class="row">
+                <div class="col-md-12 mb-2">
+                  <div class="d-flex">
+                    <div
+                      style="
+                        background-color: #f6f4ce !important;
+                        border-radius: 2px !important;
+                      "
+                      class="px-3 mr-2 w-50"
+                    >
+                      <span
+                        style="
+                          font-weight: 700 !important;
+                          font-size: 11px !important;
+                        "
+                      >
+                        Students Reading Ahead Of The Class
+                      </span>
+                    </div>
+                    <div
+                      style="
+                        background-color: #04d500 !important;
+                        border-radius: 2px !important;
+                      "
+                      class="px-3 w-50"
+                    >
+                      <span
+                        style="
+                          font-size: 11px !important;
+                          font-weight: 800 !important;
+                        "
+                      >
+                        Students Reading After The Class
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-12">
+                  <div class="d-flex">
+                    <div
+                      style="
+                        border-radius: 2px !important;
+                        height: 400% !important;
+                      "
+                      class="card p-3 mr-2 w-50 text-center"
+                    >
+                      <h3
+                        style="
+                          font-weight: 800 !important;
+                          font-size: 14px !important;
+                        "
+                      >
+                        {{ (read_mode?.percentage_ahead_of_class || 0) + "%" }}
+                      </h3>
+                    </div>
+                    <div
+                      class="card p-3 w-50 text-center"
+                      style="
+                        border-radius: 2px !important;
+                        height: 400% !important;
+                      "
+                    >
+                      <h3
+                        style="
+                          font-size: 14px !important;
+                          font-weight: 800 !important;
+                        "
+                      >
+                        {{ (read_mode?.percentage_after_of_class || 0) + "%" }}
+                      </h3>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -222,6 +349,7 @@
                   fetchConceptUnderstandAnalytic();
                   fetchRetentionRateAnalytic();
                   fetch_analytic_note_read_assessment_taken();
+                  fetchReadingModeAnalytic();
                 "
               >
                 <option value="">-- Select Subject --</option>
@@ -276,6 +404,7 @@
                 fetchConceptUnderstandAnalytic();
                 fetchRetentionRateAnalytic();
                 fetch_analytic_note_read_assessment_taken();
+                fetchReadingModeAnalytic();
               "
             >
               FETCH
@@ -511,9 +640,7 @@
                                 >
                                   <strong>
                                     <strong>{{
-                                      (percentage_retention_rate &&
-                                        percentage_retention_rate.overall_top_percentage +
-                                          " % ") ||
+                                      percentage_retention_rate?.overall_top_percentage ||
                                       0 + "%"
                                     }}</strong></strong
                                   >
@@ -538,9 +665,7 @@
                                 >
                                   <strong>
                                     <strong>{{
-                                      (percentage_retention_rate &&
-                                        percentage_retention_rate.overall_avg_percentage +
-                                          " % ") ||
+                                      percentage_retention_rate?.overall_avg_percentage ||
                                       0 + "%"
                                     }}</strong></strong
                                   >
@@ -565,9 +690,7 @@
                                 >
                                   <strong>
                                     <strong>{{
-                                      (percentage_retention_rate &&
-                                        percentage_retention_rate.overall_struggle_percentage +
-                                          " % ") ||
+                                      percentage_retention_rate?.overall_struggle_percentage ||
                                       0 + "%"
                                     }}</strong></strong
                                   >
@@ -932,6 +1055,7 @@ export default {
       avg_learner: 0,
       overall_concept_understanding: 0,
       overall_retention_rate: 0,
+      read_mode: {},
     };
   },
   methods: {
@@ -950,7 +1074,11 @@ export default {
         .catch((error) => {
           this.loading = false;
         })
-        .finally(() => (this.getWeekLoading = false));
+        .finally(() => {
+          this.getWeekLoading = false;
+
+          this.getClassesLoading = false;
+        });
     },
     getSubject() {
       // this.filter.subjectId = "";
@@ -1081,7 +1209,6 @@ export default {
       axios
         .post(uri, { filters: this.filter })
         .then((res) => {
-          console.log(res.data, 2333);
           this.chartdata.labels =
             res && res.data && res.data.map((item) => item.sub_topic_name);
           this.chartdata.datasets[0].label = "Rate(%)";
@@ -1109,7 +1236,6 @@ export default {
         .post(uri, { filters: this.filter })
         .then((res) => {
           this.result_breakdown = res.data;
-          console.log(res.data, 333);
         })
         .catch((err) => {
           // swal("Error", this.getMessage('failedMessage'), "error");
@@ -1181,6 +1307,25 @@ export default {
         })
         .catch((err) => {
           // swal("Error", this.getMessage('failedMessage'), "error");
+          this.schemeLoading = false;
+        })
+        .finally(() => {
+          this.schemeLoading = false;
+        });
+    },
+    fetchReadingModeAnalytic(filters = null, url = false) {
+      this.schemeLoading = true;
+      let uri = url
+        ? url
+        : this.route(
+            "digital_class.teacher_lesson_note.lesson_note_mode_fetch"
+          );
+      axios
+        .post(uri, { filters: this.filter })
+        .then((res) => {
+          this.read_mode = res.data;
+        })
+        .catch((err) => {
           this.schemeLoading = false;
         })
         .finally(() => {
@@ -1273,16 +1418,11 @@ export default {
     selectedWeek: "checkDropdownsFilled",
   },
   mounted: function () {
-    // this.fetchConceptUnderstandPercentageData();
-    // this.fetchConceptUnderstandGraphData();
-    // this.fetchRetentionRatePercentageData();
-    // this.fetchRetentionRateGraphData();
+    this.fetchReadingModeAnalytic();
     this.reloadData();
     this.filter.sessTermId = this.$page.props.active_session.term_id;
     this.checkDropdownsFilled();
-    // this.getWeeks();
     this.loadWeeks();
-    // this.fetchConceptUnderstandAnalytic();
   },
 };
 </script>
