@@ -625,7 +625,7 @@ class AdminController extends Controller
     public function all_secondary(Request $request)
     {
         return response(
-            School::whereIn('school_type_id', [2, 4])
+            School::whereIn('school_type_id', [2, 4, 5])
                 ->where(['school_category' => 'public', 'state_lga_id' => $request->lgaid])
                 // ->where('is_model', '!=', 'yes')
                 ->get(),

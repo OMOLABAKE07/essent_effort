@@ -5,6 +5,7 @@ namespace App\Http\Controllers\DigitalClass;
 use App\Http\Controllers\Controller;
 use App\Models\ClassSchool;
 use App\Models\LessonNote;
+use App\Models\LessonNoteVisit;
 use App\Models\ProgrammeSubject;
 use App\Models\Rating;
 use App\Models\SchemeOfWork;
@@ -23,6 +24,28 @@ use Inertia\Inertia;
 
 class LessonNoteController extends Controller
 {
+    public function recordVisit(Request $request)
+    {
+        $user_id = $request->input('user_id');
+        $lesson_note_id = $request->input('lesson_note_id');
+        $scheme_of_work_id = $request->input('scheme_of_work_id');
+        // dd($lesson_note_id);
+
+        $visitRecord = LessonNoteVisit::firstOrNew([
+            'user_id' => $user_id,
+            'scheme_of_work_id' => $scheme_of_work_id,
+            'lesson_note_id' => $lesson_note_id,
+            'category' => 'administration'
+        ]);
+
+        // Increment the visit count
+        $visitRecord->count++;
+
+        // dd($visitRecord);
+        $visitRecord->save();
+
+        return response()->json(['message' => 'Visit recorded successfully']);
+    }
     public function index()
     {
         return Inertia::render('DigitalClass/LessonNote/Index');
@@ -256,7 +279,6 @@ class LessonNoteController extends Controller
         ];
 
         return response()->json(['lessons' => $lessons, 'stat' => $stat, 'existing_lesson_notes' => $existing_lesson_note]);
-
     }
 
     // public function get_lesson_notes_duplicate(Request $request)
@@ -368,7 +390,7 @@ class LessonNoteController extends Controller
             $lesson->content = json_encode($contentData);
         }
 
-		$lesson->new_upload = 'true';
+        $lesson->new_upload = 'true';
         $lesson->save();
         return true;
     }

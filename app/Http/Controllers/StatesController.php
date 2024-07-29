@@ -27,12 +27,24 @@ class StatesController extends Controller
 
     public function getState(Request $request)
     {
+
         return StateLga::where('id', $request->id)->first();
     }
 
     public function state(Request $request)
     {
         return State::where('id', 2);
+    }
+
+
+    public function technical_lgas(Request $request, $id)
+    {
+        if (!$id) {
+            return StateLga::all();
+        }
+
+
+        return StateLga::select('state_lgas.*')->join('schools', 'schools.state_lga_id', 'state_lgas.id')->where('state_lgas.state_id', $id)->where('schools.school_type_id', 5)->with('state')->get();
     }
 
 

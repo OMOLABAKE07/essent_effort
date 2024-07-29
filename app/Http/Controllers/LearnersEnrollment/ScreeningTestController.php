@@ -596,6 +596,7 @@ class ScreeningTestController extends Controller
         $user_type = $request->user()->user_type_id;
 
         $applicants = ScreeningTestApplicant::with(['user', 'school_choice_one', 'admitted_school', 'admission'])
+            ->where('screening_test_sch_type', 'flagship')
             ->leftJoin('admission_school_cut_offs as ascof', function ($join) {
                 $join->on('ascof.school_id', '=', 'screening_test_applicants.sch_choice_one')
                     ->on('ascof.admission_id', '=', 'screening_test_applicants.admission_id');
@@ -1281,7 +1282,7 @@ class ScreeningTestController extends Controller
             }
         }
 
-        $applicants->where('form_submit_status', 'submitted');
+        // $applicants->where('form_submit_status', 'submitted');
 
         return response()->json(['status' => true, 'data' => $applicants->orderBy('form_number')->paginate(20)]);
     }
@@ -1392,7 +1393,8 @@ class ScreeningTestController extends Controller
         FROM screening_test_applicants stap
         JOIN users u ON stap.user_id = u.id
         LEFT JOIN schools s ON s.id = stap.prev_sch_id
-        WHERE stap.form_submit_status = 'submitted' AND stap.admission_id = $admission_id GROUP BY stap.admission_id");
+        WHERE stap.admission_id = $admission_id GROUP BY stap.admission_id");
+        // stap.form_submit_status = 'submitted' AND 
 
 
         return response()->json(['status' => true, 'data' => $data[0]]);

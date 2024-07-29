@@ -62,7 +62,7 @@
         <AgentAdmission />
       </div>
     </div>
-	<div class="row" v-if="$page.props.auth.user.user_type_id == 7">
+    <div class="row" v-if="$page.props.auth.user.user_type_id == 7">
       <div class="col-12">
         <OgunTeachDashboard />
       </div>
@@ -70,7 +70,7 @@
     <div
       class="row"
       v-if="
-        5 == $page.props.auth.user.user_type_id ||
+        5 == $page.props.auth.user.user_type_id &&
         $page.props.auth.user.user_type_id == 6
       "
     >
@@ -141,7 +141,7 @@ export default {
     ClassStudentRatio,
     SearchUser,
     SearchSchool,
-	OgunTeachDashboard
+    OgunTeachDashboard,
   },
   data: () => ({
     heading: "Dashboard",
