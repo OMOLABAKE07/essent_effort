@@ -13,6 +13,7 @@ use App\Models\Quiz;
 use App\Models\QuizAnswer;
 use App\Models\QuizQuestion;
 use App\Models\QuizTotalScore;
+use App\Models\ReadingLessonNoteMode;
 use App\Models\SchemeOfWork;
 use App\Models\Term;
 use App\Models\Week;
@@ -1300,6 +1301,72 @@ class TeacherLessonNoteController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
+
+    public function lesson_note_mode_fetch(Request $request)
+    {
+        $user_id = Auth::user()->id;
+        $active_session_term = getActiveSessionTerm();
+        $term_id = $active_session_term->term_id ?? $request['filters']['sessTermId'];
+        $progId = $request['filters']['progId'];
+        $week_id = $request['filters']['weekId'];
+        $subjectId = $request['filters']['subjectId'];
+        $classDescId = $request['filters']['classDescId'];
+
+        // Get class information
+        $get_classess = DB::table('subject_teachers as st')
+            ->join('session_terms as sesst', 'st.session_term_id', '=', 'sesst.id')
+            ->join('class_schools as cs', 'st.class_school_id', '=', 'cs.id')
+            ->join('class_descriptions as cd', 'cs.class_description_id', '=', 'cd.id')
+            ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
+            ->join('programmes as pr', 'cp.programme_id', '=', 'pr.id')
+            ->join('classes as cl', 'cp.classes_id', '=', 'cl.id')
+            ->where('st.user_id', $user_id)
+            ->where('cp.programme_id', $progId)
+            ->where('cd.id', $classDescId)
+            ->where('st.subject_id', $subjectId)
+            ->distinct()
+            ->select('cs.id as class_school_id', 'cp.id as class_prog_id')
+            ->first();
+
+        // Construct the base query
+        $query = ReadingLessonNoteMode::join('scheme_of_works as schm', 'schm.id', '=', 'reading_lesson_note_modes.scheme_of_work_id')
+            ->where('schm.class_programme_id', $get_classess->class_prog_id)
+            ->where('schm.subject_id', $subjectId)
+            ->where('schm.term_id', $term_id);
+
+        if (!empty($week_id)) {
+            $query->where('schm.week_id', $week_id);
+        }
+
+        // Get total distinct student count
+        $totalCount = $query->distinct('reading_lesson_note_modes.user_id')->count('reading_lesson_note_modes.user_id');
+
+        // Get count of distinct students who read ahead of the lesson note
+        $readAheadCount = clone $query;
+        $readAheadCount = $readAheadCount->where('reading_lesson_note_modes.reading_mode', 'Yes')
+            ->distinct('reading_lesson_note_modes.user_id')
+            ->count('reading_lesson_note_modes.user_id');
+
+        // Get count of distinct students who read after the lesson note
+        $readAfterCount = clone $query;
+        $readAfterCount = $readAfterCount->where('reading_lesson_note_modes.reading_mode', 'No')
+            ->distinct('reading_lesson_note_modes.user_id')
+            ->count('reading_lesson_note_modes.user_id');
+
+        // Calculate percentages
+        $percentage_ahead_of_class = $totalCount > 0 ? ($readAheadCount / $totalCount) * 100 : 0;
+        $percentage_after_of_class = $totalCount > 0 ? ($readAfterCount / $totalCount) * 100 : 0;
+
+        return response()->json([
+            'percentage_ahead_of_class' => round($percentage_ahead_of_class, 2),
+            'percentage_after_of_class' => round($percentage_after_of_class, 2),
+        ]);
+    }
+
+
+
+
 
 
 
