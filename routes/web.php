@@ -337,6 +337,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
     Route::post('/excel-download-hos-list', [HomeController::class, 'exceldownloadhoslist'])->name('exceldownloadhoslist');
     Route::post('/excel-download-enrollment-list', [HomeController::class, 'downloadExcelEnrollmentList'])->name('downloadExcelEnrollmentList');
     Route::post('/excel-download-moest-list', [HomeController::class, 'downloadExcelMoestList'])->name('downloadExcelMoestList');
+    Route::post('/excel-download-bece-list', [HomeController::class, 'becedownloadExcelList'])->name('becedownloadExcelList');
+    Route::get('/get-bece-list', [HomeController::class, 'getBeceDownloadAdmission'])->name('getBeceDownloadAdmission');
 
 
     /*
@@ -965,6 +967,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/teacher_lesson_note_percentage_retention_rate', [TeacherLessonNoteController::class, 'teacher_lesson_note_percentage_retention_rate'])->name('teacher_lesson_note_percentage_retention_rate');
             Route::post('/teacher_lesson_note_graph_retention_rate', [TeacherLessonNoteController::class, 'teacher_lesson_note_graph_retention_rate'])->name('teacher_lesson_note_graph_retention_rate');
             Route::post('/teacher_lesson_note_combined_retention_rate', [TeacherLessonNoteController::class, 'teacher_lesson_note_combined_retention_rate'])->name('teacher_lesson_note_combined_retention_rate');
+
+            //    mode
+
+            Route::post('/lesson_note_mode_fetch', [TeacherLessonNoteController::class, 'lesson_note_mode_fetch'])->name('lesson_note_mode_fetch');
         });
         // End of Teacher Lesson Note route
 
