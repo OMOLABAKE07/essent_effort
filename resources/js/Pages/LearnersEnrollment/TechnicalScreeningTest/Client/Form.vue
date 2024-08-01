@@ -1,43 +1,25 @@
 <template>
   <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
+    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
     <transition name="fade" mode="out-in">
       <div class="row">
         <div class="col-md-12" v-if="my_payables && my_payables.length > 0">
           <div class="card">
             <div class="card-header">
-              <div
-                class="card-header-title font-size-lg text-capitalize font-weight-normal"
-              >
+              <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
                 <i class="header-icon fa fa-money mr-3 text-muted opacity-6">
                 </i>
                 Application Payables
               </div>
-              <div
-                class="btn-actions-pane-right text-capitalize actions-icon-btn"
-              >
-                <b-dropdown
-                  toggle-class="btn-icon btn-icon-only"
-                  variant="link"
-                  right
-                >
+              <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
+                <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                   <span slot="button-content">
                     <font-awesome-icon icon="th" />
                   </span>
                   <div>
-                    <button
-                      type="button"
-                      tabindex="0"
-                      class="dropdown-item"
-                      @click="$bvModal.show('transaction-history')"
-                    >
-                      <i
-                        class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                      ></i>
+                    <button type="button" tabindex="0" class="dropdown-item"
+                      @click="$bvModal.show('transaction-history')">
+                      <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                       <span>My Payments</span>
                     </button>
                   </div>
@@ -66,10 +48,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr
-                      v-for="(payable, index) in my_payables && my_payables"
-                      :key="index"
-                    >
+                    <tr v-for="(payable, index) in my_payables && my_payables" :key="index">
                       <td>{{ index + 1 }}</td>
                       <td>
                         {{ payable.payment_schedule.session.session_name }}
@@ -77,27 +56,18 @@
                       </td>
                       <td>{{ payable.payment_schedule.amount }}</td>
                       <td>
-                        <button
-                          class="btn btn-sm btn-primary"
-                          v-if="payable.payment_schedule.amount === '500'"
-                          @click="
-                            setCurrent({ payable, applicant });
-                            $bvModal.show('make-payment-widget');
-                          "
-                        >
+                        <button class="btn btn-sm btn-primary" v-if="payable.payment_schedule.amount === '500'" @click="
+      setCurrent({ payable, applicant });
+    $bvModal.show('make-payment-widget');
+    ">
                           Pay Now
                         </button>
-                        <button
-                          class="btn btn-sm btn-primary"
-                          v-if="payable.payment_schedule.amount === '5000'"
-                          :disabled="
-                            check_platform_paid && check_platform_paid === null
-                          "
-                          @click="
-                            setCurrent({ payable, applicant });
-                            $bvModal.show('make-payment-widget');
-                          "
-                        >
+                        <button class="btn btn-sm btn-primary" v-if="payable.payment_schedule.amount === '5000'"
+                          :disabled="check_platform_paid && check_platform_paid === null
+      " @click="
+      setCurrent({ payable, applicant });
+    $bvModal.show('make-payment-widget');
+    ">
                           Pay Now
                         </button>
                         <!-- <button
@@ -125,33 +95,19 @@
         <div class="col-sm-12" v-if="my_payables && my_payables.length == 0">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div
-                class="card-header-title font-size-lg text-capitalize font-weight-normal"
-              >
+              <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"> </i>
                 Application Form
               </div>
-              <div
-                class="btn-actions-pane-right text-capitalize actions-icon-btn"
-              >
-                <b-dropdown
-                  toggle-class="btn-icon btn-icon-only"
-                  variant="link"
-                  right
-                >
+              <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
+                <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                   <span slot="button-content">
                     <font-awesome-icon icon="th" />
                   </span>
                   <div>
-                    <button
-                      type="button"
-                      tabindex="0"
-                      class="dropdown-item"
-                      @click="$bvModal.show('transaction-history')"
-                    >
-                      <i
-                        class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                      ></i>
+                    <button type="button" tabindex="0" class="dropdown-item"
+                      @click="$bvModal.show('transaction-history')">
+                      <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                       <span>My Payments</span>
                     </button>
                   </div>
@@ -159,12 +115,7 @@
               </div>
             </div>
             <div class="card-body">
-              <VueElementLoading
-                :active="loading"
-                :text="loading_text"
-                spinner="line-scale"
-                color="var(--primary)"
-              />
+              <VueElementLoading :active="loading" :text="loading_text" spinner="line-scale" color="var(--primary)" />
               <section>
                 <h5>A. GENERAL INFROMATION</h5>
                 <p>
@@ -194,12 +145,8 @@
                   <h5>B. CANDIDATE’S PERSONAL INFORMATION</h5>
                   <div class="card mb-2">
                     <div class="card-header">
-                      <div
-                        class="card-header-title font-size-lg text-capitalize font-weight-normal"
-                      >
-                        <i
-                          class="header-icon lnr-dice mr-3 text-muted opacity-6"
-                        >
+                      <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+                        <i class="header-icon lnr-dice mr-3 text-muted opacity-6">
                         </i>
                         Personal Information
                       </div>
@@ -207,12 +154,8 @@
                     <div class="card-body">
                       <div class="row">
                         <div class="col-sm-3">
-                          <PassportElem
-                            :formTitle="formTitle"
-                            :imgType="imgType"
-                            @imgData="getDataImg($event)"
-                            :prev_img="this.applicant.user.image"
-                          />
+                          <PassportElem :formTitle="formTitle" :imgType="imgType" @imgData="getDataImg($event)"
+                            :prev_img="this.applicant.user.image" />
                         </div>
                         <div class="col-sm-9">
                           <div class="row">
@@ -221,75 +164,43 @@
                                 <div class="input-group-prepend">
                                   <span class="input-group-text">Surname</span>
                                 </div>
-                                <input
-                                  type="text"
-                                  class="form-control"
-                                  v-model="form.user.lname"
-                                  required
-                                  :readonly="hideFormStatus"
-                                />
+                                <input type="text" class="form-control" v-model="form.user.lname" required
+                                  :readonly="hideFormStatus" />
                               </div>
                             </div>
                             <div class="col-sm-6 mb-3">
                               <div class="input-group">
                                 <div class="input-group-prepend">
-                                  <span class="input-group-text"
-                                    >First Name</span
-                                  >
+                                  <span class="input-group-text">First Name</span>
                                 </div>
-                                <input
-                                  type="text"
-                                  class="form-control"
-                                  v-model="form.user.fname"
-                                  required
-                                  :readonly="hideFormStatus"
-                                />
+                                <input type="text" class="form-control" v-model="form.user.fname" required
+                                  :readonly="hideFormStatus" />
                               </div>
                             </div>
                             <div class="col-sm-6 mb-3">
                               <div class="input-group">
                                 <div class="input-group-prepend">
-                                  <span class="input-group-text"
-                                    >Middle Name</span
-                                  >
+                                  <span class="input-group-text">Middle Name</span>
                                 </div>
-                                <input
-                                  type="text"
-                                  class="form-control"
-                                  v-model="form.user.mname"
-                                  required
-                                  :readonly="hideFormStatus"
-                                />
+                                <input type="text" class="form-control" v-model="form.user.mname" required
+                                  :readonly="hideFormStatus" />
                               </div>
                             </div>
                             <div class="col-sm-6 mb-3">
                               ARE YOU PHYSICALLY CHALLENGED?
-                              <toggle-button
-                                v-model="form.user.physical_challeng"
-                                :labels="{
-                                  checked: 'Yes',
-                                  unchecked: 'No',
-                                }"
-                                :color="{
-                                  checked: '#008000',
-                                  unchecked: '#FF0000',
-                                }"
-                                :width="80"
-                                @change="updateSettings($event)"
-                              />
+                              <toggle-button v-model="form.user.physical_challeng" :labels="{
+      checked: 'Yes',
+      unchecked: 'No',
+    }" :color="{
+      checked: '#008000',
+      unchecked: '#FF0000',
+    }" :width="80" @change="updateSettings($event)" />
                               <div v-if="form.user.physical_challeng == true">
                                 <b-form-group v-slot="{ ariaDescribedby }">
-                                  <b-form-checkbox-group
-                                    id="checkbox-group-class"
-                                    v-model="selectedChallenges"
-                                    :aria-describedby="ariaDescribedby"
-                                    name="checkbox-group-program"
-                                  >
-                                    <b-form-checkbox
-                                      :value="p.value"
-                                      v-for="(p, index) in physicalChallenges"
-                                      :key="index"
-                                    >
+                                  <b-form-checkbox-group id="checkbox-group-class" v-model="selectedChallenges"
+                                    :aria-describedby="ariaDescribedby" name="checkbox-group-program">
+                                    <b-form-checkbox :value="p.value" v-for="(p, index) in physicalChallenges"
+                                      :key="index">
                                       {{ p.name }}
                                     </b-form-checkbox>
                                   </b-form-checkbox-group>
@@ -301,12 +212,8 @@
                                 <div class="input-group-prepend">
                                   <span class="input-group-text">Gender</span>
                                 </div>
-                                <select
-                                  class="form-control custom-select"
-                                  v-model="form.user.sex"
-                                  :readonly="hideFormStatus"
-                                  required
-                                >
+                                <select class="form-control custom-select" v-model="form.user.sex"
+                                  :readonly="hideFormStatus" required>
                                   <option value="">-- choose --</option>
                                   <option value="male">Male</option>
                                   <option value="female">Female</option>
@@ -316,38 +223,21 @@
                             <div class="col-sm-6 mb-3">
                               <div class="input-group">
                                 <div class="input-group-prepend">
-                                  <span class="input-group-text"
-                                    >Date of Birth</span
-                                  >
+                                  <span class="input-group-text">Date of Birth</span>
                                 </div>
-                                <input
-                                  type="date"
-                                  class="form-control"
-                                  v-model="form.user.dob"
-                                  required
-                                  :readonly="hideFormStatus"
-                                />
+                                <input type="date" class="form-control" v-model="form.user.dob" required
+                                  :readonly="hideFormStatus" />
                               </div>
                             </div>
                             <div class="col-md-6 mb-3">
                               <div class="input-group">
                                 <div class="input-group-prepend">
-                                  <span class="input-group-text"
-                                    >State of Origin</span
-                                  >
+                                  <span class="input-group-text">State of Origin</span>
                                 </div>
-                                <select
-                                  class="form-control custom-select"
-                                  v-model="form.user.stid"
-                                  required
-                                  @change="fetchLgaOrigin(form.user.stid)"
-                                >
+                                <select class="form-control custom-select" v-model="form.user.stid" required
+                                  @change="fetchLgaOrigin(form.user.stid)">
                                   <option value="">-- choose --</option>
-                                  <option
-                                    v-for="state in all_states"
-                                    :key="state.id"
-                                    :value="state.id"
-                                  >
+                                  <option v-for="state in all_states" :key="state.id" :value="state.id">
                                     {{ state.stname }}
                                   </option>
                                 </select>
@@ -356,27 +246,14 @@
                             <div class="col-md-6 mb-3">
                               <div class="input-group">
                                 <div class="input-group-prepend">
-                                  <span
-                                    class="input-group-text"
-                                    v-if="lgaLoading == true"
-                                  >
+                                  <span class="input-group-text" v-if="lgaLoading == true">
                                     <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                   </span>
-                                  <span class="input-group-text" v-else
-                                    >L.G.A Of Origin</span
-                                  >
+                                  <span class="input-group-text" v-else>L.G.A Of Origin</span>
                                 </div>
-                                <select
-                                  class="form-control custom-select"
-                                  v-model="form.user.lga_id"
-                                  required
-                                >
+                                <select class="form-control custom-select" v-model="form.user.lga_id" required>
                                   <option value="">-- choose --</option>
-                                  <option
-                                    v-for="lga in lgaOrigin"
-                                    :key="lga.id"
-                                    :value="lga.id"
-                                  >
+                                  <option v-for="lga in lgaOrigin" :key="lga.id" :value="lga.id">
                                     {{ lga.lganame }}
                                   </option>
                                 </select>
@@ -385,16 +262,10 @@
                             <div class="col-sm-12 mb-3">
                               <div class="input-group">
                                 <div class="input-group-prepend">
-                                  <span class="input-group-text"
-                                    >Residential Address</span
-                                  >
+                                  <span class="input-group-text">Residential Address</span>
                                 </div>
-                                <textarea
-                                  type="text"
-                                  class="form-control"
-                                  v-model="form.user.address"
-                                  required
-                                ></textarea>
+                                <textarea type="text" class="form-control" v-model="form.user.address"
+                                  required></textarea>
                               </div>
                             </div>
                           </div>
@@ -404,12 +275,8 @@
                   </div>
                   <div class="card mb-2">
                     <div class="card-header">
-                      <div
-                        class="card-header-title font-size-lg text-capitalize font-weight-normal"
-                      >
-                        <i
-                          class="header-icon lnr-dice mr-3 text-muted opacity-6"
-                        >
+                      <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+                        <i class="header-icon lnr-dice mr-3 text-muted opacity-6">
                         </i>
                         Parent/Guardian Information
                       </div>
@@ -421,12 +288,7 @@
                             <div class="input-group-prepend">
                               <span class="input-group-text">Full Name</span>
                             </div>
-                            <input
-                              type="text"
-                              class="form-control"
-                              v-model="form.screening.p_full_name"
-                              required
-                            />
+                            <input type="text" class="form-control" v-model="form.screening.p_full_name" required />
                           </div>
                         </div>
                         <div class="col-sm-6 mb-3">
@@ -434,13 +296,8 @@
                             <div class="input-group-prepend">
                               <span class="input-group-text">Phone No.</span>
                             </div>
-                            <input
-                              type="text"
-                              class="form-control"
-                              v-mask="'###########'"
-                              v-model="form.screening.p_phone"
-                              required
-                            />
+                            <input type="text" class="form-control" v-mask="'###########'"
+                              v-model="form.screening.p_phone" required />
                           </div>
                         </div>
                         <div class="col-sm-6 mb-3">
@@ -448,12 +305,8 @@
                             <div class="input-group-prepend">
                               <span class="input-group-text">Address</span>
                             </div>
-                            <textarea
-                              type="text"
-                              class="form-control"
-                              v-model="form.screening.p_address"
-                              required
-                            ></textarea>
+                            <textarea type="text" class="form-control" v-model="form.screening.p_address"
+                              required></textarea>
                           </div>
                         </div>
                       </div>
@@ -462,30 +315,20 @@
 
                   <div class="card mb-3">
                     <div class="card-header">
-                      <div
-                        class="card-header-title font-size-lg text-capitalize font-weight-normal"
-                      >
-                        <i
-                          class="header-icon lnr-dice mr-3 text-muted opacity-6"
-                        >
+                      <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+                        <i class="header-icon lnr-dice mr-3 text-muted opacity-6">
                         </i>
                         SCHOOL ATTENDED
                       </div>
                     </div>
                     <div class="card-body">
-                      <div
-                        class="row"
-                        v-if="
-                          applicant.prev_sch_id && applicant.prev_sch_id > 0
-                        "
-                      >
+                      <div class="row" v-if="applicant.prev_sch_id && applicant.prev_sch_id > 0
+      ">
                         <div class="col-sm-12 col-12 mb-3">
                           <div class="alert alert-info">
                             <div class="card">
                               <p class="p-3">PREVIOUS SCHOOL INFORMATION</p>
-                              <table
-                                class="table table-striped table-bordered p-3"
-                              >
+                              <table class="table table-striped table-bordered p-3">
                                 <tr>
                                   <td>School Name</td>
                                   <td>
@@ -507,14 +350,14 @@
                                   <td>School State/LGA</td>
                                   <td>
                                     {{
-                                      applicant.prev_school.lga &&
-                                      applicant.prev_school.lga.state.stname +
-                                        " State"
-                                    }}
+      applicant.prev_school.lga &&
+      applicant.prev_school.lga.state.stname +
+      " State"
+    }}
                                     /{{
-                                      applicant.prev_school.lga &&
-                                      applicant.prev_school.lga.lganame
-                                    }}
+        applicant.prev_school.lga &&
+        applicant.prev_school.lga.lganame
+      }}
                                   </td>
                                 </tr>
                                 <tr>
@@ -529,186 +372,225 @@
                         </div>
                       </div>
                       <div class="row" v-else>
-                        <div class="col-md-8">
-                          <h6>Your Previous School Information</h6>
-                          <hr />
-                          <div class="row">
-                            <div class="col-sm-8 mb-3">
-                              <div class="input-group">
-                                <div class="input-group-prepend">
-                                  <span class="input-group-text"
-                                    >School Name</span
-                                  >
+                        <div class="row">
+                          <div class="col-md-8">
+                            <h6>Your Previous School Information</h6>
+                            <hr />
+                            <div class="row">
+                              <div class="col-sm-8 mb-3">
+                                <div class="input-group">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text">School Name</span>
+                                  </div>
+                                  <input type="text" class="form-control" v-model="form.prev_sch.name" required />
                                 </div>
-                                <input
-                                  type="text"
-                                  class="form-control"
-                                  v-model="form.prev_sch.name"
-                                  required
-                                />
                               </div>
-                            </div>
-                            <div class="col-sm-4 mb-3">
-                              <div class="input-group">
-                                <div class="input-group-prepend">
-                                  <span class="input-group-text"
-                                    >School Category</span
-                                  >
+                              <div class="col-sm-4 mb-3">
+                                <div class="input-group">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text">School Category</span>
+                                  </div>
+                                  <select class="form-control custom-select" v-model="form.prev_sch.category" required>
+                                    <option value="">-- choose --</option>
+                                    <option value="public">Public</option>
+                                    <option value="private">Private</option>
+                                  </select>
                                 </div>
-                                <select
-                                  class="form-control custom-select"
-                                  v-model="form.prev_sch.category"
-                                  required
-                                >
-                                  <option value="">-- choose --</option>
-                                  <option value="public">Public</option>
-                                  <option value="private">Private</option>
-                                </select>
                               </div>
-                            </div>
-                            <div class="col-sm-12 mb-3">
-                              <div class="input-group">
-                                <div class="input-group-prepend">
-                                  <span class="input-group-text">Address</span>
+                              <div class="col-sm-12 mb-3">
+                                <div class="input-group">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text">Address</span>
+                                  </div>
+                                  <textarea type="text" class="form-control" v-model="form.prev_sch.address"
+                                    required></textarea>
                                 </div>
-                                <textarea
-                                  type="text"
-                                  class="form-control"
-                                  v-model="form.prev_sch.address"
-                                  required
-                                ></textarea>
                               </div>
-                            </div>
-                            <div class="col-sm-4 mb-3">
-                              <div class="input-group">
-                                <div class="input-group-prepend">
-                                  <span class="input-group-text">State</span>
+                              <div class="col-sm-4 mb-3">
+                                <div class="input-group">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text">State</span>
+                                  </div>
+                                  <select class="form-control custom-select" v-model="form.prev_sch.state_id" @change="
+      fetchPrevSchoolLga(form.prev_sch.state_id)
+      " required>
+                                    <option value="">-- choose --</option>
+                                    <option v-for="state in all_states" :key="state.id" :value="state.id">
+                                      {{ state.stname }}
+                                    </option>
+                                  </select>
                                 </div>
-                                <select
-                                  class="form-control custom-select"
-                                  v-model="form.prev_sch.state_id"
-                                  @change="
-                                    fetchPrevSchoolLga(form.prev_sch.state_id)
-                                  "
-                                  required
-                                >
-                                  <option value="">-- choose --</option>
-                                  <option
-                                    v-for="state in all_states"
-                                    :key="state.id"
-                                    :value="state.id"
-                                  >
-                                    {{ state.stname }}
-                                  </option>
-                                </select>
                               </div>
-                            </div>
-                            <div class="col-sm-4 mb-3">
-                              <div class="input-group">
-                                <div class="input-group-prepend">
-                                  <span
-                                    class="input-group-text"
-                                    v-if="lgaLoading == true"
-                                  >
-                                    <i class="fa fa-spinner fa-pulse fa-1x"></i>
-                                  </span>
-                                  <span class="input-group-text" v-else
-                                    >LGA</span
-                                  >
+                              <div class="col-sm-4 mb-3">
+                                <div class="input-group">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text" v-if="lgaLoading == true">
+                                      <i class="fa fa-spinner fa-pulse fa-1x"></i>
+                                    </span>
+                                    <span class="input-group-text" v-else>LGA</span>
+                                  </div>
+                                  <select class="form-control custom-select" v-model="form.prev_sch.lga_id" required>
+                                    <option value="">-- choose --</option>
+                                    <option v-for="prevLga in prevSchoolLga" :key="prevLga.id" :value="prevLga.id">
+                                      {{ prevLga.lganame }}
+                                    </option>
+                                  </select>
                                 </div>
-                                <select
-                                  class="form-control custom-select"
-                                  v-model="form.prev_sch.lga_id"
-                                  required
-                                >
-                                  <option value="">-- choose --</option>
-                                  <option
-                                    v-for="prevLga in prevSchoolLga"
-                                    :key="prevLga.id"
-                                    :value="prevLga.id"
-                                  >
-                                    {{ prevLga.lganame }}
-                                  </option>
-                                </select>
                               </div>
-                            </div>
 
-                            <div class="col-sm-4 mb-3">
-                              <div class="input-group">
-                                <div class="input-group-prepend">
-                                  <span class="input-group-text"
-                                    >Year Admitted to Class</span
-                                  >
+                              <div class="col-sm-4 mb-3">
+                                <div class="input-group">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text">Year Admitted to Class</span>
+                                  </div>
+                                  <input type="number" class="form-control" v-mask="'####'"
+                                    v-model="form.prev_sch.year_one" required />
                                 </div>
-                                <input
-                                  type="number"
-                                  class="form-control"
-                                  v-mask="'####'"
-                                  v-model="form.prev_sch.year_one"
-                                  required
-                                />
+                              </div>
+
+                              <div class="col-sm-4 mb-3">
+                                <div class="input-group">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text">Present Class</span>
+                                  </div>
+                                  <select class="form-control custom-select" v-model="form.prev_sch.cur_class" required>
+                                    <option value="">-- choose --</option>
+                                    <option value="JSS 3">JSS 3</option>
+                                    <option value="SSS 3">SSS 3</option>
+                                  </select>
+                                </div>
+                              </div>
+
+                              <div class="col-sm-8 mb-3">
+                                <div class="input-group">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text">Name of Head Teacher</span>
+                                  </div>
+                                  <input type="text" class="form-control" v-model="form.prev_sch.head_teacher_name"
+                                    required />
+                                </div>
+                              </div>
+                              <div class="col-md-6 mb-3">
+                                <div class="input-group" style="align-items: stretch;">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text long">
+                                      What kind of organization runs the school that you are currently attending for the
+                                      2023/2024 school year?</span>
+                                  </div>
+                                  <select class="form-control custom-select"
+                                    style="flex: 1 ;height: 90px; max-width: 300px;">
+                                    <option value=""></option>
+                                    <option>
+
+                                    </option>
+                                  </select>
+                                </div>
+                              </div>
+                              <div class="col-md-6 mb-3">
+                                <div class="input-group" style="align-items: stretch;">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text long">
+                                      By what means did you go to school during the 2023/2024 school year?</span>
+                                  </div>
+                                  <select class="form-control custom-select"
+                                    style="flex: 1 ;height: 90px; max-width: 300px;">
+                                    <option value=""></option>
+                                    <option>
+
+                                    </option>
+                                  </select>
+                                </div>
+                              </div>
+                              <div class="col-md-6 mb-3">
+                                <div class="input-group" style="align-items: stretch;">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text long">
+                                      If not boarding, how much time did it take you to get to school? (In
+                                      Minutes)?</span>
+                                  </div>
+                                  <select class="form-control custom-select"
+                                    style="flex: 1 ;height: 90px; max-width: 300px;">
+                                    <option value=""></option>
+                                    <option>
+
+                                    </option>
+                                  </select>
+                                </div>
+                              </div>
+                              <div class="col-md-6 mb-3">
+                                <div class="input-group" style="align-items: stretch;">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text long">
+                                      Did you have a scholarship during the 2023/2024 school year?</span>
+                                  </div>
+                                  <select class="form-control custom-select"
+                                    style="flex: 1 ;height: 90px; max-width: 300px;">
+                                    <option value=""></option>
+                                    <option>
+
+                                    </option>
+                                  </select>
+                                </div>
+                              </div>
+                              <div class="col-md-6 mb-3">
+                                <div class="input-group" style="align-items: stretch;">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text long">
+                                      If yes, how many years did the scholarship cover? Specify</span>
+                                  </div>
+                                  <select class="form-control custom-select"
+                                    style="flex: 1 ;height: 90px; max-width: 300px;">
+                                    <option value=""></option>
+                                    <option>
+
+                                    </option>
+                                  </select>
+                                </div>
+                              </div>
+                              <div class="col-md-6 mb-3">
+                                <div class="input-group" style="align-items: stretch;">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text long">
+                                      Did you ever repeat any class during Primary, Junior Secondary, or Senior
+                                      Secondary?</span>
+                                  </div>
+                                  <select class="form-control custom-select"
+                                    style="flex: 1 ;height: 90px; max-width: 300px;">
+                                    <option value=""></option>
+                                    <option>
+
+                                    </option>
+                                  </select>
+                                </div>
                               </div>
                             </div>
-
-                            <div class="col-sm-4 mb-3">
-                              <div class="input-group">
-                                <div class="input-group-prepend">
-                                  <span class="input-group-text"
-                                    >Present Class</span
-                                  >
-                                </div>
-                                <select
-                                  class="form-control custom-select"
-                                  v-model="form.prev_sch.cur_class"
-                                  required
-                                >
-                                  <option value="">-- choose --</option>
-                                  <option value="JSS 3">JSS 3</option>
-                                  <option value="SSS 3">SSS 3</option>
-                                </select>
-                              </div>
-                            </div>
-
-                            <div class="col-sm-8 mb-3">
-                              <div class="input-group">
-                                <div class="input-group-prepend">
-                                  <span class="input-group-text"
-                                    >Name of Head Teacher</span
-                                  >
-                                </div>
-                                <input
-                                  type="text"
-                                  class="form-control"
-                                  v-model="form.prev_sch.head_teacher_name"
-                                  required
-                                />
+                          </div>
+                          <div class="col-md-4">
+                            <h6>Upload Last Report Card</h6>
+                            <hr />
+                            <PassportElem :formTitle="'Last Result JPEG'" :imgType="imgType" :type="'file'"
+                              @imgData="getDataResultImg($event)" :prev_img="applicant.prev_sch_report_card" />
+                            <div class="d-flex">
+                              <div class="col-md-8"></div>
+                              <div class="col-md-4">
+                                <button class="btn btn-block btn-primary ">Save</button>
                               </div>
                             </div>
                           </div>
                         </div>
-                        <div class="col-md-4">
-                          <h6>Upload Last Report Card</h6>
-                          <hr />
-                          <PassportElem
-                            :formTitle="'Last Result JPEG'"
-                            :imgType="imgType"
-                            :type="'file'"
-                            @imgData="getDataResultImg($event)"
-                            :prev_img="applicant.prev_sch_report_card"
-                          />
-                        </div>
                       </div>
                     </div>
                   </div>
-
-                  <div class="card">
+                  <div class="card mb-1">
+                    <h5 class="text-info p-2 font-weight-bold">
+                      Note: Scholarship is available for girls who select technical trades like Mechanical, Electrical,
+                      Fabrication and Welding, Furniture making, AC and Refrigerator Maintenance etc.
+                    </h5>
+                  </div>
+                  <div class="card mb-3">
                     <div class="card-header">
-                      <div
-                        class="card-header-title font-size-lg text-capitalize font-weight-normal"
-                      >
-                        <i
-                          class="header-icon lnr-dice mr-3 text-muted opacity-6"
-                        >
+                      <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+                        <i class="header-icon lnr-dice mr-3 text-muted opacity-6">
                         </i>
                         School Choice
                       </div>
@@ -717,10 +599,8 @@
                       <div class="alert alert-info">
                         Pls choose the choice of school and subject of choice
                         you want to enrol your ward to.<br />
-                        <b style="color: red"
-                          >Please note that your 1st choice of school will
-                          automatically serve as your Examination Centre.</b
-                        >
+                        <b style="color: red">Please note that your 1st choice of school will
+                          automatically serve as your Examination Centre. </b>
                       </div>
                       <div class="alert alert-success">
                         <h5>1st Choice</h5>
@@ -730,20 +610,11 @@
                               <div class="input-group-prepend">
                                 <span class="input-group-text">L.G.A</span>
                               </div>
-                              <select
-                                class="form-control custom-select"
-                                v-model="form.school_choice1.lga_id"
-                                @change="
-                                  getSchoolChoiceOne(form.school_choice1.lga_id)
-                                "
-                                required
-                              >
+                              <select class="form-control custom-select" v-model="form.school_choice1.lga_id" @change="
+      getSchoolChoiceOne(form.school_choice1.lga_id)
+      " required>
                                 <option value="">-- choose --</option>
-                                <option
-                                  v-for="lga in ogunLgas"
-                                  :key="lga.id"
-                                  :value="lga.id"
-                                >
+                                <option v-for="lga in ogunLgas" :key="lga.id" :value="lga.id">
                                   {{ lga.lganame }}
                                 </option>
                               </select>
@@ -753,32 +624,19 @@
                           <div class="col-sm-4 mb-3">
                             <div class="input-group">
                               <div class="input-group-prepend">
-                                <span
-                                  class="input-group-text"
-                                  v-if="getSchoolLoading == true"
-                                >
+                                <span class="input-group-text" v-if="getSchoolLoading == true">
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
-                                <span class="input-group-text" v-else
-                                  >School</span
-                                >
+                                <span class="input-group-text" v-else>School</span>
                               </div>
-                              <select
-                                class="form-control custom-select"
-                                v-model="form.school_choice1.school_id"
-                                required
-                                @change="
-                                  getSchoolSubject(
-                                    form.school_choice1.school_id
-                                  )
-                                "
-                              >
+                              <select class="form-control custom-select" v-model="form.school_choice1.school_id"
+                                required @change="
+      getSchoolSubject(
+        form.school_choice1.school_id
+      )
+      ">
                                 <option value="">-- choose --</option>
-                                <option
-                                  v-for="sch in schoolOne"
-                                  :key="sch.id"
-                                  :value="sch.id"
-                                >
+                                <option v-for="sch in schoolOne" :key="sch.id" :value="sch.id">
                                   {{ sch.school_name }} (
                                   {{ sch.school_code }} )
                                 </option>
@@ -788,29 +646,15 @@
                           <div class="col-sm-4 mb-3">
                             <div class="input-group">
                               <div class="input-group-prepend">
-                                <span
-                                  class="input-group-text"
-                                  v-if="school_subject_loading == true"
-                                >
+                                <span class="input-group-text" v-if="school_subject_loading == true">
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
-                                <span class="input-group-text" v-else
-                                  >Subject Choice</span
-                                >
+                                <span class="input-group-text" v-else>Subject Choice</span>
                               </div>
-                              <select
-                                class="form-control custom-select"
-                                v-model="
-                                  form.school_choice1.technical_subject_map_id
-                                "
-                                required
-                              >
+                              <select class="form-control custom-select" v-model="form.school_choice1.technical_subject_map_id
+      " required>
                                 <option value="">-- choose --</option>
-                                <option
-                                  v-for="sub in subjects"
-                                  :key="sub.subject_id"
-                                  :value="sub.subject_id"
-                                >
+                                <option v-for="sub in subjects" :key="sub.subject_id" :value="sub.subject_id">
                                   {{ sub.subject_name }} (
                                   {{ sub.subject_code }} )
                                 </option>
@@ -828,20 +672,11 @@
                               <div class="input-group-prepend">
                                 <span class="input-group-text">L.G.A</span>
                               </div>
-                              <select
-                                class="form-control custom-select"
-                                v-model="form.school_choice2.lga_id"
-                                @change="
-                                  getSchoolChoiceTwo(form.school_choice2.lga_id)
-                                "
-                                required
-                              >
+                              <select class="form-control custom-select" v-model="form.school_choice2.lga_id" @change="
+      getSchoolChoiceTwo(form.school_choice2.lga_id)
+      " required>
                                 <option value="">-- choose --</option>
-                                <option
-                                  v-for="lga in ogunLgas"
-                                  :key="lga.id"
-                                  :value="lga.id"
-                                >
+                                <option v-for="lga in ogunLgas" :key="lga.id" :value="lga.id">
                                   {{ lga.lganame }}
                                 </option>
                               </select>
@@ -850,32 +685,19 @@
                           <div class="col-sm-4 mb-3">
                             <div class="input-group">
                               <div class="input-group-prepend">
-                                <span
-                                  class="input-group-text"
-                                  v-if="getSchoolTwoLoading == true"
-                                >
+                                <span class="input-group-text" v-if="getSchoolTwoLoading == true">
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
-                                <span class="input-group-text" v-else
-                                  >School</span
-                                >
+                                <span class="input-group-text" v-else>School</span>
                               </div>
-                              <select
-                                class="form-control custom-select"
-                                v-model="form.school_choice2.school_id"
-                                required
-                                @change="
-                                  getSchoolSubject2(
-                                    form.school_choice2.school_id
-                                  )
-                                "
-                              >
+                              <select class="form-control custom-select" v-model="form.school_choice2.school_id"
+                                required @change="
+      getSchoolSubject2(
+        form.school_choice2.school_id
+      )
+      ">
                                 <option value="">-- choose --</option>
-                                <option
-                                  v-for="sch in schoolTwo"
-                                  :key="sch.id"
-                                  :value="sch.id"
-                                >
+                                <option v-for="sch in schoolTwo" :key="sch.id" :value="sch.id">
                                   {{ sch.school_name }} (
                                   {{ sch.school_code }} )
                                 </option>
@@ -885,29 +707,15 @@
                           <div class="col-sm-4 mb-3">
                             <div class="input-group">
                               <div class="input-group-prepend">
-                                <span
-                                  class="input-group-text"
-                                  v-if="school_subject_loading2 == true"
-                                >
+                                <span class="input-group-text" v-if="school_subject_loading2 == true">
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
-                                <span class="input-group-text" v-else
-                                  >Subject Choice</span
-                                >
+                                <span class="input-group-text" v-else>Subject Choice</span>
                               </div>
-                              <select
-                                class="form-control custom-select"
-                                v-model="
-                                  form.school_choice2.technical_subject_map_id2
-                                "
-                                required
-                              >
+                              <select class="form-control custom-select" v-model="form.school_choice2.technical_subject_map_id2
+      " required>
                                 <option value="">-- choose --</option>
-                                <option
-                                  v-for="sub in subjects2"
-                                  :key="sub.subject_id"
-                                  :value="sub.subject_id"
-                                >
+                                <option v-for="sub in subjects2" :key="sub.subject_id" :value="sub.subject_id">
                                   {{ sub.subject_name }} (
                                   {{ sub.subject_code }} )
                                 </option>
@@ -924,21 +732,13 @@
                               <div class="input-group-prepend">
                                 <span class="input-group-text">L.G.A</span>
                               </div>
-                              <select
-                                class="form-control custom-select"
-                                v-model="form.school_choice3.lga_id"
-                                @change="
-                                  getSchoolChoiceThree(
-                                    form.school_choice3.lga_id
-                                  )
-                                "
-                              >
+                              <select class="form-control custom-select" v-model="form.school_choice3.lga_id" @change="
+      getSchoolChoiceThree(
+        form.school_choice3.lga_id
+      )
+      ">
                                 <option value="">-- choose --</option>
-                                <option
-                                  v-for="lga in ogunLgas"
-                                  :key="lga.id"
-                                  :value="lga.id"
-                                >
+                                <option v-for="lga in ogunLgas" :key="lga.id" :value="lga.id">
                                   {{ lga.lganame }}
                                 </option>
                               </select>
@@ -947,32 +747,19 @@
                           <div class="col-sm-4 mb-3">
                             <div class="input-group">
                               <div class="input-group-prepend">
-                                <span
-                                  class="input-group-text"
-                                  v-if="getSchoolThreeLoading == true"
-                                >
+                                <span class="input-group-text" v-if="getSchoolThreeLoading == true">
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
-                                <span class="input-group-text" v-else
-                                  >School</span
-                                >
+                                <span class="input-group-text" v-else>School</span>
                               </div>
-                              <select
-                                class="form-control custom-select"
-                                v-model="form.school_choice3.school_id"
-                                required
-                                @change="
-                                  getSchoolSubject3(
-                                    form.school_choice3.school_id
-                                  )
-                                "
-                              >
+                              <select class="form-control custom-select" v-model="form.school_choice3.school_id"
+                                required @change="
+      getSchoolSubject3(
+        form.school_choice3.school_id
+      )
+      ">
                                 <option value="">-- choose --</option>
-                                <option
-                                  v-for="sch in schoolThree"
-                                  :key="sch.id"
-                                  :value="sch.id"
-                                >
+                                <option v-for="sch in schoolThree" :key="sch.id" :value="sch.id">
                                   {{ sch.school_name }} (
                                   {{ sch.school_code }} )
                                 </option>
@@ -982,29 +769,15 @@
                           <div class="col-sm-4 mb-3">
                             <div class="input-group">
                               <div class="input-group-prepend">
-                                <span
-                                  class="input-group-text"
-                                  v-if="school_subject_loading3 == true"
-                                >
+                                <span class="input-group-text" v-if="school_subject_loading3 == true">
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
-                                <span class="input-group-text" v-else
-                                  >Subject Choice</span
-                                >
+                                <span class="input-group-text" v-else>Subject Choice</span>
                               </div>
-                              <select
-                                class="form-control custom-select"
-                                v-model="
-                                  form.school_choice3.technical_subject_map_id3
-                                "
-                                required
-                              >
+                              <select class="form-control custom-select" v-model="form.school_choice3.technical_subject_map_id3
+      " required>
                                 <option value="">-- choose --</option>
-                                <option
-                                  v-for="sub in subjects3"
-                                  :key="sub.subject_id"
-                                  :value="sub.subject_id"
-                                >
+                                <option v-for="sub in subjects3" :key="sub.subject_id" :value="sub.subject_id">
                                   {{ sub.subject_name }} (
                                   {{ sub.subject_code }} )
                                 </option>
@@ -1015,21 +788,384 @@
                       </div>
                     </div>
                   </div>
-                  <div class="card card-body">
-                    <div class="row">
-                      <div class="col-sm-4">
-                        <button class="btn btn-block btn-gray" type="reset">
-                          Cancel
-                        </button>
+                  <div class="card">
+                    <div class="card-header">
+                      <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+                        <i class="header-icon lnr-dice mr-3 text-muted opacity-6">
+                        </i>
+                        Reference Information <span class="text-info fs-6">Note: Please provide information of an adult
+                          who is close to you and supports your application and consent for the baseline.</span>
                       </div>
-                      <div class="col-sm-4"></div>
-                      <div class="col-sm-4">
-                        <button class="btn btn-block btn-primary" type="submit">
-                          Submit my Form
-                        </button>
+                    </div>
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text">First Name</span>
+                            </div>
+                            <input type="text" class="form-control" />
+                          </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text">Last Name</span>
+                            </div>
+                            <input type="text" class="form-control" />
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text">Phone No.</span>
+                            </div>
+                            <input type="number" class="form-control" />
+                          </div>
+                        </div>
+                        <div class="col-md-6">
+                          <div class="input-group">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text">Address</span>
+                            </div>
+                            <textarea type="text" class="form-control" v-model="form.prev_sch.address"
+                              required></textarea>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="d-flex">
+                        <div class="col-md-8"></div>
+                        <div class="col-md-4">
+                          <button class="btn btn-block btn-primary ">Save</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="card">
+                      <div class="card-header">
+                        <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+                          <i class="header-icon lnr-dice mr-3 text-muted opacity-6">
+                          </i>
+                          <b>PART B:</b> <span class="text-info fs-6">Optional – Applicants can choose to complete this
+                            section or not. However, we encourage all candidates to complete this section as
+                            well.</span>
+                        </div>
+                      </div>
+                      <div class="card-body">
+                        <div class="d-flex">
+                          <div class="col-md-6 alert alert-info">
+                            <h5><b>Consent Form</b></h5>
+                            <div class="consent-card p-3">
+                              <p>
+                                As an applicant for the program we need to ask you a few additional questions related to
+                                your socioeconomic background, this is to enhance the progress of the program. It takes
+                                about
+                                10 minutes to complete these questions and you can choose to skip any question you are
+                                uncomfortable with. We require you get consent from your parent/guardian to collect this
+                                baseline data from you.
+                              </p>
+                              <p style="text-indent: 10px;">
+                                I agree that the following information, including personal data and assessment results,
+                                can be collected and used for program administration and research purposes. By clicking
+                                accept, you confirm you have read and understood
+                                the above information and your parent/guardian have agreed to allow you participate in
+                                the
+                                data collection for the OgSTEP TVET program.
+                              </p>
+                            </div>
+                            <div class="d-flex mt-1">
+                              <div><input type="checkbox"></div>
+                              <div>
+                                <p class="text-info ml-2">I have gone through the form and hereby give consent to the
+                                  usage of my data for the Ogun TVET application
+                                  Parent/Guradian Name Applicant Name Relationship to Applicant</p>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div>
+                              <hr>
+                            </div>
+                            <div class="input-group mb-3">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Parent/Guradian Name</span>
+                              </div>
+                              <input type="text" class="form-control" />
+                            </div>
+                            <div class="input-group mb-3">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Applicant Name</span>
+                              </div>
+                              <input type="text" class="form-control" />
+                            </div>
+                            <div class="input-group mb-3">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Relationship to Applicant</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                            <div class="input-group mb-3">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Phone No.</span>
+                              </div>
+                              <input type="number" class="form-control" v-mask="'###########'" />
+                            </div>
+                            <div class="row d-flex">
+                              <div class="col-md-6 mt-2 line"></div>
+                              <div class="col-md-6 mt-4">
+                                <div class="input-group mb-3">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text" id="inputGroupFileAddon01">Signature</span>
+                                  </div>
+                                  <div class="custom-file">
+                                    <input type="file" class="custom-file-input" id="inputGroupFile01"
+                                      aria-describedby="inputGroupFileAddon01">
+                                    <label class="custom-file-label" for="inputGroupFile01">Select an Image</label>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="d-flex">
+                        <div class="col-md-8"></div>
+                        <div class="col-md-4">
+                          <button class="btn btn-block btn-primary ">Save</button>
+                        </div>
                       </div>
                     </div>
                   </div>
+                    <div class="card">
+                      <div class="card-header">
+                        <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+                          <i class="header-icon lnr-dice mr-3 text-muted opacity-6">
+                          </i>
+                          Baseline Data Collection <span class="text-info fs-6">Information on Applicants</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text"> Age at your last birthday</span>
+                            </div>
+                            <input type="text" class="form-control" />
+                          </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text">Marital Status</span>
+                            </div>
+                            <select class="form-control custom-select">
+                              <option value=""></option>
+                              <option>
+
+                              </option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text">Do you have Children</span>
+                            </div>
+                            <select class="form-control custom-select">
+                              <option value=""></option>
+                              <option>
+
+                              </option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text">If Yes, How many</span>
+                            </div>
+                            <input type="text" class="form-control" />
+                          </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text"> How many Sisters do you have</span>
+                            </div>
+                            <input type="text" class="form-control" />
+                          </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text"> How many brothers do you have</span>
+                            </div>
+                            <input type="text" class="form-control" />
+                          </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text">Religion</span>
+                            </div>
+                            <select class="form-control custom-select">
+                              <option value=""></option>
+                              <option>
+
+                              </option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text">Ethnic Group</span>
+                            </div>
+                            <select class="form-control custom-select">
+                              <option value=""></option>
+                              <option>
+
+                              </option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="d-flex">
+                      <div class="col-md-8"></div>
+                      <div class="col-md-4">
+                        <button class="btn btn-block btn-primary ">Save</button>
+                      </div>
+                    </div>
+                    <div class="card">
+                      <div class="card-header">
+                        <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+                          <i class="header-icon lnr-dice mr-3 text-muted opacity-6">
+                          </i>
+                          Physical Challenge
+                        </div>
+                      </div>
+                      <div class="card-body">
+                        <div class="d-flex">
+                          <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Do you have difficulty in speaking?</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Do you have difficulty seeing, even if wearing
+                                  glasses?</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="d-flex">
+                          <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Do you have difficulty hearing, even if using a hearing
+                                  aid?</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Do you have difficulty walking or climbing steps?</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="d-flex">
+                          <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Do you have difficulty remembring or
+                                  concentrating?</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Other physical challenges, please specify</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="d-flex">
+                          <div class="col-md-8"></div>
+                          <div class="col-md-4">
+                            <button class="btn btn-block btn-primary ">Save</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="card card-body">
+                      <div class="row">
+                        <div class="col-sm-4">
+                          <button class="btn btn-block btn-gray" type="reset">
+                            Cancel
+                          </button>
+                        </div>
+                        <div class="col-sm-4"></div>
+                        <div class="col-sm-4">
+                          <button class="btn btn-block btn-primary" type="submit">
+                            Submit my Form
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                 </section>
               </form>
             </div>
@@ -1038,24 +1174,11 @@
         </div>
       </div>
     </transition>
-    <b-modal
-      id="make-payment-widget"
-      hide-footer
-      size="md"
-      title="Make Payment"
-    >
-      <MakePayment
-        :payment_schedule="selected_payable"
-        :my_modal="this.$bvModal"
-      />
+    <b-modal id="make-payment-widget" hide-footer size="md" title="Make Payment">
+      <MakePayment :payment_schedule="selected_payable" :my_modal="this.$bvModal" />
     </b-modal>
 
-    <b-modal
-      id="transaction-history"
-      size="xl"
-      hide-footer
-      title="Transaction History"
-    >
+    <b-modal id="transaction-history" size="xl" hide-footer title="Transaction History">
       <PayHistory :my_modal="this.$bvModal" :applicant="applicant" />
     </b-modal>
   </div>
@@ -1237,7 +1360,7 @@ export default {
         .then((res) => {
           this.states = res.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     fetchAllStates() {
       axios
@@ -1245,7 +1368,7 @@ export default {
         .then((res) => {
           this.all_states = res.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     fetchLgaOrigin(state_id) {
       this.lgaLoading = true;
@@ -1254,7 +1377,7 @@ export default {
         .then((res) => {
           this.lgaOrigin = res.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.lgaLoading = false;
         });
@@ -1266,7 +1389,7 @@ export default {
         .then((res) => {
           this.prevSchoolLga = res.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.lgaLoading = false;
         });
@@ -1285,7 +1408,7 @@ export default {
         .then((res) => {
           this.ogunLgas = res.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     getSchoolChoiceOne(lga) {
       this.getSchoolLoading = true;
@@ -1302,7 +1425,7 @@ export default {
         .then((res) => {
           this.schoolOne = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.getSchoolLoading = false;
         });
@@ -1322,7 +1445,7 @@ export default {
         .then((res) => {
           this.schoolTwo = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.getSchoolTwoLoading = false;
         });
@@ -1342,7 +1465,7 @@ export default {
         .then((res) => {
           this.schoolThree = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.getSchoolThreeLoading = false;
         });
@@ -1361,7 +1484,7 @@ export default {
         .then((res) => {
           this.subjects = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.school_subject_loading = false;
         });
@@ -1380,7 +1503,7 @@ export default {
         .then((res) => {
           this.subjects2 = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.school_subject_loading2 = false;
         });
@@ -1399,7 +1522,7 @@ export default {
         .then((res) => {
           this.subjects3 = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.school_subject_loading3 = false;
         });
@@ -1421,7 +1544,7 @@ export default {
           if (
             !this.form.user.image ||
             this.form.user.image ==
-              "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
+            "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
           ) {
             return this.$swal(
               "Cancelled",
@@ -1520,5 +1643,26 @@ export default {
 };
 </script>
 
-<style>
+<style scoped>
+.long {
+  white-space: normal;
+  max-width: 300px;
+  text-align: left;
+}
+
+.consent-card {
+  border-radius: 5px;
+  border: 1px solid rgb(214, 208, 208);
+}
+
+.consent-card p {
+  line-height: 25px;
+  font-weight: 500;
+  font-size: 16px;
+}
+
+.line {
+  border-right: 1px solid rgb(214, 208, 208);
+  height: 10vh;
+}
 </style>
