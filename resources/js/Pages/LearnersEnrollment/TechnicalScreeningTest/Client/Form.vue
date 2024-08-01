@@ -1581,6 +1581,7 @@ export default {
               this.applicant.school_choice_three.subject_id3) ??
             (this.applicant && this.applicant.subject_id3),
         },
+        tvet: {},
       },
       my_payables: [],
       stOrigin: "",

@@ -25,6 +25,7 @@ use App\Models\ScreeningTestApplicant;
 use App\Models\ScreeningTestApplicantPlacement;
 use App\Models\Subject;
 use App\Models\TechnicalSchoolSubjectMapping;
+use App\Models\TechnicalScreeningAdmissionScholarship;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -733,7 +734,6 @@ class TechnicalScreeningTestController extends Controller
      */
     public function createApplication(Request $request)
     {
-
         try {
 
             $admission = Admission::without(['admissionSchoolCutoff'])
@@ -760,6 +760,9 @@ class TechnicalScreeningTestController extends Controller
                         $applicant->screening_test_sch_type = 'technical';
 
                         $applicant->save();
+                        $tvet_admission_scholarship = TechnicalScreeningAdmissionScholarship::create([
+                            'tvet_applicant_id' => $applicant->id
+                        ]);
 
                         return response()->json(['status' => true, 'message' => "Application Created"]);
                     } else {
@@ -802,10 +805,14 @@ class TechnicalScreeningTestController extends Controller
                                 $user->save();
 
                                 $applicant = ScreeningTestApplicant::updateOrCreate(['user_id' => $user->id, 'admission_id' => $request->input('admission_id')]);
+
                                 $applicant->screening_test_sch_type = 'technical';
                                 if ($request->user()->user_type_id != 4) {
                                     $applicant->agent_user_id = $request->user()->id;
                                 }
+                                $tvet_admission_scholarship = TechnicalScreeningAdmissionScholarship::create([
+                                    'tvet_applicant_id' => $applicant->id
+                                ]);
                                 $applicant->save();
                                 return response()->json(['status' => true, 'message' => "Application Created"]);
                             });
@@ -878,7 +885,7 @@ class TechnicalScreeningTestController extends Controller
      */
     public function applicantionForm(Request $request, $applicant_id)
     {
-        $applicant = ScreeningTestApplicant::with(['user', 'school_choice_one', 'school_choice_two', 'school_choice_three', 'admitted_school', 'prev_school', 'admission', 'prev_school_lga'])->where('id', $applicant_id)->firstOrFail();
+        $applicant = ScreeningTestApplicant::with(['user', 'school_choice_one', 'school_choice_two', 'school_choice_three', 'admitted_school', 'prev_school', 'admission', 'prev_school_lga', 'tvet'])->where('id', $applicant_id)->firstOrFail();
         // dd($applicant);
         //if Authenticated user is a student ensure that the application belong to the user
         if ($request->user()->user_type_id == 4 && $applicant->user_id != $request->user()->id) {
@@ -947,94 +954,210 @@ class TechnicalScreeningTestController extends Controller
      */
     public function submitApplicationForm(Request $request)
     {
-        $user = User::where('id', $request->user['user_id'])->first();
-
-        $pending_payables = [];
-        $applicant = ScreeningTestApplicant::with(['user', 'admission.admission_payments'])->where('id', $request->applicant_id)->first();
-
-        foreach ($applicant->admission->admission_payments as $payable) {
-
-            $my_transaction_count = NewTransaction::where(['paid_for' => $applicant->user->id, 'payment_schedule_id' =>  $payable->payment_schedule_id])->where('amount_paid', '>=', DB::raw($payable->payment_schedule->amount))->where('status', 'approved')->count();
-            if ($my_transaction_count < 1) {
-                $pending_payables[] = $payable->toArray();
-            }
-        }
-
-        if (count($pending_payables) > 0) {
-            return response()->json(['status' => false, 'message' => "Request Require payment. please complete the schedule payment"], 403);
-        }
+        try {
 
 
-        if (!empty($request->user['image'])) {
-            if (!$request['learner_id']) {
-                $user->fname = $request->user['fname'];
-                $user->lname = $request->user['lname'];
-                $user->mname = $request->user['mname'];
-                $user->dob = $request->user['dob'];
-                $user->sex = $request->user['sex'];
+            $user = User::where('id', $request->user['user_id'])->first();
+
+            $pending_payables = [];
+            $applicant = ScreeningTestApplicant::with(['user', 'admission.admission_payments'])->where('id', $request->applicant_id)->first();
+
+            foreach ($applicant->admission->admission_payments as $payable) {
+
+                $my_transaction_count = NewTransaction::where(['paid_for' => $applicant->user->id, 'payment_schedule_id' =>  $payable->payment_schedule_id])->where('amount_paid', '>=', DB::raw($payable->payment_schedule->amount))->where('status', 'approved')->count();
+                if ($my_transaction_count < 1) {
+                    $pending_payables[] = $payable->toArray();
+                }
             }
 
-            $user->address = $request->user['address'];
+            if (count($pending_payables) > 0) {
+                return response()->json(['status' => false, 'message' => "Request Require payment. please complete the schedule payment"], 403);
+            }
 
-            $user->lga_id = $request->user['lga_id'];
-
-            $path = 'avaters/students/';
 
             if (!empty($request->user['image'])) {
-                $url = $user->image;
-                $path = parse_url($url, PHP_URL_PATH);
-                $relativePath = str_replace('/storage/', '', $path);
-
-                if (Storage::exists('public/' . $relativePath)) {
-                    Storage::delete('public/' . $relativePath);
+                if (!$request['learner_id']) {
+                    $user->fname = $request->user['fname'];
+                    $user->lname = $request->user['lname'];
+                    $user->mname = $request->user['mname'];
+                    $user->dob = $request->user['dob'];
+                    $user->sex = $request->user['sex'];
                 }
-                $user->image = uploadAvater($request->user['image'], 'avatars/students/', $user->id . uniqid());
+
+                $user->address = $request->user['address'];
+
+                $user->lga_id = $request->user['lga_id'];
+
+                $path = 'avaters/students/';
+
+                if (!empty($request->user['image'])) {
+                    $url = $user->image;
+                    $path = parse_url($url, PHP_URL_PATH);
+                    $relativePath = str_replace('/storage/', '', $path);
+
+                    if (Storage::exists('public/' . $relativePath)) {
+                        Storage::delete('public/' . $relativePath);
+                    }
+                    $user->image = uploadAvater($request->user['image'], 'avatars/students/', $user->id . uniqid());
+                }
+                // $user->profile_completed = 'yes';
+                $user->save();
             }
-            // $user->profile_completed = 'yes';
-            $user->save();
-        }
 
-        $screening_applicant = ScreeningTestApplicant::where('id', $request->applicant_id)->first();
+            $screening_applicant = ScreeningTestApplicant::where('id', $request->applicant_id)->first();
 
-        $screening_applicant->p_full_name = $request->screening['p_full_name'];
-        $screening_applicant->p_phone = $request->screening['p_phone'];
-        $screening_applicant->sch_choice_one = $request->school_choice1['school_id'];
-        $screening_applicant->sch_choice_two = $request->school_choice2['school_id'];
-        $screening_applicant->sch_choice_three = $request->school_choice3['school_id'];
+            $screening_applicant->p_full_name = $request->screening['p_full_name'];
+            $screening_applicant->p_phone = $request->screening['p_phone'];
+            $screening_applicant->sch_choice_one = $request->school_choice1['school_id'];
+            $screening_applicant->sch_choice_two = $request->school_choice2['school_id'];
+            $screening_applicant->sch_choice_three = $request->school_choice3['school_id'];
 
 
-        //subject map sect
-        $screening_applicant->subject_id1 = $request->school_choice1['technical_subject_map_id'];
-        $screening_applicant->subject_id2 = $request->school_choice2['technical_subject_map_id2'];
-        $screening_applicant->subject_id3 = $request->school_choice3['technical_subject_map_id3'];
+            //subject map sect
+            $screening_applicant->subject_id1 = $request->school_choice1['technical_subject_map_id'];
+            $screening_applicant->subject_id2 = $request->school_choice2['technical_subject_map_id2'];
+            $screening_applicant->subject_id3 = $request->school_choice3['technical_subject_map_id3'];
 
 
-        $screening_applicant->p_address = $request->screening['p_address'];
+            $screening_applicant->p_address = $request->screening['p_address'];
 
-        if ($request->prev_sch['id']  && $request->prev_sch['id'] > 0) {
-            $screening_applicant->prev_sch_id = $request->prev_sch['id'];
-            $screening_applicant->form_approve_status = 'approved';
-        } else {
-            $screening_applicant->prev_sch_name = $request->prev_sch['name'];
-            $screening_applicant->prev_sch_category = $request->prev_sch['category'];
-            $screening_applicant->prev_sch_address = $request->prev_sch['address'];
-            $screening_applicant->prev_sch_lga_id = $request->prev_sch['lga_id'];
-            $screening_applicant->prev_sch_year_one = $request->prev_sch['year_one'];
-            $screening_applicant->prev_sch_cur_class = $request->prev_sch['cur_class'];
-            $screening_applicant->prev_sch_head_teacher = $request->prev_sch['head_teacher_name'];
+            if ($request->prev_sch['id']  && $request->prev_sch['id'] > 0) {
+                $screening_applicant->prev_sch_id = $request->prev_sch['id'];
+                $screening_applicant->form_approve_status = 'approved';
+            } else {
+                $screening_applicant->prev_sch_name = $request->prev_sch['name'];
+                $screening_applicant->prev_sch_category = $request->prev_sch['category'];
+                $screening_applicant->prev_sch_address = $request->prev_sch['address'];
+                $screening_applicant->prev_sch_lga_id = $request->prev_sch['lga_id'];
+                $screening_applicant->prev_sch_year_one = $request->prev_sch['year_one'];
+                $screening_applicant->prev_sch_cur_class = $request->prev_sch['cur_class'];
+                $screening_applicant->prev_sch_head_teacher = $request->prev_sch['head_teacher_name'];
 
 
-            $s_t_path = "screening_test/prev_scool_results/";
-            if ($request->prev_sch['image'] != "") {
-                $screening_applicant->prev_sch_report_card = uploadAvater($request->prev_sch['image'], $s_t_path, $screening_applicant->form_number);
+                $s_t_path = "screening_test/prev_scool_results/";
+                if ($request->prev_sch['image'] != "") {
+                    $screening_applicant->prev_sch_report_card = uploadAvater($request->prev_sch['image'], $s_t_path, $screening_applicant->form_number);
+                }
             }
+
+
+            // tvet scholarship method
+
+            $this->tvet_scholarship($screening_applicant, $request);
+
+
+            $screening_applicant->save();
+        } catch (\Throwable $th) {
+            return $th->getMessage();
         }
+    }
 
-        $screening_applicant->form_submit_status = 'submitted';
-        $screening_applicant->save();
+    public function tvet_scholarship($tvet_applicant, $data)
+    {
+        try {
 
-        // return response()->json(['status' => true, 'message' => "Application from completed"]);
-        return redirect(route('learners_enrollment.technical_screening_test.client.index'));
+
+            $tvet_scholarship = TechnicalScreeningAdmissionScholarship::updateOrCreate(
+                [
+                    'tvet_applicant_id' => $tvet_applicant->id,
+                ],
+                [
+                    'tvet_applicant_id' => $tvet_applicant->id,
+                    'org_kind' => $data['org_kind'],
+                    'transport_mean' => $data['transport_mean'],
+                    'commute_time_not_boarding' => $data['commute_time_not_boarding'],
+                    'had_scholarship' => $data['had_scholarship'],
+                    'repeated_class' => $data['repeated_class'],
+                    'marital_status' => $data['marital_status'],
+                    'has_children' => $data['has_children'],
+                    'religion' => $data['religion'],
+                    'speaking_difficulty' => $data['speaking_difficulty'],
+                    'seeing_difficulty' => $data['seeing_difficulty'],
+                    'hearing_difficulty' => $data['hearing_difficulty'],
+                    'walking_difficulty' => $data['walking_difficulty'],
+                    'remembering_difficulty' => $data['remembering_difficulty'],
+                    'other_physical_difficulty' => $data['other_physical_difficulty'],
+                    'after_school_activity' => $data['after_school_activity'],
+                    'party_with_peers' => $data['party_with_peers'],
+                    'meet_friends' => $data['meet_friends'],
+                    'community_center' => $data['community_center'],
+                    'religious_center' => $data['religious_center'],
+                    'visit_opposite_sex' => $data['visit_opposite_sex'],
+                    'short_term_goal' => $data['short_term_goal'],
+                    'long_term_goal' => $data['long_term_goal'],
+                    'plan_for_goal' => $data['plan_for_goal'],
+                    'proud_of_goal' => $data['proud_of_goal'],
+                    'prioritize_goal' => $data['prioritize_goal'],
+                    'goal_good_for_success' => $data['goal_good_for_success'],
+                    'goal_good_for_family' => $data['goal_good_for_family'],
+                    'job_at_25' => $data['job_at_25'],
+                    'expect_job' => $data['expect_job'],
+                    'desired_education' => $data['desired_education'],
+                    'expect_education' => $data['expect_education'],
+                    'men_work_for_pay' => $data['men_work_for_pay'],
+                    'girls_as_smart_as_boys' => $data['girls_as_smart_as_boys'],
+                    'mother_tolerate_violence' => $data['mother_tolerate_violence'],
+                    'encourage_boys_university' => $data['encourage_boys_university'],
+                    'girl_sports' => $data['girl_sports'],
+                    'boys_school_performance' => $data['boys_school_performance'],
+                    'women_disagree_with_husband' => $data['women_disagree_with_husband'],
+                    'boys_better_leaders' => $data['boys_better_leaders'],
+                    'father_share_housework' => $data['father_share_housework'],
+                    'solve_problems_immediately' => $data['solve_problems_immediately'],
+                    'get_involved' => $data['get_involved'],
+                    'take_action' => $data['take_action'],
+                    'reach_goal_quickly' => $data['reach_goal_quickly'],
+                    'make_ideas_reality' => $data['make_ideas_reality'],
+                    'seek_learning' => $data['seek_learning'],
+                    'improve_skills' => $data['improve_skills'],
+                    'improve_personal_professional' => $data['improve_personal_professional'],
+                    'respond_to_feedback' => $data['respond_to_feedback'],
+                    'learn_from_successful' => $data['learn_from_successful'],
+                    'manage_anger' => $data['manage_anger'],
+                    'compromise_disagreements' => $data['compromise_disagreements'],
+                    'listen_views' => $data['listen_views'],
+                    'think_consequences' => $data['think_consequences'],
+                    'solve_disagreements' => $data['solve_disagreements'],
+                    'find_solutions' => $data['find_solutions'],
+                    'problem_solving' => $data['problem_solving'],
+                    'relationship_improvement' => $data['relationship_improvement'],
+                    'live_with_biological_parent' => $data['live_with_biological_parent'],
+                    'biological_father_live_in_household' => $data['biological_father_live_in_household'],
+                    'biological_father_alive' => $data['biological_father_alive'],
+                    'educational_level_biological_father' => $data['educational_level_biological_father'],
+                    'industry_of_occupation_father' => $data['industry_of_occupation_father'],
+                    'biological_mother_live_in_household' => $data['biological_mother_live_in_household'],
+                    'biological_mother_alive' => $data['biological_mother_alive'],
+                    'educational_level_biological_mother' => $data['educational_level_biological_mother'],
+                    'industry_of_occupation_mother' => $data['industry_of_occupation_mother'],
+                    'access_to_a_mobile_phone' => $data['access_to_a_mobile_phone'],
+                    'access_to_internet' => $data['access_to_internet'],
+                    'bank_account_in_your_name' => $data['bank_account_in_your_name'],
+                    'hear_about_ogstep_tvet_scholarship' => $data['hear_about_ogstep_tvet_scholarship'],
+                ]
+            );
+            $check = false;
+            // Check for null values in the updated model
+            foreach ($tvet_scholarship->getAttributes() as $key => $value) {
+
+                if ($key->is_completed == 'no' && !is_null($value)) {
+                    $check = true;
+                }
+            }
+
+            if ($check) {
+                TechnicalScreeningAdmissionScholarship::where('tvet_applicant_id', $tvet_applicant->id)->update([
+                    'is_completed' => 'yes',
+                ]);
+
+                $tvet_applicant->form_submit_status = 'submitted';
+                $tvet_applicant->save();
+            }
+            // return response()->json(['status' => true, 'message' => "Application from completed"]);
+            return redirect(route('learners_enrollment.technical_screening_test.client.index'));
+        } catch (\Throwable $th) {
+            $th->getMessage();
+        }
     }
 
 
