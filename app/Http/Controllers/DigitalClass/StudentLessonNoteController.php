@@ -422,6 +422,8 @@ class StudentLessonNoteController extends Controller
                 $examinedData[] = $lastExamined;
             }
         }
+
+        
         $totalCorrectAnswerSum = array_sum(array_column($examinedData, 'score'));
         $SumOftotalCorrectAnswer = array_sum(array_column($examinedData, 'total_correct_answer'));
         $SumTotalExpectedMark = array_sum(array_column($examinedData, 'total_expected_mark'));
@@ -474,6 +476,10 @@ class StudentLessonNoteController extends Controller
                 return $query->where('quiz_total_scores.week_id', $week_id);
             })
             ->get(); //->last();
+
+        //     $td = QuizTotalScore::whereIn('quiz_type', ['retake_quiz', 'main_quiz'])->get()->toArray();
+
+        // dd($td);
         $examined = $examined[count($examined) - 1];
         $question_count = QuizQuestion::where('quiz_id', $quiz_id)->count();
         $total_mark = QuizQuestion::where('quiz_id', $quiz_id)->sum('mark');
