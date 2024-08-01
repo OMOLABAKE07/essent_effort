@@ -1151,6 +1151,284 @@
                         </div>
                       </div>
                     </div>
+                    <div class="card">
+                      <div class="card-header">
+                        <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+                          How often are you allowed to do the following activities alone without an adult present?
+                        </div>
+                      </div>
+                      <div class="card-body">
+                        <div class="d-flex">
+                          <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Go to after school activities (like sports clubs)?</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Go to a party with boys and girls?</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="d-flex">
+                          <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Meet with friends after school ??</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Go to community center/movies/youth center?</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="d-flex">
+                          <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Go to church/mosque/temple or religious center?</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Visit a friend of the opposite sex?</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="d-flex">
+                          <div class="col-md-8"></div>
+                          <div class="col-md-4">
+                            <button class="btn btn-block btn-primary ">Save</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="card">
+                      <div class="card-header">
+                        <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+                          Please indicate the degree to which you agree with each of the following statements?
+                        </div>
+                      </div>
+                      <div class="card-body">
+                        <div class="d-flex">
+                          <div class="col-md-6 mb-3">
+                                <div class="input-group" style="align-items: stretch;">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text long">
+                                      WI set short-term goals for myself. (Some examples of short-term goals include completing this
+                                       school term and planning out what to do during the next school holiday.)</span>
+                                  </div>
+                                  <select class="form-control custom-select"
+                                    style="flex: 1 ;height: 90px; max-width: 300px;">
+                                    <option value=""></option>
+                                    <option>
+
+                                    </option>
+                                  </select>
+                                </div>
+                              </div>
+                              <div class="col-md-6 mb-3">
+                                <div class="input-group" style="align-items: stretch;">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text long">
+                                      I set long-term goals for myself. (Some examples of long-term goals are 
+                                      finishing your education or choosing a career path)</span>
+                                  </div>
+                                  <select class="form-control custom-select"
+                                    style="flex: 1 ;height: 90px; max-width: 300px;">
+                                    <option value=""></option>
+                                    <option>
+
+                                    </option>
+                                  </select>
+                                </div>
+                              </div>
+                        </div>
+                        <div class="d-flex">
+                          <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">I make plans to help me achieve my goals</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">I feel proud when I achieve my goals</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="d-flex">
+                          <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">I am able to prioritize multiple goals</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Setting goals for myself is good for my success</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-md-6 mb-3">
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text">Setting goals for myself is good for my family's success</span>
+                              </div>
+                              <select class="form-control custom-select">
+                                <option value=""></option>
+                                <option>
+
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-md-6 mb-3">
+                                <div class="input-group" style="align-items: stretch;">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text long">
+                                      When you are about 25 years old or older, what job would you like to be doing?</span>
+                                  </div>
+                                  <select class="form-control custom-select"
+                                    style="flex: 1 ;height: 90px; max-width: 300px;">
+                                    <option value=""></option>
+                                    <option>
+
+                                    </option>
+                                  </select>
+                                </div>
+                              </div>
+                              <div class="col-md-6 mb-3">
+                                <div class="input-group" style="align-items: stretch;">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text long">
+                                      Given your current situation do you expect you will be able to get that kind of job?</span>
+                                  </div>
+                                  <select class="form-control custom-select"
+                                    style="flex: 1 ;height: 90px; max-width: 300px;">
+                                    <option value=""></option>
+                                    <option>
+
+                                    </option>
+                                  </select>
+                                </div>
+                              </div>
+                              <div class="col-md-6 mb-3">
+                                <div class="input-group" style="align-items: stretch;">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text long">
+                                      Imagine you had no constraints and could study for as long as 
+                                      you liked, or go back to school if you have already left. What level of formal education would you like to complete?</span>
+                                  </div>
+                                  <select class="form-control custom-select"
+                                    style="flex: 1 ;height: 90px; max-width: 300px;">
+                                    <option value=""></option>
+                                    <option>
+
+                                    </option>
+                                  </select>
+                                </div>
+                              </div>
+                              <div class="col-md-6 mb-3">
+                                <div class="input-group" style="align-items: stretch;">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text long">
+                                      Given your current situation do you expect you will reach that level of education?</span>
+                                  </div>
+                                  <select class="form-control custom-select"
+                                    style="flex: 1 ;height: 90px; max-width: 300px;">
+                                    <option value=""></option>
+                                    <option>
+
+                                    </option>
+                                  </select>
+                                </div>
+                              </div>
+                        </div>
+                        <div class="d-flex">
+                          <div class="col-md-8"></div>
+                          <div class="col-md-4">
+                            <button class="btn btn-block btn-primary ">Save</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                     <div class="card card-body">
                       <div class="row">
                         <div class="col-sm-4">
