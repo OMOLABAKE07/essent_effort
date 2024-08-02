@@ -19,17 +19,31 @@ class CreateTechnicalScreeningAdmissionScholarshipsTable extends Migration
 
             $table->enum('org_kind', ['federal_govt', 'state_govt', 'local_govt', 'community', 'religious_body', 'private', 'ngo'])->nullable();
             $table->enum('transport_mean', ['boarding', 'walking', 'bus', 'train', 'bicycle', 'motorcycle', 'car', 'tricycle', 'other'])->nullable();
-            $table->enum('commute_time_not_boarding', ['<15_mins', '16-30_mins', '31-45_mins', '46-60_mins', '>60_mins'])->nullable();
+            $table->enum('commute_time_not_boarding', ['<15_mins', '16_30_mins', '31_45_mins', '46_60_mins', '>60_mins'])->nullable();
             $table->enum('had_scholarship', ['yes', 'no'])->nullable();
+            $table->integer('scholarship_year')->default(0);
             $table->enum('repeated_class', ['yes', 'no'])->nullable();
+            $table->string('support_first_name')->nullable();
+            $table->string('support_last_name')->nullable();
+            $table->string('support_phone_number')->nullable();
+            $table->string('support_address')->nullable();
+            $table->string('guardian_name')->nullable();
+            $table->string('applicant_name')->nullable();
+            $table->enum('gurdian_relationship', ['father', 'mother', 'others'])->nullable();
+            $table->string('gurdian_phone_no')->nullable();
+            $table->string('age_at_last_birthday')->nullable();
             $table->enum('marital_status', ['never_married', 'married', 'widowed', 'separated', 'no_answer'])->nullable();
             $table->enum('has_children', ['yes', 'no'])->nullable();
+            $table->integer('child_count')->default(0);
+            $table->integer('sister_count')->default(0);
+            $table->integer('brother_count')->default(0);
             $table->enum('religion', ['catholic', 'other_christian', 'islam', 'traditional', 'others'])->nullable();
-            $table->enum('speaking_difficulty', ['none', 'some', 'a_lot', 'cannot', 'dont_know', 'no_answer'])->nullable();
-            $table->enum('seeing_difficulty', ['none', 'some', 'a_lot', 'cannot', 'dont_know', 'no_answer'])->nullable();
-            $table->enum('hearing_difficulty', ['none', 'some', 'a_lot', 'cannot', 'dont_know', 'no_answer'])->nullable();
-            $table->enum('walking_difficulty', ['none', 'some', 'a_lot', 'cannot', 'dont_know', 'no_answer'])->nullable();
-            $table->enum('remembering_difficulty', ['none', 'some', 'a_lot', 'cannot', 'dont_know', 'no_answer'])->nullable();
+            $table->enum('ethnic', ['igbo', 'yoruba', 'hausa'])->nullable();
+            $table->enum('speaking_difficulty', ['no_difficulty  ', 'some_difficulty', 'a_lot', 'cannot', 'dont_know', 'no_answer'])->nullable();
+            $table->enum('seeing_difficulty', ['no_difficulty', 'some_difficulty', 'a_lot', 'cannot', 'dont_know', 'no_answer'])->nullable();
+            $table->enum('hearing_difficulty', ['no_difficulty', 'some_difficulty', 'a_lot', 'cannot', 'dont_know', 'no_answer'])->nullable();
+            $table->enum('walking_difficulty', ['no_difficulty', 'some_difficulty', 'a_lot', 'cannot', 'dont_know', 'no_answer'])->nullable();
+            $table->enum('remembering_difficulty', ['no_difficulty', 'some_difficulty', 'a_lot', 'cannot', 'dont_know', 'no_answer'])->nullable();
             $table->string('other_physical_difficulty')->nullable();
             $table->enum('after_school_activity', ['never', 'sometimes', 'often', 'dont_know', 'no_answer'])->nullable();
             $table->enum('party_with_peers', ['never', 'sometimes', 'often', 'dont_know', 'no_answer'])->nullable();
@@ -78,14 +92,16 @@ class CreateTechnicalScreeningAdmissionScholarshipsTable extends Migration
             $table->enum('live_with_biological_parent', ['yes', 'no'])->nullable();
             $table->enum('biological_father_live_in_household', ['yes', 'no'])->nullable();
             $table->enum('biological_father_alive', ['yes', 'no'])->nullable();
+            $table->string('signature')->nullable();
+            $table->string('guardian_signature')->nullable();
             $table->enum('educational_level_biological_father', [
                 'none', 'incomplete_primary', 'completed_primary', 'incomplete_jss', 'completed_jss3', 'incomplete_sss', 'completed_sss3',
                 'lower_6th_form', 'upper_6th_form', 'teacher_training', 'technical_colleges', 'modern_school', 'nce', 'polytechnic_professional',
                 '1st_degree', 'higher_degree', 'quranic', 'integrated_quranic', 'adult_education', 'dont_know'
             ])->nullable();
             $table->enum('industry_of_occupation_father', [
-                'agriculture', 'mining', 'manufacturing', 'professional_scientific_technical', 'electricity', 'construction', 'transportation',
-                'buying_selling', 'financial_services', 'personal_services', 'education', 'health', 'public_administration', 'other_specify',
+                'agriculture', 'mining', 'manufacturing', 'professional_scientific', 'technical', 'electricity', 'construction', 'transportation',
+                'buying_selling', 'financial_services', 'personal_services', 'education', 'health', 'public_administration', 'other',
                 'never_worked', 'dont_know', 'dont_want_to_answer'
             ])->nullable();
             $table->enum('biological_mother_live_in_household', ['yes', 'no'])->nullable();
@@ -102,10 +118,12 @@ class CreateTechnicalScreeningAdmissionScholarshipsTable extends Migration
             ])->nullable();
             $table->enum('access_to_a_mobile_phone', ['yes', 'no'])->nullable();
             $table->enum('access_to_internet', ['yes', 'no'])->nullable();
+            $table->string('how_access_to_internet')->nullable();
+            $table->string('phone_to_use')->nullable();
             $table->enum('bank_account_in_your_name', ['yes', 'no'])->nullable();
             $table->enum('hear_about_ogstep_tvet_scholarship', ['school', 'community_outreach', 'billboard', 'social_media', 'friends_family', 'others'])->nullable();
             $table->boolean('attestation')->default(false);
-            $table->boolean('consent_attestation')->default(false);
+            $table->boolean('support_attestation')->default(false);
             $table->enum('is_completed', ['yes', 'no'])->default('no');
             $table->timestamps();
         });
