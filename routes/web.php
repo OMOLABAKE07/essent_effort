@@ -135,7 +135,6 @@ use App\Http\Controllers\DigitalContent\DigitalContentController;
 use App\Http\Controllers\DigitalContent\DigitalContentCreatorController;
 use App\Http\Controllers\DigitalContent\DigitalCoordinatorReviewerController;
 use App\Http\Controllers\DigitalContent\UploadReportController;
-use App\Http\Controllers\LearnersEnrollment\TechnicalScreeningTestController;
 use App\Http\Controllers\LinManager\LinManagerController;
 use App\Http\Controllers\NewTransferController;
 use App\Http\Controllers\OgunTeachController;
@@ -148,6 +147,7 @@ use App\Models\BeceApplicantPlacement;
 use App\Http\Controllers\WebController;
 use App\Models\SchoolClassQuota;
 use PhpParser\Node\Expr\List_;
+use App\Http\Controllers\LearnersEnrollment\TechnicalScreeningTestController;
 
 // use App\Http\Controllers\GeneralReport\StudentReportController;
 /*
@@ -2401,7 +2401,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 });
             });
         });
-        // screeningtest
+
         Route::prefix('screening_test')->name('screening_test.')->group(function () {
             Route::prefix('admin')->name('admin.')->group(function () {
                 Route::prefix('setup')->name('setup.')->group(function () {
@@ -2514,7 +2514,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
                 Route::prefix('manage')->name('manage.')->group(function () {
                     Route::get('/', [TechnicalScreeningTestController::class, 'manageApplicantPage'])->name('index')->withoutMiddleware('permission:learners_enrollment.Technical_screening_test.admin.manage.index');
-                    Route::post('/reverse', [TechnicalScreeningTestController::class, 'reverseApplication'])->name('reverse')->withoutMiddleware('permission:learners_enrollment.Technical_screening_test.admin.manage.index');
+                    Route::post('/reverse', [TechnicalScreeningTestControlle::class, 'reverseApplication'])->name('reverse')->withoutMiddleware('permission:learners_enrollment.Technical_screening_test.admin.manage.index');
                     Route::match(['get', 'post'], '/get_all_applicants', [TechnicalScreeningTestController::class, 'getAllApplicants'])->name('all_applicant');
                     Route::get('/get_analytics/{admission_id}', [TechnicalScreeningTestController::class, 'getAnalytics'])->name('get_analytics');
 
