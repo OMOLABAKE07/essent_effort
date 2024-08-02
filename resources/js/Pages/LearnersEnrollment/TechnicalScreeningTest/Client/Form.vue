@@ -1665,14 +1665,15 @@
                     <div class="card-body">
                       <div class="row">
                         <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >Do you have difficulty in speaking?</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.speaking_difficulty"
                             >
                               <option value="">-- choose --</option>
@@ -2024,7 +2025,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.short_term_goal"
                             >
                               <option value="">-- choose --</option>
@@ -2053,7 +2054,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.long_term_goal"
                             >
                               <option value="">-- choose --</option>
@@ -2213,7 +2214,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.job_at_25"
                             >
                               <option value="">-- choose --</option>
@@ -2250,7 +2251,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.expect_job"
                             >
                               <option value="">-- choose --</option>
@@ -2271,7 +2272,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.desired_education"
                             >
                               <option value="">-- choose --</option>
@@ -2321,7 +2322,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.expect_education"
                             >
                               <option value="">-- choose --</option>
@@ -2370,7 +2371,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.men_work_for_pay"
                             >
                               <option value="">-- choose --</option>
@@ -2397,7 +2398,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.girls_as_smart_as_boys"
                             >
                               <option value="">-- choose --</option>
@@ -2416,9 +2417,9 @@
                           </div>
                         </div>
                         <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >A mother should tolerate violence from the
                                 father in order to keep the family together.
                               </span>
@@ -2426,6 +2427,7 @@
                             <select
                               class="form-control custom-select"
                               v-model="form.tvet.mother_tolerate_violence"
+                              style="flex: 1; height: 90px; max-width: 300px"
                             >
                               <option value="">-- choose --</option>
                               <option value="strongly_disagree">
@@ -2443,9 +2445,9 @@
                           </div>
                         </div>
                         <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >More encouragement in a family should be given
                                 to sons than daughters to go to university</span
                               >
@@ -2453,6 +2455,7 @@
                             <select
                               class="form-control custom-select"
                               v-model="form.tvet.encourage_boys_university"
+                              style="flex: 1; height: 90px; max-width: 300px"
                             >
                               <option value="">-- choose --</option>
                               <option value="strongly_disagree">
@@ -2586,7 +2589,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.father_share_housework"
                             >
                               <option value="">-- choose --</option>
@@ -2645,7 +2648,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.solve_problems_immediately"
                             >
                               <option value="">-- choose --</option>
@@ -2728,7 +2731,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 40px; max-width: 188px"
+                              style="flex: 1; height: 40px"
                               v-model="form.tvet.reach_goal_quickly"
                             >
                               <option value="">-- choose --</option>
@@ -2782,7 +2785,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 40px; max-width: 370px"
+                              style="flex: 1; height: 40px; max-width: 188px"
                               v-model="form.tvet.seek_learning"
                             >
                               <option value="">-- choose --</option>
@@ -2801,9 +2804,9 @@
                           </div>
                         </div>
                         <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >I am constantly trying to improve myself by
                                 learning new skills.</span
                               >
@@ -2811,6 +2814,7 @@
                             <select
                               class="form-control custom-select"
                               v-model="form.tvet.improve_skills"
+                              style="flex: 1; height: 90px; max-width: 300px"
                             >
                               <option value="">-- choose --</option>
                               <option value="strongly_disagree">
@@ -2865,7 +2869,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.respond_to_feedback"
                             >
                               <option value="">-- choose --</option>
@@ -3261,7 +3265,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.live_with_biological_parent"
                             >
                               <option value="">-- choose --</option>
@@ -3283,7 +3287,7 @@
                               v-model="
                                 form.tvet.biological_father_live_in_household
                               "
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                             >
                               <option value="">-- choose --</option>
                               <option value="yes">Yes</option>
@@ -3300,7 +3304,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.biological_father_alive"
                             >
                               <option value="">-- choose --</option>
@@ -3322,7 +3326,7 @@
                               v-model="
                                 form.tvet.educational_level_biological_father
                               "
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                             >
                               <option value="">-- choose --</option>
                               <option value="none">None</option>
@@ -3384,7 +3388,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.industry_of_occupation_father"
                             >
                               <option value="">-- choose --</option>
@@ -3445,7 +3449,7 @@
                               v-model="
                                 form.tvet.biological_mother_live_in_household
                               "
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                             >
                               <option value="">-- choose --</option>
                               <option value="yes">Yes</option>
@@ -3462,7 +3466,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.biological_mother_alive"
                             >
                               <option value="">-- choose --</option>
@@ -3484,7 +3488,7 @@
                               v-model="
                                 form.tvet.educational_level_biological_mother
                               "
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                             >
                               <option value="">-- choose --</option>
                               <option value="none">None</option>
@@ -3546,7 +3550,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.industry_of_occupation_mother"
                             >
                               <option value="">-- choose --</option>
@@ -3603,7 +3607,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.access_to_a_mobile_phone"
                             >
                               <option value="">-- choose --</option>
@@ -3622,7 +3626,7 @@
                             </div>
 
                             <input
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               type="text"
                               class="form-control"
                               v-model="form.tvet.phone_to_use"
@@ -3638,7 +3642,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.access_to_internet"
                             >
                               <option value="">-- choose --</option>
@@ -3656,7 +3660,7 @@
                               >
                             </div>
                             <input
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               type="text"
                               class="form-control"
                               v-model="form.tvet.how_access_to_internet"
@@ -3673,7 +3677,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.bank_account_in_your_name"
                             >
                               <option value="">-- choose --</option>
@@ -3684,17 +3688,9 @@
                         </div>
 
                         <div class="col-md-12 mt-3 mb-4 border-top">
-                          <div class="card-header">
-                            <div
-                              class="card-header-title font-size-lg text-capitalize font-weight-normal"
-                            >
-                              <i
-                                class="header-icon lnr-dice mr-3 text-muted opacity-6"
-                              >
-                              </i>
-                              Additional Information
-                            </div>
-                          </div>
+                          <h4 class="text-left mt-3 mb-3">
+                            Additional Information
+                          </h4>
                           <div
                             class="input-group mt-3 mb-2"
                             style="align-items: stretch"
@@ -3710,7 +3706,7 @@
                               v-model="
                                 form.tvet.hear_about_ogstep_tvet_scholarship
                               "
-                              style="flex: 1; height: 90px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                             >
                               <option value="">-- choose --</option>
                               <option value="school">School</option>
