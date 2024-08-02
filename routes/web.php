@@ -2479,20 +2479,20 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::prefix('technical_screening_test')->name('technical_screening_test.')->group(function () {
             Route::prefix('admin')->name('admin.')->group(function () {
                 Route::prefix('setup')->name('setup.')->group(function () {
-                    Route::get('/', [TechnicalScreeningTestController::class, 'setup'])->name('index');//->middleware('permission:learners_enrollment.Technical_screening_test.admin.setup.index');
-                    Route::post('/admissions/create', [TechnicalScreeningTestController::class, 'createAdmission'])->name('create_admission');//->middleware('permission:learners_enrollment.Technical_screening_test.admin.setup.create_admission');
+                    Route::get('/', [TechnicalScreeningTestController::class, 'setup'])->name('index')->middleware('permission:learners_enrollment.Technical_screening_test.admin.setup.index');
+                    Route::post('/admissions/create', [TechnicalScreeningTestController::class, 'createAdmission'])->name('create_admission')->middleware('permission:learners_enrollment.Technical_screening_test.admin.setup.create_admission');
                     Route::match(['get', 'post'], '/admissions/{fetch_type?}', [TechnicalScreeningTestController::class, 'getAllPaginatedAdmissions'])->name('get_all_paginated_admission');
                     Route::get('/admissions/status/{status_type}', [TechnicalScreeningTestController::class, 'getActiveAdmission'])->name('get_active_admission');
 
-                    Route::put('/admissions/update/{admission_id}', [TechnicalScreeningTestController::class, 'editAdmission'])->name('update_admission');//->middleware('permission:learners_enrollment.Technical_screening_test.admin.setup.update_admission');
-                    Route::delete('/admissions/delete/{admission_id}', [TechnicalScreeningTestController::class, 'deleteAdmission'])->name('delete_admission');//->middleware('permission:learners_enrollment.Technical_screening_test.admin.setup.delete_admission');
+                    Route::put('/admissions/update/{admission_id}', [TechnicalScreeningTestController::class, 'editAdmission'])->name('update_admission')->middleware('permission:learners_enrollment.Technical_screening_test.admin.setup.update_admission');
+                    Route::delete('/admissions/delete/{admission_id}', [TechnicalScreeningTestController::class, 'deleteAdmission'])->name('delete_admission')->middleware('permission:learners_enrollment.Technical_screening_test.admin.setup.delete_admission');
                     Route::post('/toggle_result_enablement', [TechnicalScreeningTestController::class, 'toggleResultResultEnablement'])->name('toggle_result_enablement')->middleware('permission:learners_enrollment.Technical_screening_test.admin.setup.update_admission');
 
                     Route::prefix('applicable_schools')->name('applicable_schools.')->group(function () {
                         Route::get('/{admission_id}', [TechnicalScreeningTestController::class, 'getAllApplicableSchools'])->name('all_schools');
-                        Route::post('/enable', [TechnicalScreeningTestController::class, 'enableSchool'])->name('enable_schools');//->middleware('permission:learners_enrollment.Technical_screening_test.admin.setup.applicable_schools.manage');
-                        Route::post('/disable', [TechnicalScreeningTestController::class, 'disableSchool'])->name('disable_schools');//->middleware('permission:learners_enrollment.Technical_screening_test.admin.setup.applicable_schools.manage');
-                        Route::post('/set_cutoff_and_quota', [TechnicalScreeningTestController::class, 'setCutoffAndQuota'])->name('set_cutoff_and_quota');//->middleware('permission:learners_enrollment.Technical_screening_test.admin.setup.applicable_schools.manage_cutoff_and_quota');
+                        Route::post('/enable', [TechnicalScreeningTestController::class, 'enableSchool'])->name('enable_schools')->middleware('permission:learners_enrollment.Technical_screening_test.admin.setup.applicable_schools.manage');
+                        Route::post('/disable', [TechnicalScreeningTestController::class, 'disableSchool'])->name('disable_schools')->middleware('permission:learners_enrollment.Technical_screening_test.admin.setup.applicable_schools.manage');
+                        Route::post('/set_cutoff_and_quota', [TechnicalScreeningTestController::class, 'setCutoffAndQuota'])->name('set_cutoff_and_quota')->middleware('permission:learners_enrollment.Technical_screening_test.admin.setup.applicable_schools.manage_cutoff_and_quota');
                     });
                 });
 
