@@ -20,7 +20,7 @@
                 ? 'https://www.computerhope.com/jargon/j/jpeg.png'
                 : 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848'
             "
-            style="max-width: 70%; max-height: 70%"
+            :style="computedImgStyle"
           />
         </div>
 
@@ -70,6 +70,10 @@ export default {
     prev_img: String,
     field_required: String,
     type: String,
+    imgStyle: {
+      type: Object,
+      default: () => ({}), // Default to an empty object if not provided
+    },
   },
 
   methods: {
@@ -94,6 +98,15 @@ export default {
         );
       };
       reader.readAsDataURL(file);
+    },
+  },
+  computed: {
+    computedImgStyle() {
+      return {
+        maxWidth: "70%",
+        maxHeight: "70%",
+        ...this.imgStyle, // Merge default styles with provided styles
+      };
     },
   },
 };

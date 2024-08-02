@@ -24,6 +24,11 @@ class ScreeningTestApplicant extends Model
         return $this->belongsTo(Admission::class);
     }
 
+    public function tvet(): HasOne
+    {
+        return $this->hasOne(TechnicalScreeningAdmissionScholarship::class, 'tvet_applicant_id');
+    }
+
 
     public function school_choice_one(): HasOne
     {
