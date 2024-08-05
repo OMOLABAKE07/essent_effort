@@ -882,14 +882,26 @@ class HomeController extends Controller
                     return $resultArray;
                 });
 
+
+            if (!empty($request->filters['school_cat_type'])) {
+                $results->where('sch.school_category', $request->filters['school_cat_type']);
+            }
+
             // Calculate the total number of learners
-            $totalLearners = DB::table('new_beces as nb')
+            $totalLearnersQuery = DB::table('new_beces as nb')
                 ->join('new_bece_exam_results as ber', 'ber.bece_id', '=', 'nb.id')
                 ->join('schools as sch', 'sch.id', '=', 'nb.prev_sch_id')
                 ->where('nb.admission_id', $admission->id)
                 ->where('sch.state_lga_id', $lga_id)
-                ->distinct('nb.user_id')
-                ->count('nb.user_id');
+                ->distinct('nb.user_id');
+
+            if (!empty($request->filters['school_cat_type'])) {
+                $totalLearnersQuery->where('sch.school_category', $request->filters['school_cat_type']);
+            }
+
+            // Get the count of distinct learners
+            $totalLearners = $totalLearnersQuery->count('nb.user_id');
+
 
             $lga_name = StateLga::where('id', $lga_id)->first();
             $session = Session::where('id', $admission->session_id)->first();
