@@ -866,27 +866,24 @@ class HomeController extends Controller
                 $selects[] = DB::raw("SUM(CASE WHEN ber.total_score BETWEEN {$grade->min_score} AND $upperBound THEN 1 ELSE 0 END) AS `score_{$grade->grade}`");
             }
 
-            // Fetch results in a single query and calculate totals
-            $results = DB::table('new_bece_exam_results as ber')
+            $query = DB::table('new_bece_exam_results as ber')
                 ->join('new_beces as nb', 'nb.id', '=', 'ber.bece_id')
                 ->join('subjects as s', 's.id', '=', 'ber.subject_id')
                 ->join('schools as sch', 'sch.id', '=', 'nb.prev_sch_id')
                 ->select('s.id', 's.subject_name', ...$selects)
                 ->where('nb.admission_id', $admission->id)
-                ->where('sch.state_lga_id', $lga_id)
-                ->groupBy('s.id')
-                ->get()
-                ->map(function ($result) {
-                    $resultArray = (array)$result;
-                    $resultArray['total'] = array_sum(array_values(array_filter($resultArray, fn ($key) => strpos($key, 'score_') === 0, ARRAY_FILTER_USE_KEY)));
-                    return $resultArray;
-                });
-
+                ->where('sch.state_lga_id', $lga_id);
 
             if (!empty($request->filters['school_cat_type'])) {
-                $results->where('sch.school_category', $request->filters['school_cat_type']);
+                $query->where('sch.school_category', $request->filters['school_cat_type']);
             }
 
+            // Fetch results and calculate totals
+            $results = $query->groupBy('s.id')->get()->map(function ($result) {
+                $resultArray = (array)$result;
+                $resultArray['total'] = array_sum(array_values(array_filter($resultArray, fn ($key) => strpos($key, 'score_') === 0, ARRAY_FILTER_USE_KEY)));
+                return $resultArray;
+            });
             // Calculate the total number of learners
             $totalLearnersQuery = DB::table('new_beces as nb')
                 ->join('new_bece_exam_results as ber', 'ber.bece_id', '=', 'nb.id')
