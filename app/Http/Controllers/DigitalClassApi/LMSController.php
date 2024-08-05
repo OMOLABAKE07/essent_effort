@@ -415,6 +415,11 @@ class LMSController extends Controller
             $sum = 0;
             $totalCorrectAnswer = 0;
 
+            $total_mark = QuizQuestion::where('quiz_id', $quizId)
+                ->select(DB::raw('SUM(mark) as total_mark'))
+                ->pluck('total_mark')
+                ->first();
+
             foreach ($quizAnswers as $key => $a) {
                 if ($a->chosen_opton == $a->correct_opton) {
                     $mark = QuizQuestion::where('id', $a->quiz_question_id)->value('mark');
@@ -422,32 +427,63 @@ class LMSController extends Controller
                     $totalCorrectAnswer += 1;
                 }
             }
-            // dd($totalCorrectAnswer);
 
-            // Create a new QuizTotalScore record for each attempt
+            $quiz = QuizDuration::firstOrNew([
+                'user_id' =>  Auth::user()->id,
+                'quiz_id' => $quizId
+            ]);
 
-            // $quiz = new QuizTotalScore([
-            //     'user_id' => $userId,
-            //     'quiz_id' => $quizId,
-            //     'total_correct_answer' => $totalCorrectAnswer,
-            //     'score' => $sum,
-            //     // 'week_id' => $week_id,
-            // ]);
+            $quiz->time_started =  Carbon::parse($request->input('start'));
+            $quiz->time_ended =  Carbon::parse($request->input('end'));
+            $quiz->score =  $sum;
+            $quiz->save();
 
-            $quiz = QuizTotalScore::updateOrCreate(
-                [
-                    'user_id' => $userId,
-                    'quiz_id' => $quizId,
-                    'week_id' => $week_id,
-                ],
-                [
+            $check = QuizTotalScore::where('quiz_id', $quizId)->where('week_id', $week_id)->where('user_id', $userId)
+                ->where('quiz_type', 'weekly_quiz')->first();
+            // count($check->toArray()) > 0
+            if ($check) {
+                $quiz = QuizTotalScore::create([
                     'total_correct_answer' => $totalCorrectAnswer,
                     'score' => $sum,
                     'user_id' => $userId,
                     'quiz_id' => $quizId,
                     'week_id' => $week_id,
-                ]
-            );
+                    'quiz_type' => 'main_quiz',
+                    'total_expected_mark' => $total_mark
+                ]);
+            } else {
+                $quiz = QuizTotalScore::updateOrCreate(
+                    [
+                        'user_id' => $userId,
+                        'quiz_id' => $quizId,
+                        'week_id' => $week_id,
+                    ],
+                    [
+                        'total_correct_answer' => $totalCorrectAnswer,
+                        'score' => $sum,
+                        'user_id' => $userId,
+                        'quiz_id' => $quizId,
+                        'week_id' => $week_id,
+                        'quiz_type' => 'main_quiz',
+                        'total_expected_mark' => $total_mark
+                    ]
+                );
+            }
+
+            $total_percentage_score = ($sum / $quiz->total_expected_mark) * 100;
+
+            if ($total_percentage_score >= 70) {
+                // Create the quiz analytic record
+                $quiz = QuizAnalytic::updateOrCreate([
+                    'user_id' => $userId,
+                    'quiz_id' => $quizId,
+                    'category_type' => 'top_learner',
+                    'count' => 0
+                ]);
+            }
+
+
+
 
             $quiz->save();
 
