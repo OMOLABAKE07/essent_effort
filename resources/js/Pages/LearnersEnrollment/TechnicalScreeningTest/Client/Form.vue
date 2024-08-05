@@ -813,7 +813,7 @@
                                     </select>
                                   </div>
                                 </div>
-                                <div class="col-md-6 mb-3">
+                                <div class="col-md-6 col-sm-12 mb-3">
                                   <div
                                     class="input-group"
                                     style="align-items: stretch"
@@ -839,7 +839,7 @@
                                     </select>
                                   </div>
                                 </div>
-                                <div class="col-md-6 mb-3">
+                                <div class="col-md-6 col-sm-12 mb-3">
                                   <div
                                     class="input-group"
                                     style="align-items: stretch"
@@ -1027,7 +1027,7 @@
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
                                 <span class="input-group-text" v-else
-                                  >Subject Choice</span
+                                  >Trade</span
                                 >
                               </div>
                               <select
@@ -1124,7 +1124,7 @@
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
                                 <span class="input-group-text" v-else
-                                  >Subject Choice</span
+                                  >Trade</span
                                 >
                               </div>
                               <select
@@ -1221,7 +1221,7 @@
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
                                 <span class="input-group-text" v-else
-                                  >Subject Choice</span
+                                  >Trade</span
                                 >
                               </div>
                               <select
@@ -1664,7 +1664,7 @@
                     </div>
                     <div class="card-body">
                       <div class="row">
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-6 col-sm-12 mb-3">
                           <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
                               <span class="input-group-text long"
@@ -1692,7 +1692,7 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-6 col-sm-12 mb-3">
                           <div class="input-group">
                             <div class="input-group-prepend">
                               <span class="input-group-text"
@@ -1720,7 +1720,7 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-6 col-sm-12 mb-3">
                           <div class="input-group">
                             <div class="input-group-prepend">
                               <span class="input-group-text"
@@ -1748,7 +1748,7 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-6 col-sm-12 mb-3">
                           <div class="input-group">
                             <div class="input-group-prepend">
                               <span class="input-group-text"
@@ -1776,7 +1776,7 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-6 col-sm-12 mb-3">
                           <div class="input-group">
                             <div class="input-group-prepend">
                               <span class="input-group-text"
@@ -1804,7 +1804,7 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-6 col-sm-12 mb-3">
                           <div class="input-group">
                             <div class="input-group-prepend">
                               <span class="input-group-text"
