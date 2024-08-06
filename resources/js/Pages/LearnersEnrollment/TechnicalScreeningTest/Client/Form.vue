@@ -917,6 +917,147 @@
                           </div>
                         </div>
                       </div>
+                      <div
+                        class="row"
+                        v-if="
+                          applicant.prev_sch_id && applicant.prev_sch_id > 0
+                        "
+                      >
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group" style="align-items: stretch">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text long">
+                                What kind of organization runs the school that
+                                you are currently attending for the 2023/2024
+                                school year?</span
+                              >
+                            </div>
+                            <select
+                              class="form-control custom-select"
+                              style="flex: 1; height: 90px; max-width: 300px"
+                              v-model="form.tvet.org_kind"
+                            >
+                              <option value="">-- choose --</option>
+                              <option value="federal_govt">Federal Govt</option>
+                              <option value="state_govt">State Govt</option>
+                              <option value="local_govt">Local Govt</option>
+                              <option value="community">Community</option>
+                              <option value="religious_body">
+                                Religious Body
+                              </option>
+                              <option value="private">Private</option>
+                              <option value="ngo">NGO.</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group" style="align-items: stretch">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text long">
+                                By what means did you go to school during the
+                                2023/2024 school year?</span
+                              >
+                            </div>
+                            <select
+                              class="form-control custom-select"
+                              style="flex: 1; height: 90px; max-width: 300px"
+                              v-model="form.tvet.transport_mean"
+                            >
+                              <option value="">-- choose --</option>
+                              <option value="boarding">Boarding</option>
+                              <option value="walking">Walking</option>
+                              <option value="bus">Bus</option>
+                              <option value="train">Train</option>
+                              <option value="bicycle">Bicycle</option>
+                              <option value="motorcycle">Motorcycle</option>
+                              <option value="car">Car</option>
+                              <option value="tricycle">Tricycle</option>
+                              <option value="other">Other</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group" style="align-items: stretch">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text long">
+                                If not boarding, how much time did it take you
+                                to get to school? (In Minutes)?</span
+                              >
+                            </div>
+                            <select
+                              class="form-control custom-select"
+                              v-model="form.tvet.commute_time_not_boarding"
+                              style="flex: 1; height: 90px; max-width: 300px"
+                            >
+                              <option value="">-- choose --</option>
+                              <option value="<15_mins">
+                                Less than 15 mins
+                              </option>
+                              <option value="16_30_mins">16 – 30 mins</option>
+                              <option value="31_45_mins">30 – 45 mins</option>
+                              <option value="46_60_mins">45 – 60 mins</option>
+                              <option value=">60_mins">
+                                More than 60 mins
+                              </option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group" style="align-items: stretch">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text long">
+                                Did you have a scholarship during the 2023/2024
+                                school year?</span
+                              >
+                            </div>
+                            <select
+                              class="form-control custom-select"
+                              v-model="form.tvet.had_scholarship"
+                              style="flex: 1; height: 90px; max-width: 300px"
+                            >
+                              <option value="">-- choose --</option>
+                              <option value="yes">Yes</option>
+                              <option value="no">No</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group" style="align-items: stretch">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text long"
+                                >If yes, how many years did the scholarship
+                                cover? Specify</span
+                              >
+                            </div>
+                            <input
+                              type="number"
+                              class="form-control"
+                              v-model="form.tvet.scholarship_year"
+                              style="flex: 1; height: 90px; max-width: 300px"
+                              v-mask="'####'"
+                            />
+                          </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group" style="align-items: stretch">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text long">
+                                Did you ever repeat any class during Primary,
+                                Junior Secondary, or Senior Secondary?</span
+                              >
+                            </div>
+                            <select
+                              class="form-control custom-select"
+                              style="flex: 1; height: 90px; max-width: 300px"
+                              v-model="form.tvet.repeated_class"
+                            >
+                              <option value="">-- choose --</option>
+                              <option value="yes">Yes</option>
+                              <option value="no">No</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                   <div class="card mb-2">
