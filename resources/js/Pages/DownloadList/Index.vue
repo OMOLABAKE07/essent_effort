@@ -219,7 +219,7 @@
                       <div class="card-body" style="cursor: pointer">
                         <div class="d-flex justify-content-between p-0">
                           <div class="row">
-                            <div class="col-md-6 mb-2">
+                            <div class="col-md-4 mb-2">
                               <div class="input-group">
                                 <div class="input-group-prepend">
                                   <span class="input-group-text">L.G.A</span>
@@ -240,7 +240,7 @@
                                 </select>
                               </div>
                             </div>
-                            <div class="col-md-6 mb-2">
+                            <div class="col-md-4 mb-2">
                               <div class="input-group">
                                 <div class="input-group-prepend">
                                   <span class="input-group-text">Filter</span>
@@ -257,6 +257,22 @@
                                   >
                                     {{ item.admission_name }}
                                   </option>
+                                </select>
+                              </div>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                              <div class="input-group">
+                                <div class="input-group-prepend">
+                                  <span class="input-group-text">Category</span>
+                                </div>
+                                <select
+                                  class="form-control custom-select"
+                                  v-model="filters.school_cat_type"
+                                >
+                                  <!-- <option value="">--select--</option> -->
+                                  <option value="">All</option>
+                                  <option value="Private">Private</option>
+                                  <option value="public">public</option>
                                 </select>
                               </div>
                             </div>

@@ -77,15 +77,17 @@ class TechnicalScreeningTestController extends Controller
 
     public function map_tech_school_to_subject(Request $request)
     {
+
         $school_id =  $request->school_id;
+        TechnicalSchoolSubjectMapping::where('school_id', $school_id)->delete();
+
         if (is_array($request->subjectIds)) {
+
             foreach ($request->subjectIds as $subject_id) {
-                TechnicalSchoolSubjectMapping::updateOrCreate(
-                    [
-                        'school_id' => $school_id,
-                        'subject_id' => $subject_id,
-                    ]
-                );
+                TechnicalSchoolSubjectMapping::create([
+                    'school_id' => $school_id,
+                    'subject_id' => $subject_id,
+                ]);
             }
             return true;
         } else {
