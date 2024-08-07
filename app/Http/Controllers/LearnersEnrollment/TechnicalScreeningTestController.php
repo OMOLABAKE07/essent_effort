@@ -1115,6 +1115,8 @@ class TechnicalScreeningTestController extends Controller
                     $path = parse_url($url, PHP_URL_PATH);
                     $relativePath = str_replace('/storage/', '', $path);
 
+
+
                     if (Storage::exists('public/' . $relativePath)) {
                         Storage::delete('public/' . $relativePath);
                     }
