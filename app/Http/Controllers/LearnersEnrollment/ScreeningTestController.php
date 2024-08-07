@@ -1359,8 +1359,8 @@ class ScreeningTestController extends Controller
     {
         $applicant = ScreeningTestApplicant::with('user')->where('id', $applicant_id)->firstOrFail();
 
-        NewTransaction::where('user_id', $applicant->user_id)->update([
-            'user_id' => $request->user_id
+        NewTransaction::where('paid_for', $applicant->user_id)->update([
+            'paid_for' => $request->user_id
         ]);
 
         $applicant->user_id = $request->user_id;
