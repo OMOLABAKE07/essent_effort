@@ -813,7 +813,7 @@
                                     </select>
                                   </div>
                                 </div>
-                                <div class="col-md-6 mb-3">
+                                <div class="col-md-6 col-sm-12 mb-3">
                                   <div
                                     class="input-group"
                                     style="align-items: stretch"
@@ -839,7 +839,7 @@
                                     </select>
                                   </div>
                                 </div>
-                                <div class="col-md-6 mb-3">
+                                <div class="col-md-6 col-sm-12 mb-3">
                                   <div
                                     class="input-group"
                                     style="align-items: stretch"
@@ -863,7 +863,7 @@
                                     />
                                   </div>
                                 </div>
-                                <div class="col-md-6 mb-3">
+                                <div class="col-md-6 col-sm-12 mb-3">
                                   <div
                                     class="input-group"
                                     style="align-items: stretch"
@@ -914,6 +914,147 @@
                                 </button>
                               </div>
                             </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div
+                        class="row"
+                        v-if="
+                          applicant.prev_sch_id && applicant.prev_sch_id > 0
+                        "
+                      >
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group" style="align-items: stretch">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text long">
+                                What kind of organization runs the school that
+                                you are currently attending for the 2023/2024
+                                school year?</span
+                              >
+                            </div>
+                            <select
+                              class="form-control custom-select"
+                              style="flex: 1; height: 90px; max-width: 300px"
+                              v-model="form.tvet.org_kind"
+                            >
+                              <option value="">-- choose --</option>
+                              <option value="federal_govt">Federal Govt</option>
+                              <option value="state_govt">State Govt</option>
+                              <option value="local_govt">Local Govt</option>
+                              <option value="community">Community</option>
+                              <option value="religious_body">
+                                Religious Body
+                              </option>
+                              <option value="private">Private</option>
+                              <option value="ngo">NGO.</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group" style="align-items: stretch">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text long">
+                                By what means did you go to school during the
+                                2023/2024 school year?</span
+                              >
+                            </div>
+                            <select
+                              class="form-control custom-select"
+                              style="flex: 1; height: 90px; max-width: 300px"
+                              v-model="form.tvet.transport_mean"
+                            >
+                              <option value="">-- choose --</option>
+                              <option value="boarding">Boarding</option>
+                              <option value="walking">Walking</option>
+                              <option value="bus">Bus</option>
+                              <option value="train">Train</option>
+                              <option value="bicycle">Bicycle</option>
+                              <option value="motorcycle">Motorcycle</option>
+                              <option value="car">Car</option>
+                              <option value="tricycle">Tricycle</option>
+                              <option value="other">Other</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group" style="align-items: stretch">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text long">
+                                If not boarding, how much time did it take you
+                                to get to school? (In Minutes)?</span
+                              >
+                            </div>
+                            <select
+                              class="form-control custom-select"
+                              v-model="form.tvet.commute_time_not_boarding"
+                              style="flex: 1; height: 90px; max-width: 300px"
+                            >
+                              <option value="">-- choose --</option>
+                              <option value="<15_mins">
+                                Less than 15 mins
+                              </option>
+                              <option value="16_30_mins">16 – 30 mins</option>
+                              <option value="31_45_mins">30 – 45 mins</option>
+                              <option value="46_60_mins">45 – 60 mins</option>
+                              <option value=">60_mins">
+                                More than 60 mins
+                              </option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group" style="align-items: stretch">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text long">
+                                Did you have a scholarship during the 2023/2024
+                                school year?</span
+                              >
+                            </div>
+                            <select
+                              class="form-control custom-select"
+                              v-model="form.tvet.had_scholarship"
+                              style="flex: 1; height: 90px; max-width: 300px"
+                            >
+                              <option value="">-- choose --</option>
+                              <option value="yes">Yes</option>
+                              <option value="no">No</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group" style="align-items: stretch">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text long"
+                                >If yes, how many years did the scholarship
+                                cover? Specify</span
+                              >
+                            </div>
+                            <input
+                              type="number"
+                              class="form-control"
+                              v-model="form.tvet.scholarship_year"
+                              style="flex: 1; height: 90px; max-width: 300px"
+                              v-mask="'####'"
+                            />
+                          </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <div class="input-group" style="align-items: stretch">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text long">
+                                Did you ever repeat any class during Primary,
+                                Junior Secondary, or Senior Secondary?</span
+                              >
+                            </div>
+                            <select
+                              class="form-control custom-select"
+                              style="flex: 1; height: 90px; max-width: 300px"
+                              v-model="form.tvet.repeated_class"
+                            >
+                              <option value="">-- choose --</option>
+                              <option value="yes">Yes</option>
+                              <option value="no">No</option>
+                            </select>
                           </div>
                         </div>
                       </div>
@@ -1027,7 +1168,7 @@
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
                                 <span class="input-group-text" v-else
-                                  >Subject Choice</span
+                                  >Trade</span
                                 >
                               </div>
                               <select
@@ -1124,7 +1265,7 @@
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
                                 <span class="input-group-text" v-else
-                                  >Subject Choice</span
+                                  >Trade</span
                                 >
                               </div>
                               <select
@@ -1221,7 +1362,7 @@
                                   <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                 </span>
                                 <span class="input-group-text" v-else
-                                  >Subject Choice</span
+                                  >Trade</span
                                 >
                               </div>
                               <select
@@ -1664,7 +1805,7 @@
                     </div>
                     <div class="card-body">
                       <div class="row">
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-6 col-sm-12 mb-3">
                           <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
                               <span class="input-group-text long"
@@ -1673,7 +1814,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px; max-width: 300px"
+                              style="flex: 1; height: 90px;"
                               v-model="form.tvet.speaking_difficulty"
                             >
                               <option value="">-- choose --</option>
@@ -1692,16 +1833,17 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                        <div class="col-md-6 col-sm-12 mb-3">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >Do you have difficulty seeing, even if wearing
                                 glasses?</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px;"
                               v-model="form.tvet.seeing_difficulty"
                             >
                               <option value="">-- choose --</option>
@@ -1720,16 +1862,17 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                        <div class="col-md-6 col-sm-12 mb-3">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >Do you have difficulty hearing, even if using a
                                 hearing aid?</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px;"
                               v-model="form.tvet.hearing_difficulty"
                             >
                               <option value="">-- choose --</option>
@@ -1748,16 +1891,17 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                        <div class="col-md-6 col-sm-12 mb-3">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >Do you have difficulty walking or climbing
                                 steps?</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px;"
                               v-model="form.tvet.walking_difficulty"
                             >
                               <option value="">-- choose --</option>
@@ -1776,16 +1920,17 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                        <div class="col-md-6 col-sm-12 mb-3">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >Do you have difficulty remembring or
                                 concentrating?</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px;"
                               v-model="form.tvet.remembering_difficulty"
                             >
                               <option value="">-- choose --</option>
@@ -1804,7 +1949,7 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-6 col-sm-12 mb-3">
                           <div class="input-group">
                             <div class="input-group-prepend">
                               <span class="input-group-text"
@@ -1849,16 +1994,17 @@
                     </div>
                     <div class="card-body">
                       <div class="row">
-                        <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                        <div class="col-md-6 col-sm-12 mb-3">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >Go to after school activities (like sports
                                 clubs)?</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.after_school_activity"
                             >
                               <option value="">-- choose --</option>
@@ -1872,15 +2018,16 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                        <div class="col-md-6 col-sm-12 mb-3">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >Go to a party with boys and girls?</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px;"
                               v-model="form.tvet.party_with_peers"
                             >
                               <option value="">-- choose --</option>
@@ -1894,15 +2041,16 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                        <div class="col-md-6 col-sm-12 mb-3">
+                          <div class="input-group" style="align-items: stretch" >
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >Meet with friends after school ??</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px;"
                               v-model="form.tvet.meet_friends"
                             >
                               <option value="">-- choose --</option>
@@ -1916,16 +2064,17 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                        <div class="col-md-6 col-sm-12 mb-3">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >Go to community center/movies/youth
                                 center?</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.community_center"
                             >
                               <option value="">-- choose --</option>
@@ -1939,16 +2088,17 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                        <div class="col-md-6 col-sm-12 mb-3">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >Go to church/mosque/temple or religious
                                 center?</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.religious_center"
                             >
                               <option value="">-- choose --</option>
@@ -1963,14 +2113,15 @@
                           </div>
                         </div>
                         <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >Visit a friend of the opposite sex?</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px;"
                               v-model="form.tvet.visit_opposite_sex"
                             >
                               <option value="">-- choose --</option>
@@ -2013,7 +2164,7 @@
                     </div>
                     <div class="card-body">
                       <div class="row">
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-6 col-sm-12 mb-3">
                           <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
                               <span class="input-group-text long">
@@ -2025,7 +2176,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px; max-width: 300px"
+                              style="flex: 1; height: 90px;"
                               v-model="form.tvet.short_term_goal"
                             >
                               <option value="">-- choose --</option>
@@ -2043,7 +2194,7 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-6 col-sm-12 mb-3">
                           <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
                               <span class="input-group-text long">
@@ -2054,7 +2205,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px; max-width: 300px"
+                              style="flex: 1; height: 90px;"
                               v-model="form.tvet.long_term_goal"
                             >
                               <option value="">-- choose --</option>
@@ -2072,15 +2223,16 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                        <div class="col-md-6 col-sm-12 mb-3">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >I make plans to help me achieve my goals</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px;"
                               v-model="form.tvet.plan_for_goal"
                             >
                               <option value="">-- choose --</option>
@@ -2151,15 +2303,16 @@
                           </div>
                         </div>
                         <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >Setting goals for myself is good for my
                                 success</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.goal_good_for_success"
                             >
                               <option value="">-- choose --</option>
@@ -2177,16 +2330,17 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                        <div class="col-md-6 col-sm-12 mb-3">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >Setting goals for myself is good for my
                                 family's success</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px;"
                               v-model="form.tvet.goal_good_for_family"
                             >
                               <option value="">-- choose --</option>
@@ -2204,7 +2358,7 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-6 col-sm-12 mb-3">
                           <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
                               <span class="input-group-text long">
@@ -2214,7 +2368,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px; max-width: 300px"
+                              style="flex: 1; height: 90px;"
                               v-model="form.tvet.job_at_25"
                             >
                               <option value="">-- choose --</option>
@@ -2241,7 +2395,7 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-6 col-sm-12 mb-3">
                           <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
                               <span class="input-group-text long">
@@ -2251,7 +2405,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px; max-width: 300px"
+                              style="flex: 1; height: 90px;"
                               v-model="form.tvet.expect_job"
                             >
                               <option value="">-- choose --</option>
@@ -2260,7 +2414,7 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-6 col-sm-12 mb-3">
                           <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
                               <span class="input-group-text long">
@@ -2272,7 +2426,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px; max-width: 300px"
+                              style="flex: 1; height: 90px;"
                               v-model="form.tvet.desired_education"
                             >
                               <option value="">-- choose --</option>
@@ -2312,7 +2466,7 @@
                             </select>
                           </div>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-6 col-sm-12 mb-3">
                           <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
                               <span class="input-group-text long">
@@ -2322,7 +2476,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px; max-width: 300px"
+                              style="flex: 1; height: 90px;"
                               v-model="form.tvet.expect_education"
                             >
                               <option value="">-- choose --</option>
@@ -2473,15 +2627,16 @@
                           </div>
                         </div>
                         <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >It is all right for a girl to want to o play
                                 sports like football.</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.girl_sports"
                             >
                               <option value="">-- choose --</option>
@@ -2500,15 +2655,16 @@
                           </div>
                         </div>
                         <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >It is more important for boys than girls to
                                 perform well in school.</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.boys_school_performance"
                             >
                               <option value="">-- choose --</option>
@@ -2527,15 +2683,16 @@
                           </div>
                         </div>
                         <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >It is acceptable for a woman to disagree with
                                 her husband.</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.women_disagree_with_husband"
                             >
                               <option value="">-- choose --</option>
@@ -2562,6 +2719,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.boys_better_leaders"
                             >
                               <option value="">-- choose --</option>
@@ -2695,15 +2853,16 @@
                           </div>
                         </div>
                         <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >I take action immediately even when others
                                 don’t.</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.take_action"
                             >
                               <option value="">-- choose --</option>
@@ -2722,16 +2881,16 @@
                           </div>
                         </div>
                         <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >I am quick to take advantage of opportunities
                                 to reach my goals.</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 40px"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.reach_goal_quickly"
                             >
                               <option value="">-- choose --</option>
@@ -2750,15 +2909,16 @@
                           </div>
                         </div>
                         <div class="col-md-6 mb-3">
-                          <div class="input-group">
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
+                              <span class="input-group-text long"
                                 >I am particularly good at making my ideas a
                                 reality.</span
                               >
                             </div>
                             <select
                               class="form-control custom-select"
+                              style="flex: 1; height: 90px; max-width: 300px"
                               v-model="form.tvet.make_ideas_reality"
                             >
                               <option value="">-- choose --</option>
@@ -3256,7 +3416,7 @@
                     </div>
                     <div class="card-body">
                       <div class="row">
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-6 col-sm-12 mb-3">
                           <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
                               <span class="input-group-text long">
@@ -3265,7 +3425,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px; max-width: 300px"
+                              style="flex: 1; height: 90px;"
                               v-model="form.tvet.live_with_biological_parent"
                             >
                               <option value="">-- choose --</option>
