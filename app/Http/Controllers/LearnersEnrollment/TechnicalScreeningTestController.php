@@ -715,12 +715,12 @@ class TechnicalScreeningTestController extends Controller
             ->where('session_term_id', $active_session->id)
             ->where('users.userid', $learner_id)->first();
 
-        if (($student && $student->classes_id != 13) &&  ($student && $student->classes_id != 16)) {
+        if (($student && $student->classes_id != 13) && ($student && $student->classes_id != 14) &&  ($student && $student->classes_id != 15) && ($student && $student->classes_id != 16)) {
             return response()->json(['status' => false, 'message' => " Learner {$student->userid} not in JSS3/SSS3 (Active term)"]);
             // return response()->json(['status' => false, 'message' => "The Learner {$student->userid} is not curretly in Primary 6 "]);
         }
 
-        if ($student && $student->id == '13' || $student && $student->id == '16') {
+        if ($student && $student->id == '13' || $student && $student->id == '14' || $student && $student->id == '15' || $student && $student->id == '16') {
             return response()->json(['status' => true, 'data' => $student]);
         }
 
