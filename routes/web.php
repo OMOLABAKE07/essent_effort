@@ -1344,6 +1344,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::get('/', [TransferPlacementAdminController::class, 'show_admin_page'])->name('index');
                 // this should get student from within the state
                 Route::post('/all', [TransferPlacementAdminController::class, 'fetch_report'])->name('all');
+                Route::post('/fetch_all_applicant_report', [TransferPlacementAdminController::class, 'fetch_all_applicant_report'])->name('fetch_all_applicant_report');
                 // Route::post('/all-outside', [TransferPlacementAdminController::class, 'fetch_report_outside'])->name('all_outside');
                 Route::put('/reverse_admission', [TransferPlacementAdminController::class, 'reverse_admission'])->name('reverse_admission');
                 Route::post('/admit_student', [TransferPlacementAdminController::class, 'admit_student'])->name('admit_student');
@@ -2840,11 +2841,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
     Route::prefix('unified_exams')->name('unified_exams.')->group(function () {
         Route::prefix('bece')->name('bece.')->group(function () {
             Route::prefix('admin')->name('admin.')->group(function () {
-                Route::prefix('setup')->name('setup.')->group(function () {
-                });
+                Route::prefix('setup')->name('setup.')->group(function () {});
 
-                Route::prefix('report')->name('report.')->group(function () {
-                });
+                Route::prefix('report')->name('report.')->group(function () {});
             });
         });
     });
