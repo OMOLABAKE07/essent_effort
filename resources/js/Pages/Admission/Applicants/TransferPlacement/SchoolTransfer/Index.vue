@@ -328,6 +328,10 @@
                           "
                         >
                           <a
+                            v-if="
+                              app.applicants.transfer_placement.status ==
+                              'approved'
+                            "
                             class="btn-shadow btn-sm btn-block btn btn-dark"
                             :href="
                               '/admission/transfer_placement/school_transfer/printform?id=' +
@@ -413,6 +417,10 @@
                             "
                           >
                             <a
+                              v-if="
+                                app.applicants.transfer_placement.status ==
+                                'approved'
+                              "
                               class="btn-shadow btn-sm btn-block btn btn-dark"
                               :href="
                                 '/admission/transfer_placement/school_transfer/printform?id=' +

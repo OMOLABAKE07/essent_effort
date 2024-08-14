@@ -357,6 +357,73 @@ class AdminController extends Controller
         return response()->json($data->paginate(40), 200);
     }
 
+
+    public function fetch_all_applicant_report(Request $request)
+    {
+        $data = Applicant::select('applicants.*')
+            ->with([
+                'transfer_placement.registration',
+                'user',
+                'admission'
+            ])
+            ->leftJoin('transfer_placements', 'transfer_placements.applicant_id', '=', 'applicants.id')
+            ->leftJoin('registrations', 'registrations.id', '=', 'transfer_placements.admitted_registration_id')
+            ->leftJoin('users', 'users.id', '=', 'applicants.user_id')
+            ->leftJoin('admissions', 'admissions.id', '=', 'applicants.admission_id')
+            ->where('applicants.is_completed', 'no');
+
+
+        $data->whereHas('admission', function ($q) use ($request) {
+            if ($request->has("school_transfer") && $request->school_transfer == true) {
+                $q->where('apptype_id', 6);
+            }
+            if ($request->has("special_placement") && $request->has("special_placement") == true) {
+                $q->where('apptype_id', 3);
+            }
+
+            if ($request->has("relocation") && $request->relocation == true) {
+                $q->where('apptype_id', 4);
+            }
+
+            if (!is_null($request->input('filters.from'))) {
+                if ($request->input('filters.from') == 'outside')
+                    $q->whereNull('prev_sch_id');
+                else
+                    $q->whereNotNull('prev_sch_id');
+            }
+        });
+        // Apply additional filters based on the request
+        if ($request->has('filters')) {
+            if (!is_null($request->input('filters.ses_id'))) {
+                $data->where('transfer_placements.admission_session_id', $request->input('filters.ses_id'));
+            }
+
+            if (!is_null($request->input('filters.school_id'))) {
+                $data->where('transfer_placements.school_id', $request->input('filters.school_id')['id']);
+            }
+
+            if (!is_null($request->input('filters.status'))) {
+                $data->where('transfer_placements.status', $request->input('filters.status'));
+            }
+
+            if (!is_null($request->input('filters.class_id'))) {
+                $class_id = $request->input('filters.class_id');
+                $data->join('class_schools', 'class_schools.id', '=', 'transfer_placements.proposed_class_id')
+                    ->join('class_descriptions', 'class_schools.class_description_id', '=', 'class_descriptions.id')
+                    ->join('class_programmes', 'class_programmes.id', '=', 'class_descriptions.class_programme_id')
+                    ->join('classes', 'classes.id', '=', 'class_programmes.classes_id')
+                    ->where('classes.id', $class_id);
+            }
+        }
+
+        // Apply sorting
+        $data->orderBy('transfer_placements.created_at', 'desc')
+            ->orderBy('transfer_placements.status', 'asc');
+
+        // Paginate and return the data
+        return response()->json($data->paginate(40), 200);
+    }
+
     // public function fetch_report_outside(Request $request)
     // {
     //     $data = TransferPlacement::with('registration')->select('*');

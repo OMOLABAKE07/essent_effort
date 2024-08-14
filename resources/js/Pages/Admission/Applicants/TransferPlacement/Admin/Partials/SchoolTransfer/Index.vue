@@ -398,6 +398,22 @@
                   </div>
                 </div>
                 <div class="col-md-2 mb-2">
+                  <div
+                    class="btn-actions-pane-right text-capitalize actions-icon-btn"
+                  >
+                    <toggle-button
+                      v-model="page_cat"
+                      @change="getChatData(page_cat)"
+                      :labels="{
+                        checked: 'Transferred',
+                        unchecked: 'All Applicant',
+                      }"
+                      :color="{ checked: '#7DCE94', unchecked: '#82C7EB' }"
+                      :width="80"
+                    />
+                  </div>
+                </div>
+                <div class="col-md-2 mb-2">
                   <div class="input-group">
                     <div class="input-group-prepend">
                       <span class="input-group-text">Search</span>
@@ -421,7 +437,7 @@
                 </div>
               </div>
 
-              <div class="row">
+              <div class="row" v-if="page_cat == 'Transferred'">
                 <div class="col-md-12">
                   <VueElementLoading
                     :active="loading"
@@ -795,10 +811,392 @@
                   </div>
                 </div>
               </div>
+              <div class="row" v-if="page_cat == 'All Applicant'">
+                <div class="col-md-12">
+                  <VueElementLoading
+                    :active="loading"
+                    spinner="line-scale"
+                    color="var(--primary)"
+                  />
+                  <div
+                    class="table-responsive"
+                    v-if="all_applicant.data.length"
+                  >
+                    <table
+                      class="table table-sm table-striped table-bordered table-hover"
+                    >
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th class="text-center">Applicant details</th>
+                          <th class="text-center">Previous school</th>
+                          <th class="text-center">Status</th>
+
+                          <th class="text-center">Transfer school</th>
+                          <th>Admitted Class</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-for="(ap, i) in all_applicant.data" :key="i">
+                          <td>{{ i + 1 }}</td>
+                          <td>
+                            <div class="widget-content p-0">
+                              <div class="widget-content-wrapper">
+                                <div class="widget-content-left mr-3">
+                                  <img
+                                    width="42"
+                                    height="50"
+                                    :src="ap.user && ap.user.image"
+                                    alt=""
+                                    class="rounded"
+                                  />
+                                </div>
+                                <div class="widget-content-left">
+                                  <div class="widget-heading">
+                                    {{
+                                      ap.user &&
+                                      ap.user.lname +
+                                        " " +
+                                        ap.user.fname +
+                                        " " +
+                                        ap.user.mname
+                                    }}
+                                  </div>
+                                  <div class="widget-subheading">
+                                    {{ ap.user && ap.user.gender }}
+                                  </div>
+                                </div>
+                                <div class="widget-content-right">
+                                  <div
+                                    class="badge badge-danger"
+                                    v-if="ap.new_learner_id == null"
+                                  >
+                                    {{ ap.learner_id }}
+                                  </div>
+                                  <div
+                                    class="badge badge-danger"
+                                    v-if="ap.new_learner_id != null"
+                                  >
+                                    {{ ap.new_learner_id }}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <p>
+                              <b>Name</b>
+                              {{ ap.prev_sch_name }}
+                            </p>
+                            <p class="mb-0">
+                              <b>Email</b>
+                              {{ ap.prev_sch_email }}
+                            </p>
+                            <p class="mb-0">
+                              <b>Phone</b>
+                              {{ ap.prev_sch_phone }}
+                            </p>
+                            <p>
+                              <b>Class name</b>
+                              {{ ap.class && ap.class.name }}
+                            </p>
+                          </td>
+
+                          <td
+                            class="text-center"
+                            style="vertical-align: middle"
+                          >
+                            {{ ap.session && ap.session.session_name }}
+                            <div
+                              :class="{
+                                'text-info':
+                                  ap.transfer_placement.status == 'pending',
+                                'text-danger':
+                                  ap.transfer_placement.status == 'declined',
+                                'text-success':
+                                  ap.transfer_placement.status == 'approved',
+                              }"
+                            >
+                              <i
+                                class="fa fa-arrow-right fa-2x mt-2 mb-2"
+                                aria-hidden="true"
+                              ></i>
+                              <!-- <i v-if="ap.status == 'declined'" class="fa fa-arrow-left fa-2x mt-2 mb-2" aria-hidden="true"></i> -->
+                              <!-- <i v-if="ap.status == 'approved'" class="fa fa-arrow-left-right"></i> -->
+                            </div>
+                            <span
+                              class="badge"
+                              :class="{
+                                'badge-info':
+                                  ap.transfer_placement.status == 'pending',
+                                'badge-danger':
+                                  ap.transfer_placement.status == 'declined',
+                                'badge-success':
+                                  ap.transfer_placement.status == 'approved',
+                              }"
+                            >
+                              {{
+                                ap.transfer_placement.status == "approved"
+                                  ? "Ministry Approved"
+                                  : ap.transfer_placement.status
+                              }}
+                            </span>
+                          </td>
+                          <td>
+                            <p>
+                              <b>Name</b>
+                              {{
+                                ap.transfer_placement.school &&
+                                ap.transfer_placement.school.school_name
+                              }}
+                            </p>
+                            <p class="mb-0">
+                              <b>Email</b>
+                              {{
+                                ap.transfer_placement.school &&
+                                ap.transfer_placement.school.school_email
+                              }}
+                            </p>
+                            <p class="mb-0">
+                              <b>Phone</b>
+                              {{
+                                ap.transfer_placement.school &&
+                                ap.transfer_placement.school.school_phone
+                              }}
+                            </p>
+                            <p>
+                              <b>Class Sought </b>
+                              {{ getClassname(ap) }}
+                            </p>
+
+                            <p class="mb-0" v-if="ap.status == 'approved'">
+                              <span class="badge badge-warning">Admitted </span>
+                            </p>
+                          </td>
+                          <td>
+                            <p>
+                              <span v-if="ap.transfer_placement.registration"
+                                >{{
+                                  ap.transfer_placement.registration
+                                    .class_school.class_description[0]
+                                    .class_programme[0].classess[0].name
+                                }}
+                                {{
+                                  ap.transfer_placement.registration
+                                    .class_school.class_description[0].name
+                                }}
+                              </span>
+                              <span
+                                class="text-danger font-weight-bold"
+                                v-if="!ap.transfer_placement.registration"
+                              >
+                                Not Placed to Class
+                              </span>
+                            </p>
+                          </td>
+                          <td>
+                            <div
+                              class="btn-actions-pane-right actions-icon-btn"
+                            >
+                              <b-dropdown
+                                toggle-class="btn-icon btn-icon-only"
+                                variant="link"
+                                right
+                              >
+                                <span slot="button-content">
+                                  <font-awesome-icon icon="th" />
+                                </span>
+
+                                <div>
+                                  <!-- <button
+                                    type="button"
+                                    tabindex="0"
+                                    class="dropdown-item"
+                                    @click="
+                                      $bvModal.show('view_result');
+                                      current = ap;
+                                    "
+                                  >
+                                    <i class="dropdown-icon lnr-inbox"></i>
+                                    <span>View applicant result</span>
+                                  </button> -->
+
+                                  <!-- <button
+                                    type="button"
+                                    tabindex="0"
+                                    class="dropdown-item"
+                                    v-if="
+                                      admin_status &&
+                                      ap.status == 'pending' &&
+                                      $page.props.auth.user.user_type_id == 1 &&
+                                      $page.props.auth.user.ministry_staff
+                                        .staff_type != 'zonal'
+                                    "
+                                    @click="
+                                      $bvModal.show('add-to-school');
+                                      current = ap;
+                                    "
+                                  >
+                                    <i class="dropdown-icon lnr-inbox"></i>
+                                    <span>Admit student</span>
+                                  </button> -->
+
+                                  <!-- <button
+                                    type="button"
+                                    tabindex="0"
+                                    class="dropdown-item"
+                                    v-if="
+                                      admin_status && ap.status == 'approved'
+                                    "
+                                    @click="
+                                      $bvModal.show('add-to-school');
+                                      current = ap;
+                                    "
+                                  >
+                                    <i class="dropdown-icon lnr-inbox"></i>
+                                    <span>Re Admit student</span>
+                                  </button> -->
+
+                                  <button
+                                    v-if="
+                                      $page.props.auth.user.user_type_id == 1 &&
+                                      has_permission(
+                                        'core.users.students.login_as'
+                                      )
+                                    "
+                                    type="button"
+                                    tabindex="0"
+                                    class="dropdown-item"
+                                    @click="doLoginAs(ap.agent)"
+                                  >
+                                    <i class="dropdown-icon lnr-inbox"></i>
+                                    <span>Login As</span>
+                                  </button>
+                                  <!-- <inertia-link
+                                    v-if="
+                                      ap.form_submit_status == 'completed' &&
+                                      $page.props.auth.user.user_type_id == 1
+                                    "
+                                    class="dropdown-item"
+                                    :href="
+                                      '/admission/transfer_placement/school_transfer/form/' +
+                                      ap.id
+                                    "
+                                  >
+                                    <i class="dropdown-icon lnr-inbox"></i>
+                                    <span> Edit Form</span>
+                                  </inertia-link> -->
+
+                                  <!-- <button
+                                    v-if="
+                                      admin_status &&
+                                      $page.props.auth.user.user_type_id == 1 &&
+                                      $page.props.auth.user.ministry_staff
+                                        .staff_type != 'zonal'
+                                    "
+                                    type="button"
+                                    tabindex="0"
+                                    class="dropdown-item"
+                                    @click="reverseApplicantAdmission(ap.id)"
+                                  >
+                                    <i class="dropdown-icon lnr-inbox"></i>
+                                    <span>Reverse Admission</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    tabindex="0"
+                                    class="dropdown-item"
+                                    v-if="
+                                      (admin_status &&
+                                        ap.status == 'pending') ||
+                                      ap.status == 'declined'
+                                    "
+                                    @click="changeStatus(ap.id, 'declined')"
+                                  >
+                                    <i class="dropdown-icon lnr-inbox"></i>
+                                    <span>Decline</span>
+                                  </button> -->
+                                </div>
+                                <!-- <div>
+                                  <button
+                                    type="button"
+                                    v-if="
+                                      !admin_status &&
+                                      ap.transfer_placement.registration ==
+                                        null &&
+                                      ap.status == 'approved'
+                                    "
+                                    tabindex="0"
+                                    class="dropdown-item"
+                                    @click="
+                                      current = ap;
+                                      $bvModal.show('add-to-class');
+                                    "
+                                  >
+                                    <i class="dropdown-icon lnr-inbox"></i>
+                                    <span>Add to class arm</span>
+                                  </button>
+                                </div>
+                                <div>
+                                  <button
+                                    type="button"
+                                    v-if="
+                                      !(
+                                        !admin_status &&
+                                        ap.transfer_placement.registration ==
+                                          null &&
+                                        ap.status == 'approved'
+                                      )
+                                    "
+                                    tabindex="0"
+                                    class="dropdown-item"
+                                    @click="
+                                      current = ap;
+                                      $bvModal.show('add-to-class');
+                                    "
+                                  >
+                                    <i class="dropdown-icon lnr-inbox"></i>
+                                    <span>Re Add to class arm</span>
+                                  </button>
+                                </div> -->
+                                <!-- <div>
+                                  <button
+                                    type="button"
+                                    v-if="!ap.transfer_placement.registration"
+                                    tabindex="0"
+                                    class="dropdown-item"
+                                    @click="
+                                      setCurrentStudent(ap);
+                                      $bvModal.show('change-addmission');
+                                    "
+                                  >
+                                    <i class="dropdown-icon lnr-inbox"></i>
+                                    <span>Change Addmission</span>
+                                  </button>
+                                </div> -->
+                              </b-dropdown>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="alert alert-info shadow-sm" v-else>
+                    <h4>No records found</h4>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="card-footer">
+            <div class="card-footer" v-if="page_cat == 'Transferred'">
               <pagination
                 :links="school_transfer.links"
+                v-on:fetchDataFrom="getNextPage($event)"
+              ></pagination>
+            </div>
+            <div class="card-footer" v-if="page_cat == 'All Applicant'">
+              <pagination
+                :links="all_applicant.links"
                 v-on:fetchDataFrom="getNextPage($event)"
               ></pagination>
             </div>
@@ -869,6 +1267,7 @@ import VueElementLoading from "vue-element-loading";
 import vSelect from "vue-select";
 import Pagination from "@/Layout/Components/Pagination";
 import { library } from "@fortawesome/fontawesome-svg-core";
+import { ToggleButton } from "vue-js-toggle-button";
 
 import {
   faTrashAlt,
@@ -900,6 +1299,7 @@ export default {
     "v-select": vSelect,
     AddtoClass,
     ChangeAddmission,
+    ToggleButton,
   },
   data() {
     return {
@@ -908,6 +1308,7 @@ export default {
       icon: "pe-7s-user icon-gradient bg-tempting-azure",
       current_min_staff: null,
       school_transfer: { data: {} },
+      all_applicant: { data: {} },
       user_types: {},
       current: {},
       filters: {},
@@ -939,6 +1340,7 @@ export default {
       showLga: false,
       admission: {},
       payload: {},
+      page_cat: "",
     };
   },
   methods: {
@@ -995,6 +1397,26 @@ export default {
         .then((res) => {
           this.school_transfer = res.data;
           console.log(this.school_transfer);
+        })
+        .catch((err) => {})
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+    getPaginatedSchoolTRansferAllApplicant(filters = null, url = false) {
+      this.loading = true;
+      let uri = url
+        ? url
+        : route(
+            "admission.transfer_placement.admin_report.fetch_all_applicant_report"
+          );
+      axios
+        .post(uri, { filters: this.filters, school_transfer: true })
+        .then((res) => {
+          this.all_applicant = res.data;
+
+          // this.school_transfer = res.data;
+          // console.log(this.school_transfer);
         })
         .catch((err) => {})
         .finally(() => {
@@ -1114,11 +1536,25 @@ export default {
         }
       });
     },
+    getChatData(page_cat) {
+      if (page_cat != null) {
+        if (page_cat == true) {
+          this.page_cat = "Transferred";
+          page_cat = "Transferred";
+          this.getPaginatedSchoolTRansfer(this.filter);
+        } else {
+          this.page_cat = "All Applicant";
+          page_cat = "All Applicant";
+          this.getPaginatedSchoolTRansferAllApplicant(this.filter);
+        }
+      }
+    },
 
     // method to get the next page of items
     getNextPage(k) {
       this.currentLink = k;
       this.getPaginatedSchoolTRansfer(this.filter, k);
+      this.getPaginatedSchoolTRansferAllApplicant(this.filter, k);
     },
     setCurrentUser(user) {
       this.current_min_staff = user;
@@ -1220,6 +1656,7 @@ export default {
     },
     showSchoolInfo(data) {
       this.getPaginatedSchoolTRansfer(this.filters);
+      this.getPaginatedSchoolTRansferAllApplicant(this.filters);
       this.getAnalytics(this.filters);
     },
   },
@@ -1242,6 +1679,7 @@ export default {
     this.getPaginatedSchoolTRansfer();
     this.fetchMoestLgas();
     this.getAnalytics();
+    this.page_cat = "Transferred";
   },
 };
 </script>
