@@ -24,9 +24,7 @@ use Illuminate\Support\Facades\Response;
 
 class PlacementController extends Controller
 {
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     /**
      * Render the setup page
@@ -289,7 +287,7 @@ class PlacementController extends Controller
         $admission = $adm->first();
 
         $school = School::with(['catchmentBeceSeconadrySchools'])
-            ->whereIn('school_type_id', [2, 4])
+            ->whereIn('school_type_id', [2, 4, 5])
             ->select('schools.*');
 
         if ($request->has('filters')) {
