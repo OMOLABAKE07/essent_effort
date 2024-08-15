@@ -902,7 +902,7 @@ class StudentLessonNoteController extends Controller
     }
 
 
-    public function getSubjectLesson($sub_id,)
+    public function getSubjectLesson($sub_id)
     {
         // dd($sub_id);
         $user = Auth::user(); // Get the authenticated user
