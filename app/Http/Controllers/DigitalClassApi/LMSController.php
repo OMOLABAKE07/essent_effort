@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\ClassProgramme;
 use App\Models\ForumChat;
 use App\Models\LessonNote;
-use App\Models\LessonNoteRating;
 use App\Models\LessonNoteVisit;
 use App\Models\Quiz;
 use App\Models\QuizAnalytic;
@@ -716,14 +715,9 @@ class LMSController extends Controller
 
         $week_id = $request->input('week_id');
         $user_id = $request->input('user_id');
-        $active_session_term = $request->input('active_session_term');
         $term_id = $request->input('term_id');
+        $class_prog_id = $request->input('class_prog_id');
 
-        $registrations = DB::table('registrations')
-            ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term])
-            ->first();
-
-        if ($registrations) {
             $quiz = Quiz::join('scheme_of_works as sw', 'quizzes.scheme_of_work_id', '=', 'sw.id')
                 ->join('lesson_notes as ln', 'ln.scheme_of_work_id', 'sw.id')
                 ->join('subjects as su', 'sw.subject_id', '=', 'su.id')
@@ -735,7 +729,7 @@ class LMSController extends Controller
                 // ->rightJoin('quiz_answers as qa', 'qa.quiz_question_id', '=', 'qq.id')
                 ->select('quizzes.*', 'su.subject_name', 'sw.id as scheme_of_work_id', 'ln.id as lesson_id', 'sw.week_id')
                 ->where('sw.week_id', $week_id)
-                ->where('cs.id', $registrations->class_school_id)
+                ->where('sw.class_programme_id', $class_prog_id,)
                 ->where('sw.term_id', $term_id)
                 ->groupBY('su.id', 'sw.id')
                 ->get();
@@ -781,7 +775,6 @@ class LMSController extends Controller
                 'quizQuestion' => $data3,
                 'week_id' => $week_id,
             ], 200);
-        }
     }
 
 
