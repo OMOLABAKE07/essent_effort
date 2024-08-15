@@ -766,6 +766,8 @@ class TechnicalScreeningTestController extends Controller
                             'tvet_applicant_id' => $applicant->id
                         ]);
 
+                        
+
                         return response()->json(['status' => true, 'message' => "Application Created"]);
                     } else {
                         $user = User::where(['lname' => $request->lname, 'fname' => $request->fname, 'mname' => $request->mname, 'sex' => $request->gender, 'dob' => $request->dob, 'user_type_id' => 4])->first();
