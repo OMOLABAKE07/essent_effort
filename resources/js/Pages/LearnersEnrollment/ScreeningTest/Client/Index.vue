@@ -195,10 +195,7 @@
                             " class="btn btn-info btn-sm" target="tabs">
                             Print Form
                           </a>
-                          <!-- Temporary comment -->
-
-
-                          <!-- <a
+                          <a
                             v-if="app.form_submit_status == 'pending'"
                             target="tabs"
                             :href="
@@ -209,7 +206,7 @@
                             "
                             class="btn btn-primary btn-sm"
                             >Complete Form</a
-                          > -->
+                          >
                           <button v-if="
                               app.form_submit_status == 'submitted' &&
                               app.admission.apply_status == 'active'
