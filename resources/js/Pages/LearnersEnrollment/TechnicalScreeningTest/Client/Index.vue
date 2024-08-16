@@ -266,6 +266,7 @@
                           >
                             Print Form
                           </a>
+                          <!-- Temporary comment -->
 
                           <a
                             v-if="app.form_submit_status == 'pending'"
