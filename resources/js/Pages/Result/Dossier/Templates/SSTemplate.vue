@@ -4,7 +4,8 @@
       class="card"
       v-if="
         js_result.spa_publish == 'yes' &&
-        js_result.head_of_school_publish == 'yes'
+        js_result.head_of_school_publish == 'yes' &&
+        (result_payment != null || multiple_result_payment.length > 0)
       "
     >
       <!--<div class="card">-->
@@ -2195,12 +2196,14 @@
         </div>
       </vue-easy-print>
     </div>
+
     <div
       class="row"
       v-if="
         type != 'no-header' &&
         (js_result.spa_publish != 'yes' ||
-          js_result.head_of_school_publish != 'yes')
+          js_result.head_of_school_publish != 'yes' ||
+          result_payment == null)
       "
     >
       <div class="col-sm-12" v-if="js_result.spa_publish != 'yes'">
@@ -2221,7 +2224,60 @@
           </p>
         </div>
       </div>
+
+      <div class="col-sm-12" v-if="result_payment == null">
+        <div class="alert alert-warning">
+          <h3>Result Payment Notification</h3>
+          <p>
+            The student must pay the result payment fee
+            <button
+              class="btn btn-dark"
+              style="position: absolute !important; right: 10px !important"
+              @click="$bvModal.show('print-bece-dossier2')"
+            >
+              <i class="dropdown-icon lnr-inbox"></i>
+              Pay Now
+            </button>
+          </p>
+        </div>
+      </div>
     </div>
+    <b-modal
+      id="print-bece-dossier2"
+      size="md"
+      hide-footer
+      title="Print Bece Result"
+    >
+      <form @submit.prevent="makePayment">
+        <div class="card">
+          <div class="card-body">
+            <div class="col-md-12 mb-2">
+              <div class="alert alert-warning">
+                <h5><strong>NOTE</strong> This is a paid service</h5>
+                <p>
+                  You are required to pay a sum
+                  <strong>₦{{ check_amount && check_amount.amount }}</strong>
+                  per applicant.
+                </p>
+                <p>click Proceed to Payment to begin process.</p>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-block btn-primary">
+              Proceed to Payment
+            </button>
+            <div class="d-block text-right card-footer col-md-12">
+              <button
+                type="button"
+                class="mr-2 btn btn-link btn-sm"
+                @click="closeMeTwo"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </b-modal>
   </div>
 </template>
 
@@ -2234,10 +2290,20 @@ export default {
       title: "Student Reportsheet",
     };
   },
-  props: {
-    registration_id: Number,
-    type: String,
-  },
+  // props: {
+  //   registration_id: Number,
+  //   type: String,
+  // },
+  props: [
+    "registration_id",
+    "type",
+    "result_payment",
+    "check_amount",
+    "user_id",
+    "session_term_id",
+    "multiple_result_payment",
+  ],
+
   data() {
     return {
       js_result: {
@@ -2251,6 +2317,8 @@ export default {
       nextclassname: "",
       current: {},
       days_present: "",
+      payment_status: "",
+      refresh_key: 0,
     };
   },
   components: {
@@ -2292,6 +2360,9 @@ export default {
           this.myKey;
         });
     },
+    closeMeTwo() {
+      this.my_modal.hide("bece-transaction-history");
+    },
     async getnextclass(classname, divisionId) {
       this.loading = true;
       await axios
@@ -2331,6 +2402,65 @@ export default {
         .finally(() => {
           this.loading = false;
         });
+    },
+    makePayment() {
+      axios
+        .post(route("result.client.dossier.create_transaction"), {
+          user_id: this.user_id,
+          session_term_id: this.session_term_id,
+        })
+        .then((res) => {
+          this.payWithAutocredit(res.data, this);
+        })
+        .catch((err) => {
+          // this.$swal("Error", err.response.data.message, "error");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+    payWithAutocredit($data, $this) {
+      let request_id = $data.request_id;
+
+      let handler = PayDirect.invoice({
+        public_key: $data.public_key,
+        order_id: request_id,
+        customer: {
+          first_name: $data.customer_fname,
+          last_name: $data.customer_lname,
+          email: $data.customer_email,
+          phone: "" + $data.customer_phone + "",
+        },
+        due_date: "12/30/2016",
+        fee_bearer: "merchant",
+
+        items: [
+          {
+            item: "Result Payment",
+            unit_cost: $data.amount,
+            revenue_head_code: "REV_184745082686",
+          },
+        ],
+        callback: function (response) {
+          $this.loading = true;
+          axios
+            .post("result/client/dossiercallback-autocredit", {
+              request_id: request_id,
+            })
+            .then((res) => {
+              toastr["success"]("Payment  updated Successfully", "Success");
+              $this.preview_bece_result();
+            })
+            .catch((err) => {})
+            .finally(() => {
+              $this.loading = false;
+            });
+        },
+        onClose: function () {
+          location.reload();
+        },
+      });
+      handler.openIframe();
     },
   },
   mounted() {
