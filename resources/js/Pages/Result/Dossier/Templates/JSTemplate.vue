@@ -689,6 +689,22 @@
           result_payment == null)
       "
     >
+      <div class="col-sm-12" v-if="result_payment == null">
+        <div class="alert alert-info">
+          <h3>Result Payment Notification</h3>
+          <p>
+            The student must pay the result payment fee
+            <button
+              class="btn btn-dark"
+              style="position: absolute !important; right: 10px !important"
+              @click="$bvModal.show('print-bece-dossier2')"
+            >
+              <i class="dropdown-icon lnr-inbox"></i>
+              Pay Now
+            </button>
+          </p>
+        </div>
+      </div>
       <div class="col-sm-12" v-if="js_result.spa_publish != 'yes'">
         <div class="alert alert-warning">
           <h3>SPA Approval Notification</h3>
@@ -707,23 +723,43 @@
           </p>
         </div>
       </div>
-      <div class="col-sm-12" v-if="result_payment == null">
-        <div class="alert alert-warning">
-          <h3>Result Payment Notification</h3>
-          <p>
-            The student must pay the result payment fee
-            <button
-              class="btn btn-dark"
-              style="position: absolute !important; right: 10px !important"
-              @click="$bvModal.show('print-bece-dossier2')"
-            >
-              <i class="dropdown-icon lnr-inbox"></i>
-              Pay Now
-            </button>
-          </p>
-        </div>
-      </div>
     </div>
+    <b-modal
+      id="print-bece-dossier2"
+      size="md"
+      hide-footer
+      title="Result Payment Fee"
+    >
+      <form @submit.prevent="makePayment">
+        <div class="card">
+          <div class="card-body">
+            <div class="col-md-12 mb-2">
+              <div class="alert alert-warning">
+                <h5><strong>NOTE</strong> This is a paid service</h5>
+                <p>
+                  You are required to pay a sum
+                  <strong>₦{{ check_amount && check_amount.amount }}</strong>
+                  per applicant.
+                </p>
+                <p>click Proceed to Payment to begin process.</p>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-block btn-primary">
+              Proceed to Payment
+            </button>
+            <div class="d-block text-right card-footer col-md-12">
+              <button
+                type="button"
+                class="mr-2 btn btn-link btn-sm"
+                @click="closeMeTwo"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </b-modal>
   </div>
 </template>
 
@@ -873,13 +909,13 @@ export default {
           {
             item: "Result Payment",
             unit_cost: $data.amount,
-            revenue_head_code: "REV_184745082686",
+            revenue_head_code: $data.school_rev_code,
           },
         ],
         callback: function (response) {
           $this.loading = true;
           axios
-            .post("result/client/dossiercallback-autocredit", {
+            .post("result/client/dossier/callback-autocredit", {
               request_id: request_id,
             })
             .then((res) => {

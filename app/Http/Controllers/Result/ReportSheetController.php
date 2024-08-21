@@ -2051,11 +2051,12 @@ class ReportSheetController extends Controller
 
         $result_payment = ResultPayment::where('result_payments.session_term_id', $request->session_term_id)
             ->join('payment_schedules as ps', 'ps.id', 'result_payments.payment_schedule_id')
+            ->join('payment_revenues as pv', 'pv.id', 'ps.revenue_id')
             ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
-            ->select('ps.amount as amount', 'ps.session_term_id', 'ps.id as payment_schedule_id')
+            ->select('ps.amount as amount', 'ps.session_term_id', 'ps.id as payment_schedule_id', 'pv.revenue_code')
             ->where('pn.code', 'res_pay_fee')
             ->first();
-
+        // dd($result_payment->revenue_code);
 
 
         if (empty($result_payment)) {
@@ -2087,6 +2088,7 @@ class ReportSheetController extends Controller
         $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
         $data['customer_id'] = $user_id->id;
         $data['amount'] = $amount;
+        $data['school_rev_code'] = $result_payment->revenue_code;
         $data['customer_fname'] = preg_replace('/[^A-Za-z]+/u', '', $userInfo->fname);
         $data['customer_lname'] = preg_replace('/[^A-Za-z]+/u', '', $userInfo->lname);
         $data['pay_type'] = 'bece_dossier_fee' . preg_replace('/[^A-Za-z]+/u', '', $userInfo->lname) . "|" . preg_replace('/[^A-Za-z]+/', '', $userInfo->fname) . "|" . $amount;

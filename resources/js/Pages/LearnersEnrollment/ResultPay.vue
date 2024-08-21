@@ -99,14 +99,14 @@ export default {
           {
             item: "Result Payment",
             unit_cost: $data.amount,
-            revenue_head_code: "REV_184745082686",
+            revenue_head_code: $data.school_rev_code,
             // revenue_head_code: "REV_184745082686",
           },
         ],
         callback: function (response) {
           $this.loading = true;
           axios
-            .post("result/client/dossiercallback-autocredit", {
+            .post("result/client/dossier/callback-autocredit", {
               request_id: request_id,
             })
             .then((res) => {
