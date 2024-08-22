@@ -2360,7 +2360,7 @@ export default {
         });
     },
     closeMeTwo() {
-      this.my_modal.hide("bece-transaction-history");
+      this.$bvModal.hide("print-bece-dossier2");
     },
     async getnextclass(classname, divisionId) {
       this.loading = true;

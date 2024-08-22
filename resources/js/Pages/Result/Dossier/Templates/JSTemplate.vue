@@ -806,6 +806,9 @@ export default {
       this.myKey = 0;
       this.$refs.easyPrint.print();
     },
+    closeMeTwo() {
+      this.$bvModal.hide('print-bece-dossier2');
+    },
     async getResultData() {
       await axios
         .get(
