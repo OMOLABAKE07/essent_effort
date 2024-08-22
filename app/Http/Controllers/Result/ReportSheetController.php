@@ -727,6 +727,13 @@ class ReportSheetController extends Controller
                 'ps.amount as amount'
             );
 
+        $totalPaidCount = NewTransaction::join('payment_schedules as ps', 'new_transactions.payment_schedule_id', 'ps.id')
+            ->join('result_payments as rp', 'new_transactions.payment_schedule_id', 'rp.payment_schedule_id')
+            ->where('new_transactions.status', '=', 'approved')
+            ->where('rp.session_term_id', $request->input('filters.session_term_id'))
+            ->count();
+
+
         $user = User::join('teachers as tch', 'tch.user_id', 'users.id')
             ->where('tch.user_id', Auth::user()->id)
             ->first();
@@ -763,8 +770,8 @@ class ReportSheetController extends Controller
             }
         }
         $payment = ResultPayment::with('payment_schedule')->where('session_term_id', $request->input('filters.session_term_id'))->first();
-
-        return response()->json(['status' => true, 'data' => $data->paginate(50), 'payment' => $payment]);
+        $student_count = $data->count();
+        return response()->json(['status' => true, 'data' => $data->paginate(100), 'payment' => $payment, 'student_count' =>   $student_count, 'totalPaidCount' => $totalPaidCount]);
     }
 
     //  fetch students for comments

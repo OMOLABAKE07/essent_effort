@@ -30,6 +30,11 @@
               }/${filters.session_term_id}`"
             >
               <i class="fa fa-print mr-2"></i> View / Print Class Dossier
+              <span
+                class="badge bg-success font-weight-bold"
+                style="font-size: 14px !important"
+                >{{ totalPaidCount }}</span
+              >
             </a>
           </div>
         </div>
@@ -37,8 +42,8 @@
 
       <div class="card-body mt-1">
         <div class="row">
-          <div class="col-md-8"></div>
-          <div class="col-md-4">
+          <div class="col-md-6"></div>
+          <div class="col-md-6">
             <div
               class="alert alert-info"
               v-if="
@@ -47,22 +52,47 @@
                 calculateSelected.length > 0
               "
             >
-              <div class="col-md-12">
-                For The Selected Student Bulk Payment You will Pay the Sum Of
-                <strong
-                  >₦{{
-                    (
-                      payment.payment_schedule.amount * calculateSelected.length
-                    ).toLocaleString()
-                  }}</strong
-                >
-                ({{ payment.payment_schedule.payment_name.name }})
-                <button
-                  class="btn btn-primary btn-sm mt-1 mb-2"
-                  @click="makePayment(payment)"
-                >
-                  Make Payment
-                </button>
+              <div class="row">
+                <div class="col-md-8">
+                  <span style="font-size: 14px">
+                    You have Selected
+                    <span
+                      class="font-weight-bold"
+                      style="font-size: 14px !important"
+                      >{{ calculateSelected.length }}</span
+                    >
+                    Student out of
+                    <span
+                      class="font-weight-bold"
+                      style="font-size: 14px !important"
+                      >{{ TotalUnpaid }}</span
+                    >. You are required to Pay the ({{
+                      payment.payment_schedule.payment_name.name
+                    }})</span
+                  >
+                </div>
+                <div class="col-md-4">
+                  <div class="btn btn-info">
+                    <strong
+                      >₦
+                      {{
+                        (
+                          payment.payment_schedule.amount *
+                          calculateSelected.length
+                        ).toLocaleString()
+                      }}</strong
+                    >
+                  </div>
+
+                  <div>
+                    <button
+                      class="btn btn-primary btn-sm mt-1 mb-2"
+                      @click="makePayment(payment)"
+                    >
+                      Make Payment
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -490,6 +520,9 @@ export default {
       existing_paid_student_data: [],
       calculateSelected: [],
       payment: {},
+      total_student: 0,
+      totalPaidCount: 0,
+      TotalUnpaid: [],
     };
   },
   methods: {
@@ -510,7 +543,16 @@ export default {
           this.students = res.data.data;
           this.payment = res.data.payment;
 
-          console.log(this.payment, 412);
+          this.total_student = res.data.student_count;
+          this.totalPaidCount = res.data.totalPaidCount;
+
+          var TotalUnpaid = [];
+          console.log(this.students);
+
+          this.students.data.forEach(function (applicant) {
+            if (applicant.is_paid == 0) TotalUnpaid.push(applicant.user_id);
+          });
+          this.TotalUnpaid = TotalUnpaid.length;
         })
         .catch((err) => {
           this.loading = false;
