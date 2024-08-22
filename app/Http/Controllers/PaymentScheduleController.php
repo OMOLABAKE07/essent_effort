@@ -18,6 +18,30 @@ class PaymentScheduleController extends Controller
         return  PaymentSchedule::all();
     }
 
+    public function toggleStatus($id, Request $request)
+    {
+        // Find the payment schedule by ID
+        $schedule = PaymentSchedule::find($id);
+
+        if (!$schedule) {
+            return response()->json([
+                'message' => 'Payment schedule not found.',
+            ], 404);
+        }
+
+        $validatedData = $request->validate([
+            'status' => 'required|in:active,inactive',
+        ]);
+
+        $schedule->status = $validatedData['status'];
+        $schedule->save();
+
+        return response()->json([
+            'message' => 'Payment schedule status updated successfully.',
+            'status' => $schedule->status,
+        ]);
+    }
+
     public function create_payment_schedule(Request $request)
     {
 
