@@ -692,17 +692,25 @@
       <div class="col-sm-12" v-if="result_payment == null">
         <div class="alert alert-info">
           <h3>Result Payment Notification</h3>
-          <p>
-            The student must pay the result payment fee
-            <button
-              class="btn btn-dark"
-              style="position: absolute !important; right: 10px !important"
-              @click="$bvModal.show('print-bece-dossier2')"
-            >
-              <i class="dropdown-icon lnr-inbox"></i>
-              Pay Now
-            </button>
-          </p>
+          <div>The student must pay the result payment fee</div>
+          <div class="d-flex text-right justify-content-end">
+            <div class="mr-auto">
+              <button
+                class="btn btn-dark"
+                @click="$bvModal.show('print-bece-dossier2')"
+              >
+                <i class="dropdown-icon lnr-inbox"></i>
+                Pay Now
+              </button>
+              <button
+                class="btn btn-dark"
+                @click="$bvModal.show('transaction-history')"
+              >
+                <i class="dropdown-icon lnr-inbox"></i>
+                Payment History
+              </button>
+            </div>
+          </div>
         </div>
       </div>
       <div class="col-sm-12" v-if="js_result.spa_publish != 'yes'">
@@ -760,12 +768,26 @@
         </div>
       </form>
     </b-modal>
+    <b-modal
+      id="transaction-history"
+      size="xl"
+      hide-footer
+      title="Transaction History"
+    >
+      <PayHistory
+        :my_modal="this.$bvModal"
+        :user_id="user_id"
+        :session_term_id="session_term_id"
+      />
+    </b-modal>
   </div>
 </template>
 
 <script>
 import PrintHeader from "@/Pages/Result/Reportsheet/ResultTemplates/Partials/PrintHeaderInfo";
 import vueEasyPrint from "vue-easy-print";
+import PayHistory from "./PayHistory";
+
 export default {
   metaInfo() {
     return {
@@ -800,6 +822,7 @@ export default {
   components: {
     PrintHeader,
     "vue-easy-print": vueEasyPrint,
+    PayHistory,
   },
   methods: {
     printDemo() {
@@ -807,7 +830,7 @@ export default {
       this.$refs.easyPrint.print();
     },
     closeMeTwo() {
-      this.$bvModal.hide('print-bece-dossier2');
+      this.$bvModal.hide("print-bece-dossier2");
     },
     async getResultData() {
       await axios

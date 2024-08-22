@@ -475,12 +475,7 @@
     <!-- END create Application modal -->
     <!-- create Application modal -->
 
-    <b-modal
-      id="apply"
-      size="md"
-      hide-footer
-      title="Apply for School Transfer ."
-    >
+    <b-modal id="apply" size="md" hide-footer title="Apply for School Transfer">
       <form @submit.prevent="makePayment">
         <div class="card">
           <div class="card-body">
