@@ -1914,6 +1914,7 @@ class PlacementController extends Controller
     {
         // return $admission_id;
         $adm = Admission::without(['admissionSchoolCutoff'])->where('id', $admission_id)->first();
+        // $sessionTermId = $adm->reg_session_term;
         // insert primary 6 student in the placement quota table
 
         $totPrimarySchool = DB::select("SELECT schools.id, COUNT(r.user_id) as studentCount FROM `registrations` r
@@ -1922,7 +1923,8 @@ class PlacementController extends Controller
                     JOIN class_descriptions as cd ON cd.id = cs.class_description_id
                     JOIN class_programmes as cp ON cp.id = cd.class_programme_id
                     WHERE school_category = 'public' AND cp.classes_id = 10 AND school_type_id = 1 AND r.session_term_id = ?
-                    GROUP BY r.school_id", [$adm->reg_session_term - 1]);
+                    GROUP BY r.school_id", [$adm->reg_session_term]);
+        // GROUP BY r.school_id", [$adm->reg_session_term - 1]);
         foreach ($totPrimarySchool as  $value) {
             PlacementQuota::updateOrCreate(['school_id' => $value->id,  'session_id' => $adm->session_id], ['quota' => $value->studentCount]);
         }
