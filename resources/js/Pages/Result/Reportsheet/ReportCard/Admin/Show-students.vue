@@ -36,6 +36,13 @@
                 >{{ totalPaidCount }}</span
               >
             </a>
+            <button
+              class="btn btn-dark"
+              @click="$bvModal.show('transaction-history')"
+            >
+              <i class="dropdown-icon lnr-inbox"></i>
+              Payment History
+            </button>
           </div>
         </div>
       </div>
@@ -439,6 +446,17 @@
         ></pagination>
       </div>
     </div>
+    <b-modal
+      id="transaction-history"
+      size="xl"
+      hide-footer
+      title="Transaction History"
+    >
+      <PayHistory
+        :my_modal="this.$bvModal"
+        :session_term_id="filters.session_term_id"
+      />
+    </b-modal>
     <!-- </div> -->
   </div>
 </template>
@@ -450,6 +468,8 @@ import swal from "sweetalert";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
 import Spinner from "vue-spinkit";
+import PayHistory from "./PayHistory";
+
 import {
   faTrashAlt,
   faCheck,
@@ -478,6 +498,7 @@ export default {
     "font-awesome-icon": FontAwesomeIcon,
     Spinner,
     VueElementLoading,
+    PayHistory,
   },
   metaInfo() {
     return {

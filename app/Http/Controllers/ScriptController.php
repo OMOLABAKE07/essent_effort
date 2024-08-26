@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
+use Mpdf\Tag\Tr;
 use Spatie\Permission\Models\Role;
 
 class ScriptController extends Controller
@@ -76,6 +77,7 @@ class ScriptController extends Controller
             'password' => bcrypt(12345678),
             'user_type_id' => 4
         ]);
+
 
 
         if (!$user) {
@@ -715,10 +717,24 @@ class ScriptController extends Controller
 
         $csvFileName = 'users_data.csv';
         $csvHeaders = [
-            'OG Number', 'Fullname', 'Email', 'Gender', 'Category Choice',
-            'lga', 'Minor Subject', 'Major Subject', 'Years of Experience', 'Sch_attended_1', 'Qualification_1', 'Subject_1',
-            'Sch_attended_2', 'Qualification_2', 'Subject_2',
-            'Sch_attended_3', 'Qualification_3', 'Subject_3'
+            'OG Number',
+            'Fullname',
+            'Email',
+            'Gender',
+            'Category Choice',
+            'lga',
+            'Minor Subject',
+            'Major Subject',
+            'Years of Experience',
+            'Sch_attended_1',
+            'Qualification_1',
+            'Subject_1',
+            'Sch_attended_2',
+            'Qualification_2',
+            'Subject_2',
+            'Sch_attended_3',
+            'Qualification_3',
+            'Subject_3'
         ];
 
         $subjects = Subject::select('id', 'subject_code', 'subject_name')->get();
@@ -741,9 +757,14 @@ class ScriptController extends Controller
             fputcsv($file, [
                 $user->userid,
                 $user->lname . ' ' . $user->fname . ' ' . $user->mname,
-                $user->email, $user->sex, $user->teach_qualification->category_choice ?? null,
-                $user->lga->lganame ?? null, getSubjectName($subjects, $user->teach_qualification->major_subject_id),
-                getSubjectName($subjects, $user->teach_qualification->minor_subject_id), $user->teach_qualification->years_of_experience ?? null, ...$temp_arr
+                $user->email,
+                $user->sex,
+                $user->teach_qualification->category_choice ?? null,
+                $user->lga->lganame ?? null,
+                getSubjectName($subjects, $user->teach_qualification->major_subject_id),
+                getSubjectName($subjects, $user->teach_qualification->minor_subject_id),
+                $user->teach_qualification->years_of_experience ?? null,
+                ...$temp_arr
             ]);
 
             DB::table('users')
