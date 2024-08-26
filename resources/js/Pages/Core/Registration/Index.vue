@@ -274,10 +274,9 @@
                         <td>
                           <input
                             type="checkbox"
-                            v-model="selected"
-                            number
+                            v-model="filters.to_be_repeated"
                             :name="'check' + index"
-                            :value="stu.id"
+                            :value="stu.user_id"
                             @change="calcSelected"
                           />
                         </td>
@@ -649,7 +648,9 @@ export default {
       students: { data: [] },
       user_types: {},
       current: {},
-      filters: {},
+      filters: {
+        to_be_repeated: [],
+      },
       school_id: this.$page.props.auth.school.id,
       school_type: {},
       session_term: {},
@@ -668,32 +669,12 @@ export default {
       curr: {},
       showStatus: false,
       selected: [],
-      selectAll: [],
     };
   },
-  computed: {
-    selectAll: {
-      get: function () {
-        return this.students.data
-          ? this.selected.length == this.students.data.length
-          : false;
-      },
-      set: function (value) {
-        var selected = [];
-        if (value) {
-          this.students.data.forEach(function (applicant) {
-            if (applicant.is_paid == 0) selected.push(applicant.user_id);
-          });
-        }
-        this.selected = selected;
-      },
-    },
-  },
+
   methods: {
     calcSelected() {
-      this.calculateSelected = this.selected;
-
-      console.log(this.calculateSelected, this.calculateSelected.length, 4555);
+      this.calculateSelected = this.filters.to_be_repeated;
     },
 
     check() {
@@ -1126,7 +1107,26 @@ export default {
       });
     },
   },
-  computed: {},
+  computed: {
+    selectAll: {
+      get() {
+        return this.students.data && this.students.data.length > 0
+          ? this.filters.to_be_repeated.length === this.students.data.length
+          : false;
+      },
+      set(value) {
+        if (value) {
+          this.filters.to_be_repeated = this.students.data.map(
+            (student) => student.user_id
+          );
+          console.log(this.filters.to_be_repeated, 565665);
+        } else {
+          this.filters.to_be_repeated = [];
+        }
+      },
+    },
+  },
+
   mounted() {
     this.getNonPaginatedRegisteredStudents(this.filters);
     this.getSchoolProgrammes();
