@@ -21,6 +21,7 @@ use App\Models\ScreeningTestApplicantPlacement;
 use App\Models\ScreeningTestApplicant;
 use App\Models\StaffTransfer;
 use App\Models\TeacherSchool;
+use App\Models\TransferPlacement;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Hash;
@@ -68,6 +69,9 @@ class ScriptController extends Controller
         if (is_null($applicant)) {
             return response()->json(['message' => 'Applicant Not Exist'], 500);
         }
+        $update_transfer_placement = TransferPlacement::where('applicant_id', $applicant->id)
+            ->update(['new_learner_id' => null]);
+
 
         $user = User::create([
             'fname' => $request->fname,
@@ -76,6 +80,7 @@ class ScriptController extends Controller
             'password' => bcrypt(12345678),
             'user_type_id' => 4
         ]);
+
 
 
         if (!$user) {
@@ -715,10 +720,24 @@ class ScriptController extends Controller
 
         $csvFileName = 'users_data.csv';
         $csvHeaders = [
-            'OG Number', 'Fullname', 'Email', 'Gender', 'Category Choice',
-            'lga', 'Minor Subject', 'Major Subject', 'Years of Experience', 'Sch_attended_1', 'Qualification_1', 'Subject_1',
-            'Sch_attended_2', 'Qualification_2', 'Subject_2',
-            'Sch_attended_3', 'Qualification_3', 'Subject_3'
+            'OG Number',
+            'Fullname',
+            'Email',
+            'Gender',
+            'Category Choice',
+            'lga',
+            'Minor Subject',
+            'Major Subject',
+            'Years of Experience',
+            'Sch_attended_1',
+            'Qualification_1',
+            'Subject_1',
+            'Sch_attended_2',
+            'Qualification_2',
+            'Subject_2',
+            'Sch_attended_3',
+            'Qualification_3',
+            'Subject_3'
         ];
 
         $subjects = Subject::select('id', 'subject_code', 'subject_name')->get();
@@ -741,9 +760,14 @@ class ScriptController extends Controller
             fputcsv($file, [
                 $user->userid,
                 $user->lname . ' ' . $user->fname . ' ' . $user->mname,
-                $user->email, $user->sex, $user->teach_qualification->category_choice ?? null,
-                $user->lga->lganame ?? null, getSubjectName($subjects, $user->teach_qualification->major_subject_id),
-                getSubjectName($subjects, $user->teach_qualification->minor_subject_id), $user->teach_qualification->years_of_experience ?? null, ...$temp_arr
+                $user->email,
+                $user->sex,
+                $user->teach_qualification->category_choice ?? null,
+                $user->lga->lganame ?? null,
+                getSubjectName($subjects, $user->teach_qualification->major_subject_id),
+                getSubjectName($subjects, $user->teach_qualification->minor_subject_id),
+                $user->teach_qualification->years_of_experience ?? null,
+                ...$temp_arr
             ]);
 
             DB::table('users')
