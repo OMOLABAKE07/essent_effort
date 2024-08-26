@@ -1912,10 +1912,11 @@ class PlacementController extends Controller
      */
     public function updatePublicPrimarySchoolQuota(Request $request, $admission_id)
     {
+        // return $admission_id;
         $adm = Admission::without(['admissionSchoolCutoff'])->where('id', $admission_id)->first();
         // insert primary 6 student in the placement quota table
 
-        $totPrimarySchool = DB::select("SELECT schools.id, COUNT(r.school_id) as studentCount FROM `registrations` r
+        $totPrimarySchool = DB::select("SELECT schools.id, COUNT(r.user_id) as studentCount FROM `registrations` r
                     JOIN schools  on r.school_id = schools.id
                     JOIN class_schools as cs ON cs.id = r.class_school_id
                     JOIN class_descriptions as cd ON cd.id = cs.class_description_id

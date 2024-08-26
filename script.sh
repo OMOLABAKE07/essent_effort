@@ -1,0 +1,11 @@
+curl -X POST http://tppservice.globusbank.com:2020/TPPService_v2/api/v2/virtual-account-max \
+-H "Accept: */*" \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer eyJhbGciOiJSUzI1NiIsImtpZCI6IjNjbk1RUDhLQ05KVUJ2S0YzSVdRSWciLCJ0eXAiOiJhdCtqd3QifQ.eyJuYmYiOjE3MjQwNzE5MzIsImV4cCI6MTcyNDEwNzkzMiwiaXNzIjoiaHR0cHM6Ly9vbW5pYXV0aC5nbG9idXNiYW5rLmNvbS9hdXRoc2VydmljZSIsImF1ZCI6ImF1dGhBY2Nlc3MiLCJjbGllbnRfaWQiOiJFRFVUQU1TIExJTUlURUQxNDA2MjQiLCJzdWIiOiJFRFVUQU1TIExJTUlURUQxNDA2MjQiLCJhdXRoX3RpbWUiOjE3MjQwNzE5MzIsImlkcCI6ImxvY2FsIiwic2NvcGUiOlsiRURVVEFNUyJdLCJhbXIiOlsicGFzc3dvcmQiXX0.kkHPrDjlqY1N0Bkaz8LHMYSMHGXlsaG0vIp8dIqY9Yj6dY43GR9h64VYoP9HRAMN-CkDHUhLGGOqM9KAhf-u7m3QREHxjUyb5pMrk0mKEIKUejDEAZC5jbcVpRFNQqSFNQYSOlxcAZyEO3q-sab1C2d2zU-5R0eyt3zkNe4VIQjFJN9vtRk7meeNcNpJXLAQ2KEICqJ_y6BRJEUO2hJ2xdHHqprfeFL_szAw99jXRP5qzS1Tzo7QhwjdWIyOsSBv5H6g0S2Fhq1_TFPCheBl0PKnqLVBGSmnIbgHRTox4Pw4DM_dOokvtuLx0EC8GXSGeZWrD7MacGHllgdGy6u8fA" \
+-H "ClientID: EDUTAMS LIMITED140624" \
+-d '{
+    "AccountName": "Bibire Damilare OLAOLUWA"
+  "LinkedPartnerAccountNumber": "1000019531"
+  "CanExpire": false
+  "hasTransactionAmount": false
+}'
