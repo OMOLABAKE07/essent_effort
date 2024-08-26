@@ -254,6 +254,15 @@
                     <thead>
                       <tr>
                         <th width="5%">#</th>
+                        <th width="5%">
+                          <input
+                            type="checkbox"
+                            v-model="selectAll"
+                            ref="rolesSelected"
+                            @change="calcSelected"
+                          />
+                        </th>
+
                         <th width="45%">Basic Info</th>
                         <th width="45%">School</th>
                         <th width="5%">Action</th>
@@ -262,6 +271,16 @@
                     <tbody>
                       <tr v-for="(stu, index) in students.data" :key="index">
                         <td>{{ index + 1 }}</td>
+                        <td>
+                          <input
+                            type="checkbox"
+                            v-model="selected"
+                            number
+                            :name="'check' + index"
+                            :value="stu.id"
+                            @change="calcSelected"
+                          />
+                        </td>
                         <td class="">
                           <div class="widget-content p-0">
                             <div class="widget-content-wrapper">
@@ -648,9 +667,35 @@ export default {
       all_students: [],
       curr: {},
       showStatus: false,
+      selected: [],
+      selectAll: [],
     };
   },
+  computed: {
+    selectAll: {
+      get: function () {
+        return this.students.data
+          ? this.selected.length == this.students.data.length
+          : false;
+      },
+      set: function (value) {
+        var selected = [];
+        if (value) {
+          this.students.data.forEach(function (applicant) {
+            if (applicant.is_paid == 0) selected.push(applicant.user_id);
+          });
+        }
+        this.selected = selected;
+      },
+    },
+  },
   methods: {
+    calcSelected() {
+      this.calculateSelected = this.selected;
+
+      console.log(this.calculateSelected, this.calculateSelected.length, 4555);
+    },
+
     check() {
       var term = this.session_term.filter(
         (term) => term.id === this.filters.session_term_id
@@ -693,16 +738,16 @@ export default {
               this.filters
             )
             .then((res) => {
-			this.loading = false
+              this.loading = false;
               toastr["success"]("Action Successfull", "Success");
             })
             .catch((err) => {
-				toastr["error"](err.response.data.message, "Error");
+              toastr["error"](err.response.data.message, "Error");
               this.loading = false;
             })
-			.finally(() => {
-				this.loading = false
-			});
+            .finally(() => {
+              this.loading = false;
+            });
         } else {
           this.$swal("Cancelled", "Operation Cancelled", "info");
           this.loading = false;
