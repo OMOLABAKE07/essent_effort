@@ -754,6 +754,7 @@ class RegistrationController extends Controller
         }
         try {
             $all_students = Registration::where(['school_id' => $request->school_id, 'session_term_id' => $request->session_term_id, 'class_school_id' => $request->class_school_id])->get();
+
             $session_term_id = $request->session_term_id + 1;
             $checkClass = Classes::where('id', $request->classId)->first();
             $programme = $request->programme_id;
@@ -790,6 +791,25 @@ class RegistrationController extends Controller
                         'session_term_id' => $session_term_id
                     ]
                 );
+            }
+            foreach ($request->to_be_repeated as $userId) {
+                $existingRecord = Registration::where([
+                    'user_id' => $userId,
+                    'session_term_id' => $session_term_id
+                ])->first();
+
+                if ($existingRecord) {
+                    $existingRecord->update([
+                        'class_school_id' => $request->class_school_id
+                    ]);
+                } else {
+                    Registration::create([
+                        'user_id' => $userId,
+                        'school_id' => $request->school_id,
+                        'class_school_id' => $request->class_school_id,
+                        'session_term_id' => $session_term_id
+                    ]);
+                }
             }
         } catch (\Exception $e) {
             return $e->getMessage();
@@ -1221,7 +1241,8 @@ class RegistrationController extends Controller
                     ->join('registrations as r', 'cr.registration_id', 'r.id')
                     ->where([
                         'cr.session_term_id' => $session_term_id,
-                        'r.school_id' => $school_id, 'r.class_school_id' => $class_school_id
+                        'r.school_id' => $school_id,
+                        'r.class_school_id' => $class_school_id
                     ])
                     ->whereNotIn(
                         'cr.subject_id',
