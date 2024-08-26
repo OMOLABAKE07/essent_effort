@@ -254,6 +254,15 @@
                     <thead>
                       <tr>
                         <th width="5%">#</th>
+                        <th width="5%">
+                          <input
+                            type="checkbox"
+                            v-model="selectAll"
+                            ref="rolesSelected"
+                            @change="calcSelected"
+                          />
+                        </th>
+
                         <th width="45%">Basic Info</th>
                         <th width="45%">School</th>
                         <th width="5%">Action</th>
@@ -262,6 +271,15 @@
                     <tbody>
                       <tr v-for="(stu, index) in students.data" :key="index">
                         <td>{{ index + 1 }}</td>
+                        <td>
+                          <input
+                            type="checkbox"
+                            v-model="filters.to_be_repeated"
+                            :name="'check' + index"
+                            :value="stu.user_id"
+                            @change="calcSelected"
+                          />
+                        </td>
                         <td class="">
                           <div class="widget-content p-0">
                             <div class="widget-content-wrapper">
@@ -630,7 +648,9 @@ export default {
       students: { data: [] },
       user_types: {},
       current: {},
-      filters: {},
+      filters: {
+        to_be_repeated: [],
+      },
       school_id: this.$page.props.auth.school.id,
       school_type: {},
       session_term: {},
@@ -648,9 +668,15 @@ export default {
       all_students: [],
       curr: {},
       showStatus: false,
+      selected: [],
     };
   },
+
   methods: {
+    calcSelected() {
+      this.calculateSelected = this.filters.to_be_repeated;
+    },
+
     check() {
       var term = this.session_term.filter(
         (term) => term.id === this.filters.session_term_id
@@ -693,16 +719,16 @@ export default {
               this.filters
             )
             .then((res) => {
-			this.loading = false
+              this.loading = false;
               toastr["success"]("Action Successfull", "Success");
             })
             .catch((err) => {
-				toastr["error"](err.response.data.message, "Error");
+              toastr["error"](err.response.data.message, "Error");
               this.loading = false;
             })
-			.finally(() => {
-				this.loading = false
-			});
+            .finally(() => {
+              this.loading = false;
+            });
         } else {
           this.$swal("Cancelled", "Operation Cancelled", "info");
           this.loading = false;
@@ -1081,7 +1107,26 @@ export default {
       });
     },
   },
-  computed: {},
+  computed: {
+    selectAll: {
+      get() {
+        return this.students.data && this.students.data.length > 0
+          ? this.filters.to_be_repeated.length === this.students.data.length
+          : false;
+      },
+      set(value) {
+        if (value) {
+          this.filters.to_be_repeated = this.students.data.map(
+            (student) => student.user_id
+          );
+          console.log(this.filters.to_be_repeated, 565665);
+        } else {
+          this.filters.to_be_repeated = [];
+        }
+      },
+    },
+  },
+
   mounted() {
     this.getNonPaginatedRegisteredStudents(this.filters);
     this.getSchoolProgrammes();
