@@ -704,7 +704,7 @@ export default {
           this.payWithAutocredit(res.data, this);
         })
         .catch((err) => {
-          // this.$swal("Error", err.response.data.message, "error");
+          this.$swal("Error", err.response.data.message, "error");
         })
         .finally(() => {
           this.loading = false;

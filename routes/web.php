@@ -2921,6 +2921,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::prefix('/payment_schedule')->name('payment_schedule.')->group(function () {
                 Route::get('/', [PaymentScheduleController::class, 'index'])->name('index');
                 Route::get('/get', [PaymentScheduleController::class, 'all_payment_schedule'])->name('get');
+                Route::post('/payment-schedule/toggle-status/{id}', [PaymentScheduleController::class, 'toggleStatus'])->name('toggle_status');
                 Route::post('/create', [PaymentScheduleController::class, 'create_payment_schedule'])->name('create');
                 Route::post('/{payment_schedule_id}', [PaymentScheduleController::class, 'update_payment_schedule'])->name('update');
             });
