@@ -114,7 +114,7 @@
 
                     </td>
                     <td width="50%">
-                        <img src="{{asset('assets/web_assets/img/ogmoest_ps_sign.png')}}" style="height:50px; width:150px;">
+                        <img src="{{asset('assets/web_assets/img/ogmoest_ps_sign.jpeg')}}" style="height:50px; width:150px;">
                         <p class="font-weight-bold">
                             Oloko, O. M. (Mrs)
                             <br />
