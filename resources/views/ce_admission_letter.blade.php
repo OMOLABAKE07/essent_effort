@@ -108,13 +108,15 @@
             <p>3. Accept my hearty congratulations.</p>
         </div>
         <div class="col-12">
-            <table style="width:100%;" width="100%">
+            <table style="width:100%" width="100%">
                 <tr>
                     <td width="50%">
 
                     </td>
                     <td width="50%">
-                        <img src="{{asset('assets/web_assets/img/ogmoest_ps_sign.jpeg')}}" style="height:50px; width:150px;">
+                        <div style="width:50px">
+                            <img src="{{asset('assets/web_assets/img/ogmoest_ps_image.png')}}" class="image-fluid" width="20%">
+                        </div>
                         <p class="font-weight-bold">
                             Oloko, O. M. (Mrs)
                             <br />
