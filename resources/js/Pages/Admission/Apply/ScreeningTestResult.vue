@@ -204,7 +204,7 @@
                                     <td>{{stu.ce_score}}</td>
                                     <td>
                                         <span  class="text-success" v-if="stu.ce_score >= school.cutoff"> Recommended </span>
-                                        <span  class="text-warning"  v-else-if="stu.ce_score < school.cutoff && stu.ce_score > stu.admission.cut_off">Recommended</span>
+                                        <span  class="text-warning"  v-else-if="stu.ce_score <= school.cutoff && stu.ce_score >= stu.admission.cut_off">Recommended</span>
                                         <span  class="text-danger"  v-else-if="stu.ce_score < school.cutoff">
                                           Not Recommended </br>
                                           <i v-if="stu.ce_score < stu.admission.cut_off"> 
