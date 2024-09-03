@@ -24,8 +24,8 @@
                 <div class="widget-title text-center">
                   <h2 class="text-dark">
                     {{
-                    analyticsData.students &&
-                    analyticsData.students.allStudent
+                      analyticsData.students &&
+                      analyticsData.students.allStudent
                     }}
                   </h2>
                   <span class="text-primary">Students</span>
@@ -57,7 +57,7 @@
                 <div class="widget-title text-center">
                   <h2 class="text-dark">
                     {{
-                    analyticsData.students && analyticsData.students.female
+                      analyticsData.students && analyticsData.students.female
                     }}
                   </h2>
                   <span class="text-primary">Female</span>
@@ -89,9 +89,9 @@
               </div>
             </div>
             <div class="col-md-4 mt-2" v-if="
-                migrate &&
-                this.$page.props.auth.school.school_category == 'public'
-              ">
+              migrate &&
+              this.$page.props.auth.school.school_category == 'public'
+            ">
               <button @click="migrateStudent()" class="btn btn-success">
                 Register All Student to Current Term
               </button>
@@ -104,11 +104,11 @@
                       <span class="input-group-text">Session Term</span>
                     </div>
                     <select class="form-control custom-select" v-model="filters.session_term_id" @change="
-                        check();
-                        getRegisteredStudents(filters);
-                        getNonPaginatedRegisteredStudents(filters);
-                        getAnalytics(filters);
-                      ">
+                      check();
+                    getRegisteredStudents(filters);
+                    getNonPaginatedRegisteredStudents(filters);
+                    getAnalytics(filters);
+                    ">
                       <option value="">--select--</option>
                       <option v-for="item in session_term" :key="item.id" :value="item.id">
                         {{ item.session_name }} {{ item.term_name }}
@@ -122,11 +122,11 @@
                       <span class="input-group-text">Programme</span>
                     </div>
                     <select class="form-control custom-select" v-model="filters.programme_id" @change="
-                        getClasses(filters.programme_id);
-                        getNonPaginatedRegisteredStudents(filters);
-                        getRegisteredStudents(filters);
-                        getAnalytics(filters);
-                      ">
+                      getClasses(filters.programme_id);
+                    getNonPaginatedRegisteredStudents(filters);
+                    getRegisteredStudents(filters);
+                    getAnalytics(filters);
+                    ">
                       <option value="">--Select Programme--</option>
                       <option v-for="program in school_programmes" :key="program.id" :value="program.id">
                         {{ program.name }}
@@ -142,12 +142,12 @@
                       <span class="input-group-text" v-else>Class</span>
                     </div>
                     <select class="form-control custom-select" v-model="filters.class_school_id" @change="
-                        check();
-                        getRegisteredStudents(filters);
-                        getNonPaginatedRegisteredStudents(filters);
-                        getClassId();
-                        getAnalytics(filters);
-                      ">
+                      check();
+                    getRegisteredStudents(filters);
+                    getNonPaginatedRegisteredStudents(filters);
+                    getClassId();
+                    getAnalytics(filters);
+                    ">
                       <option value="">--Select Class--</option>
                       <option v-for="cl_sch in class_school" :key="cl_sch.id" :value="cl_sch.id">
                         {{ cl_sch.name }}{{ cl_sch.armname }}
@@ -161,10 +161,10 @@
                       <span class="input-group-text">Search</span>
                     </div>
                     <input type="text" v-model="filters.search" @input="
-                        getRegisteredStudents(filters);
-                        getNonPaginatedRegisteredStudents(filters);
-                        getAnalytics(filters);
-                      " id="" class="form-control" />
+                      getRegisteredStudents(filters);
+                    getNonPaginatedRegisteredStudents(filters);
+                    getAnalytics(filters);
+                    " id="" class="form-control" />
                   </div>
                 </div>
               </div>
@@ -226,17 +226,17 @@
 
 
                 <button class="btn btn-success float-right mx-3 mb-3 px-5" @click="promote()" v-if="
-                    showStatus &&
-                    filters.class_school_id 
-                  ">
-                  Promote Student <span class="badge bg-alternate font-weight-bold" style="font-size: 14px !important">{{
-                  calculateSelected.length }}</span>
+                  showStatus &&
+                  filters.class_school_id &&
+                  filters.to_be_repeated.length >= 0
+                ">
+                  Promote Student
                 </button>
                 <button v-if="filters.class_school_id" @click="printReg" class="btn btn-success float-right px-5 mb-3">
                   Print Class Register
                 </button>
                 <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-                <div class="table-responsive mt-4 mb-2" v-if="students.data.length">
+                <div class="table-responsive" v-if="students.data.length">
                   <table class="table table-sm table-striped table-bordered table-hover">
                     <thead>
                       <tr>
@@ -253,8 +253,8 @@
                           </label>
                         </th>
 
-                        <th width="40%">Basic Info</th>
-                        <th width="40%">School</th>
+                        <th width="45%">Basic Info</th>
+                        <th width="45%">School</th>
                         <th width="5%">Action</th>
                       </tr>
                     </thead>
@@ -267,15 +267,12 @@
   && $page.props.auth.school.school_category == 'private'
                         ">
                           <label :for="'check' + index">
-                            <input type="checkbox" v-model="filters.promote_setting" :name="'check' + index"
+                            <input type="checkbox" v-model="filters.to_be_repeated" :name="'check' + index"
                               :value="stu.user_id" @change="calcSelected" />
-
-                            <span v-if="
-                              filters.promote_setting.includes(stu.user_id)
-                            " class="badge badge-success ml-2 font-weight-bold">promote</span>
-                            <span v-else class="badge badge-danger ml-2 font-weight-bold">repeat</span>
-
-
+                            <span class="text-danger ml-2 font-weight-bold" v-if="
+                              filters.to_be_repeated.includes(stu.user_id)
+                            ">To Repeat</span>
+                            <span v-else class="text-success ml-2 font-weight-bold">To Promote</span>
                           </label>
                         </td>
                         <td class="">
@@ -287,11 +284,11 @@
                               <div class="widget-content-left">
                                 <div class="widget-heading">
                                   {{
-                                  stu.lname +
-                                  " " +
-                                  stu.fname +
-                                  " " +
-                                  stu.mname
+                                    stu.lname +
+                                    " " +
+                                    stu.fname +
+                                    " " +
+                                    stu.mname
                                   }}
                                 </div>
                                 <div class="widget-subheading">
@@ -299,7 +296,7 @@
                                 </div>
                                 <div class="widget-subheading">
                                   {{ stu.class_name }}-{{
-                                  stu.class_desc_name
+                                    stu.class_desc_name
                                   }}
                                   ({{ stu.progname }})
                                 </div>
@@ -352,8 +349,7 @@
                                 </button>
                               </div> -->
                               <div>
-                                <a type="button" tabindex="0" class="dropdown-item" :href="
-                                    '/result/client/dossier/' + stu.user_id
+                                <a type="button" tabindex="0" class="dropdown-item" :href="'/result/client/dossier/' + stu.user_id
                                   " target="_blank">
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>View Result</span>
@@ -367,24 +363,24 @@
                                 </button>
                               </div>
                               <div v-if="
-                                  userHasPermission(
-                                    'core.structure.registration.change_class'
-                                  )
-                                ">
+                                userHasPermission(
+                                  'core.structure.registration.change_class'
+                                )
+                              ">
                                 <button type="button" tabindex="0" class="dropdown-item" @click="
-                                    $bvModal.show('change-class');
-                                    getCurrent(stu.user_id);
-                                  ">
+                                  $bvModal.show('change-class');
+                                getCurrent(stu.user_id);
+                                ">
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Change Class</span>
                                 </button>
                               </div>
 
                               <div v-if="
-                                  userHasPermission(
-                                    'core.structure.registration.remove_from_class'
-                                  )
-                                ">
+                                userHasPermission(
+                                  'core.structure.registration.remove_from_class'
+                                )
+                              ">
                                 <button type="button" tabindex="0" class="dropdown-item"
                                   @click="removeFromClass(stu.user_id)">
                                   <i class="dropdown-icon lnr-inbox"></i>
@@ -393,9 +389,9 @@
                               </div>
                               <div>
                                 <button type="button" tabindex="0" class="dropdown-item" @click="
-                                    $bvModal.show('change-class-arm');
-                                    curr = stu;
-                                  ">
+                                  $bvModal.show('change-class-arm');
+                                curr = stu;
+                                ">
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Change Class Arm</span>
                                 </button>
@@ -470,7 +466,7 @@
                   </td>
                   <td>
                     {{ stu.class_name }}-{{ stu.class_desc_name }} ({{
-                    stu.progname
+                      stu.progname
                     }})
                   </td>
                 </tr>
@@ -581,13 +577,12 @@ export default {
       curr: {},
       showStatus: false,
       selected: [],
-      calculateSelected:[]
     };
   },
 
   methods: {
     calcSelected() {
-      this.calculateSelected = this.filters.promote_setting;
+      this.calculateSelected = this.filters.to_be_repeated;
     },
 
     check() {
@@ -625,7 +620,6 @@ export default {
       }).then((result) => {
         if (result.value) {
           this.filters.school_id = this.$page.props.auth.school.id;
-          this.filters.unchecked = this.uncheckedStudents;
           this.loading = true;
           axios
             .post(
@@ -662,12 +656,6 @@ export default {
         .then((res) => {
           this.loading = false;
           this.students = res.data.data;
-
-          if (this.students.data && this.students.data.length > 0) {
-            this.filters.promote_setting = this.students.data.map(student => student.user_id);
-            this.calculateSelected = this.filters.promote_setting
-          }
-
         })
         .catch((err) => {
           this.loading = false;
@@ -686,8 +674,6 @@ export default {
         .then((res) => {
           this.loading = false;
           this.all_students = res.data.data;
-
-          
         })
         .catch((err) => {
           this.loading = false;
@@ -782,6 +768,7 @@ export default {
             })
             .catch((err) => {
               this.loading = false;
+              // console.log(err);
               // toastr.error('Error Removing Students Record', "error");
             })
             .finally(() => {
@@ -1032,57 +1019,21 @@ export default {
     selectAll: {
       get() {
         return this.students.data && this.students.data.length > 0
-          ? this.filters.promote_setting.length === this.students.data.length
+          ? this.filters.to_be_repeated.length === this.students.data.length
           : false;
       },
       set(value) {
         if (value) {
-          this.filters.promote_setting = this.students.data.map(
+          this.filters.to_be_repeated = this.students.data.map(
             (student) => student.user_id
           );
-          
+          console.log(this.filters.to_be_repeated, 565665);
         } else {
-          this.filters.promote_setting = [];
+          this.filters.to_be_repeated = [];
         }
       },
     },
-    uncheckedStudents() {
-      // Return an array of unchecked student user IDs
-      return this.students.data
-        .filter((student) => !this.filters.promote_setting.includes(student.user_id))
-        .map((student) => student.user_id);
-    },
   },
-  // computed: {
-  //   selectAll: {
-  //     get() {
-  //       return (
-  //         this.students.data.length > 0 &&
-  //         this.students.data.every((student) =>
-  //           this.filters.promote_setting.includes(student.user_id)
-  //         )
-  //       );
-  //     },
-  //     set(value) {
-  //       if (value) {
-  //         // Add all students on the current page to promote_setting
-  //         this.students.data.forEach((student) => {
-  //           if (!this.filters.promote_setting.includes(student.user_id)) {
-  //             this.filters.promote_setting.push(student.user_id);
-  //           }
-  //         });
-  //       } else {
-  //         // Remove all students on the current page from promote_setting
-  //         this.students.data.forEach((student) => {
-  //           const index = this.filters.promote_setting.indexOf(student.user_id);
-  //           if (index > -1) {
-  //             this.filters.promote_setting.splice(index, 1);
-  //           }
-  //         });
-  //       }
-  //     },
-  //   },
-  // },
 
   mounted() {
     this.getNonPaginatedRegisteredStudents(this.filters);
@@ -1090,7 +1041,6 @@ export default {
     this.getRegisteredStudents(this.filters);
     this.getSessionTerm();
     this.getAnalytics(this.filters);
-   
   },
   layout: (h, page) => h(Main, [page]),
 };
