@@ -231,7 +231,11 @@
                 <button
                   class="btn btn-success float-right mx-3 mb-3 px-5"
                   @click="promote()"
-                  v-if="showStatus && filters.class_school_id"
+                  v-if="
+                    showStatus &&
+                    filters.class_school_id &&
+                    filters.to_be_repeated.length >= 0
+                  "
                 >
                   Promote Student
                 </button>
@@ -255,12 +259,16 @@
                       <tr>
                         <th width="5%">#</th>
                         <th width="5%">
-                          <input
-                            type="checkbox"
-                            v-model="selectAll"
-                            ref="rolesSelected"
-                            @change="calcSelected"
-                          />
+                          <label for="setting">
+                            <input
+                              type="checkbox"
+                              v-model="selectAll"
+                              ref="rolesSelected"
+                              @change="calcSelected"
+                              id="setting"
+                            />
+                            Promotion List
+                          </label>
                         </th>
 
                         <th width="45%">Basic Info</th>
@@ -272,13 +280,27 @@
                       <tr v-for="(stu, index) in students.data" :key="index">
                         <td>{{ index + 1 }}</td>
                         <td>
-                          <input
-                            type="checkbox"
-                            v-model="filters.to_be_repeated"
-                            :name="'check' + index"
-                            :value="stu.user_id"
-                            @change="calcSelected"
-                          />
+                          <label :for="'check' + index">
+                            <input
+                              type="checkbox"
+                              v-model="filters.to_be_repeated"
+                              :name="'check' + index"
+                              :value="stu.user_id"
+                              @change="calcSelected"
+                            />
+                            <span
+                              class="text-danger ml-2 font-weight-bold"
+                              v-if="
+                                filters.to_be_repeated.includes(stu.user_id)
+                              "
+                              >To Repeat</span
+                            >
+                            <span
+                              v-else
+                              class="text-success ml-2 font-weight-bold"
+                              >To Promote</span
+                            >
+                          </label>
                         </td>
                         <td class="">
                           <div class="widget-content p-0">
