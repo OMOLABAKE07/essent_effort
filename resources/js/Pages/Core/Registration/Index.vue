@@ -491,7 +491,9 @@ export default {
       user_types: {},
       current: {},
       filters: {
-        to_be_repeated: [],
+        promote_setting: [],
+        unchecked: []
+        
       },
       school_id: this.$page.props.auth.school.id,
       school_type: {},
