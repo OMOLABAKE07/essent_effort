@@ -191,8 +191,7 @@
 
                 <div class="alert alert-info float-left" v-if="
                   showStatus &&
-                  filters.class_school_id
-                   && $page.props.auth.school.school_category == 'private'
+  filters.class_school_id && $page.props.auth.school.school_category == 'private'
                 ">
                   <div>
                     <span>
@@ -215,36 +214,36 @@
                     You have Selected
                     <span class="font-weight-bold"
                       style="font-size: 14px !important; font-weight: 700; color: #343a40 !important;">{{
-  calculateSelected &&  calculateSelected.length
+                        calculateSelected.length
                       }}</span>
                     Student out of
                     <span class="font-weight-bold"
                       style="font-size: 14px !important; font-weight: 700; color: #343a40 !important;">{{
-  students && students.data && students.data.length
+                        students.data.length
                       }}</span> to be promoted</span>
                 </div>
 
 
                 <button class="btn btn-success float-right mx-3 mb-3 px-5" @click="promote()" v-if="
                   showStatus &&
-                  filters.class_school_id &&
-                  filters.to_be_repeated.length >= 0
+  filters.class_school_id && $page.props.auth.school.school_category == 'private'
                 ">
-                  Promote Student
+                  Promote Student <span class="badge bg-alternate font-weight-bold"
+                    style="font-size: 14px !important">{{
+                      calculateSelected.length }}</span>
                 </button>
                 <button v-if="filters.class_school_id" @click="printReg" class="btn btn-success float-right px-5 mb-3">
                   Print Class Register
                 </button>
                 <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-                <div class="table-responsive" v-if="students.data.length">
+                <div class="table-responsive mt-4 mb-2" v-if="students.data.length">
                   <table class="table table-sm table-striped table-bordered table-hover">
                     <thead>
                       <tr>
                         <th width="3%">#</th>
                         <th width="10%" v-if="
                           showStatus &&
-  filters.class_school_id 
-  && $page.props.auth.school.school_category == 'private'
+  filters.class_school_id && $page.props.auth.school.school_category == 'private'
                         ">
                           <label for="setting">
                             <input type="checkbox" v-model="selectAll" ref="rolesSelected" @change="calcSelected"
@@ -253,8 +252,8 @@
                           </label>
                         </th>
 
-                        <th width="45%">Basic Info</th>
-                        <th width="45%">School</th>
+                        <th width="40%">Basic Info</th>
+                        <th width="40%">School</th>
                         <th width="5%">Action</th>
                       </tr>
                     </thead>
@@ -263,16 +262,18 @@
                         <td>{{ index + 1 }}</td>
                         <td v-if="
                           showStatus &&
-  filters.class_school_id
-  && $page.props.auth.school.school_category == 'private'
+                          filters.class_school_id && $page.props.auth.school.school_category == 'private'
                         ">
                           <label :for="'check' + index">
-                            <input type="checkbox" v-model="filters.to_be_repeated" :name="'check' + index"
+                            <input type="checkbox" v-model="filters.promote_setting" :name="'check' + index"
                               :value="stu.user_id" @change="calcSelected" />
-                            <span class="text-danger ml-2 font-weight-bold" v-if="
-                              filters.to_be_repeated.includes(stu.user_id)
-                            ">To Repeat</span>
-                            <span v-else class="text-success ml-2 font-weight-bold">To Promote</span>
+
+                            <span v-if="
+                              filters.promote_setting.includes(stu.user_id)
+                            " class="badge badge-success ml-2 font-weight-bold">promote</span>
+                            <span v-else class="badge badge-danger ml-2 font-weight-bold">repeat</span>
+
+
                           </label>
                         </td>
                         <td class="">
@@ -557,7 +558,6 @@ export default {
       filters: {
         promote_setting: [],
         unchecked: []
-        
       },
       school_id: this.$page.props.auth.school.id,
       school_type: {},
@@ -577,12 +577,13 @@ export default {
       curr: {},
       showStatus: false,
       selected: [],
+      calculateSelected: []
     };
   },
 
   methods: {
     calcSelected() {
-      this.calculateSelected = this.filters.to_be_repeated;
+      this.calculateSelected = this.filters.promote_setting;
     },
 
     check() {
@@ -620,6 +621,7 @@ export default {
       }).then((result) => {
         if (result.value) {
           this.filters.school_id = this.$page.props.auth.school.id;
+          this.filters.unchecked = this.uncheckedStudents;
           this.loading = true;
           axios
             .post(
@@ -656,6 +658,12 @@ export default {
         .then((res) => {
           this.loading = false;
           this.students = res.data.data;
+
+          if (this.students.data && this.students.data.length > 0) {
+            this.filters.promote_setting = this.students.data.map(student => student.user_id);
+            this.calculateSelected = this.filters.promote_setting
+          }
+
         })
         .catch((err) => {
           this.loading = false;
@@ -674,6 +682,8 @@ export default {
         .then((res) => {
           this.loading = false;
           this.all_students = res.data.data;
+
+
         })
         .catch((err) => {
           this.loading = false;
@@ -768,7 +778,6 @@ export default {
             })
             .catch((err) => {
               this.loading = false;
-              // console.log(err);
               // toastr.error('Error Removing Students Record', "error");
             })
             .finally(() => {
@@ -1019,21 +1028,57 @@ export default {
     selectAll: {
       get() {
         return this.students.data && this.students.data.length > 0
-          ? this.filters.to_be_repeated.length === this.students.data.length
+          ? this.filters.promote_setting.length === this.students.data.length
           : false;
       },
       set(value) {
         if (value) {
-          this.filters.to_be_repeated = this.students.data.map(
+          this.filters.promote_setting = this.students.data.map(
             (student) => student.user_id
           );
-          console.log(this.filters.to_be_repeated, 565665);
+
         } else {
-          this.filters.to_be_repeated = [];
+          this.filters.promote_setting = [];
         }
       },
     },
+    uncheckedStudents() {
+      // Return an array of unchecked student user IDs
+      return this.students.data
+        .filter((student) => !this.filters.promote_setting.includes(student.user_id))
+        .map((student) => student.user_id);
+    },
   },
+  // computed: {
+  //   selectAll: {
+  //     get() {
+  //       return (
+  //         this.students.data.length > 0 &&
+  //         this.students.data.every((student) =>
+  //           this.filters.promote_setting.includes(student.user_id)
+  //         )
+  //       );
+  //     },
+  //     set(value) {
+  //       if (value) {
+  //         // Add all students on the current page to promote_setting
+  //         this.students.data.forEach((student) => {
+  //           if (!this.filters.promote_setting.includes(student.user_id)) {
+  //             this.filters.promote_setting.push(student.user_id);
+  //           }
+  //         });
+  //       } else {
+  //         // Remove all students on the current page from promote_setting
+  //         this.students.data.forEach((student) => {
+  //           const index = this.filters.promote_setting.indexOf(student.user_id);
+  //           if (index > -1) {
+  //             this.filters.promote_setting.splice(index, 1);
+  //           }
+  //         });
+  //       }
+  //     },
+  //   },
+  // },
 
   mounted() {
     this.getNonPaginatedRegisteredStudents(this.filters);
@@ -1041,6 +1086,7 @@ export default {
     this.getRegisteredStudents(this.filters);
     this.getSessionTerm();
     this.getAnalytics(this.filters);
+
   },
   layout: (h, page) => h(Main, [page]),
 };
