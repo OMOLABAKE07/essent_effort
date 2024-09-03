@@ -192,6 +192,7 @@
                 <div class="alert alert-info float-left" v-if="
                   showStatus &&
                   filters.class_school_id
+                   && $page.props.auth.school.school_category == 'private'
                 ">
                   <div>
                     <span>
@@ -214,12 +215,12 @@
                     You have Selected
                     <span class="font-weight-bold"
                       style="font-size: 14px !important; font-weight: 700; color: #343a40 !important;">{{
-                      calculateSelected.length
+  calculateSelected &&  calculateSelected.length
                       }}</span>
                     Student out of
                     <span class="font-weight-bold"
                       style="font-size: 14px !important; font-weight: 700; color: #343a40 !important;">{{
-                      students.data.length
+  students && students.data && students.data.length
                       }}</span> to be promoted</span>
                 </div>
 
@@ -242,7 +243,8 @@
                         <th width="3%">#</th>
                         <th width="10%" v-if="
                           showStatus &&
-                          filters.class_school_id
+  filters.class_school_id 
+  && $page.props.auth.school.school_category == 'private'
                         ">
                           <label for="setting">
                             <input type="checkbox" v-model="selectAll" ref="rolesSelected" @change="calcSelected"
@@ -261,7 +263,8 @@
                         <td>{{ index + 1 }}</td>
                         <td v-if="
                           showStatus &&
-                          filters.class_school_id
+  filters.class_school_id
+  && $page.props.auth.school.school_category == 'private'
                         ">
                           <label :for="'check' + index">
                             <input type="checkbox" v-model="filters.promote_setting" :name="'check' + index"
