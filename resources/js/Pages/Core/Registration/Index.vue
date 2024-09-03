@@ -169,10 +169,29 @@
                 </div>
               </div>
               <div class="">
+                <div class="alert alert-info float-left" v-if="
+                  showStatus &&
+                  filters.class_school_id
+                ">
+                  <p>
+                    <i class="fa fa-info-circle mr-2"></i>
+                    <strong>
+
+                      All Student Checked will be promoted
+                    </strong>
+                  </p>
+                  <p>
+                    <i class="fa fa-info-circle mr-2"></i>
+                    <strong>
+
+                      To repeat a student kindly uncheck to select students to repeat.
+                    </strong>
+                  </p>
+                </div>
+
                 <button class="btn btn-success float-right mx-3 mb-3 px-5" @click="promote()" v-if="
                     showStatus &&
-                    filters.class_school_id &&
-                    filters.to_be_repeated.length >= 0
+                    filters.class_school_id 
                   ">
                   Promote Student
                 </button>
@@ -180,12 +199,15 @@
                   Print Class Register
                 </button>
                 <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-                <div class="table-responsive" v-if="students.data.length">
+                <div class="table-responsive mt-4 mb-2" v-if="students.data.length">
                   <table class="table table-sm table-striped table-bordered table-hover">
                     <thead>
                       <tr>
                         <th width="5%">#</th>
-                        <th width="5%">
+                        <th width="5%" v-if="
+                          showStatus &&
+                          filters.class_school_id
+                        ">
                           <label for="setting">
                             <input type="checkbox" v-model="selectAll" ref="rolesSelected" @change="calcSelected"
                               id="setting" />
@@ -201,15 +223,20 @@
                     <tbody>
                       <tr v-for="(stu, index) in students.data" :key="index">
                         <td>{{ index + 1 }}</td>
-                        <td>
+                        <td v-if="
+                          showStatus &&
+                          filters.class_school_id
+                        ">
                           <label :for="'check' + index">
-                            <input type="checkbox" v-model="filters.to_be_repeated" :name="'check' + index"
+                            <input type="checkbox" v-model="filters.promote_setting" :name="'check' + index"
                               :value="stu.user_id" @change="calcSelected" />
 
                             <span v-if="
-                                filters.to_be_repeated.includes(stu.user_id)
-                              " class="badge badge-success ml-2 font-weight-bold">promote</span>
+                              filters.promote_setting.includes(stu.user_id)
+                            " class="badge badge-success ml-2 font-weight-bold">promote</span>
                             <span v-else class="badge badge-danger ml-2 font-weight-bold">repeat</span>
+
+
                           </label>
                         </td>
                         <td class="">
@@ -493,7 +520,8 @@ export default {
       user_types: {},
       current: {},
       filters: {
-        to_be_repeated: [],
+        promote_setting: [],
+        unchecked:[]
       },
       school_id: this.$page.props.auth.school.id,
       school_type: {},
@@ -518,7 +546,8 @@ export default {
 
   methods: {
     calcSelected() {
-      this.calculateSelected = this.filters.to_be_repeated;
+      // this.calculateSelected = this.filters.to_be_repeated;
+      this.calculateSelected = this.filters.promote_setting;
     },
 
     check() {
@@ -556,6 +585,7 @@ export default {
       }).then((result) => {
         if (result.value) {
           this.filters.school_id = this.$page.props.auth.school.id;
+          this.filters.unchecked = this.uncheckedStudents;
           this.loading = true;
           axios
             .post(
@@ -592,6 +622,11 @@ export default {
         .then((res) => {
           this.loading = false;
           this.students = res.data.data;
+
+          if (this.students.data && this.students.data.length > 0) {
+            this.filters.promote_setting = this.students.data.map(student => student.user_id);
+          }
+
         })
         .catch((err) => {
           this.loading = false;
@@ -610,6 +645,8 @@ export default {
         .then((res) => {
           this.loading = false;
           this.all_students = res.data.data;
+
+          
         })
         .catch((err) => {
           this.loading = false;
@@ -704,7 +741,6 @@ export default {
             })
             .catch((err) => {
               this.loading = false;
-              // console.log(err);
               // toastr.error('Error Removing Students Record', "error");
             })
             .finally(() => {
@@ -955,21 +991,57 @@ export default {
     selectAll: {
       get() {
         return this.students.data && this.students.data.length > 0
-          ? this.filters.to_be_repeated.length === this.students.data.length
+          ? this.filters.promote_setting.length === this.students.data.length
           : false;
       },
       set(value) {
         if (value) {
-          this.filters.to_be_repeated = this.students.data.map(
+          this.filters.promote_setting = this.students.data.map(
             (student) => student.user_id
           );
-          console.log(this.filters.to_be_repeated, 565665);
+          
         } else {
-          this.filters.to_be_repeated = [];
+          this.filters.promote_setting = [];
         }
       },
     },
+    uncheckedStudents() {
+      // Return an array of unchecked student user IDs
+      return this.students.data
+        .filter((student) => !this.filters.promote_setting.includes(student.user_id))
+        .map((student) => student.user_id);
+    },
   },
+  // computed: {
+  //   selectAll: {
+  //     get() {
+  //       return (
+  //         this.students.data.length > 0 &&
+  //         this.students.data.every((student) =>
+  //           this.filters.promote_setting.includes(student.user_id)
+  //         )
+  //       );
+  //     },
+  //     set(value) {
+  //       if (value) {
+  //         // Add all students on the current page to promote_setting
+  //         this.students.data.forEach((student) => {
+  //           if (!this.filters.promote_setting.includes(student.user_id)) {
+  //             this.filters.promote_setting.push(student.user_id);
+  //           }
+  //         });
+  //       } else {
+  //         // Remove all students on the current page from promote_setting
+  //         this.students.data.forEach((student) => {
+  //           const index = this.filters.promote_setting.indexOf(student.user_id);
+  //           if (index > -1) {
+  //             this.filters.promote_setting.splice(index, 1);
+  //           }
+  //         });
+  //       }
+  //     },
+  //   },
+  // },
 
   mounted() {
     this.getNonPaginatedRegisteredStudents(this.filters);
@@ -977,6 +1049,7 @@ export default {
     this.getRegisteredStudents(this.filters);
     this.getSessionTerm();
     this.getAnalytics(this.filters);
+   
   },
   layout: (h, page) => h(Main, [page]),
 };
