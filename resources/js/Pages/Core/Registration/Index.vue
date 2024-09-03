@@ -169,31 +169,67 @@
                 </div>
               </div>
               <div class="">
-                <div class="alert alert-info float-left" v-if="
+                <!-- <div class="alert alert-info float-left" v-if="
                   showStatus &&
                   filters.class_school_id
                 ">
-                  <p>
+                  <span>
                     <i class="fa fa-info-circle mr-2"></i>
                     <strong>
 
                       All Student Checked will be promoted
                     </strong>
-                  </p>
-                  <p>
+                  </span> <br>
+                  <span>
                     <i class="fa fa-info-circle mr-2"></i>
                     <strong>
 
                       To repeat a student kindly uncheck to select students to repeat.
                     </strong>
-                  </p>
+                  </span>
+                </div> -->
+
+                <div class="alert alert-info float-left" v-if="
+                  showStatus &&
+                  filters.class_school_id
+                ">
+                  <div>
+                    <span>
+                      <i class="fa fa-info-circle mr-2"></i>
+                      <strong>
+
+                        All Student Checked will be promoted
+                      </strong>
+                    </span> <br>
+                    <span>
+                      <i class="fa fa-info-circle mr-2"></i>
+                      <strong>
+
+                        To repeat a student kindly uncheck to select students to repeat.
+                      </strong>
+                    </span>
+                  </div>
+                  <span style="font-size: 14px; color: #343a40 !important; font-weight: 700;">
+                    <i class="fa fa-info-circle mr-2"></i>
+                    You have Selected
+                    <span class="font-weight-bold"
+                      style="font-size: 14px !important; font-weight: 700; color: #343a40 !important;">{{
+                      calculateSelected.length
+                      }}</span>
+                    Student out of
+                    <span class="font-weight-bold"
+                      style="font-size: 14px !important; font-weight: 700; color: #343a40 !important;">{{
+                      students.data.length
+                      }}</span> to be promoted</span>
                 </div>
+
 
                 <button class="btn btn-success float-right mx-3 mb-3 px-5" @click="promote()" v-if="
                     showStatus &&
                     filters.class_school_id 
                   ">
-                  Promote Student
+                  Promote Student <span class="badge bg-alternate font-weight-bold" style="font-size: 14px !important">{{
+                  calculateSelected.length }}</span>
                 </button>
                 <button v-if="filters.class_school_id" @click="printReg" class="btn btn-success float-right px-5 mb-3">
                   Print Class Register
@@ -203,8 +239,8 @@
                   <table class="table table-sm table-striped table-bordered table-hover">
                     <thead>
                       <tr>
-                        <th width="5%">#</th>
-                        <th width="5%" v-if="
+                        <th width="3%">#</th>
+                        <th width="10%" v-if="
                           showStatus &&
                           filters.class_school_id
                         ">
@@ -215,8 +251,8 @@
                           </label>
                         </th>
 
-                        <th width="45%">Basic Info</th>
-                        <th width="45%">School</th>
+                        <th width="40%">Basic Info</th>
+                        <th width="40%">School</th>
                         <th width="5%">Action</th>
                       </tr>
                     </thead>
@@ -541,12 +577,12 @@ export default {
       curr: {},
       showStatus: false,
       selected: [],
+      calculateSelected:[]
     };
   },
 
   methods: {
     calcSelected() {
-      // this.calculateSelected = this.filters.to_be_repeated;
       this.calculateSelected = this.filters.promote_setting;
     },
 
@@ -625,6 +661,7 @@ export default {
 
           if (this.students.data && this.students.data.length > 0) {
             this.filters.promote_setting = this.students.data.map(student => student.user_id);
+            this.calculateSelected = this.filters.promote_setting
           }
 
         })
