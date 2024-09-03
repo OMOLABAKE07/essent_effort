@@ -607,7 +607,7 @@ class ScriptController extends Controller
             $query->on('screening_test_applicants.user_id', 'screening_test_applicant_placements.user_id')
                 ->on('screening_test_applicants.admission_id', 'screening_test_applicant_placements.admission_id');
         })->where([
-            'screening_test_applicants.admission_id' => 11,
+            'screening_test_applicants.admission_id' => 20,
             'screening_test_applicants.user_id' => $user->id
         ])->select('screening_test_applicants.*', 'screening_test_applicant_placements.id as stap_id', 'screening_test_applicant_placements.class_school_id')->first();
         if (empty($screeningTest)) {
@@ -617,7 +617,7 @@ class ScriptController extends Controller
         if (is_null($screeningTest->stap_id)) {
             ScreeningTestApplicantPlacement::updateOrCreate([
                 'user_id' => $user->id,
-                'admission_id' => 11,
+                'admission_id' => 20,
                 'prev_school_id' => $screeningTest->prev_sch_id,
                 'school_placed' => $school->id,
             ]);
@@ -647,7 +647,7 @@ class ScriptController extends Controller
             $query->on('screening_test_applicants.user_id', 'screening_test_applicant_placements.user_id')
                 ->on('screening_test_applicants.admission_id', 'screening_test_applicant_placements.admission_id');
         })->where([
-            'screening_test_applicants.admission_id' => 11,
+            'screening_test_applicants.admission_id' => 20,
             'screening_test_applicants.user_id' => $user->id
         ])->update([
             'screening_test_applicant_placements.school_placed' => $school->id,

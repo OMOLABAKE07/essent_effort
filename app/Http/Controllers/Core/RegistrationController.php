@@ -622,7 +622,7 @@ class RegistrationController extends Controller
         if (request()->has("not_paginated")) {
             return response()->json(['status' => true, 'data' => $data->orderBy('lname', 'asc')->orderBy('c.name', 'asc')->get()]);
         }
-        return response()->json(['status' => true, 'data' => $data->orderBy('lname', 'asc')->orderBy('c.name', 'asc')->paginate(20)]);
+        return response()->json(['status' => true, 'data' => $data->orderBy('lname', 'asc')->orderBy('c.name', 'asc')->paginate(200)]);
     }
 
     public function registered_student_for_course(Request $request, $class_id = null, $session_term_id = null)
@@ -792,7 +792,7 @@ class RegistrationController extends Controller
                     ]
                 );
             }
-            foreach ($request->to_be_repeated as $userId) {
+            foreach ($request->unchecked as $userId) {
                 $existingRecord = Registration::where([
                     'user_id' => $userId,
                     'session_term_id' => $session_term_id
