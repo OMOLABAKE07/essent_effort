@@ -792,7 +792,7 @@ class RegistrationController extends Controller
                     ]
                 );
             }
-            foreach ($request->to_be_repeated as $userId) {
+            foreach ($request->unchecked as $userId) {
                 $existingRecord = Registration::where([
                     'user_id' => $userId,
                     'session_term_id' => $session_term_id
