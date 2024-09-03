@@ -557,7 +557,8 @@ export default {
       current: {},
       filters: {
         promote_setting: [],
-        unchecked:[]
+        unchecked: []
+        
       },
       school_id: this.$page.props.auth.school.id,
       school_type: {},
