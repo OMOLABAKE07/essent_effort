@@ -445,7 +445,7 @@ class LMSController extends Controller
             }
 
             $quiz = QuizDuration::firstOrNew([
-                'user_id' =>  Auth::user()->id,
+                'user_id' =>  $userId,
                 'quiz_id' => $quizId
             ]);
 
