@@ -138,6 +138,7 @@ class LMSController extends Controller
     public function getSubjectLesson(Request $reg)
     {
         $term_id = $reg->termId;
+        $user_id = $reg->user_id;
         $subject_id = $reg->subId;
         $class_prog_id = $reg->classProgId;
 
@@ -159,6 +160,8 @@ class LMSController extends Controller
                     'sc.id as scheme_of_work_id',
                     'ln.id as lesson_id',
                     'qz.scheme_of_work_id as qz_scheme_of_work_id',
+                    'cp.id',
+                    'qz.id as quiz_id'
 
                 )
                 ->where([
@@ -169,7 +172,21 @@ class LMSController extends Controller
                 ->orderBy('sc.week_id', 'asc')
                 ->get();
 
-            return response()->json($lessons);
+            $quiz_visit = null;
+            foreach ($lessons  as $key => $lesson) {
+                $track_quiz_taken = TrackQuizTaken::where([
+                    'user_id' => $user_id,
+                    'quiz_id' => $lesson->quiz_id,
+                    'scheme_of_work_id' => $lesson->qz_scheme_of_work_id
+                ])
+                    ->first();
+
+                if (!is_Null($track_quiz_taken)) {
+                    $quiz_visit = $track_quiz_taken;
+                }
+            }
+
+            return response()->json([$lessons, $quiz_visit]);
         } catch (\Exception $e) {
             return $e->getMessage();
         }
