@@ -752,70 +752,92 @@ class RegistrationController extends Controller
         if (in_array($request->classId, [10, 13, 16])) {
             return response()->json(['status' => true, 'message' => 'These students cannot be promoted'], 500);
         }
-        try {
-            $all_students = Registration::where(['school_id' => $request->school_id, 'session_term_id' => $request->session_term_id, 'class_school_id' => $request->class_school_id])->get();
 
+        try {
+            // Fetch all students once
+            $uncheckedUserIds = $request->unchecked;
+
+            $all_students = Registration::where([
+                'school_id' => $request->school_id,
+                'session_term_id' => $request->session_term_id,
+                'class_school_id' => $request->class_school_id
+            ])->whereNotIn('user_id', $uncheckedUserIds)->get();
+            // Determine the next session term ID and the new class ID
             $session_term_id = $request->session_term_id + 1;
-            $checkClass = Classes::where('id', $request->classId)->first();
+            $checkClass = Classes::find($request->classId);
             $programme = $request->programme_id;
             $myClass = $request->classId + 1;
+
             if ($checkClass->name == 'NUR 2' || $checkClass->name == 'KG 1') {
                 $programme = $request->programme_id + 1;
-                if ($checkClass->name == 'KG 1')
+                if ($checkClass->name == 'KG 1') {
                     $myClass++;
+                }
             }
 
+            // Get new class school ID
             $class = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
                 ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
                 ->join('programmes as p', 'p.id', 'cp.programme_id')
                 ->join('classes as cl', 'cp.classes_id', 'cl.id')
-                ->select('p.name as progname', 'p.id as programme_id', 'p.prog_code as p_code', 'class_schools.id as class_school_id', 'class_schools.id', 'cd.name as class_desc_name', 'cd.id as class_desc_id', 'cl.name')
-                ->where(
-                    [
-                        'school_id' =>  $request->school_id,
-                        'cd.name' =>  'A',
-                        'cl.id' => $myClass,
-                        'cp.programme_id' => $programme
-                    ]
-                )->first();
-            $classId = $class->class_school_id;
-            foreach ($all_students as $value) {
-                Registration::updateOrCreate(
-                    [
-                        'session_term_id' => $session_term_id,
-                        'user_id' => $value->user_id,
-                    ],
-                    [
-                        'school_id' => $request->school_id,
-                        'class_school_id' => $classId,
-                        'session_term_id' => $session_term_id
-                    ]
-                );
-            }
-            foreach ($request->unchecked as $userId) {
-                $existingRecord = Registration::where([
-                    'user_id' => $userId,
-                    'session_term_id' => $session_term_id
+                ->select('class_schools.id as class_school_id')
+                ->where([
+                    'school_id' => $request->school_id,
+                    'cd.name' => 'A',
+                    'cl.id' => $myClass,
+                    'cp.programme_id' => $programme
                 ])->first();
 
-                if ($existingRecord) {
-                    $existingRecord->update([
-                        'class_school_id' => $request->class_school_id
-                    ]);
-                } else {
-                    Registration::create([
-                        'user_id' => $userId,
-                        'school_id' => $request->school_id,
-                        'class_school_id' => $request->class_school_id,
-                        'session_term_id' => $session_term_id
-                    ]);
-                }
-            }
+            $newClassId = $class->class_school_id;
+
+            // Update previous session term records to 'promoted'
+            // Registration::whereIn('user_id', $all_students->pluck('user_id')->toArray())->where([
+            //     'session_term_id' => $request->session_term_id,
+            //     'class_school_id' => $request->class_school_id,
+            //     'school_id' => $request->school_id
+            // ])->update(['promotion_recommendation' => 'promoted']);
+            foreach ($all_students as $key => $value) {
+                $value->update([
+                    'promotion_recommendation' => 'promoted',
+                    'next_class_school' => $newClassId,
+                ]);
+                Registration::insert([
+                    'user_id' => $value->user_id,
+                    'school_id' => $value->school_id,
+                    'class_school_id' => $newClassId,
+                    'session_term_id' => $session_term_id,
+                ]);
+            };
+
+            $unchecked_students = Registration::whereIn('user_id', $uncheckedUserIds)
+                ->where([
+                    'session_term_id' => $request->session_term_id,
+                    'school_id' => $request->school_id,
+                    'class_school_id' => $request->class_school_id,
+                ])->get();
+
+            foreach ($unchecked_students as $key => $value) {
+                $value->update([
+                    'promotion_recommendation' => 'not promoted',
+                    'next_class_school' =>  $request->class_school_id,
+
+                ]);
+                Registration::insert([
+                    'user_id' => $value->user_id,
+                    'school_id' => $value->school_id,
+                    'class_school_id' => $request->class_school_id,
+                    'session_term_id' => $session_term_id,
+                ]);
+            };
         } catch (\Exception $e) {
-            return $e->getMessage();
+            return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
         }
-        return response()->json(['status' => true, 'message' => 'Action Sucessfull'], 200);
+
+        return response()->json(['status' => true, 'message' => 'Action Successful'], 200);
     }
+
+
+
 
     public function calculateTotalAttendance($session_term)
     {
