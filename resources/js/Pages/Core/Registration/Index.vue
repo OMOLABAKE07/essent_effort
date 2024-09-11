@@ -411,7 +411,7 @@
                                 ).length
                               "
                             >
-                              Process Promotion
+                              Process List
                               <!-- <span
                                 class="badge bg-alternate font-weight-bold"
                                 style="font-size: 14px !important"
@@ -976,7 +976,7 @@ export default {
     promote() {
       this.$swal({
         icon: "warning",
-        title: "Promote Students",
+        title: "Process list",
         text: "Are you sure you want to perform this operation?",
         type: "warning",
         showCancelButton: true,
