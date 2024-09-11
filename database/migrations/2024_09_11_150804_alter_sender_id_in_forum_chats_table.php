@@ -13,8 +13,14 @@ class AlterSenderIdInForumChatsTable extends Migration
      */
     public function up()
     {
+        // Drop foreign key constraint if it exists
         Schema::table('forum_chats', function (Blueprint $table) {
             $table->dropForeign(['sender_id']);
+        });
+
+        // Modify sender_id column to be a string
+        Schema::table('forum_chats', function (Blueprint $table) {
+            $table->string('sender_id')->change();
         });
     }
 
