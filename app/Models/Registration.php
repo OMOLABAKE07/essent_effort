@@ -13,7 +13,7 @@ class Registration extends Model
     use HasFactory;
 
 
-    protected $with = ['class_school', 'user', 'school', 'subjects', 'session_term'];
+    protected $with = ['class_school', 'user', 'school', 'subjects', 'session_term', 'next_class_school'];
     protected $guarded = [];
 
     public function user()
@@ -30,6 +30,10 @@ class Registration extends Model
     public function class_school()
     {
         return $this->belongsTo(ClassSchool::class);
+    }
+    public function next_class_school()
+    {
+        return $this->belongsTo(ClassSchool::class, 'next_class_school');
     }
 
     public function subjects()
@@ -59,7 +63,7 @@ class Registration extends Model
 
     public function attendanceAffectivePsychomotor()
     {
-        return $this->belongsTo(AttendanceAffectivePsychomotor::class,'id', 'registration_id');
+        return $this->belongsTo(AttendanceAffectivePsychomotor::class, 'id', 'registration_id');
     }
 
     public function studentGuardian(): HasMany
