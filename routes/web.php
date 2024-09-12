@@ -2344,7 +2344,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::prefix('learner_placement')->name('learner_placement.')->group(function () {
             Route::prefix('admin')->name('admin.')->group(function () {
                 Route::prefix('setup')->name('setup.')->group(function () {
-                    //
+
+                    Route::match(['GET', 'POST'], '/get_duplicate_applicants', [NewBeceController::class, 'getDuplicateApplicants'])->name('get_duplicate_applicants');
+                    
+
                     Route::get('/', [LearnersEnrollmentPlacementController::class, 'setup'])->name('index'); //->middleware('permission:learners_enrollment.learner_placement.admin.setup.index');
                     Route::post('/admissions/create', [LearnersEnrollmentPlacementController::class, 'createAdmission'])->name('create_admission')->middleware('permission:learners_enrollment.learner_placement.admin.setup.create_admission');
                     Route::match(['get', 'post'], '/admissions/{fetch_type?}', [LearnersEnrollmentPlacementController::class, 'getAllPaginatedAdmissions'])->name('get_all_paginated_admission');
