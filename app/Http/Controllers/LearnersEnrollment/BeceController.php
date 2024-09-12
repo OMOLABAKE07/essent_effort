@@ -896,29 +896,6 @@ class BeceController extends Controller
 
     public function getDuplicateApplicants(Request $request)
     {
-        // $duplicateApplicants = DB::table('new_beces')
-        // ->whereIn('applicant_number', function ($query) {
-        //     $query->select('applicant_number')
-        //     ->from('new_beces')
-        //     ->groupBy('applicant_number')
-        //     ->havingRaw('COUNT(*) > 1');
-        // })
-        //     ->orderBy('applicant_number')
-        //     ->orderBy('created_at')
-        //     ->get();
-
-        // $duplicateApplicants = DB::table('new_beces')
-        // ->select('applicant_number')
-        // ->whereIn('applicant_number', function ($query) {
-        //     $query->select('applicant_number')
-        //     ->from('new_beces')
-        //     ->groupBy('applicant_number')
-        //     ->havingRaw('COUNT(*) > 1');
-        // })
-        //     ->groupBy('applicant_number')
-        //     ->get()->toArray();
-        // dd($duplicateApplicants->toArray());
-
         $subQuery = DB::table('new_beces')
         ->select('applicant_number')
         ->groupBy('applicant_number')
