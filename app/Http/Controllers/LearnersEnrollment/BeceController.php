@@ -894,6 +894,47 @@ class BeceController extends Controller
         return true;
     }
 
+    public function getDuplicateApplicants(Request $request)
+    {
+        $subQuery = DB::table('new_beces')
+        ->select('applicant_number')
+        ->groupBy('applicant_number')
+        ->havingRaw('COUNT(*) > 1');
+
+        $uniqueApplicants = NewBece::select('id', 'applicant_number')
+        ->whereIn('applicant_number', $subQuery)
+            ->where('admission_id', 18)
+            ->groupBy('applicant_number')
+            ->get();
+
+
+        DB::beginTransaction();
+        try {
+            foreach ($uniqueApplicants as $value) {
+                $adm = Admission::where('id', 18)->first();
+                $app_num = $adm->app_counter + 1;
+                $newApplicantNumber = 'BECE_' . explode('/', $adm->session->session_name)[1] . '_' . $adm->id . '_' . str_pad($app_num, 7, '0', STR_PAD_LEFT);
+                $existedApplicant = NewBece::where('applicant_number',  $newApplicantNumber)->first();
+
+                if(is_null($existedApplicant)) {
+                     NewBece::where('id', $value->id)->update([
+                    'old_applicant_number' => $value->applicant_number,
+                    'applicant_number' => $newApplicantNumber,
+                    'form_submit_status' => 'completed',
+                ]);
+                }
+                $adm->app_counter = $app_num;
+                $adm->save();
+            }
+
+            DB::commit(); 
+        } catch (\Exception $e) {
+            DB::rollBack(); 
+            throw $e; 
+        }
+        return $uniqueApplicants;
+    }
+
     public function download_bece_result_template(Request $request)
     {
         // $applicant = $request->applicantData;
@@ -2136,4 +2177,6 @@ class BeceController extends Controller
             ])->count();
         return $registrations;
     }
+
+   
 }

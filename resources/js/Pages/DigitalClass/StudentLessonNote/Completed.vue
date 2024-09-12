@@ -231,6 +231,7 @@
                               "
                               class="assessment"
                             >
+                            {{ examinedData }}
                               {{
                                 Number(
                                   (Number(examinedData.score) /
