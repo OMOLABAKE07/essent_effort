@@ -323,39 +323,23 @@
         </p>
         <p class="p-text">4. Thank you.</p>
       </div>
-      <div class="signature" style="justify-content: end !important">
-        <table style="width: 100%" width="100%">
+      <div class="signature">
+        <table style="width: 100%; border: none;">
           <tr>
-            <td width="80%"></td>
-            <td width="20%" style="text-align: center">
-              <div
-                style="
-                      display: inline-block;
-                      text-align: center;
-                      position: relative;
-                    ">
-                <div style="position: absolute; right: -200px">
-                  <div style="position: relative">
-                    <div style="width: 400px">
-                      <img
-                        src="{{asset('assets/web_assets/img/tsc_signature.png')}}"
-                        class="image-fluid"
-                        width="100%"
-                        style="display: block; margin: 0 auto" />
-                    </div>
-                    <span
-                      class="font-weight-bold"
-                      style="position: absolute; bottom: 30px; right: 120px">
-                      Afolabi Abiodun F.(Mrs)
-                      <br />
-                      <em>for Permanent Secretary,</em>
-                    </span>
-                  </div>
-                </div>
-              </div>
+            <td style="text-align: right; width: 50%;">
+              <img
+                src="{{asset('assets/web_assets/img/tsc_signature.png')}}"
+                class="image-fluid"
+                style="width: 200px; height: 100px; padding:0;" />
+              <p class="font-weight-bold p-text" style="padding-top:-100px;">
+                Afolabi Abiodun F.(Mrs)
+                <br />
+                <em>for Permanent Secretary,</em>
+              </p>
             </td>
           </tr>
         </table>
+
       </div>
     </div>
   </div>
