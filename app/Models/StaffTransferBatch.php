@@ -9,4 +9,9 @@ class StaffTransferBatch extends Model
 {
     use HasFactory;
     protected $guarded = [];
+
+
+    protected $casts = [
+        'posting_date' => 'datetime: F, Y', // Cast 'created_at' as a Carbon instance
+    ];
 }
