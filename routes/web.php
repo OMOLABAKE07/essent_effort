@@ -148,7 +148,6 @@ use App\Http\Controllers\WebController;
 use App\Models\SchoolClassQuota;
 use PhpParser\Node\Expr\List_;
 use App\Http\Controllers\LearnersEnrollment\TechnicalScreeningTestController;
-use PDF;
 
 
 // use App\Http\Controllers\GeneralReport\StudentReportController;
@@ -183,12 +182,6 @@ Route::get('/get-teacher-grade', [TeacherController::class, 'teachers_grades'])-
 Route::get('/get-teacher-subjects', [TeacherController::class, 'teachers_subjects'])->name('teachers_subjects');
 Route::get('/approved-schools', [TeacherController::class, 'teachers_subjects'])->name('teachers_subjects');
 Route::get('/search-student/{leaners_id}', [HomeController::class, 'getApplicantDetails'])->name('getApplicantDetails');
-
-Route::get('/commissions', function () {
-	$pdf = PDF::LoadView('commission');
-	return $pdf->stream('document.pdf');
-    // return view('commission');
-});
 
 
 Route::prefix('edu-analytics')->name('edu_analytics.')->group(function () {

@@ -36,7 +36,10 @@
         <div class="col-6" v-if="check_staff_transfer.data">
           <div class="card">
             <div class="card-body">
-              <button class="btn btn-danger btn-block text-uppercase">Print Posting Letter</button>
+              <a :href="route('staff_transfer.print_posting_letter')"
+                target="_blank"
+                class="btn btn-danger btn-block text-uppercase"
+              >Print Posting Letter</a>
             </div>
           </div>
         </div>
@@ -164,6 +167,18 @@ export default {
         .get(this.route("staff_transfer.check_staff_transfer"))
         .then((res) => {
           this.check_staff_transfer = res.data;
+        })
+        .catch((err) => { })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+
+    printPostingLetter() {
+      axios
+        .get(this.route(""))
+        .then((res) => {
+          
         })
         .catch((err) => { })
         .finally(() => {

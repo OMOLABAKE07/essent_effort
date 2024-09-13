@@ -12,6 +12,6 @@ class StaffTransferBatch extends Model
 
 
     protected $casts = [
-        'transfer_date' => 'datetime: m, Y', // Cast 'created_at' as a Carbon instance
+        'posting_date' => 'datetime: F, Y', // Cast 'created_at' as a Carbon instance
     ];
 }
