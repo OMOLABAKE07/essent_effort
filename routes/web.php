@@ -148,6 +148,8 @@ use App\Http\Controllers\WebController;
 use App\Models\SchoolClassQuota;
 use PhpParser\Node\Expr\List_;
 use App\Http\Controllers\LearnersEnrollment\TechnicalScreeningTestController;
+use PDF;
+
 
 // use App\Http\Controllers\GeneralReport\StudentReportController;
 /*
@@ -182,7 +184,11 @@ Route::get('/get-teacher-subjects', [TeacherController::class, 'teachers_subject
 Route::get('/approved-schools', [TeacherController::class, 'teachers_subjects'])->name('teachers_subjects');
 Route::get('/search-student/{leaners_id}', [HomeController::class, 'getApplicantDetails'])->name('getApplicantDetails');
 
-
+Route::get('/commissions', function () {
+	$pdf = PDF::LoadView('commission');
+	return $pdf->stream('document.pdf');
+    // return view('commission');
+});
 
 
 Route::prefix('edu-analytics')->name('edu_analytics.')->group(function () {
@@ -2346,7 +2352,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::prefix('setup')->name('setup.')->group(function () {
 
                     Route::match(['GET', 'POST'], '/get_duplicate_applicants', [NewBeceController::class, 'getDuplicateApplicants'])->name('get_duplicate_applicants');
-                    
+
 
                     Route::get('/', [LearnersEnrollmentPlacementController::class, 'setup'])->name('index'); //->middleware('permission:learners_enrollment.learner_placement.admin.setup.index');
                     Route::post('/admissions/create', [LearnersEnrollmentPlacementController::class, 'createAdmission'])->name('create_admission')->middleware('permission:learners_enrollment.learner_placement.admin.setup.create_admission');
