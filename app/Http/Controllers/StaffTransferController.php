@@ -7,6 +7,7 @@ use App\Mail\TransferMail;
 use App\Models\ClassTeacher;
 use App\Models\School;
 use App\Models\StaffTransfer;
+use App\Models\StaffTransferBatch;
 use App\Models\Teacher;
 use App\Models\TeacherSchool;
 use App\Models\User;
@@ -123,7 +124,13 @@ class StaffTransferController extends Controller
         $teacher_id = $request["teacher_data"]["id"];
         $prev_sch = $request["teacher_data"]["schid"];
 
+        $staff_transfer_batch = StaffTransferBatch::where('status', 'active')->first();
+        if(is_null($staff_transfer_batch)){
+            return response()->json(['message' => 'No active transfer transfer batch'], 400);
+        }
+
         $transfer_staff = StaffTransfer::create([
+            'staff_transfer_batch_id' => $staff_transfer_batch->id,
             'user_id' => $teacher_id,
             'old_school' => $prev_sch,
             'new_school' => $sch_posted_to,
