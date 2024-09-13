@@ -33,6 +33,13 @@
 
     <div class="row" v-if="$page.props.auth.user.user_type_id == 3">
       <div class="col-md-7">
+        <div class="col-6" v-if="check_staff_transfer.data">
+          <div class="card">
+            <div class="card-body">
+              <button class="btn btn-danger btn-block text-uppercase">Print Posting Letter</button>
+            </div>
+          </div>
+        </div>
         <div
           class="col-md-12 mb-4"
           v-if="
@@ -148,8 +155,22 @@ export default {
     subheading: "",
     icon: "pe-7s-graph icon-gradient bg-ripe-malin",
     current: {},
+    check_staff_transfer:{}
   }),
   methods: {
+
+    checkStaffTransfer() {
+      axios
+        .get(this.route("staff_transfer.check_staff_transfer"))
+        .then((res) => {
+          this.check_staff_transfer = res.data;
+        })
+        .catch((err) => { })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+
     // checkIfSchoolRecordIsComplete(){
     //   var isSchoolAdmin = this.$page.props.auth.roles.includes("school_admin");
     //   var check = this.$page.props.auth.school
@@ -159,7 +180,7 @@ export default {
     // }
   },
   mounted() {
-    // this.checkIfSchoolRecordIsComplete()
+    this.checkStaffTransfer()
   },
   layout: (h, page) => h(Main, [page]),
 };

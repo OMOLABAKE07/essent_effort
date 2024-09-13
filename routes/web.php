@@ -2079,6 +2079,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::post('/declineTransfer', [StaffTransferController::class, 'declineTransfer'])->name('declineTransfer');
         Route::post('/approveTransfer', [StaffTransferController::class, 'approveTransfer'])->name('approveTransfer');
         Route::match(['get', 'post'], '/get_schools', [StaffTransferController::class, 'get_schools'])->name('get');
+        Route::get('/check_staff_transfer', [StaffTransferController::class, 'checkStaffTransfer'])->name('check_staff_transfer');
+        Route::get('/print_posting_letter', [StaffTransferController::class, 'printPostingLetter'])->name('print_posting_letter');
+
     });
 
     // Route::prefix('general_report')->name('general_report.')->group(function () {

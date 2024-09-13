@@ -13,6 +13,7 @@ use App\Models\TeacherSchool;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
@@ -564,5 +565,24 @@ class StaffTransferController extends Controller
     private function sendNotificationToTeacher($data, $reciever)
     {
         Mail::to($reciever)->send(new TransferMail($data));
+    }
+
+    public function checkStaffTransfer()
+    {
+        $user = Auth::user()->id;
+
+        $staff_transfer = StaffTransfer::whereHas('session', function ($q) {
+            $q->where('status', 'active');
+        })
+            ->where(['user_id' => $user, 'status' => 'approved'])
+            ->whereNotNull('staff_transfer_batch_id')->first();
+
+        return response()->json(['data' => $staff_transfer]);
+    }
+
+    public function printPostingLetter()
+    {
+        
+        
     }
 }

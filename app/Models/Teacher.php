@@ -93,6 +93,11 @@ class Teacher extends Model
         return $this->hasOne(DigitalContentTeacher::class, 'user_id');
     }
 
+    public function staff_posting()
+    {
+        return $this->hasMany(StaffTransfer::class, 'user_id', 'user_id');
+    }
+
 
     /**
      * Boot the Model.
