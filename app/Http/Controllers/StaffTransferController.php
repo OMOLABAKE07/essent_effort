@@ -13,9 +13,11 @@ use App\Models\TeacherSchool;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
+use PDF;
 
 class StaffTransferController extends Controller
 {
@@ -564,5 +566,33 @@ class StaffTransferController extends Controller
     private function sendNotificationToTeacher($data, $reciever)
     {
         Mail::to($reciever)->send(new TransferMail($data));
+    }
+
+    public function checkStaffTransfer()
+    {
+        $user = Auth::user()->id;
+
+        $staff_transfer = StaffTransfer::whereHas('session', function ($q) {
+            $q->where('status', 'active');
+        })
+            ->where(['user_id' => $user, 'status' => 'approved'])
+            ->whereNotNull('staff_transfer_batch_id')->first();
+
+        return response()->json(['data' => $staff_transfer]);
+    }
+
+    public function printPostingLetter()
+    {
+        $user = Auth::user()->id;
+
+        $staff_transfer = StaffTransfer::whereHas('session', function ($q) {
+            $q->where('status', 'active');
+        })
+        ->with('old_school', 'new_school', 'transfer_batch', 'user')
+            ->where(['user_id' => $user, 'status' => 'approved'])
+            ->whereNotNull('staff_transfer_batch_id')->first()->toArray();
+
+        $pdf = PDF::chunkLoadView('<html-separator/>', 'commission', $staff_transfer);
+        return $pdf->stream('document.pdf');
     }
 }
