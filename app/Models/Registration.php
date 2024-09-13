@@ -13,7 +13,7 @@ class Registration extends Model
     use HasFactory;
 
 
-    protected $with = ['class_school', 'user', 'school', 'subjects', 'session_term', 'next_class_school'];
+    protected $with = ['class_school', 'user', 'school', 'subjects', 'session_term', 'next_class'];
     protected $guarded = [];
 
     public function user()
@@ -31,9 +31,14 @@ class Registration extends Model
     {
         return $this->belongsTo(ClassSchool::class);
     }
-    public function next_class_school()
+    // public function next_class_school()
+    // {
+    //     return $this->belongsTo(ClassSchool::class, 'next_class_school');
+    // }
+
+    public function next_class()
     {
-        return $this->belongsTo(ClassSchool::class, 'next_class_school');
+        return $this->belongsTo(ClassSchool::class);
     }
 
     public function subjects()
