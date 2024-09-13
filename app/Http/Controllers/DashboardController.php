@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ClassTeacher;
+use App\Models\StaffTransfer;
 use App\Models\SubjectTeacher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -48,4 +49,5 @@ class DashboardController extends Controller
                             GROUP BY st.class_school_id");
         
     }
+
 }
