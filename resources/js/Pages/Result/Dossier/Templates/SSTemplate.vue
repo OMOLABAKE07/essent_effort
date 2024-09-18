@@ -119,6 +119,12 @@
                         <p v-if="nextclassname === 'graduated'">Graduated</p>
                         <p v-else>Promoted to {{ nextclassname }}</p>
                       </div>
+                      <div
+                        v-if="js_result.promotion_recommendation == 'promoted on trial'"
+                      >
+                        <p v-if="nextclassname === 'graduated'">Graduated</p>
+                        <p v-else>Promoted on trial to {{ nextclassname }}</p>
+                      </div>
                     </span>
                     <div>
                       <p class="font-weight-bold">
