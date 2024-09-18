@@ -2,88 +2,68 @@
     <div>
         <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
         <div class="col-sm-12 mt-2">
-          <!-- <stats :statistics="stats" :key="componentKey"/> -->
+            <!-- <stats :statistics="stats" :key="componentKey"/> -->
         </div>
-          <div class="card-hover-shadow-2x mb-3 card">
+        <div class="card-hover-shadow-2x mb-3 card">
             <div class="card-header-tab card-header">
-              <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
-                <i class="header-icon pe-7s-cloud-upload icon-gradient bg-amy-crisp"></i>
-                Student Result
-              </div>
-              <div class="btn-actions-pane-right text-capitalize actions-icon-btn" >
-                <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
-                  <span slot="button-content">
-                    <font-awesome-icon icon="th" />
-                  </span>
-                  <div>
-                    <div v-if="nomenclature != ''">
-                      <button
-                        type="button"
-                        tabindex="0"
-                        class="dropdown-item"
-                        @click="$bvModal.show('teacher-comment')"
-                        v-if="userHasPermission('result.view.commentbank')"
-                      >
-                        <i class="pe-7s-comment icon-gradient bg-grow-early mr-2"></i>
-                        <span>{{teacherNomen}} Comment</span>
-                      </button>
-                      <button
-                        type="button"
-                        tabindex="0"
-                        class="dropdown-item"
-                        @click="$bvModal.show('admin-comment')"
-                        v-if="userHasPermission('result.view.commentbank')"
-                      >
-                        <i class="pe-7s-comment icon-gradient bg-grow-early mr-2"></i>
-                        <span>{{adminNomen}} Comment</span>
-                    </button>
-                    </div>
-                    <div v-if="nomenclature == ''">
-                      <button
-                        type="button"
-                        tabindex="0"
-                        class="dropdown-item"
-                        @click="$bvModal.show('teacher-comment')"
-                        v-if="userHasPermission('result.view.commentbank')"
-                      >
-                        <i class="pe-7s-comment icon-gradient bg-grow-early mr-2"></i>
-                        <span>Class Teacher Comment</span>
-                      </button>
-                      <button
-                        type="button"
-                        tabindex="0"
-                        class="dropdown-item"
-                        @click="$bvModal.show('admin-comment')"
-                        v-if="userHasPermission('result.view.commentbank')"
-                      >
-                        <i class="pe-7s-comment icon-gradient bg-grow-early mr-2"></i>
-                        <span>Head of School Comment</span>
-                    </button>
-                    </div>
-                    <button
-                      type="button"
-                      tabindex="0"
-                      class="dropdown-item"
-                      @click="printDemo"
-                    >
-                      <i class="pe-7s-print icon-gradient bg-grow-early mr-2"></i>
-                      <span>Print Reportsheet</span>
-                    </button>
-                  </div>
-                </b-dropdown>
-              </div>
+                <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+                    <i class="header-icon pe-7s-cloud-upload icon-gradient bg-amy-crisp"></i>
+                    Student Result
+                </div>
+                <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
+                    <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
+                        <span slot="button-content">
+                            <font-awesome-icon icon="th" />
+                        </span>
+                        <div>
+                            <div v-if="nomenclature != ''">
+                                <button type="button" tabindex="0" class="dropdown-item"
+                                    @click="$bvModal.show('teacher-comment')"
+                                    v-if="userHasPermission('result.view.commentbank')">
+                                    <i class="pe-7s-comment icon-gradient bg-grow-early mr-2"></i>
+                                    <span>{{teacherNomen}} Comment</span>
+                                </button>
+                                <button type="button" tabindex="0" class="dropdown-item"
+                                    @click="$bvModal.show('admin-comment')"
+                                    v-if="userHasPermission('result.view.commentbank')">
+                                    <i class="pe-7s-comment icon-gradient bg-grow-early mr-2"></i>
+                                    <span>{{adminNomen}} Comment</span>
+                                </button>
+                            </div>
+                            <div v-if="nomenclature == ''">
+                                <button type="button" tabindex="0" class="dropdown-item"
+                                    @click="$bvModal.show('teacher-comment')"
+                                    v-if="userHasPermission('result.view.commentbank')">
+                                    <i class="pe-7s-comment icon-gradient bg-grow-early mr-2"></i>
+                                    <span>Class Teacher Comment</span>
+                                </button>
+                                <button type="button" tabindex="0" class="dropdown-item"
+                                    @click="$bvModal.show('admin-comment')"
+                                    v-if="userHasPermission('result.view.commentbank')">
+                                    <i class="pe-7s-comment icon-gradient bg-grow-early mr-2"></i>
+                                    <span>Head of School Comment</span>
+                                </button>
+                            </div>
+                            <button type="button" tabindex="0" class="dropdown-item" @click="printDemo">
+                                <i class="pe-7s-print icon-gradient bg-grow-early mr-2"></i>
+                                <span>Print Reportsheet</span>
+                            </button>
+                        </div>
+                    </b-dropdown>
+                </div>
             </div>
 
             <div class="card-body">
                 <vue-easy-print tableShow ref="easyPrint">
                     <div>
-                    <div class="container">
-                        <print-header/>
+                        <div class="container">
+                            <print-header />
                             <!-- =============== TITLE AND LOGO ENDS ================= -->
 
                             <!-- =============== SCHOOL DETAILS ================= -->
                             <h3 class="text-center underline mt-3">
-                                {{user[0].class_name + ' ' +user[0].arm_name+' ( ' +sesterm[0].session.session_name + ' - ' + sesterm[0].term.term_name + ' )'}}
+                                {{user[0].class_name + ' ' +user[0].arm_name+' ( ' +sesterm[0].session.session_name + '
+                                - ' + sesterm[0].term.term_name + ' )'}}
                             </h3>
                             <div class="container">
                                 <div class="row">
@@ -96,10 +76,12 @@
                                 </div>
                                 <div class="row">
                                     <div class="col-sm-9 col-8">
-                                        <p>STUDENT NAME: &nbsp; <b style="font-size: 18px;">{{user[0].lname + ' ' + user[0].fname + ' ' + user[0].mname}}</b></p>
+                                        <p>STUDENT NAME: &nbsp; <b style="font-size: 18px;">{{user[0].lname + ' ' +
+                                                user[0].fname + ' ' + user[0].mname}}</b></p>
                                     </div>
                                     <div class="col-sm-3 col-4">
-                                        <p>SEX: &nbsp; <b class="text-capitalize" style="font-size: 18px;">{{user[0].sex}}</b></p>
+                                        <p>SEX: &nbsp; <b class="text-capitalize"
+                                                style="font-size: 18px;">{{user[0].sex}}</b></p>
                                     </div>
                                 </div>
                             </div>
@@ -153,7 +135,7 @@
 
                                         <tr>
                                             <th>Cont. Assess. Scores</th>
-                                            <th class="text-center" >{{configuration.ca_max_score}}</th>
+                                            <th class="text-center">{{configuration.ca_max_score}}</th>
                                             <th class="text-center" v-for="r in report" :key="r.id">
                                                 {{r.ca | CATotal}}
                                             </th>
@@ -162,11 +144,13 @@
                                         <tr>
                                             <th>Exam Scores</th>
                                             <th class="text-center">{{configuration.exam_max_score}}</th>
-                                            <th class="text-center" v-for="r in report" :key="r.id">{{(r.exam_score)?r.exam_score:'-'}}</th>
+                                            <th class="text-center" v-for="r in report" :key="r.id">
+                                                {{(r.exam_score)?r.exam_score:'-'}}</th>
                                         </tr>
                                         <tr>
                                             <th>Weighted Average</th>
-                                            <th class="text-center"> {{configuration.exam_max_score + configuration.ca_max_score}}</th>
+                                            <th class="text-center"> {{configuration.exam_max_score +
+                                                configuration.ca_max_score}}</th>
                                             <th class="text-center" v-for="r in report" :key="r.id">
                                                 <span v-if="r.status">{{r.exam_score | overallTotal(r.ca)}}</span>
                                                 <span v-else> - </span>
@@ -252,7 +236,7 @@
 
                                         <tr>
                                             <th>Cont. Assess. Scores</th>
-                                            <th class="text-center" >{{configuration.ca_max_score}}</th>
+                                            <th class="text-center">{{configuration.ca_max_score}}</th>
                                             <th class="text-center" v-for="r in report" :key="r.id">
                                                 {{r.ca | CATotal}}
                                             </th>
@@ -261,11 +245,13 @@
                                         <tr>
                                             <th>Exam Scores</th>
                                             <th class="text-center">{{configuration.exam_max_score}}</th>
-                                            <th class="text-center" v-for="r in report" :key="r.id">{{(r.exam_score)?r.exam_score:'-'}}</th>
+                                            <th class="text-center" v-for="r in report" :key="r.id">
+                                                {{(r.exam_score)?r.exam_score:'-'}}</th>
                                         </tr>
                                         <tr>
                                             <th>Weighted Average</th>
-                                            <th class="text-center"> {{configuration.exam_max_score + configuration.ca_max_score}}</th>
+                                            <th class="text-center"> {{configuration.exam_max_score +
+                                                configuration.ca_max_score}}</th>
                                             <th class="text-center" v-for="r in report" :key="r.id">
                                                 <span v-if="r.status">{{r.exam_score | overallTotal(r.ca)}}</span>
                                                 <span v-else> - </span>
@@ -274,15 +260,17 @@
                                         <tr>
                                             <th>1st Term Score</th>
                                             <th class="text-center">
-                                                {{configuration.term_percentage == null ? '100' : termHeaders.first_term}}
+                                                {{configuration.term_percentage == null ? '100' :
+                                                termHeaders.first_term}}
                                             </th>
                                             <th class="text-center" v-for="(r, index) in report" :key="r.id">
                                                 <span v-if="weightedAverage.first_term.length < 1"> - </span>
-                                                <span v-if="weightedAverage.first_term.length > 1 && r.subject_id == weightedAverage.first_term[index].subject_id">
+                                                <span
+                                                    v-if="weightedAverage.first_term.length > 1 && r.subject_id == weightedAverage.first_term[index].subject_id">
                                                     {{
-                                                        weightedAverage.first_term[index].use_perc == 'no'
-                                                        ? weightedAverage.first_term[index].totalcore
-                                                        : weightedAverage.first_term[index].subject_average
+                                                    weightedAverage.first_term[index].use_perc == 'no'
+                                                    ? weightedAverage.first_term[index].totalcore
+                                                    : weightedAverage.first_term[index].subject_average
                                                     }}
                                                 </span>
                                             </th>
@@ -290,15 +278,17 @@
                                         <tr>
                                             <th>2nd Term Score</th>
                                             <th class="text-center">
-                                                {{configuration.term_percentage == null ? '100' : termHeaders.second_term}}
+                                                {{configuration.term_percentage == null ? '100' :
+                                                termHeaders.second_term}}
                                             </th>
                                             <th class="text-center" v-for="(r, index) in report" :key="r.id">
                                                 <span v-if="weightedAverage.second_term.length < 1"> - </span>
-                                                <span v-if="weightedAverage.second_term.length > 1 && r.subject_id == weightedAverage.second_term[index].subject_id">
+                                                <span
+                                                    v-if="weightedAverage.second_term.length > 1 && r.subject_id == weightedAverage.second_term[index].subject_id">
                                                     {{
-                                                        weightedAverage.second_term[index].use_perc == 'no'
-                                                        ? weightedAverage.second_term[index].totalcore
-                                                        : weightedAverage.second_term[index].subject_average
+                                                    weightedAverage.second_term[index].use_perc == 'no'
+                                                    ? weightedAverage.second_term[index].totalcore
+                                                    : weightedAverage.second_term[index].subject_average
                                                     }}
                                                 </span>
                                             </th>
@@ -306,15 +296,17 @@
                                         <tr>
                                             <th>3rd Term Score</th>
                                             <th class="text-center">
-                                                {{configuration.term_percentage == null ? '100' : termHeaders.third_term}}
+                                                {{configuration.term_percentage == null ? '100' :
+                                                termHeaders.third_term}}
                                             </th>
                                             <th class="text-center" v-for="(r, index) in report" :key="r.id">
                                                 <span v-if="weightedAverage.third_term.length < 1"> - </span>
-                                                <span v-if="weightedAverage.third_term.length > 1 && r.subject_id == weightedAverage.third_term[index].subject_id">
+                                                <span
+                                                    v-if="weightedAverage.third_term.length > 1 && r.subject_id == weightedAverage.third_term[index].subject_id">
                                                     {{
-                                                        weightedAverage.third_term[index].use_perc == 'no'
-                                                        ? weightedAverage.third_term[index].totalcore
-                                                        : weightedAverage.third_term[index].subject_average
+                                                    weightedAverage.third_term[index].use_perc == 'no'
+                                                    ? weightedAverage.third_term[index].totalcore
+                                                    : weightedAverage.third_term[index].subject_average
                                                     }}
                                                 </span>
                                             </th>
@@ -357,12 +349,18 @@
                                         <div class="col-md-2">
                                             <tr>
                                                 <td v-if="user[0].promotion_recommendation">
-                                                <h6><u> Promotion Status</u></h6>
-                                                <p v-if="user[0].promotion_recommendation=='not promoted'">Not promoted, to repeat {{user[0].class_name}}</p>
-                                                <div v-if="user[0].promotion_recommendation=='promoted'">
-                                                    <p v-if="nextclassname === 'graduated'"> Graduated</p>
-                                                    <p v-else> Promoted to {{nextclassname}}</p>
-                                                </div>
+                                                    <h6><u> Promotion Status</u></h6>
+                                                    <p v-if="user[0].promotion_recommendation=='not promoted'">Not
+                                                        promoted, to repeat {{user[0].class_name}}</p>
+                                                    <div v-if="user[0].promotion_recommendation=='promoted'">
+                                                        <p v-if="nextclassname === 'graduated'"> Graduated</p>
+                                                        <p v-else> Promoted to {{nextclassname}}</p>
+                                                    </div>
+                                                    <div
+                                                        v-if="user[0].promotion_recommendation == 'promoted on trial'">
+                                                        <p v-if="nextclassname === 'graduated'">Graduated</p>
+                                                        <p v-else>Promoted on trial to {{ nextclassname }}</p>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         </div>
@@ -400,9 +398,9 @@
                                         </div>
                                     </div>
 
-                            <!-- =============== SPECIAL REPORT ON AFFECTIVE DOMAIN ================= -->
+                                    <!-- =============== SPECIAL REPORT ON AFFECTIVE DOMAIN ================= -->
 
-                            <!-- =============== REPORT ON PSYCHOMOTOR/SKILLS ================= -->
+                                    <!-- =============== REPORT ON PSYCHOMOTOR/SKILLS ================= -->
 
                                     <div class="col-6 psychomotor">
                                         <h3 class="underline text-center">REPORTS ON PSYCHOMOTOR/SKILLS</h3>
@@ -498,9 +496,9 @@
                                         </tr>
                                         <tr>
                                             <td class="text-center">m</td>
-                                            <td class="text-center" >m</td>
-                                            <td class="text-center" >Kg</td>
-                                            <td class="text-center" >Kg</td>
+                                            <td class="text-center">m</td>
+                                            <td class="text-center">Kg</td>
+                                            <td class="text-center">Kg</td>
                                             <td></td>
                                             <td></td>
                                         </tr>
@@ -515,11 +513,11 @@
                                 <table class="table table-bordered">
                                     <tr>
                                         <td class="text-center">Organization</td>
-                                        <td class="text-center" >Office Head</td>
-                                        <td class="text-center p-3" >Significant Contributions</td>
+                                        <td class="text-center">Office Head</td>
+                                        <td class="text-center p-3">Significant Contributions</td>
                                     </tr>
                                     <tr>
-                                        <td ></td>
+                                        <td></td>
                                         <td></td>
                                         <td></td>
                                     </tr>
@@ -597,7 +595,8 @@
                                     <div class="col-md-8">
                                         <div class="row">
                                             <div class="col-md-5">
-                                                <p>( Please return this card to the school on: {{sets.closing_date}} )</p>
+                                                <p>( Please return this card to the school on: {{sets.closing_date}} )
+                                                </p>
                                             </div>
                                             <div class="col-md-7">
 
@@ -617,8 +616,8 @@
                     </div>
                 </vue-easy-print>
             </div>
-          </div>
-    <!-- class teacher comment modal  -->
+        </div>
+        <!-- class teacher comment modal  -->
         <!-- <b-modal id="teacher-comment" hide-footer title="Class Teacher Comment" >
           <teachComment :my_modal="this.$bvModal" :regID="user[0].st_reg_id" />
         </b-modal> -->
