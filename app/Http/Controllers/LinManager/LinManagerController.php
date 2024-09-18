@@ -899,7 +899,7 @@ class LinManagerController extends Controller
 			}
 
 			if (request()->user()->teacher->school->school_category == 'private') {
-				$data->whereIn('c.id', [5]);
+				$data->whereIn('c.id', [1, 2, 3, 4, 5]);
 			}
 
 			$data =  $data->get();

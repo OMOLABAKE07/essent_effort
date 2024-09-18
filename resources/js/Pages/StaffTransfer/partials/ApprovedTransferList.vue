@@ -630,7 +630,7 @@ export default {
     },
 
     getNextPage(k) {
-      this.getTransferList(k);
+      this.getTransferList(this.filters, k);
     },
     approveTransfer(data) {
       this.$swal({
@@ -729,9 +729,9 @@ export default {
     },
     getTransferList(filters = null, url = false) {
       this.loading = true;
-      let uri = url ? url : route("staff_transfer.get_transfer_list_approved");
+      let uri = url ? url : this.route("staff_transfer.get_transfer_list_approved");
       axios
-        .post(uri, { filters: this.filters })
+        .post(uri, { filters: filters })
         .then((res) => {
           if (res.data.status) {
             this.transfer_list = res.data.data;
