@@ -789,6 +789,30 @@ class ReportSheetController extends Controller
         return response()->json(['status' => true, 'data' => $my_transaction_count]);
     }
 
+    public function allListPaymentHistory(Request $request, $session_term_id)
+    {
+        $history = NewTransaction::join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+            ->join('result_payments as rp', 'new_transactions.payment_schedule_id', 'rp.payment_schedule_id')
+            ->where(['rp.session_term_id' => $session_term_id])
+            ->select(
+                'new_transactions.*',
+                'new_transactions.amount_paid as amount',
+                DB::raw('SUM(new_transactions.amount_paid) as calculated_amount'),
+                'new_transactions.expected_amount',
+                DB::raw('COUNT(new_transactions.paid_for) as no_of_student')
+            )
+            ->groupBy(
+                'new_transactions.id',
+                'new_transactions.amount_paid',
+                'new_transactions.expected_amount',
+                'new_transactions.batch_id'
+            )
+            ->get();
+
+
+        return response()->json(['status' => true, 'data' => $history]);
+    }
+
     //  fetch students for comments
     public function view_registered_students_for_comments()
     {

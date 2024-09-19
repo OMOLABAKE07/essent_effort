@@ -77,6 +77,9 @@ class HandleInertiaRequests extends Middleware
             'is_current_school_head' => $request->user() ? isCurrentHeadOfSchool() : false,
             'is_subject_teacher' => $request->user() ? isCurrentSubjectTeacher($request->user()->id) : false,
             'ministry_staff_data' => ($request->user() && $request->user()->user_type_id == 1) ? $request->user()->load('ministry_staff') : false,
+            'skoolpay_merchant_id' => config('skoolPay.keys.merchant_id'),
+            'skoolpay_public_key' => config('skoolPay.keys.public'),
+            'skoolpay_private_key' => config('skoolPay.keys.private'),
             'flash' => function () use ($request) {
                 return [
                     'message' => fn () => $request->session()->get('message'),

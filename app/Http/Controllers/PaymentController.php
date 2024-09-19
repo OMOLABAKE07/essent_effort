@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Applicant;
+use App\Models\NewTransaction;
 use App\Models\Placement;
 use App\Models\Transaction;
 use Carbon\Carbon;
@@ -367,6 +368,17 @@ class PaymentController extends Controller
         return inertia('Placement/PrintForm', ['applicant_id' => $id]);
     }
 
+    public function verifySkoolPayPayment(Request $request, $transRef)
+    {
+        $transaction = NewTransaction::where('transaction_reference_id', $transRef)->first();
+
+        $transaction = verifySkoolPayment($transRef, $transaction->user_id);
+        if ($transaction) {
+            saveGatewayResponse($transaction);
+            return response()->json(['status' => true,'message' => 'Payment successful'], 200);
+        }
+    }
+
     private function verifyPayment($data)
     {
 
@@ -444,4 +456,5 @@ class PaymentController extends Controller
             return false;
         }
     }
+    
 }

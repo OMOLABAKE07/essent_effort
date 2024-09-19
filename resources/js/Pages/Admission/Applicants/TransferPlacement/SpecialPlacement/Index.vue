@@ -505,6 +505,7 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import createAcct from "./partials/create";
 import ChangeSchool from "./partials/ChangeSchool";
 import VueElementLoading from "vue-element-loading";
+import toastr from "toastr";
 import {
   faAngleDown,
   faArrowLeft,
@@ -545,6 +546,15 @@ export default {
   layout: (h, page) => h(Main, [page]),
   mounted() {
     this.getActiveSchoolTransferAdmission();
+
+    eventBus.$on('PaymentSuccessful', () => {
+      toastr["success"]("Payment Successful", "Success");
+      this.closeMe2();
+    })
+
+    eventBus.$on('PaymentFailed', () => {
+      this.$swal("Error", "Payment not Successful", "error");
+    })
   },
   methods: {
     closeMe2() {
@@ -602,7 +612,8 @@ export default {
           { admission_id: this.admissions.id }
         )
         .then((res) => {
-          this.payWithAutocredit(res.data, this);
+          // this.payWithAutocredit(res.data, this);
+          this.makeSkoolPayPayment(res.data)
         })
         .catch((err) => {
           // this.$swal("Error", err.response.data.message, "error");

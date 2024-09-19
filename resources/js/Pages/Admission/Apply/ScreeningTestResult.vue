@@ -204,7 +204,7 @@
                                     <td>{{stu.ce_score}}</td>
                                     <td>
                                         <span  class="text-success" v-if="stu.ce_score >= school.cutoff"> Recommended </span>
-                                        <span  class="text-warning"  v-else-if="stu.ce_score < school.cutoff && stu.ce_score > stu.admission.cut_off">Recommended</span>
+                                        <span  class="text-warning"  v-else-if="stu.ce_score <= school.cutoff && stu.ce_score >= stu.admission.cut_off">Recommended</span>
                                         <span  class="text-danger"  v-else-if="stu.ce_score < school.cutoff">
                                           Not Recommended </br>
                                           <i v-if="stu.ce_score < stu.admission.cut_off"> 
@@ -213,7 +213,7 @@
                                     </td>
                                     <td>
                                         <button v-if="stu.ce_score >= school.cutoff" class="btn btn-sm btn-success" @click="$bvModal.show('instruction')">Admission Letter</button> 
-                                        <button class="btn btn-sm btn-warning"  v-if="stu.ce_score > stu.admission.cut_off &&  stu.ce_score < school.cutoff" @click="$bvModal.show('instruction')">Change School</button>
+                                        <button class="btn btn-sm btn-warning"  v-if="stu.ce_score >= stu.admission.cut_off &&  stu.ce_score <= school.cutoff" @click="$bvModal.show('instruction')">Change School</button>
                                         <p   v-if="stu.ce_score < stu.admission.cut_off " style="color:red">Not Admitted</p>
                                     </td>
                                 </tr>
