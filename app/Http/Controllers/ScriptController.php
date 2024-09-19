@@ -21,6 +21,7 @@ use App\Models\ScreeningTestApplicantPlacement;
 use App\Models\ScreeningTestApplicant;
 use App\Models\StaffTransfer;
 use App\Models\TeacherSchool;
+use App\Models\TransferPlacement;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Hash;
@@ -69,6 +70,9 @@ class ScriptController extends Controller
         if (is_null($applicant)) {
             return response()->json(['message' => 'Applicant Not Exist'], 500);
         }
+        $update_transfer_placement = TransferPlacement::where('applicant_id', $applicant->id)
+            ->update(['new_learner_id' => null]);
+
 
         $user = User::create([
             'fname' => $request->fname,
@@ -604,7 +608,7 @@ class ScriptController extends Controller
             $query->on('screening_test_applicants.user_id', 'screening_test_applicant_placements.user_id')
                 ->on('screening_test_applicants.admission_id', 'screening_test_applicant_placements.admission_id');
         })->where([
-            'screening_test_applicants.admission_id' => 11,
+            'screening_test_applicants.admission_id' => 20,
             'screening_test_applicants.user_id' => $user->id
         ])->select('screening_test_applicants.*', 'screening_test_applicant_placements.id as stap_id', 'screening_test_applicant_placements.class_school_id')->first();
         if (empty($screeningTest)) {
@@ -614,7 +618,7 @@ class ScriptController extends Controller
         if (is_null($screeningTest->stap_id)) {
             ScreeningTestApplicantPlacement::updateOrCreate([
                 'user_id' => $user->id,
-                'admission_id' => 11,
+                'admission_id' => 20,
                 'prev_school_id' => $screeningTest->prev_sch_id,
                 'school_placed' => $school->id,
             ]);
@@ -644,7 +648,7 @@ class ScriptController extends Controller
             $query->on('screening_test_applicants.user_id', 'screening_test_applicant_placements.user_id')
                 ->on('screening_test_applicants.admission_id', 'screening_test_applicant_placements.admission_id');
         })->where([
-            'screening_test_applicants.admission_id' => 11,
+            'screening_test_applicants.admission_id' => 20,
             'screening_test_applicants.user_id' => $user->id
         ])->update([
             'screening_test_applicant_placements.school_placed' => $school->id,

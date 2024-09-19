@@ -943,9 +943,16 @@ class AdminController extends Controller
             $data['amount'] = $amount;
             $data['customer_fname'] = $userInfo->fname;
             $data['customer_lname'] = $userInfo->lname;
+            $data['customer_mname'] = $userInfo->mname;
             $data['pay_type'] = $adname;
-            $data['public_key'] = config('autocredit.keys.public');
-            $data['private_key'] = config('autocredit.keys.private');
+            $data['public_key'] = config('skoolPay.keys.public');
+            $data['private_key'] = config('skoolPay.keys.private');
+            $data['merchant_id'] = config('skoolPay.keys.merchant_id');
+            $data['transaction_items'][] = [
+                "item_description" => "Platform fee payment for " . $adname,
+                "item_amount" => $amount,
+                "item_revenue_code" => $transaction['payment_schedule']['payment_name']['revenue_code']
+            ];
 
             return  $data;
         } else {
@@ -966,16 +973,15 @@ class AdminController extends Controller
             $record = NewTransaction::where('transaction_reference_id', $request->request_id)->first();
         }
 
-        $payment = $this->verifyAutocreditPayment($record);
+        $payment = verifySkoolPayment($record->transaction_reference_id, $record->user_id);
         $status = $payment['status'] ?? false;
 
-
-        if ($status == 'success') {
-            $amount = $payment['data']['amount'] ?? 0;
+        if ($status == 'approved') {
+            $amount = $payment['amount'] ?? 0;
             if ($amount < $record->expected_amount) return response('Invalid amount', 400);
             $record->status = 'approved';
 
-            $record->amount_paid = $payment['data']['amount'];
+            $record->amount_paid = $payment['amount'];
 
             PaymentSlot::where('reference_id', $record->transaction_reference_id)->update([
                 'status' =>  'approved'
