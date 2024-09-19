@@ -11,6 +11,7 @@
     @routes
     <script src="{{ mix('/js/app.js') }}" defer></script>
     <script src="{{env('AUTO_CREDIT_URL', 'https://live.creditpay.ng/js/creditpaylive.js')}}"></script>
+    <script src="https://live.skoolpay.ng/inline-js/skoolpay.js"></script>
     <script src="{{ asset('/ckeditor/ckeditor.js') }}"></script>
 </head>
 

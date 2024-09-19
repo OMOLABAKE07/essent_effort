@@ -19,7 +19,7 @@
                   "
                 >
                   <i class="header-icon lnr-dice mr-3 text-muted opacity-6"> </i>
-                  Manage BECE Application
+                  Manage BECE Applicationggg
                 </div>
                 <div
                   class="btn-actions-pane-right text-capitalize actions-icon-btn"

@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Result;
 use App\Events\SyncConfiguration;
 use App\Http\Controllers\Controller;
 use App\Models\Division;
+use App\Models\PaymentSchedule;
 use App\Models\ResultAffective;
 use App\Models\ResultCommentNomenclature;
 use App\Models\ResultGrade;
 use App\Models\ResultMarksConfiguration;
+use App\Models\ResultPayment;
 use App\Models\ResultPsychomotor;
 use App\Models\ResultTemplate;
 use App\Models\ResumptionClosingDate;
@@ -39,7 +41,7 @@ class ResultSettingsController extends Controller
     //  configure marks
     public function configure_marks($id)
     {
-        $mark = ResultMarksConfiguration::with('division')->where('id',$id)->first();
+        $mark = ResultMarksConfiguration::with('division')->where('id', $id)->first();
         return Inertia::render('Result/Settings/MarksConfig/ConfigureMark', ['configurations' => $mark]);
     }
 
@@ -47,9 +49,9 @@ class ResultSettingsController extends Controller
     public function fetch_grade(Request $request)
     {
         $grades = ResultGrade::where([
-                    'division_id' => $request->input('filters.div_id'),
-                    'session_term_id' => $request->input('filters.sesterm_id')
-                ])->get();
+            'division_id' => $request->input('filters.div_id'),
+            'session_term_id' => $request->input('filters.sesterm_id')
+        ])->get();
 
         return $grades;
     }
@@ -93,7 +95,7 @@ class ResultSettingsController extends Controller
         ]);
 
         $grade = ResultGrade::find($request->input('id'));
-        $grade->max_score =$request->input('max_score');
+        $grade->max_score = $request->input('max_score');
         $grade->min_score = $request->input('min_score');
         $grade->grade = $request->input('grade');
         $grade->point = $request->input('point');
@@ -106,7 +108,7 @@ class ResultSettingsController extends Controller
     //  delete grade
     public function delete_grade($id)
     {
-        ResultGrade::where('id',$id)->delete();
+        ResultGrade::where('id', $id)->delete();
 
         return true;
     }
@@ -146,9 +148,9 @@ class ResultSettingsController extends Controller
     //  set marks configuration
     public function set_marks_config(Request $request)
     {
-        $configuration = ResultMarksConfiguration::where('id',$request->input('id'))->first();
+        $configuration = ResultMarksConfiguration::where('id', $request->input('id'))->first();
         $rec = [];
-        foreach($request->input('tests') as $key => $value){
+        foreach ($request->input('tests') as $key => $value) {
 
             $rec[$value[0]] = $value[1];
             $rec[$value[0]]['entities'] = [];
@@ -160,7 +162,6 @@ class ResultSettingsController extends Controller
 
                 $rec[$value[0]]['entities'][$ent[0]] = $ent[1];
             }
-
         }
         $configuration->update([
             'exam_max_score' => $request->input('exam'),
@@ -171,7 +172,7 @@ class ResultSettingsController extends Controller
             'ca_content' => json_encode($rec)
         ]);
 
-         return true;
+        return true;
     }
 
     //  fetch result affective domains
@@ -273,9 +274,9 @@ class ResultSettingsController extends Controller
     {
         $ses_term = getActiveSessionTerm();
 
-       $template = ResultTemplate::where(['session_term_id'=> $ses_term->id, 'division_id'=>$request->input('div_id')])->first();
+        $template = ResultTemplate::where(['session_term_id' => $ses_term->id, 'division_id' => $request->input('div_id')])->first();
 
-       return $template;
+        return $template;
     }
 
     //  set template as active for division and session term
@@ -284,8 +285,8 @@ class ResultSettingsController extends Controller
         $ses_term = getActiveSessionTerm();
 
         $template = ResultTemplate::firstorNew([
-            'session_term_id'=>$ses_term->id,
-            'division_id'=>$request->input('div_id')
+            'session_term_id' => $ses_term->id,
+            'division_id' => $request->input('div_id')
         ]);
         $template->result_sample = $request->input('sample');
         $template->save();
@@ -297,36 +298,34 @@ class ResultSettingsController extends Controller
         $ses_term = getActiveSessionTerm();
         $template = ResultTemplate::where('session_term_id', $ses_term->id);
 
-       if($request->input('value') == false){
+        if ($request->input('value') == false) {
             $template->update([
                 'enable_ca_report' => 'no'
             ]);
-       }
-       elseif($request->input('value') == true){
+        } elseif ($request->input('value') == true) {
             $template->update([
                 'enable_ca_report' => 'yes'
             ]);
-       }
+        }
 
-       return true;
+        return true;
     }
 
     // fetch resumption closing date
     public function fetch_resumption_closing_date()
     {
-        $sestermId= getActiveSessionTerm()->id;
+        $sestermId = getActiveSessionTerm()->id;
 
         // $set = [];
         $set = ResumptionClosingDate::where('session_term_id', $sestermId)->first();
 
-        if($set == null){
+        if ($set == null) {
             $set = [
                 'resumption_date' => '',
                 'closing_date' => ''
             ];
             return $set;
-        }
-        else {
+        } else {
             return $set;
         }
     }
@@ -334,9 +333,9 @@ class ResultSettingsController extends Controller
     //  set resumption and closing date
     public function set_resumption_closing_date(Request $request)
     {
-        $sestermId= getActiveSessionTerm()->id;
+        $sestermId = getActiveSessionTerm()->id;
 
-        $set = ResumptionClosingDate::firstOrNew(['session_term_id'=> $sestermId]);
+        $set = ResumptionClosingDate::firstOrNew(['session_term_id' => $sestermId]);
 
         $set->resumption_date = $request->input('begin_date');
         $set->closing_date = $request->input('end_date');
@@ -345,5 +344,57 @@ class ResultSettingsController extends Controller
 
         return true;
     }
-    
+
+    public function createResultPayment(Request $request)
+    {
+
+        $this->validate($request, [
+            'sesterm' => 'required ',
+            'status' => 'required',
+            'admission_payments' => 'required:array'
+        ]);
+        $count = 0;
+        foreach ($request->input('admission_payments') as $key => $value) {
+            $update_pay_schedule = PaymentSchedule::where('id', $value['id'])->update(['session_term_id' => $request->sesterm['id']]);
+            ResultPayment::updateOrcreate(
+                [
+                    'payment_schedule_id' => $value['id'],
+                    'session_term_id' => $request->sesterm['id'],
+                ],
+                [
+                    'payment_schedule_id' => $value['id'],
+                    'session_term_id' => $request->sesterm['id'],
+                    'status' => 'active'
+                ]
+            );
+            $count++;
+        }
+
+        if ($count > 0) {
+            return response()->json(['message' => 'Result Payment Created successfully']);
+        }
+
+        return response()->json(['error' => 'Error Creating Session']);
+    }
+    public function getAllPaginatedResultPayment(Request $request)
+    {
+        // Start building the query
+        $query = ResultPayment::with([
+            'payment_schedule',
+            'payment_schedule.payment_name',
+            'payment_schedule.payment_revenue',
+            'payment_schedule.payment_gateway',
+            'session_term'
+        ]);
+
+        // Apply session_id filter if provided
+        if ($request->has('filters.session_id') && $request->filters['session_id'] > 0) {
+            $query->where('session_id', $request->filters['session_id']);
+        }
+
+        // Paginate the results
+        $result_payment = $query->paginate(20);
+
+        return response()->json(['status' => true, 'data' => $result_payment]);
+    }
 }

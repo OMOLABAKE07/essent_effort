@@ -99,6 +99,8 @@ const options = {
     ]
 };
 
+const paymentGateway = require('./paymentGateway');
+
 Vue.use(VueHtmlToPaper, options);
 
 Vue.mixin({
@@ -133,6 +135,9 @@ Vue.mixin({
             });
             if (response.length) return true;
             return false;
+        },
+        makeSkoolPayPayment(data) {
+            paymentGateway.payWithSkoolPay(data)
         }
     }
 });
