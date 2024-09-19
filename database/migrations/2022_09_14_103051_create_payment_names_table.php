@@ -17,6 +17,7 @@ class CreatePaymentNamesTable extends Migration
             $table->id();
             $table->string('name');
             $table->string('code');
+            $table->string('revenue_code');
             $table->enum('status', ['active' , 'inactive'])->default('active');
             $table->timestamps();
         });

@@ -585,7 +585,7 @@ export default {
           { admission_id: this.admissions.id }
         )
         .then((res) => {
-          makeSkoolPayPayment(res.data)
+          this.makeSkoolPayPayment(res.data)
           // this.payWithAutocredit(res.data, this);
         })
         .catch((err) => {
