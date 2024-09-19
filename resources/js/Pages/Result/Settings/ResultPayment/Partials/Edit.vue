@@ -153,8 +153,6 @@ export default {
     },
 
     passSession(val) {
-      console.log(val, 222);
-
       this.session_data = val;
     },
     getAllSesTerm() {
@@ -163,7 +161,6 @@ export default {
         .get(route("api.get_session_term"))
         .then((res) => {
           this.sesterms = res.data.data;
-          console.log(this.sesterms, 333);
         })
         .catch((err) => {
           swal("Error", "Unable to fetch Data ", "error");
@@ -177,8 +174,6 @@ export default {
   mounted() {
     this.getAllSessions();
     this.getAllSesTerm();
-
-    console.log(this.current_admission, 4333);
   },
 };
 </script>
