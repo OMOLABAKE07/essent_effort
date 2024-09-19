@@ -973,7 +973,7 @@ class AdminController extends Controller
             $record = NewTransaction::where('transaction_reference_id', $request->request_id)->first();
         }
 
-        $payment = verifySkoolPayment($record, $record->user_id);
+        $payment = verifySkoolPayment($record->transaction_reference_id, $record->user_id);
         $status = $payment['status'] ?? false;
 
 
