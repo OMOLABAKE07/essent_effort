@@ -524,6 +524,14 @@ export default {
   layout: (h, page) => h(Main, [page]),
   mounted() {
     this.getActiveSchoolTransferAdmission();
+
+    eventBus.$on('PaymentSuccessful', () => {
+      toastr["success"]("Payment Successful", "Success");
+    })
+
+    eventBus.$on('PaymentFailed', () => {
+      this.$swal("Error", "Payment not Successful", "error");
+    })
   },
   methods: {
     closeMe2() {
@@ -576,7 +584,8 @@ export default {
           { admission_id: this.admissions.id }
         )
         .then((res) => {
-          this.payWithAutocredit(res.data, this);
+          this.makeSkoolPayPayment(res.data)
+          // this.payWithAutocredit(res.data, this);
         })
         .catch((err) => {
           // this.$swal("Error", err.response.data.message, "error");

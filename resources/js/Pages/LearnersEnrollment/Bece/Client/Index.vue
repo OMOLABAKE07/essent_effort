@@ -1053,6 +1053,7 @@ export default {
         .get(route("admission.getBeceOpenedAdmissions", { id: 2 }))
         .then((res) => {
           this.admissions = res.data;
+
           this.fetchParentApplicants(id);
           this.BeceStudentloading = false;
         })
@@ -1344,6 +1345,7 @@ export default {
           return (ele.status = "active");
         });
         this.admission = adm[0].id;
+
         this.getActiveBeceAdmission(this.admission);
       });
     },
