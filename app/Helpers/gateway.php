@@ -27,7 +27,8 @@ function verifySkoolPayment($transref, $user_id)
             'user_id' => $user_id,
             'transaction_reference_id' => $transref,
             'raw_response' => json_encode($response['data']),
-            'status' => strtolower($response['data']['status']) == 'approved' ? 'approved' : 'declined',
+            'amount' => $response['data']['original_amount'],
+            'status' => strtolower($response['data']['transaction_status']) == 'approved' ? 'approved' : 'declined',
             // 'amount_paid' => $result['data']['payment']['chargedAmount'],
         ];
     } else {
