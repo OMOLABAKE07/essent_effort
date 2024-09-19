@@ -711,7 +711,7 @@ export default {
         )
         .then((res) => {
           // (res.data, this);
-          makeSkoolPayPayment(res.data)
+          this.makeSkoolPayPayment(res.data)
         })
         .catch((err) => {
           this.$swal("Error", err.response.data.message, "error");
