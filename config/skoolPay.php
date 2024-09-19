@@ -36,11 +36,11 @@ return [
         // 'private' => env('PRIVATE_KEY', 'PRI_DEMO_AC5F192BBDEDBE1'),
         // 'public' => env('PUBLIC_KEY', 'PUB_DEMO_AC5F192BBDEDBDC'),
         // 'amount' => env('AMOUNT', '5000'),
-        'private' => env('PRIVATE_KEY', 'PUBKUHD9L6CBULPIVSCTPP0JHI0ULKXXY'),
-        'public' => env('PUBLIC_KEY', 'PRIGFZLPY5LSDGBQ0CPN97OSF9KF4CZMF'),
-        'amount' => env('AMOUNT', '5000'),
+        'private' => env('SKOOLPAY_PRIVATE_KEY', 'MGIyNjUxYWQyNDdkYzdkNmEzZTNhYTc2'),
+        'public' => env('SKOOLPAY_PUBLIC_KEY', 'ZTliZDE2YWNkZTI1MzczMmQyODcwOWMw'),
+        'merchant_id' => env('SKOOLPAY_MERCHANT_ID', 'SP42978316'),
+        'amount' => env('AMOUNT', '500'),
     ],
-
    
     'amount' => 500
 ];

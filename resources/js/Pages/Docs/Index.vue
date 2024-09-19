@@ -1,7 +1,11 @@
 <template>
   <transition name="fade" mode="out-in">
     <div>
-      <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
+      <page-title
+        :heading="heading"
+        :subheading="subheading"
+        :icon="icon"
+      ></page-title>
 
       <!-- <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
@@ -13,7 +17,7 @@
 
       <div v-if="setup == 'set'">
         <div class="pt-4">
-            <tabs
+          <tabs
             :tabs="tabs"
             :currentTab="currentTab"
             :wrapper-class="'body-tabs shadow-tabs'"
@@ -26,25 +30,33 @@
 
         <div class="col-md-12" v-if="currentTab === 'tab1'">
           <div class="main-card mb-4 card">
-            <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+            <VueElementLoading
+              :active="loading"
+              spinner="line-scale"
+              color="var(--primary)"
+            />
             <div class="card-header">
-              <i class="header-icon pe-7s-tools icon-gradient bg-plum-plate"></i>Grade Settings &nbsp; <b-badge href="#" variant="info" id="classManager" pill><i class="fa fa-question" aria-hidden="true"></i></b-badge>
-              <b-popover :target="'classManager'"
-                  :placement="'right'"
-                  title="Grade Settings"
-                  triggers="hover focus"
-                  :content="'Set the score range with the appropriate grade and remarks.Kindly note that whatever is set here is what will appear on the students result.'">
+              <i class="header-icon pe-7s-tools icon-gradient bg-plum-plate"></i
+              >Grade Settings &nbsp;
+              <b-badge href="#" variant="info" id="classManager" pill
+                ><i class="fa fa-question" aria-hidden="true"></i
+              ></b-badge>
+              <b-popover
+                :target="'classManager'"
+                :placement="'right'"
+                title="Grade Settings"
+                triggers="hover focus"
+                :content="'Set the score range with the appropriate grade and remarks.Kindly note that whatever is set here is what will appear on the students result.'"
+              >
               </b-popover>
-
             </div>
             <div class="card-body shadow-none">
-
               <div class="row">
-                  <div class="col-md-1"></div>
-                  <div class="col-md-10">
-                    <GradeSetup></GradeSetup>
-                  </div>
-                  <div class="col-md-1"></div>
+                <div class="col-md-1"></div>
+                <div class="col-md-10">
+                  <GradeSetup></GradeSetup>
+                </div>
+                <div class="col-md-1"></div>
               </div>
             </div>
           </div>
@@ -52,21 +64,33 @@
 
         <div class="col-md-12" v-if="currentTab === 'tab2'">
           <div class="main-card mb-4 card">
-            <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+            <VueElementLoading
+              :active="loading"
+              spinner="line-scale"
+              color="var(--primary)"
+            />
             <div class="card-header">
-              <i class="header-icon pe-7s-display1 icon-gradient bg-plum-plate"></i>Result Templates &nbsp; <b-badge href="#" variant="info" id="classManager" pill><i class="fa fa-question" aria-hidden="true"></i></b-badge>
-              <b-popover :target="'classManager'"
-                  :placement="'right'"
-                  title="RESULT LAYOUTS"
-                  triggers="hover focus"
-                  :content="'Here allow you to choose your own preference of result layout by clicking it.'">
+              <i
+                class="header-icon pe-7s-display1 icon-gradient bg-plum-plate"
+              ></i
+              >Result Templates &nbsp;
+              <b-badge href="#" variant="info" id="classManager" pill
+                ><i class="fa fa-question" aria-hidden="true"></i
+              ></b-badge>
+              <b-popover
+                :target="'classManager'"
+                :placement="'right'"
+                title="RESULT LAYOUTS"
+                triggers="hover focus"
+                :content="'Here allow you to choose your own preference of result layout by clicking it.'"
+              >
               </b-popover>
             </div>
             <div class="card-body">
               <div class="row">
-                  <div class="col-md-12">
-                    <ResultTemplates />
-                  </div>
+                <div class="col-md-12">
+                  <ResultTemplates />
+                </div>
               </div>
             </div>
           </div>
@@ -74,21 +98,31 @@
 
         <div class="col-md-12" v-if="currentTab === 'tab3'">
           <div class="main-card mb-4 card">
-            <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+            <VueElementLoading
+              :active="loading"
+              spinner="line-scale"
+              color="var(--primary)"
+            />
             <div class="card-header">
-              <i class="header-icon pe-7s-check icon-gradient bg-plum-plate"></i>Marks Configuration  &nbsp; <b-badge href="#" variant="info" id="classManager" pill><i class="fa fa-question" aria-hidden="true"></i></b-badge>
-              <b-popover :target="'classManager'"
-                  :placement="'right'"
-                  title="MARKS CONFIGURATION"
-                  triggers="hover focus"
-                  :content="'Here allow you to set standard for Exam & CA score by clicking on the action button and follow the procedure appropriately.'">
+              <i class="header-icon pe-7s-check icon-gradient bg-plum-plate"></i
+              >Marks Configuration &nbsp;
+              <b-badge href="#" variant="info" id="classManager" pill
+                ><i class="fa fa-question" aria-hidden="true"></i
+              ></b-badge>
+              <b-popover
+                :target="'classManager'"
+                :placement="'right'"
+                title="MARKS CONFIGURATION"
+                triggers="hover focus"
+                :content="'Here allow you to set standard for Exam & CA score by clicking on the action button and follow the procedure appropriately.'"
+              >
               </b-popover>
             </div>
             <div class="card-body">
               <div class="row">
-                  <div class="col-md-12">
-                    <Marks/>
-                  </div>
+                <div class="col-md-12">
+                  <Marks />
+                </div>
               </div>
             </div>
           </div>
@@ -96,21 +130,31 @@
 
         <div class="col-md-12" v-if="currentTab === 'tab4'">
           <div class="main-card mb-4 card">
-            <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+            <VueElementLoading
+              :active="loading"
+              spinner="line-scale"
+              color="var(--primary)"
+            />
             <div class="card-header">
-              <i class="header-icon pe-7s-check icon-gradient bg-plum-plate"></i>Affective & Psychomotor Domain Settings  &nbsp; <b-badge href="#" variant="info" id="classManager" pill><i class="fa fa-question" aria-hidden="true"></i></b-badge>
-              <b-popover :target="'classManager'"
-                  :placement="'right'"
-                  title="AFFECTIVE & PSYCHOMOTOR DOMAIN"
-                  triggers="hover focus"
-                  :content="'Here allow you to set standard for Exam & CA score by clicking on the action button and follow the procedure appropriately.'">
+              <i class="header-icon pe-7s-check icon-gradient bg-plum-plate"></i
+              >Affective & Psychomotor Domain Settings &nbsp;
+              <b-badge href="#" variant="info" id="classManager" pill
+                ><i class="fa fa-question" aria-hidden="true"></i
+              ></b-badge>
+              <b-popover
+                :target="'classManager'"
+                :placement="'right'"
+                title="AFFECTIVE & PSYCHOMOTOR DOMAIN"
+                triggers="hover focus"
+                :content="'Here allow you to set standard for Exam & CA score by clicking on the action button and follow the procedure appropriately.'"
+              >
               </b-popover>
             </div>
             <div class="card-body">
               <div class="row">
-                  <div class="col-md-12">
-                    <APDomain/>
-                  </div>
+                <div class="col-md-12">
+                  <APDomain />
+                </div>
               </div>
             </div>
           </div>
@@ -118,21 +162,31 @@
 
         <div class="col-md-12" v-if="currentTab === 'tab5'">
           <div class="main-card mb-4 card">
-            <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+            <VueElementLoading
+              :active="loading"
+              spinner="line-scale"
+              color="var(--primary)"
+            />
             <div class="card-header">
-              <i class="header-icon pe-7s-check icon-gradient bg-plum-plate"></i>Comment Nomenclature &nbsp; <b-badge href="#" variant="info" id="classManager" pill><i class="fa fa-question" aria-hidden="true"></i></b-badge>
-              <b-popover :target="'classManager'"
-                  :placement="'right'"
-                  title="Comment Nomenclature"
-                  triggers="hover focus"
-                  :content="'Here allow you to set standard for Exam & CA score by clicking on the action button and follow the procedure appropriately.'">
+              <i class="header-icon pe-7s-check icon-gradient bg-plum-plate"></i
+              >Comment Nomenclature &nbsp;
+              <b-badge href="#" variant="info" id="classManager" pill
+                ><i class="fa fa-question" aria-hidden="true"></i
+              ></b-badge>
+              <b-popover
+                :target="'classManager'"
+                :placement="'right'"
+                title="Comment Nomenclature"
+                triggers="hover focus"
+                :content="'Here allow you to set standard for Exam & CA score by clicking on the action button and follow the procedure appropriately.'"
+              >
               </b-popover>
             </div>
             <div class="card-body">
               <!-- <div class="row"> -->
-                  <div class="col-md-12">
-                    <CommentNomenclature/>
-                  </div>
+              <div class="col-md-12">
+                <CommentNomenclature />
+              </div>
               <!-- </div>       -->
             </div>
           </div>
@@ -140,47 +194,65 @@
 
         <div class="col-md-12" v-if="currentTab === 'tab6'">
           <div class="main-card mb-4 card">
-            <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+            <VueElementLoading
+              :active="loading"
+              spinner="line-scale"
+              color="var(--primary)"
+            />
             <div class="card-header">
-              <i class="header-icon pe-7s-check icon-gradient bg-plum-plate"></i>Promotion Settings &nbsp; <b-badge href="#" variant="info" id="promotion" pill><i class="fa fa-question" aria-hidden="true"></i></b-badge>
-              <b-popover :target="'promotion'"
-                  :placement="'right'"
-                  title="Promotion Settings"
-                  triggers="hover focus"
-                  :content="'Here allow you to set standard for Exam & CA score by clicking on the action button and follow the procedure appropriately.'">
+              <i class="header-icon pe-7s-check icon-gradient bg-plum-plate"></i
+              >Promotion Settings &nbsp;
+              <b-badge href="#" variant="info" id="promotion" pill
+                ><i class="fa fa-question" aria-hidden="true"></i
+              ></b-badge>
+              <b-popover
+                :target="'promotion'"
+                :placement="'right'"
+                title="Promotion Settings"
+                triggers="hover focus"
+                :content="'Here allow you to set standard for Exam & CA score by clicking on the action button and follow the procedure appropriately.'"
+              >
               </b-popover>
             </div>
             <div class="card-body">
               <!-- <div class="row"> -->
-                  <div class="col-md-12">
-                    <promotion/>
-                  </div>
+              <div class="col-md-12">
+                <promotion />
+              </div>
               <!-- </div>       -->
             </div>
           </div>
         </div>
-
       </div>
 
       <div v-if="setup == 'not set'">
         <div class="main-card mb-4 card">
-            <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-            <div class="card-body">
-              <div class="row">
-                  <div class="col-md-12">
-                      <div class="alert alert-warning">
-                        <p>Result is not configured yet for this school, click the <b>Sync Configuration</b> button below to synchronize result configurations</p>
-                        <button class="btn btn-success" @click="syncConfig">Sync Configuration</button>
-                      </div>
-                  </div>
+          <VueElementLoading
+            :active="loading"
+            spinner="line-scale"
+            color="var(--primary)"
+          />
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-12">
+                <div class="alert alert-warning">
+                  <p>
+                    Result is not configured yet for this school, click the
+                    <b>Sync Configuration</b> button below to synchronize result
+                    configurations
+                  </p>
+                  <button class="btn btn-success" @click="syncConfig">
+                    Sync Configuration
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
+      </div>
       <!-- </div> -->
-
-   </div>
- </transition>
+    </div>
+  </transition>
 </template>
 
 <script>
@@ -194,7 +266,7 @@ import Spinner from "vue-spinkit";
 import toastr from "toastr";
 
 import Trend from "vuetrend";
-import Tabs from 'vue-tabs-with-active-line';
+import Tabs from "vue-tabs-with-active-line";
 
 import { library } from "@fortawesome/fontawesome-svg-core";
 import {
@@ -207,41 +279,45 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 library.add(faTrashAlt, faCheck, faAngleDown, faAngleUp, faTh, faCalendarAlt);
-const TABS = [{
+const TABS = [
+  {
     title: '<i class="badge badge-pill badge-primary">1</i>  Grade Settings',
-    value: 'tab1',
+    value: "tab1",
     disabled: false,
-  }, {
+  },
+  {
     title: '<i class="badge badge-pill badge-primary">2</i>  Result Templates',
-    value: 'tab2',
-    disabled: false,
-  },
-   {
-    title: '<i class="badge badge-pill badge-primary">3</i>  Marks Configuration',
-    value: 'tab3',
-    disabled: false,
-  },
-   {
-    title: '<i class="badge badge-pill badge-primary">4</i>  Affective & Psychomotor Domain',
-    value: 'tab4',
+    value: "tab2",
     disabled: false,
   },
   {
-    title: '<i class="badge badge-pill badge-primary">5</i>  Comment Nomenclature',
-    value: 'tab5',
+    title:
+      '<i class="badge badge-pill badge-primary">3</i>  Marks Configuration',
+    value: "tab3",
     disabled: false,
   },
   {
-    title: '<i class="badge badge-pill badge-primary">6</i>  Promotion Settings',
-    value: 'tab6',
+    title:
+      '<i class="badge badge-pill badge-primary">4</i>  Affective & Psychomotor Domain',
+    value: "tab4",
     disabled: false,
   },
-  ];
+  {
+    title:
+      '<i class="badge badge-pill badge-primary">5</i>  Comment Nomenclature',
+    value: "tab5",
+    disabled: false,
+  },
+  {
+    title:
+      '<i class="badge badge-pill badge-primary">6</i>  Promotion Settings',
+    value: "tab6",
+    disabled: false,
+  },
+];
 
 export default {
-  props: {
-
-  },
+  props: {},
   components: {
     PageTitle,
     VuePerfectScrollbar,
@@ -253,56 +329,53 @@ export default {
     Tabs,
   },
   layout: (h, page) => h(Main, [page]),
-  data () {
+  data() {
     return {
-    heading: "EDUMOEST - Result Setup ",
-    subheading:
-      "Result Settings",
-    icon: "vsm-icon pe-7s-tools",
-    currentTab: 'tab1',
-    loading: false,
-    subschid: this.$cookies.get("current_sub_school"),
-    tabs: TABS,
-    currentTab: 'tab1',
-    setup:String
-  }},
+      heading: "EDUMOEST - Result Setup ",
+      subheading: "Result Settings",
+      icon: "vsm-icon pe-7s-tools",
+      currentTab: "tab1",
+      loading: false,
+      subschid: this.$cookies.get("current_sub_school"),
+      tabs: TABS,
+      currentTab: "tab1",
+      setup: String,
+    };
+  },
 
   methods: {
-    getData(data){
-            if(data == true){
-              this.loading =true;
-              // this.loading =false;
-
-            }else{
-              this.loading = false;
-            }
-        },
+    getData(data) {
+      if (data == true) {
+        this.loading = true;
+        // this.loading =false;
+      } else {
+        this.loading = false;
+      }
+    },
     handleClick(newTab) {
-
-        var tab = newTab.replace('tab', '')
-        if(tab == '1'){
-            this.currentTab = newTab;
-        }
-        if(tab == '2'){
-            this.currentTab = newTab;
-          }
-        if(tab == '3'){
-            this.currentTab = newTab;
-          }
-        if(tab == '4'){
-            this.currentTab = newTab;
-          }
-        if(tab == '5'){
-            this.currentTab = newTab;
-          }
-        if(tab == '6'){
-            this.currentTab = newTab;
-          }
-
-        },
-    checkSetup(){
+      var tab = newTab.replace("tab", "");
+      if (tab == "1") {
+        this.currentTab = newTab;
+      }
+      if (tab == "2") {
+        this.currentTab = newTab;
+      }
+      if (tab == "3") {
+        this.currentTab = newTab;
+      }
+      if (tab == "4") {
+        this.currentTab = newTab;
+      }
+      if (tab == "5") {
+        this.currentTab = newTab;
+      }
+      if (tab == "6") {
+        this.currentTab = newTab;
+      }
+    },
+    checkSetup() {
       this.loading = true;
-        axios
+      axios
         .get("/result/admin/setup/check_setup")
         .then((res) => {
           this.setup = res.data;
@@ -314,15 +387,15 @@ export default {
           this.loading = false;
         });
     },
-    syncConfig (){
+    syncConfig() {
       this.loading = true;
-        axios({
-          method: 'get',
-          url: this.$route("result.admin.setup.sync_setup"),
-        })
+      axios({
+        method: "get",
+        url: this.$route("result.admin.setup.sync_setup"),
+      })
         .then((res) => {
           toastr["success"](this.getMessage("SuccessMessage"), "Success");
-          this.loading  = false;
+          this.loading = false;
           this.checkSetup();
         })
         .catch((err) => {
@@ -334,15 +407,12 @@ export default {
     },
   },
 
-  created(){
-      this.setup = 'set';
+  created() {
+    this.setup = "set";
     // this.checkSetup();
   },
-  mounted(){
-
-  }
+  mounted() {},
 };
 </script>
 <style scoped>
-
 </style>
