@@ -951,7 +951,7 @@ class AdminController extends Controller
             $data['transaction_items'][] = [
                 "item_description" => "Platform fee payment for " . $adname,
                 "item_amount" => $amount,
-                "item_revenue_code" => 'RV_1384756902' //$transaction['payment_schedule']['payment_revenue']['revenue_code']
+                "item_revenue_code" => $transaction['payment_schedule']['payment_name']['revenue_code']
             ];
 
             return  $data;
