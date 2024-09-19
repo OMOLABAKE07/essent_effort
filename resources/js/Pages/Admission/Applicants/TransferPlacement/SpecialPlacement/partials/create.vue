@@ -713,7 +713,7 @@ export default {
         .get(url)
         .then((res) => {
           this.school_type = res.data.data.filter(
-            (el) => el.id == 2 || el.id == 4
+            (el) => el.id == 2 || el.id == 4 || el.id == 5
           );
           // .filter(el => el.id != 1 && el.id != 3) ;
         })
