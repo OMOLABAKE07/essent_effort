@@ -19,7 +19,7 @@ function payWithSkoolPay(data) {
 		onSuccess: (response) => {
             console.log("Payment successful! Reference:", response);
 			axios
-				.get(`/payment/verify/skool_pay/${response.data.data.transactionReference}`)
+				.get(`/payment/verify/skool_pay/${response.data.transactionReference}`)
 				.then((res) => {
 					eventBus.$emit("PaymentSuccessful")
 				})
