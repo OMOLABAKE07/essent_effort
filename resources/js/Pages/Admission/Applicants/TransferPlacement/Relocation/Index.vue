@@ -528,6 +528,7 @@ export default {
 
     eventBus.$on('PaymentSuccessful', () => {
       toastr["success"]("Payment Successful", "Success");
+      this.closeMe2();
     })
 
     eventBus.$on('PaymentFailed', () => {
@@ -585,7 +586,7 @@ export default {
           { admission_id: this.admissions.id }
         )
         .then((res) => {
-          makeSkoolPayPayment(res.data)
+          this.makeSkoolPayPayment(res.data)
           // this.payWithAutocredit(res.data, this);
         })
         .catch((err) => {
