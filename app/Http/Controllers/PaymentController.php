@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Applicant;
 use App\Models\NewTransaction;
+use App\Models\PaymentSlot;
 use App\Models\Placement;
 use App\Models\Transaction;
 use Carbon\Carbon;
@@ -372,9 +373,31 @@ class PaymentController extends Controller
     {
         $transaction = NewTransaction::where('transaction_reference_id', $transRef)->first();
 
-        $transaction = verifySkoolPayment($transRef, $transaction->user_id);
-        if ($transaction) {
-            saveGatewayResponse($transaction);
+        $gateway_response = verifySkoolPayment($transRef, $transaction->user_id);
+        
+        if ($gateway_response) {
+            $status = $gateway_response['status'] ?? false;
+
+            if ($status == 'approved') {
+                $amount = $gateway_response['amount'] ?? 0;
+                if ($amount < $transaction->expected_amount) return response('Invalid amount', 400);
+                $transaction->status = 'approved';
+
+                $transaction->amount_paid = $gateway_response['amount'];
+
+                PaymentSlot::where('reference_id', $transaction->transaction_reference_id)->update([
+                    'status' =>  'approved'
+                ]);
+            } else {
+                $transaction->status = "DECLINED";
+                PaymentSlot::where('reference_id', $transaction->transaction_reference_id)->update([
+                    'status' => 'declined'
+                ]);
+                $transaction->amount_paid = 0.0;
+            }
+            $transaction->raw_response = $gateway_response;
+            $transaction->save();
+
             return response()->json(['status' => true,'message' => 'Payment successful'], 200);
         }
     }
