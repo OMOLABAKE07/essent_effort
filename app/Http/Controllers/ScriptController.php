@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
+use Mpdf\Tag\Tr;
 use Spatie\Permission\Models\Role;
 
 class ScriptController extends Controller
