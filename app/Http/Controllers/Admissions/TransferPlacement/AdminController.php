@@ -943,10 +943,16 @@ class AdminController extends Controller
             $data['amount'] = $amount;
             $data['customer_fname'] = $userInfo->fname;
             $data['customer_lname'] = $userInfo->lname;
+            $data['customer_mname'] = $userInfo->mname;
             $data['pay_type'] = $adname;
             $data['public_key'] = config('skoolPay.keys.public');
             $data['private_key'] = config('skoolPay.keys.private');
             $data['merchant_id'] = config('skoolPay.keys.merchant_id');
+            $data['transaction_items'][] = [
+                "item_description" => "Platform fee payment for " . $adname,
+                "item_amount" => $amount,
+                "item_revenue_code" => 'RV_1384756902' //$transaction['payment_schedule']['payment_revenue']['revenue_code']
+            ];
 
             return  $data;
         } else {
@@ -967,7 +973,7 @@ class AdminController extends Controller
             $record = NewTransaction::where('transaction_reference_id', $request->request_id)->first();
         }
 
-        $payment = $this->verifyAutocreditPayment($record);
+        $payment = $this->verifySkoolPayment($record);
         $status = $payment['status'] ?? false;
 
 

@@ -588,6 +588,14 @@ export default {
   mounted() {
     this.getActiveSchoolTransferAdmission();
     this.fetchTransfer();
+
+    eventBus.$on('PaymentSuccessful', () => {
+      toastr["success"]("Payment Successful", "Success");
+    })
+
+    eventBus.$on('PaymentFailed', () => {
+      this.$swal("Error", "Payment not Successful", "error");
+    })
   },
   methods: {
     closeMe2() {
@@ -695,13 +703,15 @@ export default {
     },
 
     makePayment() {
+      this.loading = true;
       axios
         .post(
           route("admission.transfer_placement.transactions.create_transaction"),
           { admission_id: this.admissions.id }
         )
         .then((res) => {
-          this.payWithAutocredit(res.data, this);
+          // (res.data, this);
+          makeSkoolPayPayment(res.data)
         })
         .catch((err) => {
           this.$swal("Error", err.response.data.message, "error");

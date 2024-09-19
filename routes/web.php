@@ -1419,6 +1419,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
     Route::prefix('payment')->name('payment.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
+        
+        Route::get('verify/skool_pay/{transRef}', [PaymentController::class, 'verifySkoolPayPayment'])->name('verify_skoolpay');
         Route::post('/', [PaymentController::class, 'make_payment_ce'])->name('pay');
         Route::post('/make_payment_transfer', [PaymentController::class, 'make_payment_transfer'])->name('pay_transfer');
         Route::get('/applicants', [PaymentController::class, 'fetch_applicants'])->name('applicants');
