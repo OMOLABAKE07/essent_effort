@@ -17,23 +17,88 @@
           class="btn-actions-pane-right text-capitalize"
           v-if="students.data.length && filters.class_description_id"
         >
-          <a
-            class="btn btn-alternate btn-md"
-            target="_blank"
-            :href="`/result/client/dossier/view_all_class_dossier/${
-              filters.class_description_id
-            }/${
-              filters.school_id
-                ? filters.school_id
-                : this.$page.props.auth.school.id
-            }/${filters.session_term_id}`"
-          >
-            <i class="fa fa-print mr-2"></i> View / Print Class Dossier
-          </a>
+          <div>
+            <a
+              class="btn btn-alternate btn-md"
+              target="_blank"
+              :href="`/result/client/dossier/view_all_class_dossier/${
+                filters.class_description_id
+              }/${
+                filters.school_id
+                  ? filters.school_id
+                  : this.$page.props.auth.school.id
+              }/${filters.session_term_id}`"
+            >
+              <i class="fa fa-print mr-2"></i> View / Print Class Dossier
+              <span
+                class="badge bg-success font-weight-bold"
+                style="font-size: 14px !important"
+                >{{ totalPaidCount }}</span
+              >
+            </a>
+          </div>
         </div>
       </div>
-      <div class="card-body">
-        <div class="row mb-3">
+
+      <div class="card-body mt-1">
+        <div class="row">
+          <div class="col-md-6"></div>
+          <div class="col-md-6">
+            <div
+              class="alert alert-info"
+              v-if="
+                students.data.length &&
+                filters.class_description_id &&
+                calculateSelected.length > 0
+              "
+            >
+              <div class="row">
+                <div class="col-md-8">
+                  <span style="font-size: 14px">
+                    You have Selected
+                    <span
+                      class="font-weight-bold"
+                      style="font-size: 14px !important"
+                      >{{ calculateSelected.length }}</span
+                    >
+                    Student out of
+                    <span
+                      class="font-weight-bold"
+                      style="font-size: 14px !important"
+                      >{{ TotalUnpaid }}</span
+                    >. You are required to Pay the ({{
+                      payment.payment_schedule.payment_name.name
+                    }})</span
+                  >
+                </div>
+                <div class="col-md-4">
+                  <div class="btn btn-info">
+                    <strong
+                      >₦
+                      {{
+                        (
+                          payment.payment_schedule.amount *
+                          calculateSelected.length
+                        ).toLocaleString()
+                      }}</strong
+                    >
+                  </div>
+
+                  <div>
+                    <button
+                      class="btn btn-primary btn-sm mt-1 mb-2"
+                      @click="makePayment(payment)"
+                    >
+                      Make Payment
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mb-3 mt-2">
           <div
             class="col-md-3 mb-3"
             v-if="this.$page.props.auth.user.user_type_id == 1"
@@ -220,6 +285,14 @@
               <thead>
                 <tr>
                   <th width="5%">#</th>
+                  <th width="5%">
+                    <input
+                      type="checkbox"
+                      v-model="selectAll"
+                      ref="rolesSelected"
+                      @change="calcSelected"
+                    />
+                  </th>
                   <!-- <th width="6%">User ID</th> -->
                   <th width="40%">Basic Info</th>
                   <th width="30%">School</th>
@@ -229,6 +302,23 @@
               <tbody>
                 <tr v-for="(tch, i) in students.data" :key="i">
                   <td>{{ i + 1 }}</td>
+                  <th>
+                    <!-- {{ app.is_paid }} -->
+                    <div>
+                      <input
+                        type="checkbox"
+                        v-model="selected"
+                        number
+                        :name="'check' + i"
+                        v-if="tch.is_paid == 0"
+                        :value="tch.user_id"
+                        @change="calcSelected"
+                      />
+
+                      <span class="badge badge-success" v-else>Paid</span>
+                    </div>
+                    <!-- <span class="badge badge-success" v-else>Paid</span> -->
+                  </th>
                   <td>
                     <div class="widget-content p-0">
                       <div class="widget-content-wrapper">
@@ -349,17 +439,6 @@
         ></pagination>
       </div>
     </div>
-    <b-modal
-      id="transaction-history"
-      size="xl"
-      hide-footer
-      title="Transaction History"
-    >
-      <PayHistory
-        :my_modal="this.$bvModal"
-        :session_term_id="filters.session_term_id"
-      />
-    </b-modal>
     <!-- </div> -->
   </div>
 </template>
@@ -371,8 +450,6 @@ import swal from "sweetalert";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
 import Spinner from "vue-spinkit";
-import PayHistory from "./PayHistory";
-
 import {
   faTrashAlt,
   faCheck,
@@ -401,7 +478,6 @@ export default {
     "font-awesome-icon": FontAwesomeIcon,
     Spinner,
     VueElementLoading,
-    PayHistory,
   },
   metaInfo() {
     return {
