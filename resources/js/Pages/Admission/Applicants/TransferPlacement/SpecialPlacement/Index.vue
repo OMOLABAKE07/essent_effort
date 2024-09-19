@@ -505,6 +505,7 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import createAcct from "./partials/create";
 import ChangeSchool from "./partials/ChangeSchool";
 import VueElementLoading from "vue-element-loading";
+import toastr from "toastr";
 import {
   faAngleDown,
   faArrowLeft,

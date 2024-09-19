@@ -543,6 +543,7 @@ import createAcct from "./partials/create";
 import ChangeSchool from "./partials/ChangeSchool";
 import TransactionHistory from "../TransactionHistory";
 import VueElementLoading from "vue-element-loading";
+import toastr from "toastr";
 import {
   faAngleDown,
   faArrowLeft,

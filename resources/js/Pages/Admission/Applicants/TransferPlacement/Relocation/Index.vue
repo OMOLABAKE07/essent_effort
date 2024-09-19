@@ -484,6 +484,7 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import createAcct from "./partials/create";
 import ChangeSchool from "./partials/ChangeSchool";
 import VueElementLoading from "vue-element-loading";
+import toastr from "toastr";
 import {
   faAngleDown,
   faArrowLeft,
@@ -584,7 +585,7 @@ export default {
           { admission_id: this.admissions.id }
         )
         .then((res) => {
-          this.makeSkoolPayPayment(res.data)
+          makeSkoolPayPayment(res.data)
           // this.payWithAutocredit(res.data, this);
         })
         .catch((err) => {
