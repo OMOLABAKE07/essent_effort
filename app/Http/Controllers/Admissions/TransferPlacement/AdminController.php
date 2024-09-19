@@ -976,13 +976,12 @@ class AdminController extends Controller
         $payment = verifySkoolPayment($record->transaction_reference_id, $record->user_id);
         $status = $payment['status'] ?? false;
 
-
-        if ($status == 'success') {
-            $amount = $payment['data']['amount'] ?? 0;
+        if ($status == 'approved') {
+            $amount = $payment['amount'] ?? 0;
             if ($amount < $record->expected_amount) return response('Invalid amount', 400);
             $record->status = 'approved';
 
-            $record->amount_paid = $payment['data']['amount'];
+            $record->amount_paid = $payment['amount'];
 
             PaymentSlot::where('reference_id', $record->transaction_reference_id)->update([
                 'status' =>  'approved'
