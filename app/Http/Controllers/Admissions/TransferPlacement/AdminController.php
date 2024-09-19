@@ -944,8 +944,9 @@ class AdminController extends Controller
             $data['customer_fname'] = $userInfo->fname;
             $data['customer_lname'] = $userInfo->lname;
             $data['pay_type'] = $adname;
-            $data['public_key'] = config('autocredit.keys.public');
-            $data['private_key'] = config('autocredit.keys.private');
+            $data['public_key'] = config('skoolPay.keys.public');
+            $data['private_key'] = config('skoolPay.keys.private');
+            $data['merchant_id'] = config('skoolPay.keys.merchant_id');
 
             return  $data;
         } else {
