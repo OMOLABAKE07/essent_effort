@@ -285,13 +285,14 @@
               <thead>
                 <tr>
                   <th width="5%">#</th>
-                  <th width="5%">
+                  <th width="10%">
                     <input
                       type="checkbox"
                       v-model="selectAll"
                       ref="rolesSelected"
                       @change="calcSelected"
                     />
+                    <strong>Check All</strong>
                   </th>
                   <!-- <th width="6%">User ID</th> -->
                   <th width="40%">Basic Info</th>
