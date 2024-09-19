@@ -5,7 +5,11 @@
       spinner="line-scale"
       color="var(--primary)"
     />
+<<<<<<< .merge_file_mV6YMw
     <div class="mb-3 card">
+=======
+    <div class="card">
+>>>>>>> .merge_file_nypkNW
       <div class="card-header-tab card-header">
         <div
           class="card-header-title font-size-lg text-capitalize font-weight-normal"

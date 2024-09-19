@@ -618,22 +618,81 @@
         </div>
       </div>
     </div>
+    <b-modal
+      id="print-bece-dossier2"
+      size="md"
+      hide-footer
+      title="Result Payment Fee"
+    >
+      <form @submit.prevent="makePayment">
+        <div class="card">
+          <div class="card-body">
+            <div class="col-md-12 mb-2">
+              <div class="alert alert-warning">
+                <h5><strong>NOTE</strong> This is a paid service</h5>
+                <p>
+                  You are required to pay a sum
+                  <strong>₦{{ check_amount && check_amount.amount }}</strong>
+                  per applicant.
+                </p>
+                <p>click Proceed to Payment to begin process.</p>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-block btn-primary">
+              Proceed to Payment
+            </button>
+            <div class="d-block text-right card-footer col-md-12">
+              <button
+                type="button"
+                class="mr-2 btn btn-link btn-sm"
+                @click="closeMeTwo"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </b-modal>
+    <b-modal
+      id="transaction-history"
+      size="xl"
+      hide-footer
+      title="Transaction History"
+    >
+      <PayHistory
+        :my_modal="this.$bvModal"
+        :user_id="user_id"
+        :session_term_id="session_term_id"
+      />
+    </b-modal>
   </div>
 </template>
 
 <script>
 import PrintHeader from "@/Pages/Result/Reportsheet/ResultTemplates/Partials/PrintHeaderInfo";
 import vueEasyPrint from "vue-easy-print";
+import PayHistory from "./PayHistory";
+
 export default {
   metaInfo() {
     return {
       title: "Student Reportsheet",
     };
   },
-  props: {
-    registration_id: Number,
-    type: String,
-  },
+  // props: {
+  //   registration_id: Number,
+  //   type: String,
+  // },
+  props: [
+    "registration_id",
+    "type",
+    "result_payment",
+    "check_amount",
+    "user_id",
+    "session_term_id",
+    "multiple_result_payment",
+  ],
   data() {
     return {
       js_result: {},
@@ -649,11 +708,15 @@ export default {
   components: {
     PrintHeader,
     "vue-easy-print": vueEasyPrint,
+    PayHistory,
   },
   methods: {
     printDemo() {
       this.myKey = 0;
       this.$refs.easyPrint.print();
+    },
+    closeMeTwo() {
+      this.$bvModal.hide("print-bece-dossier2");
     },
     async getResultData() {
       await axios
@@ -722,6 +785,65 @@ export default {
         .finally(() => {
           this.loading = false;
         });
+    },
+    makePayment() {
+      axios
+        .post(route("result.client.dossier.create_transaction"), {
+          user_id: this.user_id,
+          session_term_id: this.session_term_id,
+        })
+        .then((res) => {
+          this.payWithAutocredit(res.data, this);
+        })
+        .catch((err) => {
+          // this.$swal("Error", err.response.data.message, "error");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+    payWithAutocredit($data, $this) {
+      let request_id = $data.request_id;
+
+      let handler = PayDirect.invoice({
+        public_key: $data.public_key,
+        order_id: request_id,
+        customer: {
+          first_name: $data.customer_fname,
+          last_name: $data.customer_lname,
+          email: $data.customer_email,
+          phone: "" + $data.customer_phone + "",
+        },
+        due_date: "12/30/2016",
+        fee_bearer: "merchant",
+
+        items: [
+          {
+            item: "Result Payment",
+            unit_cost: $data.amount,
+            revenue_head_code: $data.school_rev_code,
+          },
+        ],
+        callback: function (response) {
+          $this.loading = true;
+          axios
+            .post("result/client/dossier/callback-autocredit", {
+              request_id: request_id,
+            })
+            .then((res) => {
+              toastr["success"]("Payment  updated Successfully", "Success");
+              $this.preview_bece_result();
+            })
+            .catch((err) => {})
+            .finally(() => {
+              $this.loading = false;
+            });
+        },
+        onClose: function () {
+          location.reload();
+        },
+      });
+      handler.openIframe();
     },
   },
   mounted() {

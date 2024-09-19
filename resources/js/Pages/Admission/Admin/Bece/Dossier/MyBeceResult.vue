@@ -240,11 +240,11 @@ export default {
   },
   props: ["learner_id"],
   methods: {
-    closeMe() {
-      this.my_modal.hide("print-bece-dossier");
-    },
+    // closeMe() {
+    //   this.my_modal.hide("print-bece-dossier");
+    // },
     closeMeTwo() {
-      this.my_modal.hide("bece-transaction-history");
+      this.my_modal.hide("print-bece-dossier");
     },
     preview_bece_result(filters = null) {
       let learner_id = this.learner_id
