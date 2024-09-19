@@ -14,7 +14,7 @@ function verifySkoolPayment($transref, $user_id)
 {
 
 
-    $public_key = config('skoolPay.keys.public');;
+    $public_key = config('skoolPay.keys.public');
 
     $url = env('SKOOLPAY_URL') . "/api/verify_transaction/".$transref;
 
