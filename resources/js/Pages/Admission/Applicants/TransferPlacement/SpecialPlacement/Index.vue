@@ -549,6 +549,7 @@ export default {
 
     eventBus.$on('PaymentSuccessful', () => {
       toastr["success"]("Payment Successful", "Success");
+      this.closeMe2();
     })
 
     eventBus.$on('PaymentFailed', () => {
