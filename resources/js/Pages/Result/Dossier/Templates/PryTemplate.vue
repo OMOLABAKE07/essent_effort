@@ -2,8 +2,10 @@
   <div>
     <div class="card" v-if="
         js_result.spa_publish == 'yes' &&
-        js_result.head_of_school_publish == 'yes'
-      ">
+        js_result.head_of_school_publish ==
+          'yes'(result_payment != null || multiple_result_payment.length > 0)
+      "
+    >
       <!-- <div class="card"> -->
       <div class="card-header" v-if="type != 'no-header'">
         <div class="card-header-title">Report Sheet</div>
@@ -595,8 +597,34 @@
     <div class="row" v-if="
         type != 'no-header' &&
         (js_result.spa_publish != 'yes' ||
-          js_result.head_of_school_publish != 'yes')
-      ">
+          js_result.head_of_school_publish != 'yes' ||
+          result_payment == null)
+      "
+    >
+      <div class="col-sm-12" v-if="result_payment == null">
+        <div class="alert alert-info">
+          <h3>Result Payment Notification</h3>
+          <div>The student must pay the result payment fee</div>
+          <div class="d-flex text-right justify-content-end">
+            <div class="mr-auto">
+              <button
+                class="btn btn-dark"
+                @click="$bvModal.show('print-bece-dossier2')"
+              >
+                <i class="dropdown-icon lnr-inbox"></i>
+                Pay Now
+              </button>
+              <button
+                class="btn btn-dark"
+                @click="$bvModal.show('transaction-history')"
+              >
+                <i class="dropdown-icon lnr-inbox"></i>
+                Payment History
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="col-sm-12" v-if="js_result.spa_publish != 'yes'">
         <div class="alert alert-warning">
           <h3>SPA Approval Notification</h3>

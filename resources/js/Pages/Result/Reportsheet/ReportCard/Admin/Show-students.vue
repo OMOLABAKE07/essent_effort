@@ -5,11 +5,7 @@
       spinner="line-scale"
       color="var(--primary)"
     />
-<<<<<<< .merge_file_mV6YMw
-    <div class="mb-3 card">
-=======
     <div class="card">
->>>>>>> .merge_file_nypkNW
       <div class="card-header-tab card-header">
         <div
           class="card-header-title font-size-lg text-capitalize font-weight-normal"
@@ -430,9 +426,21 @@ export default {
       analyticsLoading: false,
       school_programmes: {},
       class_school: {},
+      selected: [],
+      existing_paid_student_data: [],
+      calculateSelected: [],
+      payment: {},
+      total_student: 0,
+      totalPaidCount: 0,
+      TotalUnpaid: [],
     };
   },
   methods: {
+    calcSelected() {
+      this.calculateSelected = this.selected;
+
+      console.log(this.calculateSelected, this.calculateSelected.length, 4555);
+    },
     getRegisteredStudents(filters = null, url = false) {
       this.loading = true;
       if (this.$page.props.auth.user.user_type_id == 3) {
@@ -443,6 +451,18 @@ export default {
         .post(uri, { filters: filters })
         .then((res) => {
           this.students = res.data.data;
+          this.payment = res.data.payment;
+
+          this.total_student = res.data.student_count;
+          this.totalPaidCount = res.data.totalPaidCount;
+
+          var TotalUnpaid = [];
+          console.log(this.students);
+
+          this.students.data.forEach(function (applicant) {
+            if (applicant.is_paid == 0) TotalUnpaid.push(applicant.user_id);
+          });
+          this.TotalUnpaid = TotalUnpaid.length;
         })
         .catch((err) => {
           this.loading = false;
@@ -535,8 +555,69 @@ export default {
     getNextPage(k) {
       this.getRegisteredStudents(this.filters, k);
     },
+    makePayment(payment) {
+      if (this.selected.length) {
+        this.$swal({
+          icon: "warning",
+          title:
+            "Please, ensure that only the platform fee is paid to Wema account",
+          text: "Are you sure you want to perform this operation?",
+          type: "warning",
+          showCancelButton: true,
+          confirmButtonText: "Yes Continue!",
+          cancelButtonText: "No, Exit!",
+          cancelButtonColor: "#d92550",
+          showCloseButton: true,
+          showLoaderOnConfirm: true,
+        }).then((result) => {
+          if (result.value) {
+            this.$inertia
+              .post(route("result.client.dossier.make_report_payment_bulk"), {
+                selectedApplicant: this.selected,
+                payment: payment,
+              })
+              .then((res) => {
+                return console.log(res.data, 63663);
+
+                this.applicants = res.data;
+              })
+              .catch((err) => {
+                // this.$swal("Error", "Network Issue.Pls try again ", "error");
+              })
+              .finally(() => {
+                this.loading = false;
+              });
+          } else {
+            this.$swal("Cancelled", "Operation Cancelled", "info");
+            this.loading = false;
+          }
+        });
+      } else {
+        toastr["error"](
+          "Please Select at least one student for payment",
+          "Error"
+        );
+      }
+    },
   },
-  computed: {},
+  computed: {
+    selectAll: {
+      get: function () {
+        return this.students.data
+          ? this.selected.length == this.students.data.length
+          : false;
+      },
+      set: function (value) {
+        var selected = [];
+        if (value) {
+          this.students.data.forEach(function (applicant) {
+            if (applicant.is_paid == 0) selected.push(applicant.user_id);
+          });
+        }
+        this.selected = selected;
+      },
+    },
+  },
   mounted() {
     this.getSchoolType();
     this.fetchMoestLgas();
