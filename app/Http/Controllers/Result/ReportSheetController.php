@@ -706,19 +706,20 @@ class ReportSheetController extends Controller
             ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
             ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
             ->join('classes as c', 'c.id', 'cp.classes_id')
-            ->leftJoin('new_transactions as nt', function ($query) {
+            ->leftJoin('new_transactions as nt', function ($query) use ($payment_schedule){
                 $query->on('registrations.user_id', 'nt.paid_for');
-                $query->where('nt.status', 'approved');
+                $query->where('nt.status', 'approved')
+                ->where('nt.payment_schedule_id', $payment_schedule->payment_schedule_id);
             })
-            ->leftJoin('payment_schedules as ps', function ($query) use ($payment_schedule) {
+            ->leftJoin('payment_schedules as ps', function ($query) {
                 $query->on('nt.payment_schedule_id', 'ps.id')
-                    ->where('nt.status', 'approved')
-                     ->where('ps.id', $payment_schedule->payment_schedule_id);
+                    ->where('nt.status', 'approved');
             })
             
-            // ->leftJoin('result_payments as rp', function ($query) {
-            //     $query->on('rp.payment_schedule_id', 'ps.id');
-            // })
+            ->leftJoin('result_payments as rp', function ($query) {
+                $query->on('rp.payment_schedule_id', 'nt.payment_schedule_id')
+                        ->on('rp.session_term_id', 'registrations.session_term_id');
+            })
 
             ->select(
                 'registrations.user_id',
