@@ -101,7 +101,7 @@
                                 tabindex="0"
                                 class="dropdown-item"
                                 @click="
-                                  checkStatus(his.transaction_reference_id)
+                                  checkStatus(his.batch_id)
                                 "
                               >
                                 <i
@@ -191,6 +191,7 @@ export default {
         )
         .then((res) => {
           this.history = res.data.data;
+          
         })
         .catch((err) => {
           this.$swal("Error", "Network Issue.Pls try again ", "error");
@@ -206,8 +207,8 @@ export default {
     checkStatus(trans_request_id) {
       this.loading = true;
       axios
-        .post(this.route("revenue_manager.client.callback"), {
-          transaction_id: trans_request_id,
+        .post(this.route("revenue_manager.client.call_back_for_bulk_payment"), {
+          request_id: trans_request_id,
         })
         .then((res) => {
           console.log(res);

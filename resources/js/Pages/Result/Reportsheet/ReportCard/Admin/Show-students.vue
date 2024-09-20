@@ -596,6 +596,15 @@ export default {
     this.getSchoolType();
     this.fetchMoestLgas();
     this.getSessionTerm();
+
+    eventBus.$on('PaymentSuccessful', () => {
+      toastr["success"]("Payment Successful", "Success");
+      this.getRegisteredStudents(this.filters, k);
+    })
+
+    eventBus.$on('PaymentFailed', () => {
+      this.$swal("Error", "Payment not Successful", "error");
+    })
   },
   watch: {
     "filters.session_term_id": function () {

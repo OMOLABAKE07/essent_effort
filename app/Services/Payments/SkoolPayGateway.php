@@ -86,14 +86,12 @@ class SkoolPayGateway implements GatewayInterface
             //code...
             $public_key = config('skoolPay.keys.public');
 
-            $url = env('SKOOLPAY_URL') . "/api/verify_transaction/".$param->transaction_reference_id;
+            $url = env('SKOOLPAY_URL') . "/api/verify_transaction/".$param->batch_id;
 
             $response = Http::withHeaders(['publicKey'=> $public_key])->get($url);
 
             $re_query_response = $response->json();
-
-            $transaction = NewTransaction::where('batch_id', $param->transaction_reference_id)->firstOrFail();
-
+            $transaction = NewTransaction::where('batch_id', $param->batch_id)->firstOrFail();
             if ($re_query_response['status'] == 'success' && $re_query_response['data']['transaction_status'] == 'approved') {
                 $transaction->amount_paid = $re_query_response['data']['original_amount'];
                 $transaction->status = 'approved';

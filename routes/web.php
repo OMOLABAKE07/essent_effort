@@ -2938,6 +2938,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::prefix('client')->name('client.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
             Route::match(['get', 'post'], '/', [MakePaymentController::class, 'initiate'])->name('initiate');
             Route::match(['get', 'post'], '/call_back', [MakePaymentController::class, 'callbackResponse'])->name('callback');
+            Route::match(['get', 'post'], '/call_back_for_bulk_payment', [MakePaymentController::class, 'callbackForBulkPayment'])->name('call_back_for_bulk_payment');
         });
     });
     Route::prefix('lin_manager')->name('lin_manager.')->group(function () {
