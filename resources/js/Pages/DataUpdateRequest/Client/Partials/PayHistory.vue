@@ -120,8 +120,7 @@
                     <div>
                       <button
                         type="button"
-                        v-if="
-                          his.payment_schedule.payment_gateway.id == '2' && his.status != 'approved'
+                        v-if="his.status != 'approved'
                         "
                         tabindex="0"
                         class="dropdown-item"

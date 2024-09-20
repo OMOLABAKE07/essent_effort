@@ -387,7 +387,7 @@ class PaymentController extends Controller
                     'raw_response' => $gateway_response
                 ]);
 
-                PaymentSlot::where('reference_id', $transaction->batch_id)->update([
+                PaymentSlot::where('reference_id', $transaction->transaction_reference_id)->update([
                     'status' =>  'approved'
                 ]);
             } else {
@@ -396,7 +396,7 @@ class PaymentController extends Controller
                     'amount_paid' => 0.0,
                     'raw_response' => $gateway_response
                 ]);
-                PaymentSlot::where('reference_id', $transaction->batch_id)->update([
+                PaymentSlot::where('reference_id', $transaction->transaction_reference_id)->update([
                     'status' => 'declined'
                 ]);
             }
