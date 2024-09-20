@@ -532,7 +532,7 @@ export default {
         this.$swal({
           icon: "warning",
           title:
-            "Please, ensure that only the platform fee is paid to Wema account",
+            "Please, ensure that only the platform fee is paid to Globus account",
           text: "Are you sure you want to perform this operation?",
           type: "warning",
           showCancelButton: true,
@@ -543,13 +543,15 @@ export default {
           showLoaderOnConfirm: true,
         }).then((result) => {
           if (result.value) {
-            this.$inertia
+          // this.$inertia
+            axios
               .post(route("result.client.dossier.make_report_payment_bulk"), {
                 selectedApplicant: this.selected,
                 payment: payment,
               })
               .then((res) => {
-                return console.log(res.data, 63663);
+                // return console.log(res.data, 63663);
+                this.makeSkoolPayPayment(res.data)
 
                 this.applicants = res.data;
               })

@@ -160,6 +160,8 @@ export default {
         .then((res) => {
           if (res.data.status) {
             this.transactions = res.data.data;
+            console.log(this.transactions, 999);
+            
           }
         })
         .catch((err) => {
@@ -170,6 +172,7 @@ export default {
         });
     },
     requery_transaction(trans_request_id) {
+      
       this.loading = true;
       this.loading_text = "Updating transaction Status. Please wait...";
 

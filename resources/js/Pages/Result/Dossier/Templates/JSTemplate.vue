@@ -907,7 +907,7 @@ export default {
           session_term_id: this.session_term_id,
         })
         .then((res) => {
-          this.payWithAutocredit(res.data, this);
+          this.makeSkoolPayPayment(res.data);
         })
         .catch((err) => {
           // this.$swal("Error", err.response.data.message, "error");
