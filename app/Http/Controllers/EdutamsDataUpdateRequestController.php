@@ -383,6 +383,7 @@ class EdutamsDataUpdateRequestController extends Controller
 		try {
 			// 3f4a8909-0e16-4e7b-b56d-fccb3eaae73e
 			$activeSesId = getActiveSessionTerm()->session_id;
+			$randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
 			$payment_schedule = PaymentName::join('payment_schedules', 'payment_names.id', '=', 'payment_schedules.payment_name_id')
 				->where('code', 'change_of_data_fee')
 				->where('payment_schedules.session_id', $activeSesId)->select('payment_schedules.*', 'payment_names.*', 'payment_schedules.id as schedule_id', 'payment_names.id as pay_name_id')
@@ -404,11 +405,30 @@ class EdutamsDataUpdateRequestController extends Controller
 					'transaction_date' => Carbon::now()
 				]);
 				$data = [];
-				$data['pay_type'] = 'change_of_data_fee' . $userInfo->lname . "|" . $userInfo->fname . "|" .  $request->payment_schedule['amount'];
-				$data['public_key'] = config('autocredit.keys.public');
-				$data['private_key'] = config('autocredit.keys.private');
-				$data['customer'] = Auth::user();
-				$data['tranaction'] = $transaction;
+				// $data['pay_type'] = 'change_of_data_fee' . $userInfo->lname . "|" . $userInfo->fname . "|" .  $request->payment_schedule['amount'];
+				// $data['public_key'] = config('autocredit.keys.public');
+				// $data['private_key'] = config('autocredit.keys.private');
+				// $data['customer'] = Auth::user();
+				// $data['tranaction'] = $transaction;
+
+
+				$data['request_id'] =  $transaction_reference_id;
+				$data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
+				$data['customer_phone'] = Auth::user()->phone ?? $randNumber;
+				$data['customer_id'] = $request['id'];
+				$data['amount'] = $request->payment_schedule['amount'];
+				$data['customer_fname'] = $userInfo->fname;
+				$data['customer_lname'] = $userInfo->lname;
+				$data['customer_mname'] = $userInfo->mname;
+				$data['pay_type'] = 'change_of_data_fee for ' . $userInfo->lname . "|" . $userInfo->fname;
+				$data['public_key'] = config('skoolPay.keys.public');
+				$data['private_key'] = config('skoolPay.keys.private');
+				$data['merchant_id'] = config('skoolPay.keys.merchant_id');
+				$data['transaction_items'][] = [
+					"item_description" => 'change_of_data_fee for ' . $userInfo->lname . "|" . $userInfo->fname,
+					"item_amount" => $request->payment_schedule['amount'],
+					"item_revenue_code" => $transaction['payment_schedule']['payment_name']['revenue_code']
+				];
 				return response()->json(['status' => true, 'data' =>   $data], 200);
 			} else {
 				return response()->json(['message' => 'Payment Schedule Not Set For Data Update,Contact Ministry', 'status' => false], 500);
