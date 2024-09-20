@@ -222,11 +222,7 @@ export default {
           payment_schedule: this.payment_schedule,
         })
         .then((res) => {
-          let data = {
-            customer: res.data.data.customer,
-            tranasction_response: res.data.data,
-          };
-          this.payWithAutocredit(data, this);
+          this.makeSkoolPayPayment(res.data.data)
         })
         .catch((err) => {
           console.log(err);
@@ -382,6 +378,16 @@ export default {
   },
   mounted() {
     this.getPaySchedule();
+
+    eventBus.$on('PaymentSuccessful', () => {
+      this.closeMe();
+      this.$emit("created");
+      toastr["success"](res.data.message, "Success");
+    })
+
+    eventBus.$on('PaymentFailed', () => {
+      this.$swal("Error", "Payment not Successful", "error");
+    })
   },
 };
 </script>
