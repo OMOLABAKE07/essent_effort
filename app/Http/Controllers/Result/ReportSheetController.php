@@ -715,6 +715,7 @@ class ReportSheetController extends Controller
                     ->where('nt.status', 'approved')
                      ->where('ps.id', $payment_schedule->payment_schedule_id);
             })
+            
             // ->leftJoin('result_payments as rp', function ($query) {
             //     $query->on('rp.payment_schedule_id', 'ps.id');
             // })
