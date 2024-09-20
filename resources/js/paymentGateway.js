@@ -1,5 +1,4 @@
 function payWithSkoolPay(data) {
-	// console.log('my current location origin', window.location.origin);
 	const myOptions = {
 		transaction_id: data["request_id"], // Replace with your unique request ID
 		public_key: data["public_key"], //MzA2MTlhMTlmNjNmNTQ5NGVhMjkyY2Vk Replace with your OlevelVerify public key

@@ -37,6 +37,7 @@ class MakePaymentController extends Controller
         $getways = [
             'ticrms' => 'App\Services\Payments\TicrmsGateway',
             'creditpay' => 'App\Services\Payments\CreditPayGateway',
+            'skoolpay' => 'App\Services\Payments\SkoolPayGateway',
         ];
 
         if (!key_exists($this->schedule->payment_gateway->gateway_slug, $getways)) {
@@ -89,18 +90,19 @@ class MakePaymentController extends Controller
                 return response()->json(['status' => true, 'message' => "Incorrect batch id provided"], 500);
             }
 
-            $exist = NewTransaction::where('paid_for', $transaction->paid_for)
-                ->where(['payment_schedule_id' => $transaction->payment_schedule_id, 'status' => 'approved'])
-                ->exists();
+            // $exist = NewTransaction::where('paid_for', $transaction->paid_for)
+            //     ->where(['payment_schedule_id' => $transaction->payment_schedule_id, 'status' => 'approved'])
+            //     ->exists();
 
-            if ($exist) {
-                return response()->json(['status' => true, 'message' => "There is an approved trasaction for some of the learners in this payment batch"], 500);
-            }
+            // if ($exist) {
+            //     return response()->json(['status' => true, 'message' => "There is an approved trasaction for some of the learners in this payment batch"], 500);
+            // }
 
             $this->schedule = $transaction->payment_schedule;
             $getways = [
                 'ticrms' => 'App\Services\Payments\TicrmsGateway',
                 'creditpay' => 'App\Services\Payments\CreditPayGateway',
+                'skoolpay' => 'App\Services\Payments\SkoolPayGateway',
             ];
 
             if (!key_exists($this->schedule->payment_gateway->gateway_slug, $getways)) {
