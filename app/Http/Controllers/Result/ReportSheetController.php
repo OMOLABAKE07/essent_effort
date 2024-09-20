@@ -2129,7 +2129,7 @@ class ReportSheetController extends Controller
             ]
         );
 
-        $data['request_id'] =  $transaction_reference_id;
+        $data['request_id'] =  $batch_id;
         $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
         $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
         $data['customer_id'] = $user_id->id;
