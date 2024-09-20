@@ -950,16 +950,23 @@ class BeceDossierController extends Controller
             ]
         );
 
-        $data['request_id'] =  $transaction_reference_id;
+        $data['request_id'] =  $batch_id;
         $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
         $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
         $data['customer_id'] = $bece_id->applicant_number;
         $data['amount'] = $amount;
         $data['customer_fname'] = preg_replace('/[^A-Za-z]+/u', '', $userInfo->fname);
         $data['customer_lname'] = preg_replace('/[^A-Za-z]+/u', '', $userInfo->lname);
+        $data['customer_mname'] = preg_replace('/[^A-Za-z]+/u', '', $userInfo->mname);
         $data['pay_type'] = 'bece_dossier_fee' . preg_replace('/[^A-Za-z]+/u', '', $userInfo->lname) . "|" . preg_replace('/[^A-Za-z]+/', '', $userInfo->fname) . "|" . $amount;
-        $data['public_key'] = config('autocredit.keys.public');
-        $data['private_key'] = config('autocredit.keys.private');
+        $data['public_key'] = config('skoolPay.keys.public');
+        $data['private_key'] = config('skoolPay.keys.private');
+        $data['merchant_id'] = config('skoolPay.keys.merchant_id');
+        $data['transaction_items'][] = [
+            "item_description" => $transaction['payment_schedule']['payment_name']['name'] . " for " . $transaction['payment_schedule']['session']['session_name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'],
+            "item_amount" => $amount,
+            "item_revenue_code" => $transaction['payment_schedule']['payment_name']['revenue_code']
+        ];
 
         return  $data;
     }

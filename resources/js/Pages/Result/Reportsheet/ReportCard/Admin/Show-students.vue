@@ -423,6 +423,7 @@ export default {
         .post(uri, { filters: filters })
         .then((res) => {
           this.students = res.data.data;
+
           this.payment = res.data.payment;
 
           this.total_student = res.data.student_count;
@@ -485,6 +486,7 @@ export default {
         .post(url, { filters: this.filters })
         .then((res) => {
           this.schools = res.data.data;
+          
         })
         .catch((err) => {})
         .finally(() => {
