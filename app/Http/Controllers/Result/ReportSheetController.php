@@ -2089,7 +2089,6 @@ class ReportSheetController extends Controller
     //Inserting transaction record into transaction Table
     public function create_transaction(Request $request)
     {
-
         $user_id = User::where('id', $request->user_id)->first();
         if (empty($user_id)) {
             return response()->json(['message' => "Invalid User Number supplied"], 500);
@@ -2099,10 +2098,11 @@ class ReportSheetController extends Controller
             ->join('payment_schedules as ps', 'ps.id', 'result_payments.payment_schedule_id')
             ->join('payment_revenues as pv', 'pv.id', 'ps.revenue_id')
             ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
-            ->select('ps.amount as amount', 'ps.session_term_id', 'ps.id as payment_schedule_id', 'pv.revenue_code')
+            ->join('sessions as ses', 'ses.id', 'ps.session_id')
+            ->select('ps.amount as amount', 'pn.name', 'ps.session_term_id', 'ses.session_name', 'ps.id as payment_schedule_id', 'pn.revenue_code')
             ->where('pn.code', 'res_pay_fee')
             ->first();
-        // dd($result_payment->revenue_code);
+        // dd($result_payment);
 
 
         if (empty($result_payment)) {
@@ -2137,9 +2137,15 @@ class ReportSheetController extends Controller
         $data['school_rev_code'] = $result_payment->revenue_code;
         $data['customer_fname'] = preg_replace('/[^A-Za-z]+/u', '', $userInfo->fname);
         $data['customer_lname'] = preg_replace('/[^A-Za-z]+/u', '', $userInfo->lname);
-        $data['pay_type'] = 'bece_dossier_fee' . preg_replace('/[^A-Za-z]+/u', '', $userInfo->lname) . "|" . preg_replace('/[^A-Za-z]+/', '', $userInfo->fname) . "|" . $amount;
-        $data['public_key'] = config('autocredit.keys.public');
-        $data['private_key'] = config('autocredit.keys.private');
+        $data['pay_type'] = 'bece_dossier_fee' . ' ' . preg_replace('/[^A-Za-z]+/u', '', $userInfo->lname) . "|" . preg_replace('/[^A-Za-z]+/', '', $userInfo->fname) . "|" . $amount;
+        $data['public_key'] = config('skoolPay.keys.public');
+        $data['private_key'] = config('skoolPay.keys.private');
+        $data['merchant_id'] = config('skoolPay.keys.merchant_id');
+        $data['transaction_items'][] = [
+            "item_description" => $result_payment->name . " for " . $result_payment->sesion_name . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'],
+            "item_amount" => $result_payment->amount ,
+            "item_revenue_code" => $result_payment->revenue_code
+        ];
 
         return  $data;
     }
@@ -2178,7 +2184,7 @@ class ReportSheetController extends Controller
         try {
 
             // dd(config('bpms.url.edutams_bpms'));
-            // return $request->payment['payment_schedule']['amount'];
+            // dd ($request->payment['payment_schedule']['session']['session_name']);
             #create a record in the transaction table
             $private_key = PaymentGateway::where('id', $request->payment['payment_schedule']['payment_gateway']['id'])->first()->private_key;
 
@@ -2214,13 +2220,21 @@ class ReportSheetController extends Controller
             $data['customer_fname'] = Auth::user()->fname;
             $data['customer_lname'] = Auth::user()->lname;
             $data['pay_type'] = $request->payment['payment_schedule']['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
-            $data['public_key'] = $request->payment['payment_schedule']['payment_gateway']['public_key'];
-            $data['private_key'] = $private_key;
             $data['schedule'] = $request->payment['payment_schedule'];
-            $data['merchant_id'] = $request->payment['payment_schedule']['payment_gateway']['merchant_id'];
-            $data['fee_bearer'] = 'client';
-            $data['school_rev_code'] = $request->payment['payment_schedule']['payment_revenue']['revenue_code'];
-            $data['school_key'] = $request->payment['payment_schedule']['payment_gateway']['merchant_id'];
+            $data['public_key'] = config('skoolPay.keys.public');
+            $data['private_key'] = config('skoolPay.keys.private');
+            $data['merchant_id'] = config('skoolPay.keys.merchant_id');
+            $data['transaction_items'][] = [
+                "item_description" => $request->payment['payment_schedule']['payment_name']['name'] ." for " . $request->payment['payment_schedule']['session']['session_name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'],
+                "item_amount" => $request->payment['payment_schedule']['amount'] * count($request->selectedApplicant),
+                "item_revenue_code" => $request->payment['payment_schedule']['payment_name']['revenue_code']
+            ];
+            // $data['public_key'] = $request->payment['payment_schedule']['payment_gateway']['public_key'];
+            // $data['private_key'] = $private_key;
+            // $data['merchant_id'] = $request->payment['payment_schedule']['payment_gateway']['merchant_id'];
+            // $data['fee_bearer'] = 'client';
+            // $data['school_rev_code'] = $request->payment['payment_schedule']['payment_revenue']['revenue_code'];
+            // $data['school_key'] = $request->payment['payment_schedule']['payment_gateway']['merchant_id'];
             // $data['application_id'] = $request->id;
             $data['callback_url'] = config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback";
             $data['hash_type'] = 'sha256';
@@ -2241,7 +2255,12 @@ class ReportSheetController extends Controller
                 . "&public-key={$data['public_key']}";
             $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
 
-            return Inertia::render('LearnersEnrollment/ResultPay', ['data' => $data]);
+            // return Inertia::render('LearnersEnrollment/ResultPay', ['data' => $data]);
+             return  $data;
+        // } 
+        // else {
+        //     return  response()->json(['status' => false, 'message' => "Payment Schedule is not set for this admission"], 500);
+        // }
         } catch (\Throwable $th) {
             return $th->getMessage();
         }

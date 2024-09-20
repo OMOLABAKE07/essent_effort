@@ -78,6 +78,7 @@ export default {
       },
       result_payment: null,
       check_amount: {},
+      multiple_result_payment:{}
     };
   },
   methods: {
@@ -128,6 +129,9 @@ export default {
   mounted() {
     // console.log(this.user_id);
     this.getUserRegistration();
+    eventBus.$on('PaymentSuccessful', () => {
+      this.getResultPayment()
+    })
   },
   layout: (h, page) => h(Main, [page]),
 };
