@@ -698,7 +698,9 @@ class ReportSheetController extends Controller
     //  function to get registered students
     public function view_registered_students(Request $request)
     {
-        $data =  Registration::without(['subjects',  'session_term'])->join('schools as s', 's.id', 'registrations.school_id')
+        // dd($request->filters['session_term_id']);
+        $payment_schedule = ResultPayment::where('session_term_id', $request->filters['session_term_id'])->first();
+        $data = Registration::without(['subjects', 'session_term'])->join('schools as s', 's.id', 'registrations.school_id')
             ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
             ->join('state_lgas as sl', 'sl.id', 's.state_lga_id')
             ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
@@ -708,13 +710,15 @@ class ReportSheetController extends Controller
                 $query->on('registrations.user_id', 'nt.paid_for');
                 $query->where('nt.status', 'approved');
             })
-            ->leftJoin('payment_schedules as ps', function ($query) {
+            ->leftJoin('payment_schedules as ps', function ($query) use ($payment_schedule) {
                 $query->on('nt.payment_schedule_id', 'ps.id')
-                    ->where('nt.status', 'approved');
+                    ->where('nt.status', 'approved')
+                     ->where('ps.id', $payment_schedule->payment_schedule_id);
             })
-            ->leftJoin('result_payments as rp', function ($query) {
-                $query->on('rp.payment_schedule_id', 'ps.id');
-            })
+            // ->leftJoin('result_payments as rp', function ($query) {
+            //     $query->on('rp.payment_schedule_id', 'ps.id');
+            // })
+
             ->select(
                 'registrations.user_id',
                 'registrations.school_id',
