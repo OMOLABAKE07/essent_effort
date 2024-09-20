@@ -371,7 +371,7 @@ class PaymentController extends Controller
 
     public function verifySkoolPayPayment(Request $request, $transRef)
     {
-        $transaction = NewTransaction::where('transaction_reference_id', $transRef)->first();
+        $transaction = NewTransaction::where('batch_id', $transRef)->first();
 
         $gateway_response = verifySkoolPayment($transRef, $transaction->user_id);
         
@@ -381,22 +381,25 @@ class PaymentController extends Controller
             if ($status == 'approved') {
                 $amount = $gateway_response['amount'] ?? 0;
                 if ($amount < $transaction->expected_amount) return response('Invalid amount', 400);
-                $transaction->status = 'approved';
+                NewTransaction::where('batch_id', $transRef)->update([
+                    'status' => 'approved',
+                    'amount_paid' => $gateway_response['amount'],
+                    'raw_response' => $gateway_response
+                ]);
 
-                $transaction->amount_paid = $gateway_response['amount'];
-
-                PaymentSlot::where('reference_id', $transaction->transaction_reference_id)->update([
+                PaymentSlot::where('reference_id', $transaction->batch_id)->update([
                     'status' =>  'approved'
                 ]);
             } else {
-                $transaction->status = "DECLINED";
-                PaymentSlot::where('reference_id', $transaction->transaction_reference_id)->update([
+                NewTransaction::where('batch_id', $transRef)->update([
+                    'status' => 'declined',
+                    'amount_paid' => 0.0,
+                    'raw_response' => $gateway_response
+                ]);
+                PaymentSlot::where('reference_id', $transaction->batch_id)->update([
                     'status' => 'declined'
                 ]);
-                $transaction->amount_paid = 0.0;
             }
-            $transaction->raw_response = $gateway_response;
-            $transaction->save();
 
             return response()->json(['status' => true,'message' => 'Payment successful'], 200);
         }

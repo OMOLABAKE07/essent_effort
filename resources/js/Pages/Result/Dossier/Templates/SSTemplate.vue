@@ -2369,6 +2369,7 @@ export default {
             this.marks_config = res.data.mark_config;
             this.school_head_signature = res.data.school_head_signature;
             this.class_teacher_signature = res.data.class_teacher_signature;
+
             this.getnextclass(
               this.js_result.class_name,
               this.js_result.division_id
@@ -2432,7 +2433,8 @@ export default {
           session_term_id: this.session_term_id,
         })
         .then((res) => {
-          this.payWithAutocredit(res.data, this);
+          this.makeSkoolPayPayment(res.data);
+
         })
         .catch((err) => {
           // this.$swal("Error", err.response.data.message, "error");

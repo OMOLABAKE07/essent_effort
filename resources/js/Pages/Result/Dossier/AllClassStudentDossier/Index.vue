@@ -1,29 +1,18 @@
 <template>
   <div>
-    <VueElementLoading
-      :active="loading"
-      spinner="line-scale"
-      color="var(--primary)"
-    />
-    <div
-      v-if="
+    <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+    <div v-if="
         registrations &&
         registrations[0].spa_publish == 'yes' &&
         registrations[0].head_of_school_publish == 'yes'
-      "
-    >
+      ">
       <div class="card-header">
         <div class="card-title pt-3" style="font-size: 18px !important">
-          <span v-if="registrations"
-            >{{ registrations[0].class_name }}
-            {{ registrations[0].arm_name }}</span
-          >
+          <span v-if="registrations">{{ registrations[0].class_name }}
+            {{ registrations[0].arm_name }}</span>
           Result Dossier
         </div>
-        <button
-          class="btn-actions-pane-right btn btn-lg btn-alternate px-5"
-          @click="printBulkResult"
-        >
+        <button class="btn-actions-pane-right btn btn-lg btn-alternate px-5" @click="printBulkResult">
           <span class="fa fa-print mr-3"></span> Print
         </button>
       </div>
@@ -33,21 +22,20 @@
             <div class="col-md-12" v-if="registrations[0].result_sample">
               <div v-for="reg in registrations" :key="reg.id">
                 <div class="col-md-12" v-if="reg.result_sample == 'Sample 2'">
-                  <PryTemplate :registration_id="reg.id" :type="'no-header'" />
+                  <PryTemplate :registration_id="reg.id" :type="'no-header'"
+                    :multiple_result_payment="multiple_result_payment" />
                   <br /><br />
                   <div style="break-after: page"></div>
                 </div>
                 <div class="col-md-12" v-if="reg.result_sample == 'Sample 3'">
-                  <JSTemplate :registration_id="reg.id" :type="'no-header'" />
+                  <JSTemplate :registration_id="reg.id" :type="'no-header'"
+                    :multiple_result_payment="multiple_result_payment" />
                   <br /><br />
                   <div style="break-after: page"></div>
                 </div>
                 <div class="col-md-12" v-if="reg.result_sample == 'Sample 4'">
-                  <SSTemplate
-                    :registration_id="reg.id"
-                    :type="'no-header'"
-                    :multiple_result_payment="multiple_result_payment"
-                  />
+                  <SSTemplate :registration_id="reg.id" :type="'no-header'"
+                    :multiple_result_payment="multiple_result_payment" />
                   <br /><br />
                   <div style="break-after: page"></div>
                 </div>
@@ -67,13 +55,10 @@
     </div>
     <div class="card">
       <div class="card-body">
-        <div
-          class="row"
-          v-if="
+        <div class="row" v-if="
             registrations[0].spa_publish != 'yes' ||
             registrations[0].head_of_school_publish != 'yes'
-          "
-        >
+          ">
           <div class="col-sm-12" v-if="registrations[0].spa_publish != 'yes'">
             <div class="alert alert-warning">
               <h3>SPA Approval Notification</h3>
@@ -83,10 +68,7 @@
               </p>
             </div>
           </div>
-          <div
-            class="col-sm-12"
-            v-if="registrations[0].head_of_school_publish != 'yes'"
-          >
+          <div class="col-sm-12" v-if="registrations[0].head_of_school_publish != 'yes'">
             <div class="alert alert-warning">
               <h3>HoS Approval Notification</h3>
               <p>
@@ -174,6 +156,9 @@ export default {
   mounted() {
     this.getClassStudentsRegistration();
     this.getResultPayment();
+    eventBus.$on('PaymentSuccessful', () => {
+      this.getResultPayment()
+    })
   },
   layout: (h, page) => h(Main, [page]),
 };
