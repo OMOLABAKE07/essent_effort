@@ -229,7 +229,7 @@ import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import create from "./Partials/Create.vue";
-import edit from "./partials/Edit";
+import edit from "./Partials/Edit";
 // import ManageApplicableSchool from "./ApplicableSchool/Index";
 import VueElementLoading from "vue-element-loading";
 import Pagination from "@/Layout/Components/Pagination";
