@@ -114,7 +114,7 @@ export default {
           this.check_amount = res.data.get_amount;
           this.multiple_result_payment = res.data.multiple_result_payment;
           console.log(res.data.multiple_result_payment, 4555);
-          console.log(res.data.result_payment, 4555);
+          console.log(res.data.result_payment, 222);
         } catch (err) {
           console.error(err);
         }
