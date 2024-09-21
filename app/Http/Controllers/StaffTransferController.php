@@ -226,6 +226,9 @@ class StaffTransferController extends Controller
 
             $trasfer_list->where('sessions.id', '=', $request->input('filters.session_id'));
         }
+        if (!is_null($request->input('filters.user_type'))) {
+            $trasfer_list->where('tch.type', $request->input('filters.user_type'));
+        }
 
         if ($request->has('filters.school_category') && !empty($request->input('filters.school_category'))) {
             $trasfer_list->where('new_school.school_category', '=', $request->input('filters.school_category'))->orWhere('new_school.school_category', '=', $request->input('filters.school_category'));
@@ -315,6 +318,9 @@ class StaffTransferController extends Controller
         if (!is_null($request->input('filters.session_id'))) {
 
             $trasfer_list->where('sessions.id', '=', $request->input('filters.session_id'));
+        }
+        if (!is_null($request->input('filters.user_type'))) {
+            $trasfer_list->where('tch.type', $request->input('filters.user_type'));
         }
 
         if ($request->has('filters.school_category') && !empty($request->input('filters.school_category'))) {
@@ -407,6 +413,10 @@ class StaffTransferController extends Controller
 
             $trasfer_list->where('sessions.id', '=', $request->input('filters.session_id'));
         }
+        if (!is_null($request->input('filters.user_type'))) {
+            $trasfer_list->where('tch.type', $request->input('filters.user_type'));
+        }
+
 
         if ($request->has('filters.school_category') && !empty($request->input('filters.school_category'))) {
             $trasfer_list->where('new_school.school_category', '=', $request->input('filters.school_category'))->orWhere('new_school.school_category', '=', $request->input('filters.school_category'));
