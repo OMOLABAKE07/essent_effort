@@ -473,9 +473,8 @@ class EdutamsDataUpdateRequestController extends Controller
 		}
 		$payment = verifySkoolPayment($record->batch_id, $record->user_id);
 		$status = ($payment && $payment['status']) ?? false;
-		
-		if ($status == 'approved') {
-			if ($payment['data']['amount'] < $record->expected_amount) {
+		if ($payment['status'] == 'approved') {
+			if ($payment['amount'] < $record->expected_amount) {
 				NewTransaction::where('transaction_reference_id', $request->request_id)->update([
 					'status' => 'declined',
 				]);
