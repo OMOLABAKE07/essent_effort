@@ -804,7 +804,7 @@ class ReportSheetController extends Controller
                 'paid_for' => $user_id, 'rp.session_term_id' =>  $session_term_id,
                 'pn.code' => 'res_pay_fee_student'
                 
-                ])
+            ])
             ->distinct()
             ->select('new_transactions.*')
             ->get();
