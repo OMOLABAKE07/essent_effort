@@ -242,12 +242,14 @@
 
 		.signature {
 			display: flex;
-			justify-content: flex-end; /* Correct alignment */
-			align-items: flex-end; /* Align items at the bottom */
+			justify-content: flex-end;
+			/* Correct alignment */
+			align-items: flex-end;
+			/* Align items at the bottom */
 			width: 100%;
-			margin-top: 30px; /* Optional, for spacing */
+			margin-top: 30px;
+			/* Optional, for spacing */
 		}
-
 	</style>
 </head>
 
@@ -274,11 +276,11 @@
 			</p>
 		</div>
 		<div class="border-div">
-			<i style="margin-bottom: 20px;" >All communications Should be addressed <br>
-			to the Permanent secretary</i>
+			<i style="margin-bottom: 20px;">All communications Should be addressed <br>
+				to the Permanent secretary</i>
 			<div style="margin-top: 20px;">
 				<span class="left-text">TSC. 1039/VOL.VIII</span>
-				<p class="text-right" style="margin-right: auto; margin-top:-20px;">13th September, 2024</p>
+				<p class="text-right" style="margin-right: auto; margin-top:-20px;">{{$transfer_batch['posting_date']}}</p>
 			</div>
 			<br />
 			<br />
@@ -290,13 +292,13 @@
 						class="left-text"
 						style="font-size: 0.9rem;">
 						<b>
-							Mr. Bankole Monsuru Olatunji
+							{{$user['sex'] == 'male' ? 'Mr.' : 'Mrs./Miss'}} {{$user['lname']}} {{ $user['fname']}} {{$user['mname']}}
 						</b>
 					</span>
 					<br />
 					<span
 						class="left-text"
-						style="font-size: 0.9rem; font-weight: 300">Magboro Community High School,</span>
+						style="font-size: 0.9rem; font-weight: 300">{{$old_school['school_name']}},</span>
 				</div>
 			</div>
 			<br />
@@ -310,22 +312,25 @@
 				</h3>
 
 				<p class="p-text" style="text-indent: 50px;">
-				I am directed to inform you that the Teaching Service Commission has approved your redeployment from .................................. to .......................... to serve as the<strong> School Bursar</strong>
+					I am directed to inform you that the Teaching Service Commission has approved your redeployment from
+					<strong>{{$old_school['school_name']}} </strong> to
+					<strong>{{$new_school['school_name']}}</strong> 
+					<!-- to serve as the <strong> School Bursar</strong> -->
 				</p>
 				<p class="p-text">
 					2. <span style="text-indent: 50px;">
-					This posting takes imnmediate effect, kindly ensure strict compliance and properly hand over all school materials in your possession to the Principal.
+						This posting takes imnmediate effect, kindly ensure strict compliance and properly hand over all school materials in your possession to the Principal.
 					</span>
 				</p>
 				<p class="p-text">
 					3. <span style="text-indent: 50px;">
-					You are also required to forward a copy of your Assumption of Duty and Posting letter to the Commission through the Zonal Secretary, not later than two(2) weeks after assuming duty.
+						You are also required to forward a copy of your Assumption of Duty and Posting letter to the Commission through the Zonal Secretary, not later than two(2) weeks after assuming duty.
 					</span>
 				</p>
 				<p class="p-text">4. Thank you.</p>
 			</div>
-			<div class="signature" >
-			<table style="width: 100%; border: none;">
+			<div class="signature">
+				<table style="width: 100%; border: none;">
 					<tr>
 						<td style="text-align: right; width: 50%;">
 							<img
@@ -333,7 +338,7 @@
 								class="image-fluid"
 								style="width: 200px; height: 100px; padding:0;" />
 							<p class="font-weight-bold p-text" style="padding-top:-100px;">
-							Osibodu A. 0. 0.
+								Osibodu A. 0. 0.
 								<br />
 								<em>for Permanent Secretary,</em>
 							</p>

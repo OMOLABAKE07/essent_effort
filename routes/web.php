@@ -2087,7 +2087,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::match(['get', 'post'], '/get_schools', [StaffTransferController::class, 'get_schools'])->name('get');
         Route::get('/check_staff_transfer', [StaffTransferController::class, 'checkStaffTransfer'])->name('check_staff_transfer');
         Route::get('/print_posting_letter', [StaffTransferController::class, 'printPostingLetter'])->name('print_posting_letter');
-        Route::get('/print_non_teaching_posting_letter', [StaffTransferController::class, 'printNonTeachingPostingLetter'])->name('print_posting_letter');
+        Route::get('/print_non_teaching_posting_letter', [StaffTransferController::class, 'printNonTeachingPostingLetter'])->name('print_non_teaching_posting_letter');
 
     });
 
