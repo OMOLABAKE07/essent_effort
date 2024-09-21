@@ -121,7 +121,7 @@
                     <button
                       type="button"
                       v-if="
-                        his.payment_schedule.payment_gateway.name == 'Creditpay'
+                        his.payment_schedule.payment_gateway.name == 'SkoolPay'
                       "
                       tabindex="0"
                       class="dropdown-item"
