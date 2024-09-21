@@ -1618,18 +1618,20 @@ class TechnicalScreeningTestController extends Controller
         DB::beginTransaction();
         try {
             foreach ($uniqueApplicants as $value) {
-                $adm = Admission::where('id', 18)->first();
+                $adm = Admission::where('id', 27)->first();
                 $app_num = $adm->app_counter + 1;
                 $newApplicantNumber = 'ST_' . explode('/', $adm->session->session_name)[1] . '_' . $adm->id . '_' . str_pad($app_num, 7, '0', STR_PAD_LEFT);
                 $existedApplicant = ScreeningTestApplicant::where('form_number',  $newApplicantNumber)->first();
 
                 if (is_null($existedApplicant)) {
                     ScreeningTestApplicant::where('id', $value->id)->update([
-                        'old_form_number' => $value->applicant_number,
+                        'old_form_number' => $value->form_number,
                         'form_number' => $newApplicantNumber,
                         'form_submit_status' => 'submitted',
                     ]);
                 }
+
+
                 $adm->app_counter = $app_num;
                 $adm->save();
             }
