@@ -87,7 +87,6 @@ class MakePaymentController extends Controller
             }
 
             $transaction = NewTransaction::where('batch_id', $trans_id)->firstOrFail();
-
             if (empty($transaction)) {
                 return response()->json(['status' => true, 'message' => "Incorrect batch id provided"], 500);
             }
