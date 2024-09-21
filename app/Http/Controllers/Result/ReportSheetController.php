@@ -699,7 +699,12 @@ class ReportSheetController extends Controller
     public function view_registered_students(Request $request)
     {
         // dd($request->filters['session_term_id']);
-        $payment_schedule = ResultPayment::where('session_term_id', $request->filters['session_term_id'])->first();
+        $payment_schedule = ResultPayment::with('payment_schedule')
+            ->whereHas('payment_schedule.payment_name', function ($q) {
+                $q->where('code', 'res_pay_fee_spa');
+                              })
+                              ->where('session_term_id', $request->filters['session_term_id'])->first();
+
         $data = Registration::without(['subjects', 'session_term'])->join('schools as s', 's.id', 'registrations.school_id')
             ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
             ->join('state_lgas as sl', 'sl.id', 's.state_lga_id')
@@ -775,9 +780,9 @@ class ReportSheetController extends Controller
                 });
             }
         }
-        $payment = ResultPayment::with('payment_schedule')->where('session_term_id', $request->input('filters.session_term_id'))->first();
+        // $payment = ResultPayment::with('payment_schedule')->where('session_term_id', $request->input('filters.session_term_id'))->first();
         $student_count = $data->count();
-        return response()->json(['status' => true, 'data' => $data->paginate(100), 'payment' => $payment, 'student_count' =>   $student_count, 'totalPaidCount' => $totalPaidCount]);
+        return response()->json(['status' => true, 'data' => $data->paginate(100), 'payment' => $payment_schedule, 'student_count' =>   $student_count, 'totalPaidCount' => $totalPaidCount]);
     }
     public function myPaymentHistory(Request $request, $user_id, $session_term_id)
     {
@@ -2106,7 +2111,7 @@ class ReportSheetController extends Controller
             ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
             ->join('sessions as ses', 'ses.id', 'ps.session_id')
             ->select('ps.amount as amount', 'pn.name', 'ps.session_term_id', 'ses.session_name', 'ps.id as payment_schedule_id', 'pn.revenue_code')
-            ->where('pn.code', 'res_pay_fee')
+            ->where('pn.code', 'res_pay_fee_student')
             ->first();
         // dd($result_payment);
 
@@ -2235,22 +2240,9 @@ class ReportSheetController extends Controller
                 "item_amount" => $request->payment['payment_schedule']['amount'] * count($request->selectedApplicant),
                 "item_revenue_code" => $request->payment['payment_schedule']['payment_name']['revenue_code']
             ];
-            // $data['public_key'] = $request->payment['payment_schedule']['payment_gateway']['public_key'];
-            // $data['private_key'] = $private_key;
-            // $data['merchant_id'] = $request->payment['payment_schedule']['payment_gateway']['merchant_id'];
-            // $data['fee_bearer'] = 'client';
-            // $data['school_rev_code'] = $request->payment['payment_schedule']['payment_revenue']['revenue_code'];
-            // $data['school_key'] = $request->payment['payment_schedule']['payment_gateway']['merchant_id'];
-            // $data['application_id'] = $request->id;
             $data['callback_url'] = config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback";
             $data['hash_type'] = 'sha256';
             $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
-
-            // ksort($data);
-            // // dd($data);
-            // $hash_string = http_build_query($data);
-            // // dd($hash_string);
-            // $data['hash'] = hash_hmac($data['hash_type'], $hash_string, $private_key);
 
             $data['hash_string'] = "request_id={$data['request_id']}"
                 . "&callback_url={$data['callback_url']}"
