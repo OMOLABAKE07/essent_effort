@@ -602,7 +602,22 @@ class StaffTransferController extends Controller
             ->where(['user_id' => $user, 'status' => 'approved'])
             ->whereNotNull('staff_transfer_batch_id')->first()->toArray();
 
-        $pdf = PDF::chunkLoadView('<html-separator/>', 'commission', $staff_transfer);
+        $pdf = PDF::chunkLoadView('<html-separator/>', 'teaching_staff_posting_letter', $staff_transfer);
+        return $pdf->stream('document.pdf');
+    }
+
+	public function printNonTeachingPostingLetter()
+    {
+        $user = Auth::user()->id;
+
+        $staff_transfer = StaffTransfer::whereHas('session', function ($q) {
+            $q->where('status', 'active');
+        })
+        ->with('old_school', 'new_school', 'transfer_batch', 'user')
+            ->where(['user_id' => $user, 'status' => 'approved'])
+            ->whereNotNull('staff_transfer_batch_id')->first()->toArray();
+
+        $pdf = PDF::chunkLoadView('<html-separator/>', 'non_teaching_staff_posting_letter', $staff_transfer);
         return $pdf->stream('document.pdf');
     }
 }
