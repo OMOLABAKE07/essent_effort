@@ -705,6 +705,8 @@ class ReportSheetController extends Controller
                               })
                               ->where('session_term_id', $request->filters['session_term_id'])->first();
 
+        $payment_amount = $payment_schedule->payment_schedule->amount;
+
         $data = Registration::without(['subjects', 'session_term'])->join('schools as s', 's.id', 'registrations.school_id')
             ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
             ->join('state_lgas as sl', 'sl.id', 's.state_lga_id')
@@ -734,9 +736,11 @@ class ReportSheetController extends Controller
                 'c.name as class_name',
                 'cd.name as class_desc_name',
                 'sl.lganame',
-                DB::raw("IF(nt.status = 'approved', true, false) as is_paid"),
+                DB::raw("IF(nt.status = 'approved' AND nt.expected_amount = {$payment_amount}, true, false) as is_paid"),
                 'ps.amount as amount'
             );
+
+        // return $data;
 
         $totalPaidCount = NewTransaction::join('payment_schedules as ps', 'new_transactions.payment_schedule_id', 'ps.id')
             ->join('result_payments as rp', 'new_transactions.payment_schedule_id', 'rp.payment_schedule_id')
