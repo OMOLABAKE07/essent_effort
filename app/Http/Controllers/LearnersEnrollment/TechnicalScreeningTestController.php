@@ -1600,4 +1600,51 @@ class TechnicalScreeningTestController extends Controller
 
         return response()->json(['status' => true, 'data' => $data[0]]);
     }
+
+    public function getDuplicateApplicantsforScreeningTest(Request $request)
+    {
+        $subQuery = DB::table('screening_test_applicants')
+        ->select('form_number')
+        ->groupBy('form_number')
+        ->havingRaw('COUNT(*) > 1');
+
+        $uniqueApplicants = ScreeningTestApplicant::select('id', 'form_number')
+        ->whereIn('form_number', $subQuery)
+            ->where('admission_id', 27)
+            ->groupBy('form_number')
+            ->get();
+
+
+        DB::beginTransaction();
+        try {
+            foreach ($uniqueApplicants as $value) {
+                $adm = Admission::where('id', 27)->first();
+                $app_num = $adm->app_counter + 1;
+                $newApplicantNumber = 'ST_' . explode('/', $adm->session->session_name)[1] . '_' . $adm->id . '_' . str_pad($app_num, 7, '0', STR_PAD_LEFT);
+                $existedApplicant = ScreeningTestApplicant::where('form_number',  $newApplicantNumber)->first();
+
+                if (is_null($existedApplicant)) {
+                    ScreeningTestApplicant::where('id', $value->id)->update([
+                        'old_form_number' => $value->form_number,
+                        'form_number' => $newApplicantNumber,
+                        'form_submit_status' => 'submitted',
+                    ]);
+                }
+
+
+                $adm->app_counter = $app_num;
+                $adm->save();
+            }
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+        return $uniqueApplicants;
+    }
+
+
+
+    
 }

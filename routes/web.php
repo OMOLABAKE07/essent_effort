@@ -2503,6 +2503,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         });
         // technicalscreeningtest
         Route::prefix('technical_screening_test')->name('technical_screening_test.')->group(function () {
+            Route::match(['GET', 'POST'], '/get_duplicate_applicants_screenint_test', [TechnicalScreeningTestController::class, 'getDuplicateApplicantsforScreeningTest'])->name('get_duplicate_applicants_screenint_test');
+
             Route::prefix('admin')->name('admin.')->group(function () {
                 Route::prefix('setup')->name('setup.')->group(function () {
                     Route::get('/', [TechnicalScreeningTestController::class, 'setup'])->name('index')->middleware('permission:learners_enrollment.technical_screening_test.admin.setup.index');
