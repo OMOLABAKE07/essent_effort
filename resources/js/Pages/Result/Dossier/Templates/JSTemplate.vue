@@ -600,7 +600,7 @@
       <div class="col-sm-12" v-if="result_payment == null">
         <div class="alert alert-info">
           <h3>Result Payment Notification</h3>
-          <div>The student must pay the result payment fee</div>
+          <div>This action requires platform fee</div>
           <div class="d-flex text-right justify-content-end">
             <div class="mr-auto">
               <button class="btn btn-dark" @click="$bvModal.show('print-bece-dossier2')">
@@ -635,7 +635,8 @@
       </div>
     </div>
     <b-modal id="print-bece-dossier2" size="md" hide-footer title="Result Payment Fee">
-      <PayNow :my_modal="this.$bvModal" :check_amount = "check_amount" :user_id="user_id" :session_term_id="session_term_id" />
+      <PayNow :my_modal="this.$bvModal" :check_amount="check_amount" :user_id="user_id"
+        :session_term_id="session_term_id" />
     </b-modal>
     <!-- <b-modal
       id="print-bece-dossier2"
