@@ -471,16 +471,10 @@ class EdutamsDataUpdateRequestController extends Controller
 		if (empty($user)) {
 			return response()->json(['message' => 'User does not exist', 'status' => false], 500);
 		}
-		$payment = verifyAutocreditPayment($record);
+		$payment = verifySkoolPayment($record->batch_id, $record->user_id);
 		$status = ($payment && $payment['status']) ?? false;
-		if ($status == false) {
-			NewTransaction::where('transaction_reference_id', $request->request_id)->update([
-				'status' => 'declined',
-				'raw_response' => $payment
-			]);
-			return response()->json(['message' => 'Payment failed', 'status' => false], 500);
-		} else {
-			if ($payment['data']['amount'] < $record->expected_amount) {
+		if ($payment['status'] == 'approved') {
+			if ($payment['amount'] < $record->expected_amount) {
 				NewTransaction::where('transaction_reference_id', $request->request_id)->update([
 					'status' => 'declined',
 				]);
@@ -504,6 +498,12 @@ class EdutamsDataUpdateRequestController extends Controller
 				]
 			);
 			$data->fresh();
+		} else {
+			NewTransaction::where('transaction_reference_id', $request->request_id)->update([
+				'status' => 'declined',
+				'raw_response' => $payment
+			]);
+			return response()->json(['message' => 'Payment failed', 'status' => false], 500);
 		}
 
 

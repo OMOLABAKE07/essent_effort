@@ -125,7 +125,7 @@
                       "
                       tabindex="0"
                       class="dropdown-item"
-                      @click="checkStatus(his.transaction_reference_id)"
+                      @click="checkStatus(his.batch_id)"
                     >
                       <i
                         class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
@@ -238,9 +238,12 @@ export default {
     checkStatus(data) {
       this.loading = true;
       axios
-        .post("/admission/admin/bece/view_dossier/callback-autocredit", {
-          request_id: data,
+        .post(this.route("revenue_manager.client.callback"), {
+          transaction_id: data,
         })
+        // .post("/admission/admin/bece/view_dossier/callback-autocredit", {
+        //   request_id: data,
+        // })
         .then((res) => {
           this.fetchPayHistory();
           this.check_payment_status();

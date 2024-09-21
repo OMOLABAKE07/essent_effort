@@ -698,23 +698,29 @@ class ReportSheetController extends Controller
     //  function to get registered students
     public function view_registered_students(Request $request)
     {
-        $data =  Registration::without(['subjects',  'session_term'])->join('schools as s', 's.id', 'registrations.school_id')
+        // dd($request->filters['session_term_id']);
+        $payment_schedule = ResultPayment::where('session_term_id', $request->filters['session_term_id'])->first();
+        $data = Registration::without(['subjects', 'session_term'])->join('schools as s', 's.id', 'registrations.school_id')
             ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
             ->join('state_lgas as sl', 'sl.id', 's.state_lga_id')
             ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
             ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
             ->join('classes as c', 'c.id', 'cp.classes_id')
-            ->leftJoin('new_transactions as nt', function ($query) {
+            ->leftJoin('new_transactions as nt', function ($query) use ($payment_schedule){
                 $query->on('registrations.user_id', 'nt.paid_for');
-                $query->where('nt.status', 'approved');
+                $query->where('nt.status', 'approved')
+                ->where('nt.payment_schedule_id', $payment_schedule->payment_schedule_id);
             })
             ->leftJoin('payment_schedules as ps', function ($query) {
                 $query->on('nt.payment_schedule_id', 'ps.id')
                     ->where('nt.status', 'approved');
             })
+            
             ->leftJoin('result_payments as rp', function ($query) {
-                $query->on('rp.payment_schedule_id', 'ps.id');
+                $query->on('rp.payment_schedule_id', 'nt.payment_schedule_id')
+                        ->on('rp.session_term_id', 'registrations.session_term_id');
             })
+
             ->select(
                 'registrations.user_id',
                 'registrations.school_id',
@@ -2129,7 +2135,7 @@ class ReportSheetController extends Controller
             ]
         );
 
-        $data['request_id'] =  $transaction_reference_id;
+        $data['request_id'] =  $batch_id;
         $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
         $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
         $data['customer_id'] = $user_id->id;
