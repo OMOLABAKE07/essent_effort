@@ -428,9 +428,9 @@ export default {
 
           this.total_student = res.data.student_count;
           this.totalPaidCount = res.data.totalPaidCount;
+          
 
           var TotalUnpaid = [];
-          console.log(this.students);
 
           this.students.data.forEach(function (applicant) {
             if (applicant.is_paid == 0) TotalUnpaid.push(applicant.user_id);
