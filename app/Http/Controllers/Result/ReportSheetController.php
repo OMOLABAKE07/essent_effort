@@ -2200,7 +2200,6 @@ class ReportSheetController extends Controller
 
             foreach ($request->selectedApplicant as $key => $value) {
 
-
                 $transaction_reference_id = Str::random(12) . time();
                 $data[] = [
                     'transaction_reference_id' => $transaction_reference_id,
