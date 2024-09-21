@@ -148,7 +148,6 @@ use App\Http\Controllers\WebController;
 use App\Models\SchoolClassQuota;
 use PhpParser\Node\Expr\List_;
 use App\Http\Controllers\LearnersEnrollment\TechnicalScreeningTestController;
-use PDF;
 
 // use App\Http\Controllers\GeneralReport\StudentReportController;
 /*
