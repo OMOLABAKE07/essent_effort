@@ -111,7 +111,7 @@
                         <div>
                             <button
                             type="button"
-                            v-if="his.gateway_type == 'creditpay'"
+                            v-if="his.gateway_type == 'skoolpay'"
                             tabindex="0"
                             class="dropdown-item"
                             @click="checkStatus(his.transaction_reference_id)"

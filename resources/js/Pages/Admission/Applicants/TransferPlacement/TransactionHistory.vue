@@ -51,7 +51,7 @@
                 @change="fetchPayHistory()"
               >
                 <option value="">--Select--</option>
-                <option value="creditpay">Credit Pay</option>
+                <option value="skoolpay">SkoolPay</option>
                 <option value="bpms">BPMS</option>
               </select>
             </div>
