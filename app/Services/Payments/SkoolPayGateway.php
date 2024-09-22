@@ -86,7 +86,7 @@ class SkoolPayGateway implements GatewayInterface
             //code...
             $public_key = config('skoolPay.keys.public');
 
-            $url = env('SKOOLPAY_URL') . "/api/verify_transaction/".$param->batch_id;
+            $url = config('skoolPay.keys.url') . "/api/verify_transaction/".$param->batch_id;
 
             $response = Http::withHeaders(['publicKey'=> $public_key])->get($url);
 
