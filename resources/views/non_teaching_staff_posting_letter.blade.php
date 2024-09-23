@@ -314,8 +314,12 @@
 				<p class="p-text" style="text-indent: 50px;">
 					I am directed to inform you that the Teaching Service Commission has approved your redeployment from
 					<strong>{{$old_school['school_name']}} </strong> to
-					<strong>{{$new_school['school_name']}}</strong> 
-					<!-- to serve as the <strong> School Bursar</strong> -->
+					<strong>{{$new_school['school_name']}}</strong>
+					to serve as the
+					<strong>
+						<!-- {{ $teacher['current_position'] ?? '<span style="color: red;">not stated</span>' }}. -->
+						{!! $teacher['current_position'] ?? '<span style="color: red;">[not stated]</span>' !!}
+					</strong>
 				</p>
 				<p class="p-text">
 					2. <span style="text-indent: 50px;">
