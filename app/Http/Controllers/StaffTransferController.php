@@ -613,7 +613,7 @@ class StaffTransferController extends Controller
         $staff_transfer = StaffTransfer::whereHas('session', function ($q) {
             $q->where('status', 'active');
         })
-        ->with('old_school', 'new_school', 'transfer_batch', 'user')
+        ->with('old_school', 'new_school', 'transfer_batch', 'user', 'teacher')
             ->where(['user_id' => $user, 'status' => 'approved'])
             ->whereNotNull('staff_transfer_batch_id')->first()->toArray();
 

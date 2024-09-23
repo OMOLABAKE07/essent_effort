@@ -80,6 +80,7 @@ class TeacherController extends Controller
             'sex' => 'required',
             'type' => 'required',
             'school_id' => 'required',
+            'current_position' => 'required',
             // 'image' => 'required',
         ]);
 
@@ -130,6 +131,7 @@ class TeacherController extends Controller
                 'major_subject_id' => $request->major_subject,
                 'minor_subject_id' => $request->minor_subject,
                 'date_posted_to_school' => $request->date_posted_to_school,
+                'current_position' => $request->current_position,
                 'profile_completed' => 'yes'
             ]);
             $teacher_school = TeacherSchool::create([
@@ -434,7 +436,6 @@ class TeacherController extends Controller
 
     public function getPaginatedTeachers(Request $request)
     {
-        // dd($request->filters);
         $teachers = Teacher::without(['school', 'user'])->with('teachers_qualification')
             ->select('teachers.*', 'users.*', 'schools.school_name', 'schools.school_logo', 'state_lgas.lganame', 'stlg.state_id', 'school_types.type AS school_type', 'schools.school_code')
             ->join('users', 'teachers.user_id', '=', 'users.id')
@@ -643,8 +644,6 @@ class TeacherController extends Controller
      */
     public function edit(Request $request)
     {
-        // dd($request->all());
-
         DB::transaction(function () use ($request) {
             $user = User::with('teacher')->where('id', $request->id)->first();
             // dd($user->teacher->school->school_category);
@@ -671,6 +670,7 @@ class TeacherController extends Controller
 
             $teacher->type = $request->type;
             $teacher->date_of_first_appointment = $request->date_of_first_appointment;
+            $teacher->current_position = $request->current_position;
             $teacher->profile_completed = 'yes';
             if ($request->employment_status_id != "null") {
                 // dd($request->employment_status_id);
