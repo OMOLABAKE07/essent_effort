@@ -53,6 +53,11 @@ class ScreeningTestApplicant extends Model
         return $this->hasOne(School::class, 'id', 'admitted_school_id');
     }
 
+    public function trade()
+    {
+        return $this->hasOne(TechnicalSchoolSubjectMapping::class, 'school_id', 'admitted_school_id');
+    }
+
 
 
     public function prev_school(): BelongsTo

@@ -34,4 +34,9 @@ class StaffTransfer extends Model
     {
         return $this->belongsTo(User::class, 'user_id', 'id');
     }
+
+    public function teacher()
+    {
+        return $this->belongsTo(Teacher::class, 'user_id', 'user_id');
+    }
 }
