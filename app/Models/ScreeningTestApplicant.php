@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Facades\DB;
 
 class ScreeningTestApplicant extends Model
 {
@@ -72,47 +73,109 @@ class ScreeningTestApplicant extends Model
     }
 
 
+    // public static function boot()
+    // {
+    //     parent::boot();
+
+    //     static::updated(function ($applicant) {
+    //         DB::transaction(function () use ($applicant) {
+    //         $admission = Admission::without(['admissionSchoolCutoff'])
+    //             ->whereIn('apptype_id', [1, 7])
+    //             // ->where('apptype_id', 1)
+    //             ->where('id', $applicant->admission_id)->lockForUpdate()->first();
+
+    //         if (empty($applicant->form_number) || $applicant->form_number = "") {
+    //             $appCount = $admission->app_counter + 1;
+    //             $appType = $admission->apptype_id;
+    //             // $session = substr($admission->session->session_name, 0, 4);
+    //             $session = explode("/", $admission->session->session_name)[1];
+    //             $applicant->form_number = 'ST_' . $session . '_' . $appType . '_' . sprintf("%07d", $appCount);
+    //             $applicant->save();
+
+    //             $admission->app_counter = $appCount;
+    //             $admission->save();
+    //         }
+    //         });
+    //     });
+
+    //     static::created(function ($applicant) {
+    //         DB::transaction(function () use ($applicant) {
+    //             $admission = Admission::without(['admissionSchoolCutoff'])
+    //             ->whereIn('apptype_id', [1, 7])
+    //                 ->where('id', $applicant->admission_id)
+    //                 ->lockForUpdate()->first();
+
+    //             if (empty($applicant->form_number) || $applicant->form_number == "") {
+    //                 $appCount = $admission->app_counter + 1;
+    //                 $appType = $admission->apptype_id;
+    //                 $session = explode("/", $admission->session->session_name)[1];
+    //                 $applicant->form_number = 'ST_' . $session . '_' . $appType . '_' . sprintf("%07d", $appCount);
+    //                 $applicant->save();
+
+    //                 $admission->app_counter = $appCount;
+    //                 $admission->save();
+    //             }
+    //         });
+    //     });
+    // }
+
     public static function boot()
     {
         parent::boot();
 
         static::updated(function ($applicant) {
-            $admission = Admission::without(['admissionSchoolCutoff'])
-                ->whereIn('apptype_id', [1, 7])
-                // ->where('apptype_id', 1)
-                ->where('id', $applicant->admission_id)->lockForUpdate()->first();
-
-            if (empty($applicant->form_number) || $applicant->form_number = "") {
-                $appCount = $admission->app_counter + 1;
-                $appType = $admission->apptype_id;
-                // $session = substr($admission->session->session_name, 0, 4);
-                $session = explode("/", $admission->session->session_name)[1];
-                $applicant->form_number = 'ST_' . $session . '_' . $appType . '_' . sprintf("%07d", $appCount);
-                $applicant->save();
-
-                $admission->app_counter = $appCount;
-                $admission->save();
-            }
+            DB::transaction(function () use ($applicant) {
+                self::generateUniqueFormNumber($applicant);
+            });
         });
 
         static::created(function ($applicant) {
+            DB::transaction(function () use ($applicant) {
+                self::generateUniqueFormNumber($applicant);
+            });
+        });
+    }
 
-            $admission = Admission::without(['admissionSchoolCutoff'])
-                // ->where('apptype_id', 1)
-                ->whereIn('apptype_id', [1, 7])
-                ->where('id', $applicant->admission_id)->lockForUpdate()->first();
+    public static function generateUniqueFormNumber($applicant, $attempts = 0)
+    {
+        // Define a maximum number of attempts to avoid infinite recursion
+        $maxAttempts = 5;
 
-            if (empty($applicant->form_number) || $applicant->form_number = "") {
-                $appCount = $admission->app_counter + 1;
-                $appType = $admission->apptype_id;
-                // $session = substr($admission->session->session_name, 0, 4);
-                $session = explode("/", $admission->session->session_name)[1];
-                $applicant->form_number = 'ST_' . $session . '_' . $appType . '_' . sprintf("%07d", $appCount);
+        // Fetch the associated admission with a lock to prevent race conditions
+        $admission = Admission::without(['admissionSchoolCutoff'])
+            ->whereIn('apptype_id', [1, 7])
+            ->where('id', $applicant->admission_id)
+            ->lockForUpdate()->first();
+
+        if (empty($applicant->form_number) || $applicant->form_number == "") {
+            // Generate a new form_number
+            $appCount = $admission->app_counter + 1;
+            $appType = $admission->apptype_id;
+            $session = explode("/", $admission->session->session_name)[1];
+            $newFormNumber = 'ST_' . $session . '_' . $appType . '_' . sprintf("%07d", $appCount);
+
+            // Check if the form_number already exists in the screening_test_applicant table
+            $formExists = ScreeningTestApplicant::where('form_number', $newFormNumber)->exists();
+
+            if ($formExists) {
+                // If the form_number exists and we haven't exceeded the max attempts, regenerate
+                if ($attempts < $maxAttempts) {
+                    // Recursively call the function to generate another form_number
+                    self::generateUniqueFormNumber($applicant, $attempts + 1);
+                } else {
+                    // Handle the case where max attempts are reached (optional)
+                    throw new \Exception('Max attempts to generate a unique form_number exceeded.');
+                }
+            } else {
+                // Save the form_number if it's unique
+                $applicant->form_number = $newFormNumber;
                 $applicant->save();
 
+                // Update the admission counter
                 $admission->app_counter = $appCount;
                 $admission->save();
             }
-        });
+        }
     }
+
 }
