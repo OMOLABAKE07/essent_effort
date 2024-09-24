@@ -201,8 +201,8 @@ Route::prefix('edu-analytics')->name('edu_analytics.')->group(function () {
 Route::post('/analytics', [HomeController::class, 'get_school_analytics'])->name('analytics');
 
 Route::get('/non_teaching_staff_posting_letter', function () {
-	$pdf = PDF::LoadView('non_teaching_staff_posting_letter');
-	return $pdf->stream('document.pdf');
+    $pdf = PDF::LoadView('non_teaching_staff_posting_letter');
+    return $pdf->stream('document.pdf');
     // return view('commission');
 });
 
@@ -2087,7 +2087,6 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::get('/check_staff_transfer', [StaffTransferController::class, 'checkStaffTransfer'])->name('check_staff_transfer');
         Route::get('/print_posting_letter', [StaffTransferController::class, 'printPostingLetter'])->name('print_posting_letter');
         Route::get('/print_non_teaching_posting_letter', [StaffTransferController::class, 'printNonTeachingPostingLetter'])->name('print_non_teaching_posting_letter');
-
     });
 
     // Route::prefix('general_report')->name('general_report.')->group(function () {
@@ -2458,6 +2457,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                     Route::post('/download_csv', [ScreeningTestController::class, 'downloadCSV'])->name('downloadCSV');
                     Route::post('/download_csv_admitted_by_change', [ScreeningTestController::class, 'downloadCSVOfChage'])->name('downloadCSVOfChage');
                     Route::get('/admit_applicant/{admission_school_cut_off_id}', [ScreeningTestController::class, 'admitApplicant'])->name('admit_applicant');
+
+                    //   ce_score_upload
+                    Route::post('/download_ce_score_upload', [TechnicalScreeningTestController::class, 'download_ce_score_upload'])->name('download_ce_score_upload');
+                    Route::post('/upload_ce_score_upload', [TechnicalScreeningTestController::class, 'upload_ce_score'])->name('upload_ce_score_upload');
                 });
 
                 Route::prefix('report')->name('report.')->group(function () {
@@ -2534,6 +2537,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                     Route::post('/download_csv', [TechnicalScreeningTestController::class, 'downloadCSV'])->name('downloadCSV');
                     Route::post('/download_csv_admitted_by_change', [TechnicalScreeningTestController::class, 'downloadCSVOfChage'])->name('downloadCSVOfChage');
                     Route::get('/admit_applicant/{admission_school_cut_off_id}', [TechnicalScreeningTestController::class, 'admitApplicant'])->name('admit_applicant');
+                    //   ce_score_upload
+                    Route::post('/download_ce_score_upload', [TechnicalScreeningTestController::class, 'download_ce_score_upload'])->name('download_ce_score_upload');
+                    Route::post('/upload_ce_score_upload', [TechnicalScreeningTestController::class, 'upload_ce_score'])->name('upload_ce_score_upload');
                 });
 
                 Route::prefix('report')->name('report.')->group(function () {
