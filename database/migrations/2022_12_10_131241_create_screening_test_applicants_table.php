@@ -17,7 +17,7 @@ class CreateScreeningTestApplicantsTable extends Migration
             $table->id();
             $table->uuid('user_id');
             $table->foreign('user_id')->references('id')->on('users');
-            $table->string('form_number');
+            $table->string('form_number')->unique();
             $table->foreignId('admission_id')->references('id')->on('admissions')->onUpdate('cascade');
 
 
