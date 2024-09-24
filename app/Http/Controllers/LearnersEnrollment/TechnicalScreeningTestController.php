@@ -30,6 +30,17 @@ use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Color;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Protection;
+use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
+
+
 
 class TechnicalScreeningTestController extends Controller
 {
@@ -44,6 +55,158 @@ class TechnicalScreeningTestController extends Controller
     {
         return Inertia::render("LearnersEnrollment/TechnicalScreeningTest/Admin/Setup/Index");
     }
+
+
+    public function download_ce_score_upload(Request $request)
+    {
+        try {
+
+            $admission_id = $request->admission_id;
+            $school_id = $request->school_id;
+
+            $cs_student_score_list = DB::select("SELECT u.fname AS 'First Name', u.mname AS 'Middle Name', u.lname AS 'Last Name', 
+                                                sc.form_number AS 'Form Number', sc.ce_score AS 'CE Score'
+                                                FROM screening_test_applicants sc 
+                                                JOIN users u ON u.id = sc.user_id 
+                                                JOIN schools sch ON sch.id = sc.admitted_school_id 
+                                                WHERE sc.admission_id = ? AND sch.id = ?", [$admission_id, $school_id]);
+
+
+
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+
+            // Setting metadata
+            $spreadsheet->getProperties()
+                ->setCreator('OGUNMOEST Ce Score Upload')
+                ->setLastModifiedBy("Administrator")
+                ->setTitle("CE Score Upload List")
+                ->setDescription("This sheet allows uploading CE Scores for students.")
+                ->setKeywords("ce score upload")
+                ->setCategory("Uploadable CE Score format");
+
+            // Setting column headers
+            $sheet->setCellValue('A1', 'S/N');
+            $sheet->setCellValue('B1', 'First Name');
+            $sheet->setCellValue('C1', 'Middle Name');
+            $sheet->setCellValue('D1', 'Last Name');
+            $sheet->setCellValue('E1', 'Form Number');
+            $sheet->setCellValue('F1', 'CE Score');
+
+            // Adjusting column widths
+            $sheet->getColumnDimension('A')->setWidth(5);
+            $sheet->getColumnDimension('B')->setWidth(20);
+            $sheet->getColumnDimension('C')->setWidth(20);
+            $sheet->getColumnDimension('D')->setWidth(20);
+            $sheet->getColumnDimension('E')->setWidth(20);
+            $sheet->getColumnDimension('F')->setWidth(15);
+
+            // Adding data from the query
+            $row = 2;  // Start from row 2 to leave space for the headers
+            $serialNumber = 1;
+            foreach ($cs_student_score_list as $student) {
+                $sheet->setCellValue('A' . $row, $serialNumber);
+                $sheet->setCellValue('B' . $row, $student->{"First Name"});
+                $sheet->setCellValue('C' . $row, $student->{"Middle Name"});
+                $sheet->setCellValue('D' . $row, $student->{"Last Name"});
+                $sheet->setCellValue('E' . $row, $student->{"Form Number"});
+                $sheet->setCellValue('F' . $row, $student->{"CE Score"} ?? '');
+                $row++;
+                $serialNumber++;
+            }
+
+            // Data validation for CE Score column (F)
+            $validation = $spreadsheet->getActiveSheet()->getCell('F2')->getDataValidation();
+            $validation->setType(DataValidation::TYPE_WHOLE);
+            $validation->setOperator(DataValidation::OPERATOR_BETWEEN);
+            $validation->setFormula1(0);
+            $validation->setFormula2(100);
+            $validation->setShowErrorMessage(true);
+            $validation->setErrorTitle('Invalid input');
+            $validation->setError('Please enter a number between 0 and 100.');
+            $validation->setShowInputMessage(true);
+            $validation->setPromptTitle('CE Score');
+            $validation->setPrompt('Please enter a numeric score.');
+
+            // Apply validation to the CE Score column
+            for ($i = 2; $i <= $row - 1; $i++) {
+                $sheet->getCell('F' . $i)->setDataValidation(clone $validation);
+            }
+
+            // Protecting the sheet
+            $sheet->getProtection()->setSheet(true);
+            $sheet->getProtection()->setPassword('your_password'); // Set a password for protection
+            $sheet->getProtection()->setSheet(true);
+
+            // Unlock the CE Score column for editing
+            for ($i = 2; $i <= $row - 1; $i++) {
+                $sheet->getCell('F' . $i)->getStyle()->getProtection()->setLocked(Protection::PROTECTION_UNPROTECTED);
+            }
+
+            $writer = new Xlsx($spreadsheet);
+
+            // Setting headers for file download
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-Disposition: attachment; filename="ce_score_upload.xlsx"');
+            header('Cache-Control: max-age=0');
+
+            if (ob_get_contents()) {
+                ob_end_clean();
+            }
+
+            // Returning the file to the browser for download
+            return $writer->save('php://output');
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+    }
+
+
+    public function upload_ce_score(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:xlsx,xls',
+        ]);
+
+        try {
+            $filePath = $request->file('file')->getPathName();
+            $inputFileType = \PhpOffice\PhpSpreadsheet\IOFactory::identify($filePath);
+            $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader($inputFileType);
+            $reader->setReadDataOnly(true);
+
+            $spreadsheet = $reader->load($filePath);
+            $sheet = $spreadsheet->getActiveSheet();
+
+            $highestRow = $sheet->getHighestRow();
+
+            for ($row = 2; $row <= $highestRow; $row++) {
+                $form_number = (string) $sheet->getCellByColumnAndRow(5, $row)->getValue();
+
+                $ce_score = (float) $sheet->getCellByColumnAndRow(6, $row)->getValue();
+
+                if (!empty($form_number) && is_numeric($ce_score)) {
+
+                    DB::table('screening_test_applicants')
+                        ->join('users', 'users.id', '=', 'screening_test_applicants.user_id')
+                        ->join('schools', 'schools.id', '=', 'screening_test_applicants.admitted_school_id')
+                        ->where('screening_test_applicants.form_number', $form_number)
+                        ->where('screening_test_applicants.admission_id', $request->admission_id)
+                        ->where('schools.id', $request->school_id)
+                        ->update(['screening_test_applicants.ce_score' => $ce_score]);
+                }
+            }
+
+            return response()->json(['success' => 'CE Scores uploaded successfully!']);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Error uploading CE scores: ' . $e->getMessage()], 500);
+        }
+    }
+
+
+
+
+
+
 
 
     /**
