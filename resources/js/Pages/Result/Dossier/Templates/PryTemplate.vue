@@ -2,8 +2,7 @@
   <div>
     <div class="card" v-if="
         js_result.spa_publish == 'yes' &&
-        js_result.head_of_school_publish ==
-          'yes'(result_payment != null || multiple_result_payment.length > 0)
+        js_result.head_of_school_publish == 'yes' && (result_payment != null || multiple_result_payment.length > 0)
       ">
       <!-- <div class="card"> -->
       <div class="card-header" v-if="type != 'no-header'">
