@@ -374,6 +374,7 @@ class PaymentController extends Controller
         $transaction = NewTransaction::where('batch_id', $transRef)
                             ->orWhere('transaction_reference_id', $transRef)
                             ->first();
+                            
 
         $gateway_response = verifySkoolPayment($transRef, $transaction->user_id);
         
@@ -394,6 +395,7 @@ class PaymentController extends Controller
                 PaymentSlot::where('reference_id', $transaction->transaction_reference_id)->update([
                     'status' =>  'approved'
                 ]);
+                
             } else {
                 NewTransaction::where('batch_id', $transRef)
                             ->orWhere('transaction_reference_id', $transRef)
