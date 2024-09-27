@@ -809,7 +809,7 @@
       id="upload-student"
       size="lg"
       hide-footer
-      title="Add Multiple Studentsddddd"
+      title="Add Multiple Students"
     >
       <UploadStudent
         :my_modal="this.$bvModal"
