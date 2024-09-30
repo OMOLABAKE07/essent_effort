@@ -62,7 +62,7 @@
                         <p class="others">
                           APPLICATION FOR SCREENING TEST INTO OGUN STATE
                           TECHNICAL & VOCATIONAL SCHOOLS FOR <br />
-                          {{ applicant.admission.session.session_name }}
+                          {{ applicant?.admission?.session?.session_name }}
                           ACADEMIC SESSION
                         </p>
                         <p class="others">APPLICATION FORM</p>
@@ -95,7 +95,7 @@
                             <tr>
                               <td rowspan="8" width="20%">
                                 <img
-                                  :src="applicant.user.image"
+                                  :src="applicant?.user?.image"
                                   alt="img logo"
                                   height="200px"
                                   width="200px"
@@ -104,69 +104,69 @@
                               <td width="50%">
                                 <b>Learner ID :</b>
                                 {{
-                                  applicant.user ? applicant.user.userid : ""
+                                  applicant?.user ? applicant?.user?.userid : ""
                                 }}
                               </td>
                               <td width="50%">
                                 <b> Applicant Number :</b>
-                                {{ applicant.form_number }}
+                                {{ applicant?.form_number }}
                               </td>
                             </tr>
                             <tr>
                               <td colspan="2">
                                 <b>Fullname :</b>
-                                {{ applicant.user.lname | capitalize }} &nbsp;
-                                {{ applicant.user.fname }} &nbsp;
-                                {{ applicant.user.mname }}
+                                {{ applicant?.user?.lname | capitalize }} &nbsp;
+                                {{ applicant?.user?.fname }} &nbsp;
+                                {{ applicant?.user?.mname }}
                               </td>
                             </tr>
                             <tr>
                               <td width="50%">
                                 <b>Date of Birth :</b>
-                                {{ applicant.user.dob }}
+                                {{ applicant?.user?.dob }}
                               </td>
                               <td width="50%">
                                 <b> Gender :</b>
-                                {{ applicant.user.sex }}
+                                {{ applicant?.user?.sex }}
                               </td>
                             </tr>
                             <tr>
                               <td>
                                 <b>State Of Origin :</b>
                                 {{
-                                  applicant.user.lga.state &&
-                                  applicant.user.lga.state.stname
+                                  applicant?.user?.lga?.state &&
+                                  applicant?.user.lga?.state?.stname
                                 }}
                               </td>
                               <td>
                                 <b>LGA of Origin:</b>
-                                {{ applicant.user.lga.lganame }}
+                                {{ applicant?.user.lga.lganame }}
                               </td>
                             </tr>
                             <tr>
                               <td colspan="2">
                                 <b>Residence Address :</b>
-                                {{ applicant.user.address }}
+                                {{ applicant?.user.address }}
                               </td>
                             </tr>
                             <tr>
                               <td>
                                 <b>Parent Full Name :</b>
-                                {{ applicant.p_full_name }}
+                                {{ applicant?.p_full_name }}
                               </td>
                               <td>
                                 <b>Disability :</b>
-                                {{ applicant.physical_challeng }}
+                                {{ applicant?.physical_challeng }}
                               </td>
                             </tr>
                             <tr>
                               <td>
                                 <b>Parent Address :</b>
-                                {{ applicant.p_address }}
+                                {{ applicant?.p_address }}
                               </td>
                               <td>
                                 <b>Parent Phone Number :</b>
-                                {{ applicant.p_phone }}
+                                {{ applicant?.p_phone }}
                               </td>
                             </tr>
                             <tr>
@@ -182,35 +182,35 @@
                         <table
                           class="table table-hover table-bordered table-sm"
                           v-if="
-                            applicant.prev_sch_id && applicant.prev_sch_id > 0
+                            applicant?.prev_sch_id && applicant?.prev_sch_id > 0
                           "
                         >
                           <tbody>
                             <tr>
                               <td colspan="2">
                                 <b>School Name :</b>
-                                {{ applicant.prev_school.school_name }} ({{
-                                  applicant.prev_school.school_code
+                                {{ applicant?.prev_school?.school_name }} ({{
+                                  applicant?.prev_school?.school_code
                                 }})
                               </td>
                             </tr>
                             <tr>
                               <td colspan="2">
                                 <b>School Address :</b>
-                                {{ applicant.prev_school.address }}
+                                {{ applicant?.prev_school?.address }}
                               </td>
                             </tr>
                             <tr>
                               <td>
                                 <b>School State / LGA:</b>
                                 {{
-                                  applicant.prev_school.lga &&
-                                  applicant.prev_school.lga.state.stname
+                                  applicant?.prev_school?.lga &&
+                                  applicant?.prev_school?.lga?.state?.stname
                                 }}
                                 /
                                 {{
-                                  applicant.prev_school.lga &&
-                                  applicant.prev_school.lga.lganame
+                                  applicant?.prev_school?.lga &&
+                                  applicant?.prev_school?.lga?.lganame
                                 }}
                               </td>
                               <!-- <td>
@@ -225,7 +225,7 @@
                               </td>
                               <td>
                                 <b>Name of Head Teacher:</b>
-                                {{ applicant.prev_school.school_head }}
+                                {{ applicant?.prev_school?.school_head }}
                               </td>
                             </tr>
                             <tr>
@@ -244,43 +244,43 @@
                             <tr>
                               <td colspan="2">
                                 <b>School Name :</b>
-                                {{ applicant.prev_sch_name }} ({{
-                                  applicant.prev_sch_category
+                                {{ applicant?.prev_sch_name }} ({{
+                                  applicant?.prev_sch_category
                                 }})
                               </td>
                             </tr>
                             <tr>
                               <td colspan="2">
                                 <b>School Address :</b>
-                                {{ applicant.prev_sch_address }}
+                                {{ applicant?.prev_sch_address }}
                               </td>
                             </tr>
                             <tr>
                               <td>
                                 <b>School State / LGA:</b>
                                 {{
-                                  applicant.prev_sch_lgas &&
-                                  applicant.prev_sch_lgas.state.stname
+                                  applicant?.prev_sch_lgas &&
+                                  applicant?.prev_sch_lgas.state.stname
                                 }}
                                 /
                                 {{
-                                  applicant.prev_sch_lgas &&
-                                  applicant.prev_sch_lgas.lganame
+                                  applicant?.prev_sch_lgas &&
+                                  applicant?.prev_sch_lgas?.lganame
                                 }}
                               </td>
                               <td>
                                 <b>Year Admitted To Primary One :</b>
-                                {{ applicant.prev_sch_year_one }}
+                                {{ applicant?.prev_sch_year_one }}
                               </td>
                             </tr>
                             <tr>
                               <td>
                                 <b>Present Class :</b>
-                                {{ applicant.prev_sch_cur_class }}
+                                {{ applicant?.prev_sch_cur_class }}
                               </td>
                               <td>
                                 <b>Name of Head Teacher:</b>
-                                {{ applicant.prev_sch_head_teacher }}
+                                {{ applicant?.prev_sch_head_teacher }}
                               </td>
                             </tr>
                             <tr>
@@ -309,28 +309,32 @@
                               <td>1st</td>
 
                               <td>
-                                {{ applicant.school_choice_one.school_name }}
+                                {{ applicant?.school_choice_one?.school_name }}
                               </td>
                               <td>
-                                {{ applicant.school_choice_one.school_code }}
+                                {{ applicant?.school_choice_one?.school_code }}
                               </td>
                             </tr>
                             <tr>
                               <td>2nd</td>
                               <td>
-                                {{ applicant.school_choice_two.school_name }}
+                                {{ applicant?.school_choice_two?.school_name }}
                               </td>
                               <td>
-                                {{ applicant.school_choice_two.school_code }}
+                                {{ applicant?.school_choice_two?.school_code }}
                               </td>
                             </tr>
                             <tr>
                               <td>3rd</td>
                               <td>
-                                {{ applicant.school_choice_three.school_name }}
+                                {{
+                                  applicant?.school_choice_three?.school_name
+                                }}
                               </td>
                               <td>
-                                {{ applicant.school_choice_three.school_code }}
+                                {{
+                                  applicant?.school_choice_three?.school_code
+                                }}
                               </td>
                             </tr>
                           </tbody>
@@ -365,7 +369,7 @@
                         <p class="others">
                           APPLICATION FOR SCREENING TEST INTO OGUN STATE
                           TECHNICAL & VOCATIONAL SCHOOLS FOR <br />
-                          {{ applicant.admission.session.session_name }}
+                          {{ applicant?.admission?.session?.session_name }}
                           ACADEMIC SESSION
                         </p>
                       </div>
@@ -377,7 +381,7 @@
                         <tr>
                           <td rowspan="6" width="22%">
                             <img
-                              :src="applicant.user.image"
+                              :src="applicant?.user?.image"
                               alt="img logo"
                               height="200px"
                               width="200px"
@@ -385,20 +389,20 @@
                           </td>
                           <td>
                             <b>Candidate Name:</b>
-                            {{ applicant.user.lname | capitalize }} &nbsp;
-                            {{ applicant.user.fname }} &nbsp;
-                            {{ applicant.user.mname }}
+                            {{ applicant?.user?.lname | capitalize }} &nbsp;
+                            {{ applicant?.user?.fname }} &nbsp;
+                            {{ applicant?.user?.mname }}
                           </td>
                           <td>
                             <b>Examination No. :</b>
-                            {{ applicant.form_number }}
+                            {{ applicant?.form_number }}
                           </td>
                         </tr>
                         <tr>
                           <td colspan="2">
                             <b>Name Of Screening Center :</b>
-                            {{ applicant.school_choice_one.school_name }} ({{
-                              applicant.school_choice_one.school_code
+                            {{ applicant?.school_choice_one?.school_name }} ({{
+                              applicant?.school_choice_one?.school_code
                             }})
                           </td>
                         </tr>
@@ -406,12 +410,12 @@
                           <td>
                             <b>Date Of Screening :</b>
                             {{
-                              applicant.admission.exam_date_and_time
+                              applicant?.admission?.exam_date_and_time
                                 | moment("dddd Do MMMM, YYYY")
                             }}
                             <b>Time :</b>
                             {{
-                              applicant.admission.exam_date_and_time
+                              applicant?.admission?.exam_date_and_time
                                 | moment("hh:mm a")
                             }}
                             Prompt.
@@ -420,8 +424,8 @@
                             <b>State Of origin :</b>
                             <span style="font-weight: normal">
                               {{
-                                applicant.user.lga.state &&
-                                applicant.user.lga.state.stname
+                                applicant?.user?.lga?.state &&
+                                applicant?.user?.lga?.state.stname
                               }}</span
                             >
                           </td>
@@ -430,9 +434,10 @@
                           <td>
                             <b>Name of Head Teacher:</b>
                             {{
-                              applicant.prev_sch_id && applicant.prev_sch_id > 0
-                                ? applicant.prev_school.school_head
-                                : applicant.prev_sch_head_teacher
+                              applicant?.prev_sch_id &&
+                              applicant?.prev_sch_id > 0
+                                ? applicant?.prev_school?.school_head
+                                : applicant?.prev_sch_head_teacher
                             }}
                           </td>
                           <td>
