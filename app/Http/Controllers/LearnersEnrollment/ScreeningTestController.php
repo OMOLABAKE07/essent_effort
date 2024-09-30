@@ -27,6 +27,15 @@ use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Color;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Protection;
+use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 
 class ScreeningTestController extends Controller
 {
@@ -46,7 +55,6 @@ class ScreeningTestController extends Controller
     public function download_ce_score_upload(Request $request)
     {
         try {
-
             $admission_id = $request->admission_id;
             $school_id = $request->school_id;
 
@@ -55,7 +63,10 @@ class ScreeningTestController extends Controller
                                                 FROM screening_test_applicants sc 
                                                 JOIN users u ON u.id = sc.user_id 
                                                 JOIN schools sch ON sch.id = sc.admitted_school_id 
-                                                WHERE sc.admission_id = ? AND sch.id = ?", [$admission_id, $school_id]);
+                                                WHERE sc.admission_id = ? AND  sc.admitted_school_id  = ? AND sc.ce_score IS NULL ", [$admission_id, $school_id]);
+
+
+
 
 
 
@@ -1494,6 +1505,11 @@ class ScreeningTestController extends Controller
         $applicant->form_approve_status = 'approved';
         $applicant->save();
 
+        $messg = auth()->user()->fname . " " . auth()->user()->mname . " " . auth()->user()->lname .
+            " approved the application for " . $applicant->fname . ' ' . $applicant->mname . ' ' . $applicant->lname;
+
+        activity()->log($messg);
+
 
         return response()->json(['status' => true, 'data' => $applicant]);
     }
@@ -1517,6 +1533,15 @@ class ScreeningTestController extends Controller
 
         $applicant->user_id = $request->user_id;
         $applicant->save();
+
+        $old_user = $applicant->user;
+        $new_user = User::find($request->user_id);
+
+        $messg = auth()->user()->fname . " " . auth()->user()->mname . " " . auth()->user()->lname .
+            " merged the student from " . $old_user->fname . ' ' . $old_user->mname . ' ' . $old_user->lname .
+            " to " . $new_user->fname . ' ' . $new_user->mname . ' ' . $new_user->lname;
+
+        activity()->log($messg);
 
         return response()->json(['status' => true, 'data' => $applicant]);
     }

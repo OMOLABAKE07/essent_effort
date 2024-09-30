@@ -2459,8 +2459,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                     Route::get('/admit_applicant/{admission_school_cut_off_id}', [ScreeningTestController::class, 'admitApplicant'])->name('admit_applicant');
 
                     //   ce_score_upload
-                    Route::post('/download_ce_score_upload', [TechnicalScreeningTestController::class, 'download_ce_score_upload'])->name('download_ce_score_upload');
-                    Route::post('/upload_ce_score_upload', [TechnicalScreeningTestController::class, 'upload_ce_score'])->name('upload_ce_score_upload');
+                    Route::post('/download_ce_score_upload', [ScreeningTestController::class, 'download_ce_score_upload'])->name('download_ce_score_upload');
+                    Route::post('/upload_ce_score_upload', [ScreeningTestController::class, 'upload_ce_score'])->name('upload_ce_score_upload');
                 });
 
                 Route::prefix('report')->name('report.')->group(function () {
