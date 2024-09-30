@@ -471,7 +471,7 @@ class EdutamsDataUpdateRequestController extends Controller
 		if (empty($user)) {
 			return response()->json(['message' => 'User does not exist', 'status' => false], 500);
 		}
-		$payment = verifySkoolPayment($record->batch_id, $record->user_id);
+		$payment = verifySkoolPayment($record->transaction_reference_id, $record->user_id);
 		$status = ($payment && $payment['status']) ?? false;
 		if ($payment['status'] == 'approved') {
 			if ($payment['amount'] < $record->expected_amount) {

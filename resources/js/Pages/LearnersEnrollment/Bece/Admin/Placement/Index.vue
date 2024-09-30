@@ -120,7 +120,8 @@ export default {
     this.currentTab = "tab1";
     if (
       this.$page.props.auth.school.school_type_id == 2 ||
-      this.$page.props.auth.school.school_type_id == 4
+      this.$page.props.auth.school.school_type_id == 4 ||
+      this.$page.props.auth.school.school_type_id == 5 
     ) {
       this.tabs.push({
         title: "Outward Placement.",
@@ -131,7 +132,9 @@ export default {
     }
     if (
       this.$page.props.auth.school.school_type_id == 3 ||
-      this.$page.props.auth.school.school_type_id == 4
+      this.$page.props.auth.school.school_type_id == 4 ||
+      this.$page.props.auth.school.school_type_id == 5 
+
     ) {
       this.tabs.push({
         title: "Inward Placements.",

@@ -1442,91 +1442,91 @@ class TechnicalScreeningTestController extends Controller
         $applicant = ScreeningTestApplicant::with(['user', 'school_choice_one', 'school_choice_two', 'school_choice_three', 'admitted_school', 'prev_school', 'admission', 'prev_school_lga', 'trade'])
             ->where('id', $applicant_id)->firstOrFail();
         //if Authenticated user is a student ensure that the application belong to the user
-        if ($request->user()->user_type_id == 4 && $applicant->user_id != $request->user()->id) {
-            return abort(403, 'You are not autorize to access this resource');
-        }
+        // if ($request->user()->user_type_id == 4 && $applicant->user_id != $request->user()->id) {
+        //     return abort(403, 'You are not autorize to access this resource');
+        // }
 
-        if ($applicant->form_approve_status != 'approved') {
-            // return response()->json(['status' => false, 'message' => '']);
-            return abort(403, 'Sorry action can not be completed. Your application is yet to be approved by the ministry. Kindly contact the ministry with the copy of your application from and last school result');
-        }
+        // if ($applicant->form_approve_status != 'approved') {
+        //     // return response()->json(['status' => false, 'message' => '']);
+        //     return abort(403, 'Sorry action can not be completed. Your application is yet to be approved by the ministry. Kindly contact the ministry with the copy of your application from and last school result');
+        // }
 
-        if ($applicant->admitted_school_id < 1) {
-            return abort(403, ' You are not admitted');
-        }
+        // if ($applicant->admitted_school_id < 1) {
+        //     return abort(403, ' You are not admitted');
+        // }
 
-        $admission_payment = AdmissionPayment::where('admission_id', $applicant->admission_id)
-            ->join('payment_schedules', 'payment_schedules.id', 'admission_payments.payment_schedule_id')
-            ->join('payment_names', 'payment_names.id', 'payment_schedules.payment_name_id')
-            ->where('payment_names.code', 'scr_tech_fee')
-            ->first();
+        // $admission_payment = AdmissionPayment::where('admission_id', $applicant->admission_id)
+        //     ->join('payment_schedules', 'payment_schedules.id', 'admission_payments.payment_schedule_id')
+        //     ->join('payment_names', 'payment_names.id', 'payment_schedules.payment_name_id')
+        //     ->where('payment_names.code', 'scr_tech_fee')
+        //     ->first();
 
-        if (empty($admission_payment)) {
-            return response()->json(['message' => "Admssion Payment Tech Fee not set"], 500);
-        }
-
-
+        // if (empty($admission_payment)) {
+        //     return response()->json(['message' => "Admssion Payment Tech Fee not set"], 500);
+        // }
 
 
-        $transaction = NewTransaction::where([
-            'status' => 'approved',
-            'payment_schedule_id' => $admission_payment->payment_schedule_id,
-            'paid_for' => $applicant->user_id
-        ])->first();
-
-        if (empty($transaction)) {
-
-            #create a record in the transaction table
-            $batch_id = Str::random(12) . time();
-            $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $admission_payment->payment_schedule_id)->first()->toArray();
 
 
-            $transaction_reference_id = Str::random(12) . time();
+        // $transaction = NewTransaction::where([
+        //     'status' => 'approved',
+        //     'payment_schedule_id' => $admission_payment->payment_schedule_id,
+        //     'paid_for' => $applicant->user_id
+        // ])->first();
 
-            NewTransaction::create([
-                'transaction_reference_id' => $transaction_reference_id,
-                'user_id' => Auth::id(),
-                'paid_for' => Auth::id(),
-                'expected_amount' => $payment_schedule['amount'],
-                'transaction_date' => Carbon::now(),
-                'batch_id' => $batch_id,
-                'payment_schedule_id' => $admission_payment->payment_schedule_id
-            ]);
-            $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
+        // if (empty($transaction)) {
 
-            $data = [];
-            $data['request_id'] =  $batch_id;
-            $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
-            $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
-            $data['customer_id'] = Auth::user()->id;
-            $data['amount'] = $payment_schedule['amount'];
-            $data['customer_fname'] = Auth::user()->fname;
-            $data['customer_lname'] = Auth::user()->lname;
-            $data['pay_type'] = $payment_schedule['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
-            $data['public_key'] = $payment_schedule['payment_gateway']['public_key'];
-            $data['private_key'] = $payment_schedule['payment_gateway']['private_key'];
-            $data['schedule'] = $payment_schedule;
-            $data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
-            $data['fee_bearer'] = 'merchant';
-            $data['school_rev_code'] = $payment_schedule['payment_revenue']['revenue_code'];
-            $data['school_key'] = $payment_schedule['payment_gateway']['merchant_id'];
-            $data['application_id'] = $request->id;
-            $data['callback_url'] = config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback";
-            $data['hash_type'] = 'sha256';
-            $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
+        //     #create a record in the transaction table
+        //     $batch_id = Str::random(12) . time();
+        //     $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $admission_payment->payment_schedule_id)->first()->toArray();
 
 
-            $data['hash_string'] = "request_id={$data['request_id']}"
-                . "&callback_url={$data['callback_url']}"
-                . "&customer_email={$data['customer_email']}"
-                . "&customer_phone={$data['customer_email']}"
-                . "&customer_first_name={$data['customer_fname']}"
-                . "&customer_first_name={$data['customer_lname']}"
-                . "&public-key={$data['public_key']}";
-            $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
-            return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
-            dd('Student is yet to pay for result!!!');
-        }
+        //     $transaction_reference_id = Str::random(12) . time();
+
+        //     NewTransaction::create([
+        //         'transaction_reference_id' => $transaction_reference_id,
+        //         'user_id' => Auth::id(),
+        //         'paid_for' => Auth::id(),
+        //         'expected_amount' => $payment_schedule['amount'],
+        //         'transaction_date' => Carbon::now(),
+        //         'batch_id' => $batch_id,
+        //         'payment_schedule_id' => $admission_payment->payment_schedule_id
+        //     ]);
+        //     $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
+
+        //     $data = [];
+        //     $data['request_id'] =  $batch_id;
+        //     $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
+        //     $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
+        //     $data['customer_id'] = Auth::user()->id;
+        //     $data['amount'] = $payment_schedule['amount'];
+        //     $data['customer_fname'] = Auth::user()->fname;
+        //     $data['customer_lname'] = Auth::user()->lname;
+        //     $data['pay_type'] = $payment_schedule['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
+        //     $data['public_key'] = $payment_schedule['payment_gateway']['public_key'];
+        //     $data['private_key'] = $payment_schedule['payment_gateway']['private_key'];
+        //     $data['schedule'] = $payment_schedule;
+        //     $data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
+        //     $data['fee_bearer'] = 'merchant';
+        //     $data['school_rev_code'] = $payment_schedule['payment_revenue']['revenue_code'];
+        //     $data['school_key'] = $payment_schedule['payment_gateway']['merchant_id'];
+        //     $data['application_id'] = $request->id;
+        //     $data['callback_url'] = config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback";
+        //     $data['hash_type'] = 'sha256';
+        //     $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
+
+
+        //     $data['hash_string'] = "request_id={$data['request_id']}"
+        //         . "&callback_url={$data['callback_url']}"
+        //         . "&customer_email={$data['customer_email']}"
+        //         . "&customer_phone={$data['customer_email']}"
+        //         . "&customer_first_name={$data['customer_fname']}"
+        //         . "&customer_first_name={$data['customer_lname']}"
+        //         . "&public-key={$data['public_key']}";
+        //     $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+        //     return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
+        //     dd('Student is yet to pay for result!!!');
+        // }
 
 
 
