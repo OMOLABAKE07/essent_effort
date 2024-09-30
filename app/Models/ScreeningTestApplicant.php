@@ -143,11 +143,13 @@ class ScreeningTestApplicant extends Model
 
         // Fetch the associated admission with a lock to prevent race conditions
         $admission = Admission::without(['admissionSchoolCutoff'])
-            ->whereIn('apptype_id', [1, 7])
+        ->whereIn('apptype_id', [1, 7])
             ->where('id', $applicant->admission_id)
-            ->lockForUpdate()->first();
+            ->lockForUpdate()
+            ->first();
 
-        if (empty($applicant->form_number) || $applicant->form_number == "") {
+        // If the applicant does not have a form_number, we need to generate one
+        if (empty($applicant->form_number)) {
             // Generate a new form_number
             $appCount = $admission->app_counter + 1;
             $appType = $admission->apptype_id;
@@ -160,8 +162,12 @@ class ScreeningTestApplicant extends Model
             if ($formExists) {
                 // If the form_number exists and we haven't exceeded the max attempts, regenerate
                 if ($attempts < $maxAttempts) {
+                    // Increment app_counter to ensure uniqueness and avoid re-checking the same form number
+                    $admission->app_counter++;
+                    $admission->save(); // Update admission counter
+
                     // Recursively call the function to generate another form_number
-                    self::generateUniqueFormNumber($applicant, $attempts + 1);
+                    return self::generateUniqueFormNumber($applicant, $attempts + 1);
                 } else {
                     // Handle the case where max attempts are reached (optional)
                     throw new \Exception('Max attempts to generate a unique form_number exceeded.');
@@ -171,11 +177,13 @@ class ScreeningTestApplicant extends Model
                 $applicant->form_number = $newFormNumber;
                 $applicant->save();
 
-                // Update the admission counter
+                // Update the admission counter only if we successfully saved the form number
                 $admission->app_counter = $appCount;
                 $admission->save();
             }
         }
+
+        return $applicant->form_number; // Return the generated form number
     }
 
 }
