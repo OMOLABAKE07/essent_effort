@@ -69,7 +69,7 @@ class TechnicalScreeningTestController extends Controller
                                                 FROM screening_test_applicants sc 
                                                 JOIN users u ON u.id = sc.user_id 
                                                 JOIN schools sch ON sch.id = sc.admitted_school_id 
-                                                WHERE sc.admission_id = ? AND sch.id = ?", [$admission_id, $school_id]);
+                                                WHERE sc.admission_id = ? AND sch.id = ? AND sc.ce_score IS NULL", [$admission_id, $school_id]);
 
 
 
