@@ -65,7 +65,7 @@
                             </button>
                             <button
                             type="button"
-                            v-if="his.status != 'approved' && his.gateway_type == 'creditpay'"
+                            v-if="his.status != 'approved' && his.gateway_type == 'skoolpay'"
                             tabindex="0"
                             class="dropdown-item"
                             @click="checkStatusAutocredit(his.id)"

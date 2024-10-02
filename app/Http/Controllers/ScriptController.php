@@ -21,11 +21,13 @@ use App\Models\ScreeningTestApplicantPlacement;
 use App\Models\ScreeningTestApplicant;
 use App\Models\StaffTransfer;
 use App\Models\TeacherSchool;
+use App\Models\TransferPlacement;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
+use Mpdf\Tag\Tr;
 use Spatie\Permission\Models\Role;
 
 class ScriptController extends Controller
@@ -68,6 +70,9 @@ class ScriptController extends Controller
         if (is_null($applicant)) {
             return response()->json(['message' => 'Applicant Not Exist'], 500);
         }
+        $update_transfer_placement = TransferPlacement::where('applicant_id', $applicant->id)
+            ->update(['new_learner_id' => null]);
+
 
         $user = User::create([
             'fname' => $request->fname,
@@ -76,6 +81,7 @@ class ScriptController extends Controller
             'password' => bcrypt(12345678),
             'user_type_id' => 4
         ]);
+
 
 
         if (!$user) {
@@ -602,7 +608,7 @@ class ScriptController extends Controller
             $query->on('screening_test_applicants.user_id', 'screening_test_applicant_placements.user_id')
                 ->on('screening_test_applicants.admission_id', 'screening_test_applicant_placements.admission_id');
         })->where([
-            'screening_test_applicants.admission_id' => 11,
+            'screening_test_applicants.admission_id' => 20,
             'screening_test_applicants.user_id' => $user->id
         ])->select('screening_test_applicants.*', 'screening_test_applicant_placements.id as stap_id', 'screening_test_applicant_placements.class_school_id')->first();
         if (empty($screeningTest)) {
@@ -612,7 +618,7 @@ class ScriptController extends Controller
         if (is_null($screeningTest->stap_id)) {
             ScreeningTestApplicantPlacement::updateOrCreate([
                 'user_id' => $user->id,
-                'admission_id' => 11,
+                'admission_id' => 20,
                 'prev_school_id' => $screeningTest->prev_sch_id,
                 'school_placed' => $school->id,
             ]);
@@ -642,7 +648,7 @@ class ScriptController extends Controller
             $query->on('screening_test_applicants.user_id', 'screening_test_applicant_placements.user_id')
                 ->on('screening_test_applicants.admission_id', 'screening_test_applicant_placements.admission_id');
         })->where([
-            'screening_test_applicants.admission_id' => 11,
+            'screening_test_applicants.admission_id' => 20,
             'screening_test_applicants.user_id' => $user->id
         ])->update([
             'screening_test_applicant_placements.school_placed' => $school->id,
@@ -715,10 +721,24 @@ class ScriptController extends Controller
 
         $csvFileName = 'users_data.csv';
         $csvHeaders = [
-            'OG Number', 'Fullname', 'Email', 'Gender', 'Category Choice',
-            'lga', 'Minor Subject', 'Major Subject', 'Years of Experience', 'Sch_attended_1', 'Qualification_1', 'Subject_1',
-            'Sch_attended_2', 'Qualification_2', 'Subject_2',
-            'Sch_attended_3', 'Qualification_3', 'Subject_3'
+            'OG Number',
+            'Fullname',
+            'Email',
+            'Gender',
+            'Category Choice',
+            'lga',
+            'Minor Subject',
+            'Major Subject',
+            'Years of Experience',
+            'Sch_attended_1',
+            'Qualification_1',
+            'Subject_1',
+            'Sch_attended_2',
+            'Qualification_2',
+            'Subject_2',
+            'Sch_attended_3',
+            'Qualification_3',
+            'Subject_3'
         ];
 
         $subjects = Subject::select('id', 'subject_code', 'subject_name')->get();
@@ -741,9 +761,14 @@ class ScriptController extends Controller
             fputcsv($file, [
                 $user->userid,
                 $user->lname . ' ' . $user->fname . ' ' . $user->mname,
-                $user->email, $user->sex, $user->teach_qualification->category_choice ?? null,
-                $user->lga->lganame ?? null, getSubjectName($subjects, $user->teach_qualification->major_subject_id),
-                getSubjectName($subjects, $user->teach_qualification->minor_subject_id), $user->teach_qualification->years_of_experience ?? null, ...$temp_arr
+                $user->email,
+                $user->sex,
+                $user->teach_qualification->category_choice ?? null,
+                $user->lga->lganame ?? null,
+                getSubjectName($subjects, $user->teach_qualification->major_subject_id),
+                getSubjectName($subjects, $user->teach_qualification->minor_subject_id),
+                $user->teach_qualification->years_of_experience ?? null,
+                ...$temp_arr
             ]);
 
             DB::table('users')

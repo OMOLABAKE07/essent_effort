@@ -159,7 +159,21 @@
                                 type="button"
                                 tabindex="0"
                                 class="dropdown-item"
-                                @click="$bvModal.show('create-card')"
+                                @click="downloadExcel(app_school.school_id)"
+                              >
+                                <i
+                                  class="pe-7s-note icon-gradient bg-grow-early mr-2"
+                                ></i>
+                                <span>DownLoad CE Score</span>
+                              </button>
+                              <button
+                                type="button"
+                                tabindex="0"
+                                class="dropdown-item"
+                                @click="
+                                  setSelectedItem(app_school);
+                                  $bvModal.show('upload-ce-score');
+                                "
                               >
                                 <i
                                   class="pe-7s-note icon-gradient bg-grow-early mr-2"
@@ -439,6 +453,16 @@
         </table>
       </vue-easy-print>
     </b-modal>
+    <!-- upload result modal -->
+    <b-modal id="upload-ce-score" size="md" hide-footer title="Upload CE SCORE">
+      <UploadCeScore
+        :my_modal="this.$bvModal"
+        :admission_id="filters.admission_id"
+        :school_id="slected_data.school_id"
+        @uploaded="getApplicableSchool(filters.admission_id)"
+      />
+    </b-modal>
+    <!-- END upload result modal -->
   </div>
 </template>
 
@@ -449,6 +473,8 @@ import PageTitle from "@/Layout/Components/PageTitle";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import VueElementLoading from "vue-element-loading";
 import AdmitStudent from "./Partials/AdmitStudent";
+import UploadCeScore from "./Partials/UploadCeScore";
+
 import vueEasyPrint from "vue-easy-print";
 
 import {
@@ -481,6 +507,7 @@ export default {
     Link,
     AdmitStudent,
     vueEasyPrint,
+    UploadCeScore,
   },
   layout: (h, page) => h(Main, [page]),
   data() {
@@ -502,6 +529,38 @@ export default {
     };
   },
   methods: {
+    downloadExcel(school_id) {
+      this.loading = true;
+      this.loading_text = "Downloading students please wait..";
+      axios({
+        url: route(
+          "learners_enrollment.technical_screening_test.admin.process.download_ce_score_upload"
+        ),
+        method: "post",
+        data: {
+          admission_id: this.filters.admission_id,
+          school_id: school_id,
+        },
+        responseType: "blob",
+      })
+        .then((response) => {
+          var fileURL = window.URL.createObjectURL(new Blob([response.data]));
+          var fileLink = document.createElement("a");
+
+          fileLink.href = fileURL;
+
+          fileLink.setAttribute("download", "tvet_ce_score.csv");
+          document.body.appendChild(fileLink);
+
+          fileLink.click();
+        })
+        .catch((err) => {})
+        .finally(() => {
+          this.loading = false;
+          this.loading_text = "";
+        });
+    },
+
     getAllCEAdmission() {
       this.loading = true;
       this.loading_text = "fetching Admissions please wait..";

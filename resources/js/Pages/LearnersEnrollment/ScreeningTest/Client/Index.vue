@@ -1,10 +1,6 @@
 <template>
   <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
+    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
     <transition name="fade" mode="out-in">
       <div class="row">
         <div class="col-md-6">
@@ -35,36 +31,20 @@
         <div class="col-sm-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div
-                class="card-header-title font-size-lg text-capitalize font-weight-normal"
-              >
-                <i
-                  class="header-icon fa fa-user-plus mr-3 text-muted opacity-6"
-                >
+              <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+                <i class="header-icon fa fa-user-plus mr-3 text-muted opacity-6">
                 </i>
                 Screening Test Application Page.
               </div>
-              <div
-                class="btn-actions-pane-right text-capitalize actions-icon-btn"
-              >
-                <b-dropdown
-                  toggle-class="btn-icon btn-icon-only"
-                  variant="link"
-                  right
-                >
+              <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
+                <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                   <span slot="button-content">
                     <font-awesome-icon icon="th" />
                   </span>
                   <div>
-                    <button
-                      type="button"
-                      tabindex="0"
-                      class="dropdown-item"
-                      @click="$bvModal.show('create-application')"
-                    >
-                      <i
-                        class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                      ></i>
+                    <button type="button" tabindex="0" class="dropdown-item"
+                      @click="$bvModal.show('create-application')">
+                      <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                       <span>Create Application</span>
                     </button>
                   </div>
@@ -78,19 +58,12 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Filter By Admissions</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.admission_id"
-                      @change="getMyApplication(filters)"
-                    >
+                    <select class="form-control custom-select" v-model="filters.admission_id"
+                      @change="getMyApplication(filters)">
                       <option value="">--select session--</option>
-                      <option
-                        v-for="adm in admissions"
-                        :value="adm.id"
-                        :key="adm.id"
-                      >
+                      <option v-for="adm in admissions" :value="adm.id" :key="adm.id">
                         {{
-                          adm.session.session_name + " " + adm.admission_name
+                        adm.session.session_name + " " + adm.admission_name
                         }}
                       </option>
                     </select>
@@ -101,17 +74,9 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Filter</span>
                     </div>
-                    <input
-                      type="text"
-                      v-model="filters.search"
-                      class="form-control"
-                    />
+                    <input type="text" v-model="filters.search" class="form-control" />
                     <div class="input-group-append">
-                      <button
-                        type="button"
-                        @click="getMyApplication(filters)"
-                        class="btn btn-primary btn-sm"
-                      >
+                      <button type="button" @click="getMyApplication(filters)" class="btn btn-primary btn-sm">
                         Search
                       </button>
                     </div>
@@ -120,19 +85,10 @@
               </div>
               <hr />
               <div class="row">
-                <VueElementLoading
-                  :active="loading"
-                  :text="loading_text"
-                  spinner="line-scale"
-                  color="var(--primary)"
-                />
+                <VueElementLoading :active="loading" :text="loading_text" spinner="line-scale" color="var(--primary)" />
                 <div class="col-md-12" v-if="myApplicants.data">
                   <div class="row">
-                    <div
-                      class="col-md-4 mb-3"
-                      v-for="(app, index) in myApplicants.data"
-                      :key="index"
-                    >
+                    <div class="col-md-4 mb-3" v-for="(app, index) in myApplicants.data" :key="index">
                       <div class="card">
                         <div class="card-header">
                           Form Number: {{ app.form_number }}
@@ -140,22 +96,18 @@
                         <div class="card-body">
                           <div class="row">
                             <div class="col-4 mb-2">
-                              <img
-                                :src="app.user.image"
-                                width="100px"
-                                height="120px"
-                              />
+                              <img :src="app.user.image" width="100px" height="120px" />
                             </div>
                             <div class="col-sm-8 mb-2">
                               <p>
                                 <b>LIN:</b> {{ app.user.userid }}<br />
                                 <b>Full Name:</b>
                                 {{
-                                  app.user.lname +
-                                  " " +
-                                  app.user.fname +
-                                  " " +
-                                  app.user.mname
+                                app.user.lname +
+                                " " +
+                                app.user.fname +
+                                " " +
+                                app.user.mname
                                 }}<br />
                                 <b>Gender/DoB:</b>
                                 {{ app.user.sex + "/" + app.user.dob }} <br />
@@ -169,51 +121,40 @@
                               <div class="alert alert-info">
                                 <b>School Choice 1:</b>
                                 {{
-                                  app.school_choice_one &&
-                                  app.school_choice_one.school_name
+                                app.school_choice_one &&
+                                app.school_choice_one.school_name
                                 }}
                               </div>
 
-                              <div
-                                class="alert alert-success"
-                                v-if="
+                              <div class="alert alert-success" v-if="
                                   app.admission.is_result_uploaded == 'yes' &&
                                   app.admitted_school_id > 1
-                                "
-                              >
+                                ">
                                 <b>Admitted School:</b>
                                 {{
-                                  app.admitted_school &&
-                                  app.admitted_school.school_name
+                                app.admitted_school &&
+                                app.admitted_school.school_name
                                 }}
                               </div>
 
-                              <div
-                                class="alert alert-warning"
-                                v-if="
+                              <div class="alert alert-warning" v-if="
                                   app.ce_score > 0 &&
                                   app.admission.is_result_uploaded == 'yes' &&
                                   app.cutoff > app.ce_score &&
                                   app.admitted_school_id < 1
-                                "
-                              >
+                                ">
                                 Sorry. You do not meet the cut-of mark on this
                                 school. Click the change school button below
 
                                 <br />
-                                <button
-                                  v-if="
+                                <button v-if="
                                     app.ce_score > 0 &&
                                     app.admission.is_result_uploaded == 'yes' &&
                                     app.cutoff > app.ce_score
-                                  "
-                                  type="button"
-                                  class="btn btn-sm btn-danger"
-                                  @click="
+                                  " type="button" class="btn btn-sm btn-danger" @click="
                                     setSelectedData(app);
                                     $bvModal.show('change-school');
-                                  "
-                                >
+                                  ">
                                   Change School
                                 </button>
                                 <div v-else class="alert alert-danger">
@@ -222,13 +163,10 @@
                                 </div>
                               </div>
 
-                              <div
-                                class="alert alert-warning"
-                                v-if="
+                              <div class="alert alert-warning" v-if="
                                   app.form_submit_status == 'submitted' &&
                                   app.form_approve_status == 'pending'
-                                "
-                              >
+                                ">
                                 <b>Note:</b>
                                 Outside the State Applicant will not be able to
                                 print their Application Form after submission,
@@ -239,34 +177,24 @@
                           </div>
                         </div>
                         <div class="d-block text-right card-footer">
-                          <button
-                            type="button"
-                            class="btn btn-sm btn-alternate"
-                            @click="
+                          <button type="button" class="btn btn-sm btn-alternate" @click="
                               setSelectedData(app);
                               $bvModal.show('transaction-history');
-                            "
-                          >
+                            ">
                             Pay. History
                           </button>
 
-                          <a
-                            :href="
+                          <a :href="
                               route(
                                 'learners_enrollment.screening_test.client.form.print',
                                 { applicant_id: app.id }
                               )
-                            "
-                            v-if="
+                            " v-if="
                               app.form_submit_status == 'submitted' &&
                               app.form_approve_status == 'approved'
-                            "
-                            class="btn btn-info btn-sm"
-                            target="tabs"
-                          >
+                            " class="btn btn-info btn-sm" target="tabs">
                             Print Form
                           </a>
-
                           <a
                             v-if="app.form_submit_status == 'pending'"
                             target="tabs"
@@ -279,29 +207,18 @@
                             class="btn btn-primary btn-sm"
                             >Complete Form</a
                           >
-                          <button
-                            v-if="
+                          <button v-if="
                               app.form_submit_status == 'submitted' &&
                               app.admission.apply_status == 'active'
-                            "
-                            type="button"
-                            class="btn btn-sm btn-warning"
-                            @click="enableFormEdit(app)"
-                          >
+                            " type="button" class="btn btn-sm btn-warning" @click="enableFormEdit(app)">
                             Edit Form
                           </button>
-                          <a
-                            v-if="app.admitted_school_id > 0"
-                            target="tabs"
-                            :href="
+                          <a v-if="app.admitted_school_id > 0" target="tabs" :href="
                               route(
                                 'learners_enrollment.screening_test.client.form.print_admission_letter',
                                 { applicant_id: app.id }
                               )
-                            "
-                            class="btn btn-primary btn-sm"
-                            >Print Adm. Letter</a
-                          >
+                            " class="btn btn-primary btn-sm">Print Adm. Letter</a>
                         </div>
                       </div>
                     </div>
@@ -310,10 +227,7 @@
               </div>
             </div>
             <div class="card-footer">
-              <pagination
-                :links="myApplicants.links"
-                v-on:fetchDataFrom="getNextPage($event)"
-              ></pagination>
+              <pagination :links="myApplicants.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
             </div>
           </div>
         </div>
@@ -321,32 +235,16 @@
     </transition>
 
     <!-- create Application modal -->
-    <b-modal
-      id="create-application"
-      size="lg"
-      hide-footer
-      title="Create Application for Screening Test."
-    >
-      <CreateApplication
-        :my_modal="this.$bvModal"
-        @applicant-created="getMyApplication()"
-      />
+    <b-modal id="create-application" size="lg" hide-footer title="Create Application for Screening Test.">
+      <CreateApplication :my_modal="this.$bvModal" @applicant-created="getMyApplication()" />
     </b-modal>
 
-    <b-modal
-      id="transaction-history"
-      size="xl"
-      hide-footer
-      title="Transaction History"
-    >
+    <b-modal id="transaction-history" size="xl" hide-footer title="Transaction History">
       <PayHistory :my_modal="this.$bvModal" :applicant="selectedData" />
     </b-modal>
 
     <b-modal id="change-school" hide-footer title="Change School">
-      <ChangeAdmittedSchool
-        :my_modal="this.$bvModal"
-        :applicant="selectedData"
-      />
+      <ChangeAdmittedSchool :my_modal="this.$bvModal" :applicant="selectedData" />
     </b-modal>
   </div>
 </template>

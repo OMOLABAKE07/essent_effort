@@ -1,10 +1,6 @@
 <template>
   <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
+    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
 
     <div class="row" v-if="$page.props.auth.user.user_type_id == 1">
       <div class="col-12">
@@ -33,15 +29,23 @@
 
     <div class="row" v-if="$page.props.auth.user.user_type_id == 3">
       <div class="col-md-7">
-        <div
-          class="col-md-12 mb-4"
-          v-if="
+        <div class="col-6" v-if="check_staff_transfer.data">
+          <div class="card">
+            <div class="card-body">
+              <a :href="route('staff_transfer.print_posting_letter')" v-if="$page.props.auth.user.teacher.type == 'teaching'"
+                target=" _blank" class="btn btn-danger btn-block text-uppercase">Print Posting Letter</a>
+
+              <a :href="route('staff_transfer.print_non_teaching_posting_letter')" v-if="$page.props.auth.user.teacher.type == 'non_teaching'" target="_blank"
+                class="btn btn-danger btn-block text-uppercase">Print Posting Letter</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-12 mb-4" v-if="
             $page.props.class_teacher_allocation.length > 0 ||
             $page.props.is_subject_teacher ||
             $page.props.auth.user.teacher.is_school_admin == 'yes' ||
             $page.props.is_current_school_head
-          "
-        >
+          ">
           <TeachersQuickLinks />
         </div>
         <div class="col-md-12 mb-4">
@@ -67,13 +71,10 @@
         <OgunTeachDashboard />
       </div>
     </div>
-    <div
-      class="row"
-      v-if="
+    <div class="row" v-if="
         5 == $page.props.auth.user.user_type_id &&
         $page.props.auth.user.user_type_id == 6
-      "
-    >
+      ">
       <div class="col-12">
         <AgentAdmission />
       </div>
@@ -148,8 +149,34 @@ export default {
     subheading: "",
     icon: "pe-7s-graph icon-gradient bg-ripe-malin",
     current: {},
+    check_staff_transfer:{}
   }),
   methods: {
+
+    checkStaffTransfer() {
+      axios
+        .get(this.route("staff_transfer.check_staff_transfer"))
+        .then((res) => {
+          this.check_staff_transfer = res.data;
+        })
+        .catch((err) => { })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+
+    printPostingLetter() {
+      axios
+        .get(this.route(""))
+        .then((res) => {
+          
+        })
+        .catch((err) => { })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+
     // checkIfSchoolRecordIsComplete(){
     //   var isSchoolAdmin = this.$page.props.auth.roles.includes("school_admin");
     //   var check = this.$page.props.auth.school
@@ -159,7 +186,7 @@ export default {
     // }
   },
   mounted() {
-    // this.checkIfSchoolRecordIsComplete()
+    this.checkStaffTransfer()
   },
   layout: (h, page) => h(Main, [page]),
 };

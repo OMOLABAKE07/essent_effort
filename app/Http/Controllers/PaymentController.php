@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Applicant;
+use App\Models\NewTransaction;
+use App\Models\PaymentSlot;
 use App\Models\Placement;
 use App\Models\Transaction;
 use Carbon\Carbon;
@@ -367,6 +369,50 @@ class PaymentController extends Controller
         return inertia('Placement/PrintForm', ['applicant_id' => $id]);
     }
 
+    public function verifySkoolPayPayment(Request $request, $transRef)
+    {
+        $transaction = NewTransaction::where('batch_id', $transRef)
+                            ->orWhere('transaction_reference_id', $transRef)
+                            ->first();
+                            
+
+        $gateway_response = verifySkoolPayment($transRef, $transaction->user_id);
+        
+        if ($gateway_response) {
+            $status = $gateway_response['status'] ?? false;
+
+            if ($status == 'approved') {
+                $amount = $gateway_response['amount'] ?? 0;
+                if ($amount < $transaction->expected_amount) return response('Invalid amount', 400);
+                NewTransaction::where('batch_id', $transRef)
+                    ->orWhere('transaction_reference_id', $transRef)
+                    ->update([
+                        'status' => 'approved',
+                        'amount_paid' => $gateway_response['amount'],
+                        'raw_response' => $gateway_response
+                    ]);
+
+                PaymentSlot::where('reference_id', $transaction->transaction_reference_id)->update([
+                    'status' =>  'approved'
+                ]);
+                
+            } else {
+                NewTransaction::where('batch_id', $transRef)
+                            ->orWhere('transaction_reference_id', $transRef)
+                            ->update([
+                                'status' => 'declined',
+                                'amount_paid' => 0.0,
+                                'raw_response' => $gateway_response
+                            ]);
+                PaymentSlot::where('reference_id', $transaction->transaction_reference_id)->update([
+                    'status' => 'declined'
+                ]);
+            }
+
+            return response()->json(['status' => true,'message' => 'Payment successful'], 200);
+        }
+    }
+
     private function verifyPayment($data)
     {
 
@@ -444,4 +490,5 @@ class PaymentController extends Controller
             return false;
         }
     }
+    
 }

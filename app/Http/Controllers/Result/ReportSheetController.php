@@ -35,11 +35,53 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\ResultMarksConfiguration;
 use App\Models\AttendanceAffectivePsychomotor;
 use App\Models\Classes;
+use App\Models\NewTransaction;
+use App\Models\PaymentGateway;
 use App\Models\Programme;
+use App\Models\ResultPayment;
 use App\Models\SubjectGroupResult;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+
 
 class ReportSheetController extends Controller
 {
+
+
+    // public function all_class_student_payed(Request $request)
+    // {
+    //     $reg_query = Registration::without(['school', 'session_term', 'subjects', 'user'])
+    //         ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+    //         ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+    //         ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+    //         ->join('classes as cls', 'cls.id', 'cp.classes_id')
+    //         ->join('programmes as p', 'cp.programme_id', 'p.id')
+    //         ->leftJoin('result_templates as rt', function ($ljoin) {
+    //             return $ljoin->on('p.division_id', 'rt.division_id')
+    //                 ->on('registrations.session_term_id', 'rt.session_term_id');
+    //         })
+    //         ->leftJoin('results_publishes as rp', function ($leftJoin) {
+    //             return $leftJoin->on('rp.school_id', 'registrations.school_id')
+    //                 ->on('rp.session_term_id', 'registrations.session_term_id')
+    //                 ->on('rp.class_programme_id', 'cp.id');
+    //         })
+    //         ->select(
+    //             'registrations.*',
+    //             'rt.result_sample',
+    //             'cd.name as arm_name',
+    //             'cls.name as class_name',
+    //             "rp.spa_publish",
+    //             "head_of_school_publish"
+    //         )
+    //         ->where([
+    //             'cd.id' => $request->class_description_id,
+    //             'registrations.session_term_id' => $request->session_term_id
+    //         ])
+    //         ->where('registrations.school_id',  $request->school_id);
+
+    //     return $reg_query->get();
+    // }
     //  Render score sheet page for admin
     public function view_score_sheet($subject_teacher_id)
     {
@@ -106,6 +148,15 @@ class ReportSheetController extends Controller
                 return $leftJoin->on('rp.school_id', 'registrations.school_id')
                     ->on('rp.session_term_id', 'registrations.session_term_id')
                     ->on('rp.class_programme_id', 'cp.id');
+            })
+            ->join('new_transactions as nt', function ($join) {
+                return $join->on('nt.paid_for', 'registrations.user_id')
+                    ->where('nt.status', 'approved');
+            })->join('payment_schedules as ps', function ($join) {
+                return $join->on('ps.id', 'nt.payment_schedule_id')
+                    ->where('nt.status', 'approved');
+            })->join('result_payments as rep', function ($join) {
+                return $join->on('rep.payment_schedule_id', 'ps.id');
             })
             ->select(
                 'registrations.*',
@@ -251,7 +302,8 @@ class ReportSheetController extends Controller
         ];
 
         return response()->json([
-            'status' => true, 'data' => $registrations,
+            'status' => true,
+            'data' => $registrations,
             'mark_config' => $marks_config,
             'domain' => $data,
             'grouped_subject_result' => $grp_subj['sample_array'],
@@ -520,7 +572,8 @@ class ReportSheetController extends Controller
         $result_data['final_group_result'] = $subject_group_array;
 
         return response()->json([
-            'status' => true, 'data' => $result_data,
+            'status' => true,
+            'data' => $result_data,
             'mark_config' => $marks_config,
             'domain' => $data,
             'days_present' => $days_present,
@@ -645,12 +698,36 @@ class ReportSheetController extends Controller
     //  function to get registered students
     public function view_registered_students(Request $request)
     {
-        $data =  Registration::without(['subjects',  'session_term'])->join('schools as s', 's.id', 'registrations.school_id')
+        // dd($request->filters['session_term_id']);
+        $payment_schedule = ResultPayment::with('payment_schedule')
+            ->whereHas('payment_schedule.payment_name', function ($q) {
+                $q->where('code', 'res_pay_fee_spa');
+                              })
+                              ->where('session_term_id', $request->filters['session_term_id'])->first();
+
+        $payment_amount = $payment_schedule->payment_schedule->amount;
+
+        $data = Registration::without(['subjects', 'session_term'])->join('schools as s', 's.id', 'registrations.school_id')
             ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
             ->join('state_lgas as sl', 'sl.id', 's.state_lga_id')
             ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
             ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
             ->join('classes as c', 'c.id', 'cp.classes_id')
+            ->leftJoin('new_transactions as nt', function ($query) use ($payment_schedule){
+                $query->on('registrations.user_id', 'nt.paid_for');
+                $query->where('nt.status', 'approved')
+                ->where('nt.payment_schedule_id', $payment_schedule->payment_schedule_id);
+            })
+            ->leftJoin('payment_schedules as ps', function ($query) {
+                $query->on('nt.payment_schedule_id', 'ps.id')
+                    ->where('nt.status', 'approved');
+            })
+            
+            ->leftJoin('result_payments as rp', function ($query) {
+                $query->on('rp.payment_schedule_id', 'nt.payment_schedule_id')
+                        ->on('rp.session_term_id', 'registrations.session_term_id');
+            })
+
             ->select(
                 'registrations.user_id',
                 'registrations.school_id',
@@ -658,8 +735,22 @@ class ReportSheetController extends Controller
                 'registrations.id as reg_id',
                 'c.name as class_name',
                 'cd.name as class_desc_name',
-                'sl.lganame'
+                'sl.lganame',
+                DB::raw("IF(nt.status = 'approved' AND nt.expected_amount = {$payment_amount}, true, false) as is_paid"),
+                'ps.amount as amount'
             );
+
+        // return $data;
+
+        $totalPaidCount = NewTransaction::join('payment_schedules as ps', 'new_transactions.payment_schedule_id', 'ps.id')
+            ->join('result_payments as rp', 'new_transactions.payment_schedule_id', 'rp.payment_schedule_id')
+            ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+            ->select('new_transactions.paid_for', 'pn.*')
+            ->where('new_transactions.status', '=', 'approved')
+            ->where('pn.code', '=', 'res_pay_fee_spa')
+            ->where('rp.session_term_id', $request->input('filters.session_term_id'))
+            ->count();
+
 
         $user = User::join('teachers as tch', 'tch.user_id', 'users.id')
             ->where('tch.user_id', Auth::user()->id)
@@ -696,7 +787,57 @@ class ReportSheetController extends Controller
                 });
             }
         }
-        return response()->json(['status' => true, 'data' => $data->paginate(50)]);
+        // $payment = ResultPayment::with('payment_schedule')->where('session_term_id', $request->input('filters.session_term_id'))->first();
+        $student_count = $data->count();
+        return response()->json(['status' => true, 'data' => $data->paginate(100), 'payment' => $payment_schedule, 'student_count' =>   $student_count, 'totalPaidCount' => $totalPaidCount]);
+    }
+    public function myPaymentHistory(Request $request, $user_id, $session_term_id)
+    {
+        // $session_id = $request->applicant['admission']['session']['id'];
+
+
+        $my_transaction_count = NewTransaction::join('payment_schedules', 'payment_schedules.id', 'new_transactions.payment_schedule_id')
+            ->join('admissions', 'admissions.session_id', 'payment_schedules.session_id')
+            ->join('result_payments as rp', 'new_transactions.payment_schedule_id', 'rp.payment_schedule_id')
+            ->join('payment_names as pn', 'pn.id', 'payment_schedules.payment_name_id')
+            ->where([
+                'paid_for' => $user_id, 'rp.session_term_id' =>  $session_term_id,
+                'pn.code' => 'res_pay_fee_student'
+                
+            ])
+            ->distinct()
+            ->select('new_transactions.*')
+            ->get();
+
+        return response()->json(['status' => true, 'data' => $my_transaction_count]);
+    }
+
+    public function allListPaymentHistory(Request $request, $session_term_id)
+    {
+        $history = NewTransaction::join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+            ->join('result_payments as rp', 'new_transactions.payment_schedule_id', 'rp.payment_schedule_id')
+            ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+            ->where([
+                'rp.session_term_id' => $session_term_id,
+                'pn.code'=> 'res_pay_fee_spa'
+            ])
+            ->select(
+                'new_transactions.*',
+                'new_transactions.amount_paid as amount',
+                DB::raw('SUM(new_transactions.amount_paid) as calculated_amount'),
+                'new_transactions.expected_amount',
+                DB::raw('COUNT(new_transactions.paid_for) as no_of_student')
+            )
+            ->groupBy(
+                'new_transactions.id',
+                'new_transactions.amount_paid',
+                'new_transactions.expected_amount',
+                'new_transactions.batch_id'
+            )
+            ->get();
+
+
+        return response()->json(['status' => true, 'data' => $history]);
     }
 
     //  fetch students for comments
@@ -740,12 +881,14 @@ class ReportSheetController extends Controller
             ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
             ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
             ->where([
-                'registrations.user_id' => $id, 'registrations.session_term_id' =>  $ses_term_id,
+                'registrations.user_id' => $id,
+                'registrations.session_term_id' =>  $ses_term_id,
                 'cs.school_id' => $school_id
             ])->first();
 
         $result_publish = ResultsPublish::where([
-            'class_programme_id' => $student_class->class_programme_id, 'session_term_id' => $ses_term_id,
+            'class_programme_id' => $student_class->class_programme_id,
+            'session_term_id' => $ses_term_id,
             'school_id' => $school_id
         ])->first();
         return $result_publish;
@@ -787,7 +930,8 @@ class ReportSheetController extends Controller
         }
 
         return Inertia::render('Result/Reportsheet/ReportCard/Index', [
-            'id' => $id, 'sessTermId' => $ses_term_id,
+            'id' => $id,
+            'sessTermId' => $ses_term_id,
             'schoolId' => $school_id
         ]);
     }
@@ -804,7 +948,8 @@ class ReportSheetController extends Controller
             ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
             ->join('programmes as prog', 'prog.id', 'cp.programme_id')
             ->where([
-                'registrations.user_id' => $id, 'registrations.session_term_id' =>  $ses_term_id,
+                'registrations.user_id' => $id,
+                'registrations.session_term_id' =>  $ses_term_id,
                 'cs.school_id' => $school_id
             ])->first();
 
@@ -826,7 +971,8 @@ class ReportSheetController extends Controller
             ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
             ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
             ->where([
-                'registrations.user_id' => $id, 'registrations.session_term_id' =>  $ses_term_id,
+                'registrations.user_id' => $id,
+                'registrations.session_term_id' =>  $ses_term_id,
                 'cs.school_id' => $school_id
             ])->first();
 
@@ -851,7 +997,8 @@ class ReportSheetController extends Controller
             ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
             ->where([
                 'class_description_id' => $student_class->class_description_id,
-                'session_term_id' =>  $ses_term_id, 'programme_id' => $student_class->programme_id,
+                'session_term_id' =>  $ses_term_id,
+                'programme_id' => $student_class->programme_id,
                 'cs.school_id' => $school_id
             ])->get();
 
@@ -861,7 +1008,8 @@ class ReportSheetController extends Controller
             ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
             ->where([
                 'cp.classes_id' => $student_class->classes_id,
-                'session_term_id' =>  $ses_term_id, 'programme_id' => $student_class->programme_id,
+                'session_term_id' =>  $ses_term_id,
+                'programme_id' => $student_class->programme_id,
                 'cs.school_id' => $school_id
             ])->get();
 
@@ -962,7 +1110,8 @@ class ReportSheetController extends Controller
                     ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
                     ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
                     ->where([
-                        'cp.programme_id' => $allStuds->programme_id, 'st.user_id' => $allStuds->user_id,
+                        'cp.programme_id' => $allStuds->programme_id,
+                        'st.user_id' => $allStuds->user_id,
                         'st.session_term_id' => $ses_term_id
                     ])->get();
                 foreach ($progSubjs as $key => $value) {
@@ -996,7 +1145,8 @@ class ReportSheetController extends Controller
                     $regs = CourseRegistration::join('registrations as rs', 'rs.id', 'course_registrations.registration_id')
                         ->select('course_registrations.*')
                         ->where([
-                            'rs.user_id' => $allStuds->user_id, 'course_registrations.session_term_id' =>  $ses_term_id,
+                            'rs.user_id' => $allStuds->user_id,
+                            'course_registrations.session_term_id' =>  $ses_term_id,
                             'course_registrations.subject_id' =>  $value->subject_id
                         ])->first();
                     if (!in_array($regs->subject_id, $subject_id_group_array)) {
@@ -1070,15 +1220,30 @@ class ReportSheetController extends Controller
 
 
         return  [
-            'reportsheet' => $category_array, 'configuration' => $marks, 'user' => $user,
-            'sesterm' => $sesterm, 'grade' => $grades, 'class_population' => $class_population,
-            'studentScore' => $studentScore, 'studentPosition' => $position, 'affectives' => $affective_result,
-            'psychomotors' => $psychomotor_result, 'set_resumption' => $set, 'div_id' => $class_desc->division_id,
-            'class_populationInDivision' => $class_populations, 'studentScoreInDivision' => $studentScores,
-            'studentPositionInDivision' => $positions, 'weighted_average' => $result_array,
-            'cummulativePosition' => $cumm_position, 'cummulativeDivPosition' => $cumm_div_position,
-            'student_result' => $student_result, 'schoolDetails' => $school, 'head_of_school' => $head_of_school,
-            'class_teacher' => $class_teacher, 'school_stamp' => $school_stamp, 'overall_score' => $overall_score
+            'reportsheet' => $category_array,
+            'configuration' => $marks,
+            'user' => $user,
+            'sesterm' => $sesterm,
+            'grade' => $grades,
+            'class_population' => $class_population,
+            'studentScore' => $studentScore,
+            'studentPosition' => $position,
+            'affectives' => $affective_result,
+            'psychomotors' => $psychomotor_result,
+            'set_resumption' => $set,
+            'div_id' => $class_desc->division_id,
+            'class_populationInDivision' => $class_populations,
+            'studentScoreInDivision' => $studentScores,
+            'studentPositionInDivision' => $positions,
+            'weighted_average' => $result_array,
+            'cummulativePosition' => $cumm_position,
+            'cummulativeDivPosition' => $cumm_div_position,
+            'student_result' => $student_result,
+            'schoolDetails' => $school,
+            'head_of_school' => $head_of_school,
+            'class_teacher' => $class_teacher,
+            'school_stamp' => $school_stamp,
+            'overall_score' => $overall_score
         ];
     }
 
@@ -1441,7 +1606,9 @@ class ReportSheetController extends Controller
             ->select('r.*', 'cr.id as id')
             ->where([
                 'registrations.session_term_id' => $ses_term_id,
-                'cr.subject_id' => $id, 'cs.class_description_id' => $class_desc,  'cp.programme_id' =>  $prog,
+                'cr.subject_id' => $id,
+                'cs.class_description_id' => $class_desc,
+                'cp.programme_id' =>  $prog,
                 'cs.school_id' => $school_id
             ])
             ->get();
@@ -1487,7 +1654,8 @@ class ReportSheetController extends Controller
             ->selectRaw('max(' . $total . ') as highest, min(' . $total . ') as lowest, avg(' . $total . ') as class_average')
             ->where([
                 'registrations.session_term_id' => $ses_term_id,
-                'r.subject_group_id' => $id, 'registrations.class_school_id' => $registration->class_school_id,
+                'r.subject_group_id' => $id,
+                'registrations.class_school_id' => $registration->class_school_id,
                 'cp.programme_id' =>  $registration->programme_id
             ])
             ->get();
@@ -1500,7 +1668,8 @@ class ReportSheetController extends Controller
             ->selectRaw('max(' . $total . ') as highest, min(' . $total . ') as lowest, avg(' . $total . ') as class_average')
             ->where([
                 'registrations.session_term_id' => $ses_term_id,
-                'r.subject_group_id' => $id, 'cd.class_programme_id' => $program_class->prog_class_id
+                'r.subject_group_id' => $id,
+                'cd.class_programme_id' => $program_class->prog_class_id
             ])
             ->get();
 
@@ -1701,7 +1870,8 @@ class ReportSheetController extends Controller
                 ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
                 ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
                 ->where([
-                    'cp.programme_id' => $allStud->programme_id, 'st.user_id' => $allStud->user_id,
+                    'cp.programme_id' => $allStud->programme_id,
+                    'st.user_id' => $allStud->user_id,
                     'st.session_term_id' => $ses_term_id
                 ])->get();
             foreach ($progSubj as $key => $value) {
@@ -1735,7 +1905,8 @@ class ReportSheetController extends Controller
                 $reg = CourseRegistration::join('registrations as rs', 'rs.id', 'course_registrations.registration_id')
                     ->select('course_registrations.*')
                     ->where([
-                        'rs.user_id' => $allStud->user_id, 'course_registrations.session_term_id' =>  $ses_term_id,
+                        'rs.user_id' => $allStud->user_id,
+                        'course_registrations.session_term_id' =>  $ses_term_id,
                         'course_registrations.subject_id' =>  $value->subject_id
                     ])->first();
 
@@ -1793,8 +1964,11 @@ class ReportSheetController extends Controller
             ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
             ->select('r.*', 'cr.id as id')
             ->where([
-                'registrations.session_term_id' => $ses_term_id, 'cr.subject_id' => $id,
-                'cp.classes_id' => $class_desc,  'cp.programme_id' =>  $prog, 'cs.school_id' => $school_id
+                'registrations.session_term_id' => $ses_term_id,
+                'cr.subject_id' => $id,
+                'cp.classes_id' => $class_desc,
+                'cp.programme_id' =>  $prog,
+                'cs.school_id' => $school_id
             ])
             ->get();
 
@@ -1895,5 +2069,212 @@ class ReportSheetController extends Controller
                 }
             });
         // });
+    }
+
+
+    //Checking if student has paid becfore allowing print action
+    public function check_result_payment_status_bulk($sess_term_id)
+    {
+
+        $multiple_result_payment = ResultPayment::where('result_payments.session_term_id', $sess_term_id)
+            ->join('payment_schedules', 'payment_schedules.id', 'result_payments.payment_schedule_id')
+            ->join('new_transactions as nt', 'nt.payment_schedule_id', 'payment_schedules.id')
+            ->join('payment_names', 'payment_names.id', 'payment_schedules.payment_name_id')
+            ->where('payment_names.code', 'res_pay_fee')
+            ->where('nt.status', 'approved')
+            ->get();
+
+        return response()->json(['multiple_result_payment' => $multiple_result_payment]);
+    }
+
+    public function check_result_payment_status($user_id, $sess_term_id)
+    {
+        $result_payment = ResultPayment::
+            join('payment_schedules', 'payment_schedules.id', 'result_payments.payment_schedule_id')
+            ->join('new_transactions as nt', 'nt.payment_schedule_id', 'payment_schedules.id')
+            ->join('payment_names', 'payment_names.id', 'payment_schedules.payment_name_id')
+            ->where(function ($query) {
+                $query->where('payment_names.code', 'res_pay_fee_spa')
+                    ->orWhere('payment_names.code', 'res_pay_fee_student');
+            })
+            ->where('result_payments.session_term_id', $sess_term_id)
+            ->where('nt.paid_for', $user_id)
+            ->where('nt.status', 'approved')
+            ->first();
+
+        $get_amount = ResultPayment::where('result_payments.session_term_id', $sess_term_id)
+            ->join('payment_schedules', 'payment_schedules.id', 'result_payments.payment_schedule_id')
+            ->join('payment_names', 'payment_names.id', 'payment_schedules.payment_name_id')
+            ->first();
+
+
+        return response()->json(['data' => $result_payment, 'get_amount' => $get_amount]);
+    }
+
+
+    //Inserting transaction record into transaction Table
+    public function create_transaction(Request $request)
+    {
+        $user_id = User::where('id', $request->user_id)->first();
+        if (empty($user_id)) {
+            return response()->json(['message' => "Invalid User Number supplied"], 500);
+        }
+
+        $result_payment = ResultPayment::where('result_payments.session_term_id', $request->session_term_id)
+            ->join('payment_schedules as ps', 'ps.id', 'result_payments.payment_schedule_id')
+            ->join('payment_revenues as pv', 'pv.id', 'ps.revenue_id')
+            ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+            ->join('sessions as ses', 'ses.id', 'ps.session_id')
+            ->select('ps.amount as amount', 'pn.name', 'ps.session_term_id', 'ses.session_name', 'ps.id as payment_schedule_id', 'pn.revenue_code')
+            ->where('pn.code', 'res_pay_fee_student')
+            ->first();
+        // dd($result_payment);
+
+
+        if (empty($result_payment)) {
+            return response()->json(['message' => "Result Payment Tech Fee not set"], 500);
+        }
+
+        $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
+        $amount = $result_payment->amount;
+        $userInfo = Auth::user();
+
+        #create a record in the transaction table
+        $transaction_reference_id = Str::random(12) . time();
+        $batch_id = Str::random(12) . time();
+
+        $transaction = NewTransaction::create(
+            [
+                'transaction_reference_id' => $transaction_reference_id,
+                'user_id' => $userInfo->id,
+                'paid_for' => $user_id->id,
+                'expected_amount' => $amount,
+                'transaction_date' => Carbon::now(),
+                'batch_id' => $batch_id,
+                'payment_schedule_id' => $result_payment->payment_schedule_id
+            ]
+        );
+
+        $data['request_id'] =  $batch_id;
+        $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
+        $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
+        $data['customer_id'] = $user_id->id;
+        $data['amount'] = $amount;
+        $data['school_rev_code'] = $result_payment->revenue_code;
+        $data['customer_fname'] = preg_replace('/[^A-Za-z]+/u', '', $userInfo->fname);
+        $data['customer_lname'] = preg_replace('/[^A-Za-z]+/u', '', $userInfo->lname);
+        $data['pay_type'] = 'bece_dossier_fee' . ' ' . preg_replace('/[^A-Za-z]+/u', '', $userInfo->lname) . "|" . preg_replace('/[^A-Za-z]+/', '', $userInfo->fname) . "|" . $amount;
+        $data['public_key'] = config('skoolPay.keys.public');
+        $data['private_key'] = config('skoolPay.keys.private');
+        $data['merchant_id'] = config('skoolPay.keys.merchant_id');
+        $data['transaction_items'][] = [
+            "item_description" => $result_payment->name . " for " . $result_payment->sesion_name . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'],
+            "item_amount" => $result_payment->amount ,
+            "item_revenue_code" => $result_payment->revenue_code
+        ];
+
+        return  $data;
+    }
+    public function callback_autocredit(Request $request)
+    {
+        $record = NewTransaction::where('transaction_reference_id', $request->request_id)->first();
+        $payment = $this->verifyAutocreditPayment($record);
+        $status = $payment['status'] ?? false;
+        if (isset($payment["data"]) && $payment["data"]["amount"] < $record->amount) {
+            dd("You are trying to process a wrong payment. Watch your back!!!");
+        }
+        if ($status && $payment['data']['amount'] >= $record->expected_amount) {
+            $record->status = 'approved';
+            $record->amount_paid = $payment["data"]['amount'] ?? 500;
+        } else {
+            $record->status = "DECLINED";
+            $record->amount_paid = 0.0;
+        }
+        $record->raw_response = $payment;
+        $record->save();
+        return $record;
+    }
+    private function verifyAutocreditPayment($data)
+    {
+        $private_key = config('autocredit.keys.private');
+        $transref = $data['transaction_reference_id'];
+        $url = config('autocredit.url.creditpay') . "/api/v1/payment/new/transactions/verify-transaction?private_key=$private_key&transaction_id=$transref";
+        $response = Http::get($url);
+        return $response->json();
+    }
+
+
+
+    public function make_report_payment_bulk(Request $request)
+    {
+        try {
+
+            // dd(config('bpms.url.edutams_bpms'));
+            // dd ($request->payment['payment_schedule']['session']['session_name']);
+            #create a record in the transaction table
+            $private_key = PaymentGateway::where('id', $request->payment['payment_schedule']['payment_gateway']['id'])->first()->private_key;
+
+            $batch_id = Str::random(12) . time();
+
+            $data = [];
+
+            foreach ($request->selectedApplicant as $key => $value) {
+
+                $transaction_reference_id = Str::random(12) . time();
+                $data[] = [
+                    'transaction_reference_id' => $transaction_reference_id,
+                    'user_id' => Auth::id(),
+                    'paid_for' => $value,
+                    'amount_paid' => $request->payment['payment_schedule']['amount'],
+                    'expected_amount' => $request->payment['payment_schedule']['amount'] * count($request->selectedApplicant),
+                    'transaction_date' => Carbon::now(),
+                    'batch_id' => $batch_id,
+                    'payment_schedule_id' => $request->payment['payment_schedule']['id']
+                ];
+            }
+
+            NewTransaction::insert($data);
+            $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
+
+            $data = [];
+            $data['request_id'] =  $batch_id;
+            $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
+            $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
+            $data['customer_id'] = Auth::user()->id;
+            $data['amount'] =  $request->payment['payment_schedule']['amount'] * count($request->selectedApplicant);
+            $data['customer_fname'] = Auth::user()->fname;
+            $data['customer_lname'] = Auth::user()->lname;
+            $data['pay_type'] = $request->payment['payment_schedule']['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
+            $data['schedule'] = $request->payment['payment_schedule'];
+            $data['public_key'] = config('skoolPay.keys.public');
+            $data['private_key'] = config('skoolPay.keys.private');
+            $data['merchant_id'] = config('skoolPay.keys.merchant_id');
+            $data['transaction_items'][] = [
+                "item_description" => $request->payment['payment_schedule']['payment_name']['name'] ." for " . $request->payment['payment_schedule']['session']['session_name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'],
+                "item_amount" => $request->payment['payment_schedule']['amount'] * count($request->selectedApplicant),
+                "item_revenue_code" => $request->payment['payment_schedule']['payment_name']['revenue_code']
+            ];
+            $data['callback_url'] = config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback";
+            $data['hash_type'] = 'sha256';
+            $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
+
+            $data['hash_string'] = "request_id={$data['request_id']}"
+                . "&callback_url={$data['callback_url']}"
+                . "&customer_email={$data['customer_email']}"
+                . "&customer_phone={$data['customer_email']}"
+                . "&customer_first_name={$data['customer_fname']}"
+                . "&customer_first_name={$data['customer_lname']}"
+                . "&public-key={$data['public_key']}";
+            $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+
+            // return Inertia::render('LearnersEnrollment/ResultPay', ['data' => $data]);
+             return  $data;
+        // } 
+        // else {
+        //     return  response()->json(['status' => false, 'message' => "Payment Schedule is not set for this admission"], 500);
+        // }
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
     }
 }

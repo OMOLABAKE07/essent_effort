@@ -1,19 +1,13 @@
 <template>
   <div>
-    <div
-      class="card"
-      v-if="
+    <div class="card" v-if="
         js_result.spa_publish == 'yes' &&
-        js_result.head_of_school_publish == 'yes'
-      "
-    >
+        js_result.head_of_school_publish == 'yes' && (result_payment != null || multiple_result_payment.length > 0)
+      ">
       <!-- <div class="card"> -->
       <div class="card-header" v-if="type != 'no-header'">
         <div class="card-header-title">Report Sheet</div>
-        <button
-          class="btn-actions-pane-right btn btn-sm btn-primary"
-          @click="printDemo"
-        >
+        <button class="btn-actions-pane-right btn btn-sm btn-primary" @click="printDemo">
           <span class="fa fa-print"></span> Print
         </button>
       </div>
@@ -41,13 +35,12 @@
                 <div class="col-12">
                   <b class="mr-2">SCHOOL DETAILS:</b>
                   {{ js_result.school.school_name }} ({{
-                    js_result.school.lga.lganame
+                  js_result.school.lga.lganame
                   }}
                   LGA )
                 </div>
                 <div class="col-6">
-                  <b class="mr-2">LEARNER'S ID:</b
-                  >{{ js_result.user && js_result.user.userid }}
+                  <b class="mr-2">LEARNER'S ID:</b>{{ js_result.user && js_result.user.userid }}
                 </div>
                 <div class="col-6">
                   <b class="mr-2"> ADMISSION NUMBER:</b> xxxxxxxxxxxx
@@ -55,12 +48,12 @@
                 <div class="col-12">
                   <b class="mr-2">LEARNER NAME:</b>
                   {{
-                    js_result.user &&
-                    js_result.user.lname +
-                      " " +
-                      js_result.user.fname +
-                      " " +
-                      js_result.user.mname
+                  js_result.user &&
+                  js_result.user.lname +
+                  " " +
+                  js_result.user.fname +
+                  " " +
+                  js_result.user.mname
                   }}
                 </div>
                 <div class="col-6">
@@ -74,10 +67,7 @@
             <div class="col-2">
               <img
                 src="https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/dossier/verify/&amp;size=100x100"
-                :key="myKey"
-                width="100"
-                height="80"
-              />
+                :key="myKey" width="100" height="80" />
             </div>
           </div>
           <!-- END NEW STudenr Info -->
@@ -94,17 +84,13 @@
                   <td class="slant-td2 tb promotion">
                     <span v-if="js_result.promotion_recommendation">
                       <h6><u> Promotion Status</u></h6>
-                      <p
-                        v-if="
+                      <p v-if="
                           js_result.promotion_recommendation == 'not promoted'
-                        "
-                      >
+                        ">
                         Not promoted, to repeat {{ js_result.class_name }}
                       </p>
 
-                      <div
-                        v-if="js_result.promotion_recommendation == 'promoted'"
-                      >
+                      <div v-if="js_result.promotion_recommendation == 'promoted'">
                         <p v-if="nextclassname === 'graduated'">Graduated</p>
                         <p v-else>Promoted to {{ nextclassname }}</p>
                       </div>
@@ -117,23 +103,23 @@
                       <p class="font-weight-bold">
                         Total number of times present:
                         {{
-                          days_present == 0
-                            ? 0
-                            : current.days && days_present > current.days
-                            ? current.days
-                            : days_present + " times"
+                        days_present == 0
+                        ? 0
+                        : current.days && days_present > current.days
+                        ? current.days
+                        : days_present + " times"
                         }}
                       </p>
                       <p class="font-weight-bold">
                         Total number of times absent:
                         {{
-                          (current.days == null ? 0 : current.days) -
-                          (days_present == 0
-                            ? 0
-                            : current.days && days_present > current.days
-                            ? current.days
-                            : days_present) +
-                          " times"
+                        (current.days == null ? 0 : current.days) -
+                        (days_present == 0
+                        ? 0
+                        : current.days && days_present > current.days
+                        ? current.days
+                        : days_present) +
+                        " times"
                         }}
                       </p>
                     </div>
@@ -142,24 +128,16 @@
                   <td class="slant-td tb">
                     <span class="slant">MARKS OBTAINABLE</span>
                   </td>
-                  <td
-                    class="slant-td tb"
-                    v-for="(reg_course, indx) in js_result.subjects"
-                    :key="indx"
-                  >
+                  <td class="slant-td tb" v-for="(reg_course, indx) in js_result.subjects" :key="indx">
                     <span class="slant subject-name">{{
                       reg_course.subject.subject_name
-                    }}</span>
+                      }}</span>
                   </td>
                   <template v-if="grouped_subject">
-                    <td
-                      class="slant-td tb"
-                      v-for="grp in grouped_subject"
-                      :key="grp.subject_group_id"
-                    >
+                    <td class="slant-td tb" v-for="grp in grouped_subject" :key="grp.subject_group_id">
                       <span class="slant subject-name">{{
                         grp.subject_name
-                      }}</span>
+                        }}</span>
                     </td>
                   </template>
                 </tr>
@@ -179,23 +157,15 @@
                   <td class="tb text-center">
                     {{ marks_config.ca_max_score }}
                   </td>
-                  <td
-                    class="tb text-center"
-                    v-for="(reg_course, indx) in js_result.subjects"
-                    :key="indx"
-                  >
+                  <td class="tb text-center" v-for="(reg_course, indx) in js_result.subjects" :key="indx">
                     {{
-                      reg_course.result &&
-                      reg_course.result.ca_total &&
-                      reg_course.result.ca_total
+                    reg_course.result &&
+                    reg_course.result.ca_total &&
+                    reg_course.result.ca_total
                     }}
                   </td>
                   <template v-if="grouped_subject">
-                    <td
-                      class="text-center tb"
-                      v-for="grp in grouped_subject"
-                      :key="grp.subject_group_id"
-                    >
+                    <td class="text-center tb" v-for="grp in grouped_subject" :key="grp.subject_group_id">
                       <span>{{ roundToWhole(grp.ca_total) }}</span>
                     </td>
                   </template>
@@ -205,26 +175,18 @@
                   <td class="tb text-center">
                     {{ marks_config.exam_max_score }}
                   </td>
-                  <td
-                    class="tb text-center"
-                    v-for="(reg_course, indx) in js_result.subjects"
-                    :key="indx"
-                  >
+                  <td class="tb text-center" v-for="(reg_course, indx) in js_result.subjects" :key="indx">
                     {{
-                      reg_course.result &&
-                      reg_course.result.exam_score &&
-                      reg_course.result.exam_score
+                    reg_course.result &&
+                    reg_course.result.exam_score &&
+                    reg_course.result.exam_score
                     }}
                   </td>
                   <template v-if="grouped_subject">
-                    <td
-                      class="text-center tb"
-                      v-for="grp in grouped_subject"
-                      :key="grp.subject_group_id"
-                    >
+                    <td class="text-center tb" v-for="grp in grouped_subject" :key="grp.subject_group_id">
                       <span>{{
                         grp.exam_score ? roundToWhole(grp.exam_score) : "-"
-                      }}</span>
+                        }}</span>
                     </td>
                   </template>
                 </tr>
@@ -232,27 +194,19 @@
                   <td class="tb">Weighted Average</td>
                   <td class="tb text-center">
                     {{
-                      marks_config.ca_max_score + marks_config.exam_max_score
+                    marks_config.ca_max_score + marks_config.exam_max_score
                     }}
                   </td>
-                  <td
-                    class="tb text-center"
-                    v-for="(reg_course, indx) in js_result.subjects"
-                    :key="indx"
-                  >
+                  <td class="tb text-center" v-for="(reg_course, indx) in js_result.subjects" :key="indx">
                     {{ reg_course.result && reg_course.result.overall_total }}
                   </td>
                   <template v-if="grouped_subject">
-                    <td
-                      class="text-center tb"
-                      v-for="grp in grouped_subject"
-                      :key="grp.subject_group_id"
-                    >
+                    <td class="text-center tb" v-for="grp in grouped_subject" :key="grp.subject_group_id">
                       <span>{{
                         grp.overall_total
-                          ? roundToWhole(grp.overall_total)
-                          : "-"
-                      }}</span>
+                        ? roundToWhole(grp.overall_total)
+                        : "-"
+                        }}</span>
                     </td>
                   </template>
                 </tr>
@@ -260,114 +214,82 @@
                   <tr class="tb">
                     <td>1st Term score</td>
                     <td class="text-center tb">100</td>
-                    <td
-                      class="text-center tb"
-                      v-for="(reg_course, indx) in js_result.subjects"
-                      :key="indx"
-                    >
+                    <td class="text-center tb" v-for="(reg_course, indx) in js_result.subjects" :key="indx">
                       <span>{{
                         reg_course.result.first_term_score
-                          ? roundToWhole(reg_course.result.first_term_score)
-                          : "-"
-                      }}</span>
+                        ? roundToWhole(reg_course.result.first_term_score)
+                        : "-"
+                        }}</span>
                     </td>
                     <template v-if="grouped_subject">
-                      <td
-                        class="text-center tb"
-                        v-for="grp in grouped_subject"
-                        :key="grp.subject_group_id"
-                      >
+                      <td class="text-center tb" v-for="grp in grouped_subject" :key="grp.subject_group_id">
                         <span>{{
                           grp.first_term_score
-                            ? roundToWhole(grp.first_term_score)
-                            : "-"
-                        }}</span>
+                          ? roundToWhole(grp.first_term_score)
+                          : "-"
+                          }}</span>
                       </td>
                     </template>
                   </tr>
                   <tr class="tb">
                     <td>2nd Term score</td>
                     <td class="text-center tb">100</td>
-                    <td
-                      class="text-center tb"
-                      v-for="(reg_course, indx) in js_result.subjects"
-                      :key="indx"
-                    >
+                    <td class="text-center tb" v-for="(reg_course, indx) in js_result.subjects" :key="indx">
                       <span>{{
                         reg_course.result.second_term_score
-                          ? roundToWhole(reg_course.result.second_term_score)
-                          : "-"
-                      }}</span>
+                        ? roundToWhole(reg_course.result.second_term_score)
+                        : "-"
+                        }}</span>
                     </td>
                     <template v-if="grouped_subject">
-                      <td
-                        class="text-center tb"
-                        v-for="grp in grouped_subject"
-                        :key="grp.subject_group_id"
-                      >
+                      <td class="text-center tb" v-for="grp in grouped_subject" :key="grp.subject_group_id">
                         <span>{{
                           grp.second_term_score
-                            ? roundToWhole(grp.second_term_score)
-                            : "-"
-                        }}</span>
+                          ? roundToWhole(grp.second_term_score)
+                          : "-"
+                          }}</span>
                       </td>
                     </template>
                   </tr>
                   <tr class="tb">
                     <td>3rd Term score</td>
                     <td class="text-center tb">100</td>
-                    <td
-                      class="text-center tb"
-                      v-for="(reg_course, indx) in js_result.subjects"
-                      :key="indx"
-                    >
+                    <td class="text-center tb" v-for="(reg_course, indx) in js_result.subjects" :key="indx">
                       <span>{{
                         reg_course.result.third_term_score
-                          ? roundToWhole(reg_course.result.third_term_score)
-                          : "-"
-                      }}</span>
+                        ? roundToWhole(reg_course.result.third_term_score)
+                        : "-"
+                        }}</span>
                     </td>
                     <template v-if="grouped_subject">
-                      <td
-                        class="text-center tb"
-                        v-for="grp in grouped_subject"
-                        :key="grp.subject_group_id"
-                      >
+                      <td class="text-center tb" v-for="grp in grouped_subject" :key="grp.subject_group_id">
                         <span>{{
                           grp.third_term_score
-                            ? roundToWhole(grp.third_term_score)
-                            : "-"
-                        }}</span>
+                          ? roundToWhole(grp.third_term_score)
+                          : "-"
+                          }}</span>
                       </td>
                     </template>
                   </tr>
                   <tr class="tb">
                     <td>Weighted Annual Score</td>
                     <td class="text-center tb">100</td>
-                    <td
-                      class="text-center tb"
-                      v-for="(reg_course, indx) in js_result.subjects"
-                      :key="indx"
-                    >
+                    <td class="text-center tb" v-for="(reg_course, indx) in js_result.subjects" :key="indx">
                       <span>{{
                         reg_course.result.overall_third_term_total
-                          ? roundToWhole(
-                              reg_course.result.overall_third_term_total
-                            )
-                          : "-"
-                      }}</span>
+                        ? roundToWhole(
+                        reg_course.result.overall_third_term_total
+                        )
+                        : "-"
+                        }}</span>
                     </td>
                     <template v-if="grouped_subject">
-                      <td
-                        class="text-center tb"
-                        v-for="grp in grouped_subject"
-                        :key="grp.subject_group_id"
-                      >
+                      <td class="text-center tb" v-for="grp in grouped_subject" :key="grp.subject_group_id">
                         <span>{{
                           grp.overall_third_term_total
-                            ? roundToWhole(grp.overall_third_term_total)
-                            : "-"
-                        }}</span>
+                          ? roundToWhole(grp.overall_third_term_total)
+                          : "-"
+                          }}</span>
                       </td>
                     </template>
                   </tr>
@@ -383,10 +305,8 @@
           <!-- End of performace in subject  -->
           <div class="row mt-md-3 mt-0">
             <div class="col-12">
-              <span
-                ><b>Class Teacher's Comment:</b>
-                {{ js_result.class_teachers_comment }}</span
-              >
+              <span><b>Class Teacher's Comment:</b>
+                {{ js_result.class_teachers_comment }}</span>
             </div>
           </div>
 
@@ -544,18 +464,18 @@
                     <td class="tb2">=</td>
                     <td class="tb2">
                       {{
-                        (marks_config.ca_max_score +
-                          marks_config.exam_max_score) *
-                        js_result.subjects_taken
+                      (marks_config.ca_max_score +
+                      marks_config.exam_max_score) *
+                      js_result.subjects_taken
                       }}
                     </td>
                     <td class="tb2"><b>Class Position</b></td>
                     <td class="tb2">=</td>
                     <td class="tb2">
                       {{
-                        js_result.session_term.term_id == 3
-                          ? js_result.all_term_overall_class_position
-                          : js_result.overall_class_position
+                      js_result.session_term.term_id == 3
+                      ? js_result.all_term_overall_class_position
+                      : js_result.overall_class_position
                       }}
                     </td>
                   </tr>
@@ -565,18 +485,18 @@
                     <td class="tb2">=</td>
                     <td class="tb2">
                       {{
-                        js_result.session_term.term_id == 3
-                          ? js_result.all_term_total_score
-                          : js_result.total_score
+                      js_result.session_term.term_id == 3
+                      ? js_result.all_term_total_score
+                      : js_result.total_score
                       }}
                     </td>
                     <td class="tb2"><b>Percentage</b></td>
                     <td class="tb2">=</td>
                     <td class="tb2">
                       {{
-                        js_result.session_term.term_id == 3
-                          ? js_result.all_term_percentage
-                          : js_result.percentage
+                      js_result.session_term.term_id == 3
+                      ? js_result.all_term_percentage
+                      : js_result.percentage
                       }}%
                     </td>
                   </tr>
@@ -614,11 +534,7 @@
                     {{ js_result.class_teachers_comment }}
                   </td>
                   <td style="vertical-align: bottom" width="20%">
-                    <img
-                      :src="class_teacher_signature"
-                      width="60"
-                      height="30"
-                    />
+                    <img :src="class_teacher_signature" width="60" height="30" />
                     <br />Signature:
                   </td>
                 </tr>
@@ -666,25 +582,36 @@
             <p style="display: inline">Powered by &nbsp; &nbsp; &nbsp;</p>
             <!-- <img :src="'/images/tams-logo-png.png'"  alt /> -->
             <a href="https://edutams.net" target="tabs">
-              <img
-                :src="'/images/tams@2x.png'"
-                alt
-                style="height: 20px"
-                class="rounded-circle img-fluid edutams"
-              />
+              <img :src="'/images/tams@2x.png'" alt style="height: 20px" class="rounded-circle img-fluid edutams" />
             </a>
           </div>
         </div>
       </vue-easy-print>
     </div>
-    <div
-      class="row"
-      v-if="
+    <div class="row" v-if="
         type != 'no-header' &&
         (js_result.spa_publish != 'yes' ||
-          js_result.head_of_school_publish != 'yes')
-      "
-    >
+          js_result.head_of_school_publish != 'yes' ||
+          result_payment == null)
+      ">
+      <div class="col-sm-12" v-if="result_payment == null">
+        <div class="alert alert-info">
+          <h3>Result Payment Notification</h3>
+          <div>This action requires platform fee</div>
+          <div class="d-flex text-right justify-content-end">
+            <div class="mr-auto">
+              <button class="btn btn-dark" @click="$bvModal.show('print-bece-dossier2')">
+                <i class="dropdown-icon lnr-inbox"></i>
+                Pay Now
+              </button>
+              <button class="btn btn-dark" @click="$bvModal.show('transaction-history')">
+                <i class="dropdown-icon lnr-inbox"></i>
+                Payment History
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="col-sm-12" v-if="js_result.spa_publish != 'yes'">
         <div class="alert alert-warning">
           <h3>SPA Approval Notification</h3>
@@ -704,22 +631,63 @@
         </div>
       </div>
     </div>
+    <b-modal id="print-bece-dossier2" size="md" hide-footer title="Result Payment Fee">
+      <form @submit.prevent="makePayment">
+        <div class="card">
+          <div class="card-body">
+            <div class="col-md-12 mb-2">
+              <div class="alert alert-warning">
+                <h5><strong>NOTE</strong> This is a paid service</h5>
+                <p>
+                  You are required to pay a sum
+                  <strong>₦{{ check_amount && check_amount.amount }}</strong>
+                  per applicant.
+                </p>
+                <p>click Proceed to Payment to begin process.</p>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-block btn-primary">
+              Proceed to Payment
+            </button>
+            <div class="d-block text-right card-footer col-md-12">
+              <button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMeTwo">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </b-modal>
+    <b-modal id="transaction-history" size="xl" hide-footer title="Transaction History">
+      <PayHistory :my_modal="this.$bvModal" :user_id="user_id" :session_term_id="session_term_id" />
+    </b-modal>
   </div>
 </template>
 
 <script>
 import PrintHeader from "@/Pages/Result/Reportsheet/ResultTemplates/Partials/PrintHeaderInfo";
 import vueEasyPrint from "vue-easy-print";
+import PayHistory from "./PayHistory";
+
 export default {
   metaInfo() {
     return {
       title: "Student Reportsheet",
     };
   },
-  props: {
-    registration_id: Number,
-    type: String,
-  },
+  // props: {
+  //   registration_id: Number,
+  //   type: String,
+  // },
+  props: [
+    "registration_id",
+    "type",
+    "result_payment",
+    "check_amount",
+    "user_id",
+    "session_term_id",
+    "multiple_result_payment",
+  ],
   data() {
     return {
       js_result: {},
@@ -735,11 +703,15 @@ export default {
   components: {
     PrintHeader,
     "vue-easy-print": vueEasyPrint,
+    PayHistory,
   },
   methods: {
     printDemo() {
       this.myKey = 0;
       this.$refs.easyPrint.print();
+    },
+    closeMeTwo() {
+      this.$bvModal.hide("print-bece-dossier2");
     },
     async getResultData() {
       await axios
@@ -808,6 +780,66 @@ export default {
         .finally(() => {
           this.loading = false;
         });
+    },
+    makePayment() {
+      axios
+        .post(route("result.client.dossier.create_transaction"), {
+          user_id: this.user_id,
+          session_term_id: this.session_term_id,
+        })
+        .then((res) => {
+          this.makeSkoolPayPayment(res.data);
+
+        })
+        .catch((err) => {
+          // this.$swal("Error", err.response.data.message, "error");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+    payWithAutocredit($data, $this) {
+      let request_id = $data.request_id;
+
+      let handler = PayDirect.invoice({
+        public_key: $data.public_key,
+        order_id: request_id,
+        customer: {
+          first_name: $data.customer_fname,
+          last_name: $data.customer_lname,
+          email: $data.customer_email,
+          phone: "" + $data.customer_phone + "",
+        },
+        due_date: "12/30/2016",
+        fee_bearer: "merchant",
+
+        items: [
+          {
+            item: "Result Payment",
+            unit_cost: $data.amount,
+            revenue_head_code: $data.school_rev_code,
+          },
+        ],
+        callback: function (response) {
+          $this.loading = true;
+          axios
+            .post("result/client/dossier/callback-autocredit", {
+              request_id: request_id,
+            })
+            .then((res) => {
+              toastr["success"]("Payment  updated Successfully", "Success");
+              $this.preview_bece_result();
+            })
+            .catch((err) => {})
+            .finally(() => {
+              $this.loading = false;
+            });
+        },
+        onClose: function () {
+          location.reload();
+        },
+      });
+      handler.openIframe();
     },
   },
   mounted() {

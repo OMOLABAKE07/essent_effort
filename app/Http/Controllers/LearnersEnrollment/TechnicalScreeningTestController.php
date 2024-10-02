@@ -30,6 +30,17 @@ use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Color;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Protection;
+use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
+
+
 
 class TechnicalScreeningTestController extends Controller
 {
@@ -44,6 +55,158 @@ class TechnicalScreeningTestController extends Controller
     {
         return Inertia::render("LearnersEnrollment/TechnicalScreeningTest/Admin/Setup/Index");
     }
+
+
+    public function download_ce_score_upload(Request $request)
+    {
+        try {
+
+            $admission_id = $request->admission_id;
+            $school_id = $request->school_id;
+
+            $cs_student_score_list = DB::select("SELECT u.fname AS 'First Name', u.mname AS 'Middle Name', u.lname AS 'Last Name', 
+                                                sc.form_number AS 'Form Number', sc.ce_score AS 'CE Score'
+                                                FROM screening_test_applicants sc 
+                                                JOIN users u ON u.id = sc.user_id 
+                                                JOIN schools sch ON sch.id = sc.admitted_school_id 
+                                                WHERE sc.admission_id = ? AND  sc.admitted_school_id  = ? AND sc.ce_score IS NULL", [$admission_id, $school_id]);
+
+
+
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+
+            // Setting metadata
+            $spreadsheet->getProperties()
+                ->setCreator('OGUNMOEST Ce Score Upload')
+                ->setLastModifiedBy("Administrator")
+                ->setTitle("CE Score Upload List")
+                ->setDescription("This sheet allows uploading CE Scores for students.")
+                ->setKeywords("ce score upload")
+                ->setCategory("Uploadable CE Score format");
+
+            // Setting column headers
+            $sheet->setCellValue('A1', 'S/N');
+            $sheet->setCellValue('B1', 'First Name');
+            $sheet->setCellValue('C1', 'Middle Name');
+            $sheet->setCellValue('D1', 'Last Name');
+            $sheet->setCellValue('E1', 'Form Number');
+            $sheet->setCellValue('F1', 'CE Score');
+
+            // Adjusting column widths
+            $sheet->getColumnDimension('A')->setWidth(5);
+            $sheet->getColumnDimension('B')->setWidth(20);
+            $sheet->getColumnDimension('C')->setWidth(20);
+            $sheet->getColumnDimension('D')->setWidth(20);
+            $sheet->getColumnDimension('E')->setWidth(20);
+            $sheet->getColumnDimension('F')->setWidth(15);
+
+            // Adding data from the query
+            $row = 2;  // Start from row 2 to leave space for the headers
+            $serialNumber = 1;
+            foreach ($cs_student_score_list as $student) {
+                $sheet->setCellValue('A' . $row, $serialNumber);
+                $sheet->setCellValue('B' . $row, $student->{"First Name"});
+                $sheet->setCellValue('C' . $row, $student->{"Middle Name"});
+                $sheet->setCellValue('D' . $row, $student->{"Last Name"});
+                $sheet->setCellValue('E' . $row, $student->{"Form Number"});
+                $sheet->setCellValue('F' . $row, $student->{"CE Score"} ?? '');
+                $row++;
+                $serialNumber++;
+            }
+
+            // Data validation for CE Score column (F)
+            $validation = $spreadsheet->getActiveSheet()->getCell('F2')->getDataValidation();
+            $validation->setType(DataValidation::TYPE_WHOLE);
+            $validation->setOperator(DataValidation::OPERATOR_BETWEEN);
+            $validation->setFormula1(0);
+            $validation->setFormula2(100);
+            $validation->setShowErrorMessage(true);
+            $validation->setErrorTitle('Invalid input');
+            $validation->setError('Please enter a number between 0 and 100.');
+            $validation->setShowInputMessage(true);
+            $validation->setPromptTitle('CE Score');
+            $validation->setPrompt('Please enter a numeric score.');
+
+            // Apply validation to the CE Score column
+            for ($i = 2; $i <= $row - 1; $i++) {
+                $sheet->getCell('F' . $i)->setDataValidation(clone $validation);
+            }
+
+            // Protecting the sheet
+            $sheet->getProtection()->setSheet(true);
+            $sheet->getProtection()->setPassword('your_password'); // Set a password for protection
+            $sheet->getProtection()->setSheet(true);
+
+            // Unlock the CE Score column for editing
+            for ($i = 2; $i <= $row - 1; $i++) {
+                $sheet->getCell('F' . $i)->getStyle()->getProtection()->setLocked(Protection::PROTECTION_UNPROTECTED);
+            }
+
+            $writer = new Xlsx($spreadsheet);
+
+            // Setting headers for file download
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-Disposition: attachment; filename="ce_score_upload.xlsx"');
+            header('Cache-Control: max-age=0');
+
+            if (ob_get_contents()) {
+                ob_end_clean();
+            }
+
+            // Returning the file to the browser for download
+            return $writer->save('php://output');
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+    }
+
+
+    public function upload_ce_score(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:xlsx,xls',
+        ]);
+
+        try {
+            $filePath = $request->file('file')->getPathName();
+            $inputFileType = \PhpOffice\PhpSpreadsheet\IOFactory::identify($filePath);
+            $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader($inputFileType);
+            $reader->setReadDataOnly(true);
+
+            $spreadsheet = $reader->load($filePath);
+            $sheet = $spreadsheet->getActiveSheet();
+
+            $highestRow = $sheet->getHighestRow();
+
+            for ($row = 2; $row <= $highestRow; $row++) {
+                $form_number = (string) $sheet->getCellByColumnAndRow(5, $row)->getValue();
+
+                $ce_score = (float) $sheet->getCellByColumnAndRow(6, $row)->getValue();
+
+                if (!empty($form_number) && is_numeric($ce_score)) {
+
+                    DB::table('screening_test_applicants')
+                        ->join('users', 'users.id', '=', 'screening_test_applicants.user_id')
+                        ->join('schools', 'schools.id', '=', 'screening_test_applicants.admitted_school_id')
+                        ->where('screening_test_applicants.form_number', $form_number)
+                        ->where('screening_test_applicants.admission_id', $request->admission_id)
+                        ->where('schools.id', $request->school_id)
+                        ->update(['screening_test_applicants.ce_score' => $ce_score]);
+                }
+            }
+
+            return response()->json(['success' => 'CE Scores uploaded successfully!']);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Error uploading CE scores: ' . $e->getMessage()], 500);
+        }
+    }
+
+
+
+
+
+
 
 
     /**
@@ -77,15 +240,17 @@ class TechnicalScreeningTestController extends Controller
 
     public function map_tech_school_to_subject(Request $request)
     {
+
         $school_id =  $request->school_id;
+        TechnicalSchoolSubjectMapping::where('school_id', $school_id)->delete();
+
         if (is_array($request->subjectIds)) {
+
             foreach ($request->subjectIds as $subject_id) {
-                TechnicalSchoolSubjectMapping::updateOrCreate(
-                    [
-                        'school_id' => $school_id,
-                        'subject_id' => $subject_id,
-                    ]
-                );
+                TechnicalSchoolSubjectMapping::create([
+                    'school_id' => $school_id,
+                    'subject_id' => $subject_id,
+                ]);
             }
             return true;
         } else {
@@ -378,7 +543,8 @@ class TechnicalScreeningTestController extends Controller
     public function getAllPaginatedAdmissions(Request $request, $fetch_type = 'paginated')
     {
         $admission = Admission::with([
-            'payment_schedule', 'admission_payments.payment_schedule.payment_name',
+            'payment_schedule',
+            'admission_payments.payment_schedule.payment_name',
             'admission_payments.payment_schedule.payment_revenue',
             'admission_payments.payment_schedule.payment_gateway'
         ])
@@ -713,12 +879,12 @@ class TechnicalScreeningTestController extends Controller
             ->where('session_term_id', $active_session->id)
             ->where('users.userid', $learner_id)->first();
 
-        if (($student && $student->classes_id != 13) &&  ($student && $student->classes_id != 16)) {
+        if (($student && $student->classes_id != 13) && ($student && $student->classes_id != 14) &&  ($student && $student->classes_id != 15) && ($student && $student->classes_id != 16)) {
             return response()->json(['status' => false, 'message' => " Learner {$student->userid} not in JSS3/SSS3 (Active term)"]);
             // return response()->json(['status' => false, 'message' => "The Learner {$student->userid} is not curretly in Primary 6 "]);
         }
 
-        if ($student && $student->id == '13' || $student && $student->id == '16') {
+        if ($student && $student->id == '13' || $student && $student->id == '14' || $student && $student->id == '15' || $student && $student->id == '16') {
             return response()->json(['status' => true, 'data' => $student]);
         }
 
@@ -763,6 +929,8 @@ class TechnicalScreeningTestController extends Controller
                         $tvet_admission_scholarship = TechnicalScreeningAdmissionScholarship::create([
                             'tvet_applicant_id' => $applicant->id
                         ]);
+
+
 
                         return response()->json(['status' => true, 'message' => "Application Created"]);
                     } else {
@@ -1062,27 +1230,95 @@ class TechnicalScreeningTestController extends Controller
                 $updateData = [];
 
                 $fields = [
-                    'org_kind', 'transport_mean', 'commute_time_not_boarding', 'had_scholarship', 'repeated_class',
-                    'marital_status', 'has_children', 'religion', 'speaking_difficulty', 'seeing_difficulty',
-                    'hearing_difficulty', 'walking_difficulty', 'remembering_difficulty', 'other_physical_difficulty',
-                    'after_school_activity', 'party_with_peers', 'meet_friends', 'community_center', 'religious_center',
-                    'visit_opposite_sex', 'short_term_goal', 'long_term_goal', 'plan_for_goal', 'proud_of_goal',
-                    'prioritize_goal', 'goal_good_for_success', 'goal_good_for_family', 'job_at_25', 'expect_job',
-                    'desired_education', 'expect_education', 'men_work_for_pay', 'girls_as_smart_as_boys', 'mother_tolerate_violence',
-                    'encourage_boys_university', 'girl_sports', 'boys_school_performance', 'women_disagree_with_husband',
-                    'boys_better_leaders', 'father_share_housework', 'solve_problems_immediately', 'get_involved',
-                    'take_action', 'reach_goal_quickly', 'make_ideas_reality', 'seek_learning', 'improve_skills',
-                    'improve_personal_professional', 'respond_to_feedback', 'learn_from_successful', 'manage_anger',
-                    'compromise_disagreements', 'listen_views', 'think_consequences', 'solve_disagreements',
-                    'find_solutions', 'problem_solving', 'relationship_improvement', 'live_with_biological_parent',
-                    'biological_father_live_in_household', 'biological_father_alive', 'educational_level_biological_father',
-                    'industry_of_occupation_father', 'biological_mother_live_in_household', 'biological_mother_alive',
-                    'educational_level_biological_mother', 'industry_of_occupation_mother', 'access_to_a_mobile_phone',
-                    'access_to_internet', 'bank_account_in_your_name', 'hear_about_ogstep_tvet_scholarship',
-                    'support_first_name', 'support_last_name', 'support_phone_number', 'support_address',
-                    'guardian_name', 'applicant_name', 'gurdian_relationship', 'gurdian_phone_no', 'age_at_last_birthday',
-                    'child_count', 'sister_count', 'brother_count', 'ethnic', 'attestation', 'support_attestation',
-                    'scholarship_year', 'how_access_to_internet', 'phone_to_use'
+                    'org_kind',
+                    'transport_mean',
+                    'commute_time_not_boarding',
+                    'had_scholarship',
+                    'repeated_class',
+                    'marital_status',
+                    'has_children',
+                    'religion',
+                    'speaking_difficulty',
+                    'seeing_difficulty',
+                    'hearing_difficulty',
+                    'walking_difficulty',
+                    'remembering_difficulty',
+                    'other_physical_difficulty',
+                    'after_school_activity',
+                    'party_with_peers',
+                    'meet_friends',
+                    'community_center',
+                    'religious_center',
+                    'visit_opposite_sex',
+                    'short_term_goal',
+                    'long_term_goal',
+                    'plan_for_goal',
+                    'proud_of_goal',
+                    'prioritize_goal',
+                    'goal_good_for_success',
+                    'goal_good_for_family',
+                    'job_at_25',
+                    'expect_job',
+                    'desired_education',
+                    'expect_education',
+                    'men_work_for_pay',
+                    'girls_as_smart_as_boys',
+                    'mother_tolerate_violence',
+                    'encourage_boys_university',
+                    'girl_sports',
+                    'boys_school_performance',
+                    'women_disagree_with_husband',
+                    'boys_better_leaders',
+                    'father_share_housework',
+                    'solve_problems_immediately',
+                    'get_involved',
+                    'take_action',
+                    'reach_goal_quickly',
+                    'make_ideas_reality',
+                    'seek_learning',
+                    'improve_skills',
+                    'improve_personal_professional',
+                    'respond_to_feedback',
+                    'learn_from_successful',
+                    'manage_anger',
+                    'compromise_disagreements',
+                    'listen_views',
+                    'think_consequences',
+                    'solve_disagreements',
+                    'find_solutions',
+                    'problem_solving',
+                    'relationship_improvement',
+                    'live_with_biological_parent',
+                    'biological_father_live_in_household',
+                    'biological_father_alive',
+                    'educational_level_biological_father',
+                    'industry_of_occupation_father',
+                    'biological_mother_live_in_household',
+                    'biological_mother_alive',
+                    'educational_level_biological_mother',
+                    'industry_of_occupation_mother',
+                    'access_to_a_mobile_phone',
+                    'access_to_internet',
+                    'bank_account_in_your_name',
+                    'hear_about_ogstep_tvet_scholarship',
+                    'support_first_name',
+                    'support_last_name',
+                    'support_phone_number',
+                    'support_address',
+                    'guardian_name',
+                    'applicant_name',
+                    'gurdian_relationship',
+                    'gurdian_phone_no',
+                    'age_at_last_birthday',
+                    'child_count',
+                    'sister_count',
+                    'brother_count',
+                    'ethnic',
+                    'attestation',
+                    'support_attestation',
+                    'scholarship_year',
+                    'how_access_to_internet',
+                    'phone_to_use'
                 ];
 
                 foreach ($fields as $field) {
@@ -1112,6 +1348,8 @@ class TechnicalScreeningTestController extends Controller
                     $url = $data['signature'];
                     $path = parse_url($url, PHP_URL_PATH);
                     $relativePath = str_replace('/storage/', '', $path);
+
+
 
                     if (Storage::exists('public/' . $relativePath)) {
                         Storage::delete('public/' . $relativePath);
@@ -1201,94 +1439,94 @@ class TechnicalScreeningTestController extends Controller
     public function printAdmissionLetter(Request $request, $applicant_id)
     {
 
-        $applicant = ScreeningTestApplicant::with(['user', 'school_choice_one', 'school_choice_two', 'school_choice_three', 'admitted_school', 'prev_school', 'admission', 'prev_school_lga'])
+        $applicant = ScreeningTestApplicant::with(['user', 'school_choice_one', 'school_choice_two', 'school_choice_three', 'admitted_school', 'prev_school', 'admission', 'prev_school_lga', 'trade'])
             ->where('id', $applicant_id)->firstOrFail();
         //if Authenticated user is a student ensure that the application belong to the user
-        if ($request->user()->user_type_id == 4 && $applicant->user_id != $request->user()->id) {
-            return abort(403, 'You are not autorize to access this resource');
-        }
+        // if ($request->user()->user_type_id == 4 && $applicant->user_id != $request->user()->id) {
+        //     return abort(403, 'You are not autorize to access this resource');
+        // }
 
-        if ($applicant->form_approve_status != 'approved') {
-            // return response()->json(['status' => false, 'message' => '']);
-            return abort(403, 'Sorry action can not be completed. Your application is yet to be approved by the ministry. Kindly contact the ministry with the copy of your application from and last school result');
-        }
+        // if ($applicant->form_approve_status != 'approved') {
+        //     // return response()->json(['status' => false, 'message' => '']);
+        //     return abort(403, 'Sorry action can not be completed. Your application is yet to be approved by the ministry. Kindly contact the ministry with the copy of your application from and last school result');
+        // }
 
-        if ($applicant->admitted_school_id < 1) {
-            return abort(403, ' You are not admitted');
-        }
+        // if ($applicant->admitted_school_id < 1) {
+        //     return abort(403, ' You are not admitted');
+        // }
 
-        $admission_payment = AdmissionPayment::where('admission_id', $applicant->admission_id)
-            ->join('payment_schedules', 'payment_schedules.id', 'admission_payments.payment_schedule_id')
-            ->join('payment_names', 'payment_names.id', 'payment_schedules.payment_name_id')
-            ->where('payment_names.code', 'scr_tech_fee')
-            ->first();
+        // $admission_payment = AdmissionPayment::where('admission_id', $applicant->admission_id)
+        //     ->join('payment_schedules', 'payment_schedules.id', 'admission_payments.payment_schedule_id')
+        //     ->join('payment_names', 'payment_names.id', 'payment_schedules.payment_name_id')
+        //     ->where('payment_names.code', 'scr_tech_fee')
+        //     ->first();
 
-        if (empty($admission_payment)) {
-            return response()->json(['message' => "Admssion Payment Tech Fee not set"], 500);
-        }
-
-
+        // if (empty($admission_payment)) {
+        //     return response()->json(['message' => "Admssion Payment Tech Fee not set"], 500);
+        // }
 
 
-        $transaction = NewTransaction::where([
-            'status' => 'approved',
-            'payment_schedule_id' => $admission_payment->payment_schedule_id,
-            'paid_for' => $applicant->user_id
-        ])->first();
-
-        if (empty($transaction)) {
-
-            #create a record in the transaction table
-            $batch_id = Str::random(12) . time();
-            $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $admission_payment->payment_schedule_id)->first()->toArray();
 
 
-            $transaction_reference_id = Str::random(12) . time();
+        // $transaction = NewTransaction::where([
+        //     'status' => 'approved',
+        //     'payment_schedule_id' => $admission_payment->payment_schedule_id,
+        //     'paid_for' => $applicant->user_id
+        // ])->first();
 
-            NewTransaction::create([
-                'transaction_reference_id' => $transaction_reference_id,
-                'user_id' => Auth::id(),
-                'paid_for' => Auth::id(),
-                'expected_amount' => $payment_schedule['amount'],
-                'transaction_date' => Carbon::now(),
-                'batch_id' => $batch_id,
-                'payment_schedule_id' => $admission_payment->payment_schedule_id
-            ]);
-            $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
+        // if (empty($transaction)) {
 
-            $data = [];
-            $data['request_id'] =  $batch_id;
-            $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
-            $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
-            $data['customer_id'] = Auth::user()->id;
-            $data['amount'] = $payment_schedule['amount'];
-            $data['customer_fname'] = Auth::user()->fname;
-            $data['customer_lname'] = Auth::user()->lname;
-            $data['pay_type'] = $payment_schedule['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
-            $data['public_key'] = $payment_schedule['payment_gateway']['public_key'];
-            $data['private_key'] = $payment_schedule['payment_gateway']['private_key'];
-            $data['schedule'] = $payment_schedule;
-            $data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
-            $data['fee_bearer'] = 'merchant';
-            $data['school_rev_code'] = $payment_schedule['payment_revenue']['revenue_code'];
-            $data['school_key'] = $payment_schedule['payment_gateway']['merchant_id'];
-            $data['application_id'] = $request->id;
-            $data['callback_url'] = config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback";
-            $data['hash_type'] = 'sha256';
-            $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
+        //     #create a record in the transaction table
+        //     $batch_id = Str::random(12) . time();
+        //     $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $admission_payment->payment_schedule_id)->first()->toArray();
 
 
-            $data['hash_string'] = "request_id={$data['request_id']}"
-                . "&callback_url={$data['callback_url']}"
-                . "&customer_email={$data['customer_email']}"
-                . "&customer_phone={$data['customer_email']}"
-                . "&customer_first_name={$data['customer_fname']}"
-                . "&customer_first_name={$data['customer_lname']}"
-                . "&public-key={$data['public_key']}";
-            $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
-            return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
-            dd('Student is yet to pay for result!!!');
-        }
+        //     $transaction_reference_id = Str::random(12) . time();
+
+        //     NewTransaction::create([
+        //         'transaction_reference_id' => $transaction_reference_id,
+        //         'user_id' => Auth::id(),
+        //         'paid_for' => Auth::id(),
+        //         'expected_amount' => $payment_schedule['amount'],
+        //         'transaction_date' => Carbon::now(),
+        //         'batch_id' => $batch_id,
+        //         'payment_schedule_id' => $admission_payment->payment_schedule_id
+        //     ]);
+        //     $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
+
+        //     $data = [];
+        //     $data['request_id'] =  $batch_id;
+        //     $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
+        //     $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
+        //     $data['customer_id'] = Auth::user()->id;
+        //     $data['amount'] = $payment_schedule['amount'];
+        //     $data['customer_fname'] = Auth::user()->fname;
+        //     $data['customer_lname'] = Auth::user()->lname;
+        //     $data['pay_type'] = $payment_schedule['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
+        //     $data['public_key'] = $payment_schedule['payment_gateway']['public_key'];
+        //     $data['private_key'] = $payment_schedule['payment_gateway']['private_key'];
+        //     $data['schedule'] = $payment_schedule;
+        //     $data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
+        //     $data['fee_bearer'] = 'merchant';
+        //     $data['school_rev_code'] = $payment_schedule['payment_revenue']['revenue_code'];
+        //     $data['school_key'] = $payment_schedule['payment_gateway']['merchant_id'];
+        //     $data['application_id'] = $request->id;
+        //     $data['callback_url'] = config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback";
+        //     $data['hash_type'] = 'sha256';
+        //     $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
+
+
+        //     $data['hash_string'] = "request_id={$data['request_id']}"
+        //         . "&callback_url={$data['callback_url']}"
+        //         . "&customer_email={$data['customer_email']}"
+        //         . "&customer_phone={$data['customer_email']}"
+        //         . "&customer_first_name={$data['customer_fname']}"
+        //         . "&customer_first_name={$data['customer_lname']}"
+        //         . "&public-key={$data['public_key']}";
+        //     $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+        //     return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
+        //     dd('Student is yet to pay for result!!!');
+        // }
 
 
 
@@ -1296,9 +1534,8 @@ class TechnicalScreeningTestController extends Controller
         $applicant->formatted_date = Carbon::parse($applicant->exam_date_and_time)->format('l, jS F, Y');
         // dd()
         $data = ['applicant' => $applicant];
-
-        $pdf = PDF::loadView('ce_admission_letter', $data);
-        return $pdf->stream("{$applicant->form_number} ce_admission_letter.pdf");
+        $pdf = PDF::loadView('tvet_admission_letter', $data);
+        return $pdf->stream("{$applicant->form_number} tvet_admission_letter.pdf");
     }
 
 
@@ -1313,10 +1550,14 @@ class TechnicalScreeningTestController extends Controller
     {
 
         $applicant = ScreeningTestApplicant::with([
-            'user', 'school_choice_one',
-            'school_choice_two', 'school_choice_three',
-            'admitted_school', 'prev_school',
-            'admission', 'prev_school_lga'
+            'user',
+            'school_choice_one',
+            'school_choice_two',
+            'school_choice_three',
+            'admitted_school',
+            'prev_school',
+            'admission',
+            'prev_school_lga'
         ])->where('id', $applicant_id)->firstOrFail();
 
 
@@ -1537,6 +1778,11 @@ class TechnicalScreeningTestController extends Controller
         $applicant->form_approve_status = 'approved';
         $applicant->save();
 
+        $messg = auth()->user()->fname . " " . auth()->user()->mname . " " . auth()->user()->lname .
+            " approved the application for " . $applicant->fname . ' ' . $applicant->mname . ' ' . $applicant->lname;
+
+        activity()->log($messg);
+
 
         return response()->json(['status' => true, 'data' => $applicant]);
     }
@@ -1560,6 +1806,15 @@ class TechnicalScreeningTestController extends Controller
 
         $applicant->user_id = $request->user_id;
         $applicant->save();
+
+        $old_user = $applicant->user;
+        $new_user = User::find($request->user_id);
+
+        $messg = auth()->user()->fname . " " . auth()->user()->mname . " " . auth()->user()->lname .
+            " merged the student from " . $old_user->fname . ' ' . $old_user->mname . ' ' . $old_user->lname .
+            " to " . $new_user->fname . ' ' . $new_user->mname . ' ' . $new_user->lname;
+
+        activity()->log($messg);
 
         return response()->json(['status' => true, 'data' => $applicant]);
     }
@@ -1593,5 +1848,48 @@ class TechnicalScreeningTestController extends Controller
 
 
         return response()->json(['status' => true, 'data' => $data[0]]);
+    }
+
+    public function getDuplicateApplicantsforScreeningTest(Request $request)
+    {
+        $subQuery = DB::table('screening_test_applicants')
+            ->select('form_number')
+            ->groupBy('form_number')
+            ->havingRaw('COUNT(*) > 1');
+
+        $uniqueApplicants = ScreeningTestApplicant::select('id', 'form_number')
+            ->whereIn('form_number', $subQuery)
+            ->where('admission_id', 27)
+            ->groupBy('form_number')
+            ->get();
+
+
+        DB::beginTransaction();
+        try {
+            foreach ($uniqueApplicants as $value) {
+                $adm = Admission::where('id', 27)->first();
+                $app_num = $adm->app_counter + 1;
+                $newApplicantNumber = 'ST_' . explode('/', $adm->session->session_name)[1] . '_' . $adm->id . '_' . str_pad($app_num, 7, '0', STR_PAD_LEFT);
+                $existedApplicant = ScreeningTestApplicant::where('form_number',  $newApplicantNumber)->first();
+
+                if (is_null($existedApplicant)) {
+                    ScreeningTestApplicant::where('id', $value->id)->update([
+                        'old_form_number' => $value->form_number,
+                        'form_number' => $newApplicantNumber,
+                        'form_submit_status' => 'submitted',
+                    ]);
+                }
+
+
+                $adm->app_counter = $app_num;
+                $adm->save();
+            }
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+        return $uniqueApplicants;
     }
 }

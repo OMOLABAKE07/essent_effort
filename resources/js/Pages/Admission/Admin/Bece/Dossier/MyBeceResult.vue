@@ -240,11 +240,11 @@ export default {
   },
   props: ["learner_id"],
   methods: {
-    closeMe() {
-      this.my_modal.hide("print-bece-dossier");
-    },
+    // closeMe() {
+    //   this.my_modal.hide("print-bece-dossier");
+    // },
     closeMeTwo() {
-      this.my_modal.hide("bece-transaction-history");
+      this.$bvModal.hide("print-bece-dossier");
     },
     preview_bece_result(filters = null) {
       let learner_id = this.learner_id
@@ -299,7 +299,8 @@ export default {
           bece_id: this.applicant_no,
         })
         .then((res) => {
-          this.payWithAutocredit(res.data, this);
+          // this.payWithAutocredit(res.data, this);
+          this.makeSkoolPayPayment(res.data);
         })
         .catch((err) => {
           // this.$swal("Error", err.response.data.message, "error");
@@ -418,6 +419,16 @@ export default {
   computed: {},
   mounted() {
     this.preview_bece_result();
+
+    eventBus.$on('PaymentSuccessful', () => {
+      toastr["success"]("Payment Successful", "Success");
+      this.closeMeTwo()
+      this.preview_bece_result();
+    })
+
+    eventBus.$on('PaymentFailed', () => {
+      this.$swal("Error", "Payment not Successful", "error");
+    })
   },
   layout: (h, page) => h(Main, [page]),
 };
