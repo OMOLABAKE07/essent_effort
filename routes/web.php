@@ -135,6 +135,7 @@ use App\Http\Controllers\DigitalContent\DigitalContentController;
 use App\Http\Controllers\DigitalContent\DigitalContentCreatorController;
 use App\Http\Controllers\DigitalContent\DigitalCoordinatorReviewerController;
 use App\Http\Controllers\DigitalContent\UploadReportController;
+use App\Http\Controllers\FlagShip\FlagShipController;
 use App\Http\Controllers\LinManager\LinManagerController;
 use App\Http\Controllers\NewTransferController;
 use App\Http\Controllers\OgunTeachController;
@@ -343,6 +344,20 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
     Route::post('/excel-download-moest-list', [HomeController::class, 'downloadExcelMoestList'])->name('downloadExcelMoestList');
     Route::post('/excel-download-bece-list', [HomeController::class, 'becedownloadExcelList'])->name('becedownloadExcelList');
     Route::get('/get-bece-list', [HomeController::class, 'getBeceDownloadAdmission'])->name('getBeceDownloadAdmission');
+
+
+    /*
+    |----------------------------------------------------
+    |   FLAGSHIP ROUTE
+    |----------------------------------------------------
+    */
+    Route::prefix('/flagship')->name('flagship.')->group(function () {
+
+        Route::prefix('/admin')->name('admin.')->group(function () {
+            Route::get('/', [FlagShipController::class, 'Index'])->name('index');
+            Route::post('/get_flagship_schools', [FlagShipController::class, 'getFlagShipSchool'])->name('get_flagship_schools');
+        });
+    });
 
 
     /*
