@@ -77,7 +77,7 @@
                                 line-height: 20px;
                                 border-right: 1px solid #000; 
                               " class="assessment">
-                                {{ Number((Number(totalCorrectAnswerSum) / SumtotalExpectedMark) * 100) }}%
+                                {{ Number((Number(totalCorrectAnswerSum) / SumtotalExpectedMark) * 100).toFixed(1) }}%
                                 <p style="font-size: 10px;">Score</p>
                               </div>
                             </div>
@@ -391,10 +391,12 @@
           }
   
           // If you reach here, it means no different lesson was found
-          alert("You have completed all lessons.");
+          this.$swal(
+            "You have completed all quizzes set for your class.");
         } else {
           // You've reached the last lesson
-          alert("You have completed all lessons.");
+          this.$swal(
+            "You have completed all quizzes set for your class.");
         }
       },
   

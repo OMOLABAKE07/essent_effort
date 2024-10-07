@@ -257,30 +257,30 @@ class ResultBroadsheetController extends Controller
 		$check_term = SessionTerm::where(['id' => $session_term_id])->first();
 
 
-		 $subject_group = DB::table('subject_groups')->select('*')->where('programme_id', $prog_id)->get();
+		$subject_group = DB::table('subject_groups')->select('*')->where('programme_id', $prog_id)->get();
 
-        $marks = DB::table('result_marks_configurations as rm')
-                            ->join('divisions as d', 'rm.division_id', '=', 'd.id')
-                            ->join('programmes as prog', 'prog.division_id', '=', 'd.id')
-                            ->where(['rm.session_term_id' => $session_term_id, 'prog.id' => $prog_id])->first();
+		$marks = DB::table('result_marks_configurations as rm')
+			->join('divisions as d', 'rm.division_id', '=', 'd.id')
+			->join('programmes as prog', 'prog.division_id', '=', 'd.id')
+			->where(['rm.session_term_id' => $session_term_id, 'prog.id' => $prog_id])->first();
 
-        $subject_id_group_array= [];
-        $total_group_point = 0;
-        $total_group_unit = 0;
-        if(count($subject_group) > 0){
-            foreach($subject_group as $sub) {
-                $subject_ids = json_decode($sub->subject_id, true);
-                foreach ($subject_ids as $key) {
-                    array_push($subject_id_group_array, $key);
-                }
-                $total_group_point += $sub->unit * $marks->max_point;
-                $total_group_unit += $sub->unit;
-            }
-        }
+		$subject_id_group_array = [];
+		$total_group_point = 0;
+		$total_group_unit = 0;
+		if (count($subject_group) > 0) {
+			foreach ($subject_group as $sub) {
+				$subject_ids = json_decode($sub->subject_id, true);
+				foreach ($subject_ids as $key) {
+					array_push($subject_id_group_array, $key);
+				}
+				$total_group_point += $sub->unit * $marks->max_point;
+				$total_group_unit += $sub->unit;
+			}
+		}
 
 
 		$where = "";
-       
+
 		$division_id = Programme::where('id', $prog_id)->first()->division_id;
 		$school_info = School::where('id', $school_id)->without(['schoolType'])->first();
 		$c_prog_query = ClassProgramme::join('class_descriptions as cd', 'class_programmes.id', 'cd.class_programme_id')
@@ -297,7 +297,7 @@ class ResultBroadsheetController extends Controller
 
 		$class_prog = $c_prog_query->first();
 
-  
+
 
 		//Get unsubmited result
 		$unsubmiteedResult = DB::select("SELECT st.id, st.teacher_submit, s.subject_code, s.subject_name, c.name AS class_name, cd.name AS arm_name, COUNT(cr.id)
@@ -342,16 +342,23 @@ class ResultBroadsheetController extends Controller
 			])
 			->whereNotIn('school_programme_subjects.subject_id', $subject_id_group_array)
 			->get();
-			 //  Get School Programme Subject groups
-			 $school_group_subjects = SubjectGroup::select('name as subject_name', 'id as group_id', 'id as curriculum_id',
-			 'programme_id', 'status', 'unit', 'pass_mark')
-				->where('programme_id', $prog_id)->get();
-				
-				if (count($school_group_subjects) > 0) {
-					$merged = $school_programme_subjects->push(...$school_group_subjects);
-					} else {
-					$merged = $school_programme_subjects;
-					}
+		//  Get School Programme Subject groups
+		$school_group_subjects = SubjectGroup::select(
+			'name as subject_name',
+			'id as group_id',
+			'id as curriculum_id',
+			'programme_id',
+			'status',
+			'unit',
+			'pass_mark'
+		)
+			->where('programme_id', $prog_id)->get();
+
+		if (count($school_group_subjects) > 0) {
+			$merged = $school_programme_subjects->push(...$school_group_subjects);
+		} else {
+			$merged = $school_programme_subjects;
+		}
 
 		$sub = $merged->map(function ($item, $key) use ($marks) {
 			$item['obtainable_ca'] = $marks->ca_max_score;
@@ -362,7 +369,7 @@ class ResultBroadsheetController extends Controller
 		});
 		//Get session Term name
 		$session = SessionTerm::where('id', $session_term_id)->first();
-   
+
 		//Get All registration for the selected class in the school
 		$reg_query = Registration::without(['school', 'session_term'])->with(['subjects', 'attendanceAffectivePsychomotor'])->with('user', function ($query) {
 			return $query->orderBy('lname', 'asc');
@@ -395,7 +402,7 @@ class ResultBroadsheetController extends Controller
 		$reg = [];
 		//Loop through thr registration to get student details
 		foreach ($registrations as $reg_key => $registration) {
-		    
+
 			$next_class_school =  $this->getNextClassSchoolId($registration->class_school_id, $prog_id);
 			$reg[$reg_key]['next_class_school_id'] = $next_class_school;
 			$reg[$reg_key]['id'] =  $registration->id;
@@ -416,125 +423,127 @@ class ResultBroadsheetController extends Controller
 
 			$result = [];
 			$sum_of_all_score = 0;
-            $sum_of_all_term_score = 0;
-            $sum_of_all_group_score = 0;
-            $sum_of_all_term_group_score = 0;
-            $total_point = 0;
-            $total_unit = 0;
-            $total_obtained_point = 0;
-            $all_term_total_obtained_point = 0;
-            $total_group_obtained_point = 0;
-            $all_term_total_group_obtained_point = 0;
-            $obtained_group_score = 0;
-            $all_term_obtained_group_score = 0;
-            $obtainable_group_score = 0;
-		
+			$sum_of_all_term_score = 0;
+			$sum_of_all_group_score = 0;
+			$sum_of_all_term_group_score = 0;
+			$total_point = 0;
+			$total_unit = 0;
+			$total_obtained_point = 0;
+			$all_term_total_obtained_point = 0;
+			$total_group_obtained_point = 0;
+			$all_term_total_group_obtained_point = 0;
+			$obtained_group_score = 0;
+			$all_term_obtained_group_score = 0;
+			$obtainable_group_score = 0;
 
-			foreach($merged as $sub_key => $sch_prog_subj){
-			$result[$sub_key] = array(
-				'subject_id' => $sch_prog_subj->subject_id,
-				'subject_code' => $sch_prog_subj->subject_code?$sch_prog_subj->subject_code: explode(' ', $sch_prog_subj->subject_name)[0],
-				'subject_name' => $sch_prog_subj->subject_name,
-				'score' => array(
-					'course_reg_id' =>  '-',
-					'ca_total' =>  '-',
-					'exam_score' => '-',
-					'overall_total' =>  '-',
-					'arm_pos' =>  '-',
-					'class_pos' =>  '-',
-					'submit_status' =>  '-',
-					'spa_approval' =>  '-',
-					'principal_approval' =>  '-',
-					'grade' =>  '-',
-					'first_term_score' => '-',
-					'second_term_score' => '-',
-					'third_term_score' => '-',
-					'all_term_total' => '-'
-				)
 
-			);
-		   
-		   
-			$score = [];
-			$group_score = [];
-			//  get subject group results and format it into array to be presented
-			$subject_group_res = SubjectGroupResult::join('subject_groups as sgrp', 'sgrp.id', 'subject_group_results.subject_group_id')
-									->select('subject_group_results.*', 'sgrp.unit', 'sgrp.pass_mark')
-									->where(['subject_group_results.reg_id' => $registration->id,
-									'subject_group_results.subject_group_id' => $sch_prog_subj->group_id])
-									->get();
+			foreach ($merged as $sub_key => $sch_prog_subj) {
+				$result[$sub_key] = array(
+					'subject_id' => $sch_prog_subj->subject_id,
+					'subject_code' => $sch_prog_subj->subject_code ? $sch_prog_subj->subject_code : explode(' ', $sch_prog_subj->subject_name)[0],
+					'subject_name' => $sch_prog_subj->subject_name,
+					'score' => array(
+						'course_reg_id' =>  '-',
+						'ca_total' =>  '-',
+						'exam_score' => '-',
+						'overall_total' =>  '-',
+						'arm_pos' =>  '-',
+						'class_pos' =>  '-',
+						'submit_status' =>  '-',
+						'spa_approval' =>  '-',
+						'principal_approval' =>  '-',
+						'grade' =>  '-',
+						'first_term_score' => '-',
+						'second_term_score' => '-',
+						'third_term_score' => '-',
+						'all_term_total' => '-'
+					)
 
-			if(count($subject_group_res) > 0) {
-				foreach($subject_group_res as $subject_grp) {
-					$group_score = array(
-						'group_id' => $subject_grp ? $subject_grp->subject_group_id : '-',
-						'ca_total' => $subject_grp ?round($subject_grp->ca_total) : '',
-						'exam_score' => $subject_grp ? round($subject_grp->exam_score) : '-',
-						'overall_total' => $subject_grp ? round($subject_grp->overall_total) : '-',
-						'arm_pos' => $subject_grp ? $subject_grp->arm_pos : '-',
-						'class_pos' => $subject_grp ? $subject_grp->class_pos : '-',
-						'grade' => ($subject_grp && !is_null($subject_grp->overall_total)) ? getGrade(round($subject_grp->overall_total, 2), $division_id, $session_term_id, 'grade') : '-',
-						'first_term_score' => $subject_grp ? round($subject_grp->first_term_score) : '-',
-						'second_term_score' => $subject_grp ? round($subject_grp->second_term_score) : '-',
-						'third_term_score' => $subject_grp ? round($subject_grp->third_term_score) : '-',
-						'all_term_total' => $subject_grp ? round($subject_grp->overall_third_term_total) : '-',
-					);
-					$group_grade_point = ($subject_grp && !is_null($subject_grp->overall_total)) ? getGrade(round($subject_grp->overall_total, 2), $division_id, $session_term_id, 'point') : 0;
-					$total_group_obtained_point  = $subject_grp->unit * (int)$group_grade_point;
-					$result[$sub_key]['score'] = $group_score;
-					$sum_of_all_group_score += (int)$subject_grp->overall_total;
+				);
 
-					if($check_term->term_id == 3) {
-						$all_term_group_grade_point = ($subject_grp && !is_null($subject_grp->overall_third_term_total)) ? getGrade(round($subject_grp->overall_third_term_total, 2), $division_id, $session_term_id, 'point') : 0;
-						$all_term_total_group_obtained_point  = (int)$subject_grp->unit * (int)$all_term_group_grade_point;
-						$sum_of_all_term_group_score += (int)$subject_grp->overall_third_term_total;
+
+				$score = [];
+				$group_score = [];
+				//  get subject group results and format it into array to be presented
+				$subject_group_res = SubjectGroupResult::join('subject_groups as sgrp', 'sgrp.id', 'subject_group_results.subject_group_id')
+					->select('subject_group_results.*', 'sgrp.unit', 'sgrp.pass_mark')
+					->where([
+						'subject_group_results.reg_id' => $registration->id,
+						'subject_group_results.subject_group_id' => $sch_prog_subj->group_id
+					])
+					->get();
+
+				if (count($subject_group_res) > 0) {
+					foreach ($subject_group_res as $subject_grp) {
+						$group_score = array(
+							'group_id' => $subject_grp ? $subject_grp->subject_group_id : '-',
+							'ca_total' => $subject_grp ? round($subject_grp->ca_total) : '',
+							'exam_score' => $subject_grp ? round($subject_grp->exam_score) : '-',
+							'overall_total' => $subject_grp ? round($subject_grp->overall_total) : '-',
+							'arm_pos' => $subject_grp ? $subject_grp->arm_pos : '-',
+							'class_pos' => $subject_grp ? $subject_grp->class_pos : '-',
+							'grade' => ($subject_grp && !is_null($subject_grp->overall_total)) ? getGrade(round($subject_grp->overall_total, 2), $division_id, $session_term_id, 'grade') : '-',
+							'first_term_score' => $subject_grp ? round($subject_grp->first_term_score) : '-',
+							'second_term_score' => $subject_grp ? round($subject_grp->second_term_score) : '-',
+							'third_term_score' => $subject_grp ? round($subject_grp->third_term_score) : '-',
+							'all_term_total' => $subject_grp ? round($subject_grp->overall_third_term_total) : '-',
+						);
+						$group_grade_point = ($subject_grp && !is_null($subject_grp->overall_total)) ? getGrade(round($subject_grp->overall_total, 2), $division_id, $session_term_id, 'point') : 0;
+						$total_group_obtained_point  = $subject_grp->unit * (int)$group_grade_point;
+						$result[$sub_key]['score'] = $group_score;
+						$sum_of_all_group_score += (int)$subject_grp->overall_total;
+
+						if ($check_term->term_id == 3) {
+							$all_term_group_grade_point = ($subject_grp && !is_null($subject_grp->overall_third_term_total)) ? getGrade(round($subject_grp->overall_third_term_total, 2), $division_id, $session_term_id, 'point') : 0;
+							$all_term_total_group_obtained_point  = (int)$subject_grp->unit * (int)$all_term_group_grade_point;
+							$sum_of_all_term_group_score += (int)$subject_grp->overall_third_term_total;
+						}
+					}
+					$obtainable_group_score = round(($total_group_point / $total_group_unit), 2);
+					$obtained_group_score = round(($total_group_obtained_point / $total_group_unit), 2);
+					if ($check_term->term_id == 3) {
+						$all_term_obtained_group_score = round(($all_term_total_group_obtained_point / $total_group_unit), 2);
 					}
 				}
-				$obtainable_group_score = round(($total_group_point/$total_group_unit),2);
-				$obtained_group_score = round(($total_group_obtained_point/$total_group_unit),2);
-				if($check_term->term_id == 3) {
-					$all_term_obtained_group_score = round(($all_term_total_group_obtained_point/$total_group_unit),2);
-				}
-			}
 
-			//  loop through non group subject and format into arry for presentation
-			foreach($registration->subjects as $sub_reg){
-				if($sch_prog_subj->subject_id == $sub_reg->subject_id){
-					$score = array(
-						'course_reg_id' => $sub_reg->result ?  $sub_reg->result->course_reg_id : '-',
-						'ca_total' => $sub_reg->result ?  $sub_reg->result->ca_total : '-',
-						'exam_score' => $sub_reg->result ? $sub_reg->result->exam_score : '-',
-						'overall_total' => $sub_reg->result ? $sub_reg->result->overall_total : '-',
-						'arm_pos' => $sub_reg->result ? $sub_reg->result->arm_pos : '-',
-						'class_pos' => $sub_reg->result ? $sub_reg->result->class_pos : '-',
-						'submit_status' => $sub_reg->result ? $sub_reg->result->submit_status : '-',
-						'spa_approval' => $sub_reg->result ? $sub_reg->result->spa_approval : '-',
-						'principal_approval' => $sub_reg->result ? $sub_reg->result->principal_approval : '-',
-						'grade' => ($sub_reg->result && !is_null($sub_reg->result->overall_total)) ? getGrade(round($sub_reg->result->overall_total, 2), $division_id, $session_term_id, 'grade') : '-',
-						'first_term_score' => $sub_reg->result ? round($sub_reg->result->first_term_score) : '-',
-						'second_term_score' => $sub_reg->result ? round($sub_reg->result->second_term_score) : '-',
-						'third_term_score' => $sub_reg->result ? round($sub_reg->result->third_term_score) : '-',
-						'all_term_total' => $sub_reg->result ? round($sub_reg->result->overall_third_term_total) : '-',
-					);
-					$result[$sub_key]['score'] = $score;
-					$sum_of_all_score += is_numeric($score['overall_total']) ? $score['overall_total'] : 0;
+				//  loop through non group subject and format into arry for presentation
+				foreach ($registration->subjects as $sub_reg) {
+					if ($sch_prog_subj->subject_id == $sub_reg->subject_id) {
+						$score = array(
+							'course_reg_id' => $sub_reg->result ?  $sub_reg->result->course_reg_id : '-',
+							'ca_total' => $sub_reg->result ?  $sub_reg->result->ca_total : '-',
+							'exam_score' => $sub_reg->result ? $sub_reg->result->exam_score : '-',
+							'overall_total' => $sub_reg->result ? $sub_reg->result->overall_total : '-',
+							'arm_pos' => $sub_reg->result ? $sub_reg->result->arm_pos : '-',
+							'class_pos' => $sub_reg->result ? $sub_reg->result->class_pos : '-',
+							'submit_status' => $sub_reg->result ? $sub_reg->result->submit_status : '-',
+							'spa_approval' => $sub_reg->result ? $sub_reg->result->spa_approval : '-',
+							'principal_approval' => $sub_reg->result ? $sub_reg->result->principal_approval : '-',
+							'grade' => ($sub_reg->result && !is_null($sub_reg->result->overall_total)) ? getGrade(round($sub_reg->result->overall_total, 2), $division_id, $session_term_id, 'grade') : '-',
+							'first_term_score' => $sub_reg->result ? round($sub_reg->result->first_term_score) : '-',
+							'second_term_score' => $sub_reg->result ? round($sub_reg->result->second_term_score) : '-',
+							'third_term_score' => $sub_reg->result ? round($sub_reg->result->third_term_score) : '-',
+							'all_term_total' => $sub_reg->result ? round($sub_reg->result->overall_third_term_total) : '-',
+						);
+						$result[$sub_key]['score'] = $score;
+						$sum_of_all_score += is_numeric($score['overall_total']) ? $score['overall_total'] : 0;
 
-					$grade_point = ($sub_reg->result && !is_null($sub_reg->result->overall_total)) ? getGrade(round($sub_reg->result->overall_total, 2), $division_id, $session_term_id, 'point') : 0;
-					$total_point += $sch_prog_subj->unit * $marks->max_point;
-					$total_unit += (int)$sch_prog_subj->unit;
+						$grade_point = ($sub_reg->result && !is_null($sub_reg->result->overall_total)) ? getGrade(round($sub_reg->result->overall_total, 2), $division_id, $session_term_id, 'point') : 0;
+						$total_point += $sch_prog_subj->unit * $marks->max_point;
+						$total_unit += (int)$sch_prog_subj->unit;
 
-					$total_obtained_point += (int)$sch_prog_subj->unit * (int)$grade_point;
+						$total_obtained_point += (int)$sch_prog_subj->unit * (int)$grade_point;
 
-					if($check_term->term_id == 3) {
-						$sum_of_all_term_score += is_numeric($score['all_term_total']) ? $score['all_term_total'] : 0;
-						$all_term_grade_point = ($sub_reg->result && !is_null($sub_reg->result->overall_third_term_total)) ? getGrade(round($sub_reg->result->overall_third_term_total, 2), $division_id, $session_term_id, 'point') : 0;
-						$all_term_total_obtained_point += (int)$sch_prog_subj->unit * (int)$all_term_grade_point;
+						if ($check_term->term_id == 3) {
+							$sum_of_all_term_score += is_numeric($score['all_term_total']) ? $score['all_term_total'] : 0;
+							$all_term_grade_point = ($sub_reg->result && !is_null($sub_reg->result->overall_third_term_total)) ? getGrade(round($sub_reg->result->overall_third_term_total, 2), $division_id, $session_term_id, 'point') : 0;
+							$all_term_total_obtained_point += (int)$sch_prog_subj->unit * (int)$all_term_grade_point;
+						}
+						// $total_obtained_unit += $sch_prog_subj->unit;
+						break;
 					}
-					// $total_obtained_unit += $sch_prog_subj->unit;
-					break;
 				}
 			}
-		}
 
 
 			$total_unit = $total_unit == 0 ? 1 : $total_unit;
@@ -543,25 +552,25 @@ class ResultBroadsheetController extends Controller
 			$all_term_obtained_score = round(($all_term_total_obtained_point / $total_unit), 2);
 
 			$reg[$reg_key]['results'] = $result;
-            $reg[$reg_key]['sum_of_all_score'] = $sum_of_all_score + $sum_of_all_group_score;
-            $reg[$reg_key]['obtainable_gpa_score'] = $obtainable_group_score > 0 ? round((($obtainable_score + $obtainable_group_score) / 2), 2) : round($obtainable_score, 2);
-            $reg[$reg_key]['obtained_gpa_score'] = $obtainable_group_score > 0 ? round((($obtained_score + $obtained_group_score)/2), 2) : round($obtained_score, 2);
-            $reg[$reg_key]['comp_average_score'] = ($reg[$reg_key]['total_subjects'] > 0)?  ($sum_of_all_score + $sum_of_all_group_score) / $reg[$reg_key]['total_subjects'] : 0 ;
+			$reg[$reg_key]['sum_of_all_score'] = $sum_of_all_score + $sum_of_all_group_score;
+			$reg[$reg_key]['obtainable_gpa_score'] = $obtainable_group_score > 0 ? round((($obtainable_score + $obtainable_group_score) / 2), 2) : round($obtainable_score, 2);
+			$reg[$reg_key]['obtained_gpa_score'] = $obtainable_group_score > 0 ? round((($obtained_score + $obtained_group_score) / 2), 2) : round($obtained_score, 2);
+			$reg[$reg_key]['comp_average_score'] = ($reg[$reg_key]['total_subjects'] > 0) ?  ($sum_of_all_score + $sum_of_all_group_score) / $reg[$reg_key]['total_subjects'] : 0;
 
 
 			if ($check_term->term_id == 3) {
 				$reg[$reg_key]['sum_of_all_term_score'] = $sum_of_all_term_score;
 				$reg[$reg_key]['all_term_obtained_gpa_score'] = round(($all_term_obtained_score + $all_term_obtained_group_score), 2);
-				$reg[$reg_key]['all_term_comp_average_score'] = ($reg[$reg_key]['total_subjects'] > 0)?  ($sum_of_all_term_score + $sum_of_all_term_group_score) / $reg[$reg_key]['total_subjects'] : 0 ;
-                $reg[$reg_key]['first_term_average'] = $registration->first_term_average ? round($registration->first_term_average, 2) : NULL;
-                $reg[$reg_key]['second_term_average'] = $registration->second_term_average ? round($registration->second_term_average, 2) : NULL;
-                $reg[$reg_key]['third_term_average'] = $registration->third_term_average ? round($registration->third_term_average, 2) : NULL;
-                $reg[$reg_key]['all_term_average'] = $registration->all_term_average ? round($registration->all_term_average, 2) : NULL;
-                $reg[$reg_key]['all_term_overall_class_position'] = $registration->all_term_overall_class_position;
+				$reg[$reg_key]['all_term_comp_average_score'] = ($reg[$reg_key]['total_subjects'] > 0) ?  ($sum_of_all_term_score + $sum_of_all_term_group_score) / $reg[$reg_key]['total_subjects'] : 0;
+				$reg[$reg_key]['first_term_average'] = $registration->first_term_average ? round($registration->first_term_average, 2) : NULL;
+				$reg[$reg_key]['second_term_average'] = $registration->second_term_average ? round($registration->second_term_average, 2) : NULL;
+				$reg[$reg_key]['third_term_average'] = $registration->third_term_average ? round($registration->third_term_average, 2) : NULL;
+				$reg[$reg_key]['all_term_average'] = $registration->all_term_average ? round($registration->all_term_average, 2) : NULL;
+				$reg[$reg_key]['all_term_overall_class_position'] = $registration->all_term_overall_class_position;
 			}
 		}
-		
-     
+
+
 		$data = array(
 			'registrations' => $reg,
 			'subjects' => $sub->all(),
@@ -640,8 +649,10 @@ class ResultBroadsheetController extends Controller
 				'bp.total_score'
 			)
 			->where([
-				'registrations.session_term_id' =>  $inputsesterm, 'cp.programme_id' => $prog_id,
-				'cs.school_id' => $school_id, 'cp.classes_id' => $class_id
+				'registrations.session_term_id' =>  $inputsesterm,
+				'cp.programme_id' => $prog_id,
+				'cs.school_id' => $school_id,
+				'cp.classes_id' => $class_id
 			])->orderBy('u.lname')->get();
 
 		foreach ($registration as $keyz => $reg) {
@@ -654,8 +665,10 @@ class ResultBroadsheetController extends Controller
 				$result = Result::join('course_registrations as cr', 'cr.id', 'results.course_reg_id')
 					->select('results.*')
 					->where([
-						'cr.registration_id' => $reg->id, 'results.user_id' => $reg->user_id,
-						'cr.subject_id' => $value->id, 'results.submit_status' => 'submitted'
+						'cr.registration_id' => $reg->id,
+						'results.user_id' => $reg->user_id,
+						'cr.subject_id' => $value->id,
+						'results.submit_status' => 'submitted'
 					])->first();
 
 				$result_array[$key]['score'] = $result;
@@ -700,19 +713,341 @@ class ResultBroadsheetController extends Controller
 
 		//  array to convert each Subject/respective CA to appropriate excel header columns starting from D
 		$alphabet = array(
-			'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
-			'AA', 'AB', 'AC', 'AD', 'AE', 'AF', 'AG', 'AH', 'AI', 'AJ', 'AK', 'AL', 'AM', 'AN', 'AO', 'AP', 'AQ', 'AR', 'AS', 'AT', 'AU', 'AV', 'AW', 'AX', 'AY', 'AZ',
-			'BA', 'BB', 'BC', 'BD', 'BE', 'BF', 'BG', 'BH', 'BI', 'BJ', 'BK', 'BL', 'BM', 'BN', 'BO', 'BP', 'BQ', 'BR', 'BS', 'BT', 'BU', 'BV', 'BW', 'BX', 'BY', 'BZ',
-			'CA', 'CB', 'CC', 'CD', 'CE', 'CF', 'CG', 'CH', 'CI', 'CJ', 'CK', 'CL', 'CM', 'CN', 'CO', 'CP', 'CQ', 'CR', 'CS', 'CT', 'CU', 'CV', 'CW', 'CX', 'CY', 'CZ',
-			'DA', 'DB', 'DC', 'DD', 'DE', 'DF', 'DG', 'DH', 'DI', 'DJ', 'DK', 'DL', 'DM', 'DN', 'DO', 'DP', 'DQ', 'DR', 'DS', 'DT', 'DU', 'DV', 'DW', 'DX', 'DY', 'DZ',
-			'EA', 'EB', 'EC', 'ED', 'EE', 'EF', 'EG', 'EH', 'EI', 'EJ', 'EK', 'EL', 'EM', 'EN', 'EO', 'EP', 'EQ', 'ER', 'ES', 'ET', 'EU', 'EV', 'EW', 'EX', 'EY', 'EZ',
-			'FA', 'FB', 'FC', 'FD', 'FE', 'FF', 'FG', 'FH', 'FI', 'FJ', 'FK', 'FL', 'FM', 'FN', 'FO', 'FP', 'FQ', 'FR', 'FS', 'FT', 'FU', 'FV', 'FW', 'FX', 'FY', 'FZ',
-			'GA', 'GB', 'GC', 'GD', 'GE', 'GF', 'GG', 'GH', 'GI', 'GJ', 'GK', 'GL', 'GM', 'GN', 'GO', 'GP', 'GQ', 'GR', 'GS', 'GT', 'GU', 'GV', 'GW', 'GX', 'GY', 'GZ',
-			'HA', 'HB', 'HC', 'HD', 'HE', 'HF', 'HG', 'HH', 'HI', 'HJ', 'HK', 'HL', 'HM', 'HN', 'HO', 'HP', 'HQ', 'HR', 'HS', 'HT', 'HU', 'HV', 'HW', 'HX', 'HY', 'HZ',
-			'IA', 'IB', 'IC', 'ID', 'IE', 'IF', 'IG', 'IH', 'II', 'IJ', 'IK', 'IL', 'IM', 'IN', 'IO', 'IP', 'IQ', 'IR', 'IS', 'IT', 'IU', 'IV', 'IW', 'IX', 'IY', 'IZ',
-			'JA', 'JB', 'JC', 'JD', 'JE', 'JF', 'JG', 'JH', 'JI', 'JJ', 'JK', 'JL', 'JM', 'JN', 'JO', 'JP', 'JQ', 'JR', 'JS', 'JT', 'JU', 'JV', 'JW', 'JX', 'JY', 'JZ',
-			'KA', 'KB', 'KC', 'KD', 'KE', 'KF', 'KG', 'KH', 'KI', 'KJ', 'KK', 'KL', 'KM', 'KN', 'KO', 'KP', 'KQ', 'KR', 'KS', 'KT', 'KU', 'KV', 'KW', 'KX', 'KY', 'KZ',
-			'LA', 'LB', 'LC', 'LD', 'LE', 'LF', 'LG', 'LH', 'LI', 'LJ', 'LK', 'LL', 'LM', 'LN', 'LO', 'LP', 'LQ', 'LR', 'LS', 'LT', 'LU', 'LV', 'LW', 'LX', 'LY', 'LZ'
+			'D',
+			'E',
+			'F',
+			'G',
+			'H',
+			'I',
+			'J',
+			'K',
+			'L',
+			'M',
+			'N',
+			'O',
+			'P',
+			'Q',
+			'R',
+			'S',
+			'T',
+			'U',
+			'V',
+			'W',
+			'X',
+			'Y',
+			'Z',
+			'AA',
+			'AB',
+			'AC',
+			'AD',
+			'AE',
+			'AF',
+			'AG',
+			'AH',
+			'AI',
+			'AJ',
+			'AK',
+			'AL',
+			'AM',
+			'AN',
+			'AO',
+			'AP',
+			'AQ',
+			'AR',
+			'AS',
+			'AT',
+			'AU',
+			'AV',
+			'AW',
+			'AX',
+			'AY',
+			'AZ',
+			'BA',
+			'BB',
+			'BC',
+			'BD',
+			'BE',
+			'BF',
+			'BG',
+			'BH',
+			'BI',
+			'BJ',
+			'BK',
+			'BL',
+			'BM',
+			'BN',
+			'BO',
+			'BP',
+			'BQ',
+			'BR',
+			'BS',
+			'BT',
+			'BU',
+			'BV',
+			'BW',
+			'BX',
+			'BY',
+			'BZ',
+			'CA',
+			'CB',
+			'CC',
+			'CD',
+			'CE',
+			'CF',
+			'CG',
+			'CH',
+			'CI',
+			'CJ',
+			'CK',
+			'CL',
+			'CM',
+			'CN',
+			'CO',
+			'CP',
+			'CQ',
+			'CR',
+			'CS',
+			'CT',
+			'CU',
+			'CV',
+			'CW',
+			'CX',
+			'CY',
+			'CZ',
+			'DA',
+			'DB',
+			'DC',
+			'DD',
+			'DE',
+			'DF',
+			'DG',
+			'DH',
+			'DI',
+			'DJ',
+			'DK',
+			'DL',
+			'DM',
+			'DN',
+			'DO',
+			'DP',
+			'DQ',
+			'DR',
+			'DS',
+			'DT',
+			'DU',
+			'DV',
+			'DW',
+			'DX',
+			'DY',
+			'DZ',
+			'EA',
+			'EB',
+			'EC',
+			'ED',
+			'EE',
+			'EF',
+			'EG',
+			'EH',
+			'EI',
+			'EJ',
+			'EK',
+			'EL',
+			'EM',
+			'EN',
+			'EO',
+			'EP',
+			'EQ',
+			'ER',
+			'ES',
+			'ET',
+			'EU',
+			'EV',
+			'EW',
+			'EX',
+			'EY',
+			'EZ',
+			'FA',
+			'FB',
+			'FC',
+			'FD',
+			'FE',
+			'FF',
+			'FG',
+			'FH',
+			'FI',
+			'FJ',
+			'FK',
+			'FL',
+			'FM',
+			'FN',
+			'FO',
+			'FP',
+			'FQ',
+			'FR',
+			'FS',
+			'FT',
+			'FU',
+			'FV',
+			'FW',
+			'FX',
+			'FY',
+			'FZ',
+			'GA',
+			'GB',
+			'GC',
+			'GD',
+			'GE',
+			'GF',
+			'GG',
+			'GH',
+			'GI',
+			'GJ',
+			'GK',
+			'GL',
+			'GM',
+			'GN',
+			'GO',
+			'GP',
+			'GQ',
+			'GR',
+			'GS',
+			'GT',
+			'GU',
+			'GV',
+			'GW',
+			'GX',
+			'GY',
+			'GZ',
+			'HA',
+			'HB',
+			'HC',
+			'HD',
+			'HE',
+			'HF',
+			'HG',
+			'HH',
+			'HI',
+			'HJ',
+			'HK',
+			'HL',
+			'HM',
+			'HN',
+			'HO',
+			'HP',
+			'HQ',
+			'HR',
+			'HS',
+			'HT',
+			'HU',
+			'HV',
+			'HW',
+			'HX',
+			'HY',
+			'HZ',
+			'IA',
+			'IB',
+			'IC',
+			'ID',
+			'IE',
+			'IF',
+			'IG',
+			'IH',
+			'II',
+			'IJ',
+			'IK',
+			'IL',
+			'IM',
+			'IN',
+			'IO',
+			'IP',
+			'IQ',
+			'IR',
+			'IS',
+			'IT',
+			'IU',
+			'IV',
+			'IW',
+			'IX',
+			'IY',
+			'IZ',
+			'JA',
+			'JB',
+			'JC',
+			'JD',
+			'JE',
+			'JF',
+			'JG',
+			'JH',
+			'JI',
+			'JJ',
+			'JK',
+			'JL',
+			'JM',
+			'JN',
+			'JO',
+			'JP',
+			'JQ',
+			'JR',
+			'JS',
+			'JT',
+			'JU',
+			'JV',
+			'JW',
+			'JX',
+			'JY',
+			'JZ',
+			'KA',
+			'KB',
+			'KC',
+			'KD',
+			'KE',
+			'KF',
+			'KG',
+			'KH',
+			'KI',
+			'KJ',
+			'KK',
+			'KL',
+			'KM',
+			'KN',
+			'KO',
+			'KP',
+			'KQ',
+			'KR',
+			'KS',
+			'KT',
+			'KU',
+			'KV',
+			'KW',
+			'KX',
+			'KY',
+			'KZ',
+			'LA',
+			'LB',
+			'LC',
+			'LD',
+			'LE',
+			'LF',
+			'LG',
+			'LH',
+			'LI',
+			'LJ',
+			'LK',
+			'LL',
+			'LM',
+			'LN',
+			'LO',
+			'LP',
+			'LQ',
+			'LR',
+			'LS',
+			'LT',
+			'LU',
+			'LV',
+			'LW',
+			'LX',
+			'LY',
+			'LZ'
 		);
 
 		//  declare a new spreadsheet class
@@ -1114,8 +1449,10 @@ class ResultBroadsheetController extends Controller
 				->join('classes as cls', 'cls.id', 'cp.classes_id')
 				->select('cd.*', 'cls.name as class_name')
 				->where([
-					'class_tch.user_id' => Auth::user()->id, 'cp.programme_id' => $prog_id,
-					'class_schools.school_id' => $school_id, 'class_tch.session_term_id' => $inputsesterm
+					'class_tch.user_id' => Auth::user()->id,
+					'cp.programme_id' => $prog_id,
+					'class_schools.school_id' => $school_id,
+					'class_tch.session_term_id' => $inputsesterm
 				]);
 
 			if (isset($request->classId) && !empty($request->classId)) {
@@ -1156,7 +1493,8 @@ class ResultBroadsheetController extends Controller
 
 				Result::join('course_registrations as cr', 'cr.id', 'results.course_reg_id')
 					->where([
-						'cr.registration_id' => $value['id'], 'results.session_term_id' => $inputsesterm,
+						'cr.registration_id' => $value['id'],
+						'results.session_term_id' => $inputsesterm,
 						'cr.subject_id' => $subject_id
 					])
 					->update([
@@ -1236,8 +1574,10 @@ class ResultBroadsheetController extends Controller
 				->join('classes as c', 'c.id', 'cp.classes_id')
 				->select('registrations.*')
 				->where([
-					'registrations.session_term_id' => $sess_term_id, 'cd.id' => $class_desc_id,
-					'cs.school_id' => $school_id, 'cp.programme_id' => $prog_id
+					'registrations.session_term_id' => $sess_term_id,
+					'cd.id' => $class_desc_id,
+					'cs.school_id' => $school_id,
+					'cp.programme_id' => $prog_id
 				])->get();
 		}
 		if ($class_id != null) {
@@ -1248,8 +1588,10 @@ class ResultBroadsheetController extends Controller
 				->join('classes as c', 'c.id', 'cp.classes_id')
 				->select('registrations.*')
 				->where([
-					'registrations.session_term_id' => $sess_term_id, 'c.id' => $class_id,
-					'cs.school_id' => $school_id, 'cp.programme_id' => $prog_id
+					'registrations.session_term_id' => $sess_term_id,
+					'c.id' => $class_id,
+					'cs.school_id' => $school_id,
+					'cp.programme_id' => $prog_id
 				])->get();
 		}
 		$overall_score_array = [];
@@ -1440,15 +1782,15 @@ class ResultBroadsheetController extends Controller
 		$currentclass  = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
 			->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
 			->join('classes as cls', 'cls.id', 'cp.classes_id')
-			->select('cls.id', 'cd.name', 'class_schools.school_id')
+			->select('cls.id', 'cd.name', 'class_schools.school_id', 'cls.division_id')
 			->where('class_schools.id', $class_school_id)
 			->first();
 
 		if ($currentclass) {
 			$nextclassId = $currentclass->id + 1;
 			$next_class = Classes::find($nextclassId);
-			if(!$next_class){
-			    return $class_school_id;
+			if (!$next_class) {
+				return $class_school_id;
 			}
 			$nextclassorder = $next_class->status == 'inactive' ? $currentclass->id + 2 : $currentclass->id + 1;
 			$next_cls = Classes::findOrFail($nextclassorder);
