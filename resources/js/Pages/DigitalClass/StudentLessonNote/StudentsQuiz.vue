@@ -159,7 +159,7 @@
                                   v-if="sub.qz_scheme_of_work_id != null"
                                 >
                                   <span
-                                    v-if="quizVisitCount >= 1"
+                                    v-if="quizVisitCount && quizVisitCount.includes(sub.qz_scheme_of_work_id)"
                                     class="btn btn-secondary"
                                     style="
                                       cursor: not-allowed;
@@ -178,8 +178,7 @@
                                     class="btn btn-primary"
                                     style="text-decoration: none"
                                     :href="
-                                      '/digital_class/student_lesson_note/student_assessment/' +
-                                      sub.scheme_of_work_id
+                                      '/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id
                                     "
                                   >
                                     <span
@@ -499,7 +498,7 @@
                                   v-if="sub.qz_scheme_of_work_id != null"
                                 >
                                   <span
-                                    v-if="quizVisitCount >= 1"
+                                    v-if="quizVisitCount && quizVisitCount.includes(sub.qz_scheme_of_work_id)"
                                     class="btn btn-secondary"
                                     style="
                                       cursor: not-allowed;
@@ -517,8 +516,7 @@
                                     class="btn btn-primary"
                                     style="text-decoration: none"
                                     :href="
-                                      '/digital_class/student_lesson_note/student_assessment/' +
-                                      sub.scheme_of_work_id
+                                      '/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id
                                     "
                                   >
                                     <span
@@ -774,7 +772,7 @@ export default {
         )
         .then((response) => {
           this.subjectLesson = response.data[0];
-          this.quizVisitCount = response.data[1].count;
+          this.quizVisitCount = response.data[1];
         })
         .catch((error) => {
           this.loading = false;
@@ -878,7 +876,6 @@ export default {
       window.onblur = null;
     },
     saveAnswer(event) {
-      console.log(event, 333);
       var formData = new Form({
         question: event.question,
         chosen: event.selectedAnswer,
