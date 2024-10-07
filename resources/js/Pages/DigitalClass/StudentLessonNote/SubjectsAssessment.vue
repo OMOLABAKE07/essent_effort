@@ -94,7 +94,7 @@
                                                         <span v-if="sub.qz_scheme_of_work_id != null">
                                                             <template>
                                                                 <span
-                                                                    v-if="quizVisitCount && (quizVisitCount.scheme_of_work_id === sub.qz_scheme_of_work_id)">
+                                                                   v-if="quizVisitCount && quizVisitCount.includes(sub.qz_scheme_of_work_id)">
                                                                     <span class="btn btn-secondary"
                                                                         style="cursor: not-allowed; text-decoration: none;">
                                                                         <span class="py-0 px-1"
@@ -271,6 +271,11 @@ export default {
                     this.subjectLesson = response.data[0];
 
                     this.quizVisitCount = response.data[1];
+                    console.log(this.quizVisitCount, 999
+
+
+                    );
+                    
                 })
                 .catch((error) => {
                     this.loading = false;
@@ -278,7 +283,6 @@ export default {
                 })
                 .finally(() => (this.loading = false));
         },
-
 
         toggleLessonNotes(index) {
             if (this.activeIndex === index) {
@@ -310,6 +314,7 @@ export default {
     mounted() {
         this.fetchSubjectTopic(this.subId)
         this.toggleLessonNotes(0)
+        // this.isSchemeOfWorkVisited()
 
     },
     created() {
