@@ -926,8 +926,11 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/save-reading-mode', [StudentLessonNoteController::class, 'saveReadingMode'])->name('quiz.save-reading-mode');
             Route::post('/record-visit', [StudentLessonNoteController::class, 'recordVisit'])->name('quiz.record-visit');
             Route::post('/record-quiz-visit', [StudentLessonNoteController::class, 'recordQuizVisit'])->name('quiz.record-quiz-visit');
+            Route::post('/record-quiz-visit-weekly-assessment', [StudentLessonNoteController::class, 'recordQuizVisitForWeeklyAssessment'])->name('quiz.record-quiz-visit-weekly-assessment');
+            
             Route::post('/saveTIme', [StudentLessonNoteController::class, 'saveTIme'])->name('quiz.student.saveTIme');
-
+            Route::post('/saveTImeForWeeklyAssessment', [StudentLessonNoteController::class, 'saveTImeForWeeklyAssessment'])->name('quiz.student.saveTImeForWeeklyAssessment');
+            
             Route::get('/lesson-analytic', [StudentLessonNoteController::class, 'lessonAnalytic'])->name('lesson-analytic');
             Route::post('/fetch-analytic', [StudentLessonNoteController::class, 'fetchAnalytic'])->name('fetch-analytic');
 
@@ -935,6 +938,12 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/save-rating', [StudentLessonNoteController::class, 'saveRating'])->name('save-rating');
             Route::post('/get-rating', [StudentLessonNoteController::class, 'getRating'])->name('get-rating');
             Route::post('/get-intereaction', [StudentLessonNoteController::class, 'getIntereaction'])->name('get-intereaction');
+
+            // student Analytics
+            Route::get('/student-analytics', [StudentLessonNoteController::class, 'studentAnalytics'])->name('student-analytics');
+            Route::get('/time-spent', [StudentLessonNoteController::class, 'TimeSpentStudying'])->name('time-spent');
+            
+
         });
         // End of Student Lesson Note route
 
