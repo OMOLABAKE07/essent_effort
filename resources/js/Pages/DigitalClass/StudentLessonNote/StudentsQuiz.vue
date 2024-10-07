@@ -871,6 +871,7 @@ export default {
           // Handle the error appropriately
           console.error("Error:", err);
           // this.$swal("Error", "Errorrrrr", "error");
+
         });
     },
     removeBlurEventListener() {

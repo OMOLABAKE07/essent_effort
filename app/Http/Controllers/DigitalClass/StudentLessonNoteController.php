@@ -239,6 +239,14 @@ class StudentLessonNoteController extends Controller
         }
     }
 
+
+	// student analytics
+	public function studentAnalytics()
+    {
+        return Inertia::render('DigitalClass/StudentLessonNote/StudentAnalytics');
+    }
+
+
     public function recordVisit(Request $request)
     {
         $user_id = $request->input('user_id');
@@ -423,7 +431,7 @@ class StudentLessonNoteController extends Controller
             }
         }
 
-        
+
         $totalCorrectAnswerSum = array_sum(array_column($examinedData, 'score'));
         $SumOftotalCorrectAnswer = array_sum(array_column($examinedData, 'total_correct_answer'));
         $SumTotalExpectedMark = array_sum(array_column($examinedData, 'total_expected_mark'));
