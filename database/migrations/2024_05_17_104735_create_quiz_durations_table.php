@@ -20,6 +20,7 @@ class CreateQuizDurationsTable extends Migration
             $table->foreign('user_id')->references('id')->on('users');
             $table->dateTime('time_started');
             $table->string('score');
+            $table->integer('week_id')->nullable(); 
             $table->dateTime('time_ended');
             $table->timestamps();
         });

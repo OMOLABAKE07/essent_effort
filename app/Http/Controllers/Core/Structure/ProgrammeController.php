@@ -206,4 +206,31 @@ class ProgrammeController extends Controller
     {
         //
     }
+
+    public function getSchoolClass($programme_id, $classes_id)
+    {
+        $data = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
+            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+            ->join('classes as c', 'c.id', 'cp.classes_id')
+            ->select('c.name', 'cd.name as armname', 'class_schools.id as id', 'c.id as class_id')
+            ->where('c.id', $classes_id)
+            ->where(['cp.programme_id' => $programme_id, 'cp.status' => 'active', 'c.status' => 'active']);
+
+        if (Auth::user()->teacher) {
+            if (isCurrentClassTeacher(Auth::user()->id) && Auth::user()->teacher->is_school_admin != 'yes') {
+                $session_term  = getActiveSessionTerm();
+                $ct = ClassTeacher::where('user_id', Auth::user()->id)
+                    ->where('session_term_id', $session_term->id ?? -1);
+                // dd(array_column($ct->get()->toArray(), 'id'));
+                if ($ct->count() > 0) {
+                    $data->whereIn('class_schools.id', array_column($ct->get()->toArray(), 'class_school_id'));
+                }
+            } else {
+                $data->where('class_schools.school_id', Auth::user()->teacher->school_id);
+            }
+        }
+
+        // dd($data->get()->toArray());
+        return response()->json(['status' => true, 'data' => $data->get()]);
+    }
 }

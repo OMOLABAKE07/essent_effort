@@ -15,7 +15,7 @@
                 </span>
                 <div class="">
                     <span style="font-weight: 800;">{{ (analytics ? (analytics[0].note_read_count) : 0
-        ) + '/' + (analytics ? (analytics[0].content_count) : 0) }}</span> Contents
+                        ) + '/' + (analytics ? (analytics[0].content_count) : 0) }}</span> Contents
                 </div>
 
             </div>
@@ -46,9 +46,13 @@
         </div>
         <div class="col-lg-2 col-6 text-center d-flex align-items-center">
             <div class="btn-actions-pane-right">
-                <button class="btn btn-sm btn-primary p-1" style="font-size: 15px;" @click="goBack">
+                <button class="btn btn-sm btn-primary p-1" style="font-size: 15px;">
 
-                    <i class="fa fa-arrow-left mr-2"></i>Back
+                    <i class="fa fa-arrow-left mr-2"></i>
+                    <inertia-link class="btn btn-primary" style="text-decoration: none" :href="'/digital_class/student_lesson_note/'
+                        ">
+                        Back
+                    </inertia-link>
 
                 </button>
             </div>
@@ -114,12 +118,12 @@ export default {
         };
     },
     methods: {
-        goBack() {
-            window.history.back();
-        },
-        onBeforeRate(rate) {
-            alert(rate, 11)
-        },
+        // goBack() {
+        //     window.history.back(`/digital_class/student_lesson_note/`);
+        // },
+        // onBeforeRate(rate) {
+        //     alert(rate, 11)
+        // },
 
         lessonAnalytics() {
             this.loading = false,
