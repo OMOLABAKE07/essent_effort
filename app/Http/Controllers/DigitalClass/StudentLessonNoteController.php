@@ -253,6 +253,14 @@ class StudentLessonNoteController extends Controller
         }
     }
 
+
+	// student analytics
+	public function studentAnalytics()
+    {
+        return Inertia::render('DigitalClass/StudentLessonNote/StudentAnalytics');
+    }
+
+
     public function recordVisit(Request $request)
     {
         $user_id = $request->input('user_id');

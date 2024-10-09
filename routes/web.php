@@ -927,12 +927,14 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/record-visit', [StudentLessonNoteController::class, 'recordVisit'])->name('quiz.record-visit');
             Route::post('/record-quiz-visit', [StudentLessonNoteController::class, 'recordQuizVisit'])->name('quiz.record-quiz-visit');
             Route::post('/record-quiz-visit-weekly-assessment', [StudentLessonNoteController::class, 'recordQuizVisitForWeeklyAssessment'])->name('quiz.record-quiz-visit-weekly-assessment');
-            
+
             Route::post('/saveTIme', [StudentLessonNoteController::class, 'saveTIme'])->name('quiz.student.saveTIme');
             Route::post('/saveTImeForWeeklyAssessment', [StudentLessonNoteController::class, 'saveTImeForWeeklyAssessment'])->name('quiz.student.saveTImeForWeeklyAssessment');
-            
+
             Route::get('/lesson-analytic', [StudentLessonNoteController::class, 'lessonAnalytic'])->name('lesson-analytic');
             Route::post('/fetch-analytic', [StudentLessonNoteController::class, 'fetchAnalytic'])->name('fetch-analytic');
+
+			Route::get('/student-analytics', [StudentLessonNoteController::class, 'studentAnalytics'])->name('student-analytics');
 
             // student Rating
             Route::post('/save-rating', [StudentLessonNoteController::class, 'saveRating'])->name('save-rating');
