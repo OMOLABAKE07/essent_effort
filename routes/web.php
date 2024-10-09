@@ -184,6 +184,14 @@ Route::get('/approved-schools', [TeacherController::class, 'teachers_subjects'])
 Route::get('/search-student/{leaners_id}', [HomeController::class, 'getApplicantDetails'])->name('getApplicantDetails');
 
 
+Route::prefix('flagship')->name('flagship.')->group(function () {
+    Route::get('/', [FlagShipController::class, 'flagship'])->name('flagship');
+    Route::get('/about-us', [FlagShipController::class, 'aboutUs'])->name('about_us');
+    Route::get('/school', [FlagShipController::class, 'school'])->name('school');
+    Route::get('/contact-us', [FlagShipController::class, 'contactUs'])->name('contact_us');
+});
+
+
 Route::prefix('edu-analytics')->name('edu_analytics.')->group(function () {
     Route::get('/', [HomeController::class, 'eduAnaytics'])->name('eduAnaytics');
     Route::post('/get_school_analytics', [HomeController::class, 'get_school_analytics'])->name('analytics');
@@ -356,6 +364,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::prefix('/admin')->name('admin.')->group(function () {
             Route::get('/', [FlagShipController::class, 'Index'])->name('index');
             Route::post('/get_flagship_schools', [FlagShipController::class, 'getFlagShipSchool'])->name('get_flagship_schools');
+            Route::post('/submit_data', [FlagShipController::class, 'submitData'])->name('submit_data');
+            Route::post('/change_file', [FlagShipController::class, 'changeFile'])->name('change_file');
+            Route::post('/make_enquiry', [FlagShipController::class, 'make_enquiry'])->name('make_enquiry');
         });
     });
 
@@ -942,10 +953,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/record-visit', [StudentLessonNoteController::class, 'recordVisit'])->name('quiz.record-visit');
             Route::post('/record-quiz-visit', [StudentLessonNoteController::class, 'recordQuizVisit'])->name('quiz.record-quiz-visit');
             Route::post('/record-quiz-visit-weekly-assessment', [StudentLessonNoteController::class, 'recordQuizVisitForWeeklyAssessment'])->name('quiz.record-quiz-visit-weekly-assessment');
-            
+
             Route::post('/saveTIme', [StudentLessonNoteController::class, 'saveTIme'])->name('quiz.student.saveTIme');
             Route::post('/saveTImeForWeeklyAssessment', [StudentLessonNoteController::class, 'saveTImeForWeeklyAssessment'])->name('quiz.student.saveTImeForWeeklyAssessment');
-            
+
             Route::get('/lesson-analytic', [StudentLessonNoteController::class, 'lessonAnalytic'])->name('lesson-analytic');
             Route::post('/fetch-analytic', [StudentLessonNoteController::class, 'fetchAnalytic'])->name('fetch-analytic');
 
@@ -957,8 +968,6 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             // student Analytics
             Route::get('/student-analytics', [StudentLessonNoteController::class, 'studentAnalytics'])->name('student-analytics');
             Route::get('/time-spent', [StudentLessonNoteController::class, 'TimeSpentStudying'])->name('time-spent');
-            
-
         });
         // End of Student Lesson Note route
 

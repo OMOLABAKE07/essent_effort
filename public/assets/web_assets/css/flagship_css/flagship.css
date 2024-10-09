@@ -1,0 +1,722 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+}
+
+.customized-wrapper {
+    max-width: 100%;
+    margin-right: auto;
+    margin-left: auto;
+    width: 90%;
+}
+
+.flag-nav {
+    background-color: #ffffff;
+    box-shadow: 0 2px 4px rgba(100, 100, 100, 0.6);
+}
+
+.navbar {
+    padding: 1.5rem 1rem !important;
+}
+
+a {
+    text-decoration: none;
+}
+
+.navbar-logo {
+    height: 50px;
+    margin-left: 60px;
+}
+
+.navbar-nav {
+    margin-left: auto;
+}
+
+.home {
+    color: black;
+    font-size: 21.25px;
+    font-family: Poppins;
+    font-weight: 600;
+    line-height: 28.09px;
+    letter-spacing: 0.74px;
+    word-wrap: break-word;
+    margin-left: 20px;
+}
+
+.home:hover {
+    color: black;
+}
+
+.contact-btn {
+    margin-left: 70px;
+    margin-right: 80px;
+    color: white;
+    background-color: #189655;
+    border: none;
+    padding: 8px 30px !important;
+    font-size: 21.25px;
+    letter-spacing: 0.74px;
+    display: flex;
+    align-items: center;
+    border-radius: 25px;
+    transition: background-color 0.3s ease;
+    font-weight: 600;
+}
+
+.contact-btn i {
+    margin-left: 30px;
+    font-size: 18px;
+    transition: transform 0.3s ease;
+}
+
+.contact-btn:hover {
+    background-color: #189655;
+    color: white;
+}
+
+.contact-btn:hover i {
+    transform: translateX(5px);
+}
+
+.home-flagship {
+    background-color: #f8fffb;
+    padding-top: 100px;
+}
+
+.home-flagship h1 {
+    color: black;
+    font-size: 70.74px;
+    font-family: Poppins;
+    font-weight: 900;
+    line-height: 97.71px;
+}
+
+.home-flagship h6 {
+    color: black;
+    font-size: 22.64px;
+    font-family: Poppins;
+    font-weight: 400;
+    line-height: 35.99px;
+}
+
+.peach-hold {
+    width: 100%;
+    height: 20%;
+    background: #F8EEC6;
+    position: relative;
+    border-radius: 9.75px;
+    overflow: hidden;
+    display: flex;
+
+}
+
+.peach-content h6 {
+    color: rgba(0, 0, 0, 0.93);
+    font-size: 14.08px;
+    font-family: Rubik;
+    font-weight: 400;
+    line-height: 17.39px;
+    letter-spacing: 1.76px;
+}
+
+.vertical-line {
+    border-left: 1px solid #918c8c;
+    height: 50%;
+    margin: 0 10px;
+    width: 1px;
+}
+
+.peach-content h4 {
+    color: black;
+    font-size: 36.02px;
+    font-family: Poppins;
+    font-weight: 900;
+    line-height: 63.24px;
+}
+
+.view-sch-btn {
+    background-color: #189655;
+    width: 250px;
+    border-radius: 9px;
+    color: white;
+    padding: 0.1px 30px;
+    font-size: 25.52px;
+    font-family: Poppins;
+    font-weight: 500;
+    line-height: 63.95px;
+}
+
+.modal-card {
+    border: none;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+    transform: translateY(-10px);
+    width: 95%;
+    margin: 0 auto;
+    border-radius: 20px;
+}
+
+.modal-lg {
+    max-width: 95%;
+}
+
+.school-modal-title {
+    color: black;
+    margin: 0 auto;
+    font-size: 45.26px;
+    font-family: Poppins;
+    font-weight: 700;
+
+}
+
+.lga-button {
+    width: 100%;
+    height: 100%;
+    padding-top: 6px;
+    padding-bottom: 7px;
+    padding-left: 22px;
+    padding-right: 23px;
+    background: #EE4545;
+    border-radius: 5px;
+    overflow: hidden;
+    justify-content: center;
+    align-items: center;
+    display: inline-flex
+}
+
+.lga {
+    width: 134px;
+    color: white;
+    font-size: 12.39px;
+    font-family: Poppins;
+    font-weight: 700;
+    line-height: 15.30px;
+    letter-spacing: 1.55px;
+    word-wrap: break-word
+}
+
+.view-table-btn {
+    width: 100%;
+    height: 100%;
+    padding-left: 25px;
+    padding-right: 25px;
+    background: #169655;
+    border-radius: 4.20px;
+    overflow: hidden;
+    justify-content: center;
+    align-items: center;
+    display: inline-flex
+}
+
+.view-table-btn-text {
+    color: white;
+    font-size: 13.08px;
+    font-family: Poppins;
+    font-weight: 500;
+    line-height: 32.78px;
+    word-wrap: break-word
+}
+
+.view-table-btn-text:hover {
+    color: white;
+    text-decoration: none;
+}
+
+.student-image {
+    width: 100%;
+    height: 80%;
+    object-fit: contain;
+    display: inline-block;
+    transition: transform 0.3s ease-in-out;
+}
+
+.student-image:hover {
+    transform: scale(1.06);
+}
+
+.all-schools {
+    background-color: #fefeff;
+}
+
+.schools-card-holder {
+    border: none;
+    background-color: #ffffff;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+.search-text {
+    width: 100%;
+    color: #090101;
+    font-size: 25px;
+    font-family: Poppins;
+    font-weight: 500;
+    line-height: 29.38px;
+}
+
+.carousel-controls {
+    bottom: 37px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    /* Center controls horizontally */
+    z-index: 10;
+}
+
+.custom-carousel-control,
+.carousel-control-prev,
+.carousel-control-next {
+    font-size: 48px;
+    color: green;
+    padding: 10px;
+    margin: 0 5px;
+}
+
+.carousel-control-prev {
+    left: 600px !important;
+}
+
+.carousel-control-next {
+    right: 600px !important;
+}
+
+.custom-carousel-control:hover {
+    color: green;
+    /* Optional hover effect */
+}
+
+.carousel-control-prev:focus,
+.carousel-control-next:focus,
+.carousel-control-prev:active,
+.carousel-control-next:active {
+    color: green;
+    outline: none;
+    box-shadow: none;
+}
+
+.each-sch-card {
+    background-color: #f1fef4;
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+    padding: 0;
+}
+
+.each-sch-card img {
+    border-radius: 10px 0 0 10px;
+    border-top-left-radius: 10px;
+    /* Adjust the radius value as needed */
+    border-top-right-radius: 10px;
+    width: 100%;
+    object-fit: cover;
+}
+
+.sch-name {
+    color: black;
+    font-size: 13.03px;
+    font-family: Poppins;
+    font-weight: 900;
+    text-decoration: underline;
+}
+
+.admission-card img {
+    height: 400px;
+    width: 400px;
+    object-fit: contain;
+}
+
+.admission-card h4 {
+    color: black;
+    font-size: 22.56px;
+    font-family: Poppins;
+    font-weight: 900;
+    line-height: 27.75px;
+    letter-spacing: 1.13px;
+}
+
+.admission-card h6 {
+    color: black;
+    font-size: 15.47px;
+    font-family: Poppins;
+    font-weight: 300;
+    line-height: 19.03px;
+    letter-spacing: 0.77px;
+}
+
+.footer-holder {
+    background-color: #189655;
+}
+
+.footer-logo img {
+    width: 250px;
+    /* height: 250px; */
+    object-fit: contain;
+}
+
+.footer-links h3 {
+    color: white;
+    font-size: 25px;
+    font-family: Poppins;
+    font-weight: 500;
+    line-height: 29.38px;
+}
+
+.footer-links a {
+    color: white;
+    text-decoration: none;
+}
+
+.footer-links a li {
+    list-style-type: none;
+    font-size: 18px;
+    font-family: poppins;
+    font-weight: 300;
+    color: white;
+    line-height: 43.50px;
+}
+
+.footer-links li {
+    list-style-type: none;
+    color: white;
+    font-size: 18px;
+    font-family: Poppins;
+    font-weight: 400;
+    line-height: 43.50px;
+}
+
+.thin-white-line {
+    border: none;
+    border-top: 1px solid white;
+    width: 100%;
+    margin: 20px 0;
+    /* Optional: spacing around the line */
+}
+
+.copy-ryt {
+    color: white;
+    font-size: 20px;
+    font-family: Poppins;
+    font-weight: 500;
+    line-height: 23.50px;
+}
+
+
+/* For mobile devices (min-width: 360px and max-width: 800px) */
+@media only screen and (min-width: 360px) and (max-width: 800px) {
+
+    /* Adjust font sizes */
+    .home-flagship h1 {
+        font-size: 30px;
+        line-height: 30px;
+    }
+
+    .home-flagship h6 {
+        font-size: 16px;
+        line-height: 20px;
+    }
+
+    .peach-content h6 {
+        font-size: 13px;
+        line-height: 15px;
+    }
+
+    .peach-content h4 {
+        font-size: 23px;
+        line-height: 30px;
+    }
+
+    .view-sch-btn {
+        font-size: 16px;
+        background-color: #189655;
+        width: 100%;
+        border-radius: 9px;
+        color: white;
+        padding: 1px 15px;
+        font-family: Poppins;
+        font-weight: 500;
+        line-height: 25px;
+    }
+
+    .home {
+        color: black;
+        font-size: 18px;
+        font-family: Poppins;
+        font-weight: 600;
+        line-height: 20.09px;
+        letter-spacing: 0.74px;
+        word-wrap: break-word;
+        margin-left: 20px;
+    }
+
+    .contact-btn {
+        margin-left: 2px;
+        margin-right: 80px;
+        color: white;
+        background-color: #189655;
+        border: none;
+        padding: 8px 15px !important;
+        font-size: 18px;
+        letter-spacing: 0.74px;
+        display: flex;
+        align-items: center;
+        border-radius: 25px;
+        transition: background-color 0.3s ease;
+        font-weight: 600;
+    }
+
+    .contact-btn i {
+        margin-left: 10px;
+        font-size: 18px;
+        transition: transform 0.3s ease;
+    }
+
+    .school-modal-title {
+        font-size: 25px;
+    }
+
+    .lga {
+        font-size: 9px;
+    }
+
+    .view-table-btn-text {
+        font-size: 10px;
+    }
+
+    .search-text {
+        font-size: 18px;
+    }
+
+    .sch-name {
+        font-size: 10px;
+    }
+
+    .admission-card h4 {
+        font-size: 16px;
+    }
+
+    .admission-card h6 {
+        font-size: 12px;
+    }
+
+    .footer-links h3 {
+        font-size: 18px;
+    }
+
+    .footer-links a li {
+        font-size: 14px;
+    }
+
+    .footer-links li {
+        font-size: 14px;
+    }
+
+    .copy-ryt {
+        font-size: 13px;
+    }
+
+    .student-image {
+        object-fit: contain;
+        display: inline-block;
+        transition: transform 0.3s ease-in-out;
+    }
+
+    .student-image:hover {
+        transform: scale(1.06);
+    }
+
+    .custom-carousel-control,
+    .carousel-control-prev,
+    .carousel-control-next {
+        font-size: 28px;
+        color: green;
+        padding: 10px;
+        margin: 0 5px;
+    }
+
+    /* Adjust padding and margin */
+    .home-flagship {
+        padding-top: 23%;
+    }
+
+    .peach-hold {
+        height: auto;
+    }
+
+    .each-sch-card {
+        margin-bottom: 15px;
+        width: 98%;
+    }
+
+    .admission-card img {
+        height: 300px;
+        width: 300px;
+    }
+
+    .footer-logo img {
+        width: 150px;
+    }
+
+    .modal-lg {
+        max-width: 100%;
+    }
+
+    .carousel-control-prev {
+        left: 100px !important;
+    }
+
+    .carousel-control-next {
+        right: 100px !important;
+    }
+}
+
+
+@media (min-width: 810px) and (max-width: 1024px) {
+
+    /* Adjust font sizes */
+    .home-flagship h1 {
+        font-size: 30px;
+        line-height: 30px;
+    }
+
+    .home-flagship h6 {
+        font-size: 16px;
+        line-height: 20px;
+    }
+
+    .peach-content h6 {
+        font-size: 13px;
+    }
+
+    .peach-content h4 {
+        font-size: 23px;
+    }
+
+    .view-sch-btn {
+        font-size: 16px;
+        background-color: #189655;
+        width: 100%;
+        border-radius: 9px;
+        color: white;
+        padding: 1px 15px;
+        font-family: Poppins;
+        font-weight: 500;
+        line-height: 25px;
+    }
+
+    .home {
+        color: black;
+        font-size: 18px;
+        font-family: Poppins;
+        font-weight: 600;
+        line-height: 20.09px;
+        letter-spacing: 0.74px;
+        word-wrap: break-word;
+        margin-left: 20px;
+    }
+
+    .contact-btn {
+        margin-left: 2px;
+        margin-right: 80px;
+        color: white;
+        background-color: #189655;
+        border: none;
+        padding: 8px 15px !important;
+        font-size: 18px;
+        letter-spacing: 0.74px;
+        display: flex;
+        align-items: center;
+        border-radius: 25px;
+        transition: background-color 0.3s ease;
+        font-weight: 600;
+    }
+
+    .contact-btn i {
+        margin-left: 10px;
+        font-size: 18px;
+        transition: transform 0.3s ease;
+    }
+
+    .school-modal-title {
+        font-size: 25px;
+    }
+
+    .lga {
+        font-size: 9px;
+    }
+
+    .view-table-btn-text {
+        font-size: 10px;
+    }
+
+    .search-text {
+        font-size: 18px;
+    }
+
+    .sch-name {
+        font-size: 10px;
+    }
+
+    .admission-card h4 {
+        font-size: 16px;
+        line-height: 19px;
+    }
+
+    .admission-card h6 {
+        font-size: 12px;
+        line-height: 16.03px;
+    }
+
+    .footer-links h3 {
+        font-size: 18px;
+    }
+
+    .footer-links a li {
+        font-size: 14px;
+    }
+
+    .footer-links li {
+        font-size: 14px;
+    }
+
+    .copy-ryt {
+        font-size: 13px;
+    }
+
+    .student-image {
+        object-fit: contain;
+        display: inline-block;
+        transition: transform 0.3s ease-in-out;
+    }
+
+    .student-image:hover {
+        transform: scale(1.06);
+    }
+
+    /* Adjust padding and margin */
+    .home-flagship {
+        padding-top: 7%;
+    }
+
+    .peach-hold {
+        height: auto;
+        width: auto;
+    }
+
+    .each-sch-card {
+        margin-bottom: 15px;
+        height: 255px;
+    }
+
+    .admission-card img {
+        height: 200px;
+        width: 200px;
+    }
+
+    .footer-logo img {
+        width: 150px;
+    }
+
+    .modal-lg {
+        max-width: 100%;
+    }
+}

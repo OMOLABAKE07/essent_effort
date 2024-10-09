@@ -134,11 +134,16 @@
     </div>
 
     <!-- Manage School Admin -->
-    <b-modal id="manage" hide-footer title="Manage" size="xl">
+    <b-modal
+      id="manage"
+      hide-footer
+      :title="`MANAGE ${form.school_name} (${form.school_code})`"
+      size="xl"
+    >
       <ManageDetail
         :my_modal="this.$bvModal"
         :school="form"
-        @managed="getPaginatedSchools(filters)"
+        @manage="getPaginatedSchools(filters)"
       />
     </b-modal>
   </div>
