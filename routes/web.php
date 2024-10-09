@@ -944,8 +944,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             // student Analytics
             Route::get('/student-analytics', [StudentLessonNoteController::class, 'studentAnalytics'])->name('student-analytics');
             Route::get('/time-spent', [StudentLessonNoteController::class, 'TimeSpentStudying'])->name('time-spent');
-
-
+            Route::post('/create-badge-point', [StudentLessonNoteController::class, 'createBadgePoint'])->name('create-badge-point');
+            Route::get('/get-badge-point', [StudentLessonNoteController::class, 'getBadgePoint'])->name('get-badge-point');
+            Route::post('/claim-badge-point', [StudentLessonNoteController::class, 'claimBadgePoint'])->name('claim-badge-point');
+            
         });
         // End of Student Lesson Note route
 
@@ -1467,6 +1469,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::get('/all-programme', [ProgrammeController::class, 'getAllProgrammes'])->name('getAllProgrammes');
         Route::get('/school-programme/{school_id}', [ProgrammeController::class, 'getSchoolProgrammes'])->name('school_programme');
         Route::get('/get-school-classes/{programme_id}', [ProgrammeController::class, 'getSchoolClasses'])->name('get_school_classes');
+        Route::get('/get-school-class/{programme_id}/{class_id}', [ProgrammeController::class, 'getSchoolClass'])->name('get_school_class');
+
         Route::get('/get-higher-classes', [ProgrammeController::class, 'getHigherClass'])->name('get_high_class');
         Route::get('/school-classes/{programme_id}', [ProgrammeController::class, 'getSchoolClasses'])->name('school_classes');
         Route::get('/all-school-classes/{school_id}', [ProgrammeController::class, 'getAllSchoolClasses'])->name('all_school_classes');

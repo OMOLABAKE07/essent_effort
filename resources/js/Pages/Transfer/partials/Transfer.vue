@@ -371,6 +371,7 @@ export default {
       class_school: [],
       getClassesLoading: false,
       sch_id: this.$page.props.auth.school.id,
+      classes_id:""
     };
   },
 
@@ -405,8 +406,10 @@ export default {
         });
     },
     getClasses(id) {
+      this.classes_id = this.details.class_school.class_description[0].class_programme[0].classes_id
+      
       this.getClassesLoading = true;
-      let url = this.route("api.get_school_classes", { programme_id: id });
+      let url = this.route("api.get_school_class", { programme_id: id, class_id: this.classes_id });
       axios
         .get(url)
         .then((res) => {
@@ -417,6 +420,7 @@ export default {
           this.getClassesLoading = false;
         });
     },
+
     getDataImg(data) {
       this.form.image = data;
     },
