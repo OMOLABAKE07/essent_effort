@@ -41,8 +41,8 @@
                       'background-color': week.id === selectedWeekId ? '#7eb217' : '#D6DBD4',
                       'color': week.id === selectedWeekId ? '#FFFFFF' : '#000000',
                       'border': week.id === selectedWeekId ? '2px solid #FFFFFF' : 'none',
-}
-  ">
+                    }
+                      ">
                       <span class="btn" style="font-weight: 700; font-size: 13px;">
                         {{ week.week_name }} Assessment
                         <span v-if="week.id === selectedWeekId">
@@ -60,34 +60,35 @@
             <!-- <div v-if="quizProp != null"> -->
             <div class="py-0 px-2" style="background-color: #038700; ">
               <div class=" row">
-              <div class="col-md-4 text-white py-2" style="font-weight: 800; font-size: 15px;">
-                Take Week {{ quizProp[0].week_id }} Assessment
+                <div class="col-md-4 text-white py-2" style="font-weight: 800; font-size: 15px;">
+                  Take Week {{ quizProp[0].week_id }} Assessment
+                </div>
+                <div class="col-md-4">
+                  <center>
+                    <vue-countdown-timer @start_callback="startCallBack('event started')"
+                      @end_callback="endCallBack('event ended')" :start-time="startTime" :end-time="endTime"
+                      :interval="1000" :start-label="''" :end-label="''" label-position="begin"
+                      :end-text="'Event ended!'" :day-txt="'days'" :hour-txt="'hours'" :minutes-txt="' :'"
+                      :seconds-txt="''">
+                      <template slot="countdown" slot-scope="scope">
+                        <button class="mb-2 mr-2 mt-2 btn btn-info btn-xl">
+                          Time
+                          <span class="badge badge-pill badge-light badge-xl" style="font-size: 15px"><strong>{{
+                            scope.props.minutes }} :
+                              {{ scope.props.seconds }}</strong>
+                          </span>
+                        </button>
+                      </template>
+                    </vue-countdown-timer>
+                  </center>
+                </div>
+                <div class="col-md-2"></div>
+                <div class="col-md-1 my-auto pl-5 text-capitalize actions-icon-btn">
+                  <button class="btn btn-danger" @click="endExamButton()">Submit
+                    <span class="badge badge-focus badge-dot badge-dot-lg"></span>
+                  </button>
+                </div>
               </div>
-              <div class="col-md-4">
-                <center>
-                  <vue-countdown-timer @start_callback="startCallBack('event started')"
-                    @end_callback="endCallBack('event ended')" :start-time="startTime" :end-time="endTime"
-                    :interval="1000" :start-label="''" :end-label="''" label-position="begin" :end-text="'Event ended!'"
-                    :day-txt="'days'" :hour-txt="'hours'" :minutes-txt="' :'" :seconds-txt="''">
-                    <template slot="countdown" slot-scope="scope">
-                      <button class="mb-2 mr-2 mt-2 btn btn-info btn-xl">
-                        Time
-                        <span class="badge badge-pill badge-light badge-xl" style="font-size: 15px"><strong>{{
-                          scope.props.minutes }} :
-                            {{ scope.props.seconds }}</strong>
-                        </span>
-                      </button>
-                    </template>
-                  </vue-countdown-timer>
-                </center>
-              </div>
-              <div class="col-md-2"></div>
-              <div class="col-md-1 my-auto pl-5 text-capitalize actions-icon-btn">
-                <button class="btn btn-danger" @click="endExamButton()">Submit
-                  <span class="badge badge-focus badge-dot badge-dot-lg"></span>
-                </button>
-              </div>
-            </div>
             </div>
             <div class="card bg-gray">
 
@@ -262,7 +263,7 @@ export default {
   layout: (h, page) => h(Main, [page]),
   data() {
     const totalDuration = this.quizProp.reduce((sum, quiz) => {
-      return sum + (parseInt(quiz.duration) || 0); 
+      return sum + (parseInt(quiz.duration) || 0);
     }, 0);
     return {
       heading: "Lesson Note",
@@ -302,6 +303,7 @@ export default {
       week_id: this.$page.props.week_id,
       test: '',
       correctAnswer: false,
+      claim_badge_points:{}
 
     };
   },
@@ -350,27 +352,6 @@ export default {
         button.classList.remove('active');
       }
     },
-
-    //
-    // endExamButton() {
-    //   this.$swal({
-    //     icon: "warning",
-    //     title: "End Assessment?",
-    //     text: "Are you sure you want to perform this operation?",
-    //     showCancelButton: true,
-    //     confirmButtonText: "Yes Continue!",
-    //     cancelButtonText: "No, Exit!",
-    //     cancelButtonColor: "#d92550",
-    //     showCloseButton: true,
-    //   }).then((result) => {
-    //     if (result.value) {
-    //       this.endExam()
-    //     } else {
-    //       this.$swal("Cancelled", "Operation Cancelled", "info");
-    //       this.Loading = false;
-    //     }
-    //   });
-    // },
     endExamButton() {
       this.$swal({
         icon: "warning",
@@ -384,6 +365,7 @@ export default {
       }).then((result) => {
         if (result.value) {
           this.endExam();
+
         } else {
           this.$swal("Cancelled", "Operation Cancelled", "info");
           this.Loading = false;
@@ -416,16 +398,18 @@ export default {
         start: this.startTime,
         end: this.endTime,
       });
-      
+
       formData.post('/digital_class/student_lesson_note/weekly_endExam')
         .then((res) => {
           toastr["success"]("Success", "Success");
           eventBus.$emit('exam-ended', res.data);
           this.removeBlurEventListener();
           const quizIdsParam = quizIds.join(',');
+          this.createBadgePoint()
+
           // Include quizIds as a query parameter in the URL
           this.$inertia.visit(`/digital_class/student_lesson_note/completedRandom/${this.$page.props.auth.user.id}?quizIds=${quizIdsParam}`);
-          // this.$inertia.visit("/digital_class/student_lesson_note/completedRandom/" + this.quiz[0].id + "/" + this.$page.props.auth.user.id);
+
         })
         .catch((err) => {
           // this.$swal("Error", "Errorrrrr", "error");
@@ -433,6 +417,16 @@ export default {
     },
     removeBlurEventListener() {
       window.onblur = null;
+    },
+
+    createBadgePoint() {
+      var formData = new Form({
+        week_id: this.week_id
+      });
+      formData.post('/digital_class/student_lesson_note/create-badge-point')
+        .then((res) => {
+          this.claim_badge_points = res.data;
+        })
     },
 
 
@@ -446,7 +440,7 @@ export default {
           this.nextQuestion()
         })
     },
-   
+
     saveAnswer(event) {
       var formData = new Form({
         question: event.question,
@@ -461,13 +455,13 @@ export default {
           //check for wrong answer and correct option
           // if (res.data.chosen_opton == res.data.correct_opton) {
           //   toastr["success"]("Correct answer!", "Success");
-            // this.correctAnswer = true;
-            // this.nextQuestion();
+          // this.correctAnswer = true;
+          // this.nextQuestion();
           // } 
           // else {
           //   // toastr["error"]("Wrong answer, please try again.", "Error");
           //   this.$swal("Wrong answer, please try again.", "Operation Cancelled", "error");
-            
+
           //   this.correctAnswer = false;
           // }
           // No need to call getQuiz() unless you want to refresh quiz data
@@ -479,17 +473,17 @@ export default {
     },
     nextQuestion() {
       // if (this.correctAnswer) {
-        this.randomNum = Math.random()
-        this.questionData.forEach((q, index) => {
-          if (q.id == this.questionItems[0].id) {
-            this.initialPage = index + 2
-          }
-        });
-        const currentQuestionIndex = this.questionData.findIndex(q => q.id === this.questionItems[0].id);
-        if (currentQuestionIndex !== -1 && currentQuestionIndex < this.questionData.length - 1) {
-          this.currentQuestionIndex = currentQuestionIndex + 2;
+      this.randomNum = Math.random()
+      this.questionData.forEach((q, index) => {
+        if (q.id == this.questionItems[0].id) {
+          this.initialPage = index + 2
         }
-        // this.correctAnswer = false;  // Reset for next question
+      });
+      const currentQuestionIndex = this.questionData.findIndex(q => q.id === this.questionItems[0].id);
+      if (currentQuestionIndex !== -1 && currentQuestionIndex < this.questionData.length - 1) {
+        this.currentQuestionIndex = currentQuestionIndex + 2;
+      }
+      // this.correctAnswer = false;  // Reset for next question
       // }
       // else {
       //   toastr["error"]("Please choose the correct answer to proceed.", "Error");
@@ -510,7 +504,7 @@ export default {
     onChangePage(questionItems) {
       this.randomNum = Math.random()
       this.questionItems = questionItems;
-       this.saveTime()
+      this.saveTime()
     },
     shuffle(array) {
       var currentIndex = array.length, temporaryValue, randomIndex;
@@ -629,7 +623,7 @@ export default {
   computed: {
   },
   watch: {
-    
+
   },
   created() {
 

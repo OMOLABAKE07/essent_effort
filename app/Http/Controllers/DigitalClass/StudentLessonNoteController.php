@@ -1002,24 +1002,24 @@ class StudentLessonNoteController extends Controller
         // ]);
 
         $time = QuizTimeSpent::where('quiz_id', $quizIds[0])
-        ->where('user_id', Auth::user()->id)
+            ->where('user_id', Auth::user()->id)
             ->where('week_id', '!=', null)->first();
         // dd($time);
         $diffTime = Carbon::now()->diffInSeconds($request->input('start'));
         if ($time) {
             if (!is_null($time->week_id)) {
-                    $time->minutes += gmdate('i', $diffTime);
-                    $time->seconds += gmdate('s', $diffTime);
-                    $time->save();
-                } else {
-                    $newTime = new QuizTimeSpent;
-                    $newTime->quiz_id = $quizIds[0];
-                    $newTime->user_id = $userId;
-                    $newTime->week_id = $week_id;
-                    $newTime->minutes = gmdate('i', $diffTime);
-                    $newTime->seconds = gmdate('s', $diffTime);
-                    $newTime->save();
-                }
+                $time->minutes += gmdate('i', $diffTime);
+                $time->seconds += gmdate('s', $diffTime);
+                $time->save();
+            } else {
+                $newTime = new QuizTimeSpent;
+                $newTime->quiz_id = $quizIds[0];
+                $newTime->user_id = $userId;
+                $newTime->week_id = $week_id;
+                $newTime->minutes = gmdate('i', $diffTime);
+                $newTime->seconds = gmdate('s', $diffTime);
+                $newTime->save();
+            }
         } else {
             $time = new QuizTimeSpent;
             $time->quiz_id = $quizIds[0];
@@ -1332,8 +1332,8 @@ class StudentLessonNoteController extends Controller
 
         // Execute the query
         $scheme_of_work = $query
-        ->groupBy('subj.subject_code', 'schm.week_id')
-        ->get();
+            ->groupBy('subj.subject_code', 'schm.week_id')
+            ->get();
 
         // Initialize totals
         $totals = [
@@ -1376,7 +1376,7 @@ class StudentLessonNoteController extends Controller
     public function TimeSpentStudying(Request $request)
     {
         $weekNumber = 1;
-        $user_id = '63b854c1-b2f2-4cc4-b2c8-b238daa80a6f'; 
+        $user_id = '63b854c1-b2f2-4cc4-b2c8-b238daa80a6f';
         $active_session_term = getActiveSessionTerm();
         $term_id = $active_session_term->term_id;
 
@@ -1430,4 +1430,204 @@ class StudentLessonNoteController extends Controller
 
         return response()->json($totalTime);
     }
+
+    public function createBadgePoint(Request $request)
+    {
+        $weekNumber = (int) $request->week_id;
+        $user_id = Auth::user()->id;
+        $active_session_term = getActiveSessionTerm();
+        $term_id = $active_session_term->term_id;
+        $registrations = DB::table('registrations')
+            ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term->id])
+            ->first();
+
+        // Add your selects in the query
+        $query = DB::table('scheme_of_works as schm')
+            ->join('subjects as subj', 'subj.id', '=', 'schm.subject_id')
+            ->join('class_programmes as cp', 'schm.class_programme_id', '=', 'cp.id')
+            ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
+            ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
+            ->leftJoin('quizzes as qz', 'qz.scheme_of_work_id', '=', 'schm.id')
+            ->leftJoin('track_quiz_takens as tq', function ($join) use ($user_id) {
+                $join->on('tq.scheme_of_work_id', '=', 'schm.id')
+                    ->where('tq.user_id', '=', $user_id)
+                    ->whereNotNull('tq.week_id');
+            })
+            ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', '=', 'schm.id')
+            ->leftJoin('reading_lesson_note_modes as rm', function ($join) use ($user_id) {
+                $join->on('rm.scheme_of_work_id', '=', 'schm.id')
+                    ->where('rm.user_id', '=', $user_id);
+            })
+            ->leftJoin('quiz_time_spents as qts', function ($join) use ($user_id) {
+                $join->on('qts.quiz_id', '=', 'qz.id')
+                    ->where('qts.user_id', '=', $user_id)
+                    ->whereNotNull('qts.week_id');
+            })
+            ->select(
+                'schm.week_id',
+                'qts.user_id',
+                DB::raw('COUNT(tq.id) as total_quiz_taken'),
+                DB::raw('COUNT(qz.id) as total_quiz'),
+                DB::raw('SUM(CASE WHEN ln.id IS NOT NULL THEN 1 ELSE 0 END) as total_lesson_notes'),
+                DB::raw('SUM(CASE WHEN rm.id IS NOT NULL THEN 1 ELSE 0 END) as total_lesson_notes_read'),
+                DB::raw('SUM(qts.minutes) as total_minutes'),
+                DB::raw('SUM(qts.seconds) as total_seconds')
+            )
+            ->where('schm.week_id', '=', $weekNumber)
+            ->where('cs.id', $registrations->class_school_id)
+            ->where('schm.term_id', $term_id)
+            ->groupBy('schm.week_id');
+
+        // Execute the query
+        $scheme_of_work = $query->get();
+
+        // Initialize totals
+        $totals = [
+            'total_quiz_taken' => 0,
+            'total_quiz' => 0,
+            'total_lesson_notes' => 0,
+            'total_lesson_notes_read' => 0,
+            'total_minutes' => 0,
+            'total_seconds' => 0,
+        ];
+
+        // Calculate totals
+        foreach ($scheme_of_work as $subject) {
+            $totals['total_quiz_taken'] += $subject->total_quiz_taken;
+            $totals['total_quiz'] += $subject->total_quiz;
+            $totals['total_lesson_notes'] += $subject->total_lesson_notes;
+            $totals['total_lesson_notes_read'] += $subject->total_lesson_notes_read;
+            $totals['total_seconds'] += $subject->total_seconds;
+            $totals['total_minutes'] += $subject->total_minutes;
+        }
+
+        // Normalize total minutes and seconds
+        if ($totals['total_seconds'] >= 60) {
+            $totals['total_minutes'] += floor($totals['total_seconds'] / 60);
+            $totals['total_seconds'] = $totals['total_seconds'] % 60;
+        }
+
+        // Calculate total time in "MM:SS" format
+        $total_time = sprintf('%02d:%02d', $totals['total_minutes'], $totals['total_seconds']);
+
+        // Points calculation
+        $pointsPerContent = 10; // Points per content
+        $pointsPerAssessment = 10; // Points per assessment
+
+        // Calculate total points earned and possible points
+        $totalPointsEarned = ($totals['total_lesson_notes_read'] * $pointsPerContent) + ($totals['total_quiz_taken'] * $pointsPerAssessment);
+        $totalPossiblePoints = ($totals['total_lesson_notes'] * $pointsPerContent) + ($totals['total_quiz'] * $pointsPerAssessment);
+
+        // Calculate earned points percentage
+        $earnedPointsPercentage = $totalPossiblePoints > 0
+        ? round(($totalPointsEarned / $totalPossiblePoints) * 100, 1)
+        : 0;
+
+        // Determine badge allocation
+        $badge = '';
+        if ($earnedPointsPercentage >= 80) {
+            $badge = 'Gold Badge';
+        } elseif ($earnedPointsPercentage >= 56) {
+            $badge = 'Silver Badge';
+        } elseif ($earnedPointsPercentage >= 41) {
+            $badge = 'Bronze Badge';
+        } else {
+            $badge = 'No Badge';
+        }
+
+        // Insert into quiz_lesson_badges table
+        DB::table('quiz_lesson_badges')->insert([
+            'user_id' => $user_id,
+            'total_time_spent' => $total_time,
+            'total_points_earned' => $totalPointsEarned,
+            'total_possible_points' => $totalPossiblePoints,
+            'earned_points_percentage' => $earnedPointsPercentage,
+            'total_quiz' => $totals['total_quiz'],
+            'total_quiz_taken' => $totals['total_quiz_taken'],
+            'total_lesson_notes' => $totals['total_lesson_notes'],
+            'total_lesson_notes_read' => $totals['total_lesson_notes_read'],
+            'badge' => $badge,
+            'class_school_id' => $registrations->class_school_id,
+            'session_term_id' => $active_session_term->id,
+            'week_id' => $weekNumber,
+            'status' => 'pending',
+            'created_at' => now(), 
+            'updated_at' => now(), 
+        ]);
+
+        // Add totals and badge to the response
+        $response = [
+            'data' => $scheme_of_work,
+            'totals' => $totals,
+            'total_time' => $total_time,
+            'total_points_earned' => $totalPointsEarned,
+            'total_possible_points' => $totalPossiblePoints,
+            'earned_points_percentage' => $earnedPointsPercentage,
+            'badge' => $badge,
+            'class_school_id' => $registrations->class_school_id,
+            'sesstion_term' => $active_session_term,
+        ];
+
+        return response()->json($response);
+    }
+
+    public function getBadgePoint(Request $request)
+    {
+        $weekNumber = (int) $request->week_id;
+        $user_id = Auth::user()->id;
+        $active_session_term = getActiveSessionTerm();
+        $term_id = $active_session_term->term_id;
+        $registrations = DB::table('registrations')
+            ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term->id])
+            ->first();
+        $badge_point = DB::table('quiz_lesson_badges as qtb')
+            ->where(
+                [
+                    'user_id' => $user_id,
+                'class_school_id' => $registrations->class_school_id,
+                'week_id' => $weekNumber,
+                'session_term_id' => $active_session_term->id
+                ]
+            )->get();
+
+        return response()->json($badge_point);
+
+    }
+
+    public function claimBadgePoint(Request $request)
+    {
+        // dd((int) $request->all());
+        $weekNumber = (int) $request->week_id;  // Convert to integer
+        $user_id = Auth::user()->id;  // Get current logged-in user ID
+        $active_session_term = getActiveSessionTerm();  // Get active session and term
+        $term_id = $active_session_term->term_id;
+
+        // Fetch registration data
+        $registrations = DB::table('registrations')
+            ->where([
+                'user_id' => $user_id,
+                'session_term_id' => $active_session_term->id
+            ])
+            ->first();
+
+        // Update the badge point record
+        $updated = DB::table('quiz_lesson_badges')
+            ->where([
+                'user_id' => $user_id,
+                'class_school_id' => $registrations->class_school_id,
+                'week_id' => $weekNumber,
+                'session_term_id' => $active_session_term->id
+            ])
+            ->update([
+                'status' => 'approved',  // Set status to 'approved'
+                'updated_at' => now()  // Update timestamp
+            ]);
+
+        if ($updated) {
+            return response()->json(['message' => 'Badge points claimed successfully!'], 200);
+        } else {
+            return response()->json(['error' => 'Badge claim failed.'], 400);
+        }
+    }
+
 }
