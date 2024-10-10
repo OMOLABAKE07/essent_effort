@@ -1,0 +1,621 @@
+<?php
+
+namespace App\Http\Controllers\FlagShip;
+
+use Carbon\Carbon;
+use App\Models\User;
+use Inertia\Inertia;
+use Ramsey\Uuid\Uuid;
+use App\Models\School;
+use App\Models\SchoolWebhook;
+use App\Models\Session;
+use App\Models\Student;
+use App\Models\LinRequest;
+use App\Models\ClassSchool;
+use App\Models\Registration;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Models\FlagshipSchool;
+use App\Models\FlagShipSchoolEnquiry;
+use App\Models\Guardian;
+use App\Models\GuardianWard;
+use App\Models\StudentNumberManager;
+use Illuminate\Support\Composer;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Facades\Image;
+
+
+class FlagShipController extends Controller
+{
+	public function index()
+	{
+		return Inertia::render('FlagShip/Admin/Index');
+	}
+
+
+	public function getFlagShipSchool(Request $request)
+	{
+
+
+
+		$flagshipschools = School::leftJoin('flagship_schools', 'flagship_schools.school_id', 'schools.id')->where('is_model', 'yes')
+			->join('state_lgas as lga', 'lga.id', 'schools.state_lga_id')
+			->select(
+				'schools.id as school_id',
+				'schools.school_name as school_name',
+				'schools.school_code as school_code',
+				'schools.school_email as school_email',
+				'schools.school_phone as school_phone',
+				'schools.school_category as school_category',
+				'schools.school_logo as school_logo',
+				'schools.address',
+				'flagship_schools.year_founded',
+				'flagship_schools.school_mission',
+				'flagship_schools.school_vision',
+				'flagship_schools.brief_history',
+				'flagship_schools.school_capacity',
+				'flagship_schools.total_no_of_students',
+				'flagship_schools.total_no_of_teacher',
+				'flagship_schools.total_no_of_male',
+				'flagship_schools.total_no_of_female',
+				'flagship_schools.recent_accomplishments',
+				'flagship_schools.developmental_plan',
+				'flagship_schools.safety_and_security',
+				'flagship_schools.extra_curricular_focus',
+				'flagship_schools.hostel_facilities_images',
+				'flagship_schools.learners_images',
+				'flagship_schools.school_views_images',
+				'flagship_schools.facilities_images',
+				'flagship_schools.feedback_and_contact',
+				'flagship_schools.teacher_learner_relationship',
+				'flagship_schools.club_voluntary_images',
+				'lga.lganame'
+			);
+
+		if ($request->has('filters')) {
+			if (!is_null($request->input('filters.search'))) {
+				$flagshipschools = $flagshipschools->where('schools.school_code', 'like', '%' . $request->input('filters.search') . '%')
+					->orwhere('schools.school_name', 'like', '%' . $request->input('filters.search') . '%')
+					->orwhere('schools.school_email', 'like', '%' . $request->input('filters.search') . '%')
+					->orwhere('schools.school_category', 'like', '%' . $request->input('filters.search') . '%');
+			}
+		}
+		return response()->json(['status' => true, 'data' => $flagshipschools->get()], 200);
+	}
+
+
+	public function submitData(Request $request)
+	{
+		try {
+			// Initialize image arrays
+			$facilityImages = [];
+			$learnersImages = [];
+			$schoolViewsImages = [];
+			$clubVoluntaryImages = [];
+			$hostelFacilitiesImages = [];
+			$frontViews = [];
+
+			// Fetch existing flagship data if it exists
+			$flagship = FlagshipSchool::where('school_id', $request->school_id)->first();
+
+			$data = $request->only([
+				'feedback_and_contact',
+				'teacher_learner_relationship',
+				'school_name',
+				'school_address',
+				'school_id',
+				'school_code',
+				'school_mission',
+				'school_vision',
+				'brief_history',
+				'school_capacity',
+				'total_no_of_students',
+				'total_no_of_male',
+				'total_no_of_female',
+				'recent_accomplishments',
+				'safety_and_security',
+				'developmental_plan',
+				'extra_curricular_focus',
+				'year_founded',
+				'principal_incharge',
+				'total_no_of_teacher',
+			]);
+
+			// Handle hostel facilities images
+			if ($request->hasFile('hostel_facilities_images') && !is_string($request->input('hostel_facilities_images'))) {
+				$files = $request->file('hostel_facilities_images');
+				foreach ($files as $file) {
+					$hostelFacilitiesImages[] = uploadAvater($file, "flagship/{$request->school_code}/", "hostel_facility_" . count($hostelFacilitiesImages) + 1, true);
+					if (count($hostelFacilitiesImages) >= 4) break;
+				}
+			}
+
+			// Handle facilities images
+			if ($request->hasFile('facilities_images') && !is_string($request->input('facilities_images'))) {
+				$files = $request->file('facilities_images');
+				foreach ($files as $file) {
+					$facilityImages[] = uploadAvater($file, "flagship/{$request->school_code}/", "facility_" . count($facilityImages) + 1, true);
+					if (count($hostelFacilitiesImages) >= 4) break;
+				}
+			}
+
+			// Handle learners' images
+			if ($request->hasFile('learners_images') && !is_string($request->input('learners_images'))) {
+				$files = $request->file('learners_images');
+				foreach ($files as $file) {
+					$learnersImages[] = uploadAvater($file, "flagship/{$request->school_code}/", "learner_" . count($learnersImages) + 1, true);
+					if (count($learnersImages) >= 4) break;
+				}
+			}
+
+			// Handle school views images
+			if ($request->hasFile('school_views_images') && !is_string($request->input('school_views_images'))) {
+				$files = $request->file('school_views_images');
+				foreach ($files as $file) {
+					$schoolViewsImages[] = uploadAvater($file, "flagship/{$request->school_code}/", "school_view_" . count($schoolViewsImages) + 1, true);
+					if (count($schoolViewsImages) >= 4) break;
+				}
+			}
+
+			// Handle club voluntary images
+			if ($request->hasFile('club_voluntary_images') && !is_string($request->input('club_voluntary_images'))) {
+				$files = $request->file('club_voluntary_images');
+				foreach ($files as $file) {
+					$clubVoluntaryImages[] = uploadAvater($file, "flagship/{$request->school_code}/", "club_voluntary_" . count($clubVoluntaryImages) + 1, true);
+					if (count($clubVoluntaryImages) >= 4) break;
+				}
+			}
+
+			if ($request->hasFile('front_view_images') && !is_string($request->input('front_view_images'))) {
+				$files = $request->file('front_view_images');
+				foreach ($files as $file) {
+
+					$frontViews[] = uploadAvater($file, "flagship/{$request->school_code}/", "front_view_" . count($frontViews) + 1, true);
+					if (count($$frontViews) >= 1) break;
+				}
+			}
+
+			// Prepare image data for storing in JSON columns
+			$data['hostel_facilities_images'] = !empty($hostelFacilitiesImages) ? json_encode($hostelFacilitiesImages) : ($flagship->hostel_facilities_images ?? null);
+			$data['learners_images'] = !empty($learnersImages) ? json_encode($learnersImages) : ($flagship->learners_images ?? null);
+			$data['school_views_images'] = !empty($schoolViewsImages) ? json_encode($schoolViewsImages) : ($flagship->school_views_images ?? null);
+			$data['club_voluntary_images'] = !empty($clubVoluntaryImages) ? json_encode($clubVoluntaryImages) : ($flagship->club_voluntary_images ?? null);
+			$data['facilities_images'] = !empty($facilityImages) ? json_encode($facilityImages) : ($flagship->facilities_images ?? null);
+			$data['front_view_images'] = !empty($frontViews) ? json_encode($frontViews) : ($flagship->front_view_images ?? null);
+			// Update or create flagship school record
+			$flagship = FlagshipSchool::updateOrCreate(
+				['school_id' => $request->school_id],
+				$data
+			);
+
+			return response()->json(['status' => true, 'data' => $flagship->fresh()]);
+		} catch (\Throwable $th) {
+			return response()->json(['status' => false, 'message' => $th->getMessage()], 500);
+		}
+	}
+
+	public function make_enquiry(Request $request)
+	{
+		$request->validate([
+			'name' => 'required',
+			'email' => 'required|email',
+			'message' => 'required',
+			'subject' => 'required',
+			'flagship_school_id' => 'required',
+		]);
+
+		$enquiry = new FlagShipSchoolEnquiry();
+		$enquiry->name = $request->name;
+		$enquiry->email = $request->email;
+		$enquiry->message = $request->message;
+		$enquiry->subject = $request->subject;
+		$enquiry->flagship_school_id = $request->flagship_school_id;
+		$enquiry->save();
+
+		return response()->json(['status' => true, 'message' => 'Enquiry submitted successfully. We will get back to you shortly.'], 200);
+	}
+
+	public function changeFile(Request $request)
+	{
+		try {
+
+
+			$flagship = FlagshipSchool::where('school_id', $request->school_id)->first();
+			$facilityImages = [];
+			$learnersImages = [];
+			$schoolViewsImages = [];
+			$clubVoluntaryImages = [];
+			$hostelFacilitiesImages = [];
+			$frontViews = [];
+
+
+			if (!is_null($flagship)) {
+				if ($request->file('hostel_facilities_image')) {
+
+					$check_column = $flagship->hostel_facilities_images;
+					$file = $request->file('hostel_facilities_image');
+					$arrIndex = $request->arrIndex;
+
+					if (!is_null($check_column)) {
+						$convert_json = json_decode($check_column, true);
+
+						if ($arrIndex >= 0 && $arrIndex < count($convert_json)) {
+							$existingFilePath = "flagship/{$request->school_code}/" . basename($convert_json[$arrIndex]);
+							if (Storage::disk('public')->exists($existingFilePath)) {
+								Storage::disk('public')->delete($existingFilePath);
+							} else {
+								dd('File not found: ' . $existingFilePath);
+							}
+
+							$convert_json[$arrIndex] = uploadAvater(
+								$file,
+								"flagship/{$request->school_code}/",
+								"hostel_facility_" . ($arrIndex + 1),
+								true
+							);
+						}
+
+						$hostelFacilitiesImages = json_encode($convert_json);
+					}
+				}
+
+				if ($request->file('facilities_image')) {
+
+					$check_column = $flagship->facilities_images;
+					$file = $request->file('facilities_image');
+					$arrIndex = $request->arrIndex;
+
+					if (!is_null($check_column)) {
+						$convert_json = json_decode($check_column, true);
+
+						if ($arrIndex >= 0 && $arrIndex < count($convert_json)) {
+							$existingFilePath = "flagship/{$request->school_code}/" . basename($convert_json[$arrIndex]);
+							if (Storage::disk('public')->exists($existingFilePath)) {
+								Storage::disk('public')->delete($existingFilePath);
+							} else {
+								dd('File not found: ' . $existingFilePath);
+							}
+
+							$convert_json[$arrIndex] = uploadAvater(
+								$file,
+								"flagship/{$request->school_code}/",
+								"facility_" . ($arrIndex + 1),
+								true
+							);
+						}
+
+						$facilityImages = json_encode($convert_json);
+					}
+				}
+
+				if ($request->file('learners_image')) {
+
+					$check_column = $flagship->learners_images;
+					$file = $request->file('learners_image');
+					$arrIndex = $request->arrIndex;
+
+					if (!is_null($check_column)) {
+						$convert_json = json_decode($check_column, true);
+
+						if ($arrIndex >= 0 && $arrIndex < count($convert_json)) {
+							$existingFilePath = "flagship/{$request->school_code}/" . basename($convert_json[$arrIndex]);
+							if (Storage::disk('public')->exists($existingFilePath)) {
+								Storage::disk('public')->delete($existingFilePath);
+							} else {
+								dd('File not found: ' . $existingFilePath);
+							}
+
+							$convert_json[$arrIndex] = uploadAvater(
+								$file,
+								"flagship/{$request->school_code}/",
+								"learner_" . ($arrIndex + 1),
+								true
+							);
+						}
+
+						$learnersImages = json_encode($convert_json);
+					}
+				}
+
+				if ($request->file('club_voluntary_image')) {
+
+					$check_column = $flagship->club_voluntary_images;
+					$file = $request->file('club_voluntary_image');
+					$arrIndex = $request->arrIndex;
+
+					if (!is_null($check_column)) {
+						$convert_json = json_decode($check_column, true);
+
+						if ($arrIndex >= 0 && $arrIndex < count($convert_json)) {
+							$existingFilePath = "flagship/{$request->school_code}/" . basename($convert_json[$arrIndex]);
+							if (Storage::disk('public')->exists($existingFilePath)) {
+								Storage::disk('public')->delete($existingFilePath);
+							} else {
+								dd('File not found: ' . $existingFilePath);
+							}
+
+							$convert_json[$arrIndex] = uploadAvater(
+								$file,
+								"flagship/{$request->school_code}/",
+								"club_voluntary_" . ($arrIndex + 1),
+								true
+							);
+						}
+
+						$clubVoluntaryImages = json_encode($convert_json);
+					}
+				}
+				if ($request->file('school_views_image')) {
+
+					$check_column = $flagship->school_views_images;
+					$file = $request->file('school_views_image');
+					$arrIndex = $request->arrIndex;
+
+					if (!is_null($check_column)) {
+						$convert_json = json_decode($check_column, true);
+
+						if ($arrIndex >= 0 && $arrIndex < count($convert_json)) {
+							$existingFilePath = "flagship/{$request->school_code}/" . basename($convert_json[$arrIndex]);
+							if (Storage::disk('public')->exists($existingFilePath)) {
+								Storage::disk('public')->delete($existingFilePath);
+							} else {
+								dd('File not found: ' . $existingFilePath);
+							}
+
+							$convert_json[$arrIndex] = uploadAvater(
+								$file,
+								"flagship/{$request->school_code}/",
+								"school_view_" . ($arrIndex + 1),
+								true
+							);
+						}
+
+						$schoolViewsImages = json_encode($convert_json);
+					}
+				}
+				if ($request->file('front_view_image')) {
+
+					$check_column = $flagship->front_view_images;
+					$file = $request->file('front_view_image');
+					$arrIndex = $request->arrIndex;
+
+					if (!is_null($check_column)) {
+						$convert_json = json_decode($check_column, true);
+
+						if ($arrIndex >= 0 && $arrIndex < count($convert_json)) {
+							$existingFilePath = "flagship/{$request->school_code}/" . basename($convert_json[$arrIndex]);
+							if (Storage::disk('public')->exists($existingFilePath)) {
+								Storage::disk('public')->delete($existingFilePath);
+							} else {
+								dd('File not found: ' . $existingFilePath);
+							}
+
+							$convert_json[$arrIndex] = uploadAvater(
+								$file,
+								"flagship/{$request->school_code}/",
+								"front_view_" . ($arrIndex + 1),
+								true
+							);
+						}
+
+						$frontViews = json_encode($convert_json);
+					}
+				}
+
+				$data['hostel_facilities_images'] = $hostelFacilitiesImages;
+				$data['facilities_images'] = $facilityImages;
+				$data['club_voluntary_images'] = $clubVoluntaryImages;
+				$data['learners_images'] = $learnersImages;
+				$data['school_views_images'] = $schoolViewsImages;
+				$data['front_view_images'] = $frontViews;
+
+				$flagship->save();
+				$flagship->fresh();
+				return response()->json(['status' => true, 'message' => 'file changed successfully'], 200);
+			} else {
+				return response()->json(['status' => false, 'message' => 'Flagship school not found'], 404);
+			}
+		} catch (\Throwable $th) {
+			return $th->getMessage();
+		}
+	}
+
+	public function flagship()
+	{
+		return view('FlagShip.flagship');
+	}
+	public function aboutUs()
+	{
+		$total_students_data = School::leftJoin('flagship_schools', 'flagship_schools.school_id', 'schools.id')
+			->where('is_model', 'yes')
+			->join('state_lgas as lga', 'lga.id', 'schools.state_lga_id')
+			->select(
+				'schools.id as school_id',
+				'schools.school_name as school_name',
+				'schools.school_code as school_code',
+				'schools.school_email as school_email',
+				'schools.school_phone as school_phone',
+				'schools.school_category as school_category',
+				'schools.school_logo as school_logo',
+				'schools.address',
+				'flagship_schools.year_founded',
+				'flagship_schools.school_mission',
+				'flagship_schools.school_vision',
+				'flagship_schools.brief_history',
+				'flagship_schools.school_capacity',
+				'flagship_schools.total_no_of_teacher',
+				'flagship_schools.total_no_of_students',
+				'flagship_schools.total_no_of_male',
+				'flagship_schools.total_no_of_female',
+				'flagship_schools.recent_accomplishments',
+				'flagship_schools.developmental_plan',
+				'flagship_schools.safety_and_security',
+				'flagship_schools.extra_curricular_focus',
+				'flagship_schools.hostel_facilities_images',
+				'flagship_schools.learners_images',
+				'flagship_schools.school_views_images',
+				'flagship_schools.facilities_images',
+				'flagship_schools.feedback_and_contact',
+				'flagship_schools.teacher_learner_relationship',
+				'flagship_schools.club_voluntary_images',
+				'lga.lganame'
+			)
+			->get();
+
+
+
+
+		$total_flagship_schools = $total_students_data->count();
+
+
+		return view('FlagShip.aboutUs', compact('total_flagship_schools'));
+	}
+	public function school($school_id)
+	{
+
+
+		$total_students_data = School::leftJoin('flagship_schools', 'flagship_schools.school_id', 'schools.id')
+			->where('is_model', 'yes')
+			->join('state_lgas as lga', 'lga.id', 'schools.state_lga_id')
+			->select(
+				'schools.id as school_id',
+				'schools.school_name as school_name',
+				'schools.school_code as school_code',
+				'schools.school_email as school_email',
+				'schools.school_phone as school_phone',
+				'schools.school_category as school_category',
+				'schools.school_logo as school_logo',
+				'flagship_schools.school_address',
+				'flagship_schools.year_founded',
+				'flagship_schools.school_mission',
+				'flagship_schools.school_vision',
+				'flagship_schools.brief_history',
+				'flagship_schools.school_capacity',
+				'flagship_schools.total_no_of_teacher',
+				'flagship_schools.total_no_of_students',
+				'flagship_schools.total_no_of_male',
+				'flagship_schools.total_no_of_female',
+				'flagship_schools.recent_accomplishments',
+				'flagship_schools.developmental_plan',
+				'flagship_schools.safety_and_security',
+				'flagship_schools.extra_curricular_focus',
+				'flagship_schools.hostel_facilities_images',
+				'flagship_schools.learners_images',
+				'flagship_schools.school_views_images',
+				'flagship_schools.facilities_images',
+				'flagship_schools.feedback_and_contact',
+				'flagship_schools.teacher_learner_relationship',
+				'flagship_schools.club_voluntary_images',
+				'lga.lganame'
+			)
+			->where('school_id', $school_id)
+			->get();
+		if ($total_students_data->isEmpty()) {
+			return view('FlagShip.school', ['error' => 'School Web App Information Yet To Be Uploaded']);
+		}
+
+		$total_no_of_teachers = 0;
+		$total_students = 0;
+		$total_male = 0;
+		$total_female = 0;
+
+
+		foreach ($total_students_data as $school) {
+			$total_no_of_teachers += $school->total_no_of_teacher;
+			$total_students += $school->total_no_of_students;
+			$total_male += $school->total_no_of_male;
+			$total_female += $school->total_no_of_female;
+			$result = array_merge(
+				json_decode($school->hostel_facilities_images, true),
+				json_decode($school->club_voluntary_images, true),
+				json_decode($school->facilities_images, true),
+				json_decode($school->school_views_images, true)
+			);
+		}
+
+		$total_flagship_schools = $total_students_data->count();
+		$total_flag_ship_students = $total_students;
+		$total_flag_ship_teachers = $total_no_of_teachers;
+		$total_flag_ship_male_learners = $total_male;
+		$total_flag_ship_female_learners = $total_female;
+		$gallery = $result;
+		$banners = json_decode($school->school_views_images, true);
+
+		return view('FlagShip.school', compact(['total_students_data', 'banners', 'gallery', 'total_flagship_schools', 'total_flag_ship_teachers', 'total_flag_ship_students', 'total_flag_ship_male_learners', 'total_flag_ship_female_learners']));
+		// }
+	}
+	public function contactUs()
+	{
+		return view('FlagShip.contact');
+	}
+	public function getFlagShipSchoolAnalytics()
+	{
+
+		$total_students_data = School::leftJoin('flagship_schools', 'flagship_schools.school_id', 'schools.id')
+			->where('is_model', 'yes')
+			->join('state_lgas as lga', 'lga.id', 'schools.state_lga_id')
+			->select(
+				'schools.id as school_id',
+				'schools.school_name as school_name',
+				'schools.school_code as school_code',
+				'schools.school_email as school_email',
+				'schools.school_phone as school_phone',
+				'schools.school_category as school_category',
+				'schools.school_logo as school_logo',
+				'schools.address',
+				'flagship_schools.year_founded',
+				'flagship_schools.school_mission',
+				'flagship_schools.school_vision',
+				'flagship_schools.brief_history',
+				'flagship_schools.school_capacity',
+				'flagship_schools.total_no_of_teacher',
+				'flagship_schools.total_no_of_students',
+				'flagship_schools.total_no_of_male',
+				'flagship_schools.total_no_of_female',
+				'flagship_schools.recent_accomplishments',
+				'flagship_schools.developmental_plan',
+				'flagship_schools.safety_and_security',
+				'flagship_schools.extra_curricular_focus',
+				'flagship_schools.hostel_facilities_images',
+				'flagship_schools.learners_images',
+				'flagship_schools.school_views_images',
+				'flagship_schools.facilities_images',
+				'flagship_schools.feedback_and_contact',
+				'flagship_schools.teacher_learner_relationship',
+				'flagship_schools.club_voluntary_images',
+				'lga.lganame'
+			)
+			->get();
+
+
+		$total_students = 0;
+		$total_male = 0;
+		$total_female = 0;
+		$total_no_of_teachers = 0;
+
+
+		foreach ($total_students_data as $school) {
+			$total_students += $school->total_no_of_students;
+			$total_flag_ship_teachers = $total_no_of_teachers;
+			$total_male += $school->total_no_of_male;
+			$total_female += $school->total_no_of_female;
+		}
+
+		$data = [
+			'total_flagship_schools' => $total_students_data->count(),
+			'total_flag_ship_students' => $total_students,
+			'total_flag_ship_teachers' => $total_flag_ship_teachers,
+			'total_flag_ship_male_learners' => $total_male,
+			'total_flag_ship_female_learners' => $total_female,
+		];
+
+
+		return response()->json(['status' => true, 'data' => $data], 200);
+	}
+}

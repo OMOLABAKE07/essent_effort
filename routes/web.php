@@ -135,6 +135,7 @@ use App\Http\Controllers\DigitalContent\DigitalContentController;
 use App\Http\Controllers\DigitalContent\DigitalContentCreatorController;
 use App\Http\Controllers\DigitalContent\DigitalCoordinatorReviewerController;
 use App\Http\Controllers\DigitalContent\UploadReportController;
+use App\Http\Controllers\FlagShip\FlagShipController;
 use App\Http\Controllers\LinManager\LinManagerController;
 use App\Http\Controllers\NewTransferController;
 use App\Http\Controllers\OgunTeachController;
@@ -181,6 +182,16 @@ Route::get('/get-teacher-grade', [TeacherController::class, 'teachers_grades'])-
 Route::get('/get-teacher-subjects', [TeacherController::class, 'teachers_subjects'])->name('teachers_subjects');
 Route::get('/approved-schools', [TeacherController::class, 'teachers_subjects'])->name('teachers_subjects');
 Route::get('/search-student/{leaners_id}', [HomeController::class, 'getApplicantDetails'])->name('getApplicantDetails');
+
+
+Route::prefix('flagship')->name('flagship.')->group(function () {
+    Route::get('/', [FlagShipController::class, 'flagship'])->name('flagship');
+    Route::get('/about-us', [FlagShipController::class, 'aboutUs'])->name('about_us');
+    Route::get('/school/{school_id}', [FlagShipController::class, 'school'])->name('school');
+    Route::get('/contact-us', [FlagShipController::class, 'contactUs'])->name('contact_us');
+    Route::get('/flagship_analytic', [FlagShipController::class, 'getFlagShipSchoolAnalytics'])->name('flagship_analytic');
+    Route::post('/get_flagship_schools', [FlagShipController::class, 'getFlagShipSchool']);
+});
 
 
 Route::prefix('edu-analytics')->name('edu_analytics.')->group(function () {
@@ -343,6 +354,23 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
     Route::post('/excel-download-moest-list', [HomeController::class, 'downloadExcelMoestList'])->name('downloadExcelMoestList');
     Route::post('/excel-download-bece-list', [HomeController::class, 'becedownloadExcelList'])->name('becedownloadExcelList');
     Route::get('/get-bece-list', [HomeController::class, 'getBeceDownloadAdmission'])->name('getBeceDownloadAdmission');
+
+
+    /*
+    |----------------------------------------------------
+    |   FLAGSHIP ROUTE
+    |----------------------------------------------------
+    */
+    Route::prefix('/flagship')->name('flagship.')->group(function () {
+
+        Route::prefix('/admin')->name('admin.')->group(function () {
+            Route::get('/', [FlagShipController::class, 'Index'])->name('index');
+            Route::post('/get_flagship_schools', [FlagShipController::class, 'getFlagShipSchool'])->name('get_flagship_schools');
+            Route::post('/submit_data', [FlagShipController::class, 'submitData'])->name('submit_data');
+            Route::post('/change_file', [FlagShipController::class, 'changeFile'])->name('change_file');
+            Route::post('/make_enquiry', [FlagShipController::class, 'make_enquiry'])->name('make_enquiry');
+        });
+    });
 
 
     /*
