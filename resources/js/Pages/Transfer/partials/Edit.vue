@@ -107,6 +107,7 @@ export default {
       my_programmes: [],
       class_school: [],
       getClassesLoading: false,
+      classes_id:""
     };
   },
 
@@ -152,8 +153,10 @@ export default {
       });
     },
     getClasses(id) {
+      this.classes_id = this.user.class_school.class_description[0].class_programme[0].classes_id
+      
       this.getClassesLoading = true;
-      let url = this.route("api.get_school_classes", { programme_id: id });
+      let url = this.route("api.get_school_class", { programme_id: id, class_id: this.classes_id });
       axios
         .get(url)
         .then((res) => {
@@ -164,6 +167,7 @@ export default {
           this.getClassesLoading = false;
         });
     },
+
 
     getSchoolProgrammes(schid) {
       this.getProgrammeLoading = true;

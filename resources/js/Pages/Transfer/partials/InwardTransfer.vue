@@ -108,7 +108,6 @@
                     <th>Class</th>
                     <th>Session</th>
                     <th>Transfer Status</th>
-                    <!-- <th>To Status</th> -->
                     <th>Action</th>
                   </thead>
                   <tbody>
@@ -226,10 +225,10 @@
                       </td>
                       <td>
                         <span class="badge" :class="{
-                              'badge-info': user.from_status == 'pending',
-                              'badge-danger': user.from_status == 'declined',
-                              'badge-success': user.from_status == 'released',
-                            }">
+                          'badge-info': user.from_status == 'pending',
+                          'badge-danger': user.from_status == 'declined',
+                          'badge-success': user.from_status == 'released',
+                        }">
                           {{ user.from_status }}
                         </span>
                       </td>
@@ -358,6 +357,7 @@ export default {
     school_type: {},
     localGovt: {},
     currentpg: 1,
+    classes_id:""
   }),
   methods: {
     getTransferHistory(filters = null, url = false) {
@@ -377,6 +377,7 @@ export default {
           .post(uri, this.filters)
           .then((res) => {
             this.quickTransfer = res.data.data;
+
             this.loading = false;
           })
           .catch((err) => {
