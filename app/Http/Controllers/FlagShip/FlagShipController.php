@@ -177,7 +177,7 @@ class FlagShipController extends Controller
 				foreach ($files as $file) {
 
 					$frontViews[] = uploadAvater($file, "flagship/{$request->school_code}/", "front_view_" . count($frontViews) + 1, true);
-					if (count($$frontViews) >= 1) break;
+					if (count($frontViews) >= 1) break;
 				}
 			}
 

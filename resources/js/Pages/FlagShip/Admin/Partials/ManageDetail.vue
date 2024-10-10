@@ -43,7 +43,7 @@
                 <span class="input-group-text">Principal In Charge</span>
               </div>
               <input
-                type="number"
+                type="text"
                 class="form-control"
                 v-model="form.principal_incharge"
               />
@@ -259,13 +259,13 @@
           <div
             class="col-md-3 mb-3"
             v-for="(picture, index) in imagesArray6"
-            :key="'hfi_' + index"
+            :key="'frt_' + index"
           >
             <div class="card">
               <div class="card-body">
                 <img
                   :src="picture"
-                  :alt="'img-' + index"
+                  :alt="'frt-' + index"
                   width="100px"
                   height="100px"
                   class="w-100 img-fluid img-thumbnail rounded fixed-img"
@@ -274,7 +274,7 @@
                   <button
                     type="button"
                     class="btn btn-sm btn-danger mr-2"
-                    @click="removeImage(index)"
+                    @click="removeImage6(index)"
                   >
                     Remove
                   </button>
@@ -634,6 +634,7 @@ export default {
       imagesArray3: [],
       imagesArray4: [],
       imagesArray5: [],
+      imagesArray6: [],
     };
   },
   methods: {
