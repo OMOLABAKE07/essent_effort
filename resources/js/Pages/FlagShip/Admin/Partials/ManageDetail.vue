@@ -27,31 +27,38 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Year Founded</span>
               </div>
+              <!-- min="1800"
+              max="2099" -->
               <input
-                type="number"
-                min="1800"
-                max="2099"
+                type="date"
                 class="form-control"
                 v-model="form.year_founded"
               />
             </div>
           </div>
-          <div class="col-md-6 mb-3">
+
+          <div class="col-md-3 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
-                <span class="input-group-text">Address</span>
+                <span class="input-group-text">Principal In Charge</span>
               </div>
-              <textarea v-model="form.address" class="form-control" required>
-              </textarea>
+              <input
+                type="number"
+                class="form-control"
+                v-model="form.principal_incharge"
+              />
             </div>
           </div>
-          <div class="col-md-6 mb-3">
+          <div class="col-md-3 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
-                <span class="input-group-text">Brief History</span>
+                <span class="input-group-text">Total No. Teacher</span>
               </div>
-              <textarea v-model="form.brief_history" class="form-control">
-              </textarea>
+              <input
+                type="number"
+                class="form-control"
+                v-model="form.total_no_of_teacher"
+              />
             </div>
           </div>
           <div class="col-md-3 mb-3">
@@ -66,6 +73,7 @@
               />
             </div>
           </div>
+
           <div class="col-md-3 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -100,6 +108,24 @@
                 class="form-control"
                 v-model="form.school_capacity"
               />
+            </div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Address</span>
+              </div>
+              <textarea v-model="form.address" class="form-control" required>
+              </textarea>
+            </div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Brief History</span>
+              </div>
+              <textarea v-model="form.brief_history" class="form-control">
+              </textarea>
             </div>
           </div>
           <div class="col-md-6 mb-3">
@@ -193,7 +219,7 @@
               </textarea>
             </div>
           </div>
-          <div class="col-md-6 mb-3">
+          <div class="col-md-12 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
                 <span class="input-group-text"
@@ -207,6 +233,65 @@
                 required
               >
               </textarea>
+            </div>
+          </div>
+          <!--  -->
+          <div class="col-md-12 mb-3">
+            <div class="alert alert-info">
+              <p>You are require to upload the school frontView</p>
+              <b>
+                Choose Your Files
+                <small class="text-danger">(select multiple)</small>
+              </b>
+              <input
+                type="file"
+                multiple
+                accept="image/*"
+                ref="frontViewImages"
+                @change="onChange6"
+              />
+              <br /><br />
+              <!-- <button type="button" class="btn btn-sm btn-primary">
+                Upoad Pictures
+              </button> -->
+            </div>
+          </div>
+          <div
+            class="col-md-3 mb-3"
+            v-for="(picture, index) in imagesArray6"
+            :key="'hfi_' + index"
+          >
+            <div class="card">
+              <div class="card-body">
+                <img
+                  :src="picture"
+                  :alt="'img-' + index"
+                  width="100px"
+                  height="100px"
+                  class="w-100 img-fluid img-thumbnail rounded fixed-img"
+                />
+                <div class="d-flex justify-content-between align-items-center">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-danger mr-2"
+                    @click="removeImage(index)"
+                  >
+                    Remove
+                  </button>
+
+                  <label class="btn btn-sm btn-primary mt-2">
+                    Change File
+                    <input
+                      type="file"
+                      accept="image/*"
+                      @change="
+                        replaceImage6($event, index, 'front_view_images')
+                      "
+                      class="d-none"
+                    />
+                  </label>
+                </div>
+              </div>
             </div>
           </div>
           <!--  -->
@@ -714,8 +799,8 @@ export default {
       const files = event.target.files;
       this.imagesArray6 = [];
 
-      if (files.length > 4) {
-        toastr.error("You can only upload 4 images.");
+      if (files.length > 1) {
+        toastr.error("You can only upload 1 images.");
 
         const limitedFiles = Array.from(files).slice(0, 4);
 
@@ -758,6 +843,9 @@ export default {
 
     removeImage5(index) {
       this.imagesArray5.splice(index, 1);
+    },
+    removeImage6(index) {
+      this.imagesArray6.splice(index, 1);
     },
 
     replaceImage(event, index) {
@@ -939,6 +1027,39 @@ export default {
           .finally(() => {});
       }
     },
+    replaceImage6(event, index) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+
+        reader.onload = (e) => {
+          this.imagesArray6.splice(index, 1, e.target.result);
+        };
+
+        reader.readAsDataURL(file);
+
+        const formData = new FormData();
+
+        formData.append("front_view_image", file);
+        formData.append("arrIndex", index);
+        formData.append("school_id", this.form.school_id);
+        formData.append("school_code", this.form.school_code);
+
+        axios
+          .post(route("flagship.admin.change_file"), formData)
+          .then((res) => {
+            if (res.data.status) {
+              toastr.success(res.data.message);
+              this.$emit("manage");
+              // this.closeMe();
+            }
+          })
+          .catch((err) => {
+            console.log(err);
+          })
+          .finally(() => {});
+      }
+    },
 
     submitData() {
       const formData = new FormData();
@@ -1000,6 +1121,17 @@ export default {
           );
         }
       }
+      if (
+        this.$refs.frontViewImages &&
+        this.$refs.frontViewImages.files.length > 0
+      ) {
+        for (let i = 0; i < this.$refs.frontViewImages.files.length; i++) {
+          formData.append(
+            "front_view_images[]",
+            this.$refs.frontViewImages.files[i]
+          );
+        }
+      }
 
       formData.append("feedback_and_contact", this.form.feedback_and_contact);
       formData.append(
@@ -1012,6 +1144,8 @@ export default {
       formData.append("school_id", this.form.school_id);
       formData.append("school_code", this.form.school_code);
       formData.append("year_founded", this.form.year_founded);
+      formData.append("total_no_of_teacher", this.form.total_no_of_teacher);
+      formData.append("principal_incharge", this.form.principal_incharge);
       formData.append("school_mission", this.form.school_mission);
       formData.append("school_vision", this.form.school_vision);
       formData.append("brief_history", this.form.brief_history);

@@ -14,6 +14,23 @@
     letter-spacing: 5.81px;
 }
 
+.carousel-indicators li {
+    border-radius: 50%;
+    width: 12px;
+    height: 12px;
+}
+
+.missing-alert {
+    height: 400px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.missing-alert h1 {
+    font-size: 60px;
+}
+
 .sch-add {
     color: black;
     font-size: 21.14px;
@@ -537,6 +554,15 @@
         margin-top: 10px;
         margin-bottom: 5px;
     }
+
+    .missing-alert {
+        height: auto !important;
+        padding-top: 30% !important;
+    }
+
+    .missing-alert h1 {
+        font-size: 40px !important;
+    }
 }
 
 @media (min-width: 810px) and (max-width: 1024px) {
@@ -714,4 +740,15 @@
         margin-top: 10px;
         margin-bottom: 5px;
     }
+
+    .missing-alert {
+        height: auto !important;
+        padding-top: 20% !important;
+
+    }
+
+    .missing-alert h1 {
+        font-size: 50px !important;
+    }
+
 }

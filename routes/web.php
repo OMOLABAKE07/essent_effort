@@ -187,8 +187,10 @@ Route::get('/search-student/{leaners_id}', [HomeController::class, 'getApplicant
 Route::prefix('flagship')->name('flagship.')->group(function () {
     Route::get('/', [FlagShipController::class, 'flagship'])->name('flagship');
     Route::get('/about-us', [FlagShipController::class, 'aboutUs'])->name('about_us');
-    Route::get('/school', [FlagShipController::class, 'school'])->name('school');
+    Route::get('/school/{school_id}', [FlagShipController::class, 'school'])->name('school');
     Route::get('/contact-us', [FlagShipController::class, 'contactUs'])->name('contact_us');
+    Route::get('/flagship_analytic', [FlagShipController::class, 'getFlagShipSchoolAnalytics'])->name('flagship_analytic');
+    Route::post('/get_flagship_schools', [FlagShipController::class, 'getFlagShipSchool']);
 });
 
 

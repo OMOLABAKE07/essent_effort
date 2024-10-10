@@ -16,6 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap"
         rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <title>Ogun Flagship Schools</title>
 
     <link rel="stylesheet" href="{{asset('assets/web_assets/css/flagship_css/aboutus.css')}}">
@@ -58,37 +59,44 @@
         </nav>
 
     </section>
+    @if(isset($error))
+    <section class="missing-alert">
+        <div>
+            <h1 class="text-center my-auto text-secondary">SCHOOL WEBPAGE NOT SET <i class="fas fa-solid fa-face-frown"></i></h1>
+        </div>
+    </section>
+    @else
     <section>
         <div class="sch-name-holder mt-md-5">
             <div class="customized-wrapper">
                 <div class="row">
                     <div class="col-md-6 mt-md-5 order-2 order-md-1">
-                        <h1>Iganmode grammar school snr. Ota <span class="badge p-2 text-white code-badge"
-                                style="background-color: #EE4545;">C12010</span></h1>
-                        <h6 class="mt-md-3 sch-add">1, Idi-iroko road,Oju-ore. Ota <i
+                        <h1>{{$total_students_data[0]['school_name']}} {{$total_students_data[0]['lganame']}} <span class="badge p-2 text-white code-badge"
+                                style="background-color: #EE4545;">{{$total_students_data[0]['school_code']}}</span></h1>
+                        <h6 class="mt-md-3 sch-add">{{$total_students_data[0]['school_address']}} <i
                                 class="fa fa-location-dot text-success fs-1"></i>
                         </h6>
                         <div class="peach-hold peach-holder mt-md-3 pt-lg-0 pt-2">
                             <div class="d-flex flex-wrap align-items-center justify-content-center mx-md-auto">
                                 <div class="flex-grow-1 peach-content mr-lg-5">
                                     <h6 class="text-center"> Male Learners</h6>
-                                    <h4 class="text-center">600</h4>
+                                    <h4 class="text-center">{{$total_flag_ship_male_learners}}</h4>
                                 </div>
                                 <div class="vertical-line mx-2"></div>
                                 <div class="flex-grow-1 peach-content mx-lg-5">
                                     <h6 class="text-center">Female Learners</h6>
-                                    <h4 class="text-center">900</h4>
+                                    <h4 class="text-center">{{$total_flag_ship_female_learners}}</h4>
                                 </div>
                                 <div class="vertical-line mx-2 d-none d-lg-inline"></div>
                                 <div class="flex-grow-1 peach-content m-lg-4">
                                     <h6 class="text-center">No of Teachers</h6>
-                                    <h4 class="text-center">60</h4>
+                                    <h4 class="text-center">{{$total_flag_ship_teachers}}</h4>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-6 text-center order-1 order-md-2">
-                        <img src="/assets/web_assets/img/flagship_img/iganmode.png" alt="" class="iganmode-image">
+                        <img src="{{$total_students_data[0]['school_logo']}}" alt="" class="iganmode-image">
                         <div class="found-date-holder mt-2">
                             <h5 class="found-date text-center pt-2">FOUNDED: APRIL 13TH,1956</h5>
                         </div>
@@ -99,7 +107,26 @@
     </section>
     <section class="second-section pb-md-5">
         <div class="customized-wrapper student-section mt-md-3 ">
-            <img src="/assets/web_assets/img/flagship_img/students_image.png" alt="students_image" width="100%">
+            <div id="carouselExampleIndicators" class="carousel slide" data-ride="carousel">
+                <ol class="carousel-indicators">
+                    <li data-target="#carouselExampleIndicators" data-slide-to="0" class="active"></li>
+                    <li data-target="#carouselExampleIndicators" data-slide-to="1"></li>
+                    <li data-target="#carouselExampleIndicators" data-slide-to="2"></li>
+                </ol>
+                <div class="carousel-inner">
+                    @foreach ($banners as $index => $gal)
+                    <div class="carousel-item {{ $loop->first ? 'active' : '' }}">
+                        <div style="height: 600px;">
+                            <img src="{{$gal}}" class="d-block w-100 img-fluid" alt="..." style="height: 100%;">
+                        </div>
+
+                    </div>
+                    @endforeach
+
+
+
+                </div>
+            </div>
             <div class="row">
                 <div class="col-md-6 d-flex justify-content-between mt-md-4 mx-md-5">
                     <h5 class="list active" onclick="showContent('overview')">Overview</h5>
@@ -110,26 +137,20 @@
             </div>
             <div id="overview" class="row overview-details">
                 <div class="col-md-7 school-history my-md-5 ">
-                    <h2 class="school-history-title px-md-3 my-md-4">Brief History of Iganmode Grammar School </h2>
+                    <h2 class="school-history-title px-md-3 my-md-4">Brief History of {{$total_students_data[0]['school_name']}} </h2>
                     <p class="school-history-texts px-md-3 my-md-4">
-                        The school was founded on 25th January 1960.The founding of the school was premised on the need
-                        to provide sound secondary
-                        education for the indigenous citizens of Ota and its environs. The pioneer principal of the
-                        school was Mr Adebulugbe M.A.The school
-                        continued operations as a unit until September,2005 when it was disarticulated in line with the
-                        State government policy of creating the
-                        junior and senior secondary school categories.
+                        The school was founded on 25th January 1960. {{$total_students_data[0]['brief_history']}}
                     </p>
                     <p class="school-history-texts px-md-3 my-md-4">
                         With the disarticulation Alj B.A alagbe remained the administrating head of the senior school.
-                        It should be emphasized that Iganmode grammar school snr is a force to reckon with in the field
+                        It should be emphasized that {{$total_students_data[0]['school_name']}} is a force to reckon with in the field
                         of academics Vis a vis competitions at the Zonal,
                         state, regional and indeed national level.The school is blessed with knowledgeable, capable, and
                         loyal Vice principal as well as dedicated,
                         committed,ever resourceful and loyal teaching staff.
                     </p>
                     <p class="school-history-texts px-md-3 my-md-4">
-                        The current principal of the school is Alhaj Salako Ismail olayinka who has been able to
+                        The current principal of the school is {{$total_students_data[0]['principal_incharge']}} who has been able to
                         sustain the high profile of the school academically and in terms of infrastructural development.
                         The school is equally blessed with vibrant old student
                         association.
@@ -139,21 +160,22 @@
                     <div class="mx-md-4">
                         <h2 class="vission mt-md-5 pt-md-3">Vision Statement</h2>
                         <p class="vission-texts mt-md-3">
-                            To ensure effective leaning in a clean environment, to enable every student enjoy basic
-                            education for moral and academic excellence.
+                            {{$total_students_data[0]['school_vision']}}
                         </p>
                     </div>
                     <div class="mx-md-4">
                         <h2 class="mission mt-md-5 pt-md-3">Mission Statement</h2>
-                        <p class="mission-texts">To turn our flagship school into model colleges.</p>
+                        <p class="mission-texts">
+                            {{$total_students_data[0]['school_mission']}}
+                        </p>
                     </div>
                 </div>
             </div>
             <div id="admission" class="row admission-details" style="display:none;">
                 <div class="col-md-7 school-history my-md-5 ">
-                    <h2 class="admission-title px-md-3 my-md-4">Admission Process into Iganmode Grammar School </h2>
+                    <h2 class="admission-title px-md-3 my-md-4">Admission Process into {{$total_students_data[0]['school_name']}} </h2>
                     <p class="admission-texts px-md-3 my-md-4 py-md-3">
-                        Admission into Iganmode Grammar School is through Common Entrance Examination.
+                        Admission into {{$total_students_data[0]['school_name']}} is through Common Entrance Examination.
                     </p>
                     <p class="admission-texts px-md-3 my-md-4">
                         Successful applicants are admitted based on available capacity of the School which is premised
@@ -172,37 +194,14 @@
                 </div>
             </div>
             <div id="gallery" class="gallery-details" style="display:none;">
-                <div class="row img-row my-4">
-                    <div class="col-md-2 mr-4   mb-3">
-                        <img src="/assets/web_assets/img/flagship_img/image_1.png" alt=" ">
+                <div class="row ml-md-2 ml-3 mt-3">
+                    @foreach ($gallery as $gal)
+
+                    <div class="col-md-3 mb-5">
+                        <img src="{{$gal}}" alt=" " style="width: 300px; height: 250px; object-fit: contain;">
                     </div>
-                    <div class="col-md-2 mr-4  mb-3">
-                        <img src="/assets/web_assets/img/flagship_img/image_2.png" alt=" ">
-                    </div>
-                    <div class="col-md-2 mr-4  mb-3 ">
-                        <img src="/assets/web_assets/img/flagship_img/image_3.png" alt=" ">
-                    </div>
-                    <div class="col-md-2 mr-4  mb-3">
-                        <img src="/assets/web_assets/img/flagship_img/image_4.png" alt=" ">
-                    </div>
-                    <div class="col-md-2 mb-4 ">
-                        <img src="/assets/web_assets/img/flagship_img/image_5.png" alt=" ">
-                    </div>
-                    <div class="col-md-2 mr-4 mb-3">
-                        <img src="/assets/web_assets/img/flagship_img/image_1.png" alt=" ">
-                    </div>
-                    <div class="col-md-2 mr-4 mb-3">
-                        <img src="/assets/web_assets/img/flagship_img/image_2.png" alt=" ">
-                    </div>
-                    <div class="col-md-2 mr-4 mb-3">
-                        <img src="/assets/web_assets/img/flagship_img/image_3.png" alt=" ">
-                    </div>
-                    <div class="col-md-2 mr-4 mb-3">
-                        <img src="/assets/web_assets/img/flagship_img/image_4.png" alt=" ">
-                    </div>
-                    <div class="col-md-2  mb-3">
-                        <img src="/assets/web_assets/img/flagship_img/image_5.png" alt=" ">
-                    </div>
+                    @endforeach
+
                 </div>
 
             </div>
@@ -215,7 +214,7 @@
                         <label for="staticEmail" class="col-sm-2 col-form-label label-color">Email</label>
                         <div class="col-sm-10">
                             <input type="text" readonly class="form-control-plaintext input-design" id="staticEmail"
-                                value="iganmodegrammarschoolsnr@gmail.com">
+                                value="{{$total_students_data[0]['school_email']}}">
                         </div>
                     </div>
 
@@ -223,7 +222,7 @@
                         <label for="staticEmail" class="col-sm-2 col-form-label label-color">Contact</label>
                         <div class="col-sm-10">
                             <input type="text" readonly class="form-control-plaintext input-design" id="staticEmail"
-                                value="07033194161">
+                                value="{{$total_students_data[0]['school_phone']}}">
                         </div>
                     </div>
 
@@ -231,7 +230,7 @@
                         <label for="staticEmail" class="col-sm-2 col-form-label label-color">Address</label>
                         <div class="col-sm-10">
                             <input type="text" readonly class="form-control-plaintext input-design" id="staticEmail"
-                                value="1, Idi-iroko road,Oju-ore. Ota">
+                                value="{{$total_students_data[0]['school_address']}}">
                         </div>
                     </div>
 
@@ -266,6 +265,7 @@
         </div>
         </div>
     </section>
+    @endif
     <footer class="footer-holder container-fluid py-md-5">
         <div class="customized-wrapper">
             <div class="row py-md-3 py-2">
@@ -310,6 +310,9 @@
         </div>
     </footer>
     <script src="/assets/web_assets/js/flagship_js/school.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>
