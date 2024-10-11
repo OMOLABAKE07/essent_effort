@@ -75,6 +75,7 @@ class FlagShipController extends Controller
 				'flagship_schools.feedback_and_contact',
 				'flagship_schools.teacher_learner_relationship',
 				'flagship_schools.club_voluntary_images',
+				'flagship_schools.front_view_images',
 				'lga.lganame'
 			);
 
@@ -177,7 +178,7 @@ class FlagShipController extends Controller
 				foreach ($files as $file) {
 
 					$frontViews[] = uploadAvater($file, "flagship/{$request->school_code}/", "front_view_" . count($frontViews) + 1, true);
-					if (count($$frontViews) >= 1) break;
+					if (count($frontViews) >= 1) break;
 				}
 			}
 

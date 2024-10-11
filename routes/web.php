@@ -962,7 +962,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::get('/lesson-analytic', [StudentLessonNoteController::class, 'lessonAnalytic'])->name('lesson-analytic');
             Route::post('/fetch-analytic', [StudentLessonNoteController::class, 'fetchAnalytic'])->name('fetch-analytic');
 
-			Route::get('/student-analytics', [StudentLessonNoteController::class, 'studentAnalytics'])->name('student-analytics');
+            // Route::get('/student-analytics', [StudentLessonNoteController::class, 'studentAnalytics'])->name('student-analytics');
 
             // student Rating
             Route::post('/save-rating', [StudentLessonNoteController::class, 'saveRating'])->name('save-rating');
@@ -975,7 +975,6 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/create-badge-point', [StudentLessonNoteController::class, 'createBadgePoint'])->name('create-badge-point');
             Route::get('/get-badge-point', [StudentLessonNoteController::class, 'getBadgePoint'])->name('get-badge-point');
             Route::post('/claim-badge-point', [StudentLessonNoteController::class, 'claimBadgePoint'])->name('claim-badge-point');
-            
         });
         // End of Student Lesson Note route
 

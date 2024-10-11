@@ -43,8 +43,9 @@
                 <span class="input-group-text">Principal In Charge</span>
               </div>
               <input
-                type="number"
+                type="text"
                 class="form-control"
+                disabled
                 v-model="form.principal_incharge"
               />
             </div>
@@ -259,13 +260,13 @@
           <div
             class="col-md-3 mb-3"
             v-for="(picture, index) in imagesArray6"
-            :key="'hfi_' + index"
+            :key="'frt_' + index"
           >
             <div class="card">
               <div class="card-body">
                 <img
                   :src="picture"
-                  :alt="'img-' + index"
+                  :alt="'frt-' + index"
                   width="100px"
                   height="100px"
                   class="w-100 img-fluid img-thumbnail rounded fixed-img"
@@ -274,7 +275,7 @@
                   <button
                     type="button"
                     class="btn btn-sm btn-danger mr-2"
-                    @click="removeImage(index)"
+                    @click="removeImage6(index)"
                   >
                     Remove
                   </button>
@@ -634,6 +635,7 @@ export default {
       imagesArray3: [],
       imagesArray4: [],
       imagesArray5: [],
+      imagesArray6: [],
     };
   },
   methods: {
@@ -802,7 +804,7 @@ export default {
       if (files.length > 1) {
         toastr.error("You can only upload 1 images.");
 
-        const limitedFiles = Array.from(files).slice(0, 4);
+        const limitedFiles = Array.from(files).slice(0, 1);
 
         for (let i = 0; i < limitedFiles.length; i++) {
           const file = limitedFiles[i];
@@ -1194,6 +1196,7 @@ export default {
     const learnerImages = JSON.parse(this.form.learners_images);
     const schoolViewImages = JSON.parse(this.form.school_views_images);
     const clubVoluntaryImages = JSON.parse(this.form.club_voluntary_images);
+    const frontViewImages = JSON.parse(this.form.front_view_images);
 
     if (Array.isArray(hostelImages)) {
       for (let i = 0; i < hostelImages.length; i++) {
@@ -1222,6 +1225,11 @@ export default {
     if (Array.isArray(clubVoluntaryImages)) {
       for (let i = 0; i < clubVoluntaryImages.length; i++) {
         this.imagesArray4.push(clubVoluntaryImages[i]);
+      }
+    }
+    if (Array.isArray(frontViewImages)) {
+      for (let i = 0; i < frontViewImages.length; i++) {
+        this.imagesArray6.push(frontViewImages[i]);
       }
     }
   },

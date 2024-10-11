@@ -112,7 +112,7 @@
                                                 <tbody>
                                                     <tr v-for="(school, index) in schools" :key="school.school_id">
                                                         <td style="width: 5%;">@{{index + 1}}</td>
-                                                        <td style="width: 10%;"><img class="img-fluid h-25 w-50" src="/assets/web_assets/img/flagship_img/school-image.png" alt=""></td>
+                                                        <td style="width: 10%;"><img class="img-fluid h-25 w-50" :src="school.school_logo" alt=""></td>
                                                         <td style="width: 55%;" class="text-left"> @{{ school.school_name }}</td>
                                                         <td style="width: 20%;">
                                                             <div class="lga-button">
@@ -159,7 +159,7 @@
                                 <div v-for="(schoolGroup, groupIndex) in chunkSchools(schools, 15)" :key="groupIndex" class="carousel-item" :class="{ active: groupIndex === 0,'mb-1': true }">
                                     <div class="row mb-md-5">
                                         <div v-for="(school, index) in schoolGroup" :key="school.school_id" class="col-md-2 card ml-md-5 mb-3 mr-md-2 mr-lg-0 each-sch-card">
-                                            <img :src="school.school_logo" class="card-img-top" alt="School Image">
+                                            <img :src="JSON.parse(school.front_view_images)" class="card-img-top" alt="School Image">
                                             <div class="card-body">
                                                 <a :href="'/flagship/school/' + school.school_id" class="card-text sch-name">
                                                     @{{ school.school_name }} (@{{ school.school_code }})
