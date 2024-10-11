@@ -75,6 +75,7 @@ class FlagShipController extends Controller
 				'flagship_schools.feedback_and_contact',
 				'flagship_schools.teacher_learner_relationship',
 				'flagship_schools.club_voluntary_images',
+				'flagship_schools.front_view_images',
 				'lga.lganame'
 			);
 

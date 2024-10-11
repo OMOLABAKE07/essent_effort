@@ -19,8 +19,9 @@ class CreateFlagshipSchoolsTable extends Migration
             $table->foreignId('school_id')->references('id')->on('schools')->onUpdate('cascade')
                 ->onDelete('restrict');
             $table->string('school_name');
+            $table->string('principal_incharge');
             $table->text('school_address');
-            $table->date('year_founded');
+            $table->string('year_founded');
             $table->text('school_mission')->nullable();
             $table->text('school_vision')->nullable();
             $table->longText('brief_history')->nullable();

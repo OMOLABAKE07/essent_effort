@@ -45,6 +45,7 @@
               <input
                 type="text"
                 class="form-control"
+                disabled
                 v-model="form.principal_incharge"
               />
             </div>
@@ -803,7 +804,7 @@ export default {
       if (files.length > 1) {
         toastr.error("You can only upload 1 images.");
 
-        const limitedFiles = Array.from(files).slice(0, 4);
+        const limitedFiles = Array.from(files).slice(0, 1);
 
         for (let i = 0; i < limitedFiles.length; i++) {
           const file = limitedFiles[i];
@@ -1195,6 +1196,7 @@ export default {
     const learnerImages = JSON.parse(this.form.learners_images);
     const schoolViewImages = JSON.parse(this.form.school_views_images);
     const clubVoluntaryImages = JSON.parse(this.form.club_voluntary_images);
+    const frontViewImages = JSON.parse(this.form.front_view_images);
 
     if (Array.isArray(hostelImages)) {
       for (let i = 0; i < hostelImages.length; i++) {
@@ -1223,6 +1225,11 @@ export default {
     if (Array.isArray(clubVoluntaryImages)) {
       for (let i = 0; i < clubVoluntaryImages.length; i++) {
         this.imagesArray4.push(clubVoluntaryImages[i]);
+      }
+    }
+    if (Array.isArray(frontViewImages)) {
+      for (let i = 0; i < frontViewImages.length; i++) {
+        this.imagesArray6.push(frontViewImages[i]);
       }
     }
   },
