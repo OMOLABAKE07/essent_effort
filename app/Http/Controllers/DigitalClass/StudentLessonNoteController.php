@@ -252,8 +252,7 @@ class StudentLessonNoteController extends Controller
             return $lesson_analytics;
         }
     }
-
-    public function recordVisit(Request $request)
+   public function recordVisit(Request $request)
     {
         $user_id = $request->input('user_id');
         $lesson_note_id = $request->input('lesson_note_id');
@@ -1525,8 +1524,8 @@ class StudentLessonNoteController extends Controller
 
         // Calculate earned points percentage
         $earnedPointsPercentage = $totalPossiblePoints > 0
-        ? round(($totalPointsEarned / $totalPossiblePoints) * 100, 1)
-        : 0;
+            ? round(($totalPointsEarned / $totalPossiblePoints) * 100, 1)
+            : 0;
 
         // Determine badge allocation
         $badge = '';
@@ -1556,8 +1555,8 @@ class StudentLessonNoteController extends Controller
             'session_term_id' => $active_session_term->id,
             'week_id' => $weekNumber,
             'status' => 'pending',
-            'created_at' => now(), 
-            'updated_at' => now(), 
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         // Add totals and badge to the response
@@ -1589,14 +1588,13 @@ class StudentLessonNoteController extends Controller
             ->where(
                 [
                     'user_id' => $user_id,
-                'class_school_id' => $registrations->class_school_id,
-                'week_id' => $weekNumber,
-                'session_term_id' => $active_session_term->id
+                    'class_school_id' => $registrations->class_school_id,
+                    'week_id' => $weekNumber,
+                    'session_term_id' => $active_session_term->id
                 ]
             )->get();
 
         return response()->json($badge_point);
-
     }
 
     public function claimBadgePoint(Request $request)
@@ -1634,5 +1632,4 @@ class StudentLessonNoteController extends Controller
             return response()->json(['error' => 'Badge claim failed.'], 400);
         }
     }
-
 }
