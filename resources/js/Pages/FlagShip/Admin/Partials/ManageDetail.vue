@@ -47,7 +47,7 @@
                 type="text"
                 class="form-control"
                 disabled
-                v-model="form.principal_name"
+                v-model="form.principal_incharge"
               />
             </div>
           </div>
@@ -1148,7 +1148,7 @@ export default {
       formData.append("school_code", this.form.school_code);
       formData.append("year_founded", this.form.year_founded);
       formData.append("total_no_of_teacher", this.form.total_no_of_teacher);
-      formData.append("principal_name", this.form.principal_name);
+      formData.append("principal_incharge", this.form.principal_incharge);
       formData.append("school_mission", this.form.school_mission);
       formData.append("school_vision", this.form.school_vision);
       formData.append("brief_history", this.form.brief_history);

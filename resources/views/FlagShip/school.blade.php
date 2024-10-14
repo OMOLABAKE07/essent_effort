@@ -139,10 +139,10 @@
                 <div class="col-md-7 school-history my-md-5 ">
                     <h2 class="school-history-title px-md-3 my-md-4">Brief History of {{$total_students_data[0]['school_name']}} </h2>
                     <p class="school-history-texts px-md-3 my-md-4">
-                        The school was founded on 25th January 1960. {{$total_students_data[0]['brief_history']}}
+                        The school was founded in {{$total_students_data[0]['year_founded']}}. {{$total_students_data[0]['brief_history']}}
                     </p>
                     <p class="school-history-texts px-md-3 my-md-4">
-                        With the disarticulation Alj B.A alagbe remained the administrating head of the senior school.
+                        <!-- With the disarticulation Alj B.A alagbe remained the administrating head of the senior school. -->
                         It should be emphasized that {{$total_students_data[0]['school_name']}} is a force to reckon with in the field
                         of academics Vis a vis competitions at the Zonal,
                         state, regional and indeed national level.The school is blessed with knowledgeable, capable, and
