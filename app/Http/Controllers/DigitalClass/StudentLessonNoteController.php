@@ -1368,7 +1368,7 @@ class StudentLessonNoteController extends Controller
         // ];
 
         return Inertia::render('DigitalClass/StudentLessonNote/StudentAnalytics', [
-            'data' => $scheme_of_work,
+            'student_data' => $scheme_of_work,
             'totals' => $totals,
         ]);
 

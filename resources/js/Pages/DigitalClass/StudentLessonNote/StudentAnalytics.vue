@@ -38,7 +38,7 @@
 						<div class="card weekly-cards">
 							<div class="card-body">
 								<h5 class="card-title">Weekly streak</h5>
-								<p class="card-text">Some quick example text for Card 1.</p>
+								<img src="/images/reward-cup.png" width="100%" alt="reward cup">
 							</div>
 						</div>
 
@@ -46,9 +46,11 @@
 							<div class="card-body">
 								<h5 class="card-title font-weight-bolder">week one</h5>
 								<div class="card-text">
-									<img src="" alt="">500 point
-									<h6>
-
+									<div class="text-center">
+										<img src="/images/gold-diamond.png" width="50%" alt="reward">
+									</div>
+									<h6 class="text-center">
+										500 point
 									</h6>
 								</div>
 							</div>
@@ -537,9 +539,8 @@ import JwPagination from "jw-vue-pagination";
 Vue.component("jw-pagination", JwPagination);
 
 export default {
-	props: {
-
-	},
+	props: ['student_data', 'totals'],
+	
 	components: {
 		RadialBarChart, AreaChart,
 		BarChat,
@@ -557,7 +558,7 @@ export default {
 	data() {
 		return {
 			heading: "Student Learning Progress",
-			subheading: "learning Progress Per Subject",
+			subheading: "Learning Progress Per Subject",
 			icon: "vsm-icon pe-7s-display1",
 			loading: false,
 			showModal: false,
@@ -596,6 +597,10 @@ export default {
 						{
 							ticks: {
 								display: true,
+								// This is where we define the labels for the x-axis
+								callback: function (value, index) {
+									return ["Math", "ENG", "YOR"][index];
+								},
 							},
 							gridLines: {
 								display: false,
@@ -610,42 +615,22 @@ export default {
 				maintainAspectRatio: true,
 			},
 			chartdata: {
-				labels: [],
+				labels: ["Math", "ENG", "YOR"], // Ensure this matches the axis labels
 				datasets: [
 					{
-						label: "",
-						backgroundColor: "#0A6914",
-						borderColor: "#0A6914",
+						label: "Student Progress", // A common label for the dataset
+						backgroundColor: ["#0A6914", "RGBA(0,254,0,0.32)", "RGBA(55, 18, 66, 0.76)"],
+						borderColor: ["#0A6914", "RGBA(0,254,0,1)", "RGBA(220, 66, 150, 0.76)"],
 						borderWidth: 1,
-						hoverBackgroundColor: "RGBA(225,0,0,0.23)",
-						hoverBorderColor: "RGBA(0,255,0,0.99)",
+						hoverBackgroundColor: ["RGBA(225,0,0,0.23)", "RGBA(225,0,0,0.23)", "RGBA(112, 58, 157, 0.76)"],
+						hoverBorderColor: ["RGBA(0,255,0,0.99)", "RGBA(0,255,0,0.99)", "RGBA(142, 247, 27, 0.59)"],
 						borderCapStyle: "round",
-						data: [10, 20, 30],
+						data: [10, 20, 15], // Data for Math
 					},
-					{
-						label: "",
-						backgroundColor: "RGBA(0,254,0,0.32)",
-						borderColor: "RGBA(0,254,0,1)",
-						borderWidth: 1,
-						hoverBackgroundColor: "RGBA(225,0,0,0.23)",
-						hoverBorderColor: "RGBA(0,255,0,0.99)",
-						borderCapStyle: "round",
-						data: [20, 30, 40],
-					},
-					{
-						label: "",
-						backgroundColor: "RGBA(55, 18, 66, 0.76)",
-						borderColor: "RGBA(220, 66, 150, 0.76)",
-						borderWidth: 1,
-						hoverBackgroundColor: "RGBA(112, 58, 157, 0.76)",
-						hoverBorderColor: "RGBA(142, 247, 27, 0.59)",
-						borderCapStyle: "round",
-						data: [20, 40, 50],
-					},
-
-
+					
 				],
 			},
+
 			series: [70],
 			chartOptions: {
 				chart: {
@@ -663,6 +648,7 @@ export default {
 			},
 		};
 	},
+
 	metaInfo() {
 		return {
 			title: "Student Learning Progress",
