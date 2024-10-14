@@ -84,7 +84,7 @@ class FlagShipController extends Controller
 				'flagship_schools.club_voluntary_images',
 				'flagship_schools.front_view_images',
 				'lga.lganame',
-				DB::raw("COALESCE(CONCAT(principal.fname, ' ', principal.mname, ' ', principal.lname), app.display_name) as principal_incharge")  
+				DB::raw("COALESCE(CONCAT(principal.fname, ' ', principal.mname, ' ', principal.lname), app.display_name) as principal_incharge")
 			);
 
 		if ($request->has('filters')) {
@@ -527,7 +527,7 @@ class FlagShipController extends Controller
 			)
 			->where('schools.id', $school_id)
 			->get();
-		if ($total_students_data->isEmpty()) {
+		if ($total_students_data->isEmpty() || is_null($total_students_data[0]['flagship_id'])) {
 			return view('FlagShip.school', ['error' => 'School Web App Information Yet To Be Uploaded']);
 		}
 
