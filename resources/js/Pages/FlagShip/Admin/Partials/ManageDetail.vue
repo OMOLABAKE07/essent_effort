@@ -30,14 +30,15 @@
               <!-- min="1800"
               max="2099" -->
               <input
-                type="date"
+                type="text"
                 class="form-control"
+                placeholder="Enter Year"
                 v-model="form.year_founded"
               />
             </div>
           </div>
 
-          <div class="col-md-3 mb-3">
+          <div class="col-md-5 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
                 <span class="input-group-text">Principal In Charge</span>
@@ -46,7 +47,7 @@
                 type="text"
                 class="form-control"
                 disabled
-                v-model="form.principal_incharge"
+                v-model="form.principal_name"
               />
             </div>
           </div>
@@ -1147,7 +1148,7 @@ export default {
       formData.append("school_code", this.form.school_code);
       formData.append("year_founded", this.form.year_founded);
       formData.append("total_no_of_teacher", this.form.total_no_of_teacher);
-      formData.append("principal_incharge", this.form.principal_incharge);
+      formData.append("principal_name", this.form.principal_name);
       formData.append("school_mission", this.form.school_mission);
       formData.append("school_vision", this.form.school_vision);
       formData.append("brief_history", this.form.brief_history);

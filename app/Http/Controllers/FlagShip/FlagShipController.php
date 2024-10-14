@@ -42,10 +42,18 @@ class FlagShipController extends Controller
 	public function getFlagShipSchool(Request $request)
 	{
 
-
-
+		$active_session_term = getActiveSessionTerm();
+		$term_id = $active_session_term->term_id;
 		$flagshipschools = School::leftJoin('flagship_schools', 'flagship_schools.school_id', 'schools.id')->where('is_model', 'yes')
 			->join('state_lgas as lga', 'lga.id', 'schools.state_lga_id')
+			->leftJoin('appointments as app', function ($join) use ($active_session_term) {
+				$join->on('app.school_id', '=', 'schools.id')
+					->where('app.session_term_id', '=', $active_session_term->id);
+			})
+			->leftJoin('positions as pos', function ($join) {
+				$join->on('pos.id', '=', 'app.position_id');
+			})
+			->leftJoin('users as principal', 'principal.id', '=', 'app.user_id')
 			->select(
 				'schools.id as school_id',
 				'schools.school_name as school_name',
@@ -76,7 +84,8 @@ class FlagShipController extends Controller
 				'flagship_schools.teacher_learner_relationship',
 				'flagship_schools.club_voluntary_images',
 				'flagship_schools.front_view_images',
-				'lga.lganame'
+				'lga.lganame',
+				DB::raw("COALESCE(CONCAT(principal.fname, ' ', principal.mname, ' ', principal.lname), app.display_name) as principal_name")  
 			);
 
 		if ($request->has('filters')) {
@@ -513,6 +522,7 @@ class FlagShipController extends Controller
 				'flagship_schools.feedback_and_contact',
 				'flagship_schools.teacher_learner_relationship',
 				'flagship_schools.club_voluntary_images',
+				'flagship_schools.id as flagship_id',
 				'lga.lganame'
 			)
 			->where('school_id', $school_id)
@@ -551,6 +561,31 @@ class FlagShipController extends Controller
 		return view('FlagShip.school', compact(['total_students_data', 'banners', 'gallery', 'total_flagship_schools', 'total_flag_ship_teachers', 'total_flag_ship_students', 'total_flag_ship_male_learners', 'total_flag_ship_female_learners']));
 		// }
 	}
+
+	public function flagShipSchoolEnquiry(Request $request)
+	{
+		// Validate the request data
+		$request->validate([
+			'flagship_school_id' => 'required|exists:flagship_schools,id',
+			'name' => 'required|string|max:255',
+			'email' => 'required|email|max:255',
+			'subject' => 'required|string|max:255',
+			'message' => 'required|string',
+		]);
+
+		// Create a new contact record
+		FlagShipSchoolEnquiry::create([
+			'flagship_school_id' => $request->input('flagship_school_id'),
+			'name' => $request->input('name'),
+			'email' => $request->input('email'),
+			'subject' => $request->input('subject'),
+			'message' => $request->input('message'),
+		]);
+
+		// Flash a success message to the session
+		return redirect()->back()->with('success', 'Your enquiry has been submitted successfully!');
+	}
+
 	public function contactUs()
 	{
 		return view('FlagShip.contact');
