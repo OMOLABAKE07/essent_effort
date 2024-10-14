@@ -18,7 +18,7 @@
 				<div class="col-md-8"></div>
 			</div>
 			<div>
-				<AreaChart :series="chartSeries" :title="'Custom Chart Title'" />
+				<AreaChart :chartSeries="chartSeries" :title="'Custom Chart Title'" />
 			</div>
 		</div>
 	</div>

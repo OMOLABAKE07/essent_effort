@@ -970,6 +970,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
             // student Analytics
             Route::get('/student-analytics', [StudentLessonNoteController::class, 'studentAnalytics'])->name('student-analytics');
+            Route::get('/get-student-analytics', [StudentLessonNoteController::class, 'getStudentAnalytics'])->name('get-student-analytics');
             Route::get('/time-spent', [StudentLessonNoteController::class, 'TimeSpentStudying'])->name('time-spent');
             Route::post('/create-badge-point', [StudentLessonNoteController::class, 'createBadgePoint'])->name('create-badge-point');
             Route::get('/get-badge-point', [StudentLessonNoteController::class, 'getBadgePoint'])->name('get-badge-point');
