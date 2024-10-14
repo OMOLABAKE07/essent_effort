@@ -252,16 +252,7 @@ class StudentLessonNoteController extends Controller
             return $lesson_analytics;
         }
     }
-
-
-    // student analytics
-    // public function studentAnalytics()
-    // {
-    //     return Inertia::render('DigitalClass/StudentLessonNote/StudentAnalytics');
-    // }
-
-
-    public function recordVisit(Request $request)
+   public function recordVisit(Request $request)
     {
         $user_id = $request->input('user_id');
         $lesson_note_id = $request->input('lesson_note_id');
@@ -1371,13 +1362,18 @@ class StudentLessonNoteController extends Controller
         }
 
         // Add totals to the response
-        $response = [
+        // $response = [
+        //     'data' => $scheme_of_work,
+        //     'totals' => $totals,
+        // ];
+
+        return Inertia::render('DigitalClass/StudentLessonNote/StudentAnalytics', [
             'data' => $scheme_of_work,
             'totals' => $totals,
-        ];
+        ]);
 
 
-        return response()->json($response);
+        // return response()->json($response);
     }
 
 
