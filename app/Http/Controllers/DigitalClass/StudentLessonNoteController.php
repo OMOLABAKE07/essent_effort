@@ -1353,12 +1353,21 @@ class StudentLessonNoteController extends Controller
         // Calculate percentages
         foreach ($scheme_of_work as $subject) {
             $subject->percentage_quiz_taken = $totals['total_quiz'] > 0
-                ? ($subject->total_quiz_taken / $totals['total_quiz']) * 100
-                : 0;
+            ? ($subject->total_quiz_taken / $totals['total_quiz']) * 100
+            : 0;
 
             $subject->percentage_lesson_notes_read = $totals['total_lesson_notes'] > 0
-                ? ($subject->total_lesson_notes_read / $totals['total_lesson_notes']) * 100
-                : 0;
+            ? ($subject->total_lesson_notes_read / $totals['total_lesson_notes']) * 100
+            : 0;
+
+            // Assign dynamic color based on the percentage
+            if ($subject->percentage_quiz_taken >= 70) {
+                $subject->color = "#0A6914"; // High mark
+            } elseif ($subject->percentage_quiz_taken >= 50) {
+                $subject->color = "RGBA(0,254,0,0.32)"; // Average mark
+            } else {
+                $subject->color = "RGBA(55, 18, 66, 0.76)"; // Low mark
+            }
         }
 
         // Add totals to the response
