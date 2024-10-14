@@ -98,7 +98,7 @@
                     <div class="col-md-6 text-center order-1 order-md-2">
                         <img src="{{$total_students_data[0]['school_logo']}}" alt="" class="iganmode-image">
                         <div class="found-date-holder mt-2">
-                            <h5 class="found-date text-center pt-2">FOUNDED: APRIL 13TH,1956</h5>
+                            <h5 class="found-date text-center pt-2">{{$total_students_data[0]['year_founded']}}</h5>
                         </div>
                     </div>
                 </div>
@@ -139,10 +139,10 @@
                 <div class="col-md-7 school-history my-md-5 ">
                     <h2 class="school-history-title px-md-3 my-md-4">Brief History of {{$total_students_data[0]['school_name']}} </h2>
                     <p class="school-history-texts px-md-3 my-md-4">
-                        The school was founded on 25th January 1960. {{$total_students_data[0]['brief_history']}}
+                        The school was founded in {{$total_students_data[0]['year_founded']}}. {{$total_students_data[0]['brief_history']}}
                     </p>
                     <p class="school-history-texts px-md-3 my-md-4">
-                        With the disarticulation Alj B.A alagbe remained the administrating head of the senior school.
+                        <!-- With the disarticulation Alj B.A alagbe remained the administrating head of the senior school. -->
                         It should be emphasized that {{$total_students_data[0]['school_name']}} is a force to reckon with in the field
                         of academics Vis a vis competitions at the Zonal,
                         state, regional and indeed national level.The school is blessed with knowledgeable, capable, and
@@ -241,22 +241,30 @@
                     <h2 class="more-enquiry text-center mt-md-5 mt-3">For more enquiries</h2>
                     <p class="reach-out text-center "> Reach out via the form below.</p>
                 </div>
-                <form class="mx-md-3">
+                @if(session('success'))
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
+                @endif
+                <form action="{{ route('flagship.flagship_school_enquiry') }}" method="POST" class="mx-md-3">
+                    @csrf
+                    <input type="hidden" name="flagship_school_id" value="{{ $total_students_data[0]['flagship_id'] }}">
+
                     <div class="form-group reduce-space">
                         <label class="label-size" for="formGroupExampleInput">Name</label>
-                        <input type="text" class="form-control" id="formGroupExampleInput">
+                        <input type="text" name="name" class="form-control" id="formGroupExampleInput" required>
                     </div>
                     <div class="form-group reduce-space">
                         <label class="label-size" for="formGroupExampleInput2">Email</label>
-                        <input type="text" class="form-control" id="formGroupExampleInput2">
+                        <input type="email" name="email" class="form-control" id="formGroupExampleInput2" required>
                     </div>
                     <div class="form-group reduce-space">
                         <label class="label-size" for="formGroupExampleInput2">Subject</label>
-                        <input type="text" class="form-control" id="formGroupExampleInput2">
+                        <input type="text" name="subject" class="form-control" id="formGroupExampleInput2" required>
                     </div>
                     <div class="form-group reduce-space">
-                        <label class="label-size" for="formGroupExampleInput2">Message</label>
-                        <textarea class="form-control" id="exampleFormControlTextarea1" rows="3"></textarea>
+                        <label class="label-size" for="exampleFormControlTextarea1">Message</label>
+                        <textarea name="message" class="form-control" id="exampleFormControlTextarea1" rows="3" required></textarea>
                     </div>
                     <button class="btn btn-success button-space" type="submit">Submit</button>
                 </form>

@@ -191,6 +191,7 @@ Route::prefix('flagship')->name('flagship.')->group(function () {
     Route::get('/contact-us', [FlagShipController::class, 'contactUs'])->name('contact_us');
     Route::get('/flagship_analytic', [FlagShipController::class, 'getFlagShipSchoolAnalytics'])->name('flagship_analytic');
     Route::post('/get_flagship_schools', [FlagShipController::class, 'getFlagShipSchool']);
+    Route::post('/flagship_school_enquiry', [FlagShipController::class, 'flagShipSchoolEnquiry'])->name('flagship_school_enquiry');
 });
 
 

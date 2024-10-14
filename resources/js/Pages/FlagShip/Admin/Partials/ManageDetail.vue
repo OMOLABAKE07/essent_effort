@@ -30,14 +30,15 @@
               <!-- min="1800"
               max="2099" -->
               <input
-                type="date"
+                type="text"
                 class="form-control"
+                placeholder="Enter Year"
                 v-model="form.year_founded"
               />
             </div>
           </div>
 
-          <div class="col-md-3 mb-3">
+          <div class="col-md-5 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
                 <span class="input-group-text">Principal In Charge</span>
