@@ -36,6 +36,13 @@ export default {
 		return{
 			chatComponentKey: 0,
 			series: [70],
+
+			chartSeries: [
+				{
+					name: 'XYZ MOTORS',
+					data: [10, 20, 30]
+				},
+			],
 		}
 	},
 
