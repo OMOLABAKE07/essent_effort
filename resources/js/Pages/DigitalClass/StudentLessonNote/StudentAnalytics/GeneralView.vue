@@ -7,9 +7,10 @@
 						<div class="input-group-prepend">
 							<span class="input-group-text">Session</span>
 						</div>
-						<select class="form-control custom-select">
-							<option value="">2023/2024</option>
-							<option>
+						<select class="form-control custom-select" v-model="filter.selectedSesTerm">
+							<option value="">-- Select Term --</option>
+							<option v-for="ses_term in sesTermAll" :key="ses_term.id" :value="ses_term.id">
+								{{ ses_term.session_name + " - " + ses_term.term_name }}
 							</option>
 						</select>
 					</div>
@@ -111,7 +112,14 @@ export default {
 	},
 	layout: (h, page) => h(Main, [page]),
 	data() {
-		return{
+		return {
+			filter: {
+				selectedSesTerm: "",
+				wekkId: "",
+			},
+			loading: false,
+			sesTermAll:"",
+
 			chatComponentKey: 0,
 			chatoptions: {
 				layout: {
@@ -178,7 +186,20 @@ export default {
 
 	},
 	methods: {
-
+		getAllTerm() {
+			this.loading = true;
+			axios
+				.get(this.route("api.get_session_term"))
+				.then((res) => {
+					this.sesTermAll = res.data.data;
+				})
+				.catch((err) => {
+					this.$swal("Error", "Error", "error");
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
 	},
 	computed: {
 	},
@@ -188,6 +209,8 @@ export default {
 	},
 
 	mounted() {
+		this.filter.selectedSesTerm = this.$page.props.active_session.id;
+		this.getAllTerm();
 
 	},
 
