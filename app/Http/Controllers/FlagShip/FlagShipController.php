@@ -487,6 +487,7 @@ class FlagShipController extends Controller
 	}
 	public function school($school_id)
 	{
+		try{
 		$active_session_term = getActiveSessionTerm();
 		$total_students_data = School::leftJoin('flagship_schools', 'flagship_schools.school_id', 'schools.id')
 			->where('is_model', 'yes')
@@ -542,10 +543,10 @@ class FlagShipController extends Controller
 			$total_male += $school->total_no_of_male;
 			$total_female += $school->total_no_of_female;
 			$result = array_merge(
-				json_decode($school->hostel_facilities_images, true),
-				json_decode($school->club_voluntary_images, true),
-				json_decode($school->facilities_images, true),
-				json_decode($school->school_views_images, true)
+					json_decode($school->hostel_facilities_images, true) ?? [],
+					json_decode($school->club_voluntary_images, true) ?? [],
+					json_decode($school->facilities_images, true) ?? [],
+					json_decode($school->school_views_images, true) ?? []
 			);
 		}
 
@@ -555,10 +556,13 @@ class FlagShipController extends Controller
 		$total_flag_ship_male_learners = $total_male;
 		$total_flag_ship_female_learners = $total_female;
 		$gallery = $result;
-		$banners = json_decode($school->school_views_images, true);
+		$banners = json_decode($school->school_views_images, true) ?? [];
 
 		return view('FlagShip.school', compact(['total_students_data', 'banners', 'gallery', 'total_flagship_schools', 'total_flag_ship_teachers', 'total_flag_ship_students', 'total_flag_ship_male_learners', 'total_flag_ship_female_learners']));
-		// }
+			// }
+		} catch (\Throwable $th) {
+			return $th->getMessage();
+		}
 	}
 
 	public function flagShipSchoolEnquiry(Request $request)
