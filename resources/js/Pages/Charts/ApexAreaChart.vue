@@ -14,7 +14,7 @@ export default defineComponent({
 		apexchart: VueApexCharts,
 	},
 	props: {
-		chartSeries: {
+		series: {
 			type: Array,
 			required: true,
 		},

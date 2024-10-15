@@ -35,7 +35,7 @@ export default {
 	data() {
 		return{
 			chatComponentKey: 0,
-			series: [70],
+
 		}
 	},
 
