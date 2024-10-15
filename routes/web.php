@@ -345,6 +345,9 @@ Route::get('/admission-info', [AdmissionController::class, 'admission_info'])->n
 Route::get('/admission-cutt-off-info/{admission_id}', [AdmissionController::class, 'admission_cutt_off_info'])->name('admission_cutt_off_info');
 Route::get('/list_result/{admission_id}/{school_id}', [AdmissionController::class, 'admission_result'])->name('admission_result');
 
+Route::get('/ogun_teach/get-batch-status', [OgunTeachController::class, 'batchStatus'])->name('ogun_teach.get-batch-status');  
+
+
 Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active'])->group(function () {
     // DOWNLOAD List
 
@@ -3047,6 +3050,15 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::get('/get-score-info', [OgunTeachController::class, 'getScoreInfo'])->name('getScoreInfo');
         Route::post('/get_form_user_details', [OgunTeachController::class, 'get_form_user_details'])->name('get_form_user_details');
         Route::prefix('admin')->name('admin.')->group(function () {
+            Route::prefix('setup')->name('setup.')->group(function () {
+                Route:: get('/', [OgunTeachController::class, 'Setup'])->name('setup');
+                Route::post('/create-setup', [OgunTeachController::class, 'CreateBatch'])->name('create-setup');
+                Route::post('/edit-setup/{id}', [OgunTeachController::class, 'UpdateBatch'])->name('edit-setup');
+                Route::post('/get-setup', [OgunTeachController::class, 'GetSetup'])->name('get-setup');
+
+            });
+                
+            
             Route::post('/update-data', [OgunTeachController::class, 'adminPpdateData'])->name('update_data');
             Route::post('/get-qualification', [OgunTeachController::class, 'getQualificationForUser'])->name('get-qualification');
             Route::post('/add-qualification', [OgunTeachController::class, 'AdminAddQualification'])->name('add-qualification');
@@ -3078,7 +3090,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 Route::prefix('ogun_teach')->name('ogun_teach.')->group(function () {
     Route::get('/', [OgunTeachController::class, 'login'])->name('login');
     Route::get('/forgot-password', [OgunTeachController::class, 'forgot_password'])->name('forgot_password');
-    // Route::get('/register', [OgunTeachController::class, 'index'])->name('index');
+    Route::get('/register', [OgunTeachController::class, 'index'])->name('index');
     Route::post('/register-user', [OgunTeachController::class, 'RegisterProspectiveTeacher'])->name('register-prospective-teacher');
     Route::get('/forgot-ognumber', [OgunTeachController::class, 'forgotOgNumber'])->name('forgot_ognumber');
     Route::post('/get-ognumber', [OgunTeachController::class, 'getOgNumber'])->name('get_ognumber');

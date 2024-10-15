@@ -1,6 +1,6 @@
 <template>
 	<div>
-		<apexchart type="area" :options="chartOptions" :series="series" height="350"></apexchart>
+		<apexchart type="area" :options="chartOptions" :series="chartSeries" height="350"></apexchart>
 	</div>
 </template>
 

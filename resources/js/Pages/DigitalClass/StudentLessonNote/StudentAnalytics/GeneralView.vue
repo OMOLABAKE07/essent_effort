@@ -140,11 +140,16 @@ export default {
 					yAxes: [
 						{
 							ticks: {
-								display: true,
 								beginAtZero: true,
+								min: 0,        // Minimum value on the Y-axis
+								max: 100,      // Maximum value on the Y-axis
+								callback: function (value) {
+									return value + "%";  // Add percentage symbol to the labels
+								},
+								stepSize: 10,  // Define step size between ticks
 							},
 							gridLines: {
-								display: false,
+								display: true,
 							},
 						},
 					],
@@ -165,6 +170,7 @@ export default {
 				responsive: true,
 				maintainAspectRatio: true,
 			},
+
 			chartdata: {
 				labels: [],
 				datasets: [
@@ -195,11 +201,8 @@ export default {
 					}
 				})
 				.then((res) => {
-					this.studentAnalytics = res.data[0].student_data;
-					console.log(this.studentAnalytics, 444);
-					console.log(res.data, 55);
-					
-					// this.updateChartData();
+					this.studentAnalytics = res.data.student_data;
+					this.updateChartData();
 				})
 				.catch((err) => {
 					this.$swal("Error", "Error", "error");

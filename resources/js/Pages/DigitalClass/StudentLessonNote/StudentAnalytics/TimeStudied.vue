@@ -40,7 +40,7 @@ export default {
 			chartSeries: [
 				{
 					name: 'XYZ MOTORS',
-					data: [10, 20, 30]
+					data: [10, 20, 30],
 				},
 			],
 		}
