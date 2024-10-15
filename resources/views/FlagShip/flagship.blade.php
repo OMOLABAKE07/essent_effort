@@ -28,7 +28,7 @@
         <!-- @{{schools}} -->
 
 
-        <nav class="navbar  navbar-expand-lg bg-light fixed-top " id="#">
+        <nav class="navbar  navbar-expand-lg bg-light fixed-top" id="#">
             <a class="navbar-brand mr-auto" href="/flagship">
                 <img src="/assets/web_assets/img/flagship_img/OGSERA-LOGO.png" alt="State-Logo" class="navbar-logo" />
             </a>

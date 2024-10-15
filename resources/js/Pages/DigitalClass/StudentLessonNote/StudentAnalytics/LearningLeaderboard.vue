@@ -350,7 +350,7 @@
 														</tr>
 													</thead>
 													<tbody>
-														<tr style="border: 1px solid #c9d3b1;">
+														<tr style="border: 1px solid #c9d3b1 ;">
 															<td>1</td>
 															<td>Odetola Iyanu</td>
 															<td>Ijebu-Ode Grammar school</td>
