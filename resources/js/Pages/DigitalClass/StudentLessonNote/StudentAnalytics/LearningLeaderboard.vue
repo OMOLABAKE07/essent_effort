@@ -82,314 +82,15 @@
 								<div class="col-6"></div>
 								<div class="col-md-5 col-sm-12">
 									<button type="button" class="btn view-button btn-block d-sm-block d-md-inline-block"
-										@click="showModal = true">
+										@click="$bvModal.show('view_leader_board')">
 										View Leaderboard
 									</button>
 									<!-- Modal -->
-									<div v-if="showModal" class="modal fade show mt-lg-5 pt-md-3 px-md-3" tabindex="-1"
-										role="dialog" style="display: block; background: rgba(0, 0, 0, 0.5);">
+									<div v-if="showModal" class="modal fade show mt-lg-5 pt-md-3 px-md-3" role="dialog"
+										style="display: block; background: rgba(0, 0, 0, 0.5);">
 										<div class="modal-dialog modal-lg" role="document"
 											style="background-color: #f5f3f4;">
-											<div class="modal-content px-2" style="background-color: #f5f3f4;">
-												<div class="card">
-													<div class="mb-md-2 monthly-top">
-														<h1 class=" pt-md-3">June Top Learner</h1>
-														<div class="mt-md-4">
-															<div class="row">
-																<div class="col-md-3"></div>
-																<div class="col-md-4">
-																	<div>
-																		<h4 class="font-weight-bolder">Seun OmoiyaGhana
-																		</h4>
-																		<h6>Ijebu-Ode Grammar school</h6>
-																		<h5>SSS 3</h5>
-																		<div class="d-flex">
-																			<div>
-																				<span>700</span>
-																				<h6 class="point-time">Point</h6>
-																			</div>
-																			<div>
-																				<span>30mins</span>
-																				<h6 class="point-time">Time</h6>
-																			</div>
-																		</div>
-																	</div>
-																</div>
-																<div class="col-md-5"></div>
-															</div>
-														</div>
-													</div>
-												</div>
-												<div style="background-color: #dcdcdc;" class="p-3 mt-3">
-													<div class="card p-md-3">
-														<div class="row">
-															<div class="col-md-4">
-																<div class="input-group">
-																	<div class="input-group-prepend">
-																		<span class="input-group-text">Session</span>
-																	</div>
-																	<select class="form-control custom-select">
-																		<option value="">2023/2024</option>
-																		<option>
-																		</option>
-																	</select>
-																</div>
-															</div>
-															<div class="col-md-4">
-																<div class="input-group">
-																	<div class="input-group-prepend">
-																		<span class="input-group-text">Month</span>
-																	</div>
-																	<select class="form-control custom-select">
-																		<option value="">January</option>
-																		<option>
-																		</option>
-																	</select>
-																</div>
-															</div>
-															<div class="col-md-4">
-																<div class="input-group">
-																	<div class="input-group-prepend">
-																		<span class="input-group-text">Week</span>
-																	</div>
-																	<select class="form-control custom-select">
-																		<option value="">Week One</option>
-																		<option>
-																		</option>
-																	</select>
-																</div>
-															</div>
-														</div>
-													</div>
-												</div>
-												<div>
-													<div class="row my-4">
-														<div class="col-md-4">
-															<div class="card special-cards p-2"
-																style="background-color: #e2f1ea;">
-																<div class="row">
-																	<div class="col-md-4">
-																		<img src="" alt="">
-																	</div>
-																	<div class="col-md-4">
-																		<div class="award-badge">
 
-																		</div>
-																	</div>
-																	<div class="col-md-4 font-weight-bolder">
-																		SS2
-																	</div>
-																</div>
-																<div class="row">
-																	<div class="col-md-11">
-																		<div>
-																			<h3 class="name-crd">
-																				Odukoya Oluwanibe
-																			</h3>
-																			<h5 class="sch-crd">
-																				Ijebu-Ode Grammar School
-																			</h5>
-																		</div>
-																	</div>
-																	<div class="col-md-1"></div>
-																</div>
-																<hr style="color: #abbfa7;">
-																<div>
-																	<div class="row">
-																		<div class="col-md-4">
-																			<p class="font-weight-bolder">
-																				Time
-																			</p>
-																			<p>
-																				32Mins
-																			</p>
-																		</div>
-																		<div class="col-md-4"></div>
-																		<div class="col-md-4">
-																			<p class="font-weight-bolder">
-																				Point
-																			</p>
-																			<p>
-																				597
-																			</p>
-																		</div>
-																	</div>
-																</div>
-															</div>
-														</div>
-														<div class="col-md-4">
-															<div class="card special-cards p-2"
-																style="background-color: #d7e3bf">
-																<div class="row">
-																	<div class="col-md-4">
-																		<img src="" alt="">
-																	</div>
-																	<div class="col-md-4">
-																		<div class="award-badge">
-
-																		</div>
-																	</div>
-																	<div class="col-md-4 font-weight-bolder">
-																		SS2
-																	</div>
-																</div>
-																<div class="row">
-																	<div class="col-md-11">
-																		<div>
-																			<h3 class="name-crd">
-																				Odukoya Oluwanibe
-																			</h3>
-																			<h5 class="sch-crd">
-																				Ijebu-Ode Grammar School
-																			</h5>
-																		</div>
-																	</div>
-																	<div class="col-md-1"></div>
-																</div>
-																<hr style="color: #abbfa7;">
-																<div>
-																	<div class="row">
-																		<div class="col-md-4">
-																			<p class="font-weight-bolder">
-																				Time
-																			</p>
-																			<p>
-																				32Mins
-																			</p>
-																		</div>
-																		<div class="col-md-4"></div>
-																		<div class="col-md-4">
-																			<p class="font-weight-bolder">
-																				Point
-																			</p>
-																			<p>
-																				597
-																			</p>
-																		</div>
-																	</div>
-																</div>
-															</div>
-														</div>
-														<div class="col-md-4">
-															<div class="card special-cards p-2"
-																style="background-color: #cfcdce;">
-																<div class="row">
-																	<div class="col-md-4">
-																		<img src="" alt="">
-																	</div>
-																	<div class="col-md-4">
-																		<div class="award-badge">
-
-																		</div>
-																	</div>
-																	<div class="col-md-4 font-weight-bolder">
-																		SS2
-																	</div>
-																</div>
-																<div class="row">
-																	<div class="col-md-11">
-																		<div>
-																			<h3 class="name-crd">
-																				Odukoya Oluwanibe
-																			</h3>
-																			<h5 class="sch-crd">
-																				Ijebu-Ode Grammar School
-																			</h5>
-																		</div>
-																	</div>
-																	<div class="col-md-1"></div>
-																</div>
-																<hr style="color: #abbfa7;">
-																<div>
-																	<div class="row">
-																		<div class="col-md-4">
-																			<p class="font-weight-bolder">
-																				Time
-																			</p>
-																			<p>
-																				32Mins
-																			</p>
-																		</div>
-																		<div class="col-md-4"></div>
-																		<div class="col-md-4">
-																			<p class="font-weight-bolder">
-																				Point
-																			</p>
-																			<p>
-																				597
-																			</p>
-																		</div>
-																	</div>
-																</div>
-															</div>
-														</div>
-													</div>
-
-												</div>
-												<div class="row">
-													<div class="col-md-3">
-														<div class="form-group has-search"
-															style="background-color: white;">
-															<span class="fa fa-search form-control-feedback"></span>
-															<input type="search" class="form-control"
-																placeholder="Search by Name">
-														</div>
-
-													</div>
-													<div class="col-md-9"></div>
-												</div>
-												<table class="table table-responsive table-striped">
-													<thead>
-														<tr>
-															<th style="width: 10%;">#</th>
-															<th style="width: 30%;">Name</th>
-															<th style="width: 30%;">School</th>
-															<th style="width: 10%;">Class</th>
-															<th style="width: 5%;">Point</th>
-															<th style="width: 15%;">Time</th>
-														</tr>
-													</thead>
-													<tbody>
-														<tr style="border: 1px solid #c9d3b1 ;">
-															<td>1</td>
-															<td>Odetola Iyanu</td>
-															<td>Ijebu-Ode Grammar school</td>
-															<td>SS2</td>
-															<td>590</td>
-															<td>36 Mininutes</td>
-														</tr>
-														<tr style="border: 1px solid #c9d3b1;">
-															<td>2</td>
-															<td>Adewunmi esther</td>
-															<td>Ijebu-Ode Grammar school</td>
-															<td>SS3</td>
-															<td>700</td>
-															<td>30 Mininutes</td>
-														</tr>
-														<tr style="border: 1px solid #c9d3b1;">
-															<td>3</td>
-															<td>Agboola Joseph</td>
-															<td>Ijebu-Ode Grammar school</td>
-															<td>SS1</td>
-															<td>586</td>
-															<td>40 Mininutes</td>
-														</tr>
-														<tr style="border: 1px solid #c9d3b1;">
-															<td>4</td>
-															<td>Odetola Iyanu</td>
-															<td>Ijebu-Ode Grammar school</td>
-															<td>SS2</td>
-															<td>590</td>
-															<td>36 Mininutes</td>
-														</tr>
-													</tbody>
-												</table>
-
-												<div class="modal-footer">
-													<button type="button" class="btn btn-secondary"
-														@click="closeModal">Close</button>
-												</div>
-											</div>
 										</div>
 									</div>
 								</div>
@@ -399,11 +100,22 @@
 				</div>
 			</div>
 		</div>
+		<b-modal id="view_leader_board" size="lg" hide-footer title="LoaderboardModal">
+			<LeaderBoardModal :my_modal="this.$bvModal"/>
+		</b-modal>
 	</div>
 </template>
 
 <script>
+import LeaderBoardModal from './LeaderBoardModal.vue';
+
 export default {
+	props: {
+    my_modal: Object,
+  },
+  components: {
+    LeaderBoardModal,
+  },
 	data() {
 		return {
 			showModal: false
@@ -432,10 +144,6 @@ export default {
 .weekly-cards:last-child {
 	margin-right: 0;
 	/* Remove margin from last card */
-}
-
-.overflow-hidden {
-	overflow: hidden;
 }
 
 .view h6,

@@ -39,7 +39,7 @@ export default {
     ImageUpload
   },
   layout: (h, page) => h(Main, [page]),
-  
+
   data: function () {
     return {
       instLoading:false,
@@ -66,7 +66,7 @@ export default {
         })
     },
     getDataImg(data){
-        
+
         this.img_data = data;
     },
     closeMe() {
@@ -74,6 +74,6 @@ export default {
     },
   },
 
-  
+
 }
 </script>
