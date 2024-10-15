@@ -740,6 +740,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/callback-autocredit', [EdutamsDataUpdateRequestController::class, 'callback_autocredit'])->name('callback-autocredit');
             Route::post('/pay_history', [EdutamsDataUpdateRequestController::class, 'pay_history'])->name('pay_history');
             Route::post('/change_request_edit', [EdutamsDataUpdateRequestController::class, 'change_request_edit'])->name('change_request_edit');
+            Route::post('/check_payment', [EdutamsDataUpdateRequestController::class, 'check_payment'])->name('check_payment');
         });
         Route::get('/print_receipt/{transaction_reference_id}', [EdutamsDataUpdateRequestController::class, 'payment_receipt'])->name('print_receipt');
     });
@@ -3034,6 +3035,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         });
     });
     Route::prefix('ogun_teach')->name('ogun_teach.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
+        Route::get('/get-batch', [OgunTeachController::class, 'getBatch'])->name('get-batch');  
         Route::get('/teach', [OgunTeachController::class, 'teach'])->name('teach');
         Route::post('/school_get', [OgunTeachController::class, 'school_get'])->name('school_get');
         Route::post('/teacher_apply', [OgunTeachController::class, 'teach'])->name('teacher_apply');
