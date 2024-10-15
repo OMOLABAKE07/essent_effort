@@ -17,10 +17,10 @@
 				font-weight: 700;
 			">
 									{{
-			analytics.total_applicants
-				? Number(analytics.total_applicants).toLocaleString()
-				: "0"
-		}}
+									analytics.total_applicants
+									? Number(analytics.total_applicants).toLocaleString()
+									: "0"
+									}}
 								</h3>
 							</div>
 							<div class="widget-chart-flex mt-2">
@@ -67,12 +67,12 @@
 				font-weight: 700;
 			">
 									{{
-			analytics.total_pending_applicants
-				? Number(
-					analytics.total_pending_applicants
-				).toLocaleString()
-				: "0"
-		}}
+									analytics.total_pending_applicants
+									? Number(
+									analytics.total_pending_applicants
+									).toLocaleString()
+									: "0"
+									}}
 								</h3>
 							</div>
 							<div class="widget-chart-flex mt-2">
@@ -85,8 +85,8 @@
 					display: inline !important;
 				">
 											{{
-				Number(analytics.total_pending_male).toLocaleString()
-			}}
+											Number(analytics.total_pending_male).toLocaleString()
+											}}
 										</span>
 									</span>
 								</div>
@@ -99,10 +99,10 @@
 					display: inline !important;
 				">
 											{{
-				Number(
-					analytics.total_pending_female
-				).toLocaleString()
-			}}
+											Number(
+											analytics.total_pending_female
+											).toLocaleString()
+											}}
 										</span>
 									</span>
 								</div>
@@ -125,12 +125,12 @@
 				font-weight: 700;
 			">
 									{{
-				analytics.total_approved_applicants
-					? Number(
-						analytics.total_approved_applicants
-					).toLocaleString()
-					: "0"
-			}}
+									analytics.total_approved_applicants
+									? Number(
+									analytics.total_approved_applicants
+									).toLocaleString()
+									: "0"
+									}}
 								</h3>
 							</div>
 							<div class="widget-chart-flex mt-2">
@@ -143,8 +143,8 @@
 					display: inline !important;
 				">
 											{{
-				Number(analytics.total_approved_male).toLocaleString()
-			}}
+											Number(analytics.total_approved_male).toLocaleString()
+											}}
 										</span>
 									</span>
 								</div>
@@ -157,10 +157,10 @@
 					display: inline !important;
 				">
 											{{
-				Number(
-					analytics.total_approved_female
-				).toLocaleString()
-			}}
+											Number(
+											analytics.total_approved_female
+											).toLocaleString()
+											}}
 										</span>
 									</span>
 								</div>
@@ -183,12 +183,12 @@
 				font-weight: 700;
 			">
 									{{
-				analytics.total_approved_enrolled
-					? Number(
-						analytics.total_approved_enrolled
-					).toLocaleString()
-					: "0"
-			}}
+									analytics.total_approved_enrolled
+									? Number(
+									analytics.total_approved_enrolled
+									).toLocaleString()
+									: "0"
+									}}
 								</h3>
 							</div>
 							<div class="widget-chart-flex mt-2">
@@ -201,8 +201,8 @@
 					display: inline !important;
 				">
 											{{
-				Number(analytics.total_enrolled_male).toLocaleString()
-			}}
+											Number(analytics.total_enrolled_male).toLocaleString()
+											}}
 										</span>
 									</span>
 								</div>
@@ -215,10 +215,10 @@
 					display: inline !important;
 				">
 											{{
-				Number(
-					analytics.total_enrolled_female
-				).toLocaleString()
-			}}
+											Number(
+											analytics.total_enrolled_female
+											).toLocaleString()
+											}}
 										</span>
 									</span>
 								</div>
@@ -269,7 +269,21 @@
 		<div class="card">
 			<div class="card-body">
 				<div class="row my-3">
-					<div class="col-md-4">
+					<div class="col-md-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">Batch</span>
+							</div>
+							<select name="lgas" v-model="filters.batchStatus" @change="allApplicants(filters)" id=""
+								class="form-control custom-select">
+								<option value="">--select--</option>
+								<option v-for="(bat, i) in batchStatus" :key="i" :value="bat.id">
+									{{ bat.name }}
+								</option>
+							</select>
+						</div>
+					</div>
+					<div class="col-md-3">
 						<!-- <small class="text-muted">Filter by lgas</small> -->
 						<div class="input-group">
 							<div class="input-group-prepend">
@@ -284,7 +298,7 @@
 							</select>
 						</div>
 					</div>
-					<div class="col-md-4">
+					<div class="col-md-3">
 						<!-- <small class="text-muted">Filter by lgas</small> -->
 						<div class="input-group">
 							<div class="input-group-prepend">
@@ -299,7 +313,7 @@
 							</select>
 						</div>
 					</div>
-					<div class="col-md-4">
+					<div class="col-md-3">
 						<div class="input-group">
 							<input type="text" v-model="filters.search" class="form-control" id=""
 								placeholder="Search by Name" />
@@ -377,21 +391,21 @@
 								</td>
 								<td>
 									{{
-			p.teach_qualification &&
-			p.teach_qualification.category_choice
-		}}
+									p.teach_qualification &&
+									p.teach_qualification.category_choice
+									}}
 								</td>
 								<td>
 									{{
-				p.teach_qualification &&
-				p.teach_qualification.major_subject.subject_name
-			}}
+									p.teach_qualification &&
+									p.teach_qualification.major_subject.subject_name
+									}}
 								</td>
 								<td>
 									{{
-				p.teach_qualification &&
-				p.teach_qualification.minor_subject.subject_name
-			}}
+									p.teach_qualification &&
+									p.teach_qualification.minor_subject.subject_name
+									}}
 								</td>
 								<td>
 									<div class="badge mb-3" :class="{
@@ -403,11 +417,11 @@
 					p.teach_qualification.profile_complete === 'false',
 			}">
 										{{
-			p.teach_qualification &&
-				p.teach_qualification.profile_complete == "true"
-				? "Completed"
-				: "Not Completed"
-		}}
+										p.teach_qualification &&
+										p.teach_qualification.profile_complete == "true"
+										? "Completed"
+										: "Not Completed"
+										}}
 									</div>
 								</td>
 								<td>
@@ -421,11 +435,11 @@
 				'badge-danger': p.teach_qualification == null,
 			}">
 										{{
-			p.teach_qualification &&
-				p.teach_qualification.is_enrolled == "true"
-				? "Enrolled"
-				: "Not Enrolled"
-		}}
+										p.teach_qualification &&
+										p.teach_qualification.is_enrolled == "true"
+										? "Enrolled"
+										: "Not Enrolled"
+										}}
 									</div>
 								</td>
 								<td>
@@ -494,8 +508,7 @@
 		</div>
 		<b-modal id="edit-teach-applicant-detail" size="xl" hide-footer :title="`Edit Qualifications of ${current.lname + ' ' + current.fname + ' ' + current.mname
 			}`">
-			<EditTeachApplicant :my_modal="this.$bvModal" :current="current"
-				@refresh="allApplicants(filters)" />
+			<EditTeachApplicant :my_modal="this.$bvModal" :current="current" @refresh="allApplicants(filters)" />
 		</b-modal>
 
 		<b-modal id="qualifications" size="xl" hide-footer :title="`View Qualifications of ${current.lname + ' ' + current.fname + ' ' + current.mname
@@ -552,7 +565,8 @@ export default {
     current: {},
     sessions: {},
     filters: {},
-    lgas: {},
+	  lgas: {},
+		batchStatus:{},
     form: {},
     analytics: {},
     setUserId: "",
@@ -570,7 +584,19 @@ export default {
         })
         .catch((err) => {})
         .finally(() => {});
-    },
+	  },
+	  getBatcheStatus() {
+		  this.loading = true;
+		  axios
+			  .get(this.route("ogun_teach.get-batch"))
+			  .then((res) => {
+				  this.batchStatus = res.data
+			  })
+			  .catch((err) => {
+				  toastr.error("Unable to fetch status, try again later");
+			  })
+			  .finally(() => (this.loading = false));
+	  },
     getNextPage(k) {
       this.allApplicants(this.filters, k);
     },
@@ -709,7 +735,8 @@ export default {
   mounted() {
     this.allApplicants();
     this.getLgas();
-    this.getAnalytics();
+	  this.getAnalytics();
+	  this.getBatcheStatus()
   },
   layout: (h, page) => h(Main, [page]),
 };
