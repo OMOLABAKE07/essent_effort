@@ -3034,6 +3034,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         });
     });
     Route::prefix('ogun_teach')->name('ogun_teach.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
+        Route::get('/get-batch', [OgunTeachController::class, 'getBatch'])->name('get-batch');  
         Route::get('/teach', [OgunTeachController::class, 'teach'])->name('teach');
         Route::post('/school_get', [OgunTeachController::class, 'school_get'])->name('school_get');
         Route::post('/teacher_apply', [OgunTeachController::class, 'teach'])->name('teacher_apply');

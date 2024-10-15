@@ -584,6 +584,11 @@ class OgunTeachController extends Controller
 					$query->where('category_choice', $request->input('filters.cat'));
 				});;
 			}
+			if (!is_null($request->input('filters.batchStatus'))) {
+				$prospective_teachers->whereHas('teach_qualification', function ($query) use ($request) {
+					$query->where('batch_id', $request->input('filters.batchStatus'));
+				});;
+			}
 			if (!is_null($request->input('filters.search'))) {
 				$searchTerm = $request->input('filters.search');
 
@@ -1013,6 +1018,12 @@ class OgunTeachController extends Controller
 		$batch->update($validated);
 
 		return response()->json($batch, 200);
+	}
+
+	public function getBatch(Request $request)
+	{
+		$batch = OgunTeachBatch::get();
+		return $batch;
 	}
 
 }
