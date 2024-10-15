@@ -231,7 +231,6 @@ Vue.component("jw-pagination", JwPagination);
 
 export default {
 	props: ['student_data', 'totals'],
-
 	components: {
 		PageTitle,
 		VuePerfectScrollbar,
