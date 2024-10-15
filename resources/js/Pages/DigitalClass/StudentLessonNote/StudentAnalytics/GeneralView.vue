@@ -7,9 +7,10 @@
 						<div class="input-group-prepend">
 							<span class="input-group-text">Session</span>
 						</div>
-						<select class="form-control custom-select">
-							<option value="">2023/2024</option>
-							<option>
+						<select class="form-control custom-select" v-model="filter.selectedSesTerm">
+							<option value="">-- Select Term --</option>
+							<option v-for="ses_term in sesTermAll" :key="ses_term.id" :value="ses_term.id">
+								{{ ses_term.session_name + " - " + ses_term.term_name }}
 							</option>
 						</select>
 					</div>
@@ -18,11 +19,15 @@
 				<div class="col-md-6 mb-2">
 					<div class="input-group">
 						<div class="input-group-prepend">
-							<span class="input-group-text">Week</span>
+							<span class="input-group-text" v-if="loading == true">
+								<i class="fa fa-spinner fa-pulse fa-1x"></i>
+							</span>
+							<span class="input-group-text" v-else>Week</span>
 						</div>
-						<select class="form-control custom-select">
-							<option value="">Week One</option>
-							<option>
+						<select class="form-control custom-select" v-model="filter.weekId">
+							<option value="">-- Select Weeks --</option>
+							<option v-for="wk in weeks" :key="wk.id" :value="wk.id">
+								{{ wk.week_name }}
 							</option>
 						</select>
 					</div>
@@ -111,7 +116,16 @@ export default {
 	},
 	layout: (h, page) => h(Main, [page]),
 	data() {
-		return{
+		return {
+			filter: {
+				selectedSesTerm: "",
+				weekId: "",
+			},
+			loading: false,
+			sesTermAll: "",
+			weeks: "",
+			studentAnalytics:"",
+
 			chatComponentKey: 0,
 			chatoptions: {
 				layout: {
@@ -126,11 +140,16 @@ export default {
 					yAxes: [
 						{
 							ticks: {
-								display: true,
 								beginAtZero: true,
+								min: 0,        // Minimum value on the Y-axis
+								max: 100,      // Maximum value on the Y-axis
+								callback: function (value) {
+									return value + "%";  // Add percentage symbol to the labels
+								},
+								stepSize: 10,  // Define step size between ticks
 							},
 							gridLines: {
-								display: false,
+								display: true,
 							},
 						},
 					],
@@ -138,10 +157,6 @@ export default {
 						{
 							ticks: {
 								display: true,
-								// This is where we define the labels for the x-axis
-								callback: function (value, index) {
-									return ["Math", "ENG", "YOR"][index];
-								},
 							},
 							gridLines: {
 								display: false,
@@ -155,23 +170,20 @@ export default {
 				responsive: true,
 				maintainAspectRatio: true,
 			},
+
 			chartdata: {
-				labels: ["Math", "ENG", "YOR"], // Ensure this matches the axis labels
+				labels: [],
 				datasets: [
 					{
-						label: "Student Progress", // A common label for the dataset
-						backgroundColor: ["#0A6914", "RGBA(0,254,0,0.32)", "RGBA(55, 18, 66, 0.76)"],
-						borderColor: ["#0A6914", "RGBA(0,254,0,1)", "RGBA(220, 66, 150, 0.76)"],
+						label: 'Student Progress',
+						backgroundColor: [],
+						borderColor: [],
 						borderWidth: 1,
-						hoverBackgroundColor: ["RGBA(225,0,0,0.23)", "RGBA(225,0,0,0.23)", "RGBA(112, 58, 157, 0.76)"],
-						hoverBorderColor: ["RGBA(0,255,0,0.99)", "RGBA(0,255,0,0.99)", "RGBA(142, 247, 27, 0.59)"],
-						borderCapStyle: "round",
-						data: [10, 20, 15], // Data for Math
+						data: [],
 					},
-
 				],
 			},
-		}
+		};
 	},
 
 	metaInfo() {
@@ -179,6 +191,71 @@ export default {
 	},
 	methods: {
 
+		getStudentAnalytics() {
+			this.loading = true;
+			axios
+				.get("/digital_class/student_lesson_note/get-student-analytics", {
+					params: {
+						selectedSesTerm: this.filter.selectedSesTerm,
+						weekId: this.filter.weekId,
+					}
+				})
+				.then((res) => {
+					this.studentAnalytics = res.data.student_data;
+					this.updateChartData();
+				})
+				.catch((err) => {
+					this.$swal("Error", "Error", "error");
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+		updateChartData() {
+			// Reset data
+			this.chartdata.labels = [];
+			this.chartdata.datasets[0].data = [];
+			this.chartdata.datasets[0].backgroundColor = [];
+			this.chartdata.datasets[0].borderColor = [];
+
+			this.studentAnalytics.forEach((item) => {
+				this.chartdata.labels.push(item.subject_name); // Add subject name
+				this.chartdata.datasets[0].data.push(item.total_percentage); // Add total percentage
+				this.chartdata.datasets[0].backgroundColor.push(item.color); // Add dynamic background color
+				this.chartdata.datasets[0].borderColor.push(item.color); // Add dynamic border color
+			});
+
+			// Trigger chart update
+			this.chatComponentKey += 1;
+		},
+		getAllTerm() {
+			this.loading = true;
+			axios
+				.get(this.route("api.get_session_term"))
+				.then((res) => {
+					this.sesTermAll = res.data.data;
+				})
+				.catch((err) => {
+					this.$swal("Error", "Error", "error");
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+
+		loadWeeks() {
+			this.loading = true;
+
+			axios
+				.get("/digital_class/student_lesson_note/weeks")
+				.then((response) => {
+					this.weeks = response.data;
+				})
+				.catch((error) => {
+					this.loading = false;
+				})
+				.finally(() => (this.loading = false));
+		},
 	},
 	computed: {
 	},
@@ -186,12 +263,25 @@ export default {
 	created() {
 
 	},
+	watch: {
+		'filter.selectedSesTerm': function () {
+			this.getStudentAnalytics();
+		},
+		'filter.weekId': function () {
+			this.getStudentAnalytics();
+		},
+	},
 
 	mounted() {
+		this.filter.selectedSesTerm = this.$page.props.active_session.id;
+		this.filter.weekId = this.$page.props.active_week.week_id;
+		this.getAllTerm();
+		this.loadWeeks();
+
 
 	},
 
-	watch: {},
+	
 };
 </script>
 

@@ -30,4 +30,9 @@ class TeachQualification extends Model
     public function minorSubject() {
         return $this->belongsTo(Subject::class, 'minor_subject_id');
     }
+
+    public function batch()
+    {
+        return $this->belongsTo(OgunTeachBatch::class, 'batch_id');
+    }
 }

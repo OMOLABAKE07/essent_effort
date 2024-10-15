@@ -1280,11 +1280,15 @@ class StudentLessonNoteController extends Controller
         return response()->json(['classInteractionCount' => $classInteractionCount]);
     }
 
-
-    public function studentAnalytics(Request $request)
+    public function studentAnalytics()
     {
-        $subject_code = 'ENG';
-        $weekNumber = 1; // Assuming you want subjects for week 1
+        return Inertia::render('DigitalClass/StudentLessonNote/StudentAnalytics');
+    }
+
+    public function getStudentAnalytics(Request $request)
+    {
+        // $subject_code = 'ENG';
+        $weekNumber = $request->weekId;
         $user_id = '63b854c1-b2f2-4cc4-b2c8-b238daa80a6f'; // The user_id for the student
         $active_session_term = getActiveSessionTerm();
         $term_id = $active_session_term->term_id;
@@ -1325,9 +1329,9 @@ class StudentLessonNoteController extends Controller
             });
 
         // Optional filter for subject_code
-        if ($subject_code && !empty($subject_code)) {
-            $query->where('subj.subject_code', $subject_code);
-        }
+        // if ($subject_code && !empty($subject_code)) {
+        //     $query->where('subj.subject_code', $subject_code);
+        // }
 
         // Execute the query
         $scheme_of_work = $query
@@ -1353,27 +1357,30 @@ class StudentLessonNoteController extends Controller
         // Calculate percentages
         foreach ($scheme_of_work as $subject) {
             $subject->percentage_quiz_taken = $totals['total_quiz'] > 0
-                ? ($subject->total_quiz_taken / $totals['total_quiz']) * 100
-                : 0;
+            ? ($subject->total_quiz_taken / $totals['total_quiz']) * 100
+            : 0;
 
             $subject->percentage_lesson_notes_read = $totals['total_lesson_notes'] > 0
-                ? ($subject->total_lesson_notes_read / $totals['total_lesson_notes']) * 100
-                : 0;
+            ? ($subject->total_lesson_notes_read / $totals['total_lesson_notes']) * 100
+            : 0;
+
+            // Calculate total percentage by averaging the two percentages
+            $subject->total_percentage = round(($subject->percentage_quiz_taken + $subject->percentage_lesson_notes_read) / 2, 1);
+
+            // Assign dynamic color based on the total percentage
+            if ($subject->total_percentage >= 70) {
+                $subject->color = "#0A6914"; // High mark
+            } elseif ($subject->total_percentage >= 50) {
+                $subject->color = "RGBA(0,254,0,0.32)"; // Average mark
+            } else {
+                $subject->color = "RGBA(55, 18, 66, 0.76)"; // Low mark
+            }
         }
 
-        // Add totals to the response
-        // $response = [
-        //     'data' => $scheme_of_work,
-        //     'totals' => $totals,
-        // ];
-
-        return Inertia::render('DigitalClass/StudentLessonNote/StudentAnalytics', [
+        return response()->json([
             'student_data' => $scheme_of_work,
             'totals' => $totals,
         ]);
-
-
-        // return response()->json($response);
     }
 
 
