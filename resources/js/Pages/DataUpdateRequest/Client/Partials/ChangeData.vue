@@ -116,7 +116,7 @@
                   <table class="table table-striped table-hovered">
                     <tbody>
                       <tr
-                        v-for="(paylist, idx) in transformedPaymentLists"
+                        v-for="(paylist, idx) in filteredPaymentLists"
                         :key="idx"
                       >
                         <td v-if="!terminalClasses.includes(details.class_id)">
@@ -269,7 +269,7 @@ export default {
       learner_detail: {},
       classes: {},
       payment_schedule: {},
-      terminalClasses: [10, 13, 16],
+      terminalClasses: [12, 10, 13, 16],
       payment_lists: [
         "surname",
         "first_name",
@@ -292,6 +292,14 @@ export default {
       return this.payment_lists.map((item) =>
         item.toUpperCase().replace(/_/g, " ")
       );
+    },
+    filteredPaymentLists() {
+      if (this.terminalClasses.includes(this.details.class_id)) {
+        return this.transformedPaymentLists.filter(
+          (item) => item !== "CLASS WITH DOCUMENT UPLOAD"
+        );
+      }
+      return this.transformedPaymentLists;
     },
   },
   methods: {
