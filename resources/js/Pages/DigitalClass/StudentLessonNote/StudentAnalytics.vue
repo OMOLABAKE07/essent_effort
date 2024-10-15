@@ -209,10 +209,10 @@ import Trend from "vuetrend";
 import rate from "vue-rate";
 import "vue-rate/dist/vue-rate.css";
 import Vue from "vue";
-import GeneralView from "./GeneralView.vue";
-import ViewPerSubject from "./ViewPerSubject.vue";
-import LearningLeaderboard from "./LearningLeaderboard.vue";
-import TimeStudied from "./TimeStudied.vue";
+import GeneralView from "./StudentAnalytics/GeneralView.vue";
+import ViewPerSubject from "./StudentAnalytics/ViewPerSubject.vue";
+import LearningLeaderboard from "./StudentAnalytics/LearningLeaderboard.vue";
+import TimeStudied from "./StudentAnalytics/TimeStudied.vue";
 
 import { library } from "@fortawesome/fontawesome-svg-core";
 import {
@@ -537,5 +537,11 @@ export default {
 	font-weight: 700;
 	letter-spacing: 0.66px;
 	padding: 5px 3px;
+}
+@media only screen and (min-width: 360px) and (max-width: 800px){
+	.weekly-cards {
+        min-width: 49.5%; /* Adjust width for smaller screens */
+        margin-right: 10px; /* Smaller margin for mobile */
+    }
 }
 </style>

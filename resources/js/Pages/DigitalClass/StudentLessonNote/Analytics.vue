@@ -34,7 +34,7 @@
                 Class Interaction
             </div>
             <div class="ml-3">
-                <button class="px-2 pt-1" style="border: 1px solid #252424; 
+                <button class="px-2 pt-1" style="border: 1px solid #252424;
                     font-weight: 800; border-radius: 4px;
                     font-size: 10px !important;
                     box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.2);">

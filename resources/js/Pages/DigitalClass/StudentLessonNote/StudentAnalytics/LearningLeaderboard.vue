@@ -85,39 +85,37 @@
 										@click="showModal = true">
 										View Leaderboard
 									</button>
-
-
 									<!-- Modal -->
 									<div v-if="showModal" class="modal fade show mt-lg-5 pt-md-3 px-md-3" tabindex="-1"
-										role="dialog"
-										style="display: block; background: rgba(0, 0, 0, 0.5);">
+										role="dialog" style="display: block; background: rgba(0, 0, 0, 0.5);">
 										<div class="modal-dialog modal-lg" role="document"
 											style="background-color: #f5f3f4;">
-											<div class="modal-content px-2">
+											<div class="modal-content px-2" style="background-color: #f5f3f4;">
 												<div class="card">
 													<div class="mb-md-2 monthly-top">
 														<h1 class=" pt-md-3">June Top Learner</h1>
-														<div class="mt-md-4 top-name-holder">
-															<div>
-																<h4 class="font-weight-bolder">Seun OmoiyaGhana</h4>
-																<h6>Ijebu-Ode Grammar school</h6>
-																<h5>SSS 3</h5>
-															</div>
+														<div class="mt-md-4">
 															<div class="row">
-																<div class="col-md-4"></div>
+																<div class="col-md-3"></div>
 																<div class="col-md-4">
-																	<div class="d-flex">
-																		<div>
-																			<span>700</span>
-																			<h6 class="point-time">Point</h6>
-																		</div>
-																		<div>
-																			<span>30mins</span>
-																			<h6 class="point-time">Time</h6>
+																	<div>
+																		<h4 class="font-weight-bolder">Seun OmoiyaGhana
+																		</h4>
+																		<h6>Ijebu-Ode Grammar school</h6>
+																		<h5>SSS 3</h5>
+																		<div class="d-flex">
+																			<div>
+																				<span>700</span>
+																				<h6 class="point-time">Point</h6>
+																			</div>
+																			<div>
+																				<span>30mins</span>
+																				<h6 class="point-time">Time</h6>
+																			</div>
 																		</div>
 																	</div>
 																</div>
-																<div class="col-md-4"></div>
+																<div class="col-md-5"></div>
 															</div>
 														</div>
 													</div>
@@ -167,7 +165,8 @@
 												<div>
 													<div class="row my-4">
 														<div class="col-md-4">
-															<div class="card p-2" style="background-color: #e2f1ea;">
+															<div class="card special-cards p-2"
+																style="background-color: #e2f1ea;">
 																<div class="row">
 																	<div class="col-md-4">
 																		<img src="" alt="">
@@ -184,13 +183,13 @@
 																<div class="row">
 																	<div class="col-md-11">
 																		<div>
-																	<h3 class="name-crd">
-																		Odukoya Oluwanibe
-																	</h3>
-																	<h5 class="sch-crd">
-																		Ijebu-Ode Grammar School
-																	</h5>
-																</div>
+																			<h3 class="name-crd">
+																				Odukoya Oluwanibe
+																			</h3>
+																			<h5 class="sch-crd">
+																				Ijebu-Ode Grammar School
+																			</h5>
+																		</div>
 																	</div>
 																	<div class="col-md-1"></div>
 																</div>
@@ -219,7 +218,8 @@
 															</div>
 														</div>
 														<div class="col-md-4">
-															<div class="card p-2" style="background-color: #d7e3bf">
+															<div class="card special-cards p-2"
+																style="background-color: #d7e3bf">
 																<div class="row">
 																	<div class="col-md-4">
 																		<img src="" alt="">
@@ -236,13 +236,13 @@
 																<div class="row">
 																	<div class="col-md-11">
 																		<div>
-																	<h3 class="name-crd">
-																		Odukoya Oluwanibe
-																	</h3>
-																	<h5 class="sch-crd">
-																		Ijebu-Ode Grammar School
-																	</h5>
-																</div>
+																			<h3 class="name-crd">
+																				Odukoya Oluwanibe
+																			</h3>
+																			<h5 class="sch-crd">
+																				Ijebu-Ode Grammar School
+																			</h5>
+																		</div>
 																	</div>
 																	<div class="col-md-1"></div>
 																</div>
@@ -271,7 +271,8 @@
 															</div>
 														</div>
 														<div class="col-md-4">
-															<div class="card p-2" style="background-color: #cfcdce;">
+															<div class="card special-cards p-2"
+																style="background-color: #cfcdce;">
 																<div class="row">
 																	<div class="col-md-4">
 																		<img src="" alt="">
@@ -288,13 +289,13 @@
 																<div class="row">
 																	<div class="col-md-11">
 																		<div>
-																	<h3 class="name-crd">
-																		Odukoya Oluwanibe
-																	</h3>
-																	<h5 class="sch-crd">
-																		Ijebu-Ode Grammar School
-																	</h5>
-																</div>
+																			<h3 class="name-crd">
+																				Odukoya Oluwanibe
+																			</h3>
+																			<h5 class="sch-crd">
+																				Ijebu-Ode Grammar School
+																			</h5>
+																		</div>
 																	</div>
 																	<div class="col-md-1"></div>
 																</div>
@@ -323,7 +324,67 @@
 															</div>
 														</div>
 													</div>
+
 												</div>
+												<div class="row">
+													<div class="col-md-3">
+														<div class="form-group has-search"
+															style="background-color: white;">
+															<span class="fa fa-search form-control-feedback"></span>
+															<input type="search" class="form-control"
+																placeholder="Search by Name">
+														</div>
+
+													</div>
+													<div class="col-md-9"></div>
+												</div>
+												<table class="table table-responsive table-striped">
+													<thead>
+														<tr>
+															<th style="width: 10%;">#</th>
+															<th style="width: 30%;">Name</th>
+															<th style="width: 30%;">School</th>
+															<th style="width: 10%;">Class</th>
+															<th style="width: 5%;">Point</th>
+															<th style="width: 15%;">Time</th>
+														</tr>
+													</thead>
+													<tbody>
+														<tr style="border: 1px solid #c9d3b1;">
+															<td>1</td>
+															<td>Odetola Iyanu</td>
+															<td>Ijebu-Ode Grammar school</td>
+															<td>SS2</td>
+															<td>590</td>
+															<td>36 Mininutes</td>
+														</tr>
+														<tr style="border: 1px solid #c9d3b1;">
+															<td>2</td>
+															<td>Adewunmi esther</td>
+															<td>Ijebu-Ode Grammar school</td>
+															<td>SS3</td>
+															<td>700</td>
+															<td>30 Mininutes</td>
+														</tr>
+														<tr style="border: 1px solid #c9d3b1;">
+															<td>3</td>
+															<td>Agboola Joseph</td>
+															<td>Ijebu-Ode Grammar school</td>
+															<td>SS1</td>
+															<td>586</td>
+															<td>40 Mininutes</td>
+														</tr>
+														<tr style="border: 1px solid #c9d3b1;">
+															<td>4</td>
+															<td>Odetola Iyanu</td>
+															<td>Ijebu-Ode Grammar school</td>
+															<td>SS2</td>
+															<td>590</td>
+															<td>36 Mininutes</td>
+														</tr>
+													</tbody>
+												</table>
+
 												<div class="modal-footer">
 													<button type="button" class="btn btn-secondary"
 														@click="closeModal">Close</button>
@@ -570,12 +631,41 @@ export default {
 .top-name-holder {
 	text-align: center;
 }
-.sch-crd{
+
+.sch-crd {
 	font-size: 10px;
 	font-weight: 900;
 }
-.name-crd{
+
+.name-crd {
 	font-size: 15px;
 	font-weight: 900;
+}
+
+.special-cards {
+	height: 170px;
+}
+
+.has-search .form-control-feedback {
+	position: absolute;
+	z-index: 2;
+	display: block;
+	width: 2.5rem;
+	height: 2.5rem;
+	line-height: 2.5rem;
+	text-align: center;
+	pointer-events: none;
+	color: #aaa;
+}
+
+.has-search .form-control {
+	padding-left: 2.5rem;
+}
+
+
+@media only screen and (min-width: 360px) and (max-width: 800px) {
+	.special-cards {
+		height: auto !important;
+	}
 }
 </style>
