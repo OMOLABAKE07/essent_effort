@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\OgunTeach;
+use App\Models\OgunTeachBatch;
 use App\Models\OgunTeachCentre;
 use App\Models\School;
 use App\Models\StateLga;
@@ -253,6 +254,11 @@ class OgunTeachController extends Controller
 		return true;
 	}
 
+	public function Setup(Request $request)
+	{
+		return Inertia::render('ogunTeach/Admin/Setup/Index');
+	}
+
 	public function login()
 	{
 		// return view('/inactive');
@@ -435,6 +441,13 @@ class OgunTeachController extends Controller
 					}
 				}
 				$user->save();
+				// Fetch the batch that is currently active and has 'is_current' set to 'yes'
+				$currentBatch = OgunTeachBatch::where('status', 'active')
+				->where('is_current', 'yes')
+				->first();
+
+				// If a current batch is found, include its batch_id in the qualifications update
+				$batchId = $currentBatch ? $currentBatch->id : null;
 
 				TeachQualification::updateOrcreate(
 					["user_id" => Auth::user()->id],
@@ -445,7 +458,8 @@ class OgunTeachController extends Controller
 						"major_subject_id" => $request->major_subject_id,
 						"minor_subject_id" => $request->minor_subject_id,
 						"years_of_experience" => $request->years_of_experience,
-						"profile_complete" => 'true'
+						"profile_complete" => 'true',
+						"batch_id" => $batchId, 
 					]
 				);
 			});
@@ -539,9 +553,17 @@ class OgunTeachController extends Controller
 	public function getTeachQualification(Request $request)
 	{
 
-		$teach_qualifications =  TeachQualification::where('user_id', Auth::user()->id)->first();
+		$teach_qualifications =  TeachQualification:: join('ogun_teach_batches as bat', 'teach_qualifications.batch_id', 'bat.id')
+			->where('user_id', Auth::user()->id)->first();
 		return response()->json(['teach_qualifications' => $teach_qualifications, 'message' => 'All Data'], 200);
 		// return $teach_qualifications;
+	}
+
+	public function batchStatus(Request $request)
+	{
+		$batch_status = OgunTeachBatch::where(['is_current' => 'yes'])->first();
+		return $batch_status;
+
 	}
 
 	public function allApplicants(Request $request)
@@ -940,4 +962,57 @@ class OgunTeachController extends Controller
 			return response()->json(['status' => false,  'message' =>  'The selected center has reached its quota limit. Kindly, select another center'], 200);
 		}
 	}
+
+
+	// Store a newly created resource in storage
+	public function CreateBatch(Request $request)
+	{
+		// Validate request data
+		$validatedData = $request->validate([
+			'name' => 'required|string|max:255',
+			'status' => 'required|in:active,inactive',
+			'is_current' => 'required|in:yes,no',
+		]);
+
+		if ($validatedData['status'] === 'active' || $validatedData['is_current'] === 'yes') {
+			OgunTeachBatch::where('status', 'active')
+			->update(['status' => 'inactive', 'is_current' => 'no']);
+		}
+
+		// Create a new batch
+		$batch = OgunTeachBatch::create($validatedData);
+
+		return response()->json([
+			'message' => 'Batch created successfully',
+			'batch' => $batch,
+		]);
+
+	}
+	public function GetSetup()
+	{
+		return OgunTeachBatch::all();
+	}
+
+	public function UpdateBatch(Request $request, $id)
+	{
+		$batch = OgunTeachBatch::findOrFail($id);
+
+		$validated = $request->validate([
+			'name' => 'sometimes|string|max:255',
+			'status' => 'sometimes|in:active,inactive',
+			'is_current' => 'required|in:yes,no',
+
+		]);
+
+		// Check if the batch is being set to current (is_current = 'yes')
+		if ($validated['is_current'] === 'yes') {
+			// Set all other batches to not current
+			OgunTeachBatch::where('id', '!=', $id) // Exclude the current batch
+				->update(['is_current' => 'no']);
+		}
+		$batch->update($validated);
+
+		return response()->json($batch, 200);
+	}
+
 }

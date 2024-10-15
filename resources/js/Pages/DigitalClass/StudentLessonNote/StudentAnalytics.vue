@@ -171,328 +171,22 @@
 						</div>
 						<div class="content mt-3">
 							<div v-if="tab === 'tab1'" class="div1">
-								<div class="row">
-									<div class="col-md-7 row">
-										<div class="col-md-6 mb-2">
-											<div class="input-group">
-												<div class="input-group-prepend">
-													<span class="input-group-text">Session</span>
-												</div>
-												<select class="form-control custom-select">
-													<option value="">2023/2024</option>
-													<option>
-													</option>
-												</select>
-											</div>
-
-										</div>
-										<div class="col-md-6 mb-2">
-											<div class="input-group">
-												<div class="input-group-prepend">
-													<span class="input-group-text">Week</span>
-												</div>
-												<select class="form-control custom-select">
-													<option value="">Week One</option>
-													<option>
-													</option>
-												</select>
-											</div>
-
-										</div>
-									</div>
-									<div class="col-md-5"></div>
-								</div>
-								<div class="row">
-									<div class="col-md-12">
-										<div class="card">
-											<div class="card-body">
-												<div class="circle-holder mx-5">
-													<div class="item">
-														<div class="circle-green mr-2"></div>
-														<p class="text pt-3">High Achiever</p>
-													</div>
-													<div class="item">
-														<div class="circle-yellow mr-2"></div>
-														<p class="text pt-3">Average Performance</p>
-													</div>
-													<div class="item">
-														<div class="circle-red mr-2"></div>
-														<p class="text pt-3">Need Improvement</p>
-													</div>
-												</div>
-
-												<div class="row">
-													<div class="col-8">
-														<!-- v-if="!loading" -->
-														<BarChat :chartdata="chartdata" :options="chatoptions"
-															:key="chatComponentKey" />
-
-													</div>
-													<div class="col-md-4 py-md-5">
-														<h6 class="task mb-md-3 font-weight-bolder text center">
-															Task for the Week
-														</h6>
-														<div>
-															<div class="d-flex">
-																<img src="/images/book-new.png" alt=""
-																	class="second-lesson-icon">
-																<h5 class="lesson-notes pt-1">Lesson Content</h5>
-															</div>
-															<div class="row mt-md-5 mt-2">
-																<div class="col-5 text-center">
-																	<h6 class="total-notes">Total Notes</h6>
-																	<span class="note-number">10</span>
-																</div>
-																<div class="vertical-divider"></div>
-																<div class="col-6 text-center">
-																	<h6 class="total-notes">Note Completed</h6>
-																	<span class="note-number">5</span>
-																</div>
-															</div>
-														</div>
-														<div class="mt-md-3">
-															<div class="d-flex">
-																<img src="/images/book-new.png" alt=""
-																	class="second-lesson-icon">
-																<h5 class="lesson-notes pt-1">Assessment</h5>
-															</div>
-															<div class="row mt-md-5 mt-2">
-																<div class="col-5 text-center">
-																	<h6 class="total-notes">Total Assessment</h6>
-																	<span class="note-number">10</span>
-																</div>
-																<div class="vertical-divider"></div>
-																<div class="col-6 text-center">
-																	<h6 class="total-notes">Assessment Completed</h6>
-																	<span class="note-number">5</span>
-																</div>
-															</div>
-														</div>
-													</div>
-												</div>
-											</div>
-										</div>
-									</div>
-								</div>
+								<GeneralView/>
 							</div>
 							<div v-else class="div2">
-								<div class="row">
-									<div class="col-md-8 col-12 row">
-										<div class="col-md-4 col-12  mb-2">
-											<div class="input-group">
-												<div class="input-group-prepend">
-													<span class="input-group-text">Session</span>
-												</div>
-												<select class="form-control custom-select">
-													<option value="">2023/2024</option>
-													<option>
-													</option>
-												</select>
-											</div>
-
-										</div>
-										<div class="col-md-4 col-12 mb-2">
-											<div class="input-group">
-												<div class="input-group-prepend">
-													<span class="input-group-text">Subject</span>
-												</div>
-												<select class="form-control custom-select">
-													<option value="">English</option>
-													<option>
-													</option>
-												</select>
-											</div>
-
-										</div>
-										<div class="col-md-4 col-12 mb-2">
-											<div class="input-group">
-												<div class="input-group-prepend">
-													<span class="input-group-text">Week</span>
-												</div>
-												<select class="form-control custom-select">
-													<option value="">Week One</option>
-													<option>
-													</option>
-												</select>
-											</div>
-										</div>
-									</div>
-									<div class="col-4"></div>
-								</div>
-								<div class="card">
-									<div class="row">
-										<div class="col-md-5">
-											<RadialBarChart :series="[62]" hollowSize="62%" :labels="['Completed']" />
-											<!-- <DoughNut :labels="this.doughNutSenior.labels"
-												:datasets="this.doughNutSenior.datasets" :key="chatComponentKey" /> -->
-										</div>
-										<div class="col-md-7 py-md-5">
-											<h6 class="task mb-md-3 font-weight-bolder text-center">
-												Task for the Week
-											</h6>
-											<div class="row">
-												<div class="col-5">
-													<div class="d-flex align-items-center">
-														<img src="/images/book-new.png" alt="" class="lesson-icon">
-														<h5 class="lesson-note pt-1">Lesson Content</h5>
-													</div>
-													<div class="row mt-md-5 mt-2">
-														<div class="col-5 text-center">
-															<h6 class="total-notes">Total Notes</h6>
-															<span class="note-number">10</span>
-														</div>
-														<div class="vertical-divider"></div>
-														<div class="col-6 text-center">
-															<h6 class="total-notes">Note Completed</h6>
-															<span class="note-number">5</span>
-														</div>
-													</div>
-												</div>
-												<div class="vertical-divider"></div>
-												<div class="col-6">
-													<div class="d-flex align-items-center">
-														<img src="/images/book-new.png" alt="" class="lesson-icon">
-														<h5 class="lesson-note pt-1">Assessment</h5>
-													</div>
-													<div class="row mt-md-5 mt-2">
-														<div class="col-5 text-center">
-															<h6 class="total-notes">Total Assessment</h6>
-															<span class="note-number">10</span>
-														</div>
-														<div class="vertical-divider"></div>
-														<div class="col-6 text-center">
-															<h6 class="total-notes" style="font-size: 6px;">Assessment
-																Completed</h6>
-															<span class="note-number">4</span>
-														</div>
-													</div>
-												</div>
-											</div>
-										</div>
-									</div>
-								</div>
+								<ViewPerSubject/>
 							</div>
 						</div>
 					</div>
 				</div>
 			</div>
 			<div class="col-md-5">
-				<div class="card" style="box-shadow: none;">
-					<div class="card-body">
-						<div class="l-progress pt-2">
-							<h3 class="font-weight-bolder py-md-4 mb-md-2">Learning Leaderboard</h3>
-							<div class="card pb-md-3">
-								<div class="awards">
-									<!-- <div class="student-image">
-										<img src="/images/student-image.png" alt="" class="rounded-circle">
-									</div> -->
-									<div class="text-center">
-										<h2 class="top-learner pt-md-3">June Top Learner</h2>
-										<div class="mt-md-4 name-holder">
-											<div>
-												<h4>Adewunmi Ifeoluwa</h4>
-												<h6>Ijebu-Ode Grammar school</h6>
-											</div>
-											<div class="d-flex record">
-												<div>
-													<span>700</span>
-													<h6 class="point-time">Point</h6>
-												</div>
-												<div>
-													<span>30mins</span>
-													<h6 class="point-time">Time</h6>
-												</div>
-											</div>
-										</div>
-									</div>
-								</div>
-								<div class="mt-md-3" style="overflow-x: hidden;">
-									<table class="table table-responsive table-scrolled">
-										<thead>
-											<tr>
-												<th width="5%" class="table-head">Ranking</th>
-												<th width="40%" class="table-head">Name</th>
-												<th width="15%" class="table-head">Class</th>
-												<th width="20%" class="table-head">Time</th>
-												<th width="20%" class="table-head">Point</th>
-											</tr>
-										</thead>
-										<tbody>
-											<tr class="columns">
-												<td class="text-center">1</td>
-												<td>Falade Joy</td>
-												<td>SS1</td>
-												<td>20 MINS</td>
-												<td>800</td>
-											</tr>
-											<tr class="columns">
-												<td class="text-center">2</td>
-												<td>Falade Joy</td>
-												<td>SS1</td>
-												<td>20 MINS</td>
-												<td>800</td>
-											</tr>
-											<tr class="columns">
-												<td class="text-center">3</td>
-												<td>Falade Joy</td>
-												<td>SS1</td>
-												<td>20 MINS</td>
-												<td>800</td>
-											</tr>
-											<tr class="columns">
-												<td class="text-center">4</td>
-												<td>Falade Joy</td>
-												<td>SS1</td>
-												<td>20 MINS</td>
-												<td>800</td>
-											</tr>
-											<tr class="columns">
-												<td class="text-center">5</td>
-												<td>Falade Joy</td>
-												<td>SS1</td>
-												<td>20 MINS</td>
-												<td>800</td>
-											</tr>
-										</tbody>
-									</table>
-									<div class="row">
-										<div class="col-6"></div>
-										<div class="col-md-5 col-sm-12">
-											<button type="button"
-												class="btn view-button btn-block d-sm-block d-md-inline-block">View
-												Leaderboard</button>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
+				<LearningLeaderboard/>
 			</div>
 		</div>
 		<div class="row">
 			<div class="col-md-7 mt-3">
-				<div class="card p-2">
-					<h3 class="font-weight-bolder py-md-4 mb-md-2">Time Spent Studying</h3>
-					<div class="row">
-						<div class="col-md-4">
-							<div class="input-group">
-								<div class="input-group-prepend">
-									<span class="input-group-text">Session</span>
-								</div>
-								<select class="form-control custom-select">
-									<option value="">2023/2024</option>
-									<option>
-									</option>
-								</select>
-							</div>
-						</div>
-						<div class="col-md-8"></div>
-					</div>
-					<div>
-						<AreaChart :series="chartSeries" :title="'Custom Chart Title'" />
-					</div>
-				</div>
+				<TimeStudied/>
 			</div>
 			<div class="col-md-5">
 
@@ -511,17 +205,14 @@ import Slick from "vue-slick";
 import Spinner from "vue-spinkit";
 import toastr from "toastr";
 import moment from "moment";
-import BarChat from '../../Charts/chart';
-import DoughNut from "../../Charts/Doughnut";
-import RadialBarChart from '../../Charts/RadialBarChart.vue'
-import AreaChart from '../../Charts/ApexAreaChart.vue'
-
-
-
 import Trend from "vuetrend";
 import rate from "vue-rate";
 import "vue-rate/dist/vue-rate.css";
 import Vue from "vue";
+import GeneralView from "./StudentAnalytics/GeneralView.vue";
+import ViewPerSubject from "./StudentAnalytics/ViewPerSubject.vue";
+import LearningLeaderboard from "./StudentAnalytics/LearningLeaderboard.vue";
+import TimeStudied from "./StudentAnalytics/TimeStudied.vue";
 
 import { library } from "@fortawesome/fontawesome-svg-core";
 import {
@@ -540,11 +231,8 @@ Vue.component("jw-pagination", JwPagination);
 
 export default {
 	props: ['student_data', 'totals'],
-	
+
 	components: {
-		RadialBarChart, AreaChart,
-		BarChat,
-		DoughNut,
 		PageTitle,
 		VuePerfectScrollbar,
 		VueElementLoading,
@@ -553,6 +241,10 @@ export default {
 		"font-awesome-icon": FontAwesomeIcon,
 		trend: Trend,
 		Spinner,
+		GeneralView,
+		ViewPerSubject,
+		LearningLeaderboard,
+		TimeStudied,
 	},
 	layout: (h, page) => h(Main, [page]),
 	data() {
@@ -566,86 +258,6 @@ export default {
 			currentPosition: 0,
 			cardWidth: 0,
 			tab: 'tab1',
-			chartSeries: [
-				{
-					name: 'XYZ MOTORS',
-					data: [10, 20, 30]
-				},
-			],
-			chatoptions: {
-				layout: {
-					padding: {
-						left: 0,
-						right: 8,
-						top: 0,
-						bottom: 0,
-					},
-				},
-				scales: {
-					yAxes: [
-						{
-							ticks: {
-								display: true,
-								beginAtZero: true,
-							},
-							gridLines: {
-								display: false,
-							},
-						},
-					],
-					xAxes: [
-						{
-							ticks: {
-								display: true,
-								// This is where we define the labels for the x-axis
-								callback: function (value, index) {
-									return ["Math", "ENG", "YOR"][index];
-								},
-							},
-							gridLines: {
-								display: false,
-							},
-						},
-					],
-				},
-				legend: {
-					display: false,
-				},
-				responsive: true,
-				maintainAspectRatio: true,
-			},
-			chartdata: {
-				labels: ["Math", "ENG", "YOR"], // Ensure this matches the axis labels
-				datasets: [
-					{
-						label: "Student Progress", // A common label for the dataset
-						backgroundColor: ["#0A6914", "RGBA(0,254,0,0.32)", "RGBA(55, 18, 66, 0.76)"],
-						borderColor: ["#0A6914", "RGBA(0,254,0,1)", "RGBA(220, 66, 150, 0.76)"],
-						borderWidth: 1,
-						hoverBackgroundColor: ["RGBA(225,0,0,0.23)", "RGBA(225,0,0,0.23)", "RGBA(112, 58, 157, 0.76)"],
-						hoverBorderColor: ["RGBA(0,255,0,0.99)", "RGBA(0,255,0,0.99)", "RGBA(142, 247, 27, 0.59)"],
-						borderCapStyle: "round",
-						data: [10, 20, 15], // Data for Math
-					},
-					
-				],
-			},
-
-			series: [70],
-			chartOptions: {
-				chart: {
-					height: 350,
-					type: 'radialBar',
-				},
-				plotOptions: {
-					radialBar: {
-						hollow: {
-							size: '70%',
-						}
-					},
-				},
-				labels: ['Cricket'],
-			},
 		};
 	},
 
