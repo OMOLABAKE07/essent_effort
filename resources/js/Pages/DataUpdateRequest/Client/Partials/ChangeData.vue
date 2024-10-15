@@ -119,7 +119,7 @@
                         v-for="(paylist, idx) in filteredPaymentLists"
                         :key="idx"
                       >
-                        <td v-if="!terminalClasses.includes(details.class_id)">
+                        <td>
                           <div class="input-group mb-3">
                             <div class="input-group-prepend">
                               <div class="input-group-text">
@@ -269,7 +269,7 @@ export default {
       learner_detail: {},
       classes: {},
       payment_schedule: {},
-      terminalClasses: [12, 10, 13, 16],
+      terminalClasses: [10, 13, 16],
       payment_lists: [
         "surname",
         "first_name",
