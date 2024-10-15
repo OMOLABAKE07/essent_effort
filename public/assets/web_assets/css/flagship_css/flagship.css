@@ -535,7 +535,8 @@ a {
 
     /* Adjust padding and margin */
     .home-flagship {
-        padding-top: 25%;
+        /* padding-top: 25%; */
+		margin-top: 13%;
     }
 
     .peach-hold {
@@ -694,7 +695,8 @@ a {
 
     /* Adjust padding and margin */
     .home-flagship {
-        padding-top: 13%;
+        /* padding-top: 13%; */
+		margin-top: 15%;
     }
 
     .peach-hold {
