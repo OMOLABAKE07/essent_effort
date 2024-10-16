@@ -5,11 +5,14 @@
 				<div class="col-md-6 mb-2">
 					<div class="input-group">
 						<div class="input-group-prepend">
-							<span class="input-group-text">Session</span>
+							<span class="input-group-text" v-if="loading == true">
+								<i class="fa fa-spinner fa-pulse fa-1x"></i>
+							</span>
+							<span v-else class="input-group-text">Session</span>
 						</div>
 						<select class="form-control custom-select" v-model="filter.selectedSesTerm">
 							<option value="">-- Select Term --</option>
-							<option v-for="ses_term in sesTermAll" :key="ses_term.id" :value="ses_term.id">
+							<option v-for="ses_term in sesTermAll" :key="ses_term.id" :value="ses_term">
 								{{ ses_term.session_name + " - " + ses_term.term_name }}
 							</option>
 						</select>
@@ -73,12 +76,13 @@
 									<div class="row mt-md-5 mt-2">
 										<div class="col-5 text-center">
 											<h6 class="total-notes">Total Notes</h6>
-											<span class="note-number">10</span>
+											<span class="note-number">{{ total && total.total_lesson_notes }}</span>
 										</div>
 										<div class="vertical-divider"></div>
 										<div class="col-6 text-center">
 											<h6 class="total-notes">Note Completed</h6>
-											<span class="note-number">5</span>
+											<span class="note-number">{{ total && total.total_lesson_notes_read
+												}}</span>
 										</div>
 									</div>
 								</div>
@@ -90,12 +94,12 @@
 									<div class="row mt-md-5 mt-2">
 										<div class="col-5 text-center">
 											<h6 class="total-notes">Total Assessment</h6>
-											<span class="note-number">10</span>
+											<span class="note-number">{{ total && total.total_quiz }}</span>
 										</div>
 										<div class="vertical-divider"></div>
 										<div class="col-6 text-center">
 											<h6 class="total-notes">Assessment Completed</h6>
-											<span class="note-number">5</span>
+											<span class="note-number">{{ total && total.total_quiz_taken }}</span>
 										</div>
 									</div>
 								</div>
@@ -120,11 +124,13 @@ export default {
 			filter: {
 				selectedSesTerm: "",
 				weekId: "",
+				term_id:""
 			},
 			loading: false,
 			sesTermAll: "",
 			weeks: "",
-			studentAnalytics:"",
+			studentAnalytics: "",
+			total:"",
 
 			chatComponentKey: 0,
 			chatoptions: {
@@ -196,16 +202,17 @@ export default {
 			axios
 				.get("/digital_class/student_lesson_note/get-student-analytics", {
 					params: {
-						selectedSesTerm: this.filter.selectedSesTerm,
+						selectedSesTerm: this.filter.selectedSesTerm.id,
+						term_id: this.filter.selectedSesTerm.term_id,
 						weekId: this.filter.weekId,
 					}
 				})
 				.then((res) => {
 					this.studentAnalytics = res.data.student_data;
+					this.total = res.data.totals;
 					this.updateChartData();
 				})
 				.catch((err) => {
-					this.$swal("Error", "Error", "error");
 				})
 				.finally(() => {
 					this.loading = false;
@@ -234,9 +241,12 @@ export default {
 				.get(this.route("api.get_session_term"))
 				.then((res) => {
 					this.sesTermAll = res.data.data;
+					const activeSessionTerm = res.data.data.find(element => element.status === "active");
+					if (activeSessionTerm) {
+						this.filter.selectedSesTerm = activeSessionTerm;
+					}
 				})
 				.catch((err) => {
-					this.$swal("Error", "Error", "error");
 				})
 				.finally(() => {
 					this.loading = false;
@@ -274,6 +284,7 @@ export default {
 
 	mounted() {
 		this.filter.selectedSesTerm = this.$page.props.active_session.id;
+		this.filter.term_id = this.$page.props.active_session.term_id;
 		this.filter.weekId = this.$page.props.active_week.week_id;
 		this.getAllTerm();
 		this.loadWeeks();
