@@ -40,6 +40,11 @@ export default {
 	layout: (h, page) => h(Main, [page]),
 	data() {
 		return {
+			filter: {
+				selectedSesTerm: "",
+				// weekId: "",
+				term_id: ""
+			},
 			chatComponentKey: 0,
 			series: [{
 				name: 'Total Time',
