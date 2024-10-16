@@ -28,7 +28,7 @@
 			<div class="row">
 				<!-- Chevron Left Control -->
 				<div class="col-1 d-flex align-items-center justify-content-center">
-					<i @click="prevCard" class="fa fa-chevron-left"></i>
+					<i @click="prevCard" class="fa fa-chevron-left text-white control"></i>
 				</div>
 
 				<!-- Card Carousel Wrapper -->
@@ -50,7 +50,7 @@
 										<img src="/images/gold-diamond.png" width="50%" alt="reward">
 									</div>
 									<h6 class="text-center">
-										 <span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
+										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
 									</h6>
 									<div class="text-center back-green">
 										<i class="fa fa-check text-white"></i>
@@ -67,7 +67,7 @@
 										<img src="/images/gold-diamond.png" width="50%" alt="reward">
 									</div>
 									<h6 class="text-center">
-										 <span style="color:rgba(0, 0, 0, 0.13)">300 point</span>
+										<span style="color:rgba(0, 0, 0, 0.13)">300 point</span>
 									</h6>
 									<div class="text-center back-green">
 										<i class="fa fa-check text-white"></i>
@@ -83,7 +83,7 @@
 										<img src="/images/gold-diamond.png" width="50%" alt="reward">
 									</div>
 									<h6 class="text-center">
-										 <span style="color:rgba(0, 0, 0, 0.13)">50 point</span>
+										<span style="color:rgba(0, 0, 0, 0.13)">50 point</span>
 									</h6>
 									<div class="text-center back-green">
 										<span class="claim">claim</span>
@@ -99,7 +99,7 @@
 										<img src="/images/silver-diamond.png" width="50%" alt="reward">
 									</div>
 									<h6 class="text-center">
-										 <span style="color:rgba(0, 0, 0, 0.13)">50 point</span>
+										<span style="color:rgba(0, 0, 0, 0.13)">50 point</span>
 									</h6>
 									<div class="text-center back-grey">
 										<i class="fa fa-lock"></i>
@@ -115,7 +115,7 @@
 										<img src="/images/silver-diamond.png" width="50%" alt="reward">
 									</div>
 									<h6 class="text-center">
-										 <span style="color:rgba(0, 0, 0, 0.13)">50 point</span>
+										<span style="color:rgba(0, 0, 0, 0.13)">50 point</span>
 									</h6>
 									<div class="text-center back-grey">
 										<i class="fa fa-lock"></i>
@@ -272,7 +272,7 @@
 
 				<!-- Chevron Right Control -->
 				<div class="col-1 d-flex align-items-center justify-content-center">
-					<i @click="nextCard" class="fa fa-chevron-right"></i>
+					<i @click="nextCard" class="fa fa-chevron-right text-white control"></i>
 				</div>
 			</div>
 
@@ -409,39 +409,46 @@ export default {
 			// Set number of visible cards based on screen size
 			if (window.innerWidth <= 576) {
 				this.visibleCards = 2; // Mobile
-			} else if (window.innerWidth <= 768) {
+				this.cardWidth = (this.$el.querySelector('.weekly-cards').offsetWidth + 10); // 45% width with 10px margin for mobile
+			} else if (window.innerWidth <= 800) {
 				this.visibleCards = 4; // Tablet
+				this.cardWidth = (this.$el.querySelector('.weekly-cards').offsetWidth + 10); // 25% width with 10px margin for tablet
 			} else {
 				this.visibleCards = 8; // Desktop
+				this.cardWidth = (this.$el.querySelector('.weekly-cards').offsetWidth + 20); // 10% width with 20px margin for large screens
 			}
 
 			this.totalCards = 15; // Total number of cards
 
-			// Calculate maxTranslate, allowing full scroll to the last card
+			// Calculate maxTranslate to allow scrolling until the last card is fully visible
 			this.maxTranslate = -(this.totalCards - this.visibleCards) * this.cardWidth;
 
-			// Update maxTranslate when screen size changes
+			// Update maxTranslate when the screen size changes
 			window.addEventListener('resize', () => {
-				this.maxTranslate = -(this.totalCards - this.visibleCards) * this.cardWidth;
+				this.setVisibleCards(); // Recalculate everything on resize
 			});
 		},
+
 		nextCard() {
-			// Move carousel if there are more cards to show
-			if (this.currentPosition > this.maxTranslate) {
-				this.currentPosition = this.maxTranslate; // Snap to the max translate position
+			// Move one card at a time, but ensure you don't go beyond the maxTranslate
+			const newPosition = this.currentPosition - this.cardWidth;
+			if (newPosition >= this.maxTranslate) {
+				this.currentPosition = newPosition;
 			} else {
-				this.currentPosition -= this.cardWidth;
+				this.currentPosition = this.maxTranslate; // Stop at the last card
 			}
 		},
 
 		prevCard() {
-			// Move carousel back if not at the start
-			if (this.currentPosition < 0) {
-				this.currentPosition += this.cardWidth;
+			// Move one card at a time, but ensure you don't go beyond the start (0 position)
+			const newPosition = this.currentPosition + this.cardWidth;
+			if (newPosition <= 0) {
+				this.currentPosition = newPosition;
 			} else {
-				this.currentPosition = 0; // Snap to the start position
+				this.currentPosition = 0; // Stop at the first card
 			}
-		}
+		},
+
 	},
 	computed: {
 	},
@@ -481,10 +488,12 @@ export default {
 .weekly-cards:last-child {
 	margin-right: 10px;
 }
-.weeks-font{
-	font-size:10px;
+
+.weeks-font {
+	font-size: 10px;
 	font-weight: 500;
 }
+
 .overflow-hidden {
 	overflow: hidden;
 }
@@ -494,17 +503,24 @@ export default {
 	font-size: 18px;
 	font-weight: 500;
 }
-.back-green{
-	background-color :#0A6914;
+
+.back-green {
+	background-color: #0A6914;
 	border-radius: 4.42px;
 	padding: 1.5px;
 }
-.back-grey{
-	background-color :#bababa;
+
+.back-grey {
+	background-color: #bababa;
 	border-radius: 4.42px;
 	padding: 1.5px;
-	color:#5e6067;
+	color: #5e6067;
 }
+
+.control {
+	font-size: 20px;
+}
+
 .welcome-text h4 {
 	color: black;
 	font-size: 20px;
@@ -554,7 +570,8 @@ export default {
 	padding: 2px;
 	border-radius: 25px;
 }
-.claim{
+
+.claim {
 	font-size: 12px;
 	color: #E9E2E2;
 	font-weight: 500;
@@ -573,29 +590,35 @@ export default {
 		margin-right: 10px;
 	}
 
-.weekly-cards:last-child {
-	margin-right: 0px;
-}
-.general h6 {
-	font-size: 13px;
-}
+	.weekly-cards:last-child {
+		margin-right: 0px;
+	}
 
-.tab {
-	padding: 2px;
-	cursor: pointer;
-}
+	.general h6 {
+		font-size: 13px;
+	}
 
-.tab.active {
-	background-color: #086914;
-	color: white;
-	padding: 2px;
-	border-radius: 25px;
-}
-.l-progress {
-	color: black;
-	font-size: 14.33px;
-	font-weight: 600
-}
+	.tab {
+		padding: 2px;
+		cursor: pointer;
+	}
+
+	.control {
+		font-size: 10px;
+	}
+
+	.tab.active {
+		background-color: #086914;
+		color: white;
+		padding: 2px;
+		border-radius: 25px;
+	}
+
+	.l-progress {
+		color: black;
+		font-size: 14.33px;
+		font-weight: 600
+	}
 
 }
 
@@ -605,21 +628,26 @@ export default {
 		min-width: 25%;
 		margin-right: 10px;
 	}
+
 	.view h6,
-.general h6 {
-	font-size: 15px;
-}
+	.general h6 {
+		font-size: 15px;
+	}
 
-.tab {
-	padding: 2px;
-	cursor: pointer;
-}
+	.tab {
+		padding: 2px;
+		cursor: pointer;
+	}
 
-.tab.active {
-	background-color: #086914;
-	color: white;
-	padding: 2px;
-	border-radius: 25px;
-}
+	.control {
+		font-size: 18px;
+	}
+
+	.tab.active {
+		background-color: #086914;
+		color: white;
+		padding: 2px;
+		border-radius: 25px;
+	}
 }
 </style>
