@@ -289,6 +289,7 @@ class EdutamsDataUpdateRequestController extends Controller
 				->where('registrations.session_term_id', $session_term_id)
 				->first();
 
+
 			$class_school_id = $reg_query->class_school_id;
 
 			$currentclass  = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
@@ -308,8 +309,8 @@ class EdutamsDataUpdateRequestController extends Controller
 				if (!$next_class) {
 					return  $class_school_id;
 				}
+
 				$nextclassorder = $next_class->status == 'inactive' ? $currentclass->id + 2 : $currentclass->id + 1;
-				$next_cls = Classes::findOrFail($nextclassorder);
 
 				$next_class_school = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
 					->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
@@ -321,12 +322,6 @@ class EdutamsDataUpdateRequestController extends Controller
 						'class_schools.school_id' => $currentclass->school_id,
 						'cd.name' => $currentclass->armname
 					]);
-				// dd($next_class_school->get());
-
-
-				// if ($currentclass->division_id == $next_cls->division_id) {
-				// 	$next_class_school->where('cp.programme_id', $request->prev_student_reg[0]['class_school']['class_description'][0]['class_programme'][0]['programme_id']);
-				// }
 
 				return $next_class_school->get();
 			}
@@ -445,12 +440,15 @@ class EdutamsDataUpdateRequestController extends Controller
 	public function get_learner_with_lin(Request $request)
 	{
 		$school_id = $request->user()->teacher->school->id;
+		$activeSesId = getActiveSessionTerm()->id;
 		$student = User::with('userGuardian')
 			->join('students as s', 's.user_id', 'users.id')
 			->join('schools as sch', 'sch.id', 's.school_id')
-			->leftJoin('registrations as r', function ($join) {
+			->leftJoin('registrations as r', function ($join) use ($activeSesId) {
 				$join->on('r.user_id', '=', 's.user_id')
-					->orderBy('r.registration_date', 'desc')->limit(1);
+					->where('r.session_term_id', $activeSesId);
+
+				// ->orderBy('r.registration_date', 'desc')->limit(1);
 			})
 			->leftJoin('class_schools', 'class_schools.id', 'r.class_school_id')
 			->leftJoin('class_descriptions', 'class_schools.class_description_id', 'class_descriptions.id')
