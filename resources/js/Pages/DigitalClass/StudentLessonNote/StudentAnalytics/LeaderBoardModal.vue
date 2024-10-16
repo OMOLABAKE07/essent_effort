@@ -78,15 +78,15 @@
 					<div class="col-md-6 col-lg-4 col-12 mb-md-0 mb-4">
 						<div class="card special-cards p-2" style="background-color: #e2f1ea;">
 							<div class="row">
-								<div class="col-md-4">
-									<img src="" alt="">
+								<div class="col-4 col-sm-4 col-md-4">
+									<img src="/images/student-image.png" alt="" class="rounded-circle">
 								</div>
-								<div class="col-md-4">
+								<div class="col-4 col-sm-4 col-md-4">
 									<div class="award-badge">
 
 									</div>
 								</div>
-								<div class="col-md-4 font-weight-bolder">
+								<div class="col-4 col-sm-4 col-md-4 font-weight-bolder">
 									SS2
 								</div>
 							</div>
@@ -105,7 +105,7 @@
 							</div>
 							<hr style="color: #abbfa7;">
 							<div>
-								<div class="row">
+								<div class="row time-point">
 									<div class="col-md-4 col-6">
 										<p class="font-weight-bolder">
 											Time
@@ -114,7 +114,7 @@
 											32Mins
 										</p>
 									</div>
-									<div class="col-md-4 col-6 d-none d-md-block"></div>
+									<div class="col-md-4 col-6"></div>
 									<div class="col-md-4 col-6">
 										<p class="font-weight-bolder">
 											Point
@@ -130,15 +130,15 @@
 					<div class="col-md-6 col-lg-4 col-12 mb-md-0 mb-4">
 						<div class="card special-cards p-2" style="background-color: #d7e3bf">
 							<div class="row">
-								<div class="col-md-4">
-									<img src="" alt="">
+								<div class="col-4 col-sm-4 col-md-4">
+									<img src="/images/student-image.png" alt="" class="rounded-circle">
 								</div>
-								<div class="col-md-4">
+								<div class="col-4 col-sm-4 col-md-4">
 									<div class="award-badge">
 
 									</div>
 								</div>
-								<div class="col-md-4 font-weight-bolder">
+								<div class="col-4 col-sm-4 col-md-4 font-weight-bolder">
 									SS2
 								</div>
 							</div>
@@ -157,7 +157,7 @@
 							</div>
 							<hr style="color: #abbfa7;">
 							<div>
-								<div class="row">
+								<div class="row time-point">
 									<div class="col-md-4 col-6">
 										<p class="font-weight-bolder">
 											Time
@@ -182,15 +182,15 @@
 					<div class="col-md-6 col-lg-4 col-12">
 						<div class="card special-cards p-2" style="background-color: #cfcdce;">
 							<div class="row">
-								<div class="col-md-4">
-									<img src="" alt="">
+								<div class="col-4 col-sm-4 col-md-4">
+									<img src="/images/student-image.png" alt="" class="rounded-circle">
 								</div>
-								<div class="col-md-4">
+								<div class="col-4 col-sm-4 col-md-4">
 									<div class="award-badge">
 
 									</div>
 								</div>
-								<div class="col-md-4 font-weight-bolder">
+								<div class="col-4 col-sm-4 col-md-4 font-weight-bolder">
 									SS2
 								</div>
 							</div>
@@ -209,7 +209,7 @@
 							</div>
 							<hr style="color: #abbfa7;">
 							<div>
-								<div class="row">
+								<div class="row time-point">
 									<div class="col-md-4 col-6">
 										<p class="font-weight-bolder">
 											Time
@@ -589,6 +589,9 @@ export default {
 	.top-l-name h5 {
 		font-size: 10px;
 	}
+	.time-point{
+		margin-left: 50px;
+	}
 
 	.record {
 		margin-left: 90px;
@@ -643,5 +646,6 @@ export default {
 		.record span {
 			font-size: 15px;
 		}
+
 	}
 </style>

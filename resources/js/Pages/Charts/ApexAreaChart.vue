@@ -1,6 +1,6 @@
 <template>
 	<div>
-		<apexchart type="area" :options="chartOptions" :series="chartSeries" height="350"></apexchart>
+		<apexchart type="area" :options="chartOptions" :series="series" height="350"></apexchart>
 	</div>
 </template>
 
@@ -31,59 +31,66 @@ export default defineComponent({
 		chartOptions() {
 			return {
 				chart: {
-					type: 'area',
-					stacked: false,
-					height: 350,
-					zoom: {
-						type: 'x',
-						enabled: true,
-						autoScaleYaxis: true,
-					},
-					toolbar: {
-						autoSelected: 'zoom',
-					},
-				},
+              id: 'area-datetime',
+              type: 'area',
+              height: 350,
+              zoom: {
+                autoScaleYaxis: true
+              }
+            },
+			annotations: {
+              yaxis: [{
+                y: 30,
+                borderColor: '#999',
+                label: {
+                  show: true,
+                  text: 'Support',
+                  style: {
+                    color: "#fff",
+                    background: '#00E396'
+                  }
+                }
+              }],
+              xaxis: [{
+                x: new Date('14 Nov 2012').getTime(),
+                borderColor: '#999',
+                yAxisIndex: 0,
+                label: {
+                  show: true,
+                  text: 'Rally',
+                  style: {
+                    color: "#fff",
+                    background: '#775DD0'
+                  }
+                }
+              }]
+            },
 				dataLabels: {
 					enabled: true,
 				},
 				markers: {
-					size: 0,
-				},
-				title: {
-					text: this.title,
-					align: 'left',
-				},
-				fill: {
-					type: 'gradient',
-					gradient: {
-						shadeIntensity: 1,
-						inverseColors: false,
-						opacityFrom: 0.5,
-						opacityTo: 0,
-						stops: [0, 90, 100],
-					},
-				},
-				yaxis: {
-					labels: {
-						formatter: function (val) {
-							return (val / 1000000).toFixed(0);
-						},
-					},
-					title: {
-						text: 'Price',
-					},
-				},
-				xaxis: {
-					type: 'datetime',
-				},
-				tooltip: {
-					shared: false,
-					y: {
-						formatter: function (val) {
-							return (val / 1000000).toFixed(0);
-						},
-					},
-				},
+              size: 0,
+              style: 'hollow',
+            }, xaxis: {
+              type: 'datetime',
+              min: new Date('01 Mar 2012').getTime(),
+              tickAmount: 6,
+            },
+			tooltip: {
+              x: {
+                format: 'dd MMM yyyy'
+              }
+            },
+			fill: {
+              type: 'gradient',
+              gradient: {
+                shadeIntensity: 1,
+                opacityFrom: 0.7,
+                opacityTo: 0.9,
+                stops: [0, 100]
+              }
+            },
+			selection: 'one_year',
 			};
 		},
 	},
