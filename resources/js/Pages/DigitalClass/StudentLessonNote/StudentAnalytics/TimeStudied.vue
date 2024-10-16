@@ -22,8 +22,7 @@
 				<div class="col-md-8"></div>
 			</div>
 			<div>
-				<!-- <AreaChart :chartSeries="chartSeries" :title="'Custom Chart Title'" /> -->
-				<AreaChart :series="chartSeries" :xaxis="{ categories: xAxisLabels }" />
+				<AreaChart :chartSeries="chartSeries" :title="'Custom Chart Title'" />
 			</div>
 		</div>
 	</div>
@@ -45,22 +44,15 @@ export default {
 				term_id: ""
 			},
 			chatComponentKey: 0,
-			chatComponentKey: 0,
-			timeStudied: "",
-			timeloading: false, 
-			loading: false,
-			sesTermAll: [], 
+			timeStudied:"",
 			series: [70],
 
 			chartSeries: [
 				{
-					name: 'Time Spent Studying',
-					data: [] // This will be filled dynamically
-				}
+					name: 'XYZ MOTORS',
+					data: [10, 20, 30],
+				},
 			],
-
-			// This will hold the week names for the x-axis
-			xAxisLabels: []
 		}
 	},
 
@@ -69,7 +61,7 @@ export default {
 	},
 	methods: {
 		getTimeStudied() {
-			this.loading = true;
+			this.timeloading = true;
 			axios
 				.get("/digital_class/student_lesson_note/get_time_studied", {
 					params: {
@@ -79,34 +71,18 @@ export default {
 				})
 				.then((res) => {
 					this.timeStudied = res.data;
-					this.processTimeStudiedData();
+					console.log(this.timeStudied);
 					
 				})
 				.catch((err) => {
 				})
 				.finally(() => {
-					this.loading = false;
+					this.timeloading = false;
 				});
 		},
 
-		processTimeStudiedData() {
-			const weeks = [];
-			const times = [];
-
-			this.timeStudied.forEach((entry) => {
-				weeks.push(entry.week_name); // Populate week names for the x-axis
-				times.push(entry.time); // Convert time to total minutes for the y-axis
-			});
-
-			// Set the processed data to be used in the chart
-			this.xAxisLabels = weeks;
-			this.chartSeries[0].data = times;
-			console.log(this.xAxisLabels, this.chartSeries[0].data, 888);
-			
-		},
-
 		getAllTerm() {
-			this.timeloading = true;
+			this.loading = true;
 			axios
 				.get(this.route("api.get_session_term"))
 				.then((res) => {
@@ -119,7 +95,7 @@ export default {
 				.catch((err) => {
 				})
 				.finally(() => {
-					this.timeloading = false;
+					this.loading = false;
 				});
 		},
 	},
