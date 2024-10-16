@@ -975,10 +975,12 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             // student Analytics
             Route::get('/student-analytics', [StudentLessonNoteController::class, 'studentAnalytics'])->name('student-analytics');
             Route::get('/get-student-analytics', [StudentLessonNoteController::class, 'getStudentAnalytics'])->name('get-student-analytics');
-            Route::get('/time-spent', [StudentLessonNoteController::class, 'TimeSpentStudying'])->name('time-spent');
+            Route::get('/get_time_studied', [StudentLessonNoteController::class, 'TimeSpentStudying'])->name('get_time_studied');
             Route::post('/create-badge-point', [StudentLessonNoteController::class, 'createBadgePoint'])->name('create-badge-point');
             Route::get('/get-badge-point', [StudentLessonNoteController::class, 'getBadgePoint'])->name('get-badge-point');
             Route::post('/claim-badge-point', [StudentLessonNoteController::class, 'claimBadgePoint'])->name('claim-badge-point');
+            Route::get('/get_subjects', [StudentLessonNoteController::class, 'getSubjects'])->name('get_subjects');
+
         });
         // End of Student Lesson Note route
 
@@ -3053,7 +3055,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::post('/get_form_user_details', [OgunTeachController::class, 'get_form_user_details'])->name('get_form_user_details');
         Route::prefix('admin')->name('admin.')->group(function () {
             Route::prefix('setup')->name('setup.')->group(function () {
-                Route:: get('/', [OgunTeachController::class, 'Setup'])->name('setup');
+                Route:: get('/', [OgunTeachController::class, 'Setup'])->name('index');
                 Route::post('/create-setup', [OgunTeachController::class, 'CreateBatch'])->name('create-setup');
                 Route::post('/edit-setup/{id}', [OgunTeachController::class, 'UpdateBatch'])->name('edit-setup');
                 Route::post('/get-setup', [OgunTeachController::class, 'GetSetup'])->name('get-setup');

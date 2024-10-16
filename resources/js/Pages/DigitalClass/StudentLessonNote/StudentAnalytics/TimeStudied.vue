@@ -7,11 +7,15 @@
 				<div class="col-md-4">
 					<div class="input-group">
 						<div class="input-group-prepend">
-							<span class="input-group-text">Session</span>
+							<span class="input-group-text" v-if="timeloading == true">
+								<i class="fa fa-spinner fa-pulse fa-1x"></i>
+							</span>
+							<span v-else class="input-group-text">Session</span>
 						</div>
-						<select class="form-control custom-select">
-							<option value="">2023/2024</option>
-							<option>
+						<select class="form-control custom-select" v-model="filter.selectedSesTerm">
+							<option value="">-- Select Term --</option>
+							<option v-for="ses_term in sesTermAll" :key="ses_term.id" :value="ses_term">
+								{{ ses_term.session_name + " - " + ses_term.term_name }}
 							</option>
 						</select>
 					</div>
@@ -50,7 +54,44 @@ export default {
 
 	},
 	methods: {
+		getTimeStudied() {
+			this.timeloading = true;
+			axios
+				.get("/digital_class/student_lesson_note/get_time_studied", {
+					params: {
+						selectedSesTerm: this.filter.selectedSesTerm.id,
+						term_id: this.filter.selectedSesTerm.term_id,
+					}
+				})
+				.then((res) => {
+					this.timeStudied = res.data;
+					console.log(this.timeStudied);
 
+				})
+				.catch((err) => {
+				})
+				.finally(() => {
+					this.timeloading = false;
+				});
+		},
+
+		getAllTerm() {
+			this.loading = true;
+			axios
+				.get(this.route("api.get_session_term"))
+				.then((res) => {
+					this.sesTermAll = res.data.data;
+					const activeSessionTerm = res.data.data.find(element => element.status === "active");
+					if (activeSessionTerm) {
+						this.filter.selectedSesTerm = activeSessionTerm;
+					}
+				})
+				.catch((err) => {
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
 	},
 	computed: {
 	},
@@ -60,10 +101,20 @@ export default {
 	},
 
 	mounted() {
-
+		this.filter.selectedSesTerm = this.$page.props.active_session.id;
+		this.filter.term_id = this.$page.props.active_session.term_id;
+		// this.filter.weekId = this.$page.props.active_week.week_id;
+		this.getAllTerm()
 	},
 
-	watch: {},
+	watch: {
+		'filter.selectedSesTerm': function () {
+			this.getTimeStudied();
+		},
+		// 'filter.weekId': function () {
+		// 	this.getStudentAnalytics();
+		// },
+	},
 };
 </script>
 

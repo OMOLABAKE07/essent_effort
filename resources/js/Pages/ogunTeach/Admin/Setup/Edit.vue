@@ -1,5 +1,6 @@
 <template>
     <div>
+        <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
         <form @submit.prevent="updateBatch">
             <div class="card-body">
                 <div class="row">
@@ -40,7 +41,10 @@
 
             <div class="d-block text-right card-footer">
                 <button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">Cancel</button>
-                <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                <button type="submit" class="btn btn-primary btn-sm" :disabled="loading">
+                    <span v-if="loading">Updating...</span>
+                    <span v-else>Update</span>
+                </button>
             </div>
         </form>
     </div>
@@ -48,6 +52,7 @@
 
 <script>
 import toastr from "toastr";
+import VueElementLoading from "vue-element-loading";
 
 export default {
     props: {
@@ -56,6 +61,11 @@ export default {
             type: Object,
             required: true // The parent component must pass the batch data
         }
+    },
+    components: {
+        VueElementLoading,
+        toastr
+
     },
     data() {
         return {

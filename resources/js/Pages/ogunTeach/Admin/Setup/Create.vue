@@ -1,5 +1,6 @@
 <template>
   <div>
+    <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
     <form @submit.prevent="createBatch">
       <div class="card-body">
         <div class="row">
@@ -41,7 +42,10 @@
 
       <div class="d-block text-right card-footer">
         <button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">Cancel</button>
-        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+        <button type="submit" class="btn btn-primary btn-sm" :disabled="loading">
+          <span v-if="loading">Saving...</span>
+          <span v-else>Save</span>
+        </button>
       </div>
     </form>
   </div>

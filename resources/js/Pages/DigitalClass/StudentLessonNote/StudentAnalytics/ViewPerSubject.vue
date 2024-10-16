@@ -1,103 +1,111 @@
 <template>
 	<div>
 		<div class="row">
-			<div class="col-md-8 col-12 row">
+			<div class="col-md-12 col-12 row">
 				<div class="col-md-4 col-12  mb-2">
 					<div class="input-group">
 						<div class="input-group-prepend">
-							<span class="input-group-text">Session</span>
+							<span class="input-group-text" v-if="loading == true">
+								<i class="fa fa-spinner fa-pulse fa-1x"></i>
+							</span>
+							<span class="input-group-text" v-else>Session</span>
 						</div>
-						<select class="form-control custom-select">
-							<option value="">2023/2024</option>
-							<option>
+						<select class="form-control custom-select" v-model="filter.selectedSesTerm">
+							<option value="">-- Select Term --</option>
+							<option v-for="ses_term in sesTermAll" :key="ses_term.id" :value="ses_term">
+								{{ ses_term.session_name + " - " + ses_term.term_name }}
 							</option>
 						</select>
 					</div>
 
 				</div>
-				<div class="col-md-4 col-12 mb-2">
+				<div class="col-md-5 col-12 mb-2">
 					<div class="input-group">
+
 						<div class="input-group-prepend">
-							<span class="input-group-text">Subject</span>
+							<span class="input-group-text" v-if="subjectloading == true">
+								<i class="fa fa-spinner fa-pulse fa-1x"></i>
+							</span>
+							<span class="input-group-text" v-else>Subject</span>
 						</div>
-						<select class="form-control custom-select">
-							<option value="">English</option>
-							<option>
+						<select class="form-control custom-select" v-model="filter.sub_code">
+							<option v-for="sub in subject" :key="sub.id" :value="sub.subject_code">
+								{{ sub && sub.subject_name }}
 							</option>
 						</select>
 					</div>
 
 				</div>
-				<div class="col-md-4 col-12 mb-2">
+				<div class="col-md-3 col-12 mb-2">
 					<div class="input-group">
 						<div class="input-group-prepend">
-							<span class="input-group-text">Week</span>
+							<span class="input-group-text" v-if="weekloading == true">
+								<i class="fa fa-spinner fa-pulse fa-1x"></i>
+							</span>
+							<span class="input-group-text" v-else>Week</span>
 						</div>
-						<select class="form-control custom-select">
-							<option value="">Week One</option>
-							<option>
+						<select class="form-control custom-select" v-model="filter.weekId">
+							<option value="">-- Select Weeks --</option>
+							<option v-for="wk in weeks" :key="wk.id" :value="wk.id">
+								{{ wk &&  wk.week_name }}
 							</option>
 						</select>
 					</div>
+					</div>
 				</div>
 			</div>
-			<div class="col-4"></div>
-		</div>
-		<div class="card">
-			<div class="row">
-				<div class="col-lg-5 col-md-12 col-12 ">
-					<RadialBarChart :series="[62]" hollowSize="62%" :labels="['Completed']" />
-				</div>
-				<div class="col-lg-6 col-md-12 col-12 py-md-5 ml-3 ml-md-0">
-					<h6 class="task mb-md-3 font-weight-bolder text center">
-						Task for the Week
-					</h6>
-					<div>
-						<div class="row">
-							<div class="col-2"></div>
-							<div class="col-8 d-flex">
-								<img src="/images/book-new.png" alt="" class="second-lesson-icon">
-								<h5 class="lesson-notes pt-1">Lesson Content</h5>
-							</div>
-							<div class="col-2"></div>
-						</div>
-						<div class="row mt-md-5 mt-2">
-							<div class="col-5 text-center">
-								<h6 class="total-notes">Total Notes</h6>
-								<span class="note-number">10</span>
-							</div>
-							<div class="vertical-divider"></div>
-							<div class="col-6 text-center">
-								<h6 class="total-notes">Note Completed</h6>
-								<span class="note-number">5</span>
-							</div>
-						</div>
+			<div class="card">
+				<div class="row">
+					<div class="col-md-5">
+						<RadialBarChart :series="series && series.length ? series : [0]" hollowSize="62%" :labels="label && label.length ? label : ['No Data']" />
 					</div>
-					<div class="mt-md-3">
+					<div class="col-md-7 py-md-5">
+						<h6 class="task mb-md-3 font-weight-bolder text-center">
+							Task for the Week
+						</h6>
 						<div class="row">
-							<div class="col-2"></div>
-							<div class="col-8 d-flex">
-								<img src="/images/book-new.png" alt="" class="second-lesson-icon">
-								<h5 class="lesson-notes pt-1">Assessment</h5>
-							</div>
-							<div class="col-2"></div>
-						</div>
-						<div class="row mt-md-5 mt-2">
-							<div class="col-5 text-center">
-								<h6 class="total-notes">Total Assessment</h6>
-								<span class="note-number">10</span>
+							<div class="col-5">
+								<div class="d-flex align-items-center">
+									<img src="/images/book-new.png" alt="" class="lesson-icon">
+									<h5 class="lesson-note pt-1">Lesson Content</h5>
+								</div>
+								<div class="row mt-md-5 mt-2">
+									<div class="col-5 text-center">
+										<h6 class="total-notes">Total Notes</h6>
+										<span class="note-number">{{ total && total.total_lesson_notes ? total.total_lesson_notes : 0 }}</span>
+									</div>
+									<div class="vertical-divider"></div>
+									<div class="col-6 text-center">
+										<h6 class="total-notes">Note Completed</h6>
+										<span class="note-number">{{ total && total.total_lesson_notes_read ? total.total_lesson_notes_read : 0
+												}}</span>
+									</div>
+								</div>
 							</div>
 							<div class="vertical-divider"></div>
-							<div class="col-6 text-center">
-								<h6 class="total-notes">Assessment Completed</h6>
-								<span class="note-number">5</span>
+							<div class="col-6">
+								<div class="d-flex align-items-center">
+									<img src="/images/book-new.png" alt="" class="lesson-icon">
+									<h5 class="lesson-note pt-1">Assessment</h5>
+								</div>
+								<div class="row mt-md-5 mt-2">
+									<div class="col-5 text-center">
+										<h6 class="total-notes">Total Assessment</h6>
+										<span class="note-number">{{ total && total.total_quiz ? total.total_quiz : 0 }}</span>
+									</div>
+									<div class="vertical-divider"></div>
+									<div class="col-6 text-center">
+										<h6 class="total-notes" style="font-size: 6px;">Assessment
+											Completed</h6>
+										<span class="note-number">{{ total && total.total_quiz_taken ? total.total_quiz_taken : 0 }}</span>
+									</div>
+								</div>
 							</div>
 						</div>
 					</div>
 				</div>
 			</div>
 		</div>
-	</div>
 </template>
 
 <script>
@@ -109,8 +117,23 @@ export default {
 	layout: (h, page) => h(Main, [page]),
 	data() {
 		return {
+			filter: {
+				selectedSesTerm: "",
+				weekId: "",
+				term_id: "",
+				sub_code: "",
+			},
+			loading: false,
+			subjectloading: false,
+			weekloading: false,
+			sesTermAll: "",
+			weeks: "",
+			studentAnalytics: "",
+			total: "",
+			subject: "",
 			chatComponentKey: 0,
-			series: [62],
+			series: [],
+			label:[],
 			chartOptions: {
 				chart: {
 					height: 350,
@@ -132,7 +155,96 @@ export default {
 
 	},
 	methods: {
+		getStudentAnalytics() {
+			this.loading = true;
+			axios
+				.get("/digital_class/student_lesson_note/get-student-analytics", {
+					params: {
+						selectedSesTerm: this.filter.selectedSesTerm.id,
+						term_id: this.filter.selectedSesTerm.term_id,
+						weekId: this.filter.weekId,
+						subject_code: this.filter.sub_code,
 
+					}
+				})
+				.then((res) => {
+					this.studentAnalytics = res.data.student_data;
+
+					this.total = res.data.totals;
+
+					this.series = this.studentAnalytics.map(student => student.total_percentage);
+					this.label =this.studentAnalytics.map(student => student.subject_name)
+				})
+				.catch((err) => {
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+
+		getSubjects() {
+			this.subjectloading = true;
+			axios
+				.get("/digital_class/student_lesson_note/get_subjects", {
+					params: {
+						selectedSesTerm: this.filter.selectedSesTerm.id,
+						term_id: this.filter.selectedSesTerm.term_id,
+
+					}
+				})
+				.then((res) => {
+					this.subject = res.data;
+				})
+				.catch((err) => {
+				})
+				.finally(() => {
+					this.subjectloading = false;
+				});
+		},
+		getAllTerm() {
+			this.loading = true;
+			axios
+				.get(this.route("api.get_session_term"))
+				.then((res) => {
+					this.sesTermAll = res.data.data;
+					const activeSessionTerm = res.data.data.find(element => element.status === "active");
+					if (activeSessionTerm) {
+						this.filter.selectedSesTerm = activeSessionTerm;
+					}
+				})
+				.catch((err) => {
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+
+		loadWeeks() {
+			this.weekloading = true;
+
+			axios
+				.get("/digital_class/student_lesson_note/weeks")
+				.then((response) => {
+					this.weeks = response.data;
+				})
+				.catch((error) => {
+					this.weekloading = false;
+				})
+				.finally(() => (this.weekloading = false));
+		},
+
+	},
+	watch: {
+		'filter.selectedSesTerm': function () {
+			this.getStudentAnalytics();
+			this.getSubjects();
+		},
+		'filter.weekId': function () {
+			this.getStudentAnalytics();
+		},
+		'filter.sub_code': function () {
+			this.getStudentAnalytics();
+		},
 	},
 	computed: {
 	},
@@ -142,10 +254,15 @@ export default {
 	},
 
 	mounted() {
+		// this.filter.selectedSesTerm = this.$page.props.active_session.id;
+		this.filter.term_id = this.$page.props.active_session.term_id;
+		this.filter.weekId = this.$page.props.active_week.week_id;
+		this.getAllTerm();
+		this.loadWeeks();
+		this.getSubjects()
 
 	},
 
-	watch: {},
 };
 </script>
 
