@@ -3035,6 +3035,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         });
     });
     Route::prefix('ogun_teach')->name('ogun_teach.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
+        Route::get('/get-batch', [OgunTeachController::class, 'getBatch'])->name('get-batch');  
         Route::get('/teach', [OgunTeachController::class, 'teach'])->name('teach');
         Route::post('/school_get', [OgunTeachController::class, 'school_get'])->name('school_get');
         Route::post('/teacher_apply', [OgunTeachController::class, 'teach'])->name('teacher_apply');
@@ -3052,7 +3053,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::post('/get_form_user_details', [OgunTeachController::class, 'get_form_user_details'])->name('get_form_user_details');
         Route::prefix('admin')->name('admin.')->group(function () {
             Route::prefix('setup')->name('setup.')->group(function () {
-                Route:: get('/', [OgunTeachController::class, 'Setup'])->name('setup');
+                Route:: get('/', [OgunTeachController::class, 'Setup'])->name('index');
                 Route::post('/create-setup', [OgunTeachController::class, 'CreateBatch'])->name('create-setup');
                 Route::post('/edit-setup/{id}', [OgunTeachController::class, 'UpdateBatch'])->name('edit-setup');
                 Route::post('/get-setup', [OgunTeachController::class, 'GetSetup'])->name('get-setup');
