@@ -11,7 +11,7 @@
 									</div> -->
 							<div class="text-center">
 								<h2 class="top-learner pt-md-3">June Top Learner</h2>
-								<div class="mt-md-4 name-holder">
+								<div class="mt-lg-4  mt-md-2 mt-1 name-holder">
 									<div>
 										<h4>Adewunmi Ifeoluwa</h4>
 										<h6>Ijebu-Ode Grammar school</h6>
@@ -80,8 +80,9 @@
 							</table>
 							<div class="row">
 								<div class="col-6"></div>
-								<div class="col-md-5 col-sm-12">
-									<button type="button" class="btn view-button btn-block d-sm-block d-md-inline-block"
+								<div class="col-lg-5 col-md-12 col-12">
+									<button type="button"
+										class="btn view-button btn-block d-sm-block d-md-inline-block mb-2"
 										@click="$bvModal.show('view_leader_board')">
 										View Leaderboard
 									</button>
@@ -101,7 +102,7 @@
 			</div>
 		</div>
 		<b-modal id="view_leader_board" size="lg" hide-footer title="LoaderboardModal">
-			<LeaderBoardModal :my_modal="this.$bvModal"/>
+			<LeaderBoardModal :my_modal="this.$bvModal" />
 		</b-modal>
 	</div>
 </template>
@@ -111,11 +112,11 @@ import LeaderBoardModal from './LeaderBoardModal.vue';
 
 export default {
 	props: {
-    my_modal: Object,
-  },
-  components: {
-    LeaderBoardModal,
-  },
+		my_modal: Object,
+	},
+	components: {
+		LeaderBoardModal,
+	},
 	data() {
 		return {
 			showModal: false
@@ -161,6 +162,12 @@ export default {
 	color: white;
 	padding: 2px;
 	border-radius: 25px;
+}
+
+.l-progress {
+	color: black;
+	font-size: 19.33px;
+	font-weight: 600
 }
 
 .circle-holder {
@@ -336,10 +343,6 @@ export default {
 	font-size: 45px;
 }
 
-.top-name-holder {
-	text-align: center;
-}
-
 .sch-crd {
 	font-size: 10px;
 	font-weight: 900;
@@ -374,6 +377,86 @@ export default {
 @media only screen and (min-width: 360px) and (max-width: 800px) {
 	.special-cards {
 		height: auto !important;
+	}
+
+	.top-learner {
+		color: black;
+		font-size: 18px;
+		font-weight: 600;
+		margin-left: -27px;
+	}
+
+	.name-holder {
+		margin-left: -15px !important;
+	}
+
+	.name-holder h4 {
+		font-size: 15px;
+	}
+
+	.name-holder h6 {
+		font-size: 7px;
+	}
+
+	.record {
+		margin-left: 90px;
+		width: 40%;
+	}
+
+	.record span {
+		font-size: 15px;
+	}
+
+	.awards {
+		background-size: contain;
+		background-position: top center;
+		background-repeat: no-repeat;
+	}
+}
+
+@media (min-width: 801px) and (max-width: 1024px) {
+	.awards {
+		background-size: contain;
+		background-position: top center;
+		background-repeat: no-repeat;
+	}
+
+	.special-cards {
+		height: auto !important;
+	}
+
+	.top-learner {
+		color: black;
+		font-size: 18px;
+		font-weight: 600;
+		margin-left: -20px;
+	}
+
+	.name-holder {
+		margin-left: -15px !important;
+	}
+
+	.name-holder h4 {
+		font-size: 15px;
+	}
+
+	.name-holder h6 {
+		font-size: 9px;
+	}
+
+	.record {
+		margin-left: 90px;
+		width: 40%;
+	}
+
+	.record span {
+		font-size: 15px;
+	}
+
+	.awards {
+		background-size: contain;
+		background-position: top center;
+		background-repeat: no-repeat;
 	}
 }
 </style>

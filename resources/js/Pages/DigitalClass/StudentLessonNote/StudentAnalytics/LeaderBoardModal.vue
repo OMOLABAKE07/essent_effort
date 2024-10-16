@@ -7,13 +7,14 @@
 					<div class="mt-md-4">
 						<div class="row">
 							<div class="col-md-3"></div>
-							<div class="col-md-4">
+							<div class="col-md-4 mx-md-0 mx-auto">
 								<div>
-									<h4 class="font-weight-bolder">Seun OmoiyaGhana
-									</h4>
-									<h6>Ijebu-Ode Grammar school</h6>
-									<h5>SSS 3</h5>
-									<div class="d-flex">
+									<div class="top-l-name">
+										<h4 class="font-weight-bolder">Seun OmoiyaGhana</h4>
+										<h6>Ijebu-Ode Grammar school</h6>
+										<h5>SSS 3</h5>
+									</div>
+									<div class="d-flex record">
 										<div>
 											<span>700</span>
 											<h6 class="point-time">Point</h6>
@@ -31,9 +32,9 @@
 				</div>
 			</div>
 			<div style="background-color: #dcdcdc;" class="p-3 mt-3">
-				<div class="card p-md-3">
+				<div class="card p-3">
 					<div class="row">
-						<div class="col-md-4">
+						<div class="col-lg-4 col-md-6 col-12 mb-md-0 mb-2">
 							<div class="input-group">
 								<div class="input-group-prepend">
 									<span class="input-group-text">Session</span>
@@ -45,7 +46,7 @@
 								</select>
 							</div>
 						</div>
-						<div class="col-md-4">
+						<div class="col-lg-4 col-md-6 col-12 mb-md-0 mb-2">
 							<div class="input-group">
 								<div class="input-group-prepend">
 									<span class="input-group-text">Month</span>
@@ -57,7 +58,7 @@
 								</select>
 							</div>
 						</div>
-						<div class="col-md-4">
+						<div class="col-lg-4col-md-6 col-12">
 							<div class="input-group">
 								<div class="input-group-prepend">
 									<span class="input-group-text">Week</span>
@@ -74,7 +75,7 @@
 			</div>
 			<div>
 				<div class="row my-4">
-					<div class="col-md-4">
+					<div class="col-md-6 col-lg-4 col-12 mb-md-0 mb-4">
 						<div class="card special-cards p-2" style="background-color: #e2f1ea;">
 							<div class="row">
 								<div class="col-md-4">
@@ -90,7 +91,7 @@
 								</div>
 							</div>
 							<div class="row">
-								<div class="col-md-11">
+								<div class="col-11">
 									<div>
 										<h3 class="name-crd">
 											Odukoya Oluwanibe
@@ -100,12 +101,12 @@
 										</h5>
 									</div>
 								</div>
-								<div class="col-md-1"></div>
+								<div class="col-1"></div>
 							</div>
 							<hr style="color: #abbfa7;">
 							<div>
 								<div class="row">
-									<div class="col-md-4">
+									<div class="col-md-4 col-6">
 										<p class="font-weight-bolder">
 											Time
 										</p>
@@ -113,8 +114,8 @@
 											32Mins
 										</p>
 									</div>
-									<div class="col-md-4"></div>
-									<div class="col-md-4">
+									<div class="col-md-4 col-6 d-none d-md-block"></div>
+									<div class="col-md-4 col-6">
 										<p class="font-weight-bolder">
 											Point
 										</p>
@@ -126,7 +127,7 @@
 							</div>
 						</div>
 					</div>
-					<div class="col-md-4">
+					<div class="col-md-6 col-lg-4 col-12 mb-md-0 mb-4">
 						<div class="card special-cards p-2" style="background-color: #d7e3bf">
 							<div class="row">
 								<div class="col-md-4">
@@ -157,7 +158,7 @@
 							<hr style="color: #abbfa7;">
 							<div>
 								<div class="row">
-									<div class="col-md-4">
+									<div class="col-md-4 col-6">
 										<p class="font-weight-bolder">
 											Time
 										</p>
@@ -165,8 +166,8 @@
 											32Mins
 										</p>
 									</div>
-									<div class="col-md-4"></div>
-									<div class="col-md-4">
+									<div class="col-md-4 col-6 d-none d-md-block"></div>
+									<div class="col-md-4 col-6">
 										<p class="font-weight-bolder">
 											Point
 										</p>
@@ -178,7 +179,7 @@
 							</div>
 						</div>
 					</div>
-					<div class="col-md-4">
+					<div class="col-md-6 col-lg-4 col-12">
 						<div class="card special-cards p-2" style="background-color: #cfcdce;">
 							<div class="row">
 								<div class="col-md-4">
@@ -209,7 +210,7 @@
 							<hr style="color: #abbfa7;">
 							<div>
 								<div class="row">
-									<div class="col-md-4">
+									<div class="col-md-4 col-6">
 										<p class="font-weight-bolder">
 											Time
 										</p>
@@ -217,8 +218,8 @@
 											32Mins
 										</p>
 									</div>
-									<div class="col-md-4"></div>
-									<div class="col-md-4">
+									<div class="col-md-4 col-6 d-none d-md-block"></div>
+									<div class="col-md-4 col-6">
 										<p class="font-weight-bolder">
 											Point
 										</p>
@@ -234,14 +235,14 @@
 
 			</div>
 			<div class="row">
-				<div class="col-md-3">
+				<div class="col-lg-3 col-10">
 					<div class="form-group has-search" style="background-color: white;">
 						<span class="fa fa-search form-control-feedback"></span>
 						<input type="search" class="form-control" placeholder="Search by Name">
 					</div>
 
 				</div>
-				<div class="col-md-9"></div>
+				<div class="col-lg-9 col-2"></div>
 			</div>
 			<table class="table table-responsive table-striped">
 				<thead>
@@ -558,5 +559,89 @@ export default {
 	.special-cards {
 		height: auto !important;
 	}
+
+	.monthly-top {
+		background: url(/images/Award_bg-removebg-preview.png) no-repeat;
+		background-size: contain;
+		position: fixed-top;
+	}
+
+	.monthly-top h1 {
+		color: #7bb113;
+		text-align: center;
+		font-weight: 900;
+		font-family: poppins;
+		font-size: 18px;
+	}
+
+	.top-l-name {
+		margin-left: 90px;
+	}
+
+	.top-l-name h4 {
+		font-size: 12px;
+	}
+
+	.top-l-name h6 {
+		font-size: 8px;
+	}
+
+	.top-l-name h5 {
+		font-size: 10px;
+	}
+
+	.record {
+		margin-left: 90px;
+		width: 40%;
+	}
+
+	.record span {
+		font-size: 15px;
+	}
+
+
+
 }
+@media (min-width: 801px) and (max-width: 1024px) {
+		.special-cards {
+			height: auto !important;
+		}
+		.monthly-top {
+		background: url(/images/Award_bg-removebg-preview.png) no-repeat;
+		background-size: contain;
+		position: fixed-top;
+	}
+
+	.monthly-top h1 {
+		color: #7bb113;
+		text-align: center;
+		font-weight: 900;
+		font-family: poppins;
+		font-size: 18px;
+	}
+
+	.top-l-name {
+		margin-left: 10px;
+	}
+
+	.top-l-name h4 {
+		font-size: 12px;
+	}
+
+	.top-l-name h6 {
+		font-size: 8px;
+	}
+
+	.top-l-name h5 {
+		font-size: 10px;
+	}
+		.record {
+			margin-left: 10px;
+			width: 70%;
+		}
+
+		.record span {
+			font-size: 15px;
+		}
+	}
 </style>

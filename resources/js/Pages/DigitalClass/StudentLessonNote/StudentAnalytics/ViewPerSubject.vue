@@ -45,48 +45,52 @@
 		</div>
 		<div class="card">
 			<div class="row">
-				<div class="col-md-5">
+				<div class="col-lg-5 col-md-12 col-12 ">
 					<RadialBarChart :series="[62]" hollowSize="62%" :labels="['Completed']" />
 				</div>
-				<div class="col-md-7 py-md-5">
-					<h6 class="task mb-md-3 font-weight-bolder text-center">
+				<div class="col-lg-6 col-md-12 col-12 py-md-5 ml-3 ml-md-0">
+					<h6 class="task mb-md-3 font-weight-bolder text center">
 						Task for the Week
 					</h6>
-					<div class="row">
-						<div class="col-5">
-							<div class="d-flex align-items-center">
-								<img src="/images/book-new.png" alt="" class="lesson-icon">
-								<h5 class="lesson-note pt-1">Lesson Content</h5>
+					<div>
+						<div class="row">
+							<div class="col-2"></div>
+							<div class="col-8 d-flex">
+								<img src="/images/book-new.png" alt="" class="second-lesson-icon">
+								<h5 class="lesson-notes pt-1">Lesson Content</h5>
 							</div>
-							<div class="row mt-md-5 mt-2">
-								<div class="col-5 text-center">
-									<h6 class="total-notes">Total Notes</h6>
-									<span class="note-number">10</span>
-								</div>
-								<div class="vertical-divider"></div>
-								<div class="col-6 text-center">
-									<h6 class="total-notes">Note Completed</h6>
-									<span class="note-number">5</span>
-								</div>
+							<div class="col-2"></div>
+						</div>
+						<div class="row mt-md-5 mt-2">
+							<div class="col-5 text-center">
+								<h6 class="total-notes">Total Notes</h6>
+								<span class="note-number">10</span>
+							</div>
+							<div class="vertical-divider"></div>
+							<div class="col-6 text-center">
+								<h6 class="total-notes">Note Completed</h6>
+								<span class="note-number">5</span>
 							</div>
 						</div>
-						<div class="vertical-divider"></div>
-						<div class="col-6">
-							<div class="d-flex align-items-center">
-								<img src="/images/book-new.png" alt="" class="lesson-icon">
-								<h5 class="lesson-note pt-1">Assessment</h5>
+					</div>
+					<div class="mt-md-3">
+						<div class="row">
+							<div class="col-2"></div>
+							<div class="col-8 d-flex">
+								<img src="/images/book-new.png" alt="" class="second-lesson-icon">
+								<h5 class="lesson-notes pt-1">Assessment</h5>
 							</div>
-							<div class="row mt-md-5 mt-2">
-								<div class="col-5 text-center">
-									<h6 class="total-notes">Total Assessment</h6>
-									<span class="note-number">10</span>
-								</div>
-								<div class="vertical-divider"></div>
-								<div class="col-6 text-center">
-									<h6 class="total-notes" style="font-size: 6px;">Assessment
-										Completed</h6>
-									<span class="note-number">4</span>
-								</div>
+							<div class="col-2"></div>
+						</div>
+						<div class="row mt-md-5 mt-2">
+							<div class="col-5 text-center">
+								<h6 class="total-notes">Total Assessment</h6>
+								<span class="note-number">10</span>
+							</div>
+							<div class="vertical-divider"></div>
+							<div class="col-6 text-center">
+								<h6 class="total-notes">Assessment Completed</h6>
+								<span class="note-number">5</span>
 							</div>
 						</div>
 					</div>
@@ -146,74 +150,10 @@ export default {
 </script>
 
 <style scoped>
-.weekly-cards {
-	height: 150px;
-	border: 0.9px dashed black;
-	border-radius: 8px;
-	min-width: 10%;
-	flex-shrink: 0;
-	margin-right: 20px;
-	/* Space between cards */
-}
-
-.weekly-cards:last-child {
-	margin-right: 0;
-	/* Remove margin from last card */
-}
-
-.overflow-hidden {
-	overflow: hidden;
-}
-
-.view h6,
-.general h6 {
-	font-size: 15px;
-}
-
-.tab {
-	padding: 2px;
-	cursor: pointer;
-}
-
-.tab.active {
-	background-color: #086914;
-	color: white;
-	padding: 2px;
-	border-radius: 25px;
-}
-
-.circle-holder {
-	display: flex;
-	/* Display the items in a row */
-	justify-content: space-between;
-	/* Space out the items evenly */
-}
-
 .item {
 	display: flex;
 	align-items: center;
 	/* Align circles and text vertically */
-}
-
-.circle-green {
-	width: 20px;
-	height: 20px;
-	border-radius: 50%;
-	background-color: #0A6914;
-}
-
-.circle-yellow {
-	width: 20px;
-	height: 20px;
-	border-radius: 50%;
-	background-color: #E7A722;
-}
-
-.circle-red {
-	width: 20px;
-	height: 20px;
-	border-radius: 50%;
-	background-color: #CA430D;
 }
 
 .text {
@@ -247,6 +187,10 @@ export default {
 	font-size: 7px;
 	font-weight: 300;
 	margin: 10px auto;
+}
+
+.total-notes-long {
+	font-size: 6px;
 }
 
 .lesson-icon {
@@ -340,4 +284,25 @@ export default {
 	letter-spacing: 0.66px;
 	padding: 5px 3px;
 }
+
+@media only screen and (min-width: 360px) and (max-width: 800px) {
+	.text {
+		color: #666666;
+		font-size: 10px;
+		font-weight: 400;
+	}
+
+	.total-notes {
+		color: black;
+		font-size: 10px;
+		font-weight: 300;
+		margin: 10px auto;
+	}
+
+	.total-notes-long {
+		font-size: 9px;
+	}
+}
+
+@media (min-width: 801px) and (max-width: 1024px) {}
 </style>
