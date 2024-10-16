@@ -6,7 +6,7 @@
 
 <script>
 import { defineComponent } from 'vue';
-import VueApexCharts from 'vue-apexcharts'
+import VueApexCharts from 'vue-apexcharts';
 
 export default defineComponent({
 	name: 'AreaChart',
@@ -18,79 +18,65 @@ export default defineComponent({
 			type: Array,
 			required: true,
 		},
+		weekLabels: {
+			type: Array,
+			required: true,
+		},
 		title: {
 			type: String,
-			default: 'Stock Price Movement', // Default title if none is provided
-		},
-		labels: {
-			type: Array,
-			default: () => [], // Default to an empty array
+			default: 'Stock Price Movement',
 		},
 	},
 	computed: {
 		chartOptions() {
 			return {
 				chart: {
-              id: 'area-datetime',
-              type: 'area',
-              height: 350,
-              zoom: {
-                autoScaleYaxis: true
-              }
-            },
-			annotations: {
-              yaxis: [{
-                y: 30,
-                borderColor: '#999',
-                label: {
-                  show: true,
-                  text: 'Support',
-                  style: {
-                    color: "#fff",
-                    background: '#00E396'
-                  }
-                }
-              }],
-              xaxis: [{
-                x: new Date('14 Nov 2012').getTime(),
-                borderColor: '#999',
-                yAxisIndex: 0,
-                label: {
-                  show: true,
-                  text: 'Rally',
-                  style: {
-                    color: "#fff",
-                    background: '#775DD0'
-                  }
-                }
-              }]
-            },
+					id: 'area-datetime',
+					type: 'area',
+					height: 350,
+					zoom: {
+						autoScaleYaxis: true,
+					},
+				},
 				dataLabels: {
 					enabled: true,
 				},
 				markers: {
-              size: 0,
-              style: 'hollow',
-            }, xaxis: {
-              type: 'datetime',
-              min: new Date('01 Mar 2012').getTime(),
-              tickAmount: 6,
-            },
-			tooltip: {
-              x: {
-                format: 'dd MMM yyyy'
-              }
-            },
-			fill: {
-              type: 'gradient',
-              gradient: {
-                shadeIntensity: 1,
-                opacityFrom: 0.7,
-                opacityTo: 0.9,
-                stops: [0, 100]
-              }
-            },
-			selection: 'one_year',
+					size: 0,
+					style: 'hollow',
+				},
+				xaxis: {
+					type: 'category',
+					categories: this.weekLabels, // Dynamic week labels
+					labels: {
+						show: true,
+						rotate: -45,
+					},
+					tickAmount: this.weekLabels.length - 1, // Show all ticks for all weeks
+				},
+				yaxis: {
+					labels: {
+						formatter: function (val) {
+							return val.toFixed(2) + ' min'; // Display in minutes with two decimal places
+						},
+					},
+				},
+				tooltip: {
+					y: {
+						formatter: function (val) {
+							return val.toFixed(2) + ' min'; // Tooltip display in minutes
+						},
+					},
+				},
+				fill: {
+					type: 'gradient',
+					gradient: {
+						shadeIntensity: 1,
+						opacityFrom: 0.7,
+						opacityTo: 0.9,
+						stops: [0, 100],
+					},
+				},
 			};
 		},
 	},
