@@ -11,7 +11,7 @@
 									</div> -->
 							<div class="text-center">
 								<h2 class="top-learner pt-md-3">June Top Learner</h2>
-								<div class="mt-md-4 name-holder">
+								<div class="mt-lg-4  mt-md-2 mt-1 name-holder">
 									<div>
 										<h4>Adewunmi Ifeoluwa</h4>
 										<h6>Ijebu-Ode Grammar school</h6>
@@ -80,10 +80,20 @@
 							</table>
 							<div class="row">
 								<div class="col-6"></div>
-								<div class="col-md-5 col-sm-12">
+								<div class="col-lg-5 col-md-12 col-12">
 									<button type="button"
-										class="btn view-button btn-block d-sm-block d-md-inline-block">View
-										Leaderboard</button>
+										class="btn view-button btn-block d-sm-block d-md-inline-block mb-2"
+										@click="$bvModal.show('view_leader_board')">
+										View Leaderboard
+									</button>
+									<!-- Modal -->
+									<div v-if="showModal" class="modal fade show mt-lg-5 pt-md-3 px-md-3" role="dialog"
+										style="display: block; background: rgba(0, 0, 0, 0.5);">
+										<div class="modal-dialog modal-lg" role="document"
+											style="background-color: #f5f3f4;">
+
+										</div>
+									</div>
 								</div>
 							</div>
 						</div>
@@ -91,13 +101,34 @@
 				</div>
 			</div>
 		</div>
+		<b-modal id="view_leader_board" size="lg" hide-footer title="LoaderboardModal">
+			<LeaderBoardModal :my_modal="this.$bvModal" />
+		</b-modal>
 	</div>
 </template>
 
 <script>
-export default {
+import LeaderBoardModal from './LeaderBoardModal.vue';
 
+export default {
+	props: {
+		my_modal: Object,
+	},
+	components: {
+		LeaderBoardModal,
+	},
+	data() {
+		return {
+			showModal: false
+		}
+	},
+	methods: {
+		closeModal() {
+			this.showModal = false;
+		}
+	}
 }
+
 </script>
 
 <style scoped>
@@ -110,14 +141,12 @@ export default {
 	margin-right: 20px;
 	/* Space between cards */
 }
+
 .weekly-cards:last-child {
 	margin-right: 0;
 	/* Remove margin from last card */
 }
 
-.overflow-hidden {
-	overflow: hidden;
-}
 .view h6,
 .general h6 {
 	font-size: 15px;
@@ -133,6 +162,12 @@ export default {
 	color: white;
 	padding: 2px;
 	border-radius: 25px;
+}
+
+.l-progress {
+	color: black;
+	font-size: 19.33px;
+	font-weight: 600
 }
 
 .circle-holder {
@@ -293,5 +328,135 @@ export default {
 	letter-spacing: 0.66px;
 	padding: 5px 3px;
 }
-</style>
 
+.monthly-top {
+	background: url(/images/Award_bg-removebg-preview.png) no-repeat center center;
+	background-size: cover;
+	position: relative;
+}
+
+.monthly-top h1 {
+	color: #7bb113;
+	text-align: center;
+	font-weight: 900;
+	font-family: poppins;
+	font-size: 45px;
+}
+
+.sch-crd {
+	font-size: 10px;
+	font-weight: 900;
+}
+
+.name-crd {
+	font-size: 15px;
+	font-weight: 900;
+}
+
+.special-cards {
+	height: 170px;
+}
+
+.has-search .form-control-feedback {
+	position: absolute;
+	z-index: 2;
+	display: block;
+	width: 2.5rem;
+	height: 2.5rem;
+	line-height: 2.5rem;
+	text-align: center;
+	pointer-events: none;
+	color: #aaa;
+}
+
+.has-search .form-control {
+	padding-left: 2.5rem;
+}
+
+
+@media only screen and (min-width: 360px) and (max-width: 800px) {
+	.special-cards {
+		height: auto !important;
+	}
+
+	.top-learner {
+		color: black;
+		font-size: 18px;
+		font-weight: 600;
+		margin-left: -27px;
+	}
+
+	.name-holder {
+		margin-left: -15px !important;
+	}
+
+	.name-holder h4 {
+		font-size: 15px;
+	}
+
+	.name-holder h6 {
+		font-size: 7px;
+	}
+
+	.record {
+		margin-left: 90px;
+		width: 40%;
+	}
+
+	.record span {
+		font-size: 15px;
+	}
+
+	.awards {
+		background-size: contain;
+		background-position: top center;
+		background-repeat: no-repeat;
+	}
+}
+
+@media (min-width: 801px) and (max-width: 1024px) {
+	.awards {
+		background-size: contain;
+		background-position: top center;
+		background-repeat: no-repeat;
+	}
+
+	.special-cards {
+		height: auto !important;
+	}
+
+	.top-learner {
+		color: black;
+		font-size: 18px;
+		font-weight: 600;
+		margin-left: -20px;
+	}
+
+	.name-holder {
+		margin-left: -15px !important;
+	}
+
+	.name-holder h4 {
+		font-size: 15px;
+	}
+
+	.name-holder h6 {
+		font-size: 9px;
+	}
+
+	.record {
+		margin-left: 90px;
+		width: 40%;
+	}
+
+	.record span {
+		font-size: 15px;
+	}
+
+	.awards {
+		background-size: contain;
+		background-position: top center;
+		background-repeat: no-repeat;
+	}
+}
+</style>

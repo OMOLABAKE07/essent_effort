@@ -169,7 +169,7 @@ export default {
 				})
 				.then((res) => {
 					this.studentAnalytics = res.data.student_data;
-					
+
 					this.total = res.data.totals;
 
 					this.series = this.studentAnalytics.map(student => student.total_percentage);
@@ -209,7 +209,7 @@ export default {
 					this.sesTermAll = res.data.data;
 					const activeSessionTerm = res.data.data.find(element => element.status === "active");
 					if (activeSessionTerm) {
-						this.filter.selectedSesTerm = activeSessionTerm; 
+						this.filter.selectedSesTerm = activeSessionTerm;
 					}
 				})
 				.catch((err) => {
@@ -267,74 +267,10 @@ export default {
 </script>
 
 <style scoped>
-.weekly-cards {
-	height: 150px;
-	border: 0.9px dashed black;
-	border-radius: 8px;
-	min-width: 10%;
-	flex-shrink: 0;
-	margin-right: 20px;
-	/* Space between cards */
-}
-
-.weekly-cards:last-child {
-	margin-right: 0;
-	/* Remove margin from last card */
-}
-
-.overflow-hidden {
-	overflow: hidden;
-}
-
-.view h6,
-.general h6 {
-	font-size: 15px;
-}
-
-.tab {
-	padding: 2px;
-	cursor: pointer;
-}
-
-.tab.active {
-	background-color: #086914;
-	color: white;
-	padding: 2px;
-	border-radius: 25px;
-}
-
-.circle-holder {
-	display: flex;
-	/* Display the items in a row */
-	justify-content: space-between;
-	/* Space out the items evenly */
-}
-
 .item {
 	display: flex;
 	align-items: center;
 	/* Align circles and text vertically */
-}
-
-.circle-green {
-	width: 20px;
-	height: 20px;
-	border-radius: 50%;
-	background-color: #0A6914;
-}
-
-.circle-yellow {
-	width: 20px;
-	height: 20px;
-	border-radius: 50%;
-	background-color: #E7A722;
-}
-
-.circle-red {
-	width: 20px;
-	height: 20px;
-	border-radius: 50%;
-	background-color: #CA430D;
 }
 
 .text {
@@ -368,6 +304,10 @@ export default {
 	font-size: 7px;
 	font-weight: 300;
 	margin: 10px auto;
+}
+
+.total-notes-long {
+	font-size: 6px;
 }
 
 .lesson-icon {
@@ -461,4 +401,25 @@ export default {
 	letter-spacing: 0.66px;
 	padding: 5px 3px;
 }
+
+@media only screen and (min-width: 360px) and (max-width: 800px) {
+	.text {
+		color: #666666;
+		font-size: 10px;
+		font-weight: 400;
+	}
+
+	.total-notes {
+		color: black;
+		font-size: 10px;
+		font-weight: 300;
+		margin: 10px auto;
+	}
+
+	.total-notes-long {
+		font-size: 9px;
+	}
+}
+
+@media (min-width: 801px) and (max-width: 1024px) {}
 </style>

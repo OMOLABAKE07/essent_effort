@@ -1,6 +1,7 @@
 <template>
 	<div>
-		<div class="card p-2">
+		<div class="card p-4" style="box-shadow: none;">
+		<div class="card p-4">
 			<h3 class="font-weight-bolder py-md-4 mb-md-2">Time Spent Studying</h3>
 			<div class="row">
 				<div class="col-md-4">
@@ -22,8 +23,9 @@
 				<div class="col-md-8"></div>
 			</div>
 			<div>
-				<AreaChart :chartSeries="chartSeries" :title="'Custom Chart Title'" />
+				<AreaChart :series="series" :weekLabels="weekLabels"  :title="'Custom Chart Title'" />
 			</div>
+		</div>
 		</div>
 	</div>
 </template>
@@ -44,15 +46,12 @@ export default {
 				term_id: ""
 			},
 			chatComponentKey: 0,
-			timeStudied:"",
-			series: [70],
-
-			chartSeries: [
-				{
-					name: 'XYZ MOTORS',
-					data: [10, 20, 30],
-				},
-			],
+			series: [{
+				name: 'Total Time',
+				data: [1.12, 1.5, 1.2, 1.8, 2.0, 2.2, 3.0, 2.5, 2.8, 3.5, 4.0, 3.8, 4.5, 5.0, 5.5], // Replace with your actual data
+			}],
+			// Dynamic week labels
+			weekLabels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8', 'Week 9', 'Week 10', 'Week 11', 'Week 12', 'Week 13', 'Week 14', 'Week 15'], // Dynamically set labels
 		}
 	},
 
@@ -72,7 +71,7 @@ export default {
 				.then((res) => {
 					this.timeStudied = res.data;
 					console.log(this.timeStudied);
-					
+
 				})
 				.catch((err) => {
 				})
@@ -134,6 +133,7 @@ export default {
 	margin-right: 20px;
 	/* Space between cards */
 }
+
 .weekly-cards:last-child {
 	margin-right: 0;
 	/* Remove margin from last card */
@@ -142,6 +142,7 @@ export default {
 .overflow-hidden {
 	overflow: hidden;
 }
+
 .view h6,
 .general h6 {
 	font-size: 15px;

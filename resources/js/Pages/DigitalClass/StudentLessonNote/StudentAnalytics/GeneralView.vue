@@ -1,7 +1,7 @@
 <template>
 	<div>
 		<div class="row">
-			<div class="col-md-7 row">
+			<div class="col-lg-7 col-md-12 col-12 row">
 				<div class="col-md-6 mb-2">
 					<div class="input-group">
 						<div class="input-group-prepend">
@@ -43,7 +43,7 @@
 			<div class="col-md-12">
 				<div class="card">
 					<div class="card-body">
-						<div class="circle-holder mx-5">
+						<div class="circle-holder mx-md-5 ml-0 mr-2">
 							<div class="item">
 								<div class="circle-green mr-2"></div>
 								<p class="text pt-3">High Achiever</p>
@@ -59,19 +59,23 @@
 						</div>
 
 						<div class="row">
-							<div class="col-8">
+							<div class="col-lg-8 col-md-12 col-12">
 								<!-- v-if="!loading" -->
 								<BarChat :chartdata="chartdata" :options="chatoptions" :key="chatComponentKey" />
 
 							</div>
-							<div class="col-md-4 py-md-5">
+							<div class="col-lg-4 col-md-12 col-12 py-md-5">
 								<h6 class="task mb-md-3 font-weight-bolder text center">
 									Task for the Week
 								</h6>
 								<div>
-									<div class="d-flex">
-										<img src="/images/book-new.png" alt="" class="second-lesson-icon">
-										<h5 class="lesson-notes pt-1">Lesson Content</h5>
+									<div class="row">
+										<div class="col-2"></div>
+										<div class="col-8 d-flex">
+											<img src="/images/book-new.png" alt="" class="second-lesson-icon">
+											<h5 class="lesson-notes pt-1">Lesson Content</h5>
+										</div>
+										<div class="col-2"></div>
 									</div>
 									<div class="row mt-md-5 mt-2">
 										<div class="col-5 text-center">
@@ -87,9 +91,13 @@
 									</div>
 								</div>
 								<div class="mt-md-3">
-									<div class="d-flex">
-										<img src="/images/book-new.png" alt="" class="second-lesson-icon">
-										<h5 class="lesson-notes pt-1">Assessment</h5>
+									<div class="row">
+										<div class="col-2"></div>
+										<div class="col-8 d-flex">
+											<img src="/images/book-new.png" alt="" class="second-lesson-icon">
+											<h5 class="lesson-notes pt-1">Assessment</h5>
+										</div>
+										<div class="col-2"></div>
 									</div>
 									<div class="row mt-md-5 mt-2">
 										<div class="col-5 text-center">
@@ -292,56 +300,19 @@ export default {
 
 	},
 
-	
+
 };
 </script>
 
 <style scoped>
-.weekly-cards {
-	height: 150px;
-	border: 0.9px dashed black;
-	border-radius: 8px;
-	min-width: 10%;
-	flex-shrink: 0;
-	margin-right: 20px;
-	/* Space between cards */
-}
-.weekly-cards:last-child {
-	margin-right: 0;
-	/* Remove margin from last card */
-}
-
-.overflow-hidden {
-	overflow: hidden;
-}
-.view h6,
-.general h6 {
-	font-size: 15px;
-}
-
-.tab {
-	padding: 2px;
-	cursor: pointer;
-}
-
-.tab.active {
-	background-color: #086914;
-	color: white;
-	padding: 2px;
-	border-radius: 25px;
-}
-
 .circle-holder {
 	display: flex;
-	/* Display the items in a row */
 	justify-content: space-between;
-	/* Space out the items evenly */
 }
 
 .item {
 	display: flex;
 	align-items: center;
-	/* Align circles and text vertically */
 }
 
 .circle-green {
@@ -489,4 +460,21 @@ export default {
 	letter-spacing: 0.66px;
 	padding: 5px 3px;
 }
+
+@media only screen and (min-width: 360px) and (max-width: 800px) {
+	.text {
+		color: #666666;
+		font-size: 10px;
+		font-weight: 400;
+	}
+
+	.total-notes {
+		color: black;
+		font-size: 9px;
+		font-weight: 300;
+		margin: 10px auto;
+	}
+}
+
+@media (min-width: 801px) and (max-width: 1024px) {}
 </style>
