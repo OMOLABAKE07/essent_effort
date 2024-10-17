@@ -16,4 +16,8 @@ class OgunTeachCentre extends Model
     {
         return $this->belongsTo(StateLga::class, 'lga_id', 'id');
     }
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(OgunTeachBatch::class, 'batch_id', 'id');
+    }
 }

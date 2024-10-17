@@ -554,6 +554,7 @@ class OgunTeachController extends Controller
 	{
 
 		$teach_qualifications =  TeachQualification:: join('ogun_teach_batches as bat', 'teach_qualifications.batch_id', 'bat.id')
+		->where('bat.is_current', 'yes')
 			->where('user_id', Auth::user()->id)->first();
 		return response()->json(['teach_qualifications' => $teach_qualifications, 'message' => 'All Data'], 200);
 		// return $teach_qualifications;
@@ -923,13 +924,26 @@ class OgunTeachController extends Controller
 	public function getCentre(Request $request, $lga_id = null)
 	{
 		DB::beginTransaction();
-		DB::raw('LOCK TABLES ogun_teach_centres READ');
-		$centre = DB::select("
-			select * from `ogun_teach_centres`;
-		");
-		DB::commit();
-		DB::raw('UNLOCK TABLES');
-		return response()->json(['status' => true, 'centre' => $centre, 'message' =>  'Centre updated successfully'], 200);
+		try {
+			DB::raw('LOCK TABLES ogun_teach_centres READ');
+
+			$centre = OgunTeachCentre::with('batch')
+			->whereHas('batch', function ($query) {
+				$query->where('is_current', 'yes');
+			})->get();
+
+			DB::commit();
+			DB::raw('UNLOCK TABLES');
+
+			return response()->json([
+				'status' => true,
+				'centre' => $centre,
+				'message' => 'Centre updated successfully'
+			], 200);
+		} catch (\Exception $e) {
+			DB::rollBack();
+			return response()->json(['status' => false, 'message' => 'An error occurred'], 500);
+		}
 	}
 
 	public function updateCentreQuota(Request $request)
