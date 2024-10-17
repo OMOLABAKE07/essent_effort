@@ -602,12 +602,13 @@ class OgunTeachController extends Controller
 			}
 		}
 
-		return response()->json(['prospective_teachers' => $prospective_teachers->orderBy('created_at', 'desc')->paginate(350), 'message' => 'All Prospective Teachers'], 200);
+		return response()->json(['prospective_teachers' => $prospective_teachers->orderBy('created_at', 'desc')->paginate(100), 'message' => 'All Prospective Teachers'], 200);
 		// return $teach_qualifications;
 	}
 
 	public function analytics(Request $request)
 	{
+		$batchStatus = $request->input('filters.batchStatus');
 		$analytics = User::selectRaw(
 			'COUNT(*) as total_applicants,
 				SUM(CASE WHEN sex = "male" THEN 1 ELSE 0 END) as total_male,
@@ -636,8 +637,14 @@ class OgunTeachController extends Controller
 			->whereHas('roles', function ($query) {
 				$query->where('name', 'ogun_teach');
 			})
-			->leftJoin('teach_qualifications', 'users.id', '=', 'teach_qualifications.user_id')
-			->first();
+			->leftJoin('teach_qualifications', 'users.id', '=', 'teach_qualifications.user_id');
+
+		// Apply the batchStatus filter if it's provided
+		if ($batchStatus) {
+			$analytics->where('teach_qualifications.batch_id', $batchStatus); // Adjust this field based on your database schema
+		}
+
+		$analytics = $analytics->first(); // Execute the query
 
 		return $analytics;
 	}
@@ -864,6 +871,11 @@ class OgunTeachController extends Controller
 				$searchTerm = $request->input('filters.search');
 				$centres->where('centre_name', 'like', '%' . $searchTerm . '%');
 			}
+
+			if (!is_null($request->input('filters.batchStatus'))) {
+				$batchStatus = $request->input('filters.batchStatus');
+				$centres->where('batch_id', 'like', '%' . $batchStatus . '%');
+			}
 		}
 
 		return response()->json(['centres' => $centres->orderBy('created_at', 'desc')->paginate(40), 'message' => 'All Centres Teachers'], 200);
@@ -873,13 +885,13 @@ class OgunTeachController extends Controller
 	{
 		$request->validate([
 			'centre_name' => 'required',
-			// 'lga_id' => 'required',
+			'batchStatus' => 'required',
 			'quota' => 'required',
 		]);
 
 		$centre = OgunTeachCentre::create([
 			"centre_name" => $request->centre_name,
-			// "lga_id" => $request->lga_id,
+			"batch_id" => $request->batchStatus,
 			"quota" => $request->quota,
 			"quota_used" => 0,
 		]);

@@ -29,6 +29,7 @@
 							<span class="input-group-text" v-else>Subject</span>
 						</div>
 						<select class="form-control custom-select" v-model="filter.sub_code">
+							<option value="">-- Select subject --</option>
 							<option v-for="sub in subject" :key="sub.id" :value="sub.subject_code">
 								{{ sub && sub.subject_name }}
 							</option>
@@ -47,58 +48,62 @@
 						<select class="form-control custom-select" v-model="filter.weekId">
 							<option value="">-- Select Weeks --</option>
 							<option v-for="wk in weeks" :key="wk.id" :value="wk.id">
-								{{ wk &&  wk.week_name }}
+								{{ wk && wk.week_name }}
 							</option>
 						</select>
 					</div>
-					</div>
 				</div>
 			</div>
-			<div class="card">
-				<div class="row">
-					<div class="col-md-5">
-						<RadialBarChart :series="series && series.length ? series : [0]" hollowSize="62%" :labels="label && label.length ? label : ['No Data']" />
-					</div>
-					<div class="col-md-7 py-md-5">
-						<h6 class="task mb-md-3 font-weight-bolder text-center">
-							Task for the Week
-						</h6>
-						<div class="row">
-							<div class="col-5">
-								<div class="d-flex align-items-center">
-									<img src="/images/book-new.png" alt="" class="lesson-icon">
-									<h5 class="lesson-note pt-1">Lesson Content</h5>
+		</div>
+		<div class="card">
+			<div class="row">
+				<div class="col-md-5">
+					<RadialBarChart :series="series && series.length ? series : [0]" hollowSize="62%"
+						:labels="label && label.length ? label : ['No Data']" />
+				</div>
+				<div class="col-md-7 py-md-5">
+					<h6 class="task mb-md-3 font-weight-bolder text-center">
+						Task for the Week
+					</h6>
+					<div class="row">
+						<div class="col-5">
+							<div class="d-flex align-items-center">
+								<img src="/images/book-new.png" alt="" class="lesson-icon">
+								<h5 class="lesson-note pt-1">Lesson Content</h5>
+							</div>
+							<div class="row mt-md-5 mt-2">
+								<div class="col-5 text-center">
+									<h6 class="total-notes">Total Notes</h6>
+									<span class="note-number">{{ total && total.total_lesson_notes ?
+										total.total_lesson_notes : 0 }}</span>
 								</div>
-								<div class="row mt-md-5 mt-2">
-									<div class="col-5 text-center">
-										<h6 class="total-notes">Total Notes</h6>
-										<span class="note-number">{{ total && total.total_lesson_notes ? total.total_lesson_notes : 0 }}</span>
-									</div>
-									<div class="vertical-divider"></div>
-									<div class="col-6 text-center">
-										<h6 class="total-notes">Note Completed</h6>
-										<span class="note-number">{{ total && total.total_lesson_notes_read ? total.total_lesson_notes_read : 0
-												}}</span>
-									</div>
+								<div class="vertical-divider"></div>
+								<div class="col-6 text-center">
+									<h6 class="total-notes">Note Completed</h6>
+									<span class="note-number">{{ total && total.total_lesson_notes_read ?
+										total.total_lesson_notes_read : 0
+										}}</span>
 								</div>
 							</div>
-							<div class="vertical-divider"></div>
-							<div class="col-6">
-								<div class="d-flex align-items-center">
-									<img src="/images/book-new.png" alt="" class="lesson-icon">
-									<h5 class="lesson-note pt-1">Assessment</h5>
+						</div>
+						<div class="vertical-divider"></div>
+						<div class="col-6">
+							<div class="d-flex align-items-center">
+								<img src="/images/book-new.png" alt="" class="lesson-icon">
+								<h5 class="lesson-note pt-1">Assessment</h5>
+							</div>
+							<div class="row mt-md-5 mt-2">
+								<div class="col-5 text-center">
+									<h6 class="total-notes">Total Assessment</h6>
+									<span class="note-number">{{ total && total.total_quiz ? total.total_quiz : 0
+										}}</span>
 								</div>
-								<div class="row mt-md-5 mt-2">
-									<div class="col-5 text-center">
-										<h6 class="total-notes">Total Assessment</h6>
-										<span class="note-number">{{ total && total.total_quiz ? total.total_quiz : 0 }}</span>
-									</div>
-									<div class="vertical-divider"></div>
-									<div class="col-6 text-center">
-										<h6 class="total-notes" style="font-size: 6px;">Assessment
-											Completed</h6>
-										<span class="note-number">{{ total && total.total_quiz_taken ? total.total_quiz_taken : 0 }}</span>
-									</div>
+								<div class="vertical-divider"></div>
+								<div class="col-6 text-center">
+									<h6 class="total-notes" style="font-size: 6px;">Assessment
+										Completed</h6>
+									<span class="note-number">{{ total && total.total_quiz_taken ?
+										total.total_quiz_taken : 0 }}</span>
 								</div>
 							</div>
 						</div>
@@ -106,6 +111,7 @@
 				</div>
 			</div>
 		</div>
+	</div>
 </template>
 
 <script>
@@ -194,6 +200,9 @@ export default {
 				})
 				.then((res) => {
 					this.subject = res.data;
+					if (this.subject.length && !this.filter.sub_code) {
+						this.filter.sub_code = this.subject[0].subject_code;
+					}
 				})
 				.catch((err) => {
 				})
