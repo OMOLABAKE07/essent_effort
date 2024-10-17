@@ -1,6 +1,6 @@
 <template>
 	<div>
-		<div class="modal-content px-2" style="background-color: #f5f3f4;">
+		<div class="px-2" style="background-color: #f5f3f4;">
 			<div class="card">
 				<div class="mb-md-2 monthly-top">
 					<h1 class=" pt-md-3">June Top Learner</h1>
@@ -299,19 +299,19 @@
 </template>
 <script>
 export default {
-	props: {
-		my_modal: Object,
-	},
-	data() {
-		return {
-			showModal: false
-		}
-	},
-	methods: {
-		closeMe() {
-			this.my_modal.hide("view_leader_board");
-		},
-	}
+	// props: {
+	// 	my_modal: Object,
+	// },
+	// data() {
+	// 	return {
+	// 		showModal: false
+	// 	}
+	// },
+	// methods: {
+	// 	closeMe() {
+	// 		this.my_modal.hide("view_leader_board");
+	// 	},
+	// }
 }
 </script>
 <style scoped>
