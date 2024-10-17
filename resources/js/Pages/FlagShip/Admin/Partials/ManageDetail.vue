@@ -228,19 +228,12 @@
                 Choose Your Files
                 <small class="text-danger">(select multiple)</small>
               </b>
-              <!-- <input
+              <input
                 type="file"
                 multiple
                 accept="image/*"
                 ref="frontViewImages"
                 @change="onChange6"
-              /> -->
-              <input
-                type="file"
-                accept="image/*"
-                ref="frontViewImages"
-                @change="onChange6"
-                :disabled="imagesArray6.length >= 4"
               />
               <br /><br />
               <!-- <button type="button" class="btn btn-sm btn-primary">
@@ -786,56 +779,38 @@ export default {
         }
       }
     },
-    // onChange6(event) {
-    //   const files = event.target.files;
-    //   this.imagesArray6 = [];
-
-    //   if (files.length > 1) {
-    //     toastr.error("You can only upload 1 images.");
-
-    //     const limitedFiles = Array.from(files).slice(0, 1);
-
-    //     for (let i = 0; i < limitedFiles.length; i++) {
-    //       const file = limitedFiles[i];
-    //       const reader = new FileReader();
-
-    //       reader.onload = (e) => {
-    //         this.imagesArray6.push(e.target.result);
-    //       };
-
-    //       reader.readAsDataURL(file);
-    //     }
-    //   } else {
-    //     for (let i = 0; i < files.length; i++) {
-    //       const file = files[i];
-    //       const reader = new FileReader();
-
-    //       reader.onload = (e) => {
-    //         this.imagesArray6.push(e.target.result);
-    //       };
-
-    //       reader.readAsDataURL(file);
-    //     }
-    //   }
-    // },
     onChange6(event) {
-      const file = event.target.files[0]; // Allow only one file at a time
-      if (this.imagesArray6.length >= 4) {
-        toastr.error("You can only upload up to 4 images.");
-        return;
-      }
+      const files = event.target.files;
+      this.imagesArray6 = [];
 
-      if (file) {
-        const reader = new FileReader();
+      if (files.length > 1) {
+        toastr.error("You can only upload 1 images.");
 
-        reader.onload = (e) => {
-          this.imagesArray6.push(e.target.result);
-        };
+        const limitedFiles = Array.from(files).slice(0, 1);
 
-        reader.readAsDataURL(file);
+        for (let i = 0; i < limitedFiles.length; i++) {
+          const file = limitedFiles[i];
+          const reader = new FileReader();
+
+          reader.onload = (e) => {
+            this.imagesArray6.push(e.target.result);
+          };
+
+          reader.readAsDataURL(file);
+        }
+      } else {
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const reader = new FileReader();
+
+          reader.onload = (e) => {
+            this.imagesArray6.push(e.target.result);
+          };
+
+          reader.readAsDataURL(file);
+        }
       }
     },
-
     removeImage(index) {
       this.imagesArray.splice(index, 1);
       const formData = new FormData();

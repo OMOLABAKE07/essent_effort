@@ -424,48 +424,17 @@ class FlagShipController extends Controller
 						$schoolViewsImages = json_encode($convert_json);
 					}
 				}
-				// if ($request->file('front_view_image')) {
-
-				// 	$check_column = $flagship->front_view_images;
-				// 	$file = $request->file('front_view_image');
-				// 	$arrIndex = $request->arrIndex;
-
-				// 	if (!is_null($check_column)) {
-				// 		$convert_json = json_decode($check_column, true);
-
-				// 		if ($arrIndex >= 0 && $arrIndex < count($convert_json)) {
-				// 			$existingFilePath = "flagship/{$request->school_code}/" . basename($convert_json[$arrIndex]);
-				// 			if (Storage::disk('public')->exists($existingFilePath)) {
-				// 				Storage::disk('public')->delete($existingFilePath);
-				// 			} else {
-				// 				dd('File not found: ' . $existingFilePath);
-				// 			}
-
-				// 			$convert_json[$arrIndex] = uploadAvater(
-				// 				$file,
-				// 				"flagship/{$request->school_code}/",
-				// 				"front_view_" . ($arrIndex + 1),
-				// 				true
-				// 			);
-				// 		}
-
-				// 		$frontViews = json_encode($convert_json);
-				// 	}
-				// }
-
 				if ($request->file('front_view_image')) {
 
 					$check_column = $flagship->front_view_images;
 					$file = $request->file('front_view_image');
-					$arrIndex = $request->arrIndex; 
+					$arrIndex = $request->arrIndex;
 
-					$convert_json = !is_null($check_column) ? json_decode($check_column, true) : [];
-
-					if (count($convert_json) < 4 || ($arrIndex >= 0 && $arrIndex < count($convert_json))) {
+					if (!is_null($check_column)) {
+						$convert_json = json_decode($check_column, true);
 
 						if ($arrIndex >= 0 && $arrIndex < count($convert_json)) {
 							$existingFilePath = "flagship/{$request->school_code}/" . basename($convert_json[$arrIndex]);
-
 							if (Storage::disk('public')->exists($existingFilePath)) {
 								Storage::disk('public')->delete($existingFilePath);
 							} else {
@@ -478,22 +447,11 @@ class FlagShipController extends Controller
 								"front_view_" . ($arrIndex + 1),
 								true
 							);
-						} else {
-							$convert_json[] = uploadAvater(
-								$file,
-								"flagship/{$request->school_code}/",
-								"front_view_" . (count($convert_json) + 1),
-								true
-							);
 						}
 
-						$flagship->front_view_images = json_encode($convert_json);
-						$flagship->save();
-					} else {
-						return response()->json(['error' => 'Maximum of 4 files can be uploaded'], 400);
+						$frontViews = json_encode($convert_json);
 					}
 				}
-
 
 				$data['hostel_facilities_images'] = $hostelFacilitiesImages;
 				$data['facilities_images'] = $facilityImages;
