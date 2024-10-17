@@ -107,18 +107,18 @@
                                             </button>
                                         </div>
                                         <div class="modal-body">
-                                            <table class="table table-striped table-responsive-sm">
+                                            <table class="table table-striped table-border-none table-responsive-sm">
                                                 <tbody>
                                                     <tr v-for="(school, index) in schools" :key="school.school_id">
-                                                        <td style="width: 5%;">@{{index + 1}}</td>
-                                                        <td style="width: 10%;"><img class="img-fluid h-25 w-50" :src="school.school_logo" alt=""></td>
-                                                        <td style="width: 55%;" class="text-left"> @{{ school.school_name }}</td>
-                                                        <td style="width: 20%;">
+                                                        <td style="width: 5%;" class="text-center align-middle">@{{index + 1}}</td>
+                                                        <td style="width: 10%;" class="text-center align-middle"><img class="img-fluid h-25 w-50" :src="school.school_logo" alt=""></td>
+                                                        <td style="width: 55%;" class="text-left align-middle"> @{{ school.school_name }}</td>
+                                                        <td style="width: 20%;" class="text-center align-middle">
                                                             <div class="lga-button">
                                                                 <div class="lga">@{{school.lganame}}</div>
                                                             </div>
                                                         </td>
-                                                        <td style="width: 10%;">
+                                                        <td style="width: 10%;" class="text-center align-middle">
                                                             <a :href="'/flagship/school/' + school.school_id" class="view-table-btn view-table-btn-text">View</a>
                                                         </td>
                                                     </tr>
@@ -222,12 +222,12 @@
                 <div class="row">
                     <div class="col-md-4 col-12">
                         <div class="card border-0 admission-card px-md-3 mb-2">
-                            <img src="/assets/web_assets/img/flagship_img/admission-img.png" alt="" class="mx-auto">
-                            <div>
-                                <h4 class="mt-md-3 text-center">
+                            <img src="/assets/web_assets/img/flagship_img/admission-img.png" alt="">
+                            <div class="text-position">
+                                <h3 class="mt-md-3 bold-heading font-weight-bolder">
                                     Flagshipschool Admission
-                                </h4>
-                                <h6 class="mt-md- text-center">
+                                </h3>
+                                <h6 class="mt-md-3">
                                     Entry into Flagship schools in Ogun state is based on academic performance, assessed
                                     through an entrance examination and a screening test. This is part of the new Flagship
                                     school initiative.
@@ -237,12 +237,12 @@
                     </div>
                     <div class="col-md-4 col-12">
                         <div class="card border-0 admission-card px-md-3 mb-2">
-                            <img src="/assets/web_assets/img/flagship_img/st-teach.png" alt="" class="mx-auto">
-                            <div>
-                                <h4 class="mt-md-3 text-center">
+                            <img src="/assets/web_assets/img/flagship_img/st-teach.png" alt="">
+                            <div class="text-position">
+                                <h3 class="mt-md-3 bold-heading font-weight-bolder">
                                     Teachers & Student Relationship
-                                </h4>
-                                <h6 class="mt-md-3 text-center">
+                                </h3>
+                                <h6 class="mt-md-3">
                                     Expatriate Principal and Vice-Principal manage affairs at the school. Flagship Schools
                                     receive expatriate teachers to mentor learners. Individual guidance for every learner is
                                     central to the curriculum.
@@ -252,12 +252,12 @@
                     </div>
                     <div class="col-md-4 col-12">
                         <div class="card border-0 admission-card px-md-3 mb-2">
-                            <img src="/assets/web_assets/img/flagship_img/safe.png" alt="" class="mx-auto">
-                            <div>
-                                <h4 class="mt-md-3 text-center">
+                            <img src="/assets/web_assets/img/flagship_img/safe.png" alt="">
+                            <div class="text-position">
+                                <h3 class="mt-md-3 bold-heading font-weight-bolder">
                                     Safeguarding
-                                </h4>
-                                <h6 class="mt-md-3 text-center">
+                                </h3>
+                                <h6 class="mt-md-3">
                                     At our flagship schools, we provide a safe, nurturing environment for learning and
                                     development. All staff are responsible for safeguarding, following policies to protect
                                     each child's well-being.

@@ -84,13 +84,14 @@ a {
 .home-flagship {
     background-color: #f8fffb;
     padding-top: 100px;
+	height: 830px;
 }
 
 .home-flagship h1 {
     color: black;
-    font-size: 70.74px;
+    font-size: 75.74px;
     font-family: Poppins;
-    font-weight: 900;
+    font-weight: 700;
     line-height: 97.71px;
 }
 
@@ -130,11 +131,12 @@ a {
 }
 
 .peach-content h4 {
-    color: black;
-    font-size: 36.02px;
-    font-family: Poppins;
-    font-weight: 900;
-    line-height: 63.24px;
+	color: black;
+	font-size: 49.02px;
+	font-family: Poppins;
+	font-weight: 700;
+	line-height: 63.24px;
+	word-wrap: break-word;
 }
 
 .view-sch-btn {
@@ -163,16 +165,16 @@ a {
 }
 
 .school-modal-title {
-    color: black;
-    margin: 0 auto;
-    font-size: 45.26px;
-    font-family: Poppins;
-    font-weight: 700;
+	color: black;
+	font-size: 45.26px;
+	/* font-family: Poppins; */
+	font-weight: 700;
+	word-wrap: break-word
 
 }
 
 .lga-button {
-    width: 100%;
+    width: 70%;
     height: 100%;
     padding-top: 6px;
     padding-bottom: 7px;
@@ -189,8 +191,9 @@ a {
 .lga {
     width: 134px;
     color: white;
-    font-size: 12.39px;
-    font-family: Poppins;
+	text-align: center;
+    font-size: 13.39px;
+    /* font-family: Poppins; */
     font-weight: 700;
     line-height: 15.30px;
     letter-spacing: 1.55px;
@@ -324,17 +327,24 @@ a {
     height: 400px;
     width: 400px;
     object-fit: contain;
+	margin-right: auto;
 }
 
 .admission-card h4 {
-    color: black;
-    font-size: 22.56px;
-    font-family: Poppins;
-    font-weight: 900;
-    line-height: 27.75px;
-    letter-spacing: 1.13px;
+	color: black;
+	font-size: 22.56px;
+	font-family: Poppins;
+	font-weight: 700;
+	line-height: 27.75px;
+	letter-spacing: 1.13px;
+	word-wrap: break-word
 }
-
+.bold-heading{
+	font-size: 22.56px;
+	line-height: 27.75px;
+	letter-spacing: 1.13px;
+	word-wrap: break-word
+}
 .admission-card h6 {
     color: black;
     font-size: 15.47px;
@@ -400,7 +410,9 @@ a {
     font-weight: 500;
     line-height: 23.50px;
 }
-
+.text-position{
+	text-align: left;
+}
 
 /* For mobile devices (min-width: 360px and max-width: 800px) */
 @media only screen and (min-width: 360px) and (max-width: 800px) {
@@ -538,6 +550,7 @@ a {
     .home-flagship {
         /* padding-top: 25%; */
 		margin-top: 13%;
+		height: auto;
     }
 
     .peach-hold {
@@ -552,6 +565,7 @@ a {
     .admission-card img {
         height: 300px;
         width: 300px;
+		margin: 0 auto;
     }
 
     .footer-logo img {
@@ -569,6 +583,9 @@ a {
     .carousel-control-next {
         right: 100px !important;
     }
+	.text-position{
+		text-align: center;
+	}
 }
 
 
@@ -698,6 +715,7 @@ a {
     .home-flagship {
         /* padding-top: 13%; */
 		margin-top: 15%;
+		height: auto;
     }
 
     .peach-hold {
@@ -713,6 +731,7 @@ a {
     .admission-card img {
         height: 200px;
         width: 200px;
+		margin: 0 auto;
     }
 
     .footer-logo img {
@@ -722,4 +741,7 @@ a {
     .modal-lg {
         max-width: 100%;
     }
+	.text-position{
+		text-align: center;
+	}
 }

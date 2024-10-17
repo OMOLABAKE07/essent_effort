@@ -373,6 +373,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/submit_data', [FlagShipController::class, 'submitData'])->name('submit_data');
             Route::post('/change_file', [FlagShipController::class, 'changeFile'])->name('change_file');
             Route::post('/make_enquiry', [FlagShipController::class, 'make_enquiry'])->name('make_enquiry');
+            Route::post('/removeFile', [FlagShipController::class, 'removeFile'])->name('removeFile');
         });
     });
 
@@ -981,7 +982,6 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::get('/get-badge-point', [StudentLessonNoteController::class, 'getBadgePoint'])->name('get-badge-point');
             Route::post('/claim-badge-point', [StudentLessonNoteController::class, 'claimBadgePoint'])->name('claim-badge-point');
             Route::get('/get_subjects', [StudentLessonNoteController::class, 'getSubjects'])->name('get_subjects');
-
         });
         // End of Student Lesson Note route
 
@@ -3056,11 +3056,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::post('/get_form_user_details', [OgunTeachController::class, 'get_form_user_details'])->name('get_form_user_details');
         Route::prefix('admin')->name('admin.')->group(function () {
             Route::prefix('setup')->name('setup.')->group(function () {
-                Route:: get('/', [OgunTeachController::class, 'Setup'])->name('index');
+                Route::get('/', [OgunTeachController::class, 'Setup'])->name('index');
                 Route::post('/create-setup', [OgunTeachController::class, 'CreateBatch'])->name('create-setup');
                 Route::post('/edit-setup/{id}', [OgunTeachController::class, 'UpdateBatch'])->name('edit-setup');
                 Route::post('/get-setup', [OgunTeachController::class, 'GetSetup'])->name('get-setup');
-
             });
 
 
@@ -3084,7 +3083,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             });
         });
         Route::prefix('centre')->name('centre.')->group(function () {
-            Route::get('/', [OgunTeachController::class, 'centre'])->name('centre')->middleware(['permission:ogun_teach.centre.centre', 'ogunteach']);
+            Route::get('/', [OgunTeachController::class, 'centre'])->name('centre'); //->middleware(['permission:ogun_teach.centre.centre', 'ogunteach']);
             Route::get('/get-centre/{lga_id?}', [OgunTeachController::class, 'getCentre'])->name('get_centre');
             Route::post('/update-centre', [OgunTeachController::class, 'updateCentreQuota'])->name('update_centre_quota');
             Route::post('/check-quota/{centre_id}', [OgunTeachController::class, 'checkQuota'])->name('check_quota');

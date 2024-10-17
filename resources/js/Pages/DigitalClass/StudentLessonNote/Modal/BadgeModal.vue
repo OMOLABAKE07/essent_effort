@@ -108,8 +108,6 @@ export default {
         },
 
         getBadgePoint() {
-            console.log(this.week_id);
-
             this.loading = true;
             axios.get('/digital_class/student_lesson_note/get-badge-point',
                 {

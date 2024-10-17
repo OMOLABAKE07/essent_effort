@@ -60,6 +60,7 @@
                 type="number"
                 class="form-control"
                 v-model="form.total_no_of_teacher"
+                disabled
               />
             </div>
           </div>
@@ -72,6 +73,7 @@
                 type="number"
                 class="form-control"
                 v-model="form.total_no_of_students"
+                disabled
               />
             </div>
           </div>
@@ -85,6 +87,7 @@
                 type="number"
                 class="form-control"
                 v-model="form.total_no_of_male"
+                disabled
               />
             </div>
           </div>
@@ -97,6 +100,7 @@
                 type="number"
                 class="form-control"
                 v-model="form.total_no_of_female"
+                disabled
               />
             </div>
           </div>
@@ -117,8 +121,7 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Address</span>
               </div>
-              <textarea v-model="form.address" class="form-control" required>
-              </textarea>
+              <textarea v-model="form.address" class="form-control"> </textarea>
             </div>
           </div>
           <div class="col-md-6 mb-3">
@@ -135,11 +138,7 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Mission</span>
               </div>
-              <textarea
-                v-model="form.school_mission"
-                class="form-control"
-                required
-              >
+              <textarea v-model="form.school_mission" class="form-control">
               </textarea>
             </div>
           </div>
@@ -148,11 +147,7 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Vision</span>
               </div>
-              <textarea
-                v-model="form.school_vision"
-                class="form-control"
-                required
-              >
+              <textarea v-model="form.school_vision" class="form-control">
               </textarea>
             </div>
           </div>
@@ -164,7 +159,6 @@
               <textarea
                 v-model="form.recent_accomplishments"
                 class="form-control"
-                required
               >
               </textarea>
             </div>
@@ -174,11 +168,7 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Development Plan</span>
               </div>
-              <textarea
-                v-model="form.developmental_plan"
-                class="form-control"
-                required
-              >
+              <textarea v-model="form.developmental_plan" class="form-control">
               </textarea>
             </div>
           </div>
@@ -187,11 +177,7 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Safety And Security</span>
               </div>
-              <textarea
-                v-model="form.safety_and_security"
-                class="form-control"
-                required
-              >
+              <textarea v-model="form.safety_and_security" class="form-control">
               </textarea>
             </div>
           </div>
@@ -203,7 +189,6 @@
               <textarea
                 v-model="form.extra_curricular_focus"
                 class="form-control"
-                required
               >
               </textarea>
             </div>
@@ -216,7 +201,6 @@
               <textarea
                 v-model="form.feedback_and_contact"
                 class="form-control"
-                required
               >
               </textarea>
             </div>
@@ -232,7 +216,6 @@
               <textarea
                 v-model="form.teacher_learner_relationship"
                 class="form-control"
-                required
               >
               </textarea>
             </div>
@@ -286,9 +269,7 @@
                     <input
                       type="file"
                       accept="image/*"
-                      @change="
-                        replaceImage6($event, index, 'front_view_images')
-                      "
+                      @change="replaceImage6($event, index)"
                       class="d-none"
                     />
                   </label>
@@ -467,7 +448,7 @@
                     <input
                       type="file"
                       accept="image/*"
-                      @change="replaceImage2($event, index, 'learners_images')"
+                      @change="replaceImage2($event, index)"
                       class="d-none"
                     />
                   </label>
@@ -832,23 +813,137 @@ export default {
     },
     removeImage(index) {
       this.imagesArray.splice(index, 1);
+      const formData = new FormData();
+
+      formData.append("req_coulmn", "hostel_facilities_images");
+      formData.append("arrIndex", index);
+      formData.append("school_id", this.form.school_id);
+      formData.append("school_code", this.form.school_code);
+
+      axios
+        .post(route("flagship.admin.removeFile"), formData)
+        .then((res) => {
+          if (res.data.status) {
+            toastr.success(res.data.message);
+            this.$emit("manage");
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+        })
+        .finally(() => {});
     },
     removeImage2(index) {
       this.imagesArray2.splice(index, 1);
+      const formData = new FormData();
+
+      formData.append("req_coulmn", "learners_images");
+      formData.append("arrIndex", index);
+      formData.append("school_id", this.form.school_id);
+      formData.append("school_code", this.form.school_code);
+
+      axios
+        .post(route("flagship.admin.removeFile"), formData)
+        .then((res) => {
+          if (res.data.status) {
+            toastr.success(res.data.message);
+            this.$emit("manage");
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+        })
+        .finally(() => {});
     },
     removeImage3(index) {
       this.imagesArray3.splice(index, 1);
+      const formData = new FormData();
+
+      formData.append("req_coulmn", "school_views_images");
+      formData.append("arrIndex", index);
+      formData.append("school_id", this.form.school_id);
+      formData.append("school_code", this.form.school_code);
+
+      axios
+        .post(route("flagship.admin.removeFile"), formData)
+        .then((res) => {
+          if (res.data.status) {
+            toastr.success(res.data.message);
+            this.$emit("manage");
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+        })
+        .finally(() => {});
     },
 
     removeImage4(index) {
       this.imagesArray4.splice(index, 1);
+      const formData = new FormData();
+
+      formData.append("req_coulmn", "club_voluntary_images");
+      formData.append("arrIndex", index);
+      formData.append("school_id", this.form.school_id);
+      formData.append("school_code", this.form.school_code);
+
+      axios
+        .post(route("flagship.admin.removeFile"), formData)
+        .then((res) => {
+          if (res.data.status) {
+            toastr.success(res.data.message);
+            this.$emit("manage");
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+        })
+        .finally(() => {});
     },
 
     removeImage5(index) {
       this.imagesArray5.splice(index, 1);
+      const formData = new FormData();
+
+      formData.append("req_coulmn", "facilities_images");
+      formData.append("arrIndex", index);
+      formData.append("school_id", this.form.school_id);
+      formData.append("school_code", this.form.school_code);
+
+      axios
+        .post(route("flagship.admin.removeFile"), formData)
+        .then((res) => {
+          if (res.data.status) {
+            toastr.success(res.data.message);
+            this.$emit("manage");
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+        })
+        .finally(() => {});
     },
     removeImage6(index) {
       this.imagesArray6.splice(index, 1);
+      const formData = new FormData();
+
+      formData.append("req_coulmn", "front_view_images");
+      formData.append("arrIndex", index);
+      formData.append("school_id", this.form.school_id);
+      formData.append("school_code", this.form.school_code);
+
+      axios
+        .post(route("flagship.admin.removeFile"), formData)
+        .then((res) => {
+          if (res.data.status) {
+            toastr.success(res.data.message);
+            this.$emit("manage");
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+        })
+        .finally(() => {});
     },
 
     replaceImage(event, index) {
@@ -901,7 +996,7 @@ export default {
 
         const formData = new FormData();
 
-        formData.append("facilities_image", file);
+        formData.append("learners_image", file);
         formData.append("arrIndex", index);
         formData.append("school_id", this.form.school_id);
         formData.append("school_code", this.form.school_code);
