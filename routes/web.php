@@ -345,7 +345,7 @@ Route::get('/admission-info', [AdmissionController::class, 'admission_info'])->n
 Route::get('/admission-cutt-off-info/{admission_id}', [AdmissionController::class, 'admission_cutt_off_info'])->name('admission_cutt_off_info');
 Route::get('/list_result/{admission_id}/{school_id}', [AdmissionController::class, 'admission_result'])->name('admission_result');
 
-Route::get('/ogun_teach/get-batch-status', [OgunTeachController::class, 'batchStatus'])->name('ogun_teach.get-batch-status');  
+Route::get('/ogun_teach/get-batch-status', [OgunTeachController::class, 'batchStatus'])->name('ogun_teach.get-batch-status');
 
 
 Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active'])->group(function () {
@@ -974,6 +974,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
             // student Analytics
             Route::get('/student-analytics', [StudentLessonNoteController::class, 'studentAnalytics'])->name('student-analytics');
+			Route::get('/student-analytics/leaderboard', [StudentLessonNoteController::class, 'showLeaderboard'])->name('student-analytics-leaderboard');
             Route::get('/get-student-analytics', [StudentLessonNoteController::class, 'getStudentAnalytics'])->name('get-student-analytics');
             Route::get('/get_time_studied', [StudentLessonNoteController::class, 'TimeSpentStudying'])->name('get_time_studied');
             Route::post('/create-badge-point', [StudentLessonNoteController::class, 'createBadgePoint'])->name('create-badge-point');
@@ -3037,7 +3038,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         });
     });
     Route::prefix('ogun_teach')->name('ogun_teach.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
-        Route::get('/get-batch', [OgunTeachController::class, 'getBatch'])->name('get-batch');  
+        Route::get('/get-batch', [OgunTeachController::class, 'getBatch'])->name('get-batch');
         Route::get('/teach', [OgunTeachController::class, 'teach'])->name('teach');
         Route::post('/school_get', [OgunTeachController::class, 'school_get'])->name('school_get');
         Route::post('/teacher_apply', [OgunTeachController::class, 'teach'])->name('teacher_apply');
@@ -3061,8 +3062,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::post('/get-setup', [OgunTeachController::class, 'GetSetup'])->name('get-setup');
 
             });
-                
-            
+
+
             Route::post('/update-data', [OgunTeachController::class, 'adminPpdateData'])->name('update_data');
             Route::post('/get-qualification', [OgunTeachController::class, 'getQualificationForUser'])->name('get-qualification');
             Route::post('/add-qualification', [OgunTeachController::class, 'AdminAddQualification'])->name('add-qualification');

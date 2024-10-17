@@ -1,9 +1,9 @@
 <template>
 	<div>
-		<div class="modal-content px-2" style="background-color: #f5f3f4;">
-			<div class="card">
+		<div class="px-md-5 px-3 pt-lg-5 pt-2" style="background-color: #f5f3f4;">
+			<div class="card mt-md-5 mt-2">
 				<div class="mb-md-2 monthly-top">
-					<h1 class=" pt-md-3">June Top Learner</h1>
+					<h1 class="pt-2 pt-md-3">June Top Learner</h1>
 					<div class="mt-md-4">
 						<div class="row">
 							<div class="col-md-3"></div>
@@ -12,16 +12,16 @@
 									<div class="top-l-name">
 										<h4 class="font-weight-bolder">Seun OmoiyaGhana</h4>
 										<h6>Ijebu-Ode Grammar school</h6>
-										<h5>SSS 3</h5>
+										<h5 class="font-weight-bolder">SSS 3</h5>
 									</div>
-									<div class="d-flex record">
+									<div class="d-flex record mt-md-4">
 										<div>
-											<span>700</span>
 											<h6 class="point-time">Point</h6>
+											<span>700</span>
 										</div>
 										<div>
-											<span>30mins</span>
 											<h6 class="point-time">Time</h6>
+											<span>30mins</span>
 										</div>
 									</div>
 								</div>
@@ -58,7 +58,7 @@
 								</select>
 							</div>
 						</div>
-						<div class="col-lg-4col-md-6 col-12">
+						<div class="col-lg-4 col-md-6 col-12">
 							<div class="input-group">
 								<div class="input-group-prepend">
 									<span class="input-group-text">Week</span>
@@ -76,21 +76,21 @@
 			<div>
 				<div class="row my-4">
 					<div class="col-md-6 col-lg-4 col-12 mb-md-0 mb-4">
-						<div class="card special-cards p-2" style="background-color: #e2f1ea;">
+						<div class="card special-cards py-md-3 px-md-2 px-3 py-2" style="background-color: #e2f1ea;">
 							<div class="row">
 								<div class="col-4 col-sm-4 col-md-4">
 									<img src="/images/student-image.png" alt="" class="rounded-circle">
 								</div>
-								<div class="col-4 col-sm-4 col-md-4">
+								<div class="col-5 col-sm-4 col-md-4">
 									<div class="award-badge">
 
 									</div>
 								</div>
-								<div class="col-4 col-sm-4 col-md-4 font-weight-bolder">
-									SS2
+								<div class="col-3 col-sm-4 col-md-4 font-weight-bolder">
+									<h5 class="font-weight-bolder text-center">SS2</h5>
 								</div>
 							</div>
-							<div class="row">
+							<div class="row mt-2">
 								<div class="col-11">
 									<div>
 										<h3 class="name-crd">
@@ -104,45 +104,42 @@
 								<div class="col-1"></div>
 							</div>
 							<hr style="color: #abbfa7;">
-							<div>
-								<div class="row time-point">
-									<div class="col-md-4 col-6">
-										<p class="font-weight-bolder">
-											Time
-										</p>
-										<p>
-											32Mins
-										</p>
-									</div>
-									<div class="col-md-4 col-6"></div>
-									<div class="col-md-4 col-6">
-										<p class="font-weight-bolder">
+							<div class="time-on">
+								<div>
+									<p class="large-point font-weight-bolder">
+										Time
+									</p>
+									<p class="min-point">
+										32Mins
+									</p>
+								</div>
+								<div>
+									<p class="large-point font-weight-bolder">
 											Point
 										</p>
-										<p>
+										<p class="min-point">
 											597
 										</p>
-									</div>
 								</div>
 							</div>
 						</div>
 					</div>
 					<div class="col-md-6 col-lg-4 col-12 mb-md-0 mb-4">
-						<div class="card special-cards p-2" style="background-color: #d7e3bf">
+						<div class="card special-cards py-md-3 px-md-2 px-3 py-2" style="background-color: #d7e3bf">
 							<div class="row">
 								<div class="col-4 col-sm-4 col-md-4">
 									<img src="/images/student-image.png" alt="" class="rounded-circle">
 								</div>
-								<div class="col-4 col-sm-4 col-md-4">
+								<div class="col-5 col-sm-4 col-md-4">
 									<div class="award-badge">
 
 									</div>
 								</div>
-								<div class="col-4 col-sm-4 col-md-4 font-weight-bolder">
-									SS2
+								<div class="col-3 col-sm-4 col-md-4 font-weight-bolder">
+									<h5 class="font-weight-bolder text-center">SS2</h5>
 								</div>
 							</div>
-							<div class="row">
+							<div class="row mt-2">
 								<div class="col-md-11">
 									<div>
 										<h3 class="name-crd">
@@ -156,45 +153,42 @@
 								<div class="col-md-1"></div>
 							</div>
 							<hr style="color: #abbfa7;">
-							<div>
-								<div class="row time-point">
-									<div class="col-md-4 col-6">
-										<p class="font-weight-bolder">
-											Time
-										</p>
-										<p>
-											32Mins
-										</p>
-									</div>
-									<div class="col-md-4 col-6 d-none d-md-block"></div>
-									<div class="col-md-4 col-6">
-										<p class="font-weight-bolder">
+							<div class="time-on">
+								<div>
+									<p class="large-point font-weight-bolder">
+										Time
+									</p>
+									<p class="min-point">
+										32Mins
+									</p>
+								</div>
+								<div>
+									<p class="large-point font-weight-bolder">
 											Point
 										</p>
-										<p>
+										<p class="min-point">
 											597
 										</p>
-									</div>
 								</div>
 							</div>
 						</div>
 					</div>
 					<div class="col-md-6 col-lg-4 col-12">
-						<div class="card special-cards p-2" style="background-color: #cfcdce;">
+						<div class="card special-cards py-md-3 px-md-2 px-3 py-2" style="background-color: #cfcdce;">
 							<div class="row">
 								<div class="col-4 col-sm-4 col-md-4">
 									<img src="/images/student-image.png" alt="" class="rounded-circle">
 								</div>
-								<div class="col-4 col-sm-4 col-md-4">
+								<div class="col-5 col-sm-4 col-md-4">
 									<div class="award-badge">
 
 									</div>
 								</div>
-								<div class="col-4 col-sm-4 col-md-4 font-weight-bolder">
-									SS2
+								<div class="col-3 col-sm-4 col-md-4 font-weight-bolder">
+									<h5 class="font-weight-bolder text-center">SS2</h5>
 								</div>
 							</div>
-							<div class="row">
+							<div class="row mt-2">
 								<div class="col-md-11">
 									<div>
 										<h3 class="name-crd">
@@ -208,25 +202,22 @@
 								<div class="col-md-1"></div>
 							</div>
 							<hr style="color: #abbfa7;">
-							<div>
-								<div class="row time-point">
-									<div class="col-md-4 col-6">
-										<p class="font-weight-bolder">
-											Time
-										</p>
-										<p>
-											32Mins
-										</p>
-									</div>
-									<div class="col-md-4 col-6 d-none d-md-block"></div>
-									<div class="col-md-4 col-6">
-										<p class="font-weight-bolder">
+							<div class="time-on">
+								<div>
+									<p class="large-point font-weight-bolder">
+										Time
+									</p>
+									<p class="min-point">
+										32Mins
+									</p>
+								</div>
+								<div>
+									<p class="large-point font-weight-bolder">
 											Point
 										</p>
-										<p>
+										<p class="min-point">
 											597
 										</p>
-									</div>
 								</div>
 							</div>
 						</div>
@@ -244,61 +235,60 @@
 				</div>
 				<div class="col-lg-9 col-2"></div>
 			</div>
-			<table class="table table-responsive table-striped">
-				<thead>
-					<tr>
-						<th style="width: 10%;">#</th>
-						<th style="width: 30%;">Name</th>
-						<th style="width: 30%;">School</th>
-						<th style="width: 10%;">Class</th>
-						<th style="width: 5%;">Point</th>
-						<th style="width: 15%;">Time</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr style="border: 1px solid #c9d3b1 ;">
-						<td>1</td>
-						<td>Odetola Iyanu</td>
-						<td>Ijebu-Ode Grammar school</td>
-						<td>SS2</td>
-						<td>590</td>
-						<td>36 Mininutes</td>
-					</tr>
-					<tr style="border: 1px solid #c9d3b1;">
-						<td>2</td>
-						<td>Adewunmi esther</td>
-						<td>Ijebu-Ode Grammar school</td>
-						<td>SS3</td>
-						<td>700</td>
-						<td>30 Mininutes</td>
-					</tr>
-					<tr style="border: 1px solid #c9d3b1;">
-						<td>3</td>
-						<td>Agboola Joseph</td>
-						<td>Ijebu-Ode Grammar school</td>
-						<td>SS1</td>
-						<td>586</td>
-						<td>40 Mininutes</td>
-					</tr>
-					<tr style="border: 1px solid #c9d3b1;">
-						<td>4</td>
-						<td>Odetola Iyanu</td>
-						<td>Ijebu-Ode Grammar school</td>
-						<td>SS2</td>
-						<td>590</td>
-						<td>36 Mininutes</td>
-					</tr>
-				</tbody>
-			</table>
-
-			<div class="modal-footer">
-				<button type="button" class="btn btn-secondary" @click="closeMe">Close</button>
+			<div>
+				<table class="table table-striped table-responsive-sm">
+					<thead>
+						<tr>
+							<th style="width: 10%;">#</th>
+							<th style="width: 30%;">Name</th>
+							<th style="width: 30%;">School</th>
+							<th style="width: 10%;">Class</th>
+							<th style="width: 10%;">Point</th>
+							<th style="width: 10%;">Time</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr style="border: 1px solid #c9d3b1 ;">
+							<td>1</td>
+							<td>Odetola Iyanu</td>
+							<td>Ijebu-Ode Grammar school</td>
+							<td>SS2</td>
+							<td>590</td>
+							<td>36 Mininutes</td>
+						</tr>
+						<tr style="border: 1px solid #c9d3b1;">
+							<td>2</td>
+							<td>Adewunmi esther</td>
+							<td>Ijebu-Ode Grammar school</td>
+							<td>SS3</td>
+							<td>700</td>
+							<td>30 Mininutes</td>
+						</tr>
+						<tr style="border: 1px solid #c9d3b1;">
+							<td>3</td>
+							<td>Agboola Joseph</td>
+							<td>Ijebu-Ode Grammar school</td>
+							<td>SS1</td>
+							<td>586</td>
+							<td>40 Mininutes</td>
+						</tr>
+						<tr style="border: 1px solid #c9d3b1;">
+							<td>4</td>
+							<td>Odetola Iyanu</td>
+							<td>Ijebu-Ode Grammar school</td>
+							<td>SS2</td>
+							<td>590</td>
+							<td>36 Mininutes</td>
+						</tr>
+					</tbody>
+				</table>
 			</div>
 		</div>
 	</div>
 </template>
 <script>
 export default {
+	name: 'LeaderBoardModal',
 	props: {
 		my_modal: Object,
 	},
@@ -339,7 +329,11 @@ export default {
 	padding: 2px;
 	cursor: pointer;
 }
-
+.time-on{
+	display: flex;
+  	justify-content: space-between; /* Ensures the right div moves to the extreme right */
+  	align-items: center;
+}
 .tab.active {
 	background-color: #086914;
 	color: white;
@@ -359,7 +353,14 @@ export default {
 	align-items: center;
 	/* Align circles and text vertically */
 }
-
+.large-point{
+	color: #060a00;
+	font-size: 17px;
+}
+.min-point{
+	font-size: 16px;
+	color: #5e5c5d;
+}
 .circle-green {
 	width: 20px;
 	height: 20px;
@@ -441,7 +442,6 @@ export default {
 .awards {
 	background: url(/images/Award_bg-removebg-preview.png) no-repeat center center;
 	background-size: cover;
-	position: relative;
 }
 
 .top-learner {
@@ -449,6 +449,11 @@ export default {
 	font-size: 25px;
 	font-weight: 600;
 	margin-left: -30px;
+}
+
+th {
+	font-weight: bolder;
+	font-size: 16px;
 }
 
 .student-image {
@@ -467,10 +472,11 @@ export default {
 }
 
 .record {
-	margin-left: 160px;
 	width: 40%;
 }
-
+.record span {
+		font-size: 18px;
+	}
 .table-head {
 	color: #77838F;
 	font-size: 11.82px;
@@ -491,8 +497,8 @@ export default {
 
 .point-time {
 	color: black;
-	font-size: 9.81px;
-	font-weight: 400;
+	font-size: 18px;
+	font-weight: 500;
 	word-wrap: break-word
 }
 
@@ -507,19 +513,28 @@ export default {
 }
 
 .monthly-top {
-	background: url(/images/Award_bg-removebg-preview.png) no-repeat center center;
+	background: url(/images/Award_bg-removebg-preview.png) no-repeat;
 	background-size: cover;
-	position: relative;
+	background-position: top;
+	height: 45vh;
 }
 
 .monthly-top h1 {
 	color: #7bb113;
 	text-align: center;
 	font-weight: 900;
-	font-family: poppins;
-	font-size: 45px;
+	/* font-family: poppins; */
+	font-size: 55px;
 }
-
+.top-l-name , .record{
+	margin-left: 30px;
+}
+.top-l-name h4 {
+	font-size: 30px;
+}
+.top-l-name h6 {
+		font-size: 18px;
+	}
 .top-name-holder {
 	text-align: center;
 }
@@ -530,12 +545,12 @@ export default {
 }
 
 .name-crd {
-	font-size: 15px;
+	font-size: 16px;
 	font-weight: 900;
 }
 
 .special-cards {
-	height: 170px;
+	height: 200px;
 }
 
 .has-search .form-control-feedback {
@@ -564,6 +579,7 @@ export default {
 		background: url(/images/Award_bg-removebg-preview.png) no-repeat;
 		background-size: contain;
 		position: fixed-top;
+		height: auto;
 	}
 
 	.monthly-top h1 {
@@ -575,9 +591,14 @@ export default {
 	}
 
 	.top-l-name {
-		margin-left: 90px;
+		margin-left: 100px;
 	}
-
+	.point-time {
+	color: black;
+	font-size: 14px;
+	font-weight: 500;
+	word-wrap: break-word
+}
 	.top-l-name h4 {
 		font-size: 12px;
 	}
@@ -589,7 +610,8 @@ export default {
 	.top-l-name h5 {
 		font-size: 10px;
 	}
-	.time-point{
+
+	.time-point {
 		margin-left: 50px;
 	}
 
@@ -605,14 +627,17 @@ export default {
 
 
 }
+
 @media (min-width: 801px) and (max-width: 1024px) {
-		.special-cards {
-			height: auto !important;
-		}
-		.monthly-top {
+	.special-cards {
+		height: auto !important;
+	}
+
+	.monthly-top {
 		background: url(/images/Award_bg-removebg-preview.png) no-repeat;
-		background-size: contain;
-		position: fixed-top;
+		background-size: cover;
+		/* position: fixed-top; */
+		height: 25vh;
 	}
 
 	.monthly-top h1 {
@@ -620,32 +645,39 @@ export default {
 		text-align: center;
 		font-weight: 900;
 		font-family: poppins;
-		font-size: 18px;
+		font-size: 28px;
 	}
 
 	.top-l-name {
-		margin-left: 10px;
+		margin-left: 15px;
 	}
 
 	.top-l-name h4 {
-		font-size: 12px;
+		font-size: 20px;
 	}
 
 	.top-l-name h6 {
-		font-size: 8px;
+		font-size: 15px;
 	}
 
 	.top-l-name h5 {
 		font-size: 10px;
 	}
-		.record {
-			margin-left: 10px;
-			width: 70%;
-		}
 
-		.record span {
-			font-size: 15px;
-		}
-
+	.record {
+		margin-left: 10px;
+		width: 70%;
 	}
+
+	.record span {
+		font-size: 15px;
+	}
+	.point-time {
+	color: black;
+	font-size: 18px;
+	font-weight: 500;
+	word-wrap: break-word
+}
+
+}
 </style>

@@ -1285,6 +1285,11 @@ class StudentLessonNoteController extends Controller
         return Inertia::render('DigitalClass/StudentLessonNote/StudentAnalytics');
     }
 
+	public function showLeaderboard()
+{
+    return Inertia::render('DigitalClass/StudentLessonNote/StudentAnalytics/LeaderBoardModal');
+}
+
     public function getStudentAnalytics(Request $request)
     {
         try {
