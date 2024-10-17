@@ -3083,7 +3083,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             });
         });
         Route::prefix('centre')->name('centre.')->group(function () {
-            Route::get('/', [OgunTeachController::class, 'centre'])->name('centre')->middleware(['permission:ogun_teach.centre.centre', 'ogunteach']);
+            Route::get('/', [OgunTeachController::class, 'centre'])->name('centre'); //->middleware(['permission:ogun_teach.centre.centre', 'ogunteach']);
             Route::get('/get-centre/{lga_id?}', [OgunTeachController::class, 'getCentre'])->name('get_centre');
             Route::post('/update-centre', [OgunTeachController::class, 'updateCentreQuota'])->name('update_centre_quota');
             Route::post('/check-quota/{centre_id}', [OgunTeachController::class, 'checkQuota'])->name('check_quota');
