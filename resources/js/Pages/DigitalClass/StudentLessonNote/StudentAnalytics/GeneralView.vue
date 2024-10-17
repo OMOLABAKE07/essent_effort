@@ -1,15 +1,18 @@
 <template>
 	<div>
 		<div class="row">
-			<div class="col-md-7 row">
+			<div class="col-lg-7 col-md-12 col-12 row">
 				<div class="col-md-6 mb-2">
 					<div class="input-group">
 						<div class="input-group-prepend">
-							<span class="input-group-text">Session</span>
+							<span class="input-group-text" v-if="loading == true">
+								<i class="fa fa-spinner fa-pulse fa-1x"></i>
+							</span>
+							<span v-else class="input-group-text">Session</span>
 						</div>
 						<select class="form-control custom-select" v-model="filter.selectedSesTerm">
 							<option value="">-- Select Term --</option>
-							<option v-for="ses_term in sesTermAll" :key="ses_term.id" :value="ses_term.id">
+							<option v-for="ses_term in sesTermAll" :key="ses_term.id" :value="ses_term">
 								{{ ses_term.session_name + " - " + ses_term.term_name }}
 							</option>
 						</select>
@@ -40,7 +43,7 @@
 			<div class="col-md-12">
 				<div class="card">
 					<div class="card-body">
-						<div class="circle-holder mx-5">
+						<div class="circle-holder mx-md-5 ml-0 mr-2">
 							<div class="item">
 								<div class="circle-green mr-2"></div>
 								<p class="text pt-3">High Achiever</p>
@@ -56,46 +59,55 @@
 						</div>
 
 						<div class="row">
-							<div class="col-8">
+							<div class="col-lg-8 col-md-12 col-12">
 								<!-- v-if="!loading" -->
 								<BarChat :chartdata="chartdata" :options="chatoptions" :key="chatComponentKey" />
 
 							</div>
-							<div class="col-md-4 py-md-5">
+							<div class="col-lg-4 col-md-12 col-12 py-md-5">
 								<h6 class="task mb-md-3 font-weight-bolder text center">
 									Task for the Week
 								</h6>
 								<div>
-									<div class="d-flex">
-										<img src="/images/book-new.png" alt="" class="second-lesson-icon">
-										<h5 class="lesson-notes pt-1">Lesson Content</h5>
+									<div class="row">
+										<div class="col-2"></div>
+										<div class="col-8 d-flex">
+											<img src="/images/book-new.png" alt="" class="second-lesson-icon">
+											<h5 class="lesson-notes pt-1">Lesson Content</h5>
+										</div>
+										<div class="col-2"></div>
 									</div>
 									<div class="row mt-md-5 mt-2">
 										<div class="col-5 text-center">
 											<h6 class="total-notes">Total Notes</h6>
-											<span class="note-number">10</span>
+											<span class="note-number">{{ total && total.total_lesson_notes }}</span>
 										</div>
 										<div class="vertical-divider"></div>
 										<div class="col-6 text-center">
 											<h6 class="total-notes">Note Completed</h6>
-											<span class="note-number">5</span>
+											<span class="note-number">{{ total && total.total_lesson_notes_read
+												}}</span>
 										</div>
 									</div>
 								</div>
 								<div class="mt-md-3">
-									<div class="d-flex">
-										<img src="/images/book-new.png" alt="" class="second-lesson-icon">
-										<h5 class="lesson-notes pt-1">Assessment</h5>
+									<div class="row">
+										<div class="col-2"></div>
+										<div class="col-8 d-flex">
+											<img src="/images/book-new.png" alt="" class="second-lesson-icon">
+											<h5 class="lesson-notes pt-1">Assessment</h5>
+										</div>
+										<div class="col-2"></div>
 									</div>
 									<div class="row mt-md-5 mt-2">
 										<div class="col-5 text-center">
 											<h6 class="total-notes">Total Assessment</h6>
-											<span class="note-number">10</span>
+											<span class="note-number">{{ total && total.total_quiz }}</span>
 										</div>
 										<div class="vertical-divider"></div>
 										<div class="col-6 text-center">
 											<h6 class="total-notes">Assessment Completed</h6>
-											<span class="note-number">5</span>
+											<span class="note-number">{{ total && total.total_quiz_taken }}</span>
 										</div>
 									</div>
 								</div>
@@ -120,11 +132,13 @@ export default {
 			filter: {
 				selectedSesTerm: "",
 				weekId: "",
+				term_id:""
 			},
 			loading: false,
 			sesTermAll: "",
 			weeks: "",
-			studentAnalytics:"",
+			studentAnalytics: "",
+			total:"",
 
 			chatComponentKey: 0,
 			chatoptions: {
@@ -196,16 +210,17 @@ export default {
 			axios
 				.get("/digital_class/student_lesson_note/get-student-analytics", {
 					params: {
-						selectedSesTerm: this.filter.selectedSesTerm,
+						selectedSesTerm: this.filter.selectedSesTerm.id,
+						term_id: this.filter.selectedSesTerm.term_id,
 						weekId: this.filter.weekId,
 					}
 				})
 				.then((res) => {
 					this.studentAnalytics = res.data.student_data;
+					this.total = res.data.totals;
 					this.updateChartData();
 				})
 				.catch((err) => {
-					this.$swal("Error", "Error", "error");
 				})
 				.finally(() => {
 					this.loading = false;
@@ -234,9 +249,12 @@ export default {
 				.get(this.route("api.get_session_term"))
 				.then((res) => {
 					this.sesTermAll = res.data.data;
+					const activeSessionTerm = res.data.data.find(element => element.status === "active");
+					if (activeSessionTerm) {
+						this.filter.selectedSesTerm = activeSessionTerm;
+					}
 				})
 				.catch((err) => {
-					this.$swal("Error", "Error", "error");
 				})
 				.finally(() => {
 					this.loading = false;
@@ -274,6 +292,7 @@ export default {
 
 	mounted() {
 		this.filter.selectedSesTerm = this.$page.props.active_session.id;
+		this.filter.term_id = this.$page.props.active_session.term_id;
 		this.filter.weekId = this.$page.props.active_week.week_id;
 		this.getAllTerm();
 		this.loadWeeks();
@@ -281,56 +300,19 @@ export default {
 
 	},
 
-	
+
 };
 </script>
 
 <style scoped>
-.weekly-cards {
-	height: 150px;
-	border: 0.9px dashed black;
-	border-radius: 8px;
-	min-width: 10%;
-	flex-shrink: 0;
-	margin-right: 20px;
-	/* Space between cards */
-}
-.weekly-cards:last-child {
-	margin-right: 0;
-	/* Remove margin from last card */
-}
-
-.overflow-hidden {
-	overflow: hidden;
-}
-.view h6,
-.general h6 {
-	font-size: 15px;
-}
-
-.tab {
-	padding: 2px;
-	cursor: pointer;
-}
-
-.tab.active {
-	background-color: #086914;
-	color: white;
-	padding: 2px;
-	border-radius: 25px;
-}
-
 .circle-holder {
 	display: flex;
-	/* Display the items in a row */
 	justify-content: space-between;
-	/* Space out the items evenly */
 }
 
 .item {
 	display: flex;
 	align-items: center;
-	/* Align circles and text vertically */
 }
 
 .circle-green {
@@ -478,4 +460,21 @@ export default {
 	letter-spacing: 0.66px;
 	padding: 5px 3px;
 }
+
+@media only screen and (min-width: 360px) and (max-width: 800px) {
+	.text {
+		color: #666666;
+		font-size: 10px;
+		font-weight: 400;
+	}
+
+	.total-notes {
+		color: black;
+		font-size: 9px;
+		font-weight: 300;
+		margin: 10px auto;
+	}
+}
+
+@media (min-width: 801px) and (max-width: 1024px) {}
 </style>

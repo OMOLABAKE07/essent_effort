@@ -22,8 +22,13 @@
 											<span>Please register your account below.</span>
 										</h4>
 									</div>
-									<div class="alert alert-danger" v-if="message">
-										<small>{{ message }}</small>
+									<div class="alert alert-danger" v-if="errors.email && errors.email[0]">
+										<small style="font-size: 18px;">You have an existing application. Kindly
+											<inertia-link class="font-weight-bold"
+												style="text-decoration: none; color: #16009d;"
+												:href="route('ogun_teach.login')">Login here
+											</inertia-link></small> <span style="font-size: 18px;">to continue</span>
+
 									</div>
 									<b-form-group id="authLNameInputGroup" label-for="authLNameInput" description="">
 										<b-form-input id="authLNameInput" type="text" v-model="form.lname" required
@@ -106,7 +111,8 @@
 										</span>
 									</b-form-group>
 
-									<b-form-group id="authPasswordConfirmInputGroup" label-for="authPasswordConfirmInput">
+									<b-form-group id="authPasswordConfirmInputGroup"
+										label-for="authPasswordConfirmInput">
 										<b-form-input id="authPasswordConfirmInput" type="password"
 											v-model="form.password_confirmation" required autocomplete="new-password"
 											aria-describedby="authPasswordConfirmInputFeedback"

@@ -84,6 +84,8 @@
 
 <script>
 import Retrievemail from "../partials/retrievemail.vue";
+import toastr from "toastr";
+
 
 export default {
   props: {
@@ -106,10 +108,18 @@ export default {
   methods: {
     submit() {
       this.$inertia.post(route("password.email"), this.form);
+      return toastr.success("We have emailed your password reset link!")
+
     },
   },
 };
 </script>
 
-<style>
+<style scoped>
+#toast-container .toast-success {
+  background-color: #420e5c;
+  /* Green background */
+  color: white;
+  /* White text */
+}
 </style>

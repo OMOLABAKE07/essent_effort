@@ -1,34 +1,19 @@
 <template>
   <div>
-    <VueElementLoading
-      :active="loading"
-      spinner="line-scale"
-      color="var(--primary)"
-    />
+    <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
     <div class="card">
       <div class="card-header-tab card-header">
-        <div
-          class="card-header-title font-size-lg text-capitalize font-weight-normal"
-        >
+        <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
           <i class="header-icon lnr-dice mr-3 text-muted opacity-6"></i>
           Centre Manager
         </div>
         <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
-          <b-dropdown
-            toggle-class="btn-icon btn-icon-only"
-            variant="link"
-            right
-          >
+          <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
             <span slot="button-content">
               <font-awesome-icon icon="th" />
             </span>
             <div>
-              <button
-                type="button"
-                tabindex="0"
-                class="dropdown-item"
-                @click="$bvModal.show('create-centre')"
-              >
+              <button type="button" tabindex="0" class="dropdown-item" @click="$bvModal.show('create-centre')">
                 <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                 <span>Create Centre</span>
               </button>
@@ -54,13 +39,21 @@
 					</div> -->
           <div class="col-md-4">
             <div class="input-group">
-              <input
-                type="text"
-                v-model="filters.search"
-                class="form-control"
-                id=""
-                placeholder="Search by Name"
-              />
+              <div class="input-group-prepend">
+                <span class="input-group-text">Batch</span>
+              </div>
+              <select name="lgas" v-model="filters.batchStatus" @change="allCentres(filters), getAnalytics(filters)"
+                id="" class="form-control custom-select">
+                <option value="">--select--</option>
+                <option v-for="(bat, i) in batchStatus" :key="i" :value="bat.id">
+                  {{ bat.name }}
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="input-group">
+              <input type="text" v-model="filters.search" class="form-control" id="" placeholder="Search by Name" />
               <div class="input-group-append">
                 <button class="btn btn-primary" @click="allCentres(filters)">
                   search
@@ -90,46 +83,27 @@
                 <td>{{ Number(c.quota_used).toLocaleString() }}</td>
                 <td class="">
                   <div class="btn-actions-pane-right actions-icon-btn">
-                    <b-dropdown
-                      toggle-class="btn-icon btn-icon-only"
-                      variant="link"
-                      right
-                    >
+                    <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                       <span slot="button-content">
                         <font-awesome-icon icon="th" />
                       </span>
                       <div>
-                        <button
-                          type="button"
-                          tabindex="0"
-                          class="dropdown-item"
-                          @click="
+                        <button type="button" tabindex="0" class="dropdown-item" @click="
                             current = c;
                             $bvModal.show('edit-centre');
-                          "
-                        >
+                          ">
                           <i class="dropdown-icon lnr-inbox"></i>
                           <span>Edit Centre</span>
                         </button>
                       </div>
                       <div>
-                        <button
-                          type="button"
-                          tabindex="0"
-                          class="dropdown-item"
-                          @click="DeleteCentre(c.id)"
-                        >
+                        <button type="button" tabindex="0" class="dropdown-item" @click="DeleteCentre(c.id)">
                           <i class="dropdown-icon lnr-inbox"></i>
                           <span>Delete Centre</span>
                         </button>
                       </div>
                       <div>
-                        <button
-                          type="button"
-                          tabindex="0"
-                          class="dropdown-item"
-                          @click="downloadCsv(c.id)"
-                        >
+                        <button type="button" tabindex="0" class="dropdown-item" @click="downloadCsv(c.id)">
                           <i class="dropdown-icon lnr-inbox"></i>
                           <span>Download Attendance</span>
                         </button>
@@ -144,20 +118,13 @@
       </div>
       <div class="card-footer">
         <div class="ml-auto">
-          <pagination
-            :links="centre.links"
-            v-on:fetchDataFrom="getNextPage($event)"
-          >
+          <pagination :links="centre.links" v-on:fetchDataFrom="getNextPage($event)">
           </pagination>
         </div>
       </div>
     </div>
     <b-modal id="create-centre" size="lg" hide-footer :title="`Create Centre`">
-      <CreateCentre
-        :my_modal="this.$bvModal"
-        :current="current"
-        @refresh="allCentres(filters)"
-      />
+      <CreateCentre :my_modal="this.$bvModal" :current="current" @refresh="allCentres(filters)" />
     </b-modal>
 
     <b-modal id="edit-centre" size="lg" hide-footer :title="`Edit Centre`">
@@ -216,6 +183,19 @@ export default {
     schools: {},
   }),
   methods: {
+    getBatcheStatus() {
+      this.loading = true;
+      axios
+        .get(this.route("ogun_teach.get-batch"))
+        .then((res) => {
+          this.batchStatus = res.data
+        })
+        .catch((err) => {
+          toastr.error("Unable to fetch status, try again later");
+        })
+        .finally(() => (this.loading = false));
+    },
+
     getLgas() {
       axios
         .get("/api/moest/lgas")
@@ -300,6 +280,8 @@ export default {
   mounted() {
     this.allCentres();
     this.getLgas();
+    this.getBatcheStatus()
+
   },
   layout: (h, page) => h(Main, [page]),
 };

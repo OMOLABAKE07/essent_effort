@@ -1,12 +1,12 @@
 <template>
 	<div>
-		<apexchart type="area" :options="chartOptions" :series="chartSeries" height="350"></apexchart>
+		<apexchart type="area" :options="chartOptions" :series="series" height="350"></apexchart>
 	</div>
 </template>
 
 <script>
 import { defineComponent } from 'vue';
-import VueApexCharts from 'vue-apexcharts'
+import VueApexCharts from 'vue-apexcharts';
 
 export default defineComponent({
 	name: 'AreaChart',
@@ -14,33 +14,28 @@ export default defineComponent({
 		apexchart: VueApexCharts,
 	},
 	props: {
-		chartSeries: {
+		series: {
+			type: Array,
+			required: true,
+		},
+		weekLabels: {
 			type: Array,
 			required: true,
 		},
 		title: {
 			type: String,
-			default: 'Stock Price Movement', // Default title if none is provided
-		},
-		labels: {
-			type: Array,
-			default: () => [], // Default to an empty array
+			default: 'Stock Price Movement',
 		},
 	},
 	computed: {
 		chartOptions() {
 			return {
 				chart: {
+					id: 'area-datetime',
 					type: 'area',
-					stacked: false,
 					height: 350,
 					zoom: {
-						type: 'x',
-						enabled: true,
 						autoScaleYaxis: true,
-					},
-					toolbar: {
-						autoSelected: 'zoom',
 					},
 				},
 				dataLabels: {
@@ -48,40 +43,38 @@ export default defineComponent({
 				},
 				markers: {
 					size: 0,
+					style: 'hollow',
 				},
-				title: {
-					text: this.title,
-					align: 'left',
+				xaxis: {
+					type: 'category',
+					categories: this.weekLabels, // Dynamic week labels
+					labels: {
+						show: true,
+						rotate: -45,
+					},
+					tickAmount: this.weekLabels.length - 1, // Show all ticks for all weeks
+				},
+				yaxis: {
+					labels: {
+						formatter: function (val) {
+							return val.toFixed(2) + ' min'; // Display in minutes with two decimal places
+						},
+					},
+				},
+				tooltip: {
+					y: {
+						formatter: function (val) {
+							return val.toFixed(2) + ' min'; // Tooltip display in minutes
+						},
+					},
 				},
 				fill: {
 					type: 'gradient',
 					gradient: {
 						shadeIntensity: 1,
-						inverseColors: false,
-						opacityFrom: 0.5,
-						opacityTo: 0,
-						stops: [0, 90, 100],
-					},
-				},
-				yaxis: {
-					labels: {
-						formatter: function (val) {
-							return (val / 1000000).toFixed(0);
-						},
-					},
-					title: {
-						text: 'Price',
-					},
-				},
-				xaxis: {
-					type: 'datetime',
-				},
-				tooltip: {
-					shared: false,
-					y: {
-						formatter: function (val) {
-							return (val / 1000000).toFixed(0);
-						},
+						opacityFrom: 0.7,
+						opacityTo: 0.9,
+						stops: [0, 100],
 					},
 				},
 			};

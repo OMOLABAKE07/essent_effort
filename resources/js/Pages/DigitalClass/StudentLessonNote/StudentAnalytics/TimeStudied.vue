@@ -1,16 +1,21 @@
 <template>
 	<div>
-		<div class="card p-2">
+		<div class="card p-4" style="box-shadow: none;">
+		<div class="card p-4">
 			<h3 class="font-weight-bolder py-md-4 mb-md-2">Time Spent Studying</h3>
 			<div class="row">
 				<div class="col-md-4">
 					<div class="input-group">
 						<div class="input-group-prepend">
-							<span class="input-group-text">Session</span>
+							<span class="input-group-text" v-if="timeloading == true">
+								<i class="fa fa-spinner fa-pulse fa-1x"></i>
+							</span>
+							<span v-else class="input-group-text">Session</span>
 						</div>
-						<select class="form-control custom-select">
-							<option value="">2023/2024</option>
-							<option>
+						<select class="form-control custom-select" v-model="filter.selectedSesTerm">
+							<option value="">-- Select Term --</option>
+							<option v-for="ses_term in sesTermAll" :key="ses_term.id" :value="ses_term">
+								{{ ses_term.session_name + " - " + ses_term.term_name }}
 							</option>
 						</select>
 					</div>
@@ -18,8 +23,9 @@
 				<div class="col-md-8"></div>
 			</div>
 			<div>
-				<AreaChart :chartSeries="chartSeries" :title="'Custom Chart Title'" />
+				<AreaChart :series="series" :weekLabels="weekLabels"  :title="'Custom Chart Title'" />
 			</div>
+		</div>
 		</div>
 	</div>
 </template>
@@ -33,16 +39,19 @@ export default {
 	},
 	layout: (h, page) => h(Main, [page]),
 	data() {
-		return{
-			chatComponentKey: 0,
-			series: [70],
+		return {
+			timeloading:false,
 
-			chartSeries: [
-				{
-					name: 'XYZ MOTORS',
-					data: [10, 20, 30],
-				},
-			],
+			filter: {
+				selectedSesTerm: "",
+				// weekId: "",
+				term_id: ""
+			},
+			chatComponentKey: 0,
+			sesTermAll: [],
+			series: [],
+			weekLabels: [],
+			timeStudied:"",
 		}
 	},
 
@@ -50,7 +59,57 @@ export default {
 
 	},
 	methods: {
+		convertTimeToMinutes(timeString) {
+			const [minutes, seconds] = timeString.split(':').map(Number);
+			return (minutes + seconds / 60).toFixed(2); // Convert to total minutes
+		},
 
+		getTimeStudied() {
+			this.timeloading = true;
+			axios
+				.get("/digital_class/student_lesson_note/get_time_studied", {
+					params: {
+						selectedSesTerm: this.filter.selectedSesTerm.id,
+						term_id: this.filter.selectedSesTerm.term_id,
+					}
+				})
+				.then((res) => {
+					this.timeStudied = res.data;
+
+					// Prepare chart data
+					this.weekLabels = this.timeStudied.map(week => week.week_name);
+					this.series = [
+						{
+							name: 'Total Time',
+							data: this.timeStudied.map(week => this.convertTimeToMinutes(week.time)) // Convert time format
+						}
+					];
+
+				})
+				.catch((err) => {
+				})
+				.finally(() => {
+					this.timeloading = false;
+				});
+		},
+
+		getAllTerm() {
+			this.loading = true;
+			axios
+				.get(this.route("api.get_session_term"))
+				.then((res) => {
+					this.sesTermAll = res.data.data;
+					const activeSessionTerm = res.data.data.find(element => element.status === "active");
+					if (activeSessionTerm) {
+						this.filter.selectedSesTerm = activeSessionTerm;
+					}
+				})
+				.catch((err) => {
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
 	},
 	computed: {
 	},
@@ -60,10 +119,20 @@ export default {
 	},
 
 	mounted() {
-
+		this.filter.selectedSesTerm = this.$page.props.active_session.id;
+		this.filter.term_id = this.$page.props.active_session.term_id;
+		// this.filter.weekId = this.$page.props.active_week.week_id;
+		this.getAllTerm()
 	},
 
-	watch: {},
+	watch: {
+		'filter.selectedSesTerm': function () {
+			this.getTimeStudied();
+		},
+		// 'filter.weekId': function () {
+		// 	this.getStudentAnalytics();
+		// },
+	},
 };
 </script>
 
@@ -77,6 +146,7 @@ export default {
 	margin-right: 20px;
 	/* Space between cards */
 }
+
 .weekly-cards:last-child {
 	margin-right: 0;
 	/* Remove margin from last card */
@@ -85,6 +155,7 @@ export default {
 .overflow-hidden {
 	overflow: hidden;
 }
+
 .view h6,
 .general h6 {
 	font-size: 15px;
