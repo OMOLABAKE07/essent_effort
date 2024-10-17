@@ -34,6 +34,7 @@ a {
     margin-left: auto;
 }
 
+
 .home {
     color: black;
     font-size: 21.25px;
@@ -535,7 +536,8 @@ a {
 
     /* Adjust padding and margin */
     .home-flagship {
-        padding-top: 23%;
+        /* padding-top: 25%; */
+		margin-top: 13%;
     }
 
     .peach-hold {
@@ -694,7 +696,8 @@ a {
 
     /* Adjust padding and margin */
     .home-flagship {
-        padding-top: 7%;
+        /* padding-top: 13%; */
+		margin-top: 15%;
     }
 
     .peach-hold {

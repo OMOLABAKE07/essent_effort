@@ -32,8 +32,7 @@
             <a class="navbar-brand mr-auto" href="/flagship">
                 <img src="/assets/web_assets/img/flagship_img/OGSERA-LOGO.png" alt="State-Logo" class="navbar-logo" />
             </a>
-            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav"
-                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse ml-md-2 ml-md-0" id="navbarNav">
@@ -69,7 +68,7 @@
                     <div class="row">
                         <div class="col-md-6 order-sm-2 order-md-1">
                             <h1>Ogun State Flagship Schools</h1>
-                            <h6 class="mt-md-3">Elevating Education Standard, Nuturings Talented Learners</h6>
+                            <h6 class="mt-md-3">Elevating Education Standard, Nuturing Talented Learners</h6>
                             <div class="peach-hold mt-md-3 pt-lg-0 pt-2">
                                 <div class="d-flex flex-wrap align-items-center justify-content-center mx-md-auto">
                                     <div class="flex-grow-1 peach-content mr-lg-5">

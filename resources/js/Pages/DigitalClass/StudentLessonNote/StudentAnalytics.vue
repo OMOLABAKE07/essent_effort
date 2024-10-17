@@ -25,14 +25,14 @@
 			<div>
 				<h4>Weekly Learning Badge</h4>
 			</div>
-			<div class="row card-space">
+			<div class="row">
 				<!-- Chevron Left Control -->
 				<div class="col-1 d-flex align-items-center justify-content-center">
-					<i @click="prevCard" class="fa fa-chevron-left"></i>
+					<i @click="prevCard" class="fa fa-chevron-left text-white control" style="cursor: pointer;"></i>
 				</div>
 
 				<!-- Card Carousel Wrapper -->
-				<div class="col-10 overflow-hidden">
+				<div class="col-md-10 col-9 overflow-hidden">
 					<div class="d-flex gap"
 						:style="`transform: translateX(${currentPosition}px); transition: transform 0.5s ease;`">
 						<div class="card weekly-cards">
@@ -44,94 +44,227 @@
 
 						<div class="card weekly-cards">
 							<div class="card-body">
-								<h5 class="card-title font-weight-bolder">week one</h5>
+								<h5 class="card-title weeks-font font-weight-bolder">Week one</h5>
 								<div class="card-text">
 									<div class="text-center">
 										<img src="/images/gold-diamond.png" width="50%" alt="reward">
 									</div>
 									<h6 class="text-center">
-										500 point
+										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
 									</h6>
+									<div class="text-center back-green">
+										<i class="fa fa-check text-white"></i>
+									</div>
 								</div>
 							</div>
 						</div>
 
 						<div class="card weekly-cards">
 							<div class="card-body">
-								<h5 class="card-title">week two</h5>
-								<p class="card-text">Some quick example text for Card 2.</p>
+								<h5 class="card-title weeks-font">Week two</h5>
+								<div class="card-text">
+									<div class="text-center">
+										<img src="/images/gold-diamond.png" width="50%" alt="reward">
+									</div>
+									<h6 class="text-center">
+										<span style="color:rgba(0, 0, 0, 0.13)">300 point</span>
+									</h6>
+									<div class="text-center back-green">
+										<i class="fa fa-check text-white"></i>
+									</div>
+								</div>
 							</div>
 						</div>
 						<div class="card weekly-cards">
 							<div class="card-body">
-								<h5 class="card-title">week three</h5>
-								<p class="card-text">Some quick example text for Card 2.</p>
+								<h5 class="card-title weeks-font">Week three</h5>
+								<div class="card-text">
+									<div class="text-center">
+										<img src="/images/gold-diamond.png" width="50%" alt="reward">
+									</div>
+									<h6 class="text-center">
+										<span style="color:rgba(0, 0, 0, 0.13)">50 point</span>
+									</h6>
+									<div class="text-center back-green">
+										<span class="claim">claim</span>
+									</div>
+								</div>
 							</div>
 						</div>
 						<div class="card weekly-cards">
 							<div class="card-body">
-								<h5 class="card-title">Card 2</h5>
-								<p class="card-text">Some quick example text for Card 2.</p>
+								<h5 class="card-title weeks-font">Week four</h5>
+								<div class="card-text">
+									<div class="text-center">
+										<img src="/images/silver-diamond.png" width="50%" alt="reward">
+									</div>
+									<h6 class="text-center">
+										<span style="color:rgba(0, 0, 0, 0.13)">50 point</span>
+									</h6>
+									<div class="text-center back-grey">
+										<i class="fa fa-lock"></i>
+									</div>
+								</div>
 							</div>
 						</div>
 						<div class="card weekly-cards">
 							<div class="card-body">
-								<h5 class="card-title">Card 2</h5>
-								<p class="card-text">Some quick example text for Card 2.</p>
+								<h5 class="card-title weeks-font">Week five</h5>
+								<div class="card-text">
+									<div class="text-center">
+										<img src="/images/silver-diamond.png" width="50%" alt="reward">
+									</div>
+									<h6 class="text-center">
+										<span style="color:rgba(0, 0, 0, 0.13)">50 point</span>
+									</h6>
+									<div class="text-center back-grey">
+										<i class="fa fa-lock"></i>
+									</div>
+								</div>
 							</div>
 						</div>
 						<div class="card weekly-cards">
 							<div class="card-body">
-								<h5 class="card-title">Card 2</h5>
-								<p class="card-text">Some quick example text for Card 2.</p>
+								<h5 class="card-title weeks-font">Week six</h5>
+								<div class="card-text">
+									<div class="text-center">
+										<img src="/images/silver-diamond.png" width="50%" alt="reward">
+									</div>
+									<h6 class="text-center">
+										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
+									</h6>
+									<div class="text-center back-grey">
+										<i class="fa fa-lock"></i>
+									</div>
+								</div>
 							</div>
 						</div>
 						<div class="card weekly-cards">
 							<div class="card-body">
-								<h5 class="card-title">Card 2</h5>
-								<p class="card-text">Some quick example text for Card 2.</p>
+								<h5 class="card-title weeks-font">Week seven</h5>
+								<div class="card-text">
+									<div class="text-center">
+										<img src="/images/silver-diamond.png" width="50%" alt="reward">
+									</div>
+									<h6 class="text-center">
+										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
+									</h6>
+									<div class="text-center back-grey">
+										<i class="fa fa-lock"></i>
+									</div>
+								</div>
 							</div>
 						</div>
 						<div class="card weekly-cards">
 							<div class="card-body">
-								<h5 class="card-title">Card 2</h5>
-								<p class="card-text">Some quick example text for Card 2.</p>
+								<h5 class="card-title weeks-font">Week eight</h5>
+								<div class="card-text">
+									<div class="text-center">
+										<img src="/images/silver-diamond.png" width="50%" alt="reward">
+									</div>
+									<h6 class="text-center">
+										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
+									</h6>
+									<div class="text-center back-grey">
+										<i class="fa fa-lock"></i>
+									</div>
+								</div>
 							</div>
 						</div>
 						<div class="card weekly-cards">
 							<div class="card-body">
-								<h5 class="card-title">Card 2</h5>
-								<p class="card-text">Some quick example text for Card 2.</p>
+								<h5 class="card-title weeks-font">Week nine</h5>
+								<div class="card-text">
+									<div class="text-center">
+										<img src="/images/silver-diamond.png" width="50%" alt="reward">
+									</div>
+									<h6 class="text-center">
+										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
+									</h6>
+									<div class="text-center back-grey">
+										<i class="fa fa-lock"></i>
+									</div>
+								</div>
 							</div>
 						</div>
 						<div class="card weekly-cards">
 							<div class="card-body">
-								<h5 class="card-title">Card 2</h5>
-								<p class="card-text">Some quick example text for Card 2.</p>
+								<h5 class="card-title weeks-font">Week ten</h5>
+								<div class="card-text">
+									<div class="text-center">
+										<img src="/images/silver-diamond.png" width="50%" alt="reward">
+									</div>
+									<h6 class="text-center">
+										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
+									</h6>
+									<div class="text-center back-grey">
+										<i class="fa fa-lock"></i>
+									</div>
+								</div>
 							</div>
 						</div>
 						<div class="card weekly-cards">
 							<div class="card-body">
-								<h5 class="card-title">Card 2</h5>
-								<p class="card-text">Some quick example text for Card 2.</p>
+								<h5 class="card-title weeks-font">Week eleven</h5>
+								<div class="card-text">
+									<div class="text-center">
+										<img src="/images/silver-diamond.png" width="50%" alt="reward">
+									</div>
+									<h6 class="text-center">
+										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
+									</h6>
+									<div class="text-center back-grey">
+										<i class="fa fa-lock"></i>
+									</div>
+								</div>
 							</div>
 						</div>
 						<div class="card weekly-cards">
 							<div class="card-body">
-								<h5 class="card-title">Card 2</h5>
-								<p class="card-text">Some quick example text for Card 2.</p>
+								<h5 class="card-title weeks-font">Week twelve</h5>
+								<div class="card-text">
+									<div class="text-center">
+										<img src="/images/silver-diamond.png" width="50%" alt="reward">
+									</div>
+									<h6 class="text-center">
+										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
+									</h6>
+									<div class="text-center back-grey">
+										<i class="fa fa-lock"></i>
+									</div>
+								</div>
 							</div>
 						</div>
 						<div class="card weekly-cards">
 							<div class="card-body">
-								<h5 class="card-title">Card 2</h5>
-								<p class="card-text">Some quick example text for Card 2.</p>
+								<h5 class="card-title weeks-font">Week thirteen</h5>
+								<div class="card-text">
+									<div class="text-center">
+										<img src="/images/silver-diamond.png" width="50%" alt="reward">
+									</div>
+									<h6 class="text-center">
+										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
+									</h6>
+									<div class="text-center back-grey">
+										<i class="fa fa-lock"></i>
+									</div>
+								</div>
 							</div>
 						</div>
 						<div class="card weekly-cards">
 							<div class="card-body">
-								<h5 class="card-title">Card 2</h5>
-								<p class="card-text">Some quick example text for Card 2.</p>
+								<h5 class="card-title weeks-font">Week fourteen</h5>
+								<div class="card-text">
+									<div class="text-center">
+										<img src="/images/silver-diamond.png" width="50%" alt="reward">
+									</div>
+									<h6 class="text-center">
+										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
+									</h6>
+									<div class="text-center back-grey">
+										<i class="fa fa-lock"></i>
+									</div>
+								</div>
 							</div>
 						</div>
 					</div>
@@ -139,7 +272,7 @@
 
 				<!-- Chevron Right Control -->
 				<div class="col-1 d-flex align-items-center justify-content-center">
-					<i @click="nextCard" class="fa fa-chevron-right"></i>
+					<i @click="nextCard" class="fa fa-chevron-right text-white control" style="cursor: pointer;"></i>
 				</div>
 			</div>
 
@@ -153,8 +286,8 @@
 							<h3>Learning Progress</h3>
 						</div>
 						<div class="row">
-							<div class="col-md-6"></div>
-							<div class="col-md-6">
+							<div class="col-lg-6 col-md-12 col-12"></div>
+							<div class="col-lg-6 col-md-12 col-12">
 								<div class="card px-4 py-2">
 									<div class="row">
 										<div class="col-md-6 general text-center p-2 tab"
@@ -171,22 +304,22 @@
 						</div>
 						<div class="content mt-3">
 							<div v-if="tab === 'tab1'" class="div1">
-								<GeneralView/>
+								<GeneralView />
 							</div>
 							<div v-else class="div2">
-								<ViewPerSubject/>
+								<ViewPerSubject />
 							</div>
 						</div>
 					</div>
 				</div>
 			</div>
 			<div class="col-md-5">
-				<LearningLeaderboard/>
+				<LearningLeaderboard />
 			</div>
 		</div>
 		<div class="row">
 			<div class="col-md-7 mt-3">
-				<TimeStudied/>
+				<TimeStudied />
 			</div>
 			<div class="col-md-5">
 
@@ -267,21 +400,52 @@ export default {
 	},
 	methods: {
 		initCarousel() {
-
 			const $ = require('jquery');
 			require('bootstrap');
 			$('#demo').carousel();
 		},
 
+		setVisibleCards() {
+			// Set number of visible cards based on screen size
+			if (window.innerWidth <= 576) {
+				this.visibleCards = 2; // Mobile
+				this.cardWidth = (this.$el.querySelector('.weekly-cards').offsetWidth + 10); // 45% width with 10px margin for mobile
+			} else if (window.innerWidth <= 800) {
+				this.visibleCards = 4; // Tablet
+				this.cardWidth = (this.$el.querySelector('.weekly-cards').offsetWidth + 10); // 25% width with 10px margin for tablet
+			} else {
+				this.visibleCards = 8; // Desktop
+				this.cardWidth = (this.$el.querySelector('.weekly-cards').offsetWidth + 20); // 10% width with 20px margin for large screens
+			}
+
+			this.totalCards = 15; // Total number of cards
+
+			// Calculate maxTranslate to allow scrolling until the last card is fully visible
+			this.maxTranslate = -(this.totalCards - this.visibleCards) * this.cardWidth;
+
+			// Update maxTranslate when the screen size changes
+			window.addEventListener('resize', () => {
+				this.setVisibleCards(); // Recalculate everything on resize
+			});
+		},
+
 		nextCard() {
-			const maxTranslate = -(15 - 8) * this.cardWidth; // Total cards - visible cards
-			if (this.currentPosition > maxTranslate) {
-				this.currentPosition -= this.cardWidth;
+			// Move one card at a time, but ensure you don't go beyond the maxTranslate
+			const newPosition = this.currentPosition - this.cardWidth;
+			if (newPosition >= this.maxTranslate) {
+				this.currentPosition = newPosition;
+			} else {
+				this.currentPosition = this.maxTranslate; // Stop at the last card
 			}
 		},
+
 		prevCard() {
-			if (this.currentPosition < 0) {
-				this.currentPosition += this.cardWidth;
+			// Move one card at a time, but ensure you don't go beyond the start (0 position)
+			const newPosition = this.currentPosition + this.cardWidth;
+			if (newPosition <= 0) {
+				this.currentPosition = newPosition;
+			} else {
+				this.currentPosition = 0; // Stop at the first card
 			}
 		},
 
@@ -296,8 +460,16 @@ export default {
 	mounted() {
 		this.initCarousel();
 		this.$nextTick(() => {
-			this.cardWidth = this.$el.querySelector('.card').offsetWidth + 20; // Adjust for the margin
+			// Dynamically calculate the card width including margin
+			this.cardWidth = this.$el.querySelector('.card').offsetWidth + parseInt(getComputedStyle(this.$el.querySelector('.card')).marginRight);
+			this.setVisibleCards();
 		});
+		// Recalculate visible cards and max translate on resize
+		window.addEventListener('resize', this.setVisibleCards);
+	},
+
+	beforeDestroy() {
+		window.removeEventListener('resize', this.setVisibleCards);
 	},
 
 	watch: {},
@@ -305,18 +477,21 @@ export default {
 </script>
 <style scoped>
 .weekly-cards {
-	height: 150px;
+	height: 160px;
 	border: 0.9px dashed black;
 	border-radius: 8px;
 	min-width: 10%;
 	flex-shrink: 0;
 	margin-right: 20px;
-	/* Space between cards */
 }
 
 .weekly-cards:last-child {
-	margin-right: 0;
-	/* Remove margin from last card */
+	margin-right: 10px;
+}
+
+.weeks-font {
+	font-size: 10px;
+	font-weight: 500;
 }
 
 .overflow-hidden {
@@ -327,6 +502,23 @@ export default {
 	color: #0A6914;
 	font-size: 18px;
 	font-weight: 500;
+}
+
+.back-green {
+	background-color: #0A6914;
+	border-radius: 4.42px;
+	padding: 1.5px;
+}
+
+.back-grey {
+	background-color: #bababa;
+	border-radius: 4.42px;
+	padding: 1.5px;
+	color: #5e6067;
+}
+
+.control {
+	font-size: 20px;
 }
 
 .welcome-text h4 {
@@ -379,38 +571,10 @@ export default {
 	border-radius: 25px;
 }
 
-.circle-holder {
-	display: flex;
-	/* Display the items in a row */
-	justify-content: space-between;
-	/* Space out the items evenly */
-}
-
-.item {
-	display: flex;
-	align-items: center;
-	/* Align circles and text vertically */
-}
-
-.circle-green {
-	width: 20px;
-	height: 20px;
-	border-radius: 50%;
-	background-color: #0A6914;
-}
-
-.circle-yellow {
-	width: 20px;
-	height: 20px;
-	border-radius: 50%;
-	background-color: #E7A722;
-}
-
-.circle-red {
-	width: 20px;
-	height: 20px;
-	border-radius: 50%;
-	background-color: #CA430D;
+.claim {
+	font-size: 12px;
+	color: #E9E2E2;
+	font-weight: 500;
 }
 
 .text {
@@ -419,122 +583,71 @@ export default {
 	font-weight: 500;
 }
 
-.task {
-	color: black;
-	font-size: 13px;
-	font-weight: 500;
-	text-align: center;
-	margin-left: -40px;
+@media only screen and (min-width: 360px) and (max-width: 800px) {
+	.weekly-cards {
+		height: auto;
+		min-width: 45%;
+		margin-right: 10px;
+	}
+
+	.weekly-cards:last-child {
+		margin-right: 0px;
+	}
+
+	.general h6 {
+		font-size: 13px;
+	}
+
+	.tab {
+		padding: 2px;
+		cursor: pointer;
+	}
+
+	.control {
+		font-size: 10px;
+	}
+
+	.tab.active {
+		background-color: #086914;
+		color: white;
+		padding: 2px;
+		border-radius: 25px;
+	}
+
+	.l-progress {
+		color: black;
+		font-size: 14.33px;
+		font-weight: 600
+	}
+
 }
 
-.lesson-note {
-	color: black;
-	font-size: 15px;
-	font-weight: 400;
-}
+@media (min-width: 801px) and (max-width: 1024px) {
+	.weekly-cards {
+		height: auto;
+		min-width: 25%;
+		margin-right: 10px;
+	}
 
-.lesson-notes {
-	color: black;
-	font-size: 13px;
-	font-weight: 400;
-}
+	.view h6,
+	.general h6 {
+		font-size: 15px;
+	}
 
-.total-notes {
-	color: black;
-	font-size: 7px;
-	font-weight: 300;
-	margin: 10px auto;
-}
+	.tab {
+		padding: 2px;
+		cursor: pointer;
+	}
 
-.lesson-icon {
-	width: 30px;
-	height: 30px;
-	object-fit: contain;
-}
+	.control {
+		font-size: 18px;
+	}
 
-.second-lesson-icon {
-	width: 25px;
-	height: 25px;
-	object-fit: contain;
-}
-
-.note-number {
-	color: black;
-	font-size: 16.56px;
-	font-weight: 700;
-}
-
-.vertical-divider {
-	width: 1px;
-	background-color: #eceeef;
-	height: auto;
-}
-
-.awards {
-	background: url(/images/Award_bg-removebg-preview.png) no-repeat center center;
-	background-size: cover;
-	position: relative;
-}
-
-.top-learner {
-	color: black;
-	font-size: 25px;
-	font-weight: 600;
-	margin-left: -30px;
-}
-
-.student-image {
-	position: absolute;
-	left: 56px;
-	bottom: 65px;
-}
-
-.student-image img {
-	width: 50px;
-	height: 50px;
-}
-
-.name-holder {
-	margin-left: -30px !important;
-}
-
-.record {
-	margin-left: 160px;
-	width: 40%;
-}
-
-.table-head {
-	color: #77838F;
-	font-size: 11.82px;
-	font-weight: 500;
-	text-transform: uppercase;
-	letter-spacing: 0.86px;
-	word-wrap: break-word;
-	border: none;
-}
-
-.columns td {
-	color: #393649;
-	font-size: 12.81px;
-	font-weight: 500;
-	letter-spacing: 0.99px;
-	word-wrap: break-word
-}
-
-.point-time {
-	color: black;
-	font-size: 9.81px;
-	font-weight: 400;
-	word-wrap: break-word
-}
-
-.view-button {
-	background: #0A6914;
-	border-radius: 16.42px;
-	color: white;
-	font-size: 15px;
-	font-weight: 700;
-	letter-spacing: 0.66px;
-	padding: 5px 3px;
+	.tab.active {
+		background-color: #086914;
+		color: white;
+		padding: 2px;
+		border-radius: 25px;
+	}
 }
 </style>

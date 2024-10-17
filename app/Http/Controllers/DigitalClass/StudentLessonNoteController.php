@@ -252,7 +252,7 @@ class StudentLessonNoteController extends Controller
             return $lesson_analytics;
         }
     }
-   public function recordVisit(Request $request)
+    public function recordVisit(Request $request)
     {
         $user_id = $request->input('user_id');
         $lesson_note_id = $request->input('lesson_note_id');
@@ -1287,117 +1287,210 @@ class StudentLessonNoteController extends Controller
 
     public function getStudentAnalytics(Request $request)
     {
-        // $subject_code = 'ENG';
-        $weekNumber = $request->weekId;
-        $user_id = '63b854c1-b2f2-4cc4-b2c8-b238daa80a6f'; // The user_id for the student
-        $active_session_term = getActiveSessionTerm();
-        $term_id = $active_session_term->term_id;
+        try {
+            $subject_code = $request->subject_code;
+            $weekNumber = $request->weekId;
+            $user_id = Auth::user()->id;
+            $active_session_term = $request->selectedSesTerm;
+            $term_id = $request->term_id;
+            $registrations = DB::table('registrations')
+                ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term])
+                ->first();
+
+            if ($registrations) {
+                $query = DB::table('scheme_of_works as schm')
+                    ->join('subjects as subj', 'subj.id', '=', 'schm.subject_id')
+                    ->join('class_programmes as cp', 'schm.class_programme_id', '=', 'cp.id')
+                    ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
+                    ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
+                    ->leftJoin('quizzes as qz', 'qz.scheme_of_work_id', '=', 'schm.id')
+                    // ->leftJoin('track_quiz_takens as tq', 'tq.scheme_of_work_id', '=', 'schm.id')
+                    ->leftJoin('track_quiz_takens as tq', function ($join) use ($user_id) {
+                        $join->on('tq.scheme_of_work_id', '=', 'schm.id')
+                            ->where('tq.week_id', '=', null);
+                    })
+                    ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', '=', 'schm.id')
+                    ->leftJoin('reading_lesson_note_modes as rm', function ($join) use ($user_id) {
+                        $join->on('rm.scheme_of_work_id', '=', 'schm.id')
+                            ->where('rm.user_id', '=', $user_id);
+                    })
+                    ->select(
+                        DB::raw('DISTINCT subj.subject_code as subject_name'),
+                        'schm.week_id',
+                        DB::raw('SUM(CASE WHEN tq.id IS NOT NULL THEN 1 ELSE 0 END) as total_quiz_taken'),
+                        DB::raw('SUM(CASE WHEN qz.id IS NOT NULL THEN 1 ELSE 0 END) as total_quiz'),
+                        DB::raw('SUM(CASE WHEN ln.id IS NOT NULL THEN 1 ELSE 0 END) as total_lesson_notes'),
+                        DB::raw('SUM(CASE WHEN rm.id IS NOT NULL THEN 1 ELSE 0 END) as total_lesson_notes_read')
+                    )
+                    ->where('schm.week_id', '=', $weekNumber)
+                    ->where('cs.id', $registrations->class_school_id)
+                    ->where('schm.term_id', $term_id)
+                    ->where(function ($query) use ($user_id) {
+                        $query->where('tq.user_id', '=', $user_id)
+                            ->orWhereNull('tq.user_id'); // Allow rows where there is no matching user in track_quiz_takens
+                    });
+
+                // Optional filter for subject_code
+                if ($subject_code && !empty($subject_code)) {
+                    $query->where('subj.subject_code', $subject_code);
+                }
+
+                // Execute the query
+                $scheme_of_work = $query
+                    ->groupBy('subj.subject_code', 'schm.week_id')
+                    ->get();
+
+                // Initialize totals
+                $totals = [
+                    'total_quiz_taken' => 0,
+                    'total_quiz' => 0,
+                    'total_lesson_notes' => 0,
+                    'total_lesson_notes_read' => 0,
+                ];
+
+                // Calculate totals
+                foreach ($scheme_of_work as $subject) {
+                    $totals['total_quiz_taken'] += $subject->total_quiz_taken;
+                    $totals['total_quiz'] += $subject->total_quiz;
+                    $totals['total_lesson_notes'] += $subject->total_lesson_notes;
+                    $totals['total_lesson_notes_read'] += $subject->total_lesson_notes_read;
+                }
+
+                // Calculate percentages
+                foreach ($scheme_of_work as $subject) {
+                    $subject->percentage_quiz_taken = $totals['total_quiz'] > 0
+                        ? ($subject->total_quiz_taken / $totals['total_quiz']) * 100
+                        : 0;
+
+                    $subject->percentage_lesson_notes_read = $totals['total_lesson_notes'] > 0
+                        ? ($subject->total_lesson_notes_read / $totals['total_lesson_notes']) * 100
+                        : 0;
+
+                    // Calculate total percentage by averaging the two percentages
+                    $subject->total_percentage = round(($subject->percentage_quiz_taken + $subject->percentage_lesson_notes_read) / 2, 1);
+
+                    // Assign dynamic color based on the total percentage
+                    if ($subject->total_percentage >= 70) {
+                        $subject->color = "#0A6914"; // High mark
+                    } elseif ($subject->total_percentage >= 50) {
+                        $subject->color = "RGBA(0,254,0,0.32)"; // Average mark
+                    } else {
+                        $subject->color = "RGBA(55, 18, 66, 0.76)"; // Low mark
+                    }
+                }
+
+                return response()->json([
+                    'student_data' => $scheme_of_work,
+                    'totals' => $totals,
+                ]);
+            }
+        } catch (\Exception $e) {
+            return $e->getMessage();
+        }
+    }
+    public function getSubjects(Request $request)
+    {
+        $user_id = Auth::user()->id;
+        $active_session_term = $request->selectedSesTerm;
+        $term_id = $request->term_id;
         $registrations = DB::table('registrations')
-            ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term->id])
+            ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term])
             ->first();
 
-        $query = DB::table('scheme_of_works as schm')
-            ->join('subjects as subj', 'subj.id', '=', 'schm.subject_id')
-            ->join('class_programmes as cp', 'schm.class_programme_id', '=', 'cp.id')
-            ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
-            ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
-            ->leftJoin('quizzes as qz', 'qz.scheme_of_work_id', '=', 'schm.id')
-            // ->leftJoin('track_quiz_takens as tq', 'tq.scheme_of_work_id', '=', 'schm.id')
-            ->leftJoin('track_quiz_takens as tq', function ($join) use ($user_id) {
-                $join->on('tq.scheme_of_work_id', '=', 'schm.id')
-                    ->where('tq.week_id', '=', null);
-            })
-            ->leftJoin('lesson_notes as ln', 'ln.scheme_of_work_id', '=', 'schm.id')
-            ->leftJoin('reading_lesson_note_modes as rm', function ($join) use ($user_id) {
-                $join->on('rm.scheme_of_work_id', '=', 'schm.id')
-                    ->where('rm.user_id', '=', $user_id);
-            })
-            ->select(
-                DB::raw('DISTINCT subj.subject_code as subject_name'),
-                'schm.week_id',
-                DB::raw('SUM(CASE WHEN tq.id IS NOT NULL THEN 1 ELSE 0 END) as total_quiz_taken'),
-                DB::raw('SUM(CASE WHEN qz.id IS NOT NULL THEN 1 ELSE 0 END) as total_quiz'),
-                DB::raw('SUM(CASE WHEN ln.id IS NOT NULL THEN 1 ELSE 0 END) as total_lesson_notes'),
-                DB::raw('SUM(CASE WHEN rm.id IS NOT NULL THEN 1 ELSE 0 END) as total_lesson_notes_read')
-            )
-            ->where('schm.week_id', '=', $weekNumber)
-            ->where('cs.id', $registrations->class_school_id)
-            ->where('schm.term_id', $term_id)
-            ->where(function ($query) use ($user_id) {
-                $query->where('tq.user_id', '=', $user_id)
-                    ->orWhereNull('tq.user_id'); // Allow rows where there is no matching user in track_quiz_takens
-            });
+        if ($registrations) {
 
-        // Optional filter for subject_code
-        // if ($subject_code && !empty($subject_code)) {
-        //     $query->where('subj.subject_code', $subject_code);
-        // }
-
-        // Execute the query
-        $scheme_of_work = $query
-            ->groupBy('subj.subject_code', 'schm.week_id')
-            ->get();
-
-        // Initialize totals
-        $totals = [
-            'total_quiz_taken' => 0,
-            'total_quiz' => 0,
-            'total_lesson_notes' => 0,
-            'total_lesson_notes_read' => 0,
-        ];
-
-        // Calculate totals
-        foreach ($scheme_of_work as $subject) {
-            $totals['total_quiz_taken'] += $subject->total_quiz_taken;
-            $totals['total_quiz'] += $subject->total_quiz;
-            $totals['total_lesson_notes'] += $subject->total_lesson_notes;
-            $totals['total_lesson_notes_read'] += $subject->total_lesson_notes_read;
+            $subjects = DB::table('scheme_of_works as schm')
+                ->join('subjects as subj', 'subj.id', '=', 'schm.subject_id')
+                ->join('class_programmes as cp', 'schm.class_programme_id', '=', 'cp.id')
+                ->join('class_descriptions as cd', 'cp.id', 'cd.class_programme_id')
+                ->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
+                ->where('cs.id', $registrations->class_school_id)
+                ->where('schm.term_id', $term_id)
+                ->select(
+                   'subj.subject_code as subject_code',
+                'subj.subject_name as subject_name',
+                )
+                ->groupBy('subj.subject_code')
+                ->get();
+            return response()->json($subjects);
         }
-
-        // Calculate percentages
-        foreach ($scheme_of_work as $subject) {
-            $subject->percentage_quiz_taken = $totals['total_quiz'] > 0
-            ? ($subject->total_quiz_taken / $totals['total_quiz']) * 100
-            : 0;
-
-            $subject->percentage_lesson_notes_read = $totals['total_lesson_notes'] > 0
-            ? ($subject->total_lesson_notes_read / $totals['total_lesson_notes']) * 100
-            : 0;
-
-            // Calculate total percentage by averaging the two percentages
-            $subject->total_percentage = round(($subject->percentage_quiz_taken + $subject->percentage_lesson_notes_read) / 2, 1);
-
-            // Assign dynamic color based on the total percentage
-            if ($subject->total_percentage >= 70) {
-                $subject->color = "#0A6914"; // High mark
-            } elseif ($subject->total_percentage >= 50) {
-                $subject->color = "RGBA(0,254,0,0.32)"; // Average mark
-            } else {
-                $subject->color = "RGBA(55, 18, 66, 0.76)"; // Low mark
-            }
-        }
-
-        return response()->json([
-            'student_data' => $scheme_of_work,
-            'totals' => $totals,
-        ]);
     }
 
 
+    // public function TimeSpentStudying(Request $request)
+    // {
+    //     $user_id = Auth::user()->id;
+    //     $active_session_term = $request->selectedSesTerm;
+    //     $term_id = $request->term_id;
+    //     $registrations = DB::table('registrations')
+    //     ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term])
+    //         ->first();
+
+    //     if ($registrations) {
+    //         $totalTime = [];
+    //         $scheme_of_work = DB::table('quiz_time_spents as qts')
+    //             ->leftJoin('quizzes as qz', 'qz.id', '=', 'qts.quiz_id')
+    //             ->join('scheme_of_works as schm', 'schm.id', '=', 'qz.scheme_of_work_id')
+    //             ->join('subjects as subj', 'subj.id', '=', 'schm.subject_id')
+    //             ->join('class_programmes as cp', 'schm.class_programme_id', '=', 'cp.id')
+    //             ->join('class_descriptions as cd', 'cp.id', '=', 'cd.class_programme_id')
+    //             ->join('class_schools as cs', 'cs.class_description_id', '=', 'cd.id')
+    //             ->where('qts.user_id', '=', $user_id)
+    //             ->where('qts.week_id', '=', null)
+    //             ->where('cs.id', '=', $registrations->class_school_id)
+    //             ->where('schm.term_id', '=', $term_id)
+    //             // ->where('schm.week_id', '=', $weekNumber)
+    //             ->select(
+    //                 // 'subj.subject_code as subject_name',
+    //                 'schm.week_id',
+    //                 DB::raw('SUM(qts.minutes) as total_minutes'),
+    //                 DB::raw('SUM(qts.seconds) as total_seconds')
+    //             )
+    //             ->groupBy('qts.week_id')
+    //             ->get();
+
+    //         foreach ($scheme_of_work as $work) {
+    //             $total_seconds = $work->total_seconds;
+    //             $total_minutes = $work->total_minutes;
+
+    //             if ($total_seconds >= 60) {
+    //                 $total_minutes += floor($total_seconds / 60);
+    //                 $total_seconds = $total_seconds % 60;
+    //             }
+
+    //             $total_time = sprintf('%02d:%02d', $total_minutes, $total_seconds);
+
+    //             $totalTime[] = [
+    //                 // 'subject_name' => $work->subject_name,
+    //                 'week_id' => $work->week_id,
+    //                 'total_minutes' => $total_minutes,
+    //                 'total_seconds' => $total_seconds,
+    //                 'time' => $total_time
+    //             ];
+    //         }
+
+
+    //         return response()->json($totalTime);
+    //     }
+    // }
+
     public function TimeSpentStudying(Request $request)
     {
-        $weekNumber = 1;
-        $user_id = '63b854c1-b2f2-4cc4-b2c8-b238daa80a6f';
-        $active_session_term = getActiveSessionTerm();
-        $term_id = $active_session_term->term_id;
-
+        $user_id = Auth::user()->id;
+        $active_session_term = $request->selectedSesTerm;
+        $term_id = $request->term_id;
         $registrations = DB::table('registrations')
-            ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term->id])
+        ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term])
             ->first();
 
+        if ($registrations) {
+            $totalTime = [];
 
-        $totalTime = [];
-        $scheme_of_work = DB::table('quiz_time_spents as qts')
+            // Fetch weeks dynamically from the Week model (assuming the column is 'week_name')
+            $weeks = Week::select('id', 'week_name')->get()->toArray();
+
+            // Query the time spent for quizzes
+            $scheme_of_work = DB::table('quiz_time_spents as qts')
             ->leftJoin('quizzes as qz', 'qz.id', '=', 'qts.quiz_id')
             ->join('scheme_of_works as schm', 'schm.id', '=', 'qz.scheme_of_work_id')
             ->join('subjects as subj', 'subj.id', '=', 'schm.subject_id')
@@ -1405,42 +1498,57 @@ class StudentLessonNoteController extends Controller
             ->join('class_descriptions as cd', 'cp.id', '=', 'cd.class_programme_id')
             ->join('class_schools as cs', 'cs.class_description_id', '=', 'cd.id')
             ->where('qts.user_id', '=', $user_id)
-            ->where('qts.week_id', '=', null)
-            ->where('cs.id', '=', $registrations->class_school_id)
-            ->where('schm.term_id', '=', $term_id)
-            // ->where('schm.week_id', '=', $weekNumber)
-            ->select(
-                // 'subj.subject_code as subject_name',
-                'schm.week_id',
-                DB::raw('SUM(qts.minutes) as total_minutes'),
-                DB::raw('SUM(qts.seconds) as total_seconds')
-            )
-            ->groupBy('schm.week_id')
-            ->get();
+                ->where('cs.id', '=', $registrations->class_school_id)
+                ->where('schm.term_id', '=', $term_id)
+                ->select(
+                    'schm.week_id',
+                    DB::raw('SUM(qts.minutes) as total_minutes'),
+                    DB::raw('SUM(qts.seconds) as total_seconds')
+                )
+                ->groupBy('schm.week_id')
+                ->get();
 
-        foreach ($scheme_of_work as $work) {
-            $total_seconds = $work->total_seconds;
-            $total_minutes = $work->total_minutes;
-
-            if ($total_seconds >= 60) {
-                $total_minutes += floor($total_seconds / 60);
-                $total_seconds = $total_seconds % 60;
+            // Create a map of the results indexed by week_id for easy lookup
+            $scheme_map = [];
+            foreach ($scheme_of_work as $work) {
+                $scheme_map[$work->week_id] = [
+                    'total_minutes' => $work->total_minutes,
+                    'total_seconds' => $work->total_seconds
+                ];
             }
 
-            $total_time = sprintf('%02d:%02d', $total_minutes, $total_seconds);
+            // Loop through each week from the weeks table
+            foreach ($weeks as $week) {
+                $week_id = $week['id'];  // Assuming 'id' is the week identifier
+                $week_name = $week['week_name'];  // Week name column
 
-            $totalTime[] = [
-                // 'subject_name' => $work->subject_name,
-                'week_id' => $work->week_id,
-                'total_minutes' => $total_minutes,
-                'total_seconds' => $total_seconds,
-                'time' => $total_time
-            ];
+                $total_minutes = isset($scheme_map[$week_id]) ? $scheme_map[$week_id]['total_minutes'] : 0;
+                $total_seconds = isset($scheme_map[$week_id]) ? $scheme_map[$week_id]['total_seconds'] : 0;
+
+                // Adjust minutes and seconds if seconds exceed 60
+                if ($total_seconds >= 60) {
+                    $total_minutes += floor($total_seconds / 60);
+                    $total_seconds = $total_seconds % 60;
+                }
+
+                $total_time = sprintf('%02d:%02d', $total_minutes, $total_seconds);
+
+                $totalTime[] = [
+                    'week_id' => $week_id,
+                    'week_name' => $week_name,  // Include the dynamic week name
+                    'total_minutes' => $total_minutes,
+                    'total_seconds' => $total_seconds,
+                    'time' => $total_time
+                ];
+            }
+
+            return response()->json($totalTime);
         }
 
-
-        return response()->json($totalTime);
+        return response()->json([], 404); // Return empty response if no registration found
     }
+
+
 
     public function createBadgePoint(Request $request)
     {
@@ -1607,9 +1715,9 @@ class StudentLessonNoteController extends Controller
     public function claimBadgePoint(Request $request)
     {
         // dd((int) $request->all());
-        $weekNumber = (int) $request->week_id;  // Convert to integer
-        $user_id = Auth::user()->id;  // Get current logged-in user ID
-        $active_session_term = getActiveSessionTerm();  // Get active session and term
+        $weekNumber = (int) $request->week_id;  
+        $user_id = Auth::user()->id;  
+        $active_session_term = getActiveSessionTerm();  
         $term_id = $active_session_term->term_id;
 
         // Fetch registration data
@@ -1629,8 +1737,8 @@ class StudentLessonNoteController extends Controller
                 'session_term_id' => $active_session_term->id
             ])
             ->update([
-                'status' => 'approved',  // Set status to 'approved'
-                'updated_at' => now()  // Update timestamp
+                'status' => 'approved', 
+                'updated_at' => now()  
             ]);
 
         if ($updated) {
