@@ -51,7 +51,7 @@
               />
             </div>
           </div>
-          <!-- <div class="col-md-3 mb-3">
+          <div class="col-md-3 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
                 <span class="input-group-text">Total No. Teacher</span>
@@ -60,6 +60,7 @@
                 type="number"
                 class="form-control"
                 v-model="form.total_no_of_teacher"
+                disabled
               />
             </div>
           </div>
@@ -72,6 +73,7 @@
                 type="number"
                 class="form-control"
                 v-model="form.total_no_of_students"
+                disabled
               />
             </div>
           </div>
@@ -85,6 +87,7 @@
                 type="number"
                 class="form-control"
                 v-model="form.total_no_of_male"
+                disabled
               />
             </div>
           </div>
@@ -97,9 +100,10 @@
                 type="number"
                 class="form-control"
                 v-model="form.total_no_of_female"
+                disabled
               />
             </div>
-          </div> -->
+          </div>
           <div class="col-md-3 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -265,9 +269,7 @@
                     <input
                       type="file"
                       accept="image/*"
-                      @change="
-                        replaceImage6($event, index, 'front_view_images')
-                      "
+                      @change="replaceImage6($event, index)"
                       class="d-none"
                     />
                   </label>
@@ -446,7 +448,7 @@
                     <input
                       type="file"
                       accept="image/*"
-                      @change="replaceImage2($event, index, 'learners_images')"
+                      @change="replaceImage2($event, index)"
                       class="d-none"
                     />
                   </label>
@@ -811,23 +813,137 @@ export default {
     },
     removeImage(index) {
       this.imagesArray.splice(index, 1);
+      const formData = new FormData();
+
+      formData.append("req_coulmn", "hostel_facilities_images");
+      formData.append("arrIndex", index);
+      formData.append("school_id", this.form.school_id);
+      formData.append("school_code", this.form.school_code);
+
+      axios
+        .post(route("flagship.admin.removeFile"), formData)
+        .then((res) => {
+          if (res.data.status) {
+            toastr.success(res.data.message);
+            this.$emit("manage");
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+        })
+        .finally(() => {});
     },
     removeImage2(index) {
       this.imagesArray2.splice(index, 1);
+      const formData = new FormData();
+
+      formData.append("req_coulmn", "learners_images");
+      formData.append("arrIndex", index);
+      formData.append("school_id", this.form.school_id);
+      formData.append("school_code", this.form.school_code);
+
+      axios
+        .post(route("flagship.admin.removeFile"), formData)
+        .then((res) => {
+          if (res.data.status) {
+            toastr.success(res.data.message);
+            this.$emit("manage");
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+        })
+        .finally(() => {});
     },
     removeImage3(index) {
       this.imagesArray3.splice(index, 1);
+      const formData = new FormData();
+
+      formData.append("req_coulmn", "school_views_images");
+      formData.append("arrIndex", index);
+      formData.append("school_id", this.form.school_id);
+      formData.append("school_code", this.form.school_code);
+
+      axios
+        .post(route("flagship.admin.removeFile"), formData)
+        .then((res) => {
+          if (res.data.status) {
+            toastr.success(res.data.message);
+            this.$emit("manage");
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+        })
+        .finally(() => {});
     },
 
     removeImage4(index) {
       this.imagesArray4.splice(index, 1);
+      const formData = new FormData();
+
+      formData.append("req_coulmn", "club_voluntary_images");
+      formData.append("arrIndex", index);
+      formData.append("school_id", this.form.school_id);
+      formData.append("school_code", this.form.school_code);
+
+      axios
+        .post(route("flagship.admin.removeFile"), formData)
+        .then((res) => {
+          if (res.data.status) {
+            toastr.success(res.data.message);
+            this.$emit("manage");
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+        })
+        .finally(() => {});
     },
 
     removeImage5(index) {
       this.imagesArray5.splice(index, 1);
+      const formData = new FormData();
+
+      formData.append("req_coulmn", "facilities_images");
+      formData.append("arrIndex", index);
+      formData.append("school_id", this.form.school_id);
+      formData.append("school_code", this.form.school_code);
+
+      axios
+        .post(route("flagship.admin.removeFile"), formData)
+        .then((res) => {
+          if (res.data.status) {
+            toastr.success(res.data.message);
+            this.$emit("manage");
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+        })
+        .finally(() => {});
     },
     removeImage6(index) {
       this.imagesArray6.splice(index, 1);
+      const formData = new FormData();
+
+      formData.append("req_coulmn", "front_view_images");
+      formData.append("arrIndex", index);
+      formData.append("school_id", this.form.school_id);
+      formData.append("school_code", this.form.school_code);
+
+      axios
+        .post(route("flagship.admin.removeFile"), formData)
+        .then((res) => {
+          if (res.data.status) {
+            toastr.success(res.data.message);
+            this.$emit("manage");
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+        })
+        .finally(() => {});
     },
 
     replaceImage(event, index) {
@@ -880,7 +996,7 @@ export default {
 
         const formData = new FormData();
 
-        formData.append("facilities_image", file);
+        formData.append("learners_image", file);
         formData.append("arrIndex", index);
         formData.append("school_id", this.form.school_id);
         formData.append("school_code", this.form.school_code);

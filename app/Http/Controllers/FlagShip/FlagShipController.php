@@ -42,22 +42,41 @@ class FlagShipController extends Controller
 	public function getFlagShipSchool(Request $request)
 	{
 		try {
-
-
 			$active_session_term = getActiveSessionTerm();
-			$flagshipschools = School::leftJoin('flagship_schools', 'flagship_schools.school_id', 'schools.id')->where('is_model', 'yes')
-				->join('teachers as tch', 'tch.school_id', '=', 'schools.id')
-				->join('students as std', 'std.school_id', '=', 'schools.id')
-				->join('users as u', 'u.id', '=', 'std.user_id')
+
+			$flagshipschools = School::leftJoin('flagship_schools', 'flagship_schools.school_id', 'schools.id')
+				->where('is_model', 'yes')
 				->join('state_lgas as lga', 'lga.id', 'schools.state_lga_id')
+
+				->leftJoin(
+					DB::raw("(SELECT school_id, COUNT(*) as total_teachers 
+									 FROM teachers 
+									 GROUP BY school_id) as teacher_counts"),
+					'teacher_counts.school_id',
+					'=',
+					'schools.id'
+				)
+
+				->leftJoin(
+					DB::raw("(SELECT school_id, 
+											COUNT(*) as total_students, 
+											SUM(CASE WHEN sex = 'male' THEN 1 ELSE 0 END) as total_male_students, 
+											SUM(CASE WHEN sex = 'female' THEN 1 ELSE 0 END) as total_female_students 
+									 FROM users 
+									 JOIN students ON users.id = students.user_id 
+									 GROUP BY school_id) as student_counts"),
+					'student_counts.school_id',
+					'=',
+					'schools.id'
+				)
+
 				->leftJoin('appointments as app', function ($join) use ($active_session_term) {
 					$join->on('app.school_id', '=', 'schools.id')
 						->where('app.session_term_id', '=', $active_session_term->id);
 				})
-				->leftJoin('positions as pos', function ($join) {
-					$join->on('pos.id', '=', 'app.position_id');
-				})
+				->leftJoin('positions as pos', 'pos.id', '=', 'app.position_id')
 				->leftJoin('users as principal', 'principal.id', '=', 'app.user_id')
+
 				->select(
 					'schools.id as school_id',
 					'schools.school_name as school_name',
@@ -85,27 +104,33 @@ class FlagShipController extends Controller
 					'flagship_schools.club_voluntary_images',
 					'flagship_schools.front_view_images',
 					'lga.lganame',
-					DB::raw("COUNT(tch.school_id) as total_no_of_teachers"),
-					DB::raw("COUNT(std.school_id) as total_no_of_students"),
-					DB::raw("SUM(CASE WHEN u.sex = 'male' THEN 1 ELSE 0 END) as total_no_of_male"),
-					DB::raw("SUM(CASE WHEN u.sex = 'female' THEN 1 ELSE 0 END) as total_no_of_female"),
+					DB::raw("COALESCE(total_teachers, 0) as total_no_of_teachers"),
+					DB::raw("COALESCE(total_students, 0) as total_no_of_students"),
+					DB::raw("COALESCE(total_male_students, 0) as total_no_of_male"),
+					DB::raw("COALESCE(total_female_students, 0) as total_no_of_female"),
 					DB::raw("COALESCE(CONCAT(principal.fname, ' ', principal.mname, ' ', principal.lname), app.display_name) as principal_incharge")
 				)
 				->groupBy(
 					'schools.id'
-				)->orderBy('schools.school_name', 'asc');
+				)
+				->orderBy('schools.school_name', 'asc');
 
 			if ($request->has('filters')) {
-				if (!is_null($request->input('filters.search'))) {
-					$flagshipschools = $flagshipschools->where('schools.school_code', 'like', '%' . $request->input('filters.search') . '%')
-						->orwhere('schools.school_name', 'like', '%' . $request->input('filters.search') . '%')
-						->orwhere('schools.school_email', 'like', '%' . $request->input('filters.search') . '%')
-						->orwhere('schools.school_category', 'like', '%' . $request->input('filters.search') . '%');
+				$search = $request->input('filters.search');
+				if (!is_null($search)) {
+					$flagshipschools = $flagshipschools->where(function ($query) use ($search) {
+						$query->where('schools.school_code', 'like', '%' . $search . '%')
+							->orWhere('schools.school_name', 'like', '%' . $search . '%')
+							->orWhere('schools.school_email', 'like', '%' . $search . '%')
+							->orWhere('schools.school_category', 'like', '%' . $search . '%');
+					});
 				}
 			}
+
+
 			return response()->json(['status' => true, 'data' => $flagshipschools->get()], 200);
 		} catch (\Throwable $th) {
-			return $th->getMessage();
+			return response()->json(['status' => false, 'error' => $th->getMessage()], 500);
 		}
 	}
 
@@ -445,6 +470,100 @@ class FlagShipController extends Controller
 			return $th->getMessage();
 		}
 	}
+	public function removeFile(Request $request)
+	{
+		try {
+			$flagship = FlagshipSchool::where('school_id', $request->school_id)->first();
+			$facilityImages = null;
+			$learnersImages = null;
+			$schoolViewsImages = null;
+			$clubVoluntaryImages = null;
+			$hostelFacilitiesImages = null;
+			$frontViews = null;
+			$req_coulmn = $request->req_coulmn;
+
+			if (!is_null($flagship)) {
+				switch ($req_coulmn) {
+					case 'hostel_facilities_images':
+						$check_column = $flagship->hostel_facilities_images;
+						break;
+					case 'facilities_images':
+						$check_column = $flagship->facilities_images;
+						break;
+					case 'learners_images':
+						$check_column = $flagship->learners_images;
+						break;
+					case 'club_voluntary_images':
+						$check_column = $flagship->club_voluntary_images;
+						break;
+					case 'school_views_images':
+						$check_column = $flagship->school_views_images;
+						break;
+					case 'front_view_images':
+						$check_column = $flagship->front_view_images;
+						break;
+					default:
+						return response()->json(['status' => false, 'message' => 'Invalid column specified'], 400);
+				}
+
+				if (!is_null($check_column)) {
+					$convert_json = json_decode($check_column, true);
+					$arrIndex = $request->arrIndex;
+
+					if ($arrIndex >= 0 && $arrIndex < count($convert_json)) {
+						$existingFilePath = "flagship/{$request->school_code}/" . basename($convert_json[$arrIndex]);
+						if (Storage::disk('public')->exists($existingFilePath)) {
+							Storage::disk('public')->delete($existingFilePath);
+							unset($convert_json[$arrIndex]);
+							$convert_json = array_values($convert_json); // re-index array
+
+							// Update the corresponding field
+							switch ($req_coulmn) {
+								case 'hostel_facilities_images':
+									$hostelFacilitiesImages = json_encode($convert_json);
+									$flagship->hostel_facilities_images = $hostelFacilitiesImages;
+									break;
+								case 'facilities_images':
+									$facilityImages = json_encode($convert_json);
+									$flagship->facilities_images = $facilityImages;
+									break;
+								case 'learners_images':
+									$learnersImages = json_encode($convert_json);
+									$flagship->learners_images = $learnersImages;
+									break;
+								case 'club_voluntary_images':
+									$clubVoluntaryImages = json_encode($convert_json);
+									$flagship->club_voluntary_images = $clubVoluntaryImages;
+									break;
+								case 'school_views_images':
+									$schoolViewsImages = json_encode($convert_json);
+									$flagship->school_views_images = $schoolViewsImages;
+									break;
+								case 'front_view_images':
+									$frontViews = json_encode($convert_json);
+									$flagship->front_view_images = $frontViews;
+									break;
+							}
+						} else {
+							return response()->json(['status' => false, 'message' => 'File not found: ' . $existingFilePath], 404);
+						}
+					}
+				}
+
+				// Save the flagship school with updated image fields
+				$flagship->save();
+				$flagship->fresh();
+
+
+				return response()->json(['status' => true, 'message' => 'File removed successfully'], 200);
+			} else {
+				return response()->json(['status' => false, 'message' => 'Flagship school not found'], 404);
+			}
+		} catch (\Throwable $th) {
+			return response()->json(['status' => false, 'message' => $th->getMessage()], 500);
+		}
+	}
+
 
 	public function flagship()
 	{
@@ -506,6 +625,37 @@ class FlagShipController extends Controller
 			$active_session_term = getActiveSessionTerm();
 			$total_students_data = School::leftJoin('flagship_schools', 'flagship_schools.school_id', 'schools.id')
 				->where('is_model', 'yes')
+				->where('schools.id', $school_id)
+
+				->leftJoin(
+					DB::raw("(SELECT school_id, COUNT(*) as total_teachers 
+								 FROM teachers 
+								 GROUP BY school_id) as teacher_counts"),
+					'teacher_counts.school_id',
+					'=',
+					'schools.id'
+				)
+
+				->leftJoin(
+					DB::raw("(SELECT school_id, 
+										COUNT(*) as total_students, 
+										SUM(CASE WHEN sex = 'male' THEN 1 ELSE 0 END) as total_male_students, 
+										SUM(CASE WHEN sex = 'female' THEN 1 ELSE 0 END) as total_female_students 
+								 FROM users 
+								 JOIN students ON users.id = students.user_id 
+								 GROUP BY school_id) as student_counts"),
+					'student_counts.school_id',
+					'=',
+					'schools.id'
+				)
+
+				->leftJoin('appointments as app', function ($join) use ($active_session_term) {
+					$join->on('app.school_id', '=', 'schools.id')
+						->where('app.session_term_id', '=', $active_session_term->id);
+				})
+				->leftJoin('positions as pos', 'pos.id', '=', 'app.position_id')
+				->leftJoin('users as principal', 'principal.id', '=', 'app.user_id')
+
 				->join('state_lgas as lga', 'lga.id', 'schools.state_lga_id')
 				->select(
 					'schools.id as school_id',
@@ -515,17 +665,12 @@ class FlagShipController extends Controller
 					'schools.school_phone as school_phone',
 					'schools.school_category as school_category',
 					'schools.school_logo as school_logo',
-					'flagship_schools.school_address',
+					'schools.address',
 					'flagship_schools.year_founded',
-					'flagship_schools.principal_incharge',
 					'flagship_schools.school_mission',
 					'flagship_schools.school_vision',
 					'flagship_schools.brief_history',
 					'flagship_schools.school_capacity',
-					'flagship_schools.total_no_of_teacher',
-					'flagship_schools.total_no_of_students',
-					'flagship_schools.total_no_of_male',
-					'flagship_schools.total_no_of_female',
 					'flagship_schools.recent_accomplishments',
 					'flagship_schools.developmental_plan',
 					'flagship_schools.safety_and_security',
@@ -537,10 +682,18 @@ class FlagShipController extends Controller
 					'flagship_schools.feedback_and_contact',
 					'flagship_schools.teacher_learner_relationship',
 					'flagship_schools.club_voluntary_images',
+					'flagship_schools.front_view_images',
 					'flagship_schools.id as flagship_id',
-					'lga.lganame'
-				)->orderBy('schools.school_name', 'asc')
-				->where('schools.id', $school_id)
+					'lga.lganame',
+					DB::raw("COALESCE(total_teachers, 0) as total_no_of_teachers"),
+					DB::raw("COALESCE(total_students, 0) as total_no_of_students"),
+					DB::raw("COALESCE(total_male_students, 0) as total_no_of_male"),
+					DB::raw("COALESCE(total_female_students, 0) as total_no_of_female"),
+					DB::raw("COALESCE(CONCAT(principal.fname, ' ', principal.mname, ' ', principal.lname), app.display_name) as principal_incharge")
+				)
+				->groupBy(
+					'schools.id'
+				)
 				->get();
 			if ($total_students_data->isEmpty() || is_null($total_students_data[0]['flagship_id'])) {
 				return view('FlagShip.school', ['error' => 'School Web App Information Yet To Be Uploaded']);
@@ -615,9 +768,39 @@ class FlagShipController extends Controller
 	public function getFlagShipSchoolAnalytics()
 	{
 		try {
+			$active_session_term = getActiveSessionTerm();
+
 
 			$total_students_data = School::leftJoin('flagship_schools', 'flagship_schools.school_id', 'schools.id')
 				->where('is_model', 'yes')
+				->leftJoin(
+					DB::raw("(SELECT school_id, COUNT(*) as total_teachers 
+									 FROM teachers 
+									 GROUP BY school_id) as teacher_counts"),
+					'teacher_counts.school_id',
+					'=',
+					'schools.id'
+				)
+
+				->leftJoin(
+					DB::raw("(SELECT school_id, 
+											COUNT(*) as total_students, 
+											SUM(CASE WHEN sex = 'male' THEN 1 ELSE 0 END) as total_male_students, 
+											SUM(CASE WHEN sex = 'female' THEN 1 ELSE 0 END) as total_female_students 
+									 FROM users 
+									 JOIN students ON users.id = students.user_id 
+									 GROUP BY school_id) as student_counts"),
+					'student_counts.school_id',
+					'=',
+					'schools.id'
+				)
+
+				->leftJoin('appointments as app', function ($join) use ($active_session_term) {
+					$join->on('app.school_id', '=', 'schools.id')
+						->where('app.session_term_id', '=', $active_session_term->id);
+				})
+				->leftJoin('positions as pos', 'pos.id', '=', 'app.position_id')
+				->leftJoin('users as principal', 'principal.id', '=', 'app.user_id')
 				->join('state_lgas as lga', 'lga.id', 'schools.state_lga_id')
 				->select(
 					'schools.id as school_id',
@@ -633,10 +816,6 @@ class FlagShipController extends Controller
 					'flagship_schools.school_vision',
 					'flagship_schools.brief_history',
 					'flagship_schools.school_capacity',
-					'flagship_schools.total_no_of_teacher',
-					'flagship_schools.total_no_of_students',
-					'flagship_schools.total_no_of_male',
-					'flagship_schools.total_no_of_female',
 					'flagship_schools.recent_accomplishments',
 					'flagship_schools.developmental_plan',
 					'flagship_schools.safety_and_security',
@@ -648,7 +827,13 @@ class FlagShipController extends Controller
 					'flagship_schools.feedback_and_contact',
 					'flagship_schools.teacher_learner_relationship',
 					'flagship_schools.club_voluntary_images',
-					'lga.lganame'
+					'flagship_schools.front_view_images',
+					'lga.lganame',
+					DB::raw("COALESCE(total_teachers, 0) as total_no_of_teachers"),
+					DB::raw("COALESCE(total_students, 0) as total_no_of_students"),
+					DB::raw("COALESCE(total_male_students, 0) as total_no_of_male"),
+					DB::raw("COALESCE(total_female_students, 0) as total_no_of_female"),
+					DB::raw("COALESCE(CONCAT(principal.fname, ' ', principal.mname, ' ', principal.lname), app.display_name) as principal_incharge")
 				)->orderBy('schools.school_name', 'asc')
 				->get();
 
