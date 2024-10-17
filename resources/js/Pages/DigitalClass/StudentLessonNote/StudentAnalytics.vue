@@ -28,7 +28,7 @@
 			<div class="row">
 				<!-- Chevron Left Control -->
 				<div class="col-1 d-flex align-items-center justify-content-center">
-					<i @click="prevCard" class="fa fa-chevron-left text-white control"></i>
+					<i @click="prevCard" class="fa fa-chevron-left text-white control" style="cursor: pointer;"></i>
 				</div>
 
 				<!-- Card Carousel Wrapper -->
@@ -272,7 +272,7 @@
 
 				<!-- Chevron Right Control -->
 				<div class="col-1 d-flex align-items-center justify-content-center">
-					<i @click="nextCard" class="fa fa-chevron-right text-white control"></i>
+					<i @click="nextCard" class="fa fa-chevron-right text-white control" style="cursor: pointer;"></i>
 				</div>
 			</div>
 

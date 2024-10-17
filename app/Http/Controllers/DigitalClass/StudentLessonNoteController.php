@@ -1715,9 +1715,9 @@ class StudentLessonNoteController extends Controller
     public function claimBadgePoint(Request $request)
     {
         // dd((int) $request->all());
-        $weekNumber = (int) $request->week_id;  // Convert to integer
-        $user_id = Auth::user()->id;  // Get current logged-in user ID
-        $active_session_term = getActiveSessionTerm();  // Get active session and term
+        $weekNumber = (int) $request->week_id;  
+        $user_id = Auth::user()->id;  
+        $active_session_term = getActiveSessionTerm();  
         $term_id = $active_session_term->term_id;
 
         // Fetch registration data
@@ -1737,8 +1737,8 @@ class StudentLessonNoteController extends Controller
                 'session_term_id' => $active_session_term->id
             ])
             ->update([
-                'status' => 'approved',  // Set status to 'approved'
-                'updated_at' => now()  // Update timestamp
+                'status' => 'approved', 
+                'updated_at' => now()  
             ]);
 
         if ($updated) {

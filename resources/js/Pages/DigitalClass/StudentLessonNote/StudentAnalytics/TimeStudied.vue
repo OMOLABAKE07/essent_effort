@@ -40,18 +40,18 @@ export default {
 	layout: (h, page) => h(Main, [page]),
 	data() {
 		return {
+			timeloading:false,
+
 			filter: {
 				selectedSesTerm: "",
 				// weekId: "",
 				term_id: ""
 			},
 			chatComponentKey: 0,
-			series: [{
-				name: 'Total Time',
-				data: [1.12, 1.5, 1.2, 1.8, 2.0, 2.2, 3.0, 2.5, 2.8, 3.5, 4.0, 3.8, 4.5, 5.0, 5.5], // Replace with your actual data
-			}],
-			// Dynamic week labels
-			weekLabels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8', 'Week 9', 'Week 10', 'Week 11', 'Week 12', 'Week 13', 'Week 14', 'Week 15'], // Dynamically set labels
+			sesTermAll: [],
+			series: [],
+			weekLabels: [],
+			timeStudied:"",
 		}
 	},
 
@@ -59,6 +59,11 @@ export default {
 
 	},
 	methods: {
+		convertTimeToMinutes(timeString) {
+			const [minutes, seconds] = timeString.split(':').map(Number);
+			return (minutes + seconds / 60).toFixed(2); // Convert to total minutes
+		},
+
 		getTimeStudied() {
 			this.timeloading = true;
 			axios
@@ -70,7 +75,15 @@ export default {
 				})
 				.then((res) => {
 					this.timeStudied = res.data;
-					console.log(this.timeStudied);
+
+					// Prepare chart data
+					this.weekLabels = this.timeStudied.map(week => week.week_name);
+					this.series = [
+						{
+							name: 'Total Time',
+							data: this.timeStudied.map(week => this.convertTimeToMinutes(week.time)) // Convert time format
+						}
+					];
 
 				})
 				.catch((err) => {
