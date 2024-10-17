@@ -51,7 +51,7 @@
               />
             </div>
           </div>
-          <div class="col-md-3 mb-3">
+          <!-- <div class="col-md-3 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
                 <span class="input-group-text">Total No. Teacher</span>
@@ -99,7 +99,7 @@
                 v-model="form.total_no_of_female"
               />
             </div>
-          </div>
+          </div> -->
           <div class="col-md-3 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -117,8 +117,7 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Address</span>
               </div>
-              <textarea v-model="form.address" class="form-control" required>
-              </textarea>
+              <textarea v-model="form.address" class="form-control"> </textarea>
             </div>
           </div>
           <div class="col-md-6 mb-3">
@@ -135,11 +134,7 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Mission</span>
               </div>
-              <textarea
-                v-model="form.school_mission"
-                class="form-control"
-                required
-              >
+              <textarea v-model="form.school_mission" class="form-control">
               </textarea>
             </div>
           </div>
@@ -148,11 +143,7 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Vision</span>
               </div>
-              <textarea
-                v-model="form.school_vision"
-                class="form-control"
-                required
-              >
+              <textarea v-model="form.school_vision" class="form-control">
               </textarea>
             </div>
           </div>
@@ -164,7 +155,6 @@
               <textarea
                 v-model="form.recent_accomplishments"
                 class="form-control"
-                required
               >
               </textarea>
             </div>
@@ -174,11 +164,7 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Development Plan</span>
               </div>
-              <textarea
-                v-model="form.developmental_plan"
-                class="form-control"
-                required
-              >
+              <textarea v-model="form.developmental_plan" class="form-control">
               </textarea>
             </div>
           </div>
@@ -187,11 +173,7 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Safety And Security</span>
               </div>
-              <textarea
-                v-model="form.safety_and_security"
-                class="form-control"
-                required
-              >
+              <textarea v-model="form.safety_and_security" class="form-control">
               </textarea>
             </div>
           </div>
@@ -203,7 +185,6 @@
               <textarea
                 v-model="form.extra_curricular_focus"
                 class="form-control"
-                required
               >
               </textarea>
             </div>
@@ -216,7 +197,6 @@
               <textarea
                 v-model="form.feedback_and_contact"
                 class="form-control"
-                required
               >
               </textarea>
             </div>
@@ -232,7 +212,6 @@
               <textarea
                 v-model="form.teacher_learner_relationship"
                 class="form-control"
-                required
               >
               </textarea>
             </div>

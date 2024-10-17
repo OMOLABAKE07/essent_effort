@@ -46,6 +46,9 @@ class FlagShipController extends Controller
 
 			$active_session_term = getActiveSessionTerm();
 			$flagshipschools = School::leftJoin('flagship_schools', 'flagship_schools.school_id', 'schools.id')->where('is_model', 'yes')
+				->join('teachers as tch', 'tch.school_id', '=', 'schools.id')
+				->join('students as std', 'std.school_id', '=', 'schools.id')
+				->join('users as u', 'u.id', '=', 'std.user_id')
 				->join('state_lgas as lga', 'lga.id', 'schools.state_lga_id')
 				->leftJoin('appointments as app', function ($join) use ($active_session_term) {
 					$join->on('app.school_id', '=', 'schools.id')
@@ -69,10 +72,6 @@ class FlagShipController extends Controller
 					'flagship_schools.school_vision',
 					'flagship_schools.brief_history',
 					'flagship_schools.school_capacity',
-					'flagship_schools.total_no_of_students',
-					'flagship_schools.total_no_of_teacher',
-					'flagship_schools.total_no_of_male',
-					'flagship_schools.total_no_of_female',
 					'flagship_schools.recent_accomplishments',
 					'flagship_schools.developmental_plan',
 					'flagship_schools.safety_and_security',
@@ -86,8 +85,15 @@ class FlagShipController extends Controller
 					'flagship_schools.club_voluntary_images',
 					'flagship_schools.front_view_images',
 					'lga.lganame',
+					DB::raw("COUNT(tch.school_id) as total_no_of_teachers"),
+					DB::raw("COUNT(std.school_id) as total_no_of_students"),
+					DB::raw("SUM(CASE WHEN u.sex = 'male' THEN 1 ELSE 0 END) as total_no_of_male"),
+					DB::raw("SUM(CASE WHEN u.sex = 'female' THEN 1 ELSE 0 END) as total_no_of_female"),
 					DB::raw("COALESCE(CONCAT(principal.fname, ' ', principal.mname, ' ', principal.lname), app.display_name) as principal_incharge")
-				);
+				)
+				->groupBy(
+					'schools.id'
+				)->orderBy('schools.school_name', 'asc');
 
 			if ($request->has('filters')) {
 				if (!is_null($request->input('filters.search'))) {
@@ -480,7 +486,7 @@ class FlagShipController extends Controller
 					'flagship_schools.teacher_learner_relationship',
 					'flagship_schools.club_voluntary_images',
 					'lga.lganame'
-				)
+				)->orderBy('schools.school_name', 'asc')
 				->get();
 
 
@@ -533,7 +539,7 @@ class FlagShipController extends Controller
 					'flagship_schools.club_voluntary_images',
 					'flagship_schools.id as flagship_id',
 					'lga.lganame'
-				)
+				)->orderBy('schools.school_name', 'asc')
 				->where('schools.id', $school_id)
 				->get();
 			if ($total_students_data->isEmpty() || is_null($total_students_data[0]['flagship_id'])) {
@@ -643,7 +649,7 @@ class FlagShipController extends Controller
 					'flagship_schools.teacher_learner_relationship',
 					'flagship_schools.club_voluntary_images',
 					'lga.lganame'
-				)
+				)->orderBy('schools.school_name', 'asc')
 				->get();
 
 
