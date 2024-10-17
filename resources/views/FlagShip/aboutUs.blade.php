@@ -97,7 +97,7 @@
         <!-- end of navbar section -->
         <section class="first-about-section">
             <div class="customized-wrapper">
-                <h2 class="about-text">About us</h2>
+                <h1 class="about-text">About us</h1>
                 <div class="abt-para pb-md-5">
                     <p>
                         The Flagship school initiative begun with {{$total_flagship_schools}} flagship schools as model colleges, serving as the first phase with a view to raising the standard of education and encouraging talented learners in public schools in the state.

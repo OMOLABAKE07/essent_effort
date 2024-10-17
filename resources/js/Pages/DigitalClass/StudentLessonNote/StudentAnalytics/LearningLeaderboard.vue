@@ -82,18 +82,17 @@
 								<div class="col-6"></div>
 								<div class="col-lg-5 col-md-12 col-12">
 									<button type="button"
-										class="btn view-button btn-block d-sm-block d-md-inline-block mb-2"
-										@click="$bvModal.show('view_leader_board')">
-										View Leaderboard
+										class="btn view-button btn-block d-sm-block d-md-inline-block mb-2">
+										<a href="LeaderBoardModal.vue">View Leaderboard</a>
 									</button>
 									<!-- Modal -->
-									<div v-if="showModal" class="modal fade show mt-lg-5 pt-md-3 px-md-3" role="dialog"
+									<!-- <div v-if="showModal" class="modal fade show mt-lg-5 pt-md-3 px-md-3" role="dialog"
 										style="display: block; background: rgba(0, 0, 0, 0.5);">
 										<div class="modal-dialog modal-lg" role="document"
 											style="background-color: #f5f3f4;">
 
 										</div>
-									</div>
+									</div> -->
 								</div>
 							</div>
 						</div>
@@ -101,9 +100,6 @@
 				</div>
 			</div>
 		</div>
-		<b-modal id="view_leader_board" size="lg" hide-footer title="LoaderboardModal">
-			<LeaderBoardModal :my_modal="this.$bvModal" />
-		</b-modal>
 	</div>
 </template>
 
@@ -111,22 +107,22 @@
 import LeaderBoardModal from './LeaderBoardModal.vue';
 
 export default {
-	props: {
-		my_modal: Object,
-	},
-	components: {
-		LeaderBoardModal,
-	},
-	data() {
-		return {
-			showModal: false
-		}
-	},
-	methods: {
-		closeModal() {
-			this.showModal = false;
-		}
-	}
+	// props: {
+	// 	my_modal: Object,
+	// },
+	// components: {
+	// 	LeaderBoardModal,
+	// },
+	// data() {
+	// 	return {
+	// 		showModal: false
+	// 	}
+	// },
+	// methods: {
+	// 	closeModal() {
+	// 		this.showModal = false;
+	// 	}
+	// }
 }
 
 </script>
