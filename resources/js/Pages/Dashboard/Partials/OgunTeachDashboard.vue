@@ -1,9 +1,8 @@
 <template>
   <div class="main-card card">
     <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-    <div
-      v-if="(teachqualifications == null || teachqualifications.profile_complete == 'false') ">
-      <form @submit.prevent="updateData" enctype="multipart/form-data" v-if="batchSatus && batchSatus.status == 'active'">
+    <div v-if="(teachqualifications == null || teachqualifications.profile_complete == 'false')">
+      <form @submit.prevent="updateData" enctype="multipart/form-data" v-if="(batchSatus && batchSatus.status == 'active')">
         <div class="card-header">
           <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
             <badge type="button" class="badge badge-pills badge-alternate px-4">
