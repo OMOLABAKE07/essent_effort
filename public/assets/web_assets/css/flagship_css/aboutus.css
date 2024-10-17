@@ -4,11 +4,11 @@
 }
 
 .about-text {
-    color: black;
-    font-size: 45.26px;
-    font-family: Poppins;
-    font-weight: 700;
-    line-height: 58.39px;
+	color: black;
+	font-size: 45.26px;
+	/* font-family: Poppins; */
+	font-weight: 700;
+	line-height: 58.39px;
 }
 
 .abt-para p {
@@ -17,7 +17,6 @@
     font-family: Poppins;
     font-weight: 500;
     line-height: 50.91px;
-    word-wrap: break-word
 }
 
 .vision-card {
@@ -31,7 +30,7 @@
 .vision-text {
     color: black;
     font-size: 28.06px;
-    font-family: Poppins;
+    /* font-family: Poppins; */
     font-weight: 700;
     line-height: 34.52px;
     letter-spacing: 1.40px;
@@ -52,7 +51,7 @@
 
 .policy h1 {
     font-size: 45.26px;
-    font-family: Poppins;
+    /* font-family: Poppins; */
     font-weight: 600;
 }
 
