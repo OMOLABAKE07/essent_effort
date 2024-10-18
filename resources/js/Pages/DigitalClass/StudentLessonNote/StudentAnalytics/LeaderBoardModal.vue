@@ -1,7 +1,7 @@
 <template>
 	<div>
-		<div class="px-md-5 px-3 pt-lg-5 pt-2" style="background-color: #f5f3f4;">
-			<div class="card mt-md-5 mt-2">
+		<div class="px-3 pt-2" style="background-color: #f5f3f4;">
+			<div class="card mt-2">
 				<div class="mb-md-2 monthly-top">
 					<h1 class="pt-2 pt-md-3">June Top Learner</h1>
 					<div class="mt-md-4">
@@ -74,7 +74,7 @@
 				</div>
 			</div>
 			<div>
-				<div class="row my-4">
+				<div class="row my-5">
 					<div class="col-md-6 col-lg-4 col-12 mb-md-0 mb-4">
 						<div class="card special-cards py-md-3 px-md-2 px-3 py-2" style="background-color: #e2f1ea;">
 							<div class="row">
@@ -82,8 +82,8 @@
 									<img src="/images/student-image.png" alt="" class="rounded-circle">
 								</div>
 								<div class="col-5 col-sm-4 col-md-4">
-									<div class="award-badge">
-
+									<div class="award-badge second-award">
+										<h1 class="text-center">2</h1>
 									</div>
 								</div>
 								<div class="col-3 col-sm-4 col-md-4 font-weight-bolder">
@@ -131,8 +131,8 @@
 									<img src="/images/student-image.png" alt="" class="rounded-circle">
 								</div>
 								<div class="col-5 col-sm-4 col-md-4">
-									<div class="award-badge">
-
+									<div class="award-badge first-award">
+										<h1 class="text-center">1</h1>
 									</div>
 								</div>
 								<div class="col-3 col-sm-4 col-md-4 font-weight-bolder">
@@ -180,8 +180,8 @@
 									<img src="/images/student-image.png" alt="" class="rounded-circle">
 								</div>
 								<div class="col-5 col-sm-4 col-md-4">
-									<div class="award-badge">
-
+									<div class="award-badge third-award">
+										<h1 class="text-center">3</h1>
 									</div>
 								</div>
 								<div class="col-3 col-sm-4 col-md-4 font-weight-bolder">
@@ -287,20 +287,65 @@
 	</div>
 </template>
 <script>
+import Main from "@/Layout/Wrappers/baseLayout";
+import PageTitle from "@/Layout/Components/PageTitle";
+import VuePerfectScrollbar from "vue-perfect-scrollbar";
+import VueElementLoading from "vue-element-loading";
+import VueCircle from "vue2-circle-progress";
+import Slick from "vue-slick";
+import Spinner from "vue-spinkit";
+import toastr from "toastr";
+import moment from "moment";
+import Trend from "vuetrend";
+import rate from "vue-rate";
+import "vue-rate/dist/vue-rate.css";
+import Vue from "vue";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import {
+	faTrashAlt,
+	faCheck,
+	faCalendarAlt,
+	faAngleDown,
+	faAngleUp,
+	faTh,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+
+library.add(faTrashAlt, faCheck, faAngleDown, faAngleUp, faTh, faCalendarAlt);
+import JwPagination from "jw-vue-pagination";
+Vue.component("jw-pagination", JwPagination);
 export default {
+	components: {
+		PageTitle,
+		VuePerfectScrollbar,
+		VueElementLoading,
+		VueCircle,
+		Slick,
+		"font-awesome-icon": FontAwesomeIcon,
+		trend: Trend,
+		Spinner,
+	},
+	layout: (h, page) => h(Main, [page]),
 	name: 'LeaderBoardModal',
 	props: {
 		my_modal: Object,
 	},
 	data() {
 		return {
+			heading: "Leaderboard",
+			subheading: "Learning leaderboard",
+			icon: "vsm-icon pe-7s-display1",
+			loading: false,
 			showModal: false
 		}
 	},
+	metaInfo() {
+		return {
+			title: "Learning leaderboard",
+		};
+	},
 	methods: {
-		closeMe() {
-			this.my_modal.hide("view_leader_board");
-		},
+
 	}
 }
 </script>
@@ -407,7 +452,43 @@ export default {
 	font-size: 13px;
 	font-weight: 400;
 }
+.award-badge h1{
+	color: white;
+	font-size: 40px;
+	padding: 5px;
+	font-weight: 900;
+}
+.second-award{
+	background-color: #92979d;
+	border-radius: 50%;
+	width: 70px;
+    height: 70px;
+	display: flex;
+    align-items: center;
+    justify-content: center;
+	margin-top: -35px;
+}
+.first-award{
+	background-color: #bb7d32;
+	border-radius: 50%;
+	width: 70px;
+    height: 70px;
+	display: flex;
+    align-items: center;
+    justify-content: center;
+	margin-top: -35px;
+}
 
+.third-award{
+	background-color: #6875aa;
+	border-radius: 50%;
+	width: 70px;
+    height: 70px;
+	display: flex;
+    align-items: center;
+    justify-content: center;
+	margin-top: -35px;
+}
 .total-notes {
 	color: black;
 	font-size: 7px;
