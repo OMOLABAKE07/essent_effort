@@ -81,18 +81,11 @@
 							<div class="row">
 								<div class="col-6"></div>
 								<div class="col-lg-5 col-md-12 col-12">
-									<button type="button"
-										class="btn view-button btn-block d-sm-block d-md-inline-block mb-2">
-										<a href="LeaderBoardModal.vue">View Leaderboard</a>
-									</button>
-									<!-- Modal -->
-									<!-- <div v-if="showModal" class="modal fade show mt-lg-5 pt-md-3 px-md-3" role="dialog"
-										style="display: block; background: rgba(0, 0, 0, 0.5);">
-										<div class="modal-dialog modal-lg" role="document"
-											style="background-color: #f5f3f4;">
-
-										</div>
-									</div> -->
+									<inertia-link type="button"
+										class="btn view-button btn-block d-sm-block d-md-inline-block mb-2"
+										style="color: white;" :href="route('digital_class.student_lesson_note.student-analytics-leaderboard')">
+										View Leaderboard
+									</inertia-link>
 								</div>
 							</div>
 						</div>
@@ -104,25 +97,10 @@
 </template>
 
 <script>
-import LeaderBoardModal from './LeaderBoardModal.vue';
+// import LeaderBoardModal from './LeaderBoardModal.vue';
 
 export default {
-	// props: {
-	// 	my_modal: Object,
-	// },
-	// components: {
-	// 	LeaderBoardModal,
-	// },
-	// data() {
-	// 	return {
-	// 		showModal: false
-	// 	}
-	// },
-	// methods: {
-	// 	closeModal() {
-	// 		this.showModal = false;
-	// 	}
-	// }
+
 }
 
 </script>
@@ -318,11 +296,14 @@ export default {
 .view-button {
 	background: #0A6914;
 	border-radius: 16.42px;
-	color: white;
 	font-size: 15px;
 	font-weight: 700;
 	letter-spacing: 0.66px;
 	padding: 5px 3px;
+}
+
+.white-text {
+	color: white;
 }
 
 .monthly-top {
@@ -335,7 +316,7 @@ export default {
 	color: #7bb113;
 	text-align: center;
 	font-weight: 900;
-	font-family: poppins;
+	/* font-family: poppins; */
 	font-size: 45px;
 }
 

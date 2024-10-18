@@ -554,8 +554,9 @@ class OgunTeachController extends Controller
 	{
 
 		$teach_qualifications =  TeachQualification:: join('ogun_teach_batches as bat', 'teach_qualifications.batch_id', 'bat.id')
+		->leftJoin('teach_screening_centres as otb','otb.user_id', 'teach_qualifications.user_id' )
 		->where('bat.is_current', 'yes')
-			->where('user_id', Auth::user()->id)->first();
+			->where('teach_qualifications.user_id', Auth::user()->id)->first();
 		return response()->json(['teach_qualifications' => $teach_qualifications, 'message' => 'All Data'], 200);
 		// return $teach_qualifications;
 	}
