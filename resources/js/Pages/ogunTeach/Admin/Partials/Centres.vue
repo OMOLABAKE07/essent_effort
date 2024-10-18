@@ -45,8 +45,8 @@
               <select name="lgas" v-model="filters.batchStatus" @change="allCentres(filters), getAnalytics(filters)"
                 id="" class="form-control custom-select">
                 <option value="">--select--</option>
-                <option v-for="(bat, i) in batchStatus" :key="i" :value="bat.id">
-                  {{ bat.name }}
+                <option v-for="(bat, i) in batchStatus && batchStatus" :key="i" :value="bat.id">
+                  {{ bat && bat.name }}
                 </option>
               </select>
             </div>
@@ -181,6 +181,7 @@ export default {
     analytics: {},
     setUserId: "",
     schools: {},
+    batchStatus:""
   }),
   methods: {
     getBatcheStatus() {
