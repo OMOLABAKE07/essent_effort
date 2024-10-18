@@ -74,8 +74,8 @@
 				</div>
 			</div>
 			<div>
-				<div class="row my-5">
-					<div class="col-md-6 col-lg-4 col-12 mb-md-0 mb-4">
+				<div class="row mt-5 mb-3">
+					<div class="col-md-6 col-lg-4 col-12 mb-md-0 mb-4 mt-md-0 mt-3 order-2 order-lg-1 order-md-2">
 						<div class="card special-cards py-md-3 px-md-2 px-3 py-2" style="background-color: #e2f1ea;">
 							<div class="row">
 								<div class="col-4 col-sm-4 col-md-4">
@@ -124,7 +124,7 @@
 							</div>
 						</div>
 					</div>
-					<div class="col-md-6 col-lg-4 col-12 mb-md-0 mb-4">
+					<div class="col-md-6 col-lg-4 col-12 mb-md-0 mb-4  mt-md-0 mt-3 order-1 order-lg-2 order-md-1">
 						<div class="card special-cards py-md-3 px-md-2 px-3 py-2" style="background-color: #d7e3bf">
 							<div class="row">
 								<div class="col-4 col-sm-4 col-md-4">
@@ -173,7 +173,7 @@
 							</div>
 						</div>
 					</div>
-					<div class="col-md-6 col-lg-4 col-12">
+					<div class="col-md-6 col-lg-4 col-12 mt-md-0 mt-3 mt-md-0 mt-3 order-3 order-lg-3 order-md-3">
 						<div class="card special-cards py-md-3 px-md-2 px-3 py-2" style="background-color: #cfcdce;">
 							<div class="row">
 								<div class="col-4 col-sm-4 col-md-4">
@@ -704,7 +704,43 @@ th {
 	.record span {
 		font-size: 15px;
 	}
+	.award-badge h1{
+	color: white;
+	font-size: 30px;
+	padding: 5px;
+	font-weight: 900;
+}
+.second-award{
+	background-color: #92979d;
+	border-radius: 50%;
+	width: 50px;
+    height: 50px;
+	display: flex;
+    align-items: center;
+    justify-content: center;
+	margin-top: -25px;
+}
+.first-award{
+	background-color: #bb7d32;
+	border-radius: 50%;
+	width: 50px;
+    height: 50px;
+	display: flex;
+    align-items: center;
+    justify-content: center;
+	margin-top: -25px;
+}
 
+.third-award{
+	background-color: #6875aa;
+	border-radius: 50%;
+	width: 50px;
+    height: 50px;
+	display: flex;
+    align-items: center;
+    justify-content: center;
+	margin-top: -25px;
+}
 
 
 }
