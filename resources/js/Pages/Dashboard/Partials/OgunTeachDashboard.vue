@@ -326,9 +326,11 @@
               Print Form
             </button>
             <!-- v-if="$page.props.auth.user.centre && $page.props.auth.user.centre.sit_no != null" -->
-            <button class="btn btn-secondary mr-3" @click="redirect1()">
-              View Slip
-            </button>
+             <templte v-if="teachqualifications.centre_id" >
+               <button class="btn btn-secondary mr-3" @click="redirect1()">
+                 View Slip
+               </button>
+             </templte>
             <template  v-if="batchSatus && batchSatus.status == 'active'">
               <inertia-link href="/ogun_teach/centre" class="btn btn-alternate" @click="redirect1()" type="button">
                 Screening Test Centres
