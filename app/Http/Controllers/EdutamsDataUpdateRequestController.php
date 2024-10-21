@@ -132,11 +132,11 @@ class EdutamsDataUpdateRequestController extends Controller
 			}
 			$updateUserRecord = User::with('student')->where('userid', $post_data->userid)->first();
 
-			if (!is_null($post_data->fname)) {
+			if (!empty($post_data->fname)) {
 				$updateUserRecord->fname = $post_data->fname;
 			}
 
-			if (!is_null($post_data->lname)) {
+			if (!empty($post_data->lname)) {
 				$updateUserRecord->lname = $post_data->lname;
 			}
 
@@ -414,25 +414,25 @@ class EdutamsDataUpdateRequestController extends Controller
 		}
 
 		if ($check->data_update_field == 'surname') {
-			$data->lname = $request->data["lname"] ?? $data->lname;
+			$data->lname = $request->data["lname"];
 		} elseif ($check->data_update_field == 'first_name') {
-			$data->fname = $request->data["fname"] ?? $data->fname;
+			$data->fname = $request->data["fname"];
 		} elseif ($check->data_update_field == 'middle_name') {
-			$data->mname = $request->data["mname"] ?? $data->mname;
+			$data->mname = $request->data["mname"];
 		} elseif ($check->data_update_field == 'date_of_birth') {
-			$data->dob = $request->data["dob"] ?? $data->dob;
+			$data->dob = $request->data["dob"];
 		} elseif ($check->data_update_field == 'address') {
-			$data->address = $request->data["address"] ?? $data->address;
+			$data->address = $request->data["address"];
 		} elseif ($check->data_update_field == 'religion') {
-			$data->religion = $request->data["religion"] ?? $data->religion;
+			$data->religion = $request->data["religion"];
 		} elseif ($check->data_update_field == 'state_of_origin' || $check->data_update_field == 'lga_of_origin') {
-			$data->lga_id = $request->data["lga_id"] ?? $data->lga_id;
+			$data->lga_id = $request->data["lga_id"];
 		} elseif ($check->data_update_field == 'class_with_document_upload') {
-			$data->class_programme_id = $request->data["class_programme_id"] ?? $data->class_programme_id;
-			$data->class_name = $request->data["class_name"] ?? $data->class_name;
-			$data->change_of_data_prove = $this->fileUpload($request->data["file"], $path) ?? $data->change_of_data_prove;
+			$data->class_programme_id = $request->data["class_programme_id"];
+			$data->class_name = $request->data["class_name"];
+			$data->change_of_data_prove = $this->fileUpload($request->data["file"], $path);
 		} elseif ($check->data_update_field == 'sex') {
-			$data->sex = $request->data["sex"] ?? 	$data->sex;
+			$data->sex = $request->data["sex"];
 		}
 		// $messg = auth()->user()->fname . auth()->user()->lname . " Changed Data update request status of " . $data->school->school_name . " to " . $request->status;
 		$data->image = (!$base64_image) ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($base64_image, $path, $data->reference_id ?? uniqid());
