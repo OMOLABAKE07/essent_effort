@@ -390,6 +390,8 @@ export default {
 			currentPosition: 0,
 			cardWidth: 0,
 			tab: 'tab1',
+
+			badgePoint:"",
 		};
 	},
 
@@ -399,6 +401,24 @@ export default {
 		};
 	},
 	methods: {
+		claimReward(weekId) {
+			// Logic to claim reward for the specified week
+			console.log("Claiming reward for week:", weekId);
+		},
+		getAllBadgePoints() {
+			this.loading = true;
+			axios
+				.get("/digital_class/student_lesson_note/get-all-badge-point")
+				.then((res) => {
+					this.badgePoint = res.data;
+					
+				})
+				.catch((err) => {
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
 		initCarousel() {
 			const $ = require('jquery');
 			require('bootstrap');
@@ -466,6 +486,8 @@ export default {
 		});
 		// Recalculate visible cards and max translate on resize
 		window.addEventListener('resize', this.setVisibleCards);
+
+		this.getAllBadgePoints()
 	},
 
 	beforeDestroy() {
