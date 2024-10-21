@@ -1421,64 +1421,6 @@ class StudentLessonNoteController extends Controller
         }
     }
 
-
-    // public function TimeSpentStudying(Request $request)
-    // {
-    //     $user_id = Auth::user()->id;
-    //     $active_session_term = $request->selectedSesTerm;
-    //     $term_id = $request->term_id;
-    //     $registrations = DB::table('registrations')
-    //     ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term])
-    //         ->first();
-
-    //     if ($registrations) {
-    //         $totalTime = [];
-    //         $scheme_of_work = DB::table('quiz_time_spents as qts')
-    //             ->leftJoin('quizzes as qz', 'qz.id', '=', 'qts.quiz_id')
-    //             ->join('scheme_of_works as schm', 'schm.id', '=', 'qz.scheme_of_work_id')
-    //             ->join('subjects as subj', 'subj.id', '=', 'schm.subject_id')
-    //             ->join('class_programmes as cp', 'schm.class_programme_id', '=', 'cp.id')
-    //             ->join('class_descriptions as cd', 'cp.id', '=', 'cd.class_programme_id')
-    //             ->join('class_schools as cs', 'cs.class_description_id', '=', 'cd.id')
-    //             ->where('qts.user_id', '=', $user_id)
-    //             ->where('qts.week_id', '=', null)
-    //             ->where('cs.id', '=', $registrations->class_school_id)
-    //             ->where('schm.term_id', '=', $term_id)
-    //             // ->where('schm.week_id', '=', $weekNumber)
-    //             ->select(
-    //                 // 'subj.subject_code as subject_name',
-    //                 'schm.week_id',
-    //                 DB::raw('SUM(qts.minutes) as total_minutes'),
-    //                 DB::raw('SUM(qts.seconds) as total_seconds')
-    //             )
-    //             ->groupBy('qts.week_id')
-    //             ->get();
-
-    //         foreach ($scheme_of_work as $work) {
-    //             $total_seconds = $work->total_seconds;
-    //             $total_minutes = $work->total_minutes;
-
-    //             if ($total_seconds >= 60) {
-    //                 $total_minutes += floor($total_seconds / 60);
-    //                 $total_seconds = $total_seconds % 60;
-    //             }
-
-    //             $total_time = sprintf('%02d:%02d', $total_minutes, $total_seconds);
-
-    //             $totalTime[] = [
-    //                 // 'subject_name' => $work->subject_name,
-    //                 'week_id' => $work->week_id,
-    //                 'total_minutes' => $total_minutes,
-    //                 'total_seconds' => $total_seconds,
-    //                 'time' => $total_time
-    //             ];
-    //         }
-
-
-    //         return response()->json($totalTime);
-    //     }
-    // }
-
     public function TimeSpentStudying(Request $request)
     {
         $user_id = Auth::user()->id;
@@ -1716,6 +1658,56 @@ class StudentLessonNoteController extends Controller
 
         return response()->json($badge_point);
     }
+
+    public function getAllBadgePoint(Request $request)
+    {
+        $user_id = Auth::user()->id;
+        $active_session_term = getActiveSessionTerm();
+        $term_id = $active_session_term->term_id;
+
+        // Get the user's registration information
+        $registrations = DB::table('registrations')
+        ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term->id])
+        ->first();
+
+        // Fetch all weeks (1 to 15) from the Week model
+        $weeks = Week::all();
+
+        // Prepare a list of badge points for each week (including weeks without badge data)
+        $badge_points = $weeks->map(function ($week) use ($user_id, $registrations, $active_session_term) {
+            $badge_point = DB::table('quiz_lesson_badges')
+            ->where([
+                'user_id' => $user_id,
+                'class_school_id' => $registrations->class_school_id,
+                'week_id' => $week->id,
+                'session_term_id' => $active_session_term->id
+            ])
+                ->first();
+
+            // Return the badge point or empty fields for weeks without data
+            return [
+                'week_id' => $week->id,
+                'week_name' => $week->week_name,
+                'badge_id' => optional($badge_point)->id,
+                'user_id' => optional($badge_point)->user_id,
+                'total_time_spent' => optional($badge_point)->total_time_spent,
+                'total_quiz' => optional($badge_point)->total_quiz,
+                'total_quiz_taken' => optional($badge_point)->total_quiz_taken,
+                'total_lesson_notes' => optional($badge_point)->total_lesson_notes,
+                'total_lesson_notes_read' => optional($badge_point)->total_lesson_notes_read,
+                'total_points_earned' => optional($badge_point)->total_points_earned,
+                'total_possible_points' => optional($badge_point)->total_possible_points,
+                'earned_points_percentage' => optional($badge_point)->earned_points_percentage,
+                'badge' => optional($badge_point)->badge,
+                'status' => optional($badge_point)->status,
+            ];
+        });
+
+        return response()->json([
+            'badge_points' => $badge_points
+        ]);
+    }
+
 
     public function claimBadgePoint(Request $request)
     {
