@@ -42,231 +42,32 @@
 							</div>
 						</div>
 
-						<div class="card weekly-cards">
+
+
+						<div v-for="(badge, index) in badgePoint" :key="index" class="card weekly-cards">
 							<div class="card-body">
-								<h5 class="card-title weeks-font font-weight-bolder">Week one</h5>
+								<h5 class="card-title weeks-font font-weight-bolder">{{ badge.week_name }}</h5>
 								<div class="card-text">
 									<div class="text-center">
 										<img src="/images/gold-diamond.png" width="50%" alt="reward">
 									</div>
+
 									<h6 class="text-center">
-										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
+										<!-- Show total points earned or placeholder -->
+										<span v-if="badge.total_points_earned">{{ badge.total_points_earned }}
+											points</span>
+										<span v-else style="color:rgba(0, 0, 0, 0.13)">No points</span>
 									</h6>
+
 									<div class="text-center back-green">
-										<i class="fa fa-check text-white"></i>
+										<!-- Conditional Rendering based on status -->
+										<i v-if="badge.status === 'approved'" class="fa fa-check text-white"></i>
+										<button v-else class="btn btn-warning">Claim</button>
 									</div>
 								</div>
 							</div>
 						</div>
 
-						<div class="card weekly-cards">
-							<div class="card-body">
-								<h5 class="card-title weeks-font">Week two</h5>
-								<div class="card-text">
-									<div class="text-center">
-										<img src="/images/gold-diamond.png" width="50%" alt="reward">
-									</div>
-									<h6 class="text-center">
-										<span style="color:rgba(0, 0, 0, 0.13)">300 point</span>
-									</h6>
-									<div class="text-center back-green">
-										<i class="fa fa-check text-white"></i>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="card weekly-cards">
-							<div class="card-body">
-								<h5 class="card-title weeks-font">Week three</h5>
-								<div class="card-text">
-									<div class="text-center">
-										<img src="/images/gold-diamond.png" width="50%" alt="reward">
-									</div>
-									<h6 class="text-center">
-										<span style="color:rgba(0, 0, 0, 0.13)">50 point</span>
-									</h6>
-									<div class="text-center back-green">
-										<span class="claim">claim</span>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="card weekly-cards">
-							<div class="card-body">
-								<h5 class="card-title weeks-font">Week four</h5>
-								<div class="card-text">
-									<div class="text-center">
-										<img src="/images/silver-diamond.png" width="50%" alt="reward">
-									</div>
-									<h6 class="text-center">
-										<span style="color:rgba(0, 0, 0, 0.13)">50 point</span>
-									</h6>
-									<div class="text-center back-grey">
-										<i class="fa fa-lock"></i>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="card weekly-cards">
-							<div class="card-body">
-								<h5 class="card-title weeks-font">Week five</h5>
-								<div class="card-text">
-									<div class="text-center">
-										<img src="/images/silver-diamond.png" width="50%" alt="reward">
-									</div>
-									<h6 class="text-center">
-										<span style="color:rgba(0, 0, 0, 0.13)">50 point</span>
-									</h6>
-									<div class="text-center back-grey">
-										<i class="fa fa-lock"></i>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="card weekly-cards">
-							<div class="card-body">
-								<h5 class="card-title weeks-font">Week six</h5>
-								<div class="card-text">
-									<div class="text-center">
-										<img src="/images/silver-diamond.png" width="50%" alt="reward">
-									</div>
-									<h6 class="text-center">
-										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
-									</h6>
-									<div class="text-center back-grey">
-										<i class="fa fa-lock"></i>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="card weekly-cards">
-							<div class="card-body">
-								<h5 class="card-title weeks-font">Week seven</h5>
-								<div class="card-text">
-									<div class="text-center">
-										<img src="/images/silver-diamond.png" width="50%" alt="reward">
-									</div>
-									<h6 class="text-center">
-										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
-									</h6>
-									<div class="text-center back-grey">
-										<i class="fa fa-lock"></i>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="card weekly-cards">
-							<div class="card-body">
-								<h5 class="card-title weeks-font">Week eight</h5>
-								<div class="card-text">
-									<div class="text-center">
-										<img src="/images/silver-diamond.png" width="50%" alt="reward">
-									</div>
-									<h6 class="text-center">
-										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
-									</h6>
-									<div class="text-center back-grey">
-										<i class="fa fa-lock"></i>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="card weekly-cards">
-							<div class="card-body">
-								<h5 class="card-title weeks-font">Week nine</h5>
-								<div class="card-text">
-									<div class="text-center">
-										<img src="/images/silver-diamond.png" width="50%" alt="reward">
-									</div>
-									<h6 class="text-center">
-										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
-									</h6>
-									<div class="text-center back-grey">
-										<i class="fa fa-lock"></i>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="card weekly-cards">
-							<div class="card-body">
-								<h5 class="card-title weeks-font">Week ten</h5>
-								<div class="card-text">
-									<div class="text-center">
-										<img src="/images/silver-diamond.png" width="50%" alt="reward">
-									</div>
-									<h6 class="text-center">
-										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
-									</h6>
-									<div class="text-center back-grey">
-										<i class="fa fa-lock"></i>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="card weekly-cards">
-							<div class="card-body">
-								<h5 class="card-title weeks-font">Week eleven</h5>
-								<div class="card-text">
-									<div class="text-center">
-										<img src="/images/silver-diamond.png" width="50%" alt="reward">
-									</div>
-									<h6 class="text-center">
-										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
-									</h6>
-									<div class="text-center back-grey">
-										<i class="fa fa-lock"></i>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="card weekly-cards">
-							<div class="card-body">
-								<h5 class="card-title weeks-font">Week twelve</h5>
-								<div class="card-text">
-									<div class="text-center">
-										<img src="/images/silver-diamond.png" width="50%" alt="reward">
-									</div>
-									<h6 class="text-center">
-										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
-									</h6>
-									<div class="text-center back-grey">
-										<i class="fa fa-lock"></i>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="card weekly-cards">
-							<div class="card-body">
-								<h5 class="card-title weeks-font">Week thirteen</h5>
-								<div class="card-text">
-									<div class="text-center">
-										<img src="/images/silver-diamond.png" width="50%" alt="reward">
-									</div>
-									<h6 class="text-center">
-										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
-									</h6>
-									<div class="text-center back-grey">
-										<i class="fa fa-lock"></i>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="card weekly-cards">
-							<div class="card-body">
-								<h5 class="card-title weeks-font">Week fourteen</h5>
-								<div class="card-text">
-									<div class="text-center">
-										<img src="/images/silver-diamond.png" width="50%" alt="reward">
-									</div>
-									<h6 class="text-center">
-										<span style="color:rgba(0, 0, 0, 0.13)">500 point</span>
-									</h6>
-									<div class="text-center back-grey">
-										<i class="fa fa-lock"></i>
-									</div>
-								</div>
-							</div>
-						</div>
 					</div>
 				</div>
 
@@ -390,8 +191,10 @@ export default {
 			currentPosition: 0,
 			cardWidth: 0,
 			tab: 'tab1',
+			tab2: 'tab2',
 
 			badgePoint:"",
+			
 		};
 	},
 
@@ -410,7 +213,7 @@ export default {
 			axios
 				.get("/digital_class/student_lesson_note/get-all-badge-point")
 				.then((res) => {
-					this.badgePoint = res.data;
+					this.badgePoint = res.data.badge_points;
 					
 				})
 				.catch((err) => {
