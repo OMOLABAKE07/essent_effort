@@ -15,6 +15,32 @@
               " " +
               admission_data.admission.apptype.apptype_name
           }}
+          <div
+            class="btn-actions-pane-right text-capitalize actions-icon-btn"
+            v-if="filters.admission_id"
+          >
+            <button
+              type="button"
+              tabindex="0"
+              class="btn btn-alternate px-3"
+              @click="downloadExcel()"
+            >
+              <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
+              <span>DownLoad CE Score</span>
+            </button>
+            <button
+              type="button"
+              tabindex="0"
+              class="btn btn-alternate px-3"
+              @click="
+                setSelectedItem();
+                $bvModal.show('upload-ce-score');
+              "
+            >
+              <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
+              <span>Upload CE Score</span>
+            </button>
+          </div>
         </div>
         <div class="card-body">
           <div class="row mb-3">
@@ -155,31 +181,6 @@
                               <font-awesome-icon icon="th" />
                             </span>
                             <div>
-                              <button
-                                type="button"
-                                tabindex="0"
-                                class="dropdown-item"
-                                @click="downloadExcel(app_school.school_id)"
-                              >
-                                <i
-                                  class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                                ></i>
-                                <span>DownLoad CE Score</span>
-                              </button>
-                              <button
-                                type="button"
-                                tabindex="0"
-                                class="dropdown-item"
-                                @click="
-                                  setSelectedItem(app_school);
-                                  $bvModal.show('upload-ce-score');
-                                "
-                              >
-                                <i
-                                  class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                                ></i>
-                                <span>Upload CE Score</span>
-                              </button>
                               <button
                                 type="button"
                                 tabindex="0"
@@ -458,7 +459,6 @@
       <UploadCeScore
         :my_modal="this.$bvModal"
         :admission_id="filters.admission_id"
-        :school_id="slected_data.school_id"
         @uploaded="getApplicableSchool(filters.admission_id)"
       />
     </b-modal>
@@ -528,7 +528,7 @@ export default {
     };
   },
   methods: {
-    downloadExcel(school_id) {
+    downloadExcel() {
       this.loading = true;
       this.loading_text = "Downloading students please wait..";
       axios({
@@ -538,7 +538,6 @@ export default {
         method: "post",
         data: {
           admission_id: this.filters.admission_id,
-          school_id: school_id,
         },
         responseType: "blob",
       })
