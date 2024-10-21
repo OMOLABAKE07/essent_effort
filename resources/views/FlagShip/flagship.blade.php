@@ -67,8 +67,8 @@
                 <div class="customized-wrapper">
                     <div class="row">
                         <div class="col-md-6 order-sm-2 order-md-1">
-                            <h1>Ogun State Flagship Schools</h1>
-                            <h6 class="mt-md-3">Elevating Education Standard, Nuturing Talented Learners</h6>
+                            <h1  class="flag-head">Ogun State Flagship Schools</h1>
+                            <h6 class="mt-md-3 elevate">Elevating Education Standard, Nuturing Talented Learners</h6>
                             <div class="peach-hold mt-md-3 pt-lg-0 pt-2">
                                 <div class="d-flex flex-wrap align-items-center justify-content-center mx-md-auto">
                                     <div class="flex-grow-1 peach-content mr-lg-5">
@@ -90,7 +90,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="mt-lg-5 mt-md-3 mt-2">
+                            <div class="mt-lg-5 my-md-3 my-2">
                                 <a class="btn view-sch-btn" data-toggle="modal" data-target="#schoolsModal">View Schools</a>
                             </div>
                             <!-- Modal -->
@@ -98,14 +98,16 @@
                                 aria-labelledby="schoolsModalLabel" aria-hidden="true">
                                 <div class="modal-dialog modal-lg" role="document" style="background-color: #f8fffb;">
                                     <div class="modal-content modal-card">
-                                        <div class="modal-header text-center">
-                                            <h5 class="modal-title school-modal-title" id="schoolsModalLabel">We have <span
-                                                    style="color: #169655;"> @{{ analytics && analytics.total_flagship_schools || 0}} FLAGSHIP SCHOOLS</span> Across Ogun State
-                                            </h5>
+                                        <div class="px-3 py-1">
                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                                 <span aria-hidden="true">&times;</span>
                                             </button>
                                         </div>
+										<div class="text-center">
+											<h5 class="modal-title school-modal-title" id="schoolsModalLabel">We have <span
+												style="color: #169655;"> @{{ analytics && analytics.total_flagship_schools || 0}} FLAGSHIP SCHOOLS</span> Across Ogun State
+										</h5>
+										</div>
                                         <div class="modal-body">
                                             <table class="table table-striped table-border-none table-responsive-sm">
                                                 <tbody>
@@ -156,8 +158,8 @@
                             <p v-if="schools.length === 0">No schools available.</p>
                             <template v-else>
                                 <div v-for="(schoolGroup, groupIndex) in chunkSchools(schools, 15)" :key="groupIndex" class="carousel-item" :class="{ active: groupIndex === 0,'mb-1': true }">
-                                    <div class="row mb-md-5">
-                                        <div v-for="(school, index) in schoolGroup" :key="school.school_id" class="col-md-2 card ml-md-5 mb-3 mr-md-2 mr-lg-0 each-sch-card">
+                                    <div class="row mb-md-5 mx-md-auto">
+                                        <div v-for="(school, index) in schoolGroup" :key="school.school_id" class="col-md-2 card mb-md-4 mb-2 each-sch-card">
                                             <img :src="JSON.parse(school.front_view_images)" class="card-img-top" alt="School Image">
                                             <div class="card-body">
                                                 <a :href="'/flagship/school/' + school.school_id" class="card-text sch-name">
@@ -227,7 +229,7 @@
                                 <h3 class="mt-md-3 bold-heading font-weight-bolder">
                                     Flagshipschool Admission
                                 </h3>
-                                <h6 class="mt-md-3">
+                                <h6 class="mt-md-3 safe-text">
                                     Entry into Flagship schools in Ogun state is based on academic performance, assessed
                                     through an entrance examination and a screening test. This is part of the new Flagship
                                     school initiative.
@@ -242,7 +244,7 @@
                                 <h3 class="mt-md-3 bold-heading font-weight-bolder">
                                     Teachers & Student Relationship
                                 </h3>
-                                <h6 class="mt-md-3">
+                                <h6 class="mt-md-3 safe-text">
                                     Expatriate Principal and Vice-Principal manage affairs at the school. Flagship Schools
                                     receive expatriate teachers to mentor learners. Individual guidance for every learner is
                                     central to the curriculum.
@@ -257,7 +259,7 @@
                                 <h3 class="mt-md-3 bold-heading font-weight-bolder">
                                     Safeguarding
                                 </h3>
-                                <h6 class="mt-md-3">
+                                <h6 class="mt-md-3 safe-text">
                                     At our flagship schools, we provide a safe, nurturing environment for learning and
                                     development. All staff are responsible for safeguarding, following policies to protect
                                     each child's well-being.
