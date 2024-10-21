@@ -131,14 +131,33 @@ class EdutamsDataUpdateRequestController extends Controller
 				}
 			}
 			$updateUserRecord = User::with('student')->where('userid', $post_data->userid)->first();
-			$updateUserRecord->fname = $post_data->fname;
-			$updateUserRecord->lname = $post_data->lname;
-			$updateUserRecord->mname = $post_data->mname;
-			$updateUserRecord->sex = $post_data->sex;
-			$updateUserRecord->address = $post_data->address;
-			$updateUserRecord->dob = $post_data->dob;
-			$updateUserRecord->lga_id = $post_data->lga_id;
-			$updateUserRecord->religion = $post_data->religion;
+
+			if (!empty($post_data->fname)) {
+				$updateUserRecord->fname = $post_data->fname;
+			}
+
+			if (!empty($post_data->lname)) {
+				$updateUserRecord->lname = $post_data->lname;
+			}
+
+			if (!is_null($post_data->mname)) {
+				$updateUserRecord->mname = $post_data->mname;
+			}
+			if (!is_null($post_data->sex)) {
+				$updateUserRecord->sex = $post_data->sex;
+			}
+			if (!is_null($post_data->address)) {
+				$updateUserRecord->address = $post_data->address;
+			}
+			if (!is_null($post_data->dob)) {
+				$updateUserRecord->dob = $post_data->dob;
+			}
+			if (!is_null($post_data->lga_id)) {
+				$updateUserRecord->lga_id = $post_data->lga_id;
+			}
+			if (!is_null($post_data->religion)) {
+				$updateUserRecord->religion = $post_data->religion;
+			}
 
 			// dd($updateUserRecord);
 			if (!empty($post_data->image)) {
@@ -148,13 +167,29 @@ class EdutamsDataUpdateRequestController extends Controller
 			$updateUserRecord->fresh();
 			$applicant = Applicant::where('learner_id', $updateUserRecord->userid)->first();
 			if (!is_null($applicant)) {
-				$applicant->fname = $updateUserRecord->fname;
-				$applicant->lname = $updateUserRecord->lname;
-				$applicant->mname = $updateUserRecord->mname;
-				$applicant->gender = $updateUserRecord->gender;
-				$applicant->dob = $updateUserRecord->dob;
-				$applicant->address = $updateUserRecord->address;
-				$applicant->lga_id = $updateUserRecord->lga_id;
+				if (!is_null($updateUserRecord->fname)) {
+					$applicant->fname = $updateUserRecord->fname;
+				}
+				if (!is_null($updateUserRecord->lname)) {
+					$applicant->lname = $updateUserRecord->lname;
+				}
+				if (!is_null($updateUserRecord->mname)) {
+					$applicant->mname = $updateUserRecord->mname;
+				}
+				if (!is_null($updateUserRecord->gender)) {
+					$applicant->gender = $updateUserRecord->gender;
+				}
+				if (!is_null($updateUserRecord->dob)) {
+					$applicant->dob = $updateUserRecord->dob;
+				}
+				if (!is_null($updateUserRecord->address)) {
+					$applicant->address = $updateUserRecord->address;
+				}
+				if (!is_null($updateUserRecord->lga_id)) {
+					$applicant->lga_id = $updateUserRecord->lga_id;
+				}
+
+
 				if (!empty($post_data->image)) {
 					$applicant->image = $updateUserRecord->image;
 				}
@@ -381,9 +416,9 @@ class EdutamsDataUpdateRequestController extends Controller
 		if ($check->data_update_field == 'surname') {
 			$data->lname = $request->data["lname"];
 		} elseif ($check->data_update_field == 'first_name') {
-			$data->lname = $request->data["fname"];
+			$data->fname = $request->data["fname"];
 		} elseif ($check->data_update_field == 'middle_name') {
-			$data->lname = $request->data["mname"];
+			$data->mname = $request->data["mname"];
 		} elseif ($check->data_update_field == 'date_of_birth') {
 			$data->dob = $request->data["dob"];
 		} elseif ($check->data_update_field == 'address') {
@@ -392,8 +427,6 @@ class EdutamsDataUpdateRequestController extends Controller
 			$data->religion = $request->data["religion"];
 		} elseif ($check->data_update_field == 'state_of_origin' || $check->data_update_field == 'lga_of_origin') {
 			$data->lga_id = $request->data["lga_id"];
-		} elseif ($check->data_update_field == 'first_name') {
-			$data->fname = $request->data["fname"];
 		} elseif ($check->data_update_field == 'class_with_document_upload') {
 			$data->class_programme_id = $request->data["class_programme_id"];
 			$data->class_name = $request->data["class_name"];
@@ -445,7 +478,7 @@ class EdutamsDataUpdateRequestController extends Controller
 			->join('students as s', 's.user_id', 'users.id')
 			->join('schools as sch', 'sch.id', 's.school_id')
 			->leftJoin('registrations as r', function ($join) use ($activeSesId) {
-				$join->on('r.user_id', '=', 's.user_id')
+				$join->on('r.user_id', '=', 'users.id')
 					->where('r.session_term_id', $activeSesId);
 
 				// ->orderBy('r.registration_date', 'desc')->limit(1);
@@ -456,7 +489,7 @@ class EdutamsDataUpdateRequestController extends Controller
 			->leftJoin('classes', 'classes.id', 'class_programmes.classes_id')
 			->where('users.userid', $request->lin)
 			->where('sch.id', $school_id)
-			->select('classes.id as class_id', 'sch.address as school_address', 'sch.*', 'users.*', 'users.id as user_id', 's.*', 'r.*', 'classes.name as class_name', 'class_descriptions.name as class_desc')
+			->select('users.id as user_id', 'classes.id as class_id', 'sch.address as school_address', 'sch.*', 'users.*', 's.*', 'r.*', 'classes.name as class_name', 'class_descriptions.name as class_desc')
 			->first();
 
 		if (is_null($student)) {
