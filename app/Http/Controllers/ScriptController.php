@@ -13,6 +13,7 @@ use App\Models\NewBeceExamResult;
 use App\Models\Registration;
 use App\Models\CourseRegistration;
 use App\Models\Attendance\Attendance;
+use App\Models\DataUpdaterequest;
 use App\Models\Subject;
 use App\Models\User;
 use App\Models\School;
@@ -32,6 +33,27 @@ use Spatie\Permission\Models\Role;
 
 class ScriptController extends Controller
 {
+    public function updateDataUpdateEmptyName(Request $request)
+    {
+        DataUpdaterequest::where('is_updated', 'no')->where(function ($query) {
+            $query->whereNull('fname')
+                ->orWhere('fname', '');
+        })->where(function ($query) {
+            $query->whereNull('lname')
+                ->orWhere('lname', '');
+        })->chunk(100, function ($script_qry) {
+            foreach ($script_qry as $value) {
+                $value->update([
+                    'fname' => $value->initial_data['userRecords']['fname'],
+                    'lname' => $value->initial_data['userRecords']['lname'],
+                    'is_updated' => 'yes'
+                ]);
+            }
+        });
+
+        return 'is_updated';
+    }
+
 
     public function updateTeacherMigrationSchool()
     {

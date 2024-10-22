@@ -7,7 +7,7 @@
 .sch-name-holder h1 {
     color: black;
     font-size: 46.44px;
-    font-family: Poppins;
+    font-family: Poppins !important;
     font-weight: 900;
     text-transform: uppercase;
     line-height: 57.36px;
@@ -50,7 +50,16 @@
     display: flex;
 
 }
-
+.skul-name h1{
+	color: black;
+	font-size: 46.44px;
+	font-family: Poppins !important;
+	font-weight: 800;
+	text-transform: uppercase;
+	line-height: 57.36px;
+	letter-spacing: 5.81px;
+	word-wrap: break-word
+}
 .iganmode-image {
     width: 100%;
     height: 50%;
@@ -91,6 +100,7 @@
     font-family: poppins;
     font-weight: 500;
     letter-spacing: 1px;
+	margin-top: -10px;
     /* line-height: 57.25px; */
 }
 
@@ -214,25 +224,23 @@
 }
 
 .admission-title {
-    color: #000;
-    font-family: Poppins;
-    font-size: 24.7px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: 132.195%;
-    /* 32.652px */
-    letter-spacing: 0.865px;
+	color: black;
+	font-size: 24.70px;
+	font-family: Poppins;
+	font-weight: 600;
+	line-height: 32.65px;
+	letter-spacing: 0.86px;
+	word-wrap: break-word
 }
 
 .admission-texts {
-    color: #000;
-    font-family: Poppins;
-    font-size: 22px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 123.5%;
-    /* 30.393px */
-    letter-spacing: 3.076px;
+	color: black;
+	font-size: 24.61px;
+	font-family: Poppins;
+	font-weight: 400;
+	line-height: 30.39px;
+	letter-spacing: 3.08px;
+	word-wrap: break-word
 }
 
 .enrol-interest {
@@ -257,7 +265,7 @@
     letter-spacing: 0.702px;
 }
 
-.email-texts {
+.vission-mission a{
     color: #000;
     text-align: justify;
     font-family: Poppins;
@@ -301,7 +309,9 @@
     margin: 5px auto;
     /* height: 550px; */
 }
-
+.gallery-details img{
+	object-fit: contain;
+}
 .img-row {
     width: 100%;
     margin-left: 70px;
@@ -393,6 +403,7 @@
         font-weight: 500;
         letter-spacing: 1px;
         line-height: 10.25px;
+		margin-top: 0;
     }
 
     .sch-add {
@@ -509,7 +520,7 @@
         font-weight: bolder !important;
     }
 
-    .email-texts,
+    .vission-mission a,
     .contact,
     .phone {
         font-size: 10px;
@@ -578,6 +589,7 @@
         font-weight: 500;
         letter-spacing: 1px;
         line-height: 10.25px;
+		margin-top: 0;
     }
 
     .sch-add {
@@ -694,7 +706,7 @@
         font-weight: bolder !important;
     }
 
-    .email-texts,
+    .vission-mission a,
     .contact,
     .phone {
         font-size: 10px;
