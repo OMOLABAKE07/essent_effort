@@ -41,11 +41,15 @@ class ScriptController extends Controller
         })->where(function ($query) {
             $query->whereNull('lname')
                 ->orWhere('lname', '');
+        })->where(function ($query) {
+            $query->whereNull('mname')
+                ->orWhere('mname', '');
         })->chunk(100, function ($script_qry) {
             foreach ($script_qry as $value) {
                 $value->update([
                     'fname' => $value->initial_data['userRecords']['fname'],
                     'lname' => $value->initial_data['userRecords']['lname'],
+                    'mname' => $value->initial_data['userRecords']['mname'],
                     'is_updated' => 'yes'
                 ]);
             }
