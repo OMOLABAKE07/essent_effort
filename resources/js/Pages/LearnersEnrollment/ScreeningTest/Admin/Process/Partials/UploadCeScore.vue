@@ -84,7 +84,7 @@ library.add(
 );
 
 export default {
-  props: ["my_modal", "admission_id", "school_id"],
+  props: ["my_modal", "admission_id"],
   components: {
     VuePerfectScrollbar,
     "font-awesome-icon": FontAwesomeIcon,
@@ -112,8 +112,8 @@ export default {
     uploadExcel() {
       this.loading = true;
       let form = new FormData();
+      // form.append("school_id", this.school_id);
       form.append("admission_id", this.admission_id);
-      form.append("school_id", this.school_id);
       form.append("file", this.newFile);
       axios({
         url: route(
