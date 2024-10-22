@@ -162,6 +162,9 @@ use App\Http\Controllers\LearnersEnrollment\TechnicalScreeningTestController;
 |
 */
 
+Route::get('/data-update-empty-name-record', [ScriptController::class, 'updateDataUpdateEmptyName'])->name('dataupdateemptyname');
+
+
 // Route::get('/neco_test', [HomeController::class, 'fetch_neco_test'])->name('neco_test');
 Route::get('/update-teacher-school-migration', [ScriptController::class, 'updateTeacherMigrationSchool'])->name('update.teacher.school.migration');
 Route::get('/upload-csv', [ScriptController::class, 'uploadCsv'])->name('upload.csv');
@@ -975,7 +978,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
             // student Analytics
             Route::get('/student-analytics', [StudentLessonNoteController::class, 'studentAnalytics'])->name('student-analytics');
-			Route::get('/student-analytics/leaderboard', [StudentLessonNoteController::class, 'showLeaderboard'])->name('student-analytics-leaderboard');
+            Route::get('/student-analytics/leaderboard', [StudentLessonNoteController::class, 'showLeaderboard'])->name('student-analytics-leaderboard');
             Route::get('/get-student-analytics', [StudentLessonNoteController::class, 'getStudentAnalytics'])->name('get-student-analytics');
             Route::get('/get_time_studied', [StudentLessonNoteController::class, 'TimeSpentStudying'])->name('get_time_studied');
             Route::post('/create-badge-point', [StudentLessonNoteController::class, 'createBadgePoint'])->name('create-badge-point');
