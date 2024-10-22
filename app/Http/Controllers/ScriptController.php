@@ -35,7 +35,7 @@ class ScriptController extends Controller
 {
     public function updateDataUpdateEmptyName(Request $request)
     {
-        DataUpdaterequest::where(function ($query) {
+        DataUpdaterequest::where('is_updated', 'no')->where(function ($query) {
             $query->whereNull('fname')
                 ->orWhere('fname', '');
         })->where(function ($query) {
@@ -44,8 +44,9 @@ class ScriptController extends Controller
         })->chunk(100, function ($script_qry) {
             foreach ($script_qry as $value) {
                 $value->update([
-                    'fname' => $value->initial_data['userRecords']['fname'] ?? $value->fname,
-                    'lname' => $value->initial_data['userRecords']['lname'] ?? $value->lname,
+                    'fname' => $value->initial_data['userRecords']['fname'],
+                    'lname' => $value->initial_data['userRecords']['lname'],
+                    'is_updated' => 'yes'
                 ]);
             }
         });
