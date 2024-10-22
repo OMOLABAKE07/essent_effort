@@ -286,11 +286,10 @@
               </p>
               <b>
                 Choose Your Files
-                <small class="text-danger">(select multiple)</small>
+                <small class="text-danger">(select)</small>
               </b>
               <input
                 type="file"
-                multiple
                 accept="image/*"
                 ref="hostelFacilityImages"
                 @change="onChange"
@@ -309,7 +308,7 @@
             <div class="card">
               <div class="card-body">
                 <img
-                  :src="picture"
+                  :src="picture.url || picture"
                   :alt="'img-' + index"
                   width="100px"
                   height="100px"
@@ -622,37 +621,24 @@ export default {
   },
   methods: {
     onChange(event) {
-      const files = event.target.files;
-      this.imagesArray = [];
+      const file = event.target.files[0];
 
-      if (files.length > 4) {
+      if (this.imagesArray.length >= 4) {
         toastr.error("You can only upload 4 images.");
+        return;
+      }
 
-        const limitedFiles = Array.from(files).slice(0, 4);
+      if (file) {
+        const reader = new FileReader();
 
-        for (let i = 0; i < limitedFiles.length; i++) {
-          const file = limitedFiles[i];
-          const reader = new FileReader();
+        reader.onload = (e) => {
+          this.imagesArray.push({ file: file, url: e.target.result });
+        };
 
-          reader.onload = (e) => {
-            this.imagesArray.push(e.target.result);
-          };
-
-          reader.readAsDataURL(file);
-        }
-      } else {
-        for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-          const reader = new FileReader();
-
-          reader.onload = (e) => {
-            this.imagesArray.push(e.target.result);
-          };
-
-          reader.readAsDataURL(file);
-        }
+        reader.readAsDataURL(file);
       }
     },
+
     onChange2(event) {
       const files = event.target.files;
       this.imagesArray2 = [];
@@ -1173,16 +1159,10 @@ export default {
         }
       }
 
-      if (
-        this.$refs.hostelFacilityImages &&
-        this.$refs.hostelFacilityImages.files.length > 0
-      ) {
-        for (let i = 0; i < this.$refs.hostelFacilityImages.files.length; i++) {
-          formData.append(
-            "hostel_facilities_images[]",
-            this.$refs.hostelFacilityImages.files[i]
-          );
-        }
+      if (this.imagesArray && this.imagesArray.length > 0) {
+        this.imagesArray.forEach((image) => {
+          formData.append("hostel_facilities_images[]", image.file);
+        });
       }
 
       // Append files (for learners images)
