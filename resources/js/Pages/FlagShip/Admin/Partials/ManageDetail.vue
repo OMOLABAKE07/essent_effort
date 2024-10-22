@@ -1161,7 +1161,9 @@ export default {
 
       if (this.imagesArray && this.imagesArray.length > 0) {
         this.imagesArray.forEach((image) => {
-          formData.append("hostel_facilities_images[]", image.file);
+          if (typeof image != "string") {
+            formData.append("hostel_facilities_images[]", image.file);
+          }
         });
       }
 
