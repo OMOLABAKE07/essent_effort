@@ -56,18 +56,24 @@ class ScreeningTestController extends Controller
     {
         try {
             $admission_id = $request->admission_id;
-            $school_id = $request->school_id;
+            // $school_id = $request->school_id;
 
-            $cs_student_score_list = DB::select("SELECT u.fname AS 'First Name', u.mname AS 'Middle Name', u.lname AS 'Last Name', 
-                                                sc.form_number AS 'Form Number', sc.ce_score AS 'CE Score'
-                                                FROM screening_test_applicants sc 
-                                                JOIN users u ON u.id = sc.user_id 
-                                                JOIN schools sch ON sch.id = sc.admitted_school_id 
-                                                WHERE sc.admission_id = ? AND  sc.admitted_school_id  = ? AND sc.ce_score IS NULL ", [$admission_id, $school_id]);
-
-
+            // $cs_student_score_list = DB::select("SELECT u.fname AS 'First Name', u.mname AS 'Middle Name', u.lname AS 'Last Name', 
+            //                                     sc.form_number AS 'Form Number', sc.ce_score AS 'CE Score'
+            //                                     FROM screening_test_applicants sc 
+            //                                     JOIN users u ON u.id = sc.user_id 
+            //                                     JOIN schools sch ON sch.id = sc.admitted_school_id 
+            //                                     WHERE sc.admission_id = ? AND  sc.admitted_school_id  = ? AND sc.ce_score IS NULL", [$admission_id, $school_id]);
 
 
+            $cs_student_score_list = DB::select(
+                "SELECT u.fname AS 'First Name', u.mname AS 'Middle Name', u.lname AS 'Last Name', 
+                        sc.form_number AS 'Form Number', sc.ce_score AS 'CE Score'
+                 FROM screening_test_applicants sc 
+                 JOIN users u ON u.id = sc.user_id 
+                 WHERE sc.admission_id = ? AND sc.ce_score IS NULL",
+                [$admission_id]
+            );
 
 
             $spreadsheet = new Spreadsheet();
@@ -182,14 +188,20 @@ class ScreeningTestController extends Controller
                 $ce_score = (float) $sheet->getCellByColumnAndRow(6, $row)->getValue();
 
                 if (!empty($form_number) && is_numeric($ce_score)) {
-
+                    // dd([$form_number, $ce_score, $request->admission_id]);
                     DB::table('screening_test_applicants')
-                        ->join('users', 'users.id', '=', 'screening_test_applicants.user_id')
-                        ->join('schools', 'schools.id', '=', 'screening_test_applicants.admitted_school_id')
-                        ->where('screening_test_applicants.form_number', $form_number)
-                        ->where('screening_test_applicants.admission_id', $request->admission_id)
-                        ->where('schools.id', $request->school_id)
-                        ->update(['screening_test_applicants.ce_score' => $ce_score]);
+                        ->where('form_number', $form_number)
+                        ->where('admission_id', $request->admission_id)
+                        ->update(['ce_score' => $ce_score]);
+
+
+                    // DB::table('screening_test_applicants')
+                    //     ->join('users', 'users.id', '=', 'screening_test_applicants.user_id')
+                    //     ->join('schools', 'schools.id', '=', 'screening_test_applicants.admitted_school_id')
+                    //     ->where('screening_test_applicants.form_number', $form_number)
+                    //     ->where('screening_test_applicants.admission_id', $request->admission_id)
+                    //     // ->where('schools.id', $request->school_id)
+                    //     ->update(['screening_test_applicants.ce_score' => $ce_score]);
                 }
             }
 
