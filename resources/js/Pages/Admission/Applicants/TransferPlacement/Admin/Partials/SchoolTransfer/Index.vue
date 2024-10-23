@@ -787,7 +787,10 @@
                                 <div>
                                   <button
                                     type="button"
-                                    v-if="!ap.registration"
+                                    v-if="
+                                      !ap.registration &&
+                                      ap.school.school_category != 'private'
+                                    "
                                     tabindex="0"
                                     class="dropdown-item"
                                     @click="
@@ -1644,14 +1647,17 @@ export default {
     },
     fetchAdmission() {
       axios
-        .get(
+        .post(
           route("admission.particular-admission", {
             session_id: this.filters.ses_id,
-            apptype_id: 6,
+            apptype_id: [6, 8],
           })
         )
         .then((res) => {
           this.admission = res.data.admissions;
+        })
+        .catch((error) => {
+          console.error("Error fetching admissions:", error);
         });
     },
     showSchoolInfo(data) {

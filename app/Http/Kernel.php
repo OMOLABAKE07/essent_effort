@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureUserHasPermission;
 use App\Http\Middleware\RestrictPrivateSchoolSpa;
 use App\Http\Middleware\StudentHasUncompletedForm;
 use App\Http\Middleware\AuthenticateRouteVisit;
+use App\Http\Middleware\EnsurePrivateSchoolSpaAndMinistryAccessPrivateTransferOnly;
 use App\Http\Middleware\EnsureTeacherStatusIsActive;
 use App\Http\Middleware\Jss3CompleteProfile;
 use App\Http\Middleware\OgunTeachMiddleware;
@@ -85,6 +86,7 @@ class Kernel extends HttpKernel
         'jss3_profile_completed' => Jss3CompleteProfile::class,
         'ogunteach' => OgunTeachMiddleware::class,
         'ensure_teacher_status_is_active' => EnsureTeacherStatusIsActive::class,
+        'ensure_private_school_spa_and_ministry_access_private_transfer_only' => EnsurePrivateSchoolSpaAndMinistryAccessPrivateTransferOnly::class,
 
     ];
 }
