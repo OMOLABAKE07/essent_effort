@@ -66,6 +66,8 @@ export default {
       if (id == 3) return "/admission/transfer_placement/special_placement";
 
       if (id == 4) return "/admission/transfer_placement/relocation";
+      if (id == 8)
+        return "/admission/transfer_placement/school_transfer/private";
 
       return "/admission/client/ce";
     },
