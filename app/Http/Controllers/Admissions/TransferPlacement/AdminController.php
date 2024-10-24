@@ -230,15 +230,25 @@ class AdminController extends Controller
 
             $userRecords = $student->user;
         }
+        $approve_by = json_encode([
+            'approver_id' => auth()->user()->id,
+            'fname' => auth()->user()->fname,
+            'lname' => auth()->user()->lname
+        ]);
 
         if ($userRecords != "") {
             $setToActive = TransferPlacement::where('id', $request->id)->update([
-                'status' => 'approved'
+                'status' => 'approved',
+                'approved_by' => $approve_by
             ]);
             $admitted = Applicant::where('id', $request->applicants['id'])->update([
                 'admitted_school_id' => $request->school_id,
                 'learner_id' => $userRecords->userid
             ]);
+            // $messg = auth()->user()->fname . " " . auth()->user()->lname . "approved" .
+            //     $userRecords->lname . $userRecords->fname . 'school transfer initiation';
+            // activity()->log($messg);
+
             return response('Action succesful');
         };
         return response('Action not  succesful', 405);
