@@ -209,7 +209,7 @@ export default {
       axios
         .post(
           route(
-            "admission.transfer_placement.school_transfer.create_application"
+            "admission.transfer_placement.school_transfer.create_application_private"
           ),
           this.form
         )
