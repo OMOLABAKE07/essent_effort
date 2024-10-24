@@ -571,6 +571,23 @@
                                   : ap.status
                               }}
                             </span>
+                            <br />
+                            <br />
+                            <span
+                              class="text-dark d-block"
+                              v-if="filters.school_category"
+                            >
+                              Approved :
+                              <span>
+                                {{
+                                  ap?.approved_by
+                                    ? JSON.parse(ap?.approved_by)?.fname +
+                                      " " +
+                                      JSON.parse(ap?.approved_by)?.lname
+                                    : "Nill"
+                                }}
+                              </span>
+                            </span>
                           </td>
                           <td>
                             <p>
@@ -925,6 +942,7 @@
                                 class="fa fa-arrow-right fa-2x mt-2 mb-2"
                                 aria-hidden="true"
                               ></i>
+
                               <!-- <i v-if="ap.status == 'declined'" class="fa fa-arrow-left fa-2x mt-2 mb-2" aria-hidden="true"></i> -->
                               <!-- <i v-if="ap.status == 'approved'" class="fa fa-arrow-left-right"></i> -->
                             </div>
@@ -944,6 +962,23 @@
                                   ? "Ministry Approved"
                                   : ap.transfer_placement.status
                               }}
+                            </span>
+                            <br />
+                            <br />
+                            <span
+                              class="text-dark d-block"
+                              v-if="filters.school_category"
+                            >
+                              Approved :
+                              <span>
+                                {{
+                                  ap?.approved_by
+                                    ? JSON.parse(ap?.approved_by)?.fname +
+                                      " " +
+                                      JSON.parse(ap?.approved_by)?.lname
+                                    : "Nill"
+                                }}
+                              </span>
                             </span>
                           </td>
                           <td>
