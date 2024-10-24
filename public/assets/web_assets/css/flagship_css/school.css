@@ -1,0 +1,766 @@
+.sch-name-holder {
+    background-color: #f8fffb;
+    padding-top: 50px;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+}
+
+.sch-name-holder h1 {
+    color: black;
+    font-size: 46.44px;
+    font-family: Poppins !important;
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 57.36px;
+    letter-spacing: 5.81px;
+}
+
+.carousel-indicators li {
+    border-radius: 50%;
+    width: 12px;
+    height: 12px;
+}
+
+.missing-alert {
+    height: 400px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.missing-alert h1 {
+    font-size: 60px;
+}
+
+.sch-add {
+    color: black;
+    font-size: 21.14px;
+    font-family: Poppins;
+    font-weight: 300;
+    line-height: 26.11px;
+    letter-spacing: 2.64px;
+}
+
+.peach-holder {
+    width: 100%;
+    height: 35%;
+    background: #F8EEC6;
+    position: relative;
+    border-radius: 9.75px;
+    overflow: hidden;
+    display: flex;
+
+}
+.skul-name h1{
+	color: black;
+	font-size: 46.44px;
+	font-family: Poppins !important;
+	font-weight: 800;
+	text-transform: uppercase;
+	line-height: 57.36px;
+	letter-spacing: 5.81px;
+	word-wrap: break-word
+}
+.iganmode-image {
+    width: 100%;
+    height: 50%;
+    object-fit: contain;
+    display: inline-block;
+    transition: transform 0.3s ease-in-out;
+}
+
+.iganmode-image:hover {
+    transform: scale(1.06);
+}
+
+.found-date {
+    color: white;
+    font-size: 12px;
+    font-family: Rubik;
+    font-weight: 700;
+    line-height: 14.82px;
+    letter-spacing: 1.50px;
+}
+
+.found-date-holder {
+    text-align: center;
+    width: 20%;
+    padding-top: 4.20px;
+    padding-bottom: 4.58px;
+    padding-left: 20.98px;
+    padding-right: 19.58px;
+    background: #EE4545;
+    justify-content: center;
+    align-items: center;
+    display: inline-flex !important;
+
+}
+
+.code-badge {
+    font-size: 16.40px;
+    font-family: poppins;
+    font-weight: 500;
+    letter-spacing: 1px;
+	margin-top: -10px;
+    /* line-height: 57.25px; */
+}
+
+/* Second Section Starts Here! */
+.second-section {
+    background-color: #f9fffc;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+}
+
+.student-section {
+    background-color: #ffffff;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.4);
+    padding-bottom: 20px !important;
+}
+
+.list {
+    color: #7F88A1;
+    font-family: Poppins, sans-serif;
+    font-size: 21.248px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 132.195%;
+    /* 28.089px */
+    letter-spacing: 0.744px;
+    cursor: pointer;
+    padding-bottom: 2px;
+    position: relative;
+}
+
+.list.active::after {
+    content: "";
+    width: 150px;
+    height: 10px;
+    background-color: #179655;
+    position: absolute;
+    left: 59%;
+    transform: translateX(-50%);
+    bottom: -18px;
+    border: 3px solid white;
+}
+
+.overview-details {
+    font-weight: bolder !important;
+    border-top: 3px solid #D8DCE0;
+    background: #FFF;
+    box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
+    max-width: 95%;
+    margin: 5px auto;
+    height: 550px;
+}
+
+.vission-mission {
+    background: #F8FFFB;
+    box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
+}
+
+.school-history-title {
+    color: #000;
+    font-family: Poppins;
+    font-size: 22px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 132.195%;
+    /* 26.439px */
+    letter-spacing: 0.7px;
+}
+
+.school-history-texts {
+    color: #000;
+    text-align: justify;
+    font-family: Poppins !important;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 400;
+}
+
+.vission {
+    color: #169655;
+    font-family: Poppins;
+    font-size: 19px;
+    font-style: normal;
+    font-weight: bold;
+}
+
+/* .vission-texts{
+    color: #000;
+    text-align: justify;
+    font-family: Poppins;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: 1px;
+} */
+.mission {
+    color: #169655;
+    font-family: Poppins;
+    font-size: 19px;
+    font-style: normal;
+    font-weight: bold;
+}
+
+.mission-texts {
+    color: #000;
+    text-align: justify;
+    font-family: Poppins;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: 1px;
+
+}
+
+.admission-details {
+    border-top: 3px solid #D8DCE0;
+    background: #FFF;
+    box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
+    max-width: 95%;
+    margin: 5px auto;
+    height: 550px;
+
+}
+
+.admission-title {
+	color: black;
+	font-size: 24.70px;
+	font-family: Poppins;
+	font-weight: 600;
+	line-height: 32.65px;
+	letter-spacing: 0.86px;
+	word-wrap: break-word
+}
+
+.admission-texts {
+	color: black;
+	font-size: 24.61px;
+	font-family: Poppins;
+	font-weight: 400;
+	line-height: 30.39px;
+	letter-spacing: 3.08px;
+	word-wrap: break-word
+}
+
+.enrol-interest {
+    color: #169655;
+    font-family: Poppins;
+    font-size: 27px;
+    font-style: normal;
+    font-weight: bolder !important;
+    line-height: 132.195%;
+    /* 35.693px */
+    letter-spacing: 0.945px;
+}
+
+.vission-texts {
+    color: #000;
+    font-family: Poppins;
+    font-size: 18px;
+    font-style: normal;
+    font-weight: bold;
+    line-height: 26.53px;
+    /* 26.531px */
+    letter-spacing: 0.702px;
+}
+
+.vission-mission a{
+    color: #000;
+    text-align: justify;
+    font-family: Poppins;
+    font-size: 19.162px;
+    font-style: italic;
+    font-weight: bolder;
+    line-height: 123.5%;
+    /* 23.665px */
+    letter-spacing: 2.395px;
+    text-decoration-line: underline;
+    text-align: center;
+}
+
+.contact {
+    color: #000;
+    font-family: Poppins;
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 132.195%;
+    /* 31.727px */
+    letter-spacing: 0.84px;
+}
+
+.phone {
+    color: #000;
+    font-family: Poppins;
+    font-size: 27px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 132.195%;
+    /* 35.693px */
+    letter-spacing: 0.945px;
+}
+
+.gallery-details {
+    border-top: 3px solid #D8DCE0;
+    background: #FFF;
+    box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
+    max-width: 95%;
+    margin: 5px auto;
+    /* height: 550px; */
+}
+.gallery-details img{
+	object-fit: contain;
+}
+.img-row {
+    width: 100%;
+    margin-left: 70px;
+}
+
+.space {
+    gap: 50px;
+    padding-top: 30px;
+    padding-bottom: 10px;
+}
+
+.contact-details {
+    border-top: 3px solid #D8DCE0;
+    background: #FFF;
+    box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
+    max-width: 90%;
+    margin: auto;
+    height: 550px;
+}
+
+.more-enquiry {
+    color: #000;
+    font-family: Poppins;
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 132.195%;
+    /* 32.652px */
+    letter-spacing: 0.865px;
+}
+
+.reach-out {
+    color: #000;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 132.195%;
+    /* 15.863px */
+    letter-spacing: 0.42px;
+}
+
+.label-color {
+    color: #7F88A1;
+    font-family: Poppins;
+    font-size: 24.61px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 132.195%;
+    /* 32.533px */
+    letter-spacing: 0.861px;
+}
+
+.input-design {
+    color: #000;
+    font-family: Poppins;
+    font-size: 24.61px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 132.195%;
+    /* 32.533px */
+    letter-spacing: 0.861px;
+}
+
+.label-size {
+    font-size: 12px !important;
+}
+
+.reduce-space {
+    margin-bottom: 3px;
+}
+
+.button-space {
+    margin-top: 30px;
+}
+
+
+/* Responsive adjustments for small screens */
+@media only screen and (min-width: 360px) and (max-width: 800px) {
+    .sch-name-holder h1 {
+        font-size: 20px;
+        line-height: 30px;
+        letter-spacing: 1px;
+    }
+
+    .code-badge {
+        font-size: 12.40px;
+        font-family: poppins;
+        font-weight: 500;
+        letter-spacing: 1px;
+        line-height: 10.25px;
+		margin-top: 0;
+    }
+
+    .sch-add {
+        font-size: 15px;
+        line-height: 22px;
+        letter-spacing: 1px;
+    }
+
+    .peach-holder {
+        height: auto;
+        flex-direction: column;
+    }
+
+    .iganmode-image {
+        height: 75%;
+    }
+
+    .found-date-holder {
+        margin-left: 0;
+        width: 100%;
+        text-align: center;
+        padding: 10px;
+    }
+
+    .found-date {
+        color: white;
+        font-size: 13px;
+        font-family: Rubik;
+        font-weight: 700;
+        line-height: 10.82px;
+        letter-spacing: 1px;
+    }
+
+    .img-row {
+        max-width: 100%;
+        margin-left: 40px;
+    }
+
+    .img-row img {
+        max-width: 100%;
+        object-fit: contain;
+        /* margin-left: 20px; */
+    }
+
+    .second-section,
+    .student-section,
+    .overview-details,
+    .admission-details,
+    .gallery-details {
+        max-width: 100%;
+        margin: 10px auto;
+        height: auto;
+    }
+
+    .contact-details {
+        max-width: 90%;
+        height: auto;
+        margin-top: -10px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .second-section,
+    .admission-details .admission-title {
+        color: #000;
+        font-family: Poppins;
+        font-size: 20px !important;
+        font-style: normal;
+        font-weight: 600;
+    }
+
+    .admission-texts {
+        font-size: 15px;
+        line-height: 19px;
+        letter-spacing: normal;
+    }
+
+    .mission-texts,
+    .vission-texts {
+        color: #000;
+        font-family: Poppins;
+        font-size: 15px;
+        font-style: normal;
+        font-weight: normal !important;
+        line-height: 15.53px;
+        letter-spacing: 0.702px;
+    }
+
+    .list {
+        font-size: 12px;
+        margin-top: 30px;
+        padding-left: 5px;
+        padding-right: 5px;
+    }
+
+    .list.active::after {
+        content: "";
+        width: 55px;
+        height: 2px;
+        background-color: #179655;
+        position: absolute;
+        left: 55%;
+        transform: translateX(-50%);
+        bottom: -20px;
+        border: 2px solid #179655;
+        outline: none;
+    }
+
+    .vission-mission .enrol-interest {
+        color: #169655;
+        font-family: Poppins;
+        font-size: 15px;
+        font-style: normal;
+        font-weight: bolder !important;
+    }
+
+    .vission-mission a,
+    .contact,
+    .phone {
+        font-size: 10px;
+        letter-spacing: 1px;
+        line-height: 2px;
+    }
+
+    .label-color {
+        color: #7F88A1;
+        font-family: Poppins;
+        font-size: 16.61px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 20px;
+        /* 32.533px */
+        letter-spacing: 0.861px;
+    }
+
+    .input-design {
+        color: #000;
+        font-family: Poppins;
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 16px;
+        /* 32.533px */
+        letter-spacing: 0.861px;
+    }
+
+    .more-enquiry {
+        color: #000;
+        font-family: Poppins;
+        font-size: 20px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 10px;
+        /* 32.652px */
+        letter-spacing: 0.865px;
+    }
+
+    .button-space {
+        margin-top: 10px;
+        margin-bottom: 5px;
+    }
+
+    .missing-alert {
+        height: auto !important;
+        padding-top: 30% !important;
+    }
+
+    .missing-alert h1 {
+        font-size: 40px !important;
+    }
+}
+
+@media (min-width: 810px) and (max-width: 1024px) {
+    .sch-name-holder h1 {
+        font-size: 20px;
+        line-height: 30px;
+        letter-spacing: 1px;
+    }
+
+    .code-badge {
+        font-size: 12.40px;
+        font-family: poppins;
+        font-weight: 500;
+        letter-spacing: 1px;
+        line-height: 10.25px;
+		margin-top: 0;
+    }
+
+    .sch-add {
+        font-size: 15px;
+        line-height: 22px;
+        letter-spacing: 1px;
+    }
+
+    .peach-holder {
+        height: auto;
+        flex-direction: column;
+    }
+
+    .iganmode-image {
+        height: 75%;
+    }
+
+    .found-date-holder {
+        margin-left: 0;
+        width: 100%;
+        text-align: center;
+        padding: 10px;
+    }
+
+    .found-date {
+        color: white;
+        font-size: 13px;
+        font-family: Rubik;
+        font-weight: 700;
+        line-height: 10.82px;
+        letter-spacing: 1px;
+    }
+
+    .img-row {
+        max-width: 100%;
+        margin-left: 40px;
+    }
+
+    .img-row img {
+        max-width: 100%;
+        object-fit: contain;
+        /* margin-left: 20px; */
+    }
+
+    .second-section,
+    .student-section,
+    .overview-details,
+    .admission-details,
+    .gallery-details {
+        max-width: 100%;
+        margin: 10px auto;
+        height: auto;
+    }
+
+    .contact-details {
+        max-width: 90%;
+        height: auto;
+        margin-top: -10px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .second-section,
+    .admission-details .admission-title {
+        color: #000;
+        font-family: Poppins;
+        font-size: 20px !important;
+        font-style: normal;
+        font-weight: 600;
+    }
+
+    .admission-texts {
+        font-size: 15px;
+        line-height: 19px;
+        letter-spacing: normal;
+    }
+
+    .mission-texts,
+    .vission-texts {
+        color: #000;
+        font-family: Poppins;
+        font-size: 15px;
+        font-style: normal;
+        font-weight: normal !important;
+        line-height: 15.53px;
+        letter-spacing: 0.702px;
+    }
+
+    .list {
+        font-size: 12px;
+        margin-top: 30px;
+        padding-left: 5px;
+        padding-right: 5px;
+    }
+
+    .list.active::after {
+        content: "";
+        width: 55px;
+        height: 2px;
+        background-color: #179655;
+        position: absolute;
+        left: 55%;
+        transform: translateX(-50%);
+        bottom: -20px;
+        border: 2px solid #179655;
+        outline: none;
+    }
+
+    .vission-mission .enrol-interest {
+        color: #169655;
+        font-family: Poppins;
+        font-size: 15px;
+        font-style: normal;
+        font-weight: bolder !important;
+    }
+
+    .vission-mission a,
+    .contact,
+    .phone {
+        font-size: 10px;
+        letter-spacing: 1px;
+        line-height: 2px;
+    }
+
+    .label-color {
+        color: #7F88A1;
+        font-family: Poppins;
+        font-size: 16.61px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 20px;
+        /* 32.533px */
+        letter-spacing: 0.861px;
+    }
+
+    .input-design {
+        color: #000;
+        font-family: Poppins;
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 16px;
+        /* 32.533px */
+        letter-spacing: 0.661px;
+        margin-top: 2px;
+    }
+
+    .more-enquiry {
+        color: #000;
+        font-family: Poppins;
+        font-size: 20px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 10px;
+        /* 32.652px */
+        letter-spacing: 0.865px;
+    }
+
+    .button-space {
+        margin-top: 10px;
+        margin-bottom: 5px;
+    }
+
+    .missing-alert {
+        height: auto !important;
+        padding-top: 20% !important;
+
+    }
+
+    .missing-alert h1 {
+        font-size: 50px !important;
+    }
+
+}

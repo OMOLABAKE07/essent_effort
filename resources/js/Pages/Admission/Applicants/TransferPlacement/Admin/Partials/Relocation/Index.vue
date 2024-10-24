@@ -1246,14 +1246,17 @@ export default {
     },
     fetchAdmission() {
       axios
-        .get(
+        .post(
           route("admission.particular-admission", {
             session_id: this.filters.ses_id,
-            apptype_id: 4,
+            apptype_id: [4],
           })
         )
         .then((res) => {
           this.admission = res.data.admissions;
+        })
+        .catch((error) => {
+          console.error("Error fetching admissions:", error);
         });
     },
     getSchool(filters = null) {

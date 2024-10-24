@@ -20,6 +20,7 @@ class CreateQuizTimeSpentsTable extends Migration
             $table->foreign('user_id')->references('id')->on('users');
             $table->string('minutes');
             $table->string('seconds');
+            $table->integer('week_id')->nullable(); 
             $table->timestamps();
         });
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\OgunTeach;
+use App\Models\OgunTeachBatch;
 use App\Models\OgunTeachCentre;
 use App\Models\School;
 use App\Models\StateLga;
@@ -253,6 +254,11 @@ class OgunTeachController extends Controller
 		return true;
 	}
 
+	public function Setup(Request $request)
+	{
+		return Inertia::render('ogunTeach/Admin/Setup/Index');
+	}
+
 	public function login()
 	{
 		// return view('/inactive');
@@ -435,6 +441,13 @@ class OgunTeachController extends Controller
 					}
 				}
 				$user->save();
+				// Fetch the batch that is currently active and has 'is_current' set to 'yes'
+				$currentBatch = OgunTeachBatch::where('status', 'active')
+				->where('is_current', 'yes')
+				->first();
+
+				// If a current batch is found, include its batch_id in the qualifications update
+				$batchId = $currentBatch ? $currentBatch->id : null;
 
 				TeachQualification::updateOrcreate(
 					["user_id" => Auth::user()->id],
@@ -445,7 +458,8 @@ class OgunTeachController extends Controller
 						"major_subject_id" => $request->major_subject_id,
 						"minor_subject_id" => $request->minor_subject_id,
 						"years_of_experience" => $request->years_of_experience,
-						"profile_complete" => 'true'
+						"profile_complete" => 'true',
+						"batch_id" => $batchId, 
 					]
 				);
 			});
@@ -539,9 +553,19 @@ class OgunTeachController extends Controller
 	public function getTeachQualification(Request $request)
 	{
 
-		$teach_qualifications =  TeachQualification::where('user_id', Auth::user()->id)->first();
+		$teach_qualifications =  TeachQualification:: join('ogun_teach_batches as bat', 'teach_qualifications.batch_id', 'bat.id')
+		->leftJoin('teach_screening_centres as otb','otb.user_id', 'teach_qualifications.user_id' )
+		->where('bat.is_current', 'yes')
+			->where('teach_qualifications.user_id', Auth::user()->id)->first();
 		return response()->json(['teach_qualifications' => $teach_qualifications, 'message' => 'All Data'], 200);
 		// return $teach_qualifications;
+	}
+
+	public function batchStatus(Request $request)
+	{
+		$batch_status = OgunTeachBatch::where(['is_current' => 'yes'])->first();
+		return $batch_status;
+
 	}
 
 	public function allApplicants(Request $request)
@@ -562,6 +586,11 @@ class OgunTeachController extends Controller
 					$query->where('category_choice', $request->input('filters.cat'));
 				});;
 			}
+			if (!is_null($request->input('filters.batchStatus'))) {
+				$prospective_teachers->whereHas('teach_qualification', function ($query) use ($request) {
+					$query->where('batch_id', $request->input('filters.batchStatus'));
+				});;
+			}
 			if (!is_null($request->input('filters.search'))) {
 				$searchTerm = $request->input('filters.search');
 
@@ -575,12 +604,13 @@ class OgunTeachController extends Controller
 			}
 		}
 
-		return response()->json(['prospective_teachers' => $prospective_teachers->orderBy('created_at', 'desc')->paginate(350), 'message' => 'All Prospective Teachers'], 200);
+		return response()->json(['prospective_teachers' => $prospective_teachers->orderBy('created_at', 'desc')->paginate(100), 'message' => 'All Prospective Teachers'], 200);
 		// return $teach_qualifications;
 	}
 
 	public function analytics(Request $request)
 	{
+		$batchStatus = $request->input('filters.batchStatus');
 		$analytics = User::selectRaw(
 			'COUNT(*) as total_applicants,
 				SUM(CASE WHEN sex = "male" THEN 1 ELSE 0 END) as total_male,
@@ -609,8 +639,14 @@ class OgunTeachController extends Controller
 			->whereHas('roles', function ($query) {
 				$query->where('name', 'ogun_teach');
 			})
-			->leftJoin('teach_qualifications', 'users.id', '=', 'teach_qualifications.user_id')
-			->first();
+			->leftJoin('teach_qualifications', 'users.id', '=', 'teach_qualifications.user_id');
+
+		// Apply the batchStatus filter if it's provided
+		if ($batchStatus) {
+			$analytics->where('teach_qualifications.batch_id', $batchStatus); // Adjust this field based on your database schema
+		}
+
+		$analytics = $analytics->first(); // Execute the query
 
 		return $analytics;
 	}
@@ -837,6 +873,11 @@ class OgunTeachController extends Controller
 				$searchTerm = $request->input('filters.search');
 				$centres->where('centre_name', 'like', '%' . $searchTerm . '%');
 			}
+
+			if (!is_null($request->input('filters.batchStatus'))) {
+				$batchStatus = $request->input('filters.batchStatus');
+				$centres->where('batch_id', 'like', '%' . $batchStatus . '%');
+			}
 		}
 
 		return response()->json(['centres' => $centres->orderBy('created_at', 'desc')->paginate(40), 'message' => 'All Centres Teachers'], 200);
@@ -846,13 +887,13 @@ class OgunTeachController extends Controller
 	{
 		$request->validate([
 			'centre_name' => 'required',
-			// 'lga_id' => 'required',
+			'batchStatus' => 'required',
 			'quota' => 'required',
 		]);
 
 		$centre = OgunTeachCentre::create([
 			"centre_name" => $request->centre_name,
-			// "lga_id" => $request->lga_id,
+			"batch_id" => $request->batchStatus,
 			"quota" => $request->quota,
 			"quota_used" => 0,
 		]);
@@ -884,13 +925,26 @@ class OgunTeachController extends Controller
 	public function getCentre(Request $request, $lga_id = null)
 	{
 		DB::beginTransaction();
-		DB::raw('LOCK TABLES ogun_teach_centres READ');
-		$centre = DB::select("
-			select * from `ogun_teach_centres`;
-		");
-		DB::commit();
-		DB::raw('UNLOCK TABLES');
-		return response()->json(['status' => true, 'centre' => $centre, 'message' =>  'Centre updated successfully'], 200);
+		try {
+			DB::raw('LOCK TABLES ogun_teach_centres READ');
+
+			$centre = OgunTeachCentre::with('batch')
+			->whereHas('batch', function ($query) {
+				$query->where('is_current', 'yes');
+			})->get();
+
+			DB::commit();
+			DB::raw('UNLOCK TABLES');
+
+			return response()->json([
+				'status' => true,
+				'centre' => $centre,
+				'message' => 'Centre updated successfully'
+			], 200);
+		} catch (\Exception $e) {
+			DB::rollBack();
+			return response()->json(['status' => false, 'message' => 'An error occurred'], 500);
+		}
 	}
 
 	public function updateCentreQuota(Request $request)
@@ -940,4 +994,63 @@ class OgunTeachController extends Controller
 			return response()->json(['status' => false,  'message' =>  'The selected center has reached its quota limit. Kindly, select another center'], 200);
 		}
 	}
+
+
+	// Store a newly created resource in storage
+	public function CreateBatch(Request $request)
+	{
+		// Validate request data
+		$validatedData = $request->validate([
+			'name' => 'required|string|max:255',
+			'status' => 'required|in:active,inactive',
+			'is_current' => 'required|in:yes,no',
+		]);
+
+		if ($validatedData['status'] === 'active' || $validatedData['is_current'] === 'yes') {
+			OgunTeachBatch::where('status', 'active')
+			->update(['status' => 'inactive', 'is_current' => 'no']);
+		}
+
+		// Create a new batch
+		$batch = OgunTeachBatch::create($validatedData);
+
+		return response()->json([
+			'message' => 'Batch created successfully',
+			'batch' => $batch,
+		]);
+
+	}
+	public function GetSetup()
+	{
+		return OgunTeachBatch::all();
+	}
+
+	public function UpdateBatch(Request $request, $id)
+	{
+		$batch = OgunTeachBatch::findOrFail($id);
+
+		$validated = $request->validate([
+			'name' => 'sometimes|string|max:255',
+			'status' => 'sometimes|in:active,inactive',
+			'is_current' => 'required|in:yes,no',
+
+		]);
+
+		// Check if the batch is being set to current (is_current = 'yes')
+		if ($validated['is_current'] === 'yes') {
+			// Set all other batches to not current
+			OgunTeachBatch::where('id', '!=', $id) // Exclude the current batch
+				->update(['is_current' => 'no']);
+		}
+		$batch->update($validated);
+
+		return response()->json($batch, 200);
+	}
+
+	public function getBatch(Request $request)
+	{
+		$batch = OgunTeachBatch::get();
+		return $batch;
+	}
+
 }

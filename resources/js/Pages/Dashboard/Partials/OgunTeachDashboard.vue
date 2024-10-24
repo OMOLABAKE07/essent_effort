@@ -1,15 +1,8 @@
 <template>
-	<div class="main-card card">
-		<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-		<div v-if="teachqualifications == null || teachqualifications.profile_complete == 'false'">
-			<!-- <form
-        @submit.prevent="updateData"
-        enctype="multipart/form-data"
-        v-if="
-          teachqualifications == null ||
-          teachqualifications.profile_complete == 'false'
-        "
-      >
+  <div class="main-card card">
+    <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+    <div v-if="(teachqualifications == null || teachqualifications.profile_complete == 'false')">
+      <form @submit.prevent="updateData" enctype="multipart/form-data" v-if="(batchSatus && batchSatus.status == 'active')">
         <div class="card-header">
           <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
             <badge type="button" class="badge badge-pills badge-alternate px-4">
@@ -25,19 +18,9 @@
                   <div class="alert alert-danger">
                     Image must not be more than 1 Mb
                   </div>
-                  <ImageUpload
-                    :prev_img="form.image"
-                    @imgData="getDataImg($event)"
-                    class="mb-0"
-                  />
-                  <small
-                    class=""
-                    style="display: block; color: red"
-                    role="alert"
-                    v-if="errorMessage.image"
-                  >
-                    Passport is required</small
-                  >
+                  <ImageUpload :prev_img="form.image" @imgData="getDataImg($event)" class="mb-0" />
+                  <small class="" style="display: block; color: red" role="alert" v-if="errorMessage.image">
+                    Passport is required</small>
                 </div>
                 <div class="col-md-8">
                   <div class="row">
@@ -46,13 +29,7 @@
                         <div class="input-group-prepend">
                           <span class="input-group-text">Surname</span>
                         </div>
-                        <input
-                          type="text"
-                          class="form-control"
-                          v-model="form.lname"
-                          required
-                          disabled
-                        />
+                        <input type="text" class="form-control" v-model="form.lname" required disabled />
                       </div>
                     </div>
                     <div class="col-md-6 mt-3">
@@ -60,13 +37,7 @@
                         <div class="input-group-prepend">
                           <span class="input-group-text">First Name</span>
                         </div>
-                        <input
-                          type="text"
-                          class="form-control"
-                          v-model="form.fname"
-                          required
-                          disabled
-                        />
+                        <input type="text" class="form-control" v-model="form.fname" required disabled />
                       </div>
                     </div>
                     <div class="col-md-6 mt-3">
@@ -74,13 +45,7 @@
                         <div class="input-group-prepend">
                           <span class="input-group-text">Middle Name</span>
                         </div>
-                        <input
-                          type="text"
-                          class="form-control"
-                          v-model="form.mname"
-                          required
-                          disabled
-                        />
+                        <input type="text" class="form-control" v-model="form.mname" required disabled />
                       </div>
                     </div>
                     <div class="col-md-6 mt-3">
@@ -88,27 +53,15 @@
                         <div class="input-group-prepend">
                           <span class="input-group-text">Email</span>
                         </div>
-                        <input
-                          type="email"
-                          class="form-control"
-                          v-model="form.email"
-                          required
-                        />
+                        <input type="email" class="form-control" v-model="form.email" required />
                       </div>
                     </div>
                     <div class="col-md-6 mt-3">
                       <div class="input-group">
                         <div class="input-group-prepend">
-                          <span class="input-group-text"
-                            >Years of Expericence</span
-                          >
+                          <span class="input-group-text">Years of Expericence</span>
                         </div>
-                        <input
-                          type="number"
-                          class="form-control"
-                          v-model="form.years_of_experience"
-                          required
-                        />
+                        <input type="number" class="form-control" v-model="form.years_of_experience" required />
                       </div>
                     </div>
                     <div class="col-md-6 mt-3">
@@ -116,12 +69,7 @@
                         <div class="input-group-prepend">
                           <span class="input-group-text">Date of birth</span>
                         </div>
-                        <input
-                          type="date"
-                          class="form-control"
-                          v-model="form.dob"
-                          required
-                        />
+                        <input type="date" class="form-control" v-model="form.dob" required />
                       </div>
                     </div>
                     <div class="col-md-6 mt-3">
@@ -129,12 +77,7 @@
                         <div class="input-group-prepend">
                           <span class="input-group-text">Sex</span>
                         </div>
-                        <select
-                          name=""
-                          class="form-control custom-select"
-                          v-model="form.sex"
-                          required
-                        >
+                        <select name="" class="form-control custom-select" v-model="form.sex" required>
                           <option value="">--Select Gender--</option>
                           <option value="male">Male</option>
                           <option value="female">Female</option>
@@ -146,12 +89,7 @@
                         <div class="input-group-prepend">
                           <span class="input-group-text">Religion</span>
                         </div>
-                        <select
-                          name=""
-                          class="form-control custom-select"
-                          v-model="form.religion"
-                          required
-                        >
+                        <select name="" class="form-control custom-select" v-model="form.religion" required>
                           <option value="">--Select Religion--</option>
                           <option value="Christianity">Christianity</option>
                           <option value="Islam">Islam</option>
@@ -165,18 +103,10 @@
                         <div class="input-group-prepend">
                           <span class="input-group-text">State of Origin</span>
                         </div>
-                        <select
-                          name=""
-                          class="form-control custom-select"
-                          v-model="filters.state_id"
-                          @change="fetch_state_lga(filters.state_id)"
-                        >
+                        <select name="" class="form-control custom-select" v-model="filters.state_id"
+                          @change="fetch_state_lga(filters.state_id)">
                           <option value="">--Select state--</option>
-                          <option
-                            v-for="(state, i) in allStates"
-                            :key="i"
-                            :value="state.id"
-                          >
+                          <option v-for="(state, i) in allStates" :key="i" :value="state.id">
                             {{ state.stname }}
                           </option>
                         </select>
@@ -187,18 +117,9 @@
                         <div class="input-group-prepend">
                           <span class="input-group-text">LGA of Origin</span>
                         </div>
-                        <select
-                          name=""
-                          class="form-control custom-select"
-                          v-model="form.lga_id"
-                          required
-                        >
+                        <select name="" class="form-control custom-select" v-model="form.lga_id" required>
                           <option value="">--Select lga--</option>
-                          <option
-                            v-for="(lga, i) in state_lgas"
-                            :key="i"
-                            :value="lga.id"
-                          >
+                          <option v-for="(lga, i) in state_lgas" :key="i" :value="lga.id">
                             {{ lga.lganame }}
                           </option>
                         </select>
@@ -209,12 +130,7 @@
                         <div class="input-group-prepend">
                           <span class="input-group-text">Phone</span>
                         </div>
-                        <input
-                          type="text"
-                          class="form-control"
-                          v-model="form.phone"
-                          required
-                        />
+                        <input type="text" class="form-control" v-model="form.phone" required />
                       </div>
                     </div>
                     <div class="col-md-6 mt-3">
@@ -222,12 +138,7 @@
                         <div class="input-group-prepend">
                           <span class="input-group-text">Address</span>
                         </div>
-                        <textarea
-                          rows="3"
-                          class="form-control"
-                          v-model="form.address"
-                          required
-                        ></textarea>
+                        <textarea rows="3" class="form-control" v-model="form.address" required></textarea>
                       </div>
                     </div>
                   </div>
@@ -241,15 +152,10 @@
             <div class="card mx-3 my-3">
               <div class="card-header">
                 Educational Qualification
-                <div
-                  class="btn-actions-pane-right text-capitalize actions-icon-btn d-flex px-2"
-                >
+                <div class="btn-actions-pane-right text-capitalize actions-icon-btn d-flex px-2">
                   <div class="mt-2">
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-alternate btn-block"
-                      @click="$bvModal.show('add-qualification')"
-                    >
+                    <button type="button" class="btn btn-sm btn-alternate btn-block"
+                      @click="$bvModal.show('add-qualification')">
                       <span>Add Qualification</span>
                     </button>
                   </div>
@@ -258,10 +164,7 @@
               <div class="card-body">
                 <div class="row">
                   <div class="col-md-12">
-                    <table
-                      class="table table-boredered table-hover"
-                      v-if="qualifications.length > 0"
-                    >
+                    <table class="table table-boredered table-hover" v-if="qualifications.length > 0">
                       <thead>
                         <th>S/N</th>
                         <th>School Name</th>
@@ -286,44 +189,24 @@
                           <td>{{ q.grade }}</td>
                           <td>{{ q.specialization }}</td>
                           <td>
-                            <div
-                              class="btn-actions-pane-right text-capitalize actions-icon-btn"
-                            >
-                              <b-dropdown
-                                toggle-class="btn-icon btn-icon-only"
-                                variant="link"
-                                right
-                              >
+                            <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
+                              <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                                 <span slot="button-content">
                                   <font-awesome-icon icon="th" />
                                 </span>
                                 <div>
-                                  <button
-                                    type="button"
-                                    tabindex="0"
-                                    class="dropdown-item"
-                                    @click="
+                                  <button type="button" tabindex="0" class="dropdown-item" @click="
                                       $bvModal.show('edit-qualification');
                                       current = q;
-                                    "
-                                  >
-                                    <i
-                                      class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                                    ></i>
+                                    ">
+                                    <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                                     <span>Edit Info</span>
                                   </button>
-                                  <button
-                                    type="button"
-                                    tabindex="0"
-                                    class="dropdown-item"
-                                    @click="
+                                  <button type="button" tabindex="0" class="dropdown-item" @click="
                                       current = q;
                                       deleteQualification(q.id);
-                                    "
-                                  >
-                                    <i
-                                      class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                                    ></i>
+                                    ">
+                                    <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                                     <span>Delete Qualification</span>
                                   </button>
                                 </div>
@@ -353,12 +236,8 @@
                       <div class="input-group-append">
                         <div class="input-group-text">Category Choice</div>
                       </div>
-                      <select
-                        name=""
-                        v-model="form.category_choice"
-                        @change="getAllSubjects()"
-                        class="form-control custom-select"
-                      >
+                      <select name="" v-model="form.category_choice" @change="getAllSubjects()"
+                        class="form-control custom-select">
                         <option value="">--select category--</option>
                         <option value="SUBEB">SUBEB</option>
                         <option value="TESCOM">TESCOM</option>
@@ -371,12 +250,7 @@
                       <div class="input-group-prepend">
                         <span class="input-group-text">LGA of Posting</span>
                       </div>
-                      <select
-                        name=""
-                        class="form-control custom-select"
-                        v-model="form.post_lga_id"
-                        required
-                      >
+                      <select name="" class="form-control custom-select" v-model="form.post_lga_id" required>
                         <option value="">--Select Lga--</option>
                         <option v-for="(lga, i) in lgas" :key="i" :value="lga.id">
                           {{ lga.lganame }}
@@ -387,22 +261,11 @@
                   <div class="col-md-6 mt-3">
                     <div class="input-group">
                       <div class="input-group-prepend">
-                        <span class="input-group-text"
-                          >Subject of Interest(Major)</span
-                        >
+                        <span class="input-group-text">Subject of Interest(Major)</span>
                       </div>
-                      <select
-                        name=""
-                        class="form-control custom-select"
-                        v-model="form.major_subject_id"
-                        required
-                      >
+                      <select name="" class="form-control custom-select" v-model="form.major_subject_id" required>
                         <option value="">--Select Subject--</option>
-                        <option
-                          v-for="(sub, i) in subjects"
-                          :key="i"
-                          :value="sub.id"
-                        >
+                        <option v-for="(sub, i) in subjects" :key="i" :value="sub.id">
                           {{ sub.subject_name }}
                         </option>
                       </select>
@@ -411,22 +274,11 @@
                   <div class="col-md-6 mt-3">
                     <div class="input-group">
                       <div class="input-group-prepend">
-                        <span class="input-group-text"
-                          >Subject of Interest(Minor)</span
-                        >
+                        <span class="input-group-text">Subject of Interest(Minor)</span>
                       </div>
-                      <select
-                        name=""
-                        class="form-control custom-select"
-                        v-model="form.minor_subject_id"
-                        required
-                      >
+                      <select name="" class="form-control custom-select" v-model="form.minor_subject_id" required>
                         <option value="">--Select Subject--</option>
-                        <option
-                          v-for="(sub, i) in subjects"
-                          :key="i"
-                          :value="sub.id"
-                        >
+                        <option v-for="(sub, i) in subjects" :key="i" :value="sub.id">
                           {{ sub.subject_name }}
                         </option>
                       </select>
@@ -440,11 +292,7 @@
 
         <div class="card-footer">
           <div class="float-right ml-auto">
-            <button
-              type="button"
-              class="mr-2 btn btn-link btn-sm"
-              @click="closeMe"
-            >
+            <button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">
               Cancel
             </button>
             <button type="submit" class="btn btn-primary btn-sm">
@@ -452,55 +300,48 @@
             </button>
           </div>
         </div>
-        <b-modal
-          size="md"
-          id="add-qualification"
-          title="Add Your Qualification"
-          hide-footer
-        >
+        <b-modal size="md" id="add-qualification" title="Add Your Qualification" hide-footer>
           <Qualification @fetch="getQualifications()" :my_modal="$bvModal" />
         </b-modal>
         <b-modal size="md" id="edit-qualification" title="Edit Data" hide-footer>
-          <Edit
-            @fetch="getQualifications()"
-            :current="current"
-            :my_modal="$bvModal"
-          />
+          <Edit @fetch="getQualifications()" :current="current" :my_modal="$bvModal" />
         </b-modal>
-      </form> -->
-			<div class="alert alert-info text-center">
-				<h4>Application Closed!!!</h4>
-			</div>
-		</div>
-		<div class="card-body" v-else>
-			<div class="row text-center mb-4 mt-4 mb-2">
-				<div class="col-md-3"></div>
-				<div class="col-md-6">
-					<img :src="'./images/checkmark.png'" style="width: 70px; border-radius: 10%" class="mb-2" />
-					<h4>SUBMISSION NOTIFICATION.</h4>
-					<h5 class="py-3">
-						Your application has been submitted successfully. Please check back
-						later for updates.
-					</h5>
-					<div class="mt-3">
-						<button class="btn btn-primary mr-3" @click="redirect()" type="button">
-							Print Form
-						</button>
+      </form>
+      <div v-else class="alert alert-info text-center">
+        <h4>Application Closed!!!</h4>
+      </div>
+    </div>
+    <div class="card-body" v-else>
+      <div class="row text-center mb-4 mt-4 mb-2">
+        <div class="col-md-3"></div>
+        <div class="col-md-6">
+          <img :src="'./images/checkmark.png'" style="width: 70px; border-radius: 10%" class="mb-2" />
+          <h4>SUBMISSION NOTIFICATION.</h4>
+          <h5 class="py-3">
+            Your application has been submitted successfully. Please check back
+            later for updates.
+          </h5>
+          <div class="mt-3">
+            <button class="btn btn-primary mr-3" @click="redirect()" type="button">
+              Print Form
+            </button>
             <!-- v-if="$page.props.auth.user.centre && $page.props.auth.user.centre.sit_no != null" -->
-						<button class="btn btn-secondary mr-3"
-							@click="redirect1()">
-								View Slip
-						</button>
-						<inertia-link href="/ogun_teach/centre" class="btn btn-alternate" @click="redirect1()"
-							type="button">
-							Screening Test Centres
-						</inertia-link>
-					</div>
-				</div>
-				<div class="col-md-3"></div>
-			</div>
-		</div>
-	</div>
+             <templte v-if="teachqualifications.centre_id" >
+               <button class="btn btn-secondary mr-3" @click="redirect1()">
+                 View Slip
+               </button>
+             </templte>
+            <template  v-if="batchSatus && batchSatus.status == 'active'">
+              <inertia-link href="/ogun_teach/centre" class="btn btn-alternate" @click="redirect1()" type="button">
+                Screening Test Centres
+              </inertia-link>
+            </template>
+          </div>
+        </div>
+        <div class="col-md-3"></div>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script>
@@ -575,7 +416,8 @@ export default {
 			state_lgas: {},
 			lgas: {},
 			subjects: {},
-			teachqualifications: {},
+      teachqualifications: {},
+      batchSatus:""
 		};
 	},
 
@@ -696,13 +538,28 @@ export default {
 					toastr.error("Unable to fetch states, try again later");
 				})
 				.finally(() => (this.loading = false));
-		},
+    },
+    getBatcheStatus() {
+      this.loading = true;
+      axios
+        .get(this.route("ogun_teach.get-batch-status"))
+        .then((res) => {
+          this.batchSatus = res.data
+        })
+        .catch((err) => {
+          toastr.error("Unable to fetch status, try again later");
+        })
+        .finally(() => (this.loading = false));
+    },
 		getTeachQualification() {
 			this.loading = true;
 			axios
 				.get(this.route("ogun_teach.get-teach-qualification"))
-				.then((res) => {
-					this.teachqualifications = res.data.teach_qualifications;
+        .then((res) => {
+          
+          this.teachqualifications = res.data.teach_qualifications;
+          console.log(this.teachqualifications, 999);
+
 					if (this.teachqualifications != null) {
 						this.filters.state_id = this.$page.props.auth.user.lga.state.id;
 						this.fetch_state_lga();
@@ -836,7 +693,7 @@ export default {
 		this.getLgas();
 		this.getQualifications();
 		this.getTeachQualification();
-		// this.getAllSubjects()
+    this.getBatcheStatus()
 		// this.fetch_states_lga2()
 	},
 };

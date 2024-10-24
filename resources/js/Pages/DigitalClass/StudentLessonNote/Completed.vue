@@ -164,11 +164,7 @@
                                   v-if="sub.qz_scheme_of_work_id != null"
                                 >
                                   <span
-                                    v-if="
-                                      quizVisitCount &&
-                                      quizVisitCount.scheme_of_work_id ===
-                                        sub.qz_scheme_of_work_id
-                                    "
+                                    v-if="quizVisitCount && quizVisitCount.includes(sub.qz_scheme_of_work_id)"
                                     class="btn btn-secondary p-1"
                                     @click="$event.stopPropagation()"
                                     style="
@@ -231,13 +227,11 @@
                               "
                               class="assessment"
                             >
-                            {{ examinedData }}
                               {{
                                 Number(
                                   (Number(examinedData.score) /
                                     examinedData.total_expected_mark) *
-                                    100
-                                )
+                                    100).toFixed(1)
                               }}%
                               <p style="font-size: 10px">Score</p>
                             </div>
@@ -605,11 +599,7 @@
                                 </span> -->
                                 <span v-if="sub.qz_scheme_of_work_id != null">
                                   <span
-                                    v-if="
-                                      quizVisitCount &&
-                                      quizVisitCount.scheme_of_work_id ===
-                                        sub.qz_scheme_of_work_id
-                                    "
+                                   v-if="quizVisitCount && quizVisitCount.includes(sub.qz_scheme_of_work_id)"
                                   >
                                     <span
                                       class="btn btn-secondary"

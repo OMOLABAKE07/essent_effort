@@ -17,10 +17,10 @@
 				font-weight: 700;
 			">
 									{{
-			analytics.total_applicants
-				? Number(analytics.total_applicants).toLocaleString()
-				: "0"
-		}}
+										analytics.total_applicants
+											? Number(analytics.total_applicants).toLocaleString()
+											: "0"
+									}}
 								</h3>
 							</div>
 							<div class="widget-chart-flex mt-2">
@@ -67,12 +67,12 @@
 				font-weight: 700;
 			">
 									{{
-			analytics.total_pending_applicants
-				? Number(
-					analytics.total_pending_applicants
-				).toLocaleString()
-				: "0"
-		}}
+										analytics.total_pending_applicants
+											? Number(
+												analytics.total_pending_applicants
+											).toLocaleString()
+											: "0"
+									}}
 								</h3>
 							</div>
 							<div class="widget-chart-flex mt-2">
@@ -85,8 +85,8 @@
 					display: inline !important;
 				">
 											{{
-				Number(analytics.total_pending_male).toLocaleString()
-			}}
+												Number(analytics.total_pending_male).toLocaleString()
+											}}
 										</span>
 									</span>
 								</div>
@@ -99,10 +99,10 @@
 					display: inline !important;
 				">
 											{{
-				Number(
-					analytics.total_pending_female
-				).toLocaleString()
-			}}
+												Number(
+													analytics.total_pending_female
+												).toLocaleString()
+											}}
 										</span>
 									</span>
 								</div>
@@ -125,12 +125,12 @@
 				font-weight: 700;
 			">
 									{{
-				analytics.total_approved_applicants
-					? Number(
-						analytics.total_approved_applicants
-					).toLocaleString()
-					: "0"
-			}}
+										analytics.total_approved_applicants
+											? Number(
+												analytics.total_approved_applicants
+											).toLocaleString()
+											: "0"
+									}}
 								</h3>
 							</div>
 							<div class="widget-chart-flex mt-2">
@@ -143,8 +143,8 @@
 					display: inline !important;
 				">
 											{{
-				Number(analytics.total_approved_male).toLocaleString()
-			}}
+												Number(analytics.total_approved_male).toLocaleString()
+											}}
 										</span>
 									</span>
 								</div>
@@ -157,10 +157,10 @@
 					display: inline !important;
 				">
 											{{
-				Number(
-					analytics.total_approved_female
-				).toLocaleString()
-			}}
+												Number(
+													analytics.total_approved_female
+												).toLocaleString()
+											}}
 										</span>
 									</span>
 								</div>
@@ -183,12 +183,12 @@
 				font-weight: 700;
 			">
 									{{
-				analytics.total_approved_enrolled
-					? Number(
-						analytics.total_approved_enrolled
-					).toLocaleString()
-					: "0"
-			}}
+										analytics.total_approved_enrolled
+											? Number(
+												analytics.total_approved_enrolled
+											).toLocaleString()
+											: "0"
+									}}
 								</h3>
 							</div>
 							<div class="widget-chart-flex mt-2">
@@ -201,8 +201,8 @@
 					display: inline !important;
 				">
 											{{
-				Number(analytics.total_enrolled_male).toLocaleString()
-			}}
+												Number(analytics.total_enrolled_male).toLocaleString()
+											}}
 										</span>
 									</span>
 								</div>
@@ -215,10 +215,10 @@
 					display: inline !important;
 				">
 											{{
-				Number(
-					analytics.total_enrolled_female
-				).toLocaleString()
-			}}
+												Number(
+													analytics.total_enrolled_female
+												).toLocaleString()
+											}}
 										</span>
 									</span>
 								</div>
@@ -269,13 +269,28 @@
 		<div class="card">
 			<div class="card-body">
 				<div class="row my-3">
-					<div class="col-md-4">
+					<div class="col-md-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">Batch</span>
+							</div>
+							<select name="lgas" v-model="filters.batchStatus" @change="allApplicants(filters), getAnalytics(filters)" id=""
+								class="form-control custom-select">
+								<option value="">--select--</option>
+								<option v-for="(bat, i) in batchStatus" :key="i" :value="bat.id">
+									{{ bat.name }}
+								</option>
+							</select>
+						</div>
+					</div>
+					<div class="col-md-3">
 						<!-- <small class="text-muted">Filter by lgas</small> -->
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">Lgas</span>
 							</div>
-							<select name="lgas" v-model="filters.lga" @change="allApplicants(filters)" id=""
+							<select name="lgas" v-model="filters.lga"
+								@change="allApplicants(filters)" id=""
 								class="form-control custom-select">
 								<option value="">--select--</option>
 								<option v-for="(lg, i) in lgas" :key="i" :value="lg.id">
@@ -284,7 +299,7 @@
 							</select>
 						</div>
 					</div>
-					<div class="col-md-4">
+					<div class="col-md-3">
 						<!-- <small class="text-muted">Filter by lgas</small> -->
 						<div class="input-group">
 							<div class="input-group-prepend">
@@ -299,7 +314,7 @@
 							</select>
 						</div>
 					</div>
-					<div class="col-md-4">
+					<div class="col-md-3">
 						<div class="input-group">
 							<input type="text" v-model="filters.search" class="form-control" id=""
 								placeholder="Search by Name" />
@@ -369,63 +384,63 @@
 								<td>
 									<div class="text-center">
 										<i class="fa fa-eye fa-2x text-center" style="cursor: pointer" @click="
-			current = p;
-		$bvModal.show('qualifications');
-		" aria-hidden="true" data-toggle="tooltip" title="View Qualifications"></i>
+											current = p;
+										$bvModal.show('qualifications');
+										" aria-hidden="true" data-toggle="tooltip" title="View Qualifications"></i>
 									</div>
 									<!-- <div class="btn btn-sm btn-secondary text-center" @click="current = p; $bvModal.show('qualifications');">view qualification</div> -->
 								</td>
 								<td>
 									{{
-			p.teach_qualification &&
-			p.teach_qualification.category_choice
-		}}
+										p.teach_qualification &&
+										p.teach_qualification.category_choice
+									}}
 								</td>
 								<td>
 									{{
-				p.teach_qualification &&
-				p.teach_qualification.major_subject.subject_name
-			}}
+										p.teach_qualification &&
+										p.teach_qualification.major_subject.subject_name
+									}}
 								</td>
 								<td>
 									{{
-				p.teach_qualification &&
-				p.teach_qualification.minor_subject.subject_name
-			}}
+										p.teach_qualification &&
+										p.teach_qualification.minor_subject.subject_name
+									}}
 								</td>
 								<td>
 									<div class="badge mb-3" :class="{
-				'badge-success':
-					p.teach_qualification &&
-					p.teach_qualification.profile_complete === 'true',
-				'badge-danger':
-					p.teach_qualification &&
-					p.teach_qualification.profile_complete === 'false',
-			}">
+										'badge-success':
+											p.teach_qualification &&
+											p.teach_qualification.profile_complete === 'true',
+										'badge-danger':
+											p.teach_qualification &&
+											p.teach_qualification.profile_complete === 'false',
+									}">
 										{{
-			p.teach_qualification &&
-				p.teach_qualification.profile_complete == "true"
-				? "Completed"
-				: "Not Completed"
-		}}
+											p.teach_qualification &&
+												p.teach_qualification.profile_complete == "true"
+												? "Completed"
+												: "Not Completed"
+										}}
 									</div>
 								</td>
 								<td>
 									<div class="badge mb-3" :class="{
-				'badge-success':
-					p.teach_qualification &&
-					p.teach_qualification.is_enrolled === 'true',
-				'badge-danger':
-					p.teach_qualification &&
-					p.teach_qualification.is_enrolled === 'false',
-				'badge-danger': p.teach_qualification == null,
-			}">
+										'badge-success':
+											p.teach_qualification &&
+											p.teach_qualification.is_enrolled === 'true',
+										'badge-danger':
+											p.teach_qualification &&
+											p.teach_qualification.is_enrolled === 'false',
+										'badge-danger': p.teach_qualification == null,
+									}">
 										{{
-			p.teach_qualification &&
-				p.teach_qualification.is_enrolled == "true"
-				? "Enrolled"
-				: "Not Enrolled"
-		}}
+											p.teach_qualification &&
+												p.teach_qualification.is_enrolled == "true"
+												? "Enrolled"
+												: "Not Enrolled"
+										}}
 									</div>
 								</td>
 								<td>
@@ -436,8 +451,8 @@
 												<font-awesome-icon icon="th" />
 											</span>
 											<div v-if="p.teach_qualification &&
-			p.teach_qualification.profile_complete
-			">
+												p.teach_qualification.profile_complete
+											">
 												<button type="button" tabindex="0" class="dropdown-item"
 													@click="ReverseQualification(p.id)">
 													<i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
@@ -461,18 +476,18 @@
 
 											<div>
 												<button type="button" tabindex="0" class="dropdown-item" @click="
-			$bvModal.show('enroll');
-		enrolTeacher(p);
-		">
+													$bvModal.show('enroll');
+												enrolTeacher(p);
+												">
 													<i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
 													<span>Enrol Teacher</span>
 												</button>
 											</div>
 											<div>
 												<button type="button" tabindex="0" class="dropdown-item" @click="
-			$bvModal.show('edit-teach-applicant-detail');
-		editTeachApp(p);
-		">
+													$bvModal.show('edit-teach-applicant-detail');
+												editTeachApp(p);
+												">
 													<i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
 													<span>Edit</span>
 												</button>
@@ -494,8 +509,7 @@
 		</div>
 		<b-modal id="edit-teach-applicant-detail" size="xl" hide-footer :title="`Edit Qualifications of ${current.lname + ' ' + current.fname + ' ' + current.mname
 			}`">
-			<EditTeachApplicant :my_modal="this.$bvModal" :current="current"
-				@refresh="allApplicants(filters)" />
+			<EditTeachApplicant :my_modal="this.$bvModal" :current="current" @refresh="allApplicants(filters)" />
 		</b-modal>
 
 		<b-modal id="qualifications" size="xl" hide-footer :title="`View Qualifications of ${current.lname + ' ' + current.fname + ' ' + current.mname
@@ -523,208 +537,226 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import toastr from "toastr";
 
 import {
-  faAngleDown,
-  faArrowLeft,
-  faArrowRight,
-  faAngleUp,
-  faTh,
+	faAngleDown,
+	faArrowLeft,
+	faArrowRight,
+	faAngleUp,
+	faTh,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 library.add(faAngleDown, faArrowLeft, faArrowRight, faAngleUp, faTh);
 export default {
-  components: {
-    PageTitle,
-    VueElementLoading,
-    "font-awesome-icon": FontAwesomeIcon,
-    VueCircle,
-    Sparkline,
-    Pagination,
-    Qualification,
-    Enroll,
-    EditTeachApplicant
-  },
-  data: () => ({
-    heading: "OgunTEACh",
-    subheading: "",
-    icon: "pe-7s-graph icon-gradient bg-ripe-malin",
-    loading: false,
-    prospective_teachers: {},
-    current: {},
-    sessions: {},
-    filters: {},
-    lgas: {},
-    form: {},
-    analytics: {},
-    setUserId: "",
-    schools: {},
-  }),
-  methods: {
-    editTeachApp(data){
-    this.current = data;
-    },
-    getLgas() {
-      axios
-        .get("/api/moest/lgas")
-        .then((res) => {
-          this.lgas = res.data;
-        })
-        .catch((err) => {})
-        .finally(() => {});
-    },
-    getNextPage(k) {
-      this.allApplicants(this.filters, k);
-    },
-    allApplicants(filters = null, url = false) {
-      this.loading = true;
-      let uri = url ? url : route("ogun_teach.admin.all_applicants");
-      axios
-        .post(uri, { filters: filters })
-        .then((res) => {
-          this.prospective_teachers = res.data.prospective_teachers;
-        })
-        .finally(() => {
-          this.loading = false;
-        });
-    },
-    getAnalytics() {
-      this.loading = true;
-      axios
-        .post(this.route("ogun_teach.admin.analytics"))
-        .then((res) => {
-          this.analytics = res.data;
-          // this.prospective_teachers = res.data.prospective_teachers;
-        })
-        .catch((err) => {
-          // toastr.error("Unable to fetch lga, try again later");
-        })
-        .finally(() => {
-          this.loading = false;
-        });
-    },
-    ReverseQualification(id) {
-      this.$swal({
-        icon: "info",
-        title: "Are you sure you want to perform this operation?",
-        showCancelButton: true,
-        confirmButtonText: "Yes Continue!",
-        cancelButtonText: "No, Exit!",
-        cancelButtonColor: "#d92550",
-        showCloseButton: true,
-      }).then((result) => {
-        if (result.value) {
-          this.loading = true;
-          axios
-            .post(
-              this.route("ogun_teach.admin.reverse-application", { id: id })
-            )
-            .then((res) => {
-              toastr.success("Action successful");
+	components: {
+		PageTitle,
+		VueElementLoading,
+		"font-awesome-icon": FontAwesomeIcon,
+		VueCircle,
+		Sparkline,
+		Pagination,
+		Qualification,
+		Enroll,
+		EditTeachApplicant
+	},
+	data: () => ({
+		heading: "OgunTEACh",
+		subheading: "",
+		icon: "pe-7s-graph icon-gradient bg-ripe-malin",
+		loading: false,
+		prospective_teachers: {},
+		current: {},
+		sessions: {},
+		filters: {},
+		lgas: {},
+		batchStatus: {},
+		form: {},
+		analytics: {},
+		setUserId: "",
+		schools: {},
+	}),
+	methods: {
+		editTeachApp(data) {
+			this.current = data;
+		},
+		getLgas() {
+			axios
+				.get("/api/moest/lgas")
+				.then((res) => {
+					this.lgas = res.data;
+				})
+				.catch((err) => { })
+				.finally(() => { });
+		},
+		getBatcheStatus() {
+			this.loading = true;
+			axios
+				.get(this.route("ogun_teach.get-batch"))
+				.then((res) => {
+					this.batchStatus = res.data
+				})
+				.catch((err) => {
+					toastr.error("Unable to fetch status, try again later");
+				})
+				.finally(() => (this.loading = false));
+		},
+		getNextPage(k) {
+			this.allApplicants(this.filters, k);
+		},
+		allApplicants(filters = null, url = false) {
+			console.log(filters, 444);
 
-              // this.prospective_teachers = res.data.prospective_teachers;
-            })
-            .catch((err) => {
-              // toastr.error("Unable to fetch lga, try again later");
-            })
-            .finally(() => {
-              this.getAnalytics();
-              this.allApplicants();
-              this.loading = false;
-            });
-        } else {
-          this.loading = false;
-          this.$swal("Cancelled", "Operation Cancelled", "info");
-        }
-      });
-    },
-    ResetPassword(id) {
-      this.$swal({
-        icon: "info",
-        title: "Are you sure you want to perform this operation?",
-        showCancelButton: true,
-        confirmButtonText: "Yes Continue!",
-        cancelButtonText: "No, Exit!",
-        cancelButtonColor: "#d92550",
-        showCloseButton: true,
-      }).then((result) => {
-        if (result.value) {
-          this.loading = true;
-          axios
-            .post(this.route("ogun_teach.admin.reset-password", { id: id }))
-            .then((res) => {
-              toastr.success("Action successful");
+			this.loading = true;
+			let uri = url ? url : route("ogun_teach.admin.all_applicants");
+			axios
+				.post(uri, { filters: filters })
+				.then((res) => {
+					this.prospective_teachers = res.data.prospective_teachers;
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+		getAnalytics(filters) {
+			this.loading = true;
+			axios
+				.post(this.route("ogun_teach.admin.analytics"), {
+					filters: filters
+				})
+				.then((res) => {
+					this.analytics = res.data;
+					// this.prospective_teachers = res.data.prospective_teachers;
+				})
+				.catch((err) => {
+					// toastr.error("Unable to fetch lga, try again later");
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+		ReverseQualification(id) {
+			this.$swal({
+				icon: "info",
+				title: "Are you sure you want to perform this operation?",
+				showCancelButton: true,
+				confirmButtonText: "Yes Continue!",
+				cancelButtonText: "No, Exit!",
+				cancelButtonColor: "#d92550",
+				showCloseButton: true,
+			}).then((result) => {
+				if (result.value) {
+					this.loading = true;
+					axios
+						.post(
+							this.route("ogun_teach.admin.reverse-application", { id: id })
+						)
+						.then((res) => {
+							toastr.success("Action successful");
 
-              // this.prospective_teachers = res.data.prospective_teachers;
-            })
-            .catch((err) => {
-              // toastr.error("Unable to fetch lga, try again later");
-            })
-            .finally(() => {
-              this.allApplicants();
-              this.loading = false;
-            });
-        } else {
-          this.loading = false;
-          this.$swal("Cancelled", "Operation Cancelled", "info");
-        }
-      });
-    },
-    enrolTeacher(user) {
-      this.setUserId = user.id;
-      this.applicant_name = user.lname + " " + user.fname + " " + user.mname;
-      console.log(this.setUserId);
-    },
-    OGTNumber(id) {
-      this.$swal({
-        icon: "info",
-        title: "Are you sure you want to perform this operation?",
-        showCancelButton: true,
-        confirmButtonText: "Yes Continue!",
-        cancelButtonText: "No, Exit!",
-        cancelButtonColor: "#d92550",
-        showCloseButton: true,
-      }).then((result) => {
-        if (result.value) {
-          this.loading = true;
-          axios
-            .post(this.route("ogun_teach.admin.generate-ogtnumber", { id: id }))
-            .then((res) => {
-              toastr.success("Action successfull");
+							// this.prospective_teachers = res.data.prospective_teachers;
+						})
+						.catch((err) => {
+							// toastr.error("Unable to fetch lga, try again later");
+						})
+						.finally(() => {
+							this.getAnalytics();
+							this.allApplicants();
+							this.loading = false;
+						});
+				} else {
+					this.loading = false;
+					this.$swal("Cancelled", "Operation Cancelled", "info");
+				}
+			});
+		},
+		ResetPassword(id) {
+			this.$swal({
+				icon: "info",
+				title: "Are you sure you want to perform this operation?",
+				showCancelButton: true,
+				confirmButtonText: "Yes Continue!",
+				cancelButtonText: "No, Exit!",
+				cancelButtonColor: "#d92550",
+				showCloseButton: true,
+			}).then((result) => {
+				if (result.value) {
+					this.loading = true;
+					axios
+						.post(this.route("ogun_teach.admin.reset-password", { id: id }))
+						.then((res) => {
+							toastr.success("Action successful");
 
-              // this.prospective_teachers = res.data.prospective_teachers;
-            })
-            .catch((err) => {
-              // toastr.error("Unable to fetch lga, try again later");
-            })
-            .finally(() => {
-              this.loading = false;
-              this.allApplicants();
-            });
-        } else {
-          this.loading = false;
-          this.$swal("Cancelled", "Operation Cancelled", "info");
-        }
-      });
-    },
-  },
-  mounted() {
-    this.allApplicants();
-    this.getLgas();
-    this.getAnalytics();
-  },
-  layout: (h, page) => h(Main, [page]),
+							// this.prospective_teachers = res.data.prospective_teachers;
+						})
+						.catch((err) => {
+							// toastr.error("Unable to fetch lga, try again later");
+						})
+						.finally(() => {
+							this.allApplicants();
+							this.loading = false;
+						});
+				} else {
+					this.loading = false;
+					this.$swal("Cancelled", "Operation Cancelled", "info");
+				}
+			});
+		},
+		enrolTeacher(user) {
+			this.setUserId = user.id;
+			this.applicant_name = user.lname + " " + user.fname + " " + user.mname;
+			console.log(this.setUserId);
+		},
+		OGTNumber(id) {
+			this.$swal({
+				icon: "info",
+				title: "Are you sure you want to perform this operation?",
+				showCancelButton: true,
+				confirmButtonText: "Yes Continue!",
+				cancelButtonText: "No, Exit!",
+				cancelButtonColor: "#d92550",
+				showCloseButton: true,
+			}).then((result) => {
+				if (result.value) {
+					this.loading = true;
+					axios
+						.post(this.route("ogun_teach.admin.generate-ogtnumber", { id: id }))
+						.then((res) => {
+							toastr.success("Action successfull");
+
+							// this.prospective_teachers = res.data.prospective_teachers;
+						})
+						.catch((err) => {
+							// toastr.error("Unable to fetch lga, try again later");
+						})
+						.finally(() => {
+							this.loading = false;
+							this.allApplicants();
+						});
+				} else {
+					this.loading = false;
+					this.$swal("Cancelled", "Operation Cancelled", "info");
+				}
+			});
+		},
+	},
+	mounted() {
+		this.allApplicants();
+		this.getLgas();
+		this.getAnalytics();
+		this.getBatcheStatus()
+	},
+	layout: (h, page) => h(Main, [page]),
 };
 </script>
 
 <style scope>
 table td {
-  vertical-align: middle !important;
+	vertical-align: middle !important;
 }
 
 .analytics-circle {
-  width: 78px;
-  border-radius: 50%;
-  background: gray;
-  height: 76px;
+	width: 78px;
+	border-radius: 50%;
+	background: gray;
+	height: 76px;
 }
 
 /* .btn-primary {
@@ -732,20 +764,20 @@ table td {
     } */
 
 .fixed_height {
-  height: 360px;
+	height: 360px;
 }
 
 .card-big {
-  background: rgba(0, 0, 255, 0.801);
+	background: rgba(0, 0, 255, 0.801);
 }
 
 @media screen and (max-width: 700px) {
-  .fixed_height {
-    height: auto;
-  }
+	.fixed_height {
+		height: auto;
+	}
 
-  .analytics-circle {
-    margin: 0 auto;
-  }
+	.analytics-circle {
+		margin: 0 auto;
+	}
 }
 </style>

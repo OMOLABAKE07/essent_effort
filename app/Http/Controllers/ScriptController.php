@@ -13,6 +13,7 @@ use App\Models\NewBeceExamResult;
 use App\Models\Registration;
 use App\Models\CourseRegistration;
 use App\Models\Attendance\Attendance;
+use App\Models\DataUpdaterequest;
 use App\Models\Subject;
 use App\Models\User;
 use App\Models\School;
@@ -32,6 +33,53 @@ use Spatie\Permission\Models\Role;
 
 class ScriptController extends Controller
 {
+    public function updateDataUpdateEmptyName(Request $request)
+    {
+        try {
+
+
+
+            DataUpdaterequest::where('is_updated', 'no')
+                ->where(function ($query) {
+                    $query->where('fname', '')
+                        ->orWhereNull('fname');
+                })
+                ->orWhere(function ($query) {
+                    $query->where('lname', '')
+                        ->orWhereNull('lname');
+                })
+                ->orWhere(function ($query) {
+                    $query->where('mname', '')
+                        ->orWhereNull('mname');
+                })
+                ->chunk(100, function ($script_qry) {
+                    foreach ($script_qry as $value) {
+                        $value->update([
+                            'fname' => $value->initial_data['userRecords']['fname'],
+                            'lname' => $value->initial_data['userRecords']['lname'],
+                            'mname' => $value->initial_data['userRecords']['mname'],
+                            'is_updated' => 'yes'
+                        ]);
+                        $user_to_update = User::where('userid', $value->userid)->first();
+                        if ((is_null($user_to_update->mname) || empty($user_to_update->mname)) ||
+                            (is_null($user_to_update->fname) || empty($user_to_update->fname)) ||
+                            (is_null($user_to_update->fname) || empty($user_to_update->lname))
+                        ) {
+                            $user_to_update->update([
+                                'fname' => $value->fname,
+                                'lname' => $value->lname,
+                                'mname' => $value->mname
+                            ]);
+                        }
+                    }
+                });
+
+            return 'is_updated';
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+    }
+
 
     public function updateTeacherMigrationSchool()
     {

@@ -86,6 +86,8 @@ class PrivateTransferController extends Controller
         $prev_sch = null;
         $school = null;
 
+        $user_details = Auth::user();
+
 
         $school_code = $request->current_school_code;
         if (!is_null($school_code)) {
@@ -136,7 +138,8 @@ class PrivateTransferController extends Controller
             'transfer_type' => $request->transfer_type,
             'session_term_id' => $active_session,
             'class_school_id' => $request->class_school_id,
-            "from_status" => "pending"
+            "from_status" => "pending",
+            'initiated_by' => $user_details->lname . ' ' . $user_details->fname . ' ' . $user_details->mname . ' (' . $user_details->user_type->user_type_name . ')'
         ]);
 
         return response()->json(['status' => "true", "message" => "Operation Successful"], 200);
@@ -181,6 +184,7 @@ class PrivateTransferController extends Controller
 
     public function release_student(Request $request, $school_id = null)
     {
+        $user_details = Auth::user();
         if (!is_null($request->school_code)) {
             $school = School::where('school_code', $request->school_code)->first();
             if (is_null($school)) return response()->json(['message' => 'school does not exist'], 500);
@@ -196,6 +200,7 @@ class PrivateTransferController extends Controller
         $transfer = PrivateTransfer::where(['user_id' => $request->user_id, 'prev_sch_id' => $school_id ?? $school->id])->update([
             'from_status' => 'released',
             'comment' => $build_comment,
+            'released_by' => $user_details->lname . ' ' . $user_details->fname . ' ' . $user_details->mname . ' (' . $user_details->user_type->user_type_name . ')',
         ]);
         if ($transfer) {
             return response()->json(['status' => true, 'transfer' => $transfer, 'message' => 'Released successfully'], 200);
@@ -206,6 +211,7 @@ class PrivateTransferController extends Controller
 
     public function decline_student(Request $request, $school_id = null)
     {
+        $user_details = Auth::user();
         if (!is_null($request->school_code)) {
             $school = School::where('school_code', $request->school_code)->first();
             if (is_null($school)) return response()->json(['message' => 'school does not exist'], 500);
@@ -216,12 +222,14 @@ class PrivateTransferController extends Controller
         $build_comment = [
             'released_by' => $user->lname . " " . $user->fname . " " . $user->mname,
             'date_time' => Carbon::now(),
-            'user_id' => $user->id
+            'user_id' => $user->id,
         ];
 
         $transfer = PrivateTransfer::where(['user_id' => $request->user_id, 'prev_sch_id' => $school_id  ?? $school->id])->update([
             'from_status' => 'declined',
             'comment' => $build_comment,
+            'released_by' => $user_details->lname . ' ' . $user_details->fname . ' ' . $user_details->mname . ' (' . $user_details->user_type->user_type_name . ')'
+
         ]);
         if ($transfer) {
             return response()->json(['status' => true, 'transfer' => $transfer, 'message' => 'Decline successfully'], 200);

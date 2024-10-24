@@ -34,6 +34,20 @@
 								<input type="number" class="form-control" v-model="form.quota" required />
 							</div>
 						</div>
+						<div class="col-md-12">
+							<div class="input-group">
+								<div class="input-group-prepend">
+									<span class="input-group-text">Batch</span>
+								</div>
+								<select name="lgas" v-model="form.batchStatus" required
+									class="form-control custom-select">
+									<option value="">--select--</option>
+									<option v-for="(bat, i) in batchStatus" :key="i" :value="bat.id">
+										{{ bat.name }}
+									</option>
+								</select>
+							</div>
+						</div>
 					</div>
 				</div>
 
@@ -78,6 +92,18 @@ export default {
 				.catch((err) => { })
 				.finally(() => { });
 		},
+		getBatcheStatus() {
+			this.loading = true;
+			axios
+				.get(this.route("ogun_teach.get-batch"))
+				.then((res) => {
+					this.batchStatus = res.data
+				})
+				.catch((err) => {
+					toastr.error("Unable to fetch status, try again later");
+				})
+				.finally(() => (this.loading = false));
+		},
 		createCentre() {
 			this.loading = true;
 			let url = this.route("ogun_teach.admin.centre.create_centre");
@@ -99,6 +125,7 @@ export default {
 	},
 	mounted() {
 		this.getLgas()
+		this.getBatcheStatus()
 	},
 }
 </script>
