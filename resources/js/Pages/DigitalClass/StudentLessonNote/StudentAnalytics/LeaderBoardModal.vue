@@ -37,11 +37,15 @@
 						<div class="col-lg-4 col-md-6 col-12 mb-md-0 mb-2">
 							<div class="input-group">
 								<div class="input-group-prepend">
-									<span class="input-group-text">Session</span>
+									<span class="input-group-text" v-if="sessionloading == true">
+										<i class="fa fa-spinner fa-pulse fa-1x"></i>
+									</span>
+									<span v-else class="input-group-text">Session</span>
 								</div>
-								<select class="form-control custom-select">
-									<option value="">2023/2024</option>
-									<option>
+								<select class="form-control custom-select" v-model="filter.selectedSesTerm">
+									<option value="">-- Select Term --</option>
+									<option v-for="ses_term in sesTermAll" :key="ses_term.id" :value="ses_term">
+										{{ ses_term.session_name + " - " + ses_term.term_name }}
 									</option>
 								</select>
 							</div>
@@ -49,11 +53,15 @@
 						<div class="col-lg-4 col-md-6 col-12 mb-md-0 mb-2">
 							<div class="input-group">
 								<div class="input-group-prepend">
-									<span class="input-group-text">Month</span>
+									<span class="input-group-text" v-if="sessionloading == true">
+										<i class="fa fa-spinner fa-pulse fa-1x"></i>
+									</span>
+									<span v-else class="input-group-text">Month</span>
 								</div>
-								<select class="form-control custom-select">
-									<option value="">January</option>
-									<option>
+								<select class="form-control custom-select" v-model="filter.selectedMonth">
+									<option value="">-- Select month --</option>
+									<option v-for="(mon , index) in monthly" :key="index" :value="mon.month">
+										{{ mon.month}}
 									</option>
 								</select>
 							</div>
@@ -61,11 +69,15 @@
 						<div class="col-lg-4 col-md-6 col-12">
 							<div class="input-group">
 								<div class="input-group-prepend">
-									<span class="input-group-text">Week</span>
+									<span class="input-group-text" v-if="loading == true">
+										<i class="fa fa-spinner fa-pulse fa-1x"></i>
+									</span>
+									<span class="input-group-text" v-else>Week</span>
 								</div>
-								<select class="form-control custom-select">
-									<option value="">Week One</option>
-									<option>
+								<select class="form-control custom-select" v-model="filter.weekId">
+									<option value="">-- Select Weeks --</option>
+									<option v-for="wk in weeks" :key="wk.id" :value="wk.id">
+										{{ wk.week_name }}
 									</option>
 								</select>
 							</div>
@@ -115,11 +127,11 @@
 								</div>
 								<div>
 									<p class="large-point font-weight-bolder">
-											Point
-										</p>
-										<p class="min-point">
-											597
-										</p>
+										Point
+									</p>
+									<p class="min-point">
+										597
+									</p>
 								</div>
 							</div>
 						</div>
@@ -164,11 +176,11 @@
 								</div>
 								<div>
 									<p class="large-point font-weight-bolder">
-											Point
-										</p>
-										<p class="min-point">
-											597
-										</p>
+										Point
+									</p>
+									<p class="min-point">
+										597
+									</p>
 								</div>
 							</div>
 						</div>
@@ -213,11 +225,11 @@
 								</div>
 								<div>
 									<p class="large-point font-weight-bolder">
-											Point
-										</p>
-										<p class="min-point">
-											597
-										</p>
+										Point
+									</p>
+									<p class="min-point">
+										597
+									</p>
 								</div>
 							</div>
 						</div>
@@ -336,7 +348,22 @@ export default {
 			subheading: "Learning leaderboard",
 			icon: "vsm-icon pe-7s-display1",
 			loading: false,
-			showModal: false
+			showModal: false,
+			monthloading:false,
+
+			sessionloading: false,
+			sesTermAll: "",
+			weeks: "",
+			monthly:"",
+			student_points:{},
+
+
+			filter: {
+				selectedSesTerm: "",
+				weekId: "",
+				term_id: "",
+				selectedMonth:""
+			},
 		}
 	},
 	metaInfo() {
@@ -345,8 +372,112 @@ export default {
 		};
 	},
 	methods: {
+		getAllTerm() {
+			this.sessionloading = true;
+			axios
+				.get(this.route("api.get_session_term"))
+				.then((res) => {
+					this.sesTermAll = res.data.data;
+					const activeSessionTerm = res.data.data.find(element => element.status === "active");
+					if (activeSessionTerm) {
+						this.filter.selectedSesTerm = activeSessionTerm;
+					}
+				})
+				.catch((err) => {
+				})
+				.finally(() => {
+					this.sessionloading = false;
+				});
+		},
 
-	}
+		getMonthsBySessionTerm() {
+			this.monthloading = true;
+			axios
+				.get("/digital_class/student_lesson_note/get_months_by_session_term",
+					{
+						params: {
+							session_term_id: this.filter.selectedSesTerm.id,
+						}
+					})
+				.then((res) => {
+					this.monthly = res.data;
+				})
+				.catch((err) => {
+				})
+				.finally(() => {
+					this.monthloading = false;
+				});
+		},
+
+		loadWeeks() {
+			this.loading = true;
+
+			axios
+				.get("/digital_class/student_lesson_note/weeks")
+				.then((response) => {
+					this.weeks = response.data;
+				})
+				.catch((error) => {
+					this.loading = false;
+				})
+				.finally(() => (this.loading = false));
+		},
+
+		getAllLernersPoint() {
+			this.loading = true;
+			axios
+				.get("/digital_class/student_lesson_note/get_all_learners_points",
+					{
+						params: {
+							session_term_id: this.filter.selectedSesTerm.id,
+							week_id: this.filter.weekId,
+							term_id: this.filter.selectedSesTerm.term_id,
+							period_type: this.filter.selectedMonth,
+							
+
+						}
+					})
+				.then((res) => {
+					this.student_points = res.data;
+					console.log(this.student_points, 444);
+					
+				})
+				.catch((err) => {
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+	},
+
+	computed: {
+	},
+
+	created() {
+
+	},
+	watch: {
+		'filter.selectedSesTerm': function () {
+			this.getMonthsBySessionTerm();
+			this.getAllLernersPoint()
+		},
+		'filter.weekId': function () {
+			this.getAllLernersPoint();
+		},
+		'filter.selectedMonth': function () {
+			this.getAllLernersPoint();
+		},
+	},
+
+	mounted() {
+		this.filter.selectedSesTerm = this.$page.props.active_session.id;
+		this.filter.term_id = this.$page.props.active_session.term_id;
+		this.filter.weekId = this.$page.props.active_week.week_id;
+		this.getAllTerm();
+		this.loadWeeks();
+
+
+	},
 }
 </script>
 <style scoped>

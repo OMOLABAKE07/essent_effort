@@ -1670,7 +1670,6 @@ class StudentLessonNoteController extends Controller
         ->where(['user_id' => $user_id, 'session_term_id' => $active_session_term->id])
         ->first();
 
-        // Fetch all weeks (1 to 15) from the Week model
         $weeks = Week::all();
 
         // Prepare a list of badge points for each week (including weeks without badge data)
@@ -1744,4 +1743,63 @@ class StudentLessonNoteController extends Controller
             return response()->json(['error' => 'Badge claim failed.'], 400);
         }
     }
+
+    function getMonthsBySessionTerm(Request $request)
+    {
+        $session_term_id = $request->session_term_id;
+        $months = DB::table('session_term_weeks')
+        ->where('session_term_id', $session_term_id)
+            ->select(DB::raw('DISTINCT MONTHNAME(start_date) as month'), 'session_term_weeks.session_term_id' )
+            ->get();
+
+        return $months;
+    }
+
+    function getAllLernersPoint(Request $request)
+    {
+        $session_term_id = $request->session_term_id;
+        $week_id = $request->week_id;
+        $period_type = $request->period_type; 
+
+        $query = DB::table('quiz_lesson_badges as qlb')
+        ->join('users as u', 'u.id', 'qlb.user_id')
+        ->join('class_schools as cs', 'qlb.class_school_id', 'cs.id')
+        ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+        ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
+        ->join('classes as cls', 'cls.id', 'cp.classes_id')
+        ->join('schools as sch', 'sch.id', 'cs.school_id')
+        ->join('session_term_weeks as stw', 'stw.session_term_id', 'qlb.session_term_id')
+            ->where(DB::raw('MONTHNAME(stw.start_date)'), $period_type)
+            ->where('qlb.session_term_id', $session_term_id)
+            ->select(
+                'stw.id',
+            DB::raw("CONCAT(u.lname, ' ', u.mname, ' ', u.fname) AS full_name"),
+            'cls.name as class_name',
+            'sch.school_name',
+            'qlb.total_points_earned',
+            'qlb.total_time_spent',
+            'qlb.week_id'
+            );
+
+        //     if ($session_term_id && !empty($session_term_id)) {
+        //         $query->where('qlb.session_term_id', $session_term_id);
+        //     }
+        if ($week_id && !empty($week_id)) {
+            $query->where('qlb.week_id', $week_id);
+        }
+
+
+        // Execute the query and get the results
+        $studentsPoints = $query
+        ->groupBy('sch.school_name',
+            'qlb.total_points_earned',
+            'qlb.total_time_spent',
+            'cls.name')->distinct()
+            // ->groupBy('cls.name', 'sch.school_name', 'qlb.total_points_earned', 'qlb.total_time_spent')
+        ->get();
+
+        return $studentsPoints;
+    }
+
+
 }
