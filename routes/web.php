@@ -1372,6 +1372,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::get('/printform', [SchoolTransferController::class, 'printform'])->name('printform');
                 Route::get('/print-private-form', [SchoolTransferController::class, 'printPrivateform'])->name('printPrivateform');
                 Route::post('/create_applicants', [SchoolTransferController::class, 'create_application'])->name('create_application');
+                Route::post('/create_applicants_private', [SchoolTransferController::class, 'create_application_private'])->name('create_application_private');
                 Route::post('/form/applicant_details', [SchoolTransferController::class, 'get_form_applicant_details'])->name('get_form_applicant_details');
                 Route::post('/form/get_form_applicant_private_details', [SchoolTransferController::class, 'get_form_applicant_private_details'])->name('get_form_applicant_private_details');
 
