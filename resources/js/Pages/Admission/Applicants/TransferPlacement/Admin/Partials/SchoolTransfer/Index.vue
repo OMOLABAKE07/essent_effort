@@ -578,11 +578,15 @@
                               v-if="filters.school_category"
                             >
                               Approved :
-                              {{
-                                JSON.parse(ap?.approved_by)?.fname +
-                                " " +
-                                JSON.parse(ap?.approved_by)?.lname
-                              }}
+                              <span>
+                                {{
+                                  ap?.approved_by
+                                    ? JSON.parse(ap?.approved_by)?.fname +
+                                      " " +
+                                      JSON.parse(ap?.approved_by)?.lname
+                                    : "Nill"
+                                }}
+                              </span>
                             </span>
                           </td>
                           <td>
@@ -966,11 +970,15 @@
                               v-if="filters.school_category"
                             >
                               Approved :
-                              {{
-                                JSON.parse(ap?.approved_by)?.fname +
-                                " " +
-                                JSON.parse(ap?.approved_by)?.lname
-                              }}
+                              <span>
+                                {{
+                                  ap?.approved_by
+                                    ? JSON.parse(ap?.approved_by)?.fname +
+                                      " " +
+                                      JSON.parse(ap?.approved_by)?.lname
+                                    : "Nill"
+                                }}
+                              </span>
                             </span>
                           </td>
                           <td>
