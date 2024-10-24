@@ -123,12 +123,12 @@
                             <div class="widget-content-left">
                               <div class="widget-heading">
                                 {{
-                                  user.user &&
-                                  user.user.lname +
-                                  " " +
-                                  user.user.fname +
-                                  " " +
-                                  user.user.mname
+                                user.user &&
+                                user.user.lname +
+                                " " +
+                                user.user.fname +
+                                " " +
+                                user.user.mname
                                 }}
                               </div>
                               <div class="widget-subheading">
@@ -155,32 +155,32 @@
                             <div class="widget-content-left">
                               <div class="widget-heading">
                                 {{
-                                  user.previous_school &&
-                                  user.previous_school.school_name
+                                user.previous_school &&
+                                user.previous_school.school_name
                                 }}
                               </div>
                               <div class="widget-subheading">
                                 {{
-                                  user.previous_school &&
-                                  user.previous_school.lga.lganame + " LGA"
+                                user.previous_school &&
+                                user.previous_school.lga.lganame + " LGA"
                                 }}
                               </div>
                               <div class="widget-subheading">
                                 {{
-                                  user.previous_school &&
-                                  user.previous_school.school_type.type
+                                user.previous_school &&
+                                user.previous_school.school_type.type
                                 }}
                                 ({{
-                                  user.previous_school &&
-                                  user.previous_school.school_category
+                                user.previous_school &&
+                                user.previous_school.school_category
                                 }})
                               </div>
                             </div>
                             <div class="widget-content-right">
                               <div class="badge badge-danger">
                                 {{
-                                  user.previous_school &&
-                                  user.previous_school.school_code
+                                user.previous_school &&
+                                user.previous_school.school_code
                                 }}
                               </div>
                             </div>
@@ -191,37 +191,37 @@
                             .class_programme[0].classess[0].division_id === 5
                           ">
                         {{
-                          user.class_school &&
-                          user.class_school.class_description[0]
-                            .class_programme[0].classess[0].name
+                        user.class_school &&
+                        user.class_school.class_description[0]
+                        .class_programme[0].classess[0].name
                         }}
                         {{
-                          user.class_school &&
-                          user.class_school.class_description[0].name
+                        user.class_school &&
+                        user.class_school.class_description[0].name
                         }}
                         ({{
-                          user.class_school &&
-                          user.class_school.class_description[0]
-                            .class_programme[0].programme[0].name
+                        user.class_school &&
+                        user.class_school.class_description[0]
+                        .class_programme[0].programme[0].name
                         }})
                       </td>
                       <td v-else>
                         {{
-                          user.class_school &&
-                          user.class_school.class_description[0]
-                            .class_programme[0].classess[0].name
+                        user.class_school &&
+                        user.class_school.class_description[0]
+                        .class_programme[0].classess[0].name
                         }}
                         {{
-                          user.class_school &&
-                          user.class_school.class_description[0].name
+                        user.class_school &&
+                        user.class_school.class_description[0].name
                         }}
                       </td>
                       <td>
                         {{
-                          user.session_term &&
-                          user.session_term.session.session_name
+                        user.session_term &&
+                        user.session_term.session.session_name
                         }}({{
-                          user.session_term && user.session_term.term.term_name
+                        user.session_term && user.session_term.term.term_name
                         }})
                       </td>
                       <td>
@@ -231,7 +231,8 @@
                               'badge-success': user.from_status == 'released',
                             }">
                           {{ user.from_status }}
-                        </span>
+                        </span> <br>
+                        <b>Released By: </b><span>{{ user.initiated_by }}</span>
                       </td>
                       <!-- <td>
                               <span class="badge" :class="{'badge-info':user.to_status == 'pending', 'badge-danger' : user.to_status == 'declined', 'badge-success' : user.to_status == 'accept'}"  >
