@@ -466,6 +466,102 @@ class SchoolTransferController extends Controller
                 $createApplicant->admission_id = $request->admission['id'];
                 $createApplicant->user_id = $user->id;
                 $createApplicant->session_term_id = $request->admSession;
+                // $createApplicant->is_paid = 'yes';
+                $createApplicant->save();
+
+                // Add ID to paymentSlot table
+                $paymentSlot = PaymentSlot::where('id', $request->paymentSlotId)->update([
+                    'applicant_id' => $createApplicant->id
+                ]);
+
+                // dd($createApplicant->fresh());
+
+                return response()->json(['status' => true, 'data' => $createApplicant->fresh()]);
+            }
+
+            return response()->json(['status' => false, 'message' => 'No student found with the given id. Please, check the information supplied or contact support']);
+        } catch (\Exception $e) {
+            return $e->getMessage();
+        }
+    }
+    public function create_application_private(Request $request)
+    {
+        try {
+
+            if ($request) {
+
+                if ($request->learners_id) {
+                    $user = User::where('userid', $request->learners_id)->firstOrFail();
+                    $duplicate = Applicant::where([
+                        'is_paid' => 'yes',
+                        'learner_id' => $request->learners_id,
+                        'admission_id' => $request->admission['id']
+                    ])->count();
+                } else {
+                    $duplicate = Applicant::where([
+                        'fname' => $request->fname,
+                        'lname' => $request->lname,
+                        'mname' => $request->mname,
+                        'admission_id' => $request->admission['id']
+                    ])->count();
+                }
+
+                if ($duplicate > 0) {
+                    return response()->json(['status' => false, 'message' => 'An application with this information already exist. Please, check the information supplied or contact support'], 500);
+                } else {
+                    if (!$request->learners_id) {
+                        $user = User::create([
+                            'fname' => $request->fname,
+                            'lname' => $request->lname,
+                            'mname' => $request->mname,
+                            'sex' => $request->gender,
+                            'email_verified_at' => Carbon::now(),
+                            'password' => Hash::make('12345678'),
+                            'user_type_id' => 4,
+                        ]);
+                    }
+                }
+
+                $adm = Admission::where('id', $request->admission["id"])->first();
+                $app_num = $adm->app_counter + 1;
+                $adm->app_counter = $app_num;
+                $adm->save();
+
+                // dd($adm);
+                $no = 'ST_' . explode('/', $adm->session->session_name)[1] . '_' . $adm->id . '_' . str_pad($app_num, 7, '0', STR_PAD_LEFT);
+                // dd($no);
+                $createApplicant = Applicant::where([
+                    'user_id' => $user->id,
+                    'admission_id' => $request->admission['id']
+                ])->first();
+
+                if (empty($duplicateApplicant)) {
+                    $createApplicant = new Applicant;
+                }
+
+                $createApplicant->form_number = $no;
+                $createApplicant->fname = $request->fname;
+                $createApplicant->lname = $request->lname;
+                $createApplicant->mname = $request->mname;
+                $createApplicant->gender = $request->gender;
+                $createApplicant->image = $request->image;
+                $createApplicant->agent_user_id = auth()->user()->id;
+                $createApplicant->learner_id = $request->learners_id;
+                $createApplicant->address = $request->address;
+                $createApplicant->prev_sch_id = $request->prev_sch_id;
+                $createApplicant->prev_sch_lga_id = $request->prev_sch_lga_id;
+                $createApplicant->prev_sch_name = $request->prev_sch_name;
+                $createApplicant->p_full_name = $request->p_full_name;
+                $createApplicant->p_phone = $request->p_phone;
+                $createApplicant->p_address = $request->p_address;
+                $createApplicant->prev_sch_address = $request->prev_sch_address;
+                $createApplicant->prev_sch_category = $request->prev_sch_category;
+                $createApplicant->prev_sch_email = $request->prev_sch_email;
+                $createApplicant->prev_sch_phone = $request->prev_sch_phone;
+                $createApplicant->prev_sch_head_teacher = $request->prev_sch_head_teacher;
+                $createApplicant->admission_id = $request->admission['id'];
+                $createApplicant->user_id = $user->id;
+                $createApplicant->session_term_id = $request->admSession;
                 $createApplicant->is_paid = 'yes';
                 $createApplicant->save();
 
