@@ -231,7 +231,9 @@
                         }">
                           {{ user.from_status }}
                         </span> <br>
-                        <b>Released By: </b><span>{{ user.initiated_by }}</span>
+                        <b>Released By:</b>
+                        <span>{{ user?.initiated_by || user.comment?.released_by }}</span>
+
                       </td>
                       <!-- <td>
                               <span class="badge" :class="{'badge-info':user.to_status == 'pending', 'badge-danger' : user.to_status == 'declined', 'badge-success' : user.to_status == 'accept'}"  >
