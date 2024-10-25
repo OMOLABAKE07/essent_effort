@@ -231,8 +231,7 @@
                         }">
                           {{ user.from_status }}
                         </span> <br>
-                        <b>Released By:</b>
-                        <span>{{ user?.initiated_by || user.comment?.released_by }}</span>
+                        <b>{{ user?.initiated_by || user.comment?.released_by }}</b>
 
                       </td>
                       <!-- <td>

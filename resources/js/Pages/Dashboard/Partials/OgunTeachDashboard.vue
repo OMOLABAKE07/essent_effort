@@ -331,7 +331,7 @@
                  View Slip
                </button>
              </templte>
-            <template  v-if="batchSatus && batchSatus.status == 'active'">
+            <template  v-if="batchSatus && batchSatus.status == 'active' && teachqualifications.centre_id ">
               <inertia-link href="/ogun_teach/centre" class="btn btn-alternate" @click="redirect1()" type="button">
                 Screening Test Centres
               </inertia-link>
