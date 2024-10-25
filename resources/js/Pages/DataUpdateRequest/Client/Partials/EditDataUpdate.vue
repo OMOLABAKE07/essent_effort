@@ -364,6 +364,8 @@ export default {
         .post(url, this.form)
         .then((res) => {
           this.check_exist_payment_info = res.data.data;
+          console.log(this.check_exist_payment_info, 888);
+          
           if (
             this.check_exist_payment_info &&
             this.check_exist_payment_info.data_update_field
