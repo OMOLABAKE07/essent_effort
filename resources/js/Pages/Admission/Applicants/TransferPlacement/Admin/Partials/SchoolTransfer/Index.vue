@@ -573,10 +573,7 @@
                             </span>
                             <br />
                             <br />
-                            <span
-                              class="text-dark d-block"
-                              v-if="filters.school_category"
-                            >
+                            <span class="text-dark d-block">
                               Approved :
                               <span>
                                 {{
@@ -719,11 +716,29 @@
                                       ap.applicants &&
                                       ap.applicants.form_submit_status ==
                                         'completed' &&
-                                      $page.props.auth.user.user_type_id == 1
+                                      $page.props.auth.user.user_type_id == 1 &&
+                                      filters.school_category == 'public'
                                     "
                                     class="dropdown-item"
                                     :href="
                                       '/admission/transfer_placement/school_transfer/form/' +
+                                      ap.applicants.id
+                                    "
+                                  >
+                                    <i class="dropdown-icon lnr-inbox"></i>
+                                    <span> Edit Form</span>
+                                  </inertia-link>
+                                  <inertia-link
+                                    v-if="
+                                      ap.applicants &&
+                                      ap.applicants.form_submit_status ==
+                                        'completed' &&
+                                      $page.props.auth.user.user_type_id == 1 &&
+                                      filters.school_category == 'private'
+                                    "
+                                    class="dropdown-item"
+                                    :href="
+                                      '/admission/transfer_placement/school_transfer/form-private/' +
                                       ap.applicants.id
                                     "
                                   >
@@ -965,10 +980,7 @@
                             </span>
                             <br />
                             <br />
-                            <span
-                              class="text-dark d-block"
-                              v-if="filters.school_category"
-                            >
+                            <span class="text-dark d-block">
                               Approved :
                               <span>
                                 {{
