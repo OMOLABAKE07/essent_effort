@@ -805,7 +805,7 @@
                                   <button
                                     type="button"
                                     v-if="
-                                      !ap.registration &&
+                                      !ap.registration && usertypeId !== 3 &&
                                       ap.school.school_category != 'private'
                                     "
                                     tabindex="0"
