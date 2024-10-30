@@ -3,25 +3,31 @@
 		<div class="px-3 pt-2" style="background-color: #f5f3f4;">
 			<div class="card mt-2">
 				<div class="mb-md-2 monthly-top">
-					<h1 class="pt-2 pt-md-3">June Top Learner</h1>
+					<h1 class="pt-2 pt-md-3">{{ filter.selectedMonth }} Top Learner</h1>
 					<div class="mt-md-4">
 						<div class="row">
 							<div class="col-md-3"></div>
 							<div class="col-md-4 mx-md-0 mx-auto">
 								<div>
 									<div class="top-l-name">
-										<h4 class="font-weight-bolder">Seun OmoiyaGhana</h4>
-										<h6>Ijebu-Ode Grammar school</h6>
-										<h5 class="font-weight-bolder">SSS 3</h5>
+										<h4 class="font-weight-bolder">{{ getTopstudent[0] && getTopstudent[0].full_name
+											}}</h4>
+										<h6>{{ getTopstudent[0] && getTopstudent[0].school_name }}</h6>
+										<h5 class="font-weight-bolder">{{ getTopstudent[0] &&
+											getTopstudent[0].class_name
+											}}</h5>
 									</div>
 									<div class="d-flex record mt-md-4">
 										<div>
 											<h6 class="point-time">Point</h6>
-											<span>700</span>
+											<span>{{ getTopstudent[0] && getTopstudent[0].sum_of_total_points_earned
+												}}</span>
 										</div>
 										<div>
 											<h6 class="point-time">Time</h6>
-											<span>30mins</span>
+											<span>{{ getTopstudent[0] && getTopstudent[0].sum_total_time_spent
+												}}</span>
+
 										</div>
 									</div>
 								</div>
@@ -37,11 +43,15 @@
 						<div class="col-lg-4 col-md-6 col-12 mb-md-0 mb-2">
 							<div class="input-group">
 								<div class="input-group-prepend">
-									<span class="input-group-text">Session</span>
+									<span class="input-group-text" v-if="sessionloading == true">
+										<i class="fa fa-spinner fa-pulse fa-1x"></i>
+									</span>
+									<span v-else class="input-group-text">Session</span>
 								</div>
-								<select class="form-control custom-select">
-									<option value="">2023/2024</option>
-									<option>
+								<select class="form-control custom-select" v-model="filter.selectedSesTerm">
+									<option value="">-- Select Term --</option>
+									<option v-for="ses_term in sesTermAll" :key="ses_term.id" :value="ses_term">
+										{{ ses_term.session_name + " - " + ses_term.term_name }}
 									</option>
 								</select>
 							</div>
@@ -49,11 +59,15 @@
 						<div class="col-lg-4 col-md-6 col-12 mb-md-0 mb-2">
 							<div class="input-group">
 								<div class="input-group-prepend">
-									<span class="input-group-text">Month</span>
+									<span class="input-group-text" v-if="sessionloading == true">
+										<i class="fa fa-spinner fa-pulse fa-1x"></i>
+									</span>
+									<span v-else class="input-group-text">Month</span>
 								</div>
-								<select class="form-control custom-select">
-									<option value="">January</option>
-									<option>
+								<select class="form-control custom-select" v-model="filter.selectedMonth">
+									<option value="">-- Select month --</option>
+									<option v-for="(mon , index) in monthly" :key="index" :value="mon.month">
+										{{ mon.month}}
 									</option>
 								</select>
 							</div>
@@ -61,11 +75,15 @@
 						<div class="col-lg-4 col-md-6 col-12">
 							<div class="input-group">
 								<div class="input-group-prepend">
-									<span class="input-group-text">Week</span>
+									<span class="input-group-text" v-if="loading == true">
+										<i class="fa fa-spinner fa-pulse fa-1x"></i>
+									</span>
+									<span class="input-group-text" v-else>Week</span>
 								</div>
-								<select class="form-control custom-select">
-									<option value="">Week One</option>
-									<option>
+								<select class="form-control custom-select" v-model="filter.weekId">
+									<option value="">-- Select Weeks --</option>
+									<option v-for="wk in weeks" :key="wk.id" :value="wk.id">
+										{{ wk.week_name }}
 									</option>
 								</select>
 							</div>
@@ -83,21 +101,23 @@
 								</div>
 								<div class="col-5 col-sm-4 col-md-4">
 									<div class="award-badge second-award">
-										<h1 class="text-center">2</h1>
+										<h1 class="text-center">{{ getTopstudent[1] && getTopstudent[1].position }}</h1>
 									</div>
 								</div>
 								<div class="col-3 col-sm-4 col-md-4 font-weight-bolder">
-									<h5 class="font-weight-bolder text-center">SS2</h5>
+									<h5 class="font-weight-bolder text-center">{{ getTopstudent[1] &&
+										getTopstudent[1].class_name }}</h5>
 								</div>
 							</div>
 							<div class="row mt-2">
 								<div class="col-11">
 									<div>
 										<h3 class="name-crd">
-											Odukoya Oluwanibe
+											{{ getTopstudent[1] && getTopstudent[1].full_name }}
 										</h3>
 										<h5 class="sch-crd">
-											Ijebu-Ode Grammar School
+											{{ getTopstudent[1] && getTopstudent[1].school_name }}
+
 										</h5>
 									</div>
 								</div>
@@ -110,16 +130,16 @@
 										Time
 									</p>
 									<p class="min-point">
-										32Mins
+										{{ getTopstudent[1] && getTopstudent[1].sum_total_time_spent }}
 									</p>
 								</div>
 								<div>
 									<p class="large-point font-weight-bolder">
-											Point
-										</p>
-										<p class="min-point">
-											597
-										</p>
+										Point
+									</p>
+									<p class="min-point">
+										{{ getTopstudent[1] && getTopstudent[1].sum_of_total_points_earned }}
+									</p>
 								</div>
 							</div>
 						</div>
@@ -132,21 +152,22 @@
 								</div>
 								<div class="col-5 col-sm-4 col-md-4">
 									<div class="award-badge first-award">
-										<h1 class="text-center">1</h1>
+										<h1 class="text-center">{{ getTopstudent[0] && getTopstudent[0].position }}</h1>
 									</div>
 								</div>
 								<div class="col-3 col-sm-4 col-md-4 font-weight-bolder">
-									<h5 class="font-weight-bolder text-center">SS2</h5>
+									<h5 class="font-weight-bolder text-center">{{ getTopstudent[0] &&
+										getTopstudent[0].class_name }}</h5>
 								</div>
 							</div>
 							<div class="row mt-2">
 								<div class="col-md-11">
 									<div>
 										<h3 class="name-crd">
-											Odukoya Oluwanibe
+											{{ getTopstudent[0] && getTopstudent[0].full_name }}
 										</h3>
 										<h5 class="sch-crd">
-											Ijebu-Ode Grammar School
+											{{ getTopstudent[0] && getTopstudent[0].school_name }}
 										</h5>
 									</div>
 								</div>
@@ -159,16 +180,16 @@
 										Time
 									</p>
 									<p class="min-point">
-										32Mins
+										{{ getTopstudent[0] && getTopstudent[0].sum_total_time_spent }}
 									</p>
 								</div>
 								<div>
 									<p class="large-point font-weight-bolder">
-											Point
-										</p>
-										<p class="min-point">
-											597
-										</p>
+										Point
+									</p>
+									<p class="min-point">
+										{{ getTopstudent[0] && getTopstudent[0].sum_of_total_points_earned }}
+									</p>
 								</div>
 							</div>
 						</div>
@@ -181,21 +202,22 @@
 								</div>
 								<div class="col-5 col-sm-4 col-md-4">
 									<div class="award-badge third-award">
-										<h1 class="text-center">3</h1>
+										<h1 class="text-center">{{ getTopstudent[2] && getTopstudent[2].position }}</h1>
 									</div>
 								</div>
 								<div class="col-3 col-sm-4 col-md-4 font-weight-bolder">
-									<h5 class="font-weight-bolder text-center">SS2</h5>
+									<h5 class="font-weight-bolder text-center">{{ getTopstudent[2] &&
+										getTopstudent[2].class_name }}</h5>
 								</div>
 							</div>
 							<div class="row mt-2">
 								<div class="col-md-11">
 									<div>
 										<h3 class="name-crd">
-											Odukoya Oluwanibe
+											{{ getTopstudent[2] && getTopstudent[2].full_name }}
 										</h3>
 										<h5 class="sch-crd">
-											Ijebu-Ode Grammar School
+											{{ getTopstudent[2] && getTopstudent[2].school_name }}
 										</h5>
 									</div>
 								</div>
@@ -208,16 +230,16 @@
 										Time
 									</p>
 									<p class="min-point">
-										32Mins
+										{{ getTopstudent[2] && getTopstudent[2].sum_total_time_spent }}
 									</p>
 								</div>
 								<div>
 									<p class="large-point font-weight-bolder">
-											Point
-										</p>
-										<p class="min-point">
-											597
-										</p>
+										Point
+									</p>
+									<p class="min-point">
+										{{ getTopstudent[2] && getTopstudent[2].sum_of_total_points_earned }}
+									</p>
 								</div>
 							</div>
 						</div>
@@ -225,18 +247,17 @@
 				</div>
 
 			</div>
-			<div class="row">
-				<div class="col-lg-3 col-10">
-					<div class="form-group has-search" style="background-color: white;">
-						<span class="fa fa-search form-control-feedback"></span>
-						<input type="search" class="form-control" placeholder="Search by Name">
+			<div class="row mb-3">
+				<div class="col-lg-4 col-10">
+					<div class="input-group">
+						<input type="text" v-model="filter.search" class="form-control" @input="searchApplicant"
+							placeholder="Search by Name." />
 					</div>
-
 				</div>
-				<div class="col-lg-9 col-2"></div>
+				<div class="col-lg-8 col-2"></div>
 			</div>
-			<div>
-				<table class="table table-striped table-responsive-sm">
+			<div class="card">
+				<table class="table table-sm table-responsive-sm table-striped table-bordered table-hover">
 					<thead>
 						<tr>
 							<th style="width: 10%;">#</th>
@@ -248,42 +269,23 @@
 						</tr>
 					</thead>
 					<tbody>
-						<tr style="border: 1px solid #c9d3b1 ;">
-							<td>1</td>
-							<td>Odetola Iyanu</td>
-							<td>Ijebu-Ode Grammar school</td>
-							<td>SS2</td>
-							<td>590</td>
-							<td>36 Mininutes</td>
-						</tr>
-						<tr style="border: 1px solid #c9d3b1;">
-							<td>2</td>
-							<td>Adewunmi esther</td>
-							<td>Ijebu-Ode Grammar school</td>
-							<td>SS3</td>
-							<td>700</td>
-							<td>30 Mininutes</td>
-						</tr>
-						<tr style="border: 1px solid #c9d3b1;">
-							<td>3</td>
-							<td>Agboola Joseph</td>
-							<td>Ijebu-Ode Grammar school</td>
-							<td>SS1</td>
-							<td>586</td>
-							<td>40 Mininutes</td>
-						</tr>
-						<tr style="border: 1px solid #c9d3b1;">
-							<td>4</td>
-							<td>Odetola Iyanu</td>
-							<td>Ijebu-Ode Grammar school</td>
-							<td>SS2</td>
-							<td>590</td>
-							<td>36 Mininutes</td>
+						<tr style="border: 1px solid #c9d3b1 ;" v-for="(item, index) in student_points.data"
+							:key="index">
+							<td>{{ index + 1 }}</td>
+							<td>{{ item.full_name }}</td>
+							<td>{{ item.school_name }}</td>
+							<td>{{ item.class_name }}</td>
+							<td>{{ item.sum_of_total_points_earned }}</td>
+							<td>{{ item.sum_total_time_spent }}</td>
 						</tr>
 					</tbody>
 				</table>
 			</div>
+			<div class="card-footer">
+				<pagination :links="student_points.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
+			</div>
 		</div>
+	</div>
 	</div>
 </template>
 <script>
@@ -293,6 +295,7 @@ import VuePerfectScrollbar from "vue-perfect-scrollbar";
 import VueElementLoading from "vue-element-loading";
 import VueCircle from "vue2-circle-progress";
 import Slick from "vue-slick";
+import Pagination from "@/Layout/Components/Pagination";
 import Spinner from "vue-spinkit";
 import toastr from "toastr";
 import moment from "moment";
@@ -320,6 +323,7 @@ export default {
 		VuePerfectScrollbar,
 		VueElementLoading,
 		VueCircle,
+		Pagination,
 		Slick,
 		"font-awesome-icon": FontAwesomeIcon,
 		trend: Trend,
@@ -336,7 +340,25 @@ export default {
 			subheading: "Learning leaderboard",
 			icon: "vsm-icon pe-7s-display1",
 			loading: false,
-			showModal: false
+			showModal: false,
+			monthloading:false,
+
+			sessionloading: false,
+			sesTermAll: "",
+			weeks: "",
+			monthly:"",
+			student_points: {},
+			getTopstudent: {},
+			currentLink: "",
+
+
+			filter: {
+				selectedSesTerm: "",
+				weekId: "",
+				term_id: "",
+				search: "",
+				selectedMonth:""
+			},
 		}
 	},
 	metaInfo() {
@@ -345,8 +367,161 @@ export default {
 		};
 	},
 	methods: {
+		getAllTerm() {
+			this.sessionloading = true;
+			axios
+				.get(this.route("api.get_session_term"))
+				.then((res) => {
+					this.sesTermAll = res.data.data;
+					const activeSessionTerm = res.data.data.find(element => element.status === "active");
+					if (activeSessionTerm) {
+						this.filter.selectedSesTerm = activeSessionTerm;
+					}
+				})
+				.catch((err) => {
+				})
+				.finally(() => {
+					this.sessionloading = false;
+				});
+		},
 
-	}
+		getMonthsBySessionTerm() {
+			this.monthloading = true;
+			axios
+				.get("/digital_class/student_lesson_note/get_months_by_session_term",
+					{
+						params: {
+							session_term_id: this.filter.selectedSesTerm.id,
+						}
+					})
+				.then((res) => {
+					this.monthly = res.data;
+					if (this.monthly.length && !this.filter.selectedMonth) {
+						this.filter.selectedMonth = this.monthly[0].month;
+					}
+				})
+				.catch((err) => {
+				})
+				.finally(() => {
+					this.monthloading = false;
+				});
+		},
+
+		loadWeeks() {
+			this.loading = true;
+
+			axios
+				.get("/digital_class/student_lesson_note/weeks")
+				.then((response) => {
+					this.weeks = response.data;
+				})
+				.catch((error) => {
+					this.loading = false;
+				})
+				.finally(() => (this.loading = false));
+		},
+
+		getAllLernersPoint(filters = null, url = false) {
+			this.loading = true;
+			let uri = url
+				? url
+				: this.route("digital_class.student_lesson_note.get_all_learners_points");
+			axios
+				.post(uri,
+					{
+						// params: {
+							session_term_id: this.filter.selectedSesTerm.id,
+							week_id: this.filter.weekId,
+							term_id: this.filter.selectedSesTerm.term_id,
+							period_type: this.filter.selectedMonth,
+							search: this.filter.search,
+						// }
+					})
+				.then((res) => {
+					this.student_points = res.data;
+				})
+				.catch((err) => {
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+		getNextPage(k) {
+			this.currentLink = k;
+			this.getAllLernersPoint(this.filters, k);
+		},
+		searchApplicant() {
+			this.getAllLernersPoint(this.filter);
+		},
+
+		getTopLearners() {
+			this.loading = true;
+			axios
+				.get("/digital_class/student_lesson_note/get_top_learners",
+					{
+						params: {
+							session_term_id: this.filter.selectedSesTerm.id,
+							week_id: this.filter.weekId,
+							term_id: this.filter.selectedSesTerm.term_id,
+							period_type: this.filter.selectedMonth,
+						}
+					})
+				.then((res) => {
+					this.getTopstudent = res.data;
+				})
+				.catch((err) => {
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+	},
+
+	computed: {
+		filteredLinks() {
+			// Modify links to remove any unwanted symbols
+			return this.student_points.links
+				? {
+					...this.student_points.links,
+					prev: this.student_points.links.prev
+						? { ...this.student_points.links.prev, label: 'Previous' }
+						: null,
+					next: this.student_points.links.next
+						? { ...this.student_points.links.next, label: 'Next' }
+						: null,
+				}
+				: {};
+		}
+	},
+
+	created() {
+
+	},
+	watch: {
+		'filter.selectedSesTerm': function () {
+			this.getMonthsBySessionTerm();
+			this.getAllLernersPoint(this.filters)
+			this.getTopLearners()
+		},
+		'filter.weekId': function () {
+			this.getAllLernersPoint();
+			this.getTopLearners()
+		},
+		'filter.selectedMonth': function () {
+			this.getAllLernersPoint(this.filters);
+			this.getTopLearners()
+		},
+	},
+
+	mounted() {
+		this.filter.selectedSesTerm = this.$page.props.active_session.id;
+		this.filter.term_id = this.$page.props.active_session.term_id;
+		this.filter.weekId = this.$page.props.active_week.week_id;
+		this.getAllTerm();
+		this.loadWeeks();
+
+
+	},
 }
 </script>
 <style scoped>
@@ -597,7 +772,7 @@ th {
 	background: url(/images/Award_bg-removebg-preview.png) no-repeat;
 	background-size: cover;
 	background-position: top;
-	height: 45vh;
+	height: auto;
 }
 
 .monthly-top h1 {
@@ -608,7 +783,7 @@ th {
 	font-size: 55px;
 }
 .top-l-name , .record{
-	margin-left: 30px;
+	margin-left: 20px;
 }
 .top-l-name h4 {
 	font-size: 30px;
@@ -631,7 +806,7 @@ th {
 }
 
 .special-cards {
-	height: 200px;
+	/* height: 200px; */
 }
 
 .has-search .form-control-feedback {
