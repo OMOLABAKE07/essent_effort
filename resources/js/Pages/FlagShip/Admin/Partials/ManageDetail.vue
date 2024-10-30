@@ -367,7 +367,7 @@
             <div class="card">
               <div class="card-body">
                 <img
-                  :src="picture"
+                  :src="picture.url || picture"
                   :alt="'img-' + index"
                   width="100px"
                   height="100px"
@@ -632,7 +632,12 @@ export default {
         const reader = new FileReader();
 
         reader.onload = (e) => {
-          this.imagesArray.push({ file: file, url: e.target.result });
+          const newIndex = this.imagesArray.length;
+          this.imagesArray.push({
+            file: file,
+            url: e.target.result,
+            index: newIndex,
+          });
         };
 
         reader.readAsDataURL(file);
@@ -735,34 +740,26 @@ export default {
       }
     },
     onChange5(event) {
-      const files = event.target.files;
-      this.imagesArray5 = [];
-      if (files.length > 4) {
+      const file = event.target.files[0];
+
+      if (this.imagesArray5.length >= 4) {
         toastr.error("You can only upload 4 images.");
+        return;
+      }
 
-        const limitedFiles = Array.from(files).slice(0, 4);
+      if (file) {
+        const reader = new FileReader();
 
-        for (let i = 0; i < limitedFiles.length; i++) {
-          const file = limitedFiles[i];
-          const reader = new FileReader();
+        reader.onload = (e) => {
+          const newIndex = this.imagesArray5.length;
+          this.imagesArray5.push({
+            file: file,
+            url: e.target.result,
+            index: newIndex,
+          });
+        };
 
-          reader.onload = (e) => {
-            this.imagesArray5.push(e.target.result);
-          };
-
-          reader.readAsDataURL(file);
-        }
-      } else {
-        for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-          const reader = new FileReader();
-
-          reader.onload = (e) => {
-            this.imagesArray5.push(e.target.result);
-          };
-
-          reader.readAsDataURL(file);
-        }
+        reader.readAsDataURL(file);
       }
     },
     onChange6(event) {
@@ -1147,22 +1144,20 @@ export default {
 
     submitData() {
       const formData = new FormData();
-      if (
-        this.$refs.facilityImages &&
-        this.$refs.facilityImages.files.length > 0
-      ) {
-        for (let i = 0; i < this.$refs.facilityImages.files.length; i++) {
-          formData.append(
-            "facilities_images[]",
-            this.$refs.facilityImages.files[i]
-          );
-        }
+      if (this.imagesArray5 && this.imagesArray5.length > 0) {
+        this.imagesArray5.forEach((image) => {
+          if (typeof image != "string") {
+            formData.append("facilities_images[]", image.file);
+            formData.append("facilities_images_idx[]", image.index);
+          }
+        });
       }
 
       if (this.imagesArray && this.imagesArray.length > 0) {
         this.imagesArray.forEach((image) => {
           if (typeof image != "string") {
             formData.append("hostel_facilities_images[]", image.file);
+            formData.append("hostel_facilities_images_idx[]", image.index);
           }
         });
       }

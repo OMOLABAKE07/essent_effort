@@ -172,22 +172,32 @@ class FlagShipController extends Controller
 				'total_no_of_teacher',
 			]);
 
-			// Handle hostel facilities images
 			if ($request->hasFile('hostel_facilities_images') && !is_string($request->input('hostel_facilities_images'))) {
+				$arrIndex = $request->hostel_facilities_images_idx;
 				$files = $request->file('hostel_facilities_images');
-				foreach ($files as $file) {
-					$hostelFacilitiesImages[] = uploadAvater($file, "flagship/{$request->school_code}/", "hostel_facility_" . count($hostelFacilitiesImages) + 1, true);
-					if (count($hostelFacilitiesImages) >= 4) break;
+
+				$convert_json = !is_null($flagship) ? json_decode($flagship->hostel_facilities_images, true) : [];
+
+				foreach ($files as $key => $file) {
+					$idx = $arrIndex[$key];
+					$convert_json[$idx] = uploadAvater($file, "flagship/{$request->school_code}/", "hostel_facility_" . ($idx + 1), true);
 				}
+
+				$hostelFacilitiesImages = $convert_json;
 			}
 
-			// Handle facilities images
 			if ($request->hasFile('facilities_images') && !is_string($request->input('facilities_images'))) {
+				$arrIndex = $request->facilities_images_idx;
 				$files = $request->file('facilities_images');
-				foreach ($files as $file) {
-					$facilityImages[] = uploadAvater($file, "flagship/{$request->school_code}/", "facility_" . count($facilityImages) + 1, true);
-					if (count($hostelFacilitiesImages) >= 4) break;
+
+				$convert_json = !is_null($flagship) ? json_decode($flagship->facilities_images, true) : [];
+
+				foreach ($files as $key => $file) {
+					$idx = $arrIndex[$key];
+					$convert_json[$idx] = uploadAvater($file, "flagship/{$request->school_code}/", "facility_" . ($idx + 1), true);
 				}
+
+				$facilityImages = $convert_json;
 			}
 
 			// Handle learners' images
@@ -515,7 +525,7 @@ class FlagShipController extends Controller
 						if (Storage::disk('public')->exists($existingFilePath)) {
 							Storage::disk('public')->delete($existingFilePath);
 							unset($convert_json[$arrIndex]);
-							$convert_json = array_values($convert_json); // re-index array
+							$convert_json = array_values($convert_json);
 
 							// Update the corresponding field
 							switch ($req_coulmn) {
