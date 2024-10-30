@@ -5,7 +5,7 @@
 				<div class="col-md-6 mb-2">
 					<div class="input-group">
 						<div class="input-group-prepend">
-							<span class="input-group-text" v-if="loading == true">
+							<span class="input-group-text" v-if="sessionloading == true">
 								<i class="fa fa-spinner fa-pulse fa-1x"></i>
 							</span>
 							<span v-else class="input-group-text">Session</span>
@@ -135,6 +135,7 @@ export default {
 				term_id:""
 			},
 			loading: false,
+			sessionloading:false,
 			sesTermAll: "",
 			weeks: "",
 			studentAnalytics: "",
@@ -244,7 +245,7 @@ export default {
 			this.chatComponentKey += 1;
 		},
 		getAllTerm() {
-			this.loading = true;
+			this.sessionloading = true;
 			axios
 				.get(this.route("api.get_session_term"))
 				.then((res) => {
@@ -257,7 +258,7 @@ export default {
 				.catch((err) => {
 				})
 				.finally(() => {
-					this.loading = false;
+					this.sessionloading = false;
 				});
 		},
 

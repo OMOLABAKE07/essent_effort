@@ -35,6 +35,7 @@ class CreateDataUpdateRequests extends Migration
             $table->string('declination_message')->nullable();
             $table->json('initial_data')->nullable();
             $table->string('webhook_url')->nullable();
+            $table->enum('is_updated', ['yes', 'no'])->default('no');
             $table->timestamps();
         });
     }
