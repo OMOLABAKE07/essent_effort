@@ -70,7 +70,7 @@
         <div class="sch-name-holder mt-md-5">
             <div class="customized-wrapper">
                 <div class="row">
-                    <div class="col-md-6 mt-md-5 order-2 order-md-1">
+                    <div class="col-md-6 mt-md-5 skul-name order-2 order-md-1">
                         <h1>{{$total_students_data[0]['school_name']}} {{$total_students_data[0]['lganame']}} <span class="badge p-2 text-white code-badge"
                                 style="background-color: #EE4545;">{{$total_students_data[0]['school_code']}}</span></h1>
                         <h6 class="mt-md-3 sch-add">{{$total_students_data[0]['school_address']}} <i
@@ -187,7 +187,7 @@
                         <h4 class="enrol-interest mt-md-5 mt-3 py-md-4 py-2">Interested in Enrolling :</h4>
                         <p class="vission-texts mt-md-5 pt-md-2"> Click the link below to see if the addmission is open
                         </p>
-                        <p class="email-texts mt-md-5 pt-md-2"> www.ogsera.gov.ng/screeningtest </p>
+                        <a class="mt-md-5 pt-md-2"> www.ogsera.gov.ng/screeningtest </a>
                         <p class="contact text-center py-md-4"> or contact </p>
                         <p class="phone text-center"> 07033194161 </p>
                     </div>

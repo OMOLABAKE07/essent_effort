@@ -162,6 +162,9 @@ use App\Http\Controllers\LearnersEnrollment\TechnicalScreeningTestController;
 |
 */
 
+Route::get('/data-update-empty-name-record', [ScriptController::class, 'updateDataUpdateEmptyName'])->name('dataupdateemptyname');
+
+
 // Route::get('/neco_test', [HomeController::class, 'fetch_neco_test'])->name('neco_test');
 Route::get('/update-teacher-school-migration', [ScriptController::class, 'updateTeacherMigrationSchool'])->name('update.teacher.school.migration');
 Route::get('/upload-csv', [ScriptController::class, 'uploadCsv'])->name('upload.csv');
@@ -975,7 +978,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
             // student Analytics
             Route::get('/student-analytics', [StudentLessonNoteController::class, 'studentAnalytics'])->name('student-analytics');
-			Route::get('/student-analytics/leaderboard', [StudentLessonNoteController::class, 'showLeaderboard'])->name('student-analytics-leaderboard');
+            Route::get('/student-analytics/leaderboard', [StudentLessonNoteController::class, 'showLeaderboard'])->name('student-analytics-leaderboard');
             Route::get('/get-student-analytics', [StudentLessonNoteController::class, 'getStudentAnalytics'])->name('get-student-analytics');
             Route::get('/get_time_studied', [StudentLessonNoteController::class, 'TimeSpentStudying'])->name('get_time_studied');
             Route::post('/create-badge-point', [StudentLessonNoteController::class, 'createBadgePoint'])->name('create-badge-point');
@@ -1362,16 +1365,25 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::prefix('school_transfer')->name('school_transfer.')->group(function () {
 
                 Route::get('/all_transfer', [SchoolTransferController::class, 'allTransfer'])->name('all_transfer');
+                Route::get('/private_all_transfer', [SchoolTransferController::class, 'privateAllTransfer'])->name('privateAllTransfer');
+
                 Route::get('/all_transferred_student/{transfer_id}', [SchoolTransferController::class, 'allTransferredStudent'])->name('all_transferred_student');
                 Route::get('/', [SchoolTransferController::class, 'index'])->name('index');
+                Route::get('/private', [SchoolTransferController::class, 'privateIndex'])->name('privateIndex')->middleware('ensure_private_school_spa_and_ministry_access_private_transfer_only');
                 Route::post('/getApplicants', [SchoolTransferController::class, 'get_applicant'])->name('get_applicant');
                 // Route::post('/getApplicants/{admission_id}', [SchoolTransferController::class, 'get_applicant'])->name('get_applicant');
                 Route::get('/form/{applicant_id}', [SchoolTransferController::class, 'form'])->name('form_index');
+                Route::get('/form-private/{applicant_id}', [SchoolTransferController::class, 'formPrivate'])->name('form_private_index');
                 Route::get('/printform', [SchoolTransferController::class, 'printform'])->name('printform');
+                Route::get('/print-private-form', [SchoolTransferController::class, 'printPrivateform'])->name('printPrivateform');
                 Route::post('/create_applicants', [SchoolTransferController::class, 'create_application'])->name('create_application');
+                Route::post('/create_applicants_private', [SchoolTransferController::class, 'create_application_private'])->name('create_application_private');
                 Route::post('/form/applicant_details', [SchoolTransferController::class, 'get_form_applicant_details'])->name('get_form_applicant_details');
+                Route::post('/form/get_form_applicant_private_details', [SchoolTransferController::class, 'get_form_applicant_private_details'])->name('get_form_applicant_private_details');
+
                 Route::post('/', [SchoolTransferController::class, 'get_flagship_schools_for_ce'])->name('get_flagship_schools');
                 Route::post('/form/complete', [SchoolTransferController::class, 'complete'])->name('form.complete');
+                Route::get('/unauthorized', [SchoolTransferController::class, 'unauthorized'])->name('unauthorized');
             });
             Route::prefix('relocation')->name('relocation.')->group(function () {
 
@@ -1434,14 +1446,19 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
             });
             Route::prefix('transactions')->name('transactions.')->group(function () {
+
+                Route::post('/create_transaction_private', [TransferPlacementAdminController::class, 'make_payment_private'])->name('create_transaction_private');
                 Route::post('/create_transaction', [TransferPlacementAdminController::class, 'make_payment'])->name('create_transaction');
                 Route::delete('/remove_entry', [TransferPlacementAdminController::class, 'remove_entry'])->name('remove_entry');
                 Route::post('/pay/callback-autocredit', [TransferPlacementAdminController::class, 'callback_autocredit'])->name('callback_autocredit');
                 Route::post('/history/fetch/{user_id}', [TransferPlacementAdminController::class, 'fetch_payment_history'])->name('fetch_payment_history');
                 Route::post('/history/all/fetch', [TransferPlacementAdminController::class, 'fetch_all_payment_history'])->name('fetch_all_payment_history');
+                Route::post('/history/all/fetch_all_payment_private_history', [TransferPlacementAdminController::class, 'fetch_all_payment_private_history'])->name('fetch_all_payment_private_history');
+
                 Route::match(['post', 'get'], '/callback_home', [TransferPlacementAdminController::class, 'callback_home'])->name('callback_home');
                 Route::get('/payment-history/{user_id}', [TransferPlacementAdminController::class, 'paymentHistory'])->name('paymentHistory');
                 Route::post('/make_payment_transfer', [TransferPlacementAdminController::class, 'make_payment_transfer'])->name('pay_transfer');
+                Route::post('/make_payment_transfer_private', [TransferPlacementAdminController::class, 'make_payment_transfer_private'])->name('make_payment_transfer_private');
             });
 
             Route::get('/reconcile_learner/{fname}/{lname}/{mname}/{sex}', [TransferPlacementAdminController::class, 'reconcile_learner'])->name('reconcile_learner');
@@ -1450,7 +1467,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
         Route::get('/set-quota', [AdmissionController::class, 'setQuota'])->name('setQuota'); //->middleware('permission:admission.admin.setup.school.quota');
         Route::get('/all-admission/{session_id?}', [AdmissionController::class, 'getAdmissions'])->name('all-admission');
-        Route::get('/all-schtransfer/{session_id?}/{apptype_id?}', [AdmissionController::class, 'getParticularAdmission'])->name('particular-admission');
+        Route::post('/all-schtransfer/{session_id?}', [AdmissionController::class, 'getParticularAdmission'])->name('particular-admission');
         Route::post('/all-applicable-schools/{admission_id}', [AdmissionController::class, 'getApplicableSchools'])->name('applicable_schools');
         Route::post('/get-applicable-schools/{session_id}', [AdmissionController::class, 'getAllApplicableSchools'])->name('get_applicable_schools');
         Route::get('/all-admission-student', [AdmissionController::class, 'getAdmissionsStudent'])->name('all-admission-student');
