@@ -984,7 +984,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/claim-badge-point', [StudentLessonNoteController::class, 'claimBadgePoint'])->name('claim-badge-point');
             Route::get('/get_subjects', [StudentLessonNoteController::class, 'getSubjects'])->name('get_subjects');
             Route::get('/get_months_by_session_term', [StudentLessonNoteController::class, 'getMonthsBySessionTerm'])->name('get_months_by_session_term');
-            Route::get('/get_all_learners_points', [StudentLessonNoteController::class, 'getAllLernersPoint'])->name('get_all_learners_points');
+            Route::post('/get_all_learners_points', [StudentLessonNoteController::class, 'getAllLernersPoint'])->name('get_all_learners_points');
+            Route::get('/get_top_learners', [StudentLessonNoteController::class, 'getTopLearners'])->name('get_top_learners');
+            Route::get('/get_top_five_learners', [StudentLessonNoteController::class, 'getTopFiveLearners'])->name('get_top_five_learners');
             
         });
         // End of Student Lesson Note route

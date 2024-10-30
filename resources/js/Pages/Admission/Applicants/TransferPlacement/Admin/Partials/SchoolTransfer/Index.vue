@@ -787,7 +787,7 @@
                                 <div>
                                   <button
                                     type="button"
-                                    v-if="!ap.registration"
+                                    v-if="!ap.registration && usertypeId !== 3"
                                     tabindex="0"
                                     class="dropdown-item"
                                     @click="
@@ -1341,6 +1341,7 @@ export default {
       admission: {},
       payload: {},
       page_cat: "",
+      userTypeId:""
     };
   },
   methods: {
@@ -1662,6 +1663,8 @@ export default {
   },
   computed: {},
   mounted() {
+    this.userTypeId = this.$page.props.auth.user.user_type_id;
+    
     this.admin_status = 1 == this.$page.props.auth.user.user_type_id;
     if (!this.admin_status)
       this.filters.school_id = this.$page.props.auth.school;

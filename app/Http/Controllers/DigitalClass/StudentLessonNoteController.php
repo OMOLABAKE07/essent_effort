@@ -27,6 +27,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class StudentLessonNoteController extends Controller
 {
@@ -1755,51 +1756,380 @@ class StudentLessonNoteController extends Controller
         return $months;
     }
 
+    // function getAllLernersPoint(Request $request)
+    // {
+    //     $session_term_id = $request->session_term_id;
+    //     $week_id = $request->week_id;
+    //     $period_type = $request->period_type;
+    //     $search = $request->search;
+
+    //     // Step 1: Get the week IDs for the specified month
+    //     $weeksInMonth = DB::table('session_term_weeks')
+    //         ->where('session_term_id', $session_term_id)
+    //         ->where(DB::raw('MONTHNAME(start_date)'), $period_type)
+    //         ->pluck('week_id'); 
+
+    //     // Step 2: Query to fetch raw data without summation
+    //     $query = DB::table('quiz_lesson_badges as qlb')
+    //         ->join('users as u', 'u.id', 'qlb.user_id')
+    //         ->join('class_schools as cs', 'qlb.class_school_id', 'cs.id')
+    //         ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+    //         ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
+    //         ->join('classes as cls', 'cls.id', '=', 'cp.classes_id')
+    //         ->join('schools as sch', 'sch.id', '=', 'cs.school_id')
+    //         ->whereIn('qlb.week_id', $weeksInMonth)
+    //         ->where('qlb.session_term_id', $session_term_id);
+
+    //     // If a specific week ID is provided, filter the query
+    //     if ($week_id && !empty($week_id)) {
+    //         $query->where('qlb.week_id', $week_id);
+    //     }
+
+    //     // If a search parameter is provided, filter by full name
+    //     if ($search && !empty($search)) {
+    //         $query->where(DB::raw("CONCAT(u.lname, ' ', u.mname, ' ', u.fname)"), 'LIKE', '%' . $search . '%');
+    //     }
+
+    //     // Select the relevant fields without aggregation
+    //     $studentsPoints = $query->select(
+    //         'sch.school_name',
+    //         DB::raw("CONCAT(u.lname, ' ', u.mname, ' ', u.fname) AS full_name"),
+    //         'cls.name as class_name',
+    //         'qlb.total_points_earned',
+    //         'qlb.total_time_spent',
+    //         'qlb.week_id'
+    //     )->get();
+
+    //     // Step 3: Sum the points and time spent
+    //     $summedResults = [];
+
+    //     foreach ($studentsPoints as $student) {
+    //         $key = $student->full_name; 
+
+    //         if (!isset($summedResults[$key])) {
+    //             // Initialize array if not set
+    //             $summedResults[$key] = [
+    //                 'school_name' => $student->school_name,
+    //                 'class_name' => $student->class_name,
+    //                 'full_name' => $student->full_name, 
+    //                 'sum_of_total_points_earned' => 0,
+    //                 'total_time_spent_seconds' => 0, 
+    //             ];
+    //         }
+
+    //         // Sum points
+    //         $summedResults[$key]['sum_of_total_points_earned'] += (int)$student->total_points_earned;
+
+    //         // Sum time spent
+    //         $timeParts = explode(':', $student->total_time_spent);
+    //         $minutes = (int)$timeParts[0];
+    //         $seconds = (int)$timeParts[1];
+
+    //         // Add to total time spent in seconds
+    //         $summedResults[$key]['total_time_spent_seconds'] += ($minutes * 60) + $seconds;
+    //     }
+
+    //     // Convert seconds back to MM:SS format and prepare final output
+    //     $finalResults = [];
+    //     foreach ($summedResults as $result) {
+    //         $totalTimeSpent = $result['total_time_spent_seconds'];
+    //         $minutes = floor($totalTimeSpent / 60);
+    //         $seconds = $totalTimeSpent % 60;
+
+    //         $finalResults[] = [
+    //             'school_name' => $result['school_name'],
+    //             'class_name' => $result['class_name'],
+    //             'full_name' => $result['full_name'],
+    //             'sum_of_total_points_earned' => $result['sum_of_total_points_earned'],
+    //             'sum_total_time_spent' => sprintf('%02d:%02d', $minutes, $seconds),
+    //         ];
+    //     }
+
+    //     return collect($finalResults);
+    // }
+
+
     function getAllLernersPoint(Request $request)
     {
         $session_term_id = $request->session_term_id;
         $week_id = $request->week_id;
-        $period_type = $request->period_type; 
+        $period_type = $request->period_type;
+        $search = $request->search;
+        $perPage = $request->get('per_page', 2); // Items per page, default to 10
 
+        // Step 1: Get the week IDs for the specified month
+        $weeksInMonth = DB::table('session_term_weeks')
+        ->where('session_term_id', $session_term_id)
+            ->where(DB::raw('MONTHNAME(start_date)'), $period_type)
+            ->pluck('week_id');
+
+        // Step 2: Query to fetch raw data without summation
         $query = DB::table('quiz_lesson_badges as qlb')
         ->join('users as u', 'u.id', 'qlb.user_id')
         ->join('class_schools as cs', 'qlb.class_school_id', 'cs.id')
         ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
         ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
-        ->join('classes as cls', 'cls.id', 'cp.classes_id')
-        ->join('schools as sch', 'sch.id', 'cs.school_id')
-        ->join('session_term_weeks as stw', 'stw.session_term_id', 'qlb.session_term_id')
-            ->where(DB::raw('MONTHNAME(stw.start_date)'), $period_type)
-            ->where('qlb.session_term_id', $session_term_id)
-            ->select(
-                'stw.id',
-            DB::raw("CONCAT(u.lname, ' ', u.mname, ' ', u.fname) AS full_name"),
-            'cls.name as class_name',
-            'sch.school_name',
-            'qlb.total_points_earned',
-            'qlb.total_time_spent',
-            'qlb.week_id'
-            );
+        ->join('classes as cls', 'cls.id', '=', 'cp.classes_id')
+        ->join('schools as sch', 'sch.id', '=', 'cs.school_id')
+        ->whereIn('qlb.week_id', $weeksInMonth)
+            ->where('qlb.session_term_id', $session_term_id);
 
-        //     if ($session_term_id && !empty($session_term_id)) {
-        //         $query->where('qlb.session_term_id', $session_term_id);
-        //     }
         if ($week_id && !empty($week_id)) {
             $query->where('qlb.week_id', $week_id);
         }
 
+        if ($search && !empty($search)) {
+            $query->where(DB::raw("CONCAT(u.lname, ' ', u.mname, ' ', u.fname)"), 'LIKE', '%' . $search . '%');
+        }
 
-        // Execute the query and get the results
-        $studentsPoints = $query
-        ->groupBy('sch.school_name',
+        $studentsPoints = $query->select(
+            'sch.school_name',
+            DB::raw("CONCAT(u.lname, ' ', u.mname, ' ', u.fname) AS full_name"),
+            'cls.name as class_name',
             'qlb.total_points_earned',
             'qlb.total_time_spent',
-            'cls.name')->distinct()
-            // ->groupBy('cls.name', 'sch.school_name', 'qlb.total_points_earned', 'qlb.total_time_spent')
-        ->get();
+            'qlb.week_id'
+        )->get();
 
-        return $studentsPoints;
+        // Step 3: Sum the points and time spent
+        $summedResults = [];
+
+        foreach ($studentsPoints as $student) {
+            $key = $student->full_name;
+
+            if (!isset($summedResults[$key])) {
+                $summedResults[$key] = [
+                    'school_name' => $student->school_name,
+                    'class_name' => $student->class_name,
+                    'full_name' => $student->full_name,
+                    'sum_of_total_points_earned' => 0,
+                    'total_time_spent_seconds' => 0,
+                ];
+            }
+
+            $summedResults[$key]['sum_of_total_points_earned'] += (int)$student->total_points_earned;
+
+            $timeParts = explode(':', $student->total_time_spent);
+            $minutes = (int)$timeParts[0];
+            $seconds = (int)$timeParts[1];
+            $summedResults[$key]['total_time_spent_seconds'] += ($minutes * 60) + $seconds;
+        }
+
+        $finalResults = [];
+        foreach ($summedResults as $result) {
+            $totalTimeSpent = $result['total_time_spent_seconds'];
+            $minutes = floor($totalTimeSpent / 60);
+            $seconds = $totalTimeSpent % 60;
+
+            $finalResults[] = [
+                'school_name' => $result['school_name'],
+                'class_name' => $result['class_name'],
+                'full_name' => $result['full_name'],
+                'sum_of_total_points_earned' => $result['sum_of_total_points_earned'],
+                'sum_total_time_spent' => sprintf('%02d:%02d', $minutes, $seconds),
+            ];
+        }
+
+        // Convert the final results array to a paginated collection
+        $page = $request->get('page', 1);
+        $offset = ($page - 1) * $perPage;
+        $paginatedResults = new LengthAwarePaginator(
+            array_slice($finalResults, $offset, $perPage),
+            count($finalResults),
+            $perPage,
+            $page,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
+
+        $paginatedResults->onEachSide(1);
+        return response()->json($paginatedResults);
+
+        // return $paginatedResults;
     }
 
+
+    public function getTopLearners(Request $request)
+    {
+        $session_term_id = $request->session_term_id;
+        $period_type = $request->period_type;
+
+        // Get the week IDs for the specified month
+        $weeksInMonth = DB::table('session_term_weeks')
+            ->where('session_term_id', $session_term_id)
+            ->where(DB::raw('MONTHNAME(start_date)'), $period_type)
+            ->pluck('week_id');
+
+        // Fetch the raw data for calculation
+        $studentsPoints = DB::table('quiz_lesson_badges as qlb')
+            ->join('users as u', 'u.id', '=', 'qlb.user_id')
+            ->join('class_schools as cs', 'qlb.class_school_id', '=', 'cs.id')
+            ->join('class_descriptions as cd', 'cd.id', '=', 'cs.class_description_id')
+            ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
+            ->join('classes as cls', 'cls.id', '=', 'cp.classes_id')
+            ->join('schools as sch', 'sch.id', '=', 'cs.school_id')
+            ->whereIn('qlb.week_id', $weeksInMonth)
+            ->where('qlb.session_term_id', $session_term_id)
+            ->select(
+                'sch.school_name',
+                DB::raw("CONCAT(u.lname, ' ', u.mname, ' ', u.fname) AS full_name"),
+                'cls.name as class_name',
+                'qlb.total_points_earned',
+                'qlb.total_time_spent'
+            )
+            ->get();
+
+        // Calculate sums and store in array
+        $summedResults = [];
+
+        foreach ($studentsPoints as $student) {
+            $key = $student->full_name;
+
+            if (!isset($summedResults[$key])) {
+                $summedResults[$key] = [
+                    'school_name' => $student->school_name,
+                    'class_name' => $student->class_name,
+                    'full_name' => $student->full_name,
+                    'sum_of_total_points_earned' => 0,
+                    'total_time_spent_seconds' => 0,
+                ];
+            }
+
+            // Sum points and time
+            $summedResults[$key]['sum_of_total_points_earned'] += (int)$student->total_points_earned;
+
+            $timeParts = explode(':', $student->total_time_spent);
+            $minutes = (int)$timeParts[0];
+            $seconds = (int)$timeParts[1];
+
+            $summedResults[$key]['total_time_spent_seconds'] += ($minutes * 60) + $seconds;
+        }
+
+        // Convert seconds to "MM:SS" format, add to final results, and sort
+        $finalResults = [];
+        foreach ($summedResults as $result) {
+            $totalTimeSpent = $result['total_time_spent_seconds'];
+            $minutes = floor($totalTimeSpent / 60);
+            $seconds = $totalTimeSpent % 60;
+
+            $finalResults[] = [
+                'school_name' => $result['school_name'],
+                'class_name' => $result['class_name'],
+                'full_name' => $result['full_name'],
+                'sum_of_total_points_earned' => $result['sum_of_total_points_earned'],
+                'sum_total_time_spent' => sprintf('%02d:%02d', $minutes, $seconds),
+            ];
+        }
+
+        // Sort by points and then by time, descending, and take top 3
+        $topLearners = collect($finalResults)
+            ->sortByDesc('sum_of_total_points_earned')
+            // ->sortByDesc('sum_total_time_spent')
+            ->sortBy('total_time_spent_seconds')
+            ->take(3)
+            ->values();
+
+        // Assign position labels to each learner
+        $positionedTopLearners = $topLearners->map(function ($learner, $index) {
+            $positions = ['1', '2', '3'];
+            $learner['position'] = $positions[$index] ?? ($index + 1) . 'th';
+            return $learner;
+        });
+
+        return response()->json($positionedTopLearners);
+    }
+
+    public function getTopFiveLearners(Request $request)
+    {
+        $session_term_id = $request->session_term_id;
+        $week_id = 1;
+        $period_type = DB::table('session_term_weeks')
+        ->where('session_term_id', $session_term_id)
+        ->where('week_id', $week_id)
+            ->select(DB::raw('DISTINCT MONTHNAME(start_date) as month'), 'session_term_weeks.session_term_id')
+            ->first();
+        // Get the week IDs for the specified month
+        $weeksInMonth = DB::table('session_term_weeks')
+        ->where('session_term_id', $session_term_id)
+            ->where(DB::raw('MONTHNAME(start_date)'), $period_type->month)
+            ->pluck('week_id');
+        // Fetch the raw data for calculation
+        $studentsPoints = DB::table('quiz_lesson_badges as qlb')
+        ->join('users as u', 'u.id', '=', 'qlb.user_id')
+        ->join('class_schools as cs', 'qlb.class_school_id', '=', 'cs.id')
+        ->join('class_descriptions as cd', 'cd.id', '=', 'cs.class_description_id')
+        ->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
+        ->join('classes as cls', 'cls.id', '=', 'cp.classes_id')
+        ->join('schools as sch', 'sch.id', '=', 'cs.school_id')
+        ->whereIn('qlb.week_id', $weeksInMonth)
+            ->where('qlb.session_term_id', $session_term_id)
+            ->select(
+                'sch.school_name',
+                DB::raw("CONCAT(u.lname, ' ', u.mname, ' ', u.fname) AS full_name"),
+                'cls.name as class_name',
+                'qlb.total_points_earned',
+                'qlb.total_time_spent'
+            )
+            ->get();
+
+        // Calculate sums and store in array
+        $summedResults = [];
+
+        foreach ($studentsPoints as $student) {
+            $key = $student->full_name;
+
+            if (!isset($summedResults[$key])) {
+                $summedResults[$key] = [
+                    'school_name' => $student->school_name,
+                    'class_name' => $student->class_name,
+                    'full_name' => $student->full_name,
+                    'sum_of_total_points_earned' => 0,
+                    'total_time_spent_seconds' => 0,
+                ];
+            }
+
+            // Sum points and time
+            $summedResults[$key]['sum_of_total_points_earned'] += (int)$student->total_points_earned;
+
+            $timeParts = explode(':', $student->total_time_spent);
+            $minutes = (int)$timeParts[0];
+            $seconds = (int)$timeParts[1];
+
+            $summedResults[$key]['total_time_spent_seconds'] += ($minutes * 60) + $seconds;
+        }
+
+        // Convert seconds to "MM:SS" format, add to final results, and sort
+        $finalResults = [];
+        foreach ($summedResults as $result) {
+            $totalTimeSpent = $result['total_time_spent_seconds'];
+            $minutes = floor($totalTimeSpent / 60);
+            $seconds = $totalTimeSpent % 60;
+
+            $finalResults[] = [
+                'school_name' => $result['school_name'],
+                'class_name' => $result['class_name'],
+                'full_name' => $result['full_name'],
+                'sum_of_total_points_earned' => $result['sum_of_total_points_earned'],
+                'sum_total_time_spent' => sprintf('%02d:%02d', $minutes, $seconds),
+                'month'=>$period_type->month
+            ];
+        }
+
+        // Sort by points and then by time, descending, and take top 3
+        $topLearners = collect($finalResults)
+            ->sortByDesc('sum_of_total_points_earned')
+            // ->sortByDesc('sum_total_time_spent')
+            ->sortBy('total_time_spent_seconds')
+            ->take(5)
+            ->values();
+
+        // Assign position labels to each learner
+        $positionedTopLearners = $topLearners->map(function ($learner, $index) {
+            $positions = ['1', '2', '3', '4', '5'];
+            $learner['position'] = $positions[$index] ?? ($index + 1) . 'th';
+            return $learner;
+        });
+
+        return response()->json($positionedTopLearners);
+    }
 
 }
