@@ -5,24 +5,32 @@
 				<div class="l-progress pt-2">
 					<h3 class="font-weight-bolder py-md-4 mb-md-2">Learning Leaderboard</h3>
 					<div class="card pb-md-3">
+						<div class="text-center mt-1">
+							<h6 style="font-size: 13px; font-weight: 800;" class="break-word">{{ topFiveLearners[0] &&
+								topFiveLearners[0].school_name }}</h6>
+						</div>
+
 						<div class="awards">
 							<!-- <div class="student-image">
 										<img src="/images/student-image.png" alt="" class="rounded-circle">
 									</div> -->
 							<div class="text-center">
-								<h2 class="top-learner pt-md-3">June Top Learner</h2>
+								<h2 class="top-learner pt-md-3">{{ topFiveLearners[0] && topFiveLearners[0].month }} Top
+									Learner</h2>
 								<div class="mt-lg-4  mt-md-2 mt-1 name-holder">
 									<div>
-										<h4>Adewunmi Ifeoluwa</h4>
-										<h6>Ijebu-Ode Grammar school</h6>
+										<h4 style="font-size: 12px; font-weight: 800;">{{ topFiveLearners[0] &&
+											topFiveLearners[0].full_name }}</h4>
 									</div>
 									<div class="d-flex record">
 										<div>
-											<span>700</span>
+											<span>{{ topFiveLearners[0] && topFiveLearners[0].sum_of_total_points_earned
+												}}</span>
 											<h6 class="point-time">Point</h6>
 										</div>
 										<div>
-											<span>30mins</span>
+											<span>{{ topFiveLearners[0] && topFiveLearners[0].sum_total_time_spent
+												}}</span>
 											<h6 class="point-time">Time</h6>
 										</div>
 									</div>
@@ -41,41 +49,15 @@
 									</tr>
 								</thead>
 								<tbody>
-									<tr class="columns">
-										<td class="text-center">1</td>
-										<td>Falade Joy</td>
-										<td>SS1</td>
-										<td>20 MINS</td>
-										<td>800</td>
+									<tr class="columns" v-for="(top, index) in topFiveLearners && topFiveLearners"
+										:key="index">
+										<td class="text-center">{{ index + 1 }}</td>
+										<td>{{ top.full_name }}</td>
+										<td>{{ top.class_name }}</td>
+										<td>{{ top.sum_total_time_spent }}</td>
+										<td>{{ top.sum_of_total_points_earned }}</td>
 									</tr>
-									<tr class="columns">
-										<td class="text-center">2</td>
-										<td>Falade Joy</td>
-										<td>SS1</td>
-										<td>20 MINS</td>
-										<td>800</td>
-									</tr>
-									<tr class="columns">
-										<td class="text-center">3</td>
-										<td>Falade Joy</td>
-										<td>SS1</td>
-										<td>20 MINS</td>
-										<td>800</td>
-									</tr>
-									<tr class="columns">
-										<td class="text-center">4</td>
-										<td>Falade Joy</td>
-										<td>SS1</td>
-										<td>20 MINS</td>
-										<td>800</td>
-									</tr>
-									<tr class="columns">
-										<td class="text-center">5</td>
-										<td>Falade Joy</td>
-										<td>SS1</td>
-										<td>20 MINS</td>
-										<td>800</td>
-									</tr>
+
 								</tbody>
 							</table>
 							<div class="row">
@@ -83,7 +65,8 @@
 								<div class="col-lg-5 col-md-12 col-12">
 									<inertia-link type="button"
 										class="btn view-button btn-block d-sm-block d-md-inline-block mb-2"
-										style="color: white;" :href="route('digital_class.student_lesson_note.student-analytics-leaderboard')">
+										style="color: white;"
+										:href="route('digital_class.student_lesson_note.student-analytics-leaderboard')">
 										View Leaderboard
 									</inertia-link>
 								</div>
@@ -100,12 +83,84 @@
 // import LeaderBoardModal from './LeaderBoardModal.vue';
 
 export default {
+	components: {
+	},
+	layout: (h, page) => h(Main, [page]),
+	data() {
+		return {
+			filter: {
+				session_term_id: "",
+				weekId: "",
+				term_id: ""
+			},
+			loading: false,
+			topFiveLearners: "",
 
-}
+
+		};
+	},
+
+	metaInfo() {
+
+	},
+	methods: {
+
+		getTopFiveLearners() {
+			this.loading = true;
+			axios
+				.get("/digital_class/student_lesson_note/get_top_five_learners", {
+					params: {
+						session_term_id: this.filter.session_term_id,
+						weekId: this.filter.weekId,
+					}
+				})
+				.then((res) => {
+					this.topFiveLearners = res.data;
+				})
+				.catch((err) => {
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+	},
+	computed: {
+	},
+
+	created() {
+
+	},
+	watch: {
+		'filter.session_term_id': function () {
+			this.getTopFiveLearners();
+		},
+		'filter.weekId': function () {
+			this.getTopFiveLearners();
+		},
+	},
+
+	mounted() {
+		this.filter.session_term_id = this.$page.props.active_session.id;
+		this.filter.term_id = this.$page.props.active_session.term_id;
+		this.filter.weekId = this.$page.props.active_week.week_id;
+
+
+	},
+
+
+};
 
 </script>
 
 <style scoped>
+.break-word {
+	overflow-wrap: break-word;
+	/* newer standard */
+	word-wrap: break-word;
+	/* older standard */
+	white-space: normal;
+	/* allows text to wrap */
+}
 .weekly-cards {
 	height: 150px;
 	border: 0.9px dashed black;
@@ -243,7 +298,7 @@ export default {
 
 .top-learner {
 	color: black;
-	font-size: 25px;
+	font-size: 20px;
 	font-weight: 600;
 	margin-left: -30px;
 }
@@ -368,7 +423,6 @@ export default {
 	}
 
 	.name-holder h4 {
-		font-size: 15px;
 	}
 
 	.name-holder h6 {
@@ -414,7 +468,6 @@ export default {
 	}
 
 	.name-holder h4 {
-		font-size: 15px;
 	}
 
 	.name-holder h6 {

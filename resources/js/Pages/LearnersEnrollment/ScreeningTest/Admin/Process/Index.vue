@@ -15,7 +15,7 @@
               " " +
               admission_data.admission.apptype.apptype_name
           }}
-          <div
+          <!-- <div
             class="btn-actions-pane-right text-capitalize actions-icon-btn"
             v-if="filters.admission_id"
           >
@@ -40,7 +40,7 @@
               <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
               <span>Upload CE Score</span>
             </button>
-          </div>
+          </div> -->
         </div>
         <div class="card-body">
           <div class="row mb-3">

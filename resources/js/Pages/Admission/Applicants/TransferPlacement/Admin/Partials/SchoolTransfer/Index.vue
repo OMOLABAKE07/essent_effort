@@ -573,10 +573,7 @@
                             </span>
                             <br />
                             <br />
-                            <span
-                              class="text-dark d-block"
-                              v-if="filters.school_category"
-                            >
+                            <span class="text-dark d-block">
                               Approved :
                               <span>
                                 {{
@@ -719,11 +716,29 @@
                                       ap.applicants &&
                                       ap.applicants.form_submit_status ==
                                         'completed' &&
-                                      $page.props.auth.user.user_type_id == 1
+                                      $page.props.auth.user.user_type_id == 1 &&
+                                      filters.school_category == 'public'
                                     "
                                     class="dropdown-item"
                                     :href="
                                       '/admission/transfer_placement/school_transfer/form/' +
+                                      ap.applicants.id
+                                    "
+                                  >
+                                    <i class="dropdown-icon lnr-inbox"></i>
+                                    <span> Edit Form</span>
+                                  </inertia-link>
+                                  <inertia-link
+                                    v-if="
+                                      ap.applicants &&
+                                      ap.applicants.form_submit_status ==
+                                        'completed' &&
+                                      $page.props.auth.user.user_type_id == 1 &&
+                                      filters.school_category == 'private'
+                                    "
+                                    class="dropdown-item"
+                                    :href="
+                                      '/admission/transfer_placement/school_transfer/form-private/' +
                                       ap.applicants.id
                                     "
                                   >
@@ -805,7 +820,7 @@
                                   <button
                                     type="button"
                                     v-if="
-                                      !ap.registration &&
+                                      !ap.registration && usertypeId !== 3 &&
                                       ap.school.school_category != 'private'
                                     "
                                     tabindex="0"
@@ -965,10 +980,7 @@
                             </span>
                             <br />
                             <br />
-                            <span
-                              class="text-dark d-block"
-                              v-if="filters.school_category"
-                            >
+                            <span class="text-dark d-block">
                               Approved :
                               <span>
                                 {{
@@ -1379,6 +1391,7 @@ export default {
       admission: {},
       payload: {},
       page_cat: "",
+      userTypeId:""
     };
   },
   methods: {
@@ -1703,6 +1716,8 @@ export default {
   },
   computed: {},
   mounted() {
+    this.userTypeId = this.$page.props.auth.user.user_type_id;
+    
     this.admin_status = 1 == this.$page.props.auth.user.user_type_id;
     if (!this.admin_status)
       this.filters.school_id = this.$page.props.auth.school;

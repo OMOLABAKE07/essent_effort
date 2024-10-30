@@ -196,6 +196,8 @@ class StudentsController extends Controller
     {
         $ses_term = getActiveSessionTerm();
 
+        $messg = auth()->user()->fname . " " . auth()->user()->lname . " uploaded multiple students" . $ses_term;
+
         $inputFileType = 'Xls';                                 //  specify the filetype of the file to be read
         $reader = IOFactory::createReader($inputFileType);      //  read file type to make sure it corresponds to uploaded file type
         $reader->setReadDataOnly(true);                         //  read cell data only and ignore any cell formatting
@@ -295,6 +297,8 @@ class StudentsController extends Controller
                 //     $status_code = 202;
                 // }
             }
+            activity()->log($messg);
+
             return response()->json($response, $status_code);
         } else {
             return response([

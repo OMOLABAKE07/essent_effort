@@ -235,7 +235,7 @@
                   </thead>
                   <tbody>
                     <tr
-                      v-for="(applicant, index) in applicants.data"
+                      v-for="(applicant, index) in applicants?.data"
                       :key="index"
                     >
                       <td>{{ index + 1 }}</td>
@@ -247,7 +247,7 @@
                               <img
                                 width="42"
                                 height="50"
-                                :src="applicant.user.image"
+                                :src="applicant?.user?.image"
                                 alt=""
                                 class="rounded"
                               />
@@ -255,21 +255,21 @@
                             <div class="widget-content-left">
                               <div class="widget-heading">
                                 {{
-                                  applicant.user.lname +
+                                  applicant?.user?.lname +
                                   " " +
-                                  applicant.user.fname +
+                                  applicant?.user?.fname +
                                   " " +
-                                  applicant.user.mname
+                                  applicant?.user?.mname
                                 }}
                               </div>
                               <div class="widget-subheading">
-                                {{ applicant.user.sex }}<br />
-                                {{ applicant.user.dob }}
+                                {{ applicant?.user?.sex }}<br />
+                                {{ applicant?.user?.dob }}
                               </div>
                             </div>
                             <div class="widget-content-right">
                               <div class="badge badge-danger">
-                                {{ applicant.user.userid }}
+                                {{ applicant?.user?.userid }}
                               </div>
                             </div>
                           </div>
@@ -279,21 +279,21 @@
                       <td>
                         <div
                           class="alert alert-danger"
-                          v-if="applicant.prev_sch_id == null"
+                          v-if="applicant?.prev_sch_id == null"
                         >
-                          {{ applicant.prev_sch_name }}
+                          {{ applicant?.prev_sch_name }}
                         </div>
                         <div v-else class="alert alert-success">
                           <div
                             class="widget-content p-0"
-                            v-if="applicant.prev_school"
+                            v-if="applicant?.prev_school"
                           >
                             <div class="widget-content-wrapper">
                               <div class="widget-content-left mr-3">
                                 <img
                                   width="42"
                                   height="50"
-                                  :src="applicant.prev_school.school_logo"
+                                  :src="applicant?.prev_school?.school_logo"
                                   alt=""
                                   class="rounded"
                                 />
@@ -302,8 +302,8 @@
                                 <div class="widget-heading">
                                   {{
                                     applicant &&
-                                    applicant.prev_school &&
-                                    applicant.prev_school.school_name
+                                    applicant?.prev_school &&
+                                    applicant?.prev_school?.school_name
                                   }}
                                 </div>
                               </div>
@@ -311,8 +311,8 @@
                                 <div class="badge badge-danger">
                                   {{
                                     applicant &&
-                                    applicant.prev_school &&
-                                    applicant.prev_school.school_code
+                                    applicant?.prev_school &&
+                                    applicant?.prev_school?.school_code
                                   }}
                                 </div>
                               </div>
@@ -323,8 +323,8 @@
                       <td>
                         {{
                           applicant &&
-                          applicant.school_choice_one &&
-                          applicant.school_choice_one.school_name
+                          applicant?.school_choice_one &&
+                          applicant?.school_choice_one?.school_name
                         }}
                       </td>
                       <td>
@@ -332,22 +332,22 @@
                           class="badge"
                           :class="{
                             'badge-success':
-                              applicant.form_submit_status == 'submitted',
+                              applicant?.form_submit_status == 'submitted',
                             'badge-info':
-                              applicant.form_submit_status == 'pending',
+                              applicant?.form_submit_status == 'pending',
                           }"
                         >
-                          {{ applicant.form_submit_status }}
+                          {{ applicant?.form_submit_status }}
                         </div>
                       </td>
-                      <td>{{ applicant.ce_score }}</td>
+                      <td>{{ applicant?.ce_score }}</td>
 
                       <td>
-                        <div v-if="applicant.admitted_school != null">
+                        <div v-if="applicant?.admitted_school != null">
                           {{
                             applicant &&
-                            applicant.admitted_school &&
-                            applicant.admitted_school.school_name
+                            applicant?.admitted_school &&
+                            applicant?.admitted_school?.school_name
                           }}
                         </div>
                         <div v-else>
@@ -376,7 +376,7 @@
                                 v-if="
                                   has_permission('core.users.students.login_as')
                                 "
-                                @click="doLoginAs(applicant.user)"
+                                @click="doLoginAs(applicant?.user)"
                               >
                                 <i
                                   class="pe-7s-note icon-gradient bg-grow-early mr-2"
@@ -390,11 +390,11 @@
                                 :href="
                                   route(
                                     'learners_enrollment.technical_screening_test.client.form.print',
-                                    { applicant_id: applicant.id }
+                                    { applicant_id: applicant?.id }
                                   )
                                 "
                                 v-if="
-                                  applicant.form_submit_status == 'submitted'
+                                  applicant?.form_submit_status == 'submitted'
                                 "
                                 class="dropdown-item"
                                 target="tabs"
@@ -410,11 +410,11 @@
                                 :href="
                                   route(
                                     'learners_enrollment.technical_screening_test.client.form.index',
-                                    { applicant_id: applicant.id }
+                                    { applicant_id: applicant?.id }
                                   )
                                 "
                                 v-if="
-                                  applicant.form_submit_status == 'submitted'
+                                  applicant?.form_submit_status == 'submitted'
                                 "
                                 class="dropdown-item"
                                 target="tabs"
@@ -427,7 +427,9 @@
                             </div>
 
                             <div
-                              v-if="applicant.form_submit_status == 'submitted'"
+                              v-if="
+                                applicant?.form_submit_status == 'submitted'
+                              "
                             >
                               <button
                                 type="button"

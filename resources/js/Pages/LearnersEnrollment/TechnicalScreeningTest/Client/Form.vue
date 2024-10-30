@@ -7,7 +7,7 @@
     ></page-title>
     <transition name="fade" mode="out-in">
       <div class="row">
-        <div class="col-md-12" v-if="my_payables && my_payables.length > 0">
+        <!-- <div class="col-md-12" v-if="my_payables && my_payables.length > 0">
           <div class="card">
             <div class="card-header">
               <div
@@ -100,7 +100,7 @@
                         >
                           Pay Now
                         </button>
-                        <!-- <button
+                        <button
                           class="btn btn-sm btn-primary"
                           v-if="payable.payment_schedule.amount === '5000'"
                           :disabled="
@@ -113,7 +113,7 @@
                           "
                         >
                           Pay 5000 Naira Now
-                        </button> -->
+                        </button>
                       </td>
                     </tr>
                   </tbody>
@@ -121,8 +121,8 @@
               </div>
             </div>
           </div>
-        </div>
-        <div class="col-sm-12" v-if="my_payables && my_payables.length == 0">
+        </div> -->
+        <div class="col-sm-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
               <div
@@ -1814,7 +1814,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px;"
+                              style="flex: 1; height: 90px"
                               v-model="form.tvet.speaking_difficulty"
                             >
                               <option value="">-- choose --</option>
@@ -1843,7 +1843,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px;"
+                              style="flex: 1; height: 90px"
                               v-model="form.tvet.seeing_difficulty"
                             >
                               <option value="">-- choose --</option>
@@ -1872,7 +1872,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px;"
+                              style="flex: 1; height: 90px"
                               v-model="form.tvet.hearing_difficulty"
                             >
                               <option value="">-- choose --</option>
@@ -1901,7 +1901,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px;"
+                              style="flex: 1; height: 90px"
                               v-model="form.tvet.walking_difficulty"
                             >
                               <option value="">-- choose --</option>
@@ -1930,7 +1930,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px;"
+                              style="flex: 1; height: 90px"
                               v-model="form.tvet.remembering_difficulty"
                             >
                               <option value="">-- choose --</option>
@@ -2027,7 +2027,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px;"
+                              style="flex: 1; height: 90px"
                               v-model="form.tvet.party_with_peers"
                             >
                               <option value="">-- choose --</option>
@@ -2042,7 +2042,7 @@
                           </div>
                         </div>
                         <div class="col-md-6 col-sm-12 mb-3">
-                          <div class="input-group" style="align-items: stretch" >
+                          <div class="input-group" style="align-items: stretch">
                             <div class="input-group-prepend">
                               <span class="input-group-text long"
                                 >Meet with friends after school ??</span
@@ -2050,7 +2050,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px;"
+                              style="flex: 1; height: 90px"
                               v-model="form.tvet.meet_friends"
                             >
                               <option value="">-- choose --</option>
@@ -2121,7 +2121,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px;"
+                              style="flex: 1; height: 90px"
                               v-model="form.tvet.visit_opposite_sex"
                             >
                               <option value="">-- choose --</option>
@@ -2176,7 +2176,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px;"
+                              style="flex: 1; height: 90px"
                               v-model="form.tvet.short_term_goal"
                             >
                               <option value="">-- choose --</option>
@@ -2205,7 +2205,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px;"
+                              style="flex: 1; height: 90px"
                               v-model="form.tvet.long_term_goal"
                             >
                               <option value="">-- choose --</option>
@@ -2232,7 +2232,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px;"
+                              style="flex: 1; height: 90px"
                               v-model="form.tvet.plan_for_goal"
                             >
                               <option value="">-- choose --</option>
@@ -2340,7 +2340,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px;"
+                              style="flex: 1; height: 90px"
                               v-model="form.tvet.goal_good_for_family"
                             >
                               <option value="">-- choose --</option>
@@ -2368,7 +2368,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px;"
+                              style="flex: 1; height: 90px"
                               v-model="form.tvet.job_at_25"
                             >
                               <option value="">-- choose --</option>
@@ -2405,7 +2405,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px;"
+                              style="flex: 1; height: 90px"
                               v-model="form.tvet.expect_job"
                             >
                               <option value="">-- choose --</option>
@@ -2426,7 +2426,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px;"
+                              style="flex: 1; height: 90px"
                               v-model="form.tvet.desired_education"
                             >
                               <option value="">-- choose --</option>
@@ -2476,7 +2476,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px;"
+                              style="flex: 1; height: 90px"
                               v-model="form.tvet.expect_education"
                             >
                               <option value="">-- choose --</option>
@@ -3425,7 +3425,7 @@
                             </div>
                             <select
                               class="form-control custom-select"
-                              style="flex: 1; height: 90px;"
+                              style="flex: 1; height: 90px"
                               v-model="form.tvet.live_with_biological_parent"
                             >
                               <option value="">-- choose --</option>
@@ -3998,6 +3998,7 @@
             <div class="d-block text-center card-footer clearfix"></div>
           </div>
         </div>
+        <!-- v-if="my_payables && my_payables.length == 0" -->
       </div>
     </transition>
     <b-modal
