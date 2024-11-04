@@ -230,7 +230,6 @@
               </b>
               <input
                 type="file"
-                multiple
                 accept="image/*"
                 ref="frontViewImages"
                 @change="onChange6"
@@ -249,7 +248,7 @@
             <div class="card">
               <div class="card-body">
                 <img
-                  :src="picture"
+                  :src="picture.url || picture"
                   :alt="'frt-' + index"
                   width="100px"
                   height="100px"
@@ -408,7 +407,6 @@
               </b>
               <input
                 type="file"
-                multiple
                 accept="image/*"
                 ref="learnersImages"
                 @change="onChange2"
@@ -427,7 +425,7 @@
             <div class="card">
               <div class="card-body">
                 <img
-                  :src="picture"
+                  :src="picture.url || picture"
                   :alt="'img2-' + index"
                   width="100px"
                   height="100px"
@@ -484,7 +482,7 @@
             <div class="card">
               <div class="card-body">
                 <img
-                  :src="picture"
+                  :src="picture.url || picture"
                   :alt="'img2-' + index"
                   width="100px"
                   height="100px"
@@ -544,7 +542,7 @@
             <div class="card">
               <div class="card-body">
                 <img
-                  :src="picture"
+                  :src="picture.url || picture"
                   :alt="'img2-' + index"
                   width="100px"
                   height="100px"
@@ -645,98 +643,72 @@ export default {
     },
 
     onChange2(event) {
-      const files = event.target.files;
-      this.imagesArray2 = [];
-      if (files.length > 4) {
+      const file = event.target.files[0];
+
+      if (this.imagesArray2.length >= 4) {
         toastr.error("You can only upload 4 images.");
+        return;
+      }
 
-        const limitedFiles = Array.from(files).slice(0, 4);
+      if (file) {
+        const reader = new FileReader();
 
-        for (let i = 0; i < limitedFiles.length; i++) {
-          const file = limitedFiles[i];
-          const reader = new FileReader();
+        reader.onload = (e) => {
+          const newIndex = this.imagesArray2.length;
+          this.imagesArray2.push({
+            file: file,
+            url: e.target.result,
+            index: newIndex,
+          });
+        };
 
-          reader.onload = (e) => {
-            this.imagesArray2.push(e.target.result);
-          };
-
-          reader.readAsDataURL(file);
-        }
-      } else {
-        for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-          const reader = new FileReader();
-
-          reader.onload = (e) => {
-            this.imagesArray2.push(e.target.result);
-          };
-
-          reader.readAsDataURL(file);
-        }
+        reader.readAsDataURL(file);
       }
     },
     onChange3(event) {
-      const files = event.target.files;
-      this.imagesArray3 = [];
+      const file = event.target.files[0];
 
-      if (files.length > 4) {
+      if (this.imagesArray3.length >= 4) {
         toastr.error("You can only upload 4 images.");
+        return;
+      }
 
-        const limitedFiles = Array.from(files).slice(0, 4);
+      if (file) {
+        const reader = new FileReader();
 
-        for (let i = 0; i < limitedFiles.length; i++) {
-          const file = limitedFiles[i];
-          const reader = new FileReader();
+        reader.onload = (e) => {
+          const newIndex = this.imagesArray3.length;
+          this.imagesArray3.push({
+            file: file,
+            url: e.target.result,
+            index: newIndex,
+          });
+        };
 
-          reader.onload = (e) => {
-            this.imagesArray3.push(e.target.result);
-          };
-
-          reader.readAsDataURL(file);
-        }
-      } else {
-        for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-          const reader = new FileReader();
-
-          reader.onload = (e) => {
-            this.imagesArray3.push(e.target.result);
-          };
-
-          reader.readAsDataURL(file);
-        }
+        reader.readAsDataURL(file);
       }
     },
     onChange4(event) {
-      const files = event.target.files;
-      this.imagesArray4 = [];
+      const file = event.target.files[0];
 
-      if (files.length > 4) {
+      if (this.imagesArray4.length >= 4) {
         toastr.error("You can only upload 4 images.");
+        return;
+      }
 
-        const limitedFiles = Array.from(files).slice(0, 4);
+      if (file) {
+        const reader = new FileReader();
 
-        for (let i = 0; i < limitedFiles.length; i++) {
-          const file = limitedFiles[i];
-          const reader = new FileReader();
+        reader.onload = (e) => {
+          const newIndex = this.imagesArray4.length;
+          this.imagesArray4.push({
+            file: file,
+            url: e.target.result,
+            index: newIndex,
+          });
+        };
 
-          reader.onload = (e) => {
-            this.imagesArray4.push(e.target.result);
-          };
-
-          reader.readAsDataURL(file);
-        }
-      } else {
-        for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-          const reader = new FileReader();
-
-          reader.onload = (e) => {
-            this.imagesArray4.push(e.target.result);
-          };
-
-          reader.readAsDataURL(file);
-        }
+        reader.readAsDataURL(file);
       }
     },
     onChange5(event) {
@@ -763,37 +735,29 @@ export default {
       }
     },
     onChange6(event) {
-      const files = event.target.files;
-      this.imagesArray6 = [];
+      const file = event.target.files[0];
 
-      if (files.length > 1) {
+      if (this.imagesArray6.length >= 1) {
         toastr.error("You can only upload 1 images.");
+        return;
+      }
 
-        const limitedFiles = Array.from(files).slice(0, 1);
+      if (file) {
+        const reader = new FileReader();
 
-        for (let i = 0; i < limitedFiles.length; i++) {
-          const file = limitedFiles[i];
-          const reader = new FileReader();
+        reader.onload = (e) => {
+          const newIndex = this.imagesArray6.length;
+          this.imagesArray6.push({
+            file: file,
+            url: e.target.result,
+            index: newIndex,
+          });
+        };
 
-          reader.onload = (e) => {
-            this.imagesArray6.push(e.target.result);
-          };
-
-          reader.readAsDataURL(file);
-        }
-      } else {
-        for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-          const reader = new FileReader();
-
-          reader.onload = (e) => {
-            this.imagesArray6.push(e.target.result);
-          };
-
-          reader.readAsDataURL(file);
-        }
+        reader.readAsDataURL(file);
       }
     },
+
     removeImage(index) {
       this.imagesArray.splice(index, 1);
       const formData = new FormData();
@@ -1152,7 +1116,6 @@ export default {
           }
         });
       }
-
       if (this.imagesArray && this.imagesArray.length > 0) {
         this.imagesArray.forEach((image) => {
           if (typeof image != "string") {
@@ -1161,51 +1124,39 @@ export default {
           }
         });
       }
+      if (this.imagesArray6 && this.imagesArray6.length > 0) {
+        this.imagesArray6.forEach((image) => {
+          if (typeof image != "string") {
+            formData.append("front_view_images[]", image.file);
+            formData.append("front_view_images_idx[]", image.index);
+          }
+        });
+      }
+      if (this.imagesArray2 && this.imagesArray2.length > 0) {
+        this.imagesArray2.forEach((image) => {
+          if (typeof image != "string") {
+            formData.append("learners_images[]", image.file);
+            formData.append("learners_images_idx[]", image.index);
+          }
+        });
+      }
 
-      // Append files (for learners images)
-      if (
-        this.$refs.learnersImages &&
-        this.$refs.learnersImages.files.length > 0
-      ) {
-        for (let i = 0; i < this.$refs.learnersImages.files.length; i++) {
-          formData.append(
-            "learners_images[]",
-            this.$refs.learnersImages.files[i]
-          );
-        }
+      if (this.imagesArray3 && this.imagesArray3.length > 0) {
+        this.imagesArray3.forEach((image) => {
+          if (typeof image != "string") {
+            formData.append("school_views_images[]", image.file);
+            formData.append("school_views_images_idx[]", image.index);
+          }
+        });
       }
-      if (
-        this.$refs.schoolViewsImages &&
-        this.$refs.schoolViewsImages.files.length > 0
-      ) {
-        for (let i = 0; i < this.$refs.schoolViewsImages.files.length; i++) {
-          formData.append(
-            "school_views_images[]",
-            this.$refs.schoolViewsImages.files[i]
-          );
-        }
-      }
-      if (
-        this.$refs.clubVoluntaryImages &&
-        this.$refs.clubVoluntaryImages.files.length > 0
-      ) {
-        for (let i = 0; i < this.$refs.clubVoluntaryImages.files.length; i++) {
-          formData.append(
-            "club_voluntary_images[]",
-            this.$refs.clubVoluntaryImages.files[i]
-          );
-        }
-      }
-      if (
-        this.$refs.frontViewImages &&
-        this.$refs.frontViewImages.files.length > 0
-      ) {
-        for (let i = 0; i < this.$refs.frontViewImages.files.length; i++) {
-          formData.append(
-            "front_view_images[]",
-            this.$refs.frontViewImages.files[i]
-          );
-        }
+
+      if (this.imagesArray4 && this.imagesArray4.length > 0) {
+        this.imagesArray4.forEach((image) => {
+          if (typeof image != "string") {
+            formData.append("club_voluntary_images[]", image.file);
+            formData.append("club_voluntary_images_idx[]", image.index);
+          }
+        });
       }
 
       formData.append("feedback_and_contact", this.form.feedback_and_contact);
