@@ -571,6 +571,20 @@
                                   : ap.status
                               }}
                             </span>
+                            <br />
+                            <br />
+                            <span class="text-dark d-block">
+                              Approved :
+                              <span>
+                                {{
+                                  ap?.approved_by
+                                    ? JSON.parse(ap?.approved_by)?.fname +
+                                      " " +
+                                      JSON.parse(ap?.approved_by)?.lname
+                                    : "Nill"
+                                }}
+                              </span>
+                            </span>
                           </td>
                           <td>
                             <p>
@@ -702,11 +716,29 @@
                                       ap.applicants &&
                                       ap.applicants.form_submit_status ==
                                         'completed' &&
-                                      $page.props.auth.user.user_type_id == 1
+                                      $page.props.auth.user.user_type_id == 1 &&
+                                      filters.school_category == 'public'
                                     "
                                     class="dropdown-item"
                                     :href="
                                       '/admission/transfer_placement/school_transfer/form/' +
+                                      ap.applicants.id
+                                    "
+                                  >
+                                    <i class="dropdown-icon lnr-inbox"></i>
+                                    <span> Edit Form</span>
+                                  </inertia-link>
+                                  <inertia-link
+                                    v-if="
+                                      ap.applicants &&
+                                      ap.applicants.form_submit_status ==
+                                        'completed' &&
+                                      $page.props.auth.user.user_type_id == 1 &&
+                                      filters.school_category == 'private'
+                                    "
+                                    class="dropdown-item"
+                                    :href="
+                                      '/admission/transfer_placement/school_transfer/form-private/' +
                                       ap.applicants.id
                                     "
                                   >
@@ -787,7 +819,10 @@
                                 <div>
                                   <button
                                     type="button"
-                                    v-if="!ap.registration"
+                                    v-if="
+                                      !ap.registration && usertypeId !== 3 &&
+                                      ap.school.school_category != 'private'
+                                    "
                                     tabindex="0"
                                     class="dropdown-item"
                                     @click="
@@ -922,6 +957,7 @@
                                 class="fa fa-arrow-right fa-2x mt-2 mb-2"
                                 aria-hidden="true"
                               ></i>
+
                               <!-- <i v-if="ap.status == 'declined'" class="fa fa-arrow-left fa-2x mt-2 mb-2" aria-hidden="true"></i> -->
                               <!-- <i v-if="ap.status == 'approved'" class="fa fa-arrow-left-right"></i> -->
                             </div>
@@ -941,6 +977,20 @@
                                   ? "Ministry Approved"
                                   : ap.transfer_placement.status
                               }}
+                            </span>
+                            <br />
+                            <br />
+                            <span class="text-dark d-block">
+                              Approved :
+                              <span>
+                                {{
+                                  ap?.approved_by
+                                    ? JSON.parse(ap?.approved_by)?.fname +
+                                      " " +
+                                      JSON.parse(ap?.approved_by)?.lname
+                                    : "Nill"
+                                }}
+                              </span>
                             </span>
                           </td>
                           <td>
@@ -1341,6 +1391,7 @@ export default {
       admission: {},
       payload: {},
       page_cat: "",
+      userTypeId:""
     };
   },
   methods: {
@@ -1644,14 +1695,17 @@ export default {
     },
     fetchAdmission() {
       axios
-        .get(
+        .post(
           route("admission.particular-admission", {
             session_id: this.filters.ses_id,
-            apptype_id: 6,
+            apptype_id: [6, 8],
           })
         )
         .then((res) => {
           this.admission = res.data.admissions;
+        })
+        .catch((error) => {
+          console.error("Error fetching admissions:", error);
         });
     },
     showSchoolInfo(data) {
@@ -1662,6 +1716,8 @@ export default {
   },
   computed: {},
   mounted() {
+    this.userTypeId = this.$page.props.auth.user.user_type_id;
+    
     this.admin_status = 1 == this.$page.props.auth.user.user_type_id;
     if (!this.admin_status)
       this.filters.school_id = this.$page.props.auth.school;
