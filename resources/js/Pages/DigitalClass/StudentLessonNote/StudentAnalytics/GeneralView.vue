@@ -41,7 +41,7 @@
 		</div>
 		<div class="row">
 			<div class="col-md-12">
-				<div class="card">
+				<!-- <div class="card"> -->
 					<div class="card-body">
 						<div class="circle-holder mx-md-5 ml-0 mr-2">
 							<div class="item">
@@ -114,7 +114,7 @@
 							</div>
 						</div>
 					</div>
-				</div>
+				<!-- </div> -->
 			</div>
 		</div>
 	</div>
@@ -425,6 +425,14 @@ export default {
 .record {
 	margin-left: 160px;
 	width: 40%;
+}
+
+:deep .chartjs-size-monitor #bar-chart{
+	height: 300px !important;
+}
+
+:deep #bar-chart {
+	height: 300px !important;
 }
 
 .table-head {

@@ -55,7 +55,7 @@
 				</div>
 			</div>
 		</div>
-		<div class="card">
+		<!-- <div class="card"> -->
 			<div class="row">
 				<div class="col-md-5">
 					<RadialBarChart :series="series && series.length ? series : [0]" hollowSize="62%"
@@ -110,7 +110,7 @@
 					</div>
 				</div>
 			</div>
-		</div>
+		<!-- </div> -->
 	</div>
 </template>
 
