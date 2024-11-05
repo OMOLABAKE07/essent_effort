@@ -705,6 +705,7 @@ export default {
       schemeOfWorkId: "",
       currentQuestionIndex: 1,
       quizVisitCount: 0,
+      claim_badge_points:"",
     };
   },
   metaInfo() {
@@ -845,6 +846,16 @@ export default {
       this.endExam();
     },
 
+    createBadgePointForquiz() {
+      var formData = new Form({
+        week_id: this.weekId
+      });
+      formData.post('/digital_class/student_lesson_note/create-badge-point-quiz')
+        .then((res) => {
+          this.claim_badge_points = res.data;
+        })
+    },
+
     endExam() {
       this.saveTime();
 
@@ -861,6 +872,9 @@ export default {
           toastr.success("Success", "Success");
           eventBus.$emit("exam-ended", res.data);
           this.removeBlurEventListener();
+          this.createBadgePointForquiz()
+
+
           this.$inertia.visit(
             `/digital_class/student_lesson_note/completed/${this.quiz.id}/${this.$page.props.auth.user.id}/${this.weekId}`
           );
@@ -1002,6 +1016,25 @@ export default {
           scheme_of_work_id: this.quizProp.scheme_of_work_id,
           user_id: this.user_id,
           quiz_id: this.quizProp.id,
+        })
+        .then((response) => {
+          // Handle success if needed
+          // console.log(response.data);
+        })
+        .catch((error) => {
+          // Handle error if needed
+          console.error("Error:", error);
+        });
+    },
+
+    recordQuizVisit() {
+      axios
+        .post("/digital_class/student_lesson_note/record-quiz-visit", {
+          lesson_note_id: this.quizProp.lesson_id,
+          scheme_of_work_id: this.quizProp.scheme_of_work_id,
+          user_id: this.user_id,
+          quiz_id: this.quizProp.id,
+          week_id: this.weekId,
         })
         .then((response) => {
           // Handle success if needed
@@ -1156,6 +1189,7 @@ export default {
       this.endExam();
     });
   },
+  
 
   watch: {},
 };
