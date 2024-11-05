@@ -1943,7 +1943,7 @@ class StudentLessonNoteController extends Controller
         $week_id = $request->week_id;
         $period_type = $request->period_type;
         $search = $request->search;
-        $perPage = $request->get('per_page', 2); // Items per page, default to 10
+        $perPage = $request->get('per_page', 100); // Items per page, default to 10
 
         // Step 1: Get the week IDs for the specified month
         $weeksInMonth = DB::table('session_term_weeks')

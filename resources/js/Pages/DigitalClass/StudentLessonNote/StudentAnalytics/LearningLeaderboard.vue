@@ -1,75 +1,73 @@
 <template>
 	<div>
-		<div class="card" style="box-shadow: none;">
-			<div class="card-body">
-				<div class="l-progress pt-2">
-					<h3 class="font-weight-bolder py-md-4 mb-md-2">Learning Leaderboard</h3>
-					<div class="card pb-md-3">
-						<div class="text-center mt-1">
-							<h6 style="font-size: 13px; font-weight: 800;" class="break-word">{{ topFiveLearners[0] &&
-								topFiveLearners[0].school_name }}</h6>
-						</div>
+		<div class="card" style="box-shadow: none; height: 545px;">
+			<div class="l-progress pl-3">
+				<h3 class="font-weight-bolder py-md-4 mb-md-2">Learning Leaderboard</h3>
+				<div class="pb-md-3">
+					<div class="text-center mb-5">
+						<h6 style="font-size: 13px; font-weight: 800;" class="break-word">{{ topFiveLearners[0] &&
+							topFiveLearners[0].school_name }}</h6>
+					</div>
 
-						<div class="awards">
-							<!-- <div class="student-image">
+					<div class="awards">
+						<!-- <div class="student-image">
 										<img src="/images/student-image.png" alt="" class="rounded-circle">
 									</div> -->
-							<div class="text-center">
-								<h2 class="top-learner pt-md-3">{{ topFiveLearners[0] && topFiveLearners[0].month }} Top
-									Learner</h2>
-								<div class="mt-lg-4  mt-md-2 mt-1 name-holder">
+						<div class="text-center">
+							<h2 class="top-learner pt-md-3">{{ topFiveLearners[0] && topFiveLearners[0].month }} Top
+								Learner</h2>
+							<div class="mt-lg-4  mt-md-2 mt-1 name-holder">
+								<div>
+									<h4 style="font-size: 12px; font-weight: 800;">{{ topFiveLearners[0] &&
+										topFiveLearners[0].full_name }}</h4>
+								</div>
+								<div class="d-flex record">
 									<div>
-										<h4 style="font-size: 12px; font-weight: 800;">{{ topFiveLearners[0] &&
-											topFiveLearners[0].full_name }}</h4>
+										<span>{{ topFiveLearners[0] && topFiveLearners[0].sum_of_total_points_earned
+											}}</span>
+										<h6 class="point-time">Point</h6>
 									</div>
-									<div class="d-flex record">
-										<div>
-											<span>{{ topFiveLearners[0] && topFiveLearners[0].sum_of_total_points_earned
-												}}</span>
-											<h6 class="point-time">Point</h6>
-										</div>
-										<div>
-											<span>{{ topFiveLearners[0] && topFiveLearners[0].sum_total_time_spent
-												}}</span>
-											<h6 class="point-time">Time</h6>
-										</div>
+									<div>
+										<span>{{ topFiveLearners[0] && topFiveLearners[0].sum_total_time_spent
+											}}</span>
+										<h6 class="point-time">Time</h6>
 									</div>
 								</div>
 							</div>
 						</div>
-						<div class="mt-md-3" style="overflow-x: hidden;">
-							<table class="table table-responsive table-scrolled">
-								<thead>
-									<tr>
-										<th width="5%" class="table-head">Ranking</th>
-										<th width="40%" class="table-head">Name</th>
-										<th width="15%" class="table-head">Class</th>
-										<th width="20%" class="table-head">Time</th>
-										<th width="20%" class="table-head">Point</th>
-									</tr>
-								</thead>
-								<tbody>
-									<tr class="columns" v-for="(top, index) in topFiveLearners && topFiveLearners"
-										:key="index">
-										<td class="text-center">{{ index + 1 }}</td>
-										<td>{{ top.full_name }}</td>
-										<td>{{ top.class_name }}</td>
-										<td>{{ top.sum_total_time_spent }}</td>
-										<td>{{ top.sum_of_total_points_earned }}</td>
-									</tr>
+					</div>
+					<div class="mt-md-3" style="overflow-x: hidden;">
+						<table class="table table-responsive table-scrolled">
+							<thead>
+								<tr>
+									<th width="5%" class="table-head">Ranking</th>
+									<th width="40%" class="table-head">Name</th>
+									<th width="15%" class="table-head">Class</th>
+									<th width="20%" class="table-head">Time</th>
+									<th width="20%" class="table-head">Point</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr class="columns" v-for="(top, index) in topFiveLearners && topFiveLearners"
+									:key="index">
+									<td class="text-center">{{ index + 1 }}</td>
+									<td>{{ top.full_name }}</td>
+									<td>{{ top.class_name }}</td>
+									<td>{{ top.sum_total_time_spent }}</td>
+									<td>{{ top.sum_of_total_points_earned }}</td>
+								</tr>
 
-								</tbody>
-							</table>
-							<div class="row">
-								<div class="col-6"></div>
-								<div class="col-lg-5 col-md-12 col-12">
-									<inertia-link type="button"
-										class="btn view-button btn-block d-sm-block d-md-inline-block mb-2"
-										style="color: white;"
-										:href="route('digital_class.student_lesson_note.student-analytics-leaderboard')">
-										View Leaderboard
-									</inertia-link>
-								</div>
+							</tbody>
+						</table>
+						<div class="row">
+							<div class="col-6"></div>
+							<div class="col-lg-5 col-md-12 col-12" style="height: 100px;">
+								<inertia-link type="button"
+									class="btn view-button btn-block d-sm-block d-md-inline-block mb-2"
+									style="color: white;"
+									:href="route('digital_class.student_lesson_note.student-analytics-leaderboard')">
+									View Leaderboard
+								</inertia-link>
 							</div>
 						</div>
 					</div>
@@ -161,6 +159,7 @@ export default {
 	white-space: normal;
 	/* allows text to wrap */
 }
+
 .weekly-cards {
 	height: 150px;
 	border: 0.9px dashed black;
@@ -422,8 +421,7 @@ export default {
 		margin-left: -15px !important;
 	}
 
-	.name-holder h4 {
-	}
+	.name-holder h4 {}
 
 	.name-holder h6 {
 		font-size: 7px;
@@ -467,8 +465,7 @@ export default {
 		margin-left: -15px !important;
 	}
 
-	.name-holder h4 {
-	}
+	.name-holder h4 {}
 
 	.name-holder h6 {
 		font-size: 9px;
