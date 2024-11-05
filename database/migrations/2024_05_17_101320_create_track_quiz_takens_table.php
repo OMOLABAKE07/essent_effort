@@ -19,7 +19,8 @@ class CreateTrackQuizTakensTable extends Migration
             $table->foreignId('scheme_of_work_id');
             $table->foreignId('lesson_note_id');
             $table->foreignId('quiz_id');
-            $table->integer('week_id')->nullable(); 
+            $table->integer('week_id')->nullable();
+            $table->integer('main_quiz_week_id')->nullable(); 
             $table->unsignedInteger('count')->default(0);
             // $table->foreign('user_id')->references('id')->on('users');
             $table->timestamps();

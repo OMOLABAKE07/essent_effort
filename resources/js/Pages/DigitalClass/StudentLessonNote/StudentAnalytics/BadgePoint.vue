@@ -26,7 +26,7 @@
                             <h5 class="card-title text-center weeks-font font-weight-bold">{{ badge.week_name }}
                             </h5>
                             <div class="card-text">
-                                <div class="text-center" v-if="badge.status === null">
+                                <div class="text-center" v-if="badge.earned_points_percentage === null">
                                     <img src="/images/silver-diamond.png" width="50%" alt="reward">
                                 </div>
                                 <div class="text-center" v-else>
@@ -35,7 +35,7 @@
 
                                 <h6 class="text-center">
                                     <!-- Show total points earned or placeholder -->
-                                    <span v-if="badge.total_points_earned">{{ badge.total_points_earned }}
+                                    <span v-if="badge.earned_points_percentage">{{ badge.earned_points_percentage }}
                                         points</span>
                                     <span v-else style="color:rgba(0, 0, 0, 0.13)">No points</span>
                                 </h6>
@@ -102,20 +102,24 @@ export default {
     },
     methods: {
         claimBagde(weekId) {
+            this.badgeloading = true; 
             axios
-                .post('/digital_class/student_lesson_note/claim-badge-point',
+                .post('/digital_class/student_lesson_note/claim-badge-point-quiz-main',
                     {
                         week_id: weekId
                     }
                 )
                 .then((response) => {
                     // this.showModal3 = false;
-                    toastr.success(response.data.message);
                     this.getAllBadgePoints()
+                    toastr.success(response.data.message);
                 })
                 .catch((error) => {
                     // Handle error
                     toastr.error('Error in claiming point', error.response.data.error);
+                })
+                .finally(() => {
+                    this.badgeloading = false; // Reset loading state
                 });
         },
 
