@@ -423,7 +423,7 @@ export default {
       var formData = new Form({
         week_id: this.week_id
       });
-      formData.post('/digital_class/student_lesson_note/create-badge-point')
+      formData.post('/digital_class/student_lesson_note/create-point-weekly')
         .then((res) => {
           this.claim_badge_points = res.data;
         })

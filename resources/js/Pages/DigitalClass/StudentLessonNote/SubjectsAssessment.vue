@@ -271,11 +271,6 @@ export default {
                     this.subjectLesson = response.data[0];
 
                     this.quizVisitCount = response.data[1];
-                    console.log(this.quizVisitCount, 999
-
-
-                    );
-                    
                 })
                 .catch((error) => {
                     this.loading = false;
