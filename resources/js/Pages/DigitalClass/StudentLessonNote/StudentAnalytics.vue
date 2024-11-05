@@ -9,18 +9,52 @@
 			</h6>
 		</div>
 		<div>
-			<BadgePoint/>
+			<BadgePoint />
 		</div>
 		<div class="row mt-3">
 			<div class="col-md-7">
 				<div class="card" style="box-shadow: none;">
 					<div class="card-body">
-
-						<div class="l-progress pt-2">
-							<h3>Learning Progress</h3>
+						<div class=" button-container">
+							<button @click="toggleContent" class="mobile-toggle-button btn-success btn-sm">Take
+								Assessment</button>
 						</div>
+
 						<div class="row">
-							<div class="col-lg-6 col-md-12 col-12"></div>
+							<div class="col-lg-6 col-md-12 col-12">
+								<div class="l-progress">
+									<h3>Learning Progress</h3>
+								</div>
+								<div class="p-2 mobile-dropdown-content">
+									<div class="col-md-3">
+										<div style="background-color: #0B6914;" class="p-3 text-center">
+											<h1 style="font-size:15px; color: white;">Take Weekly Assessment</h1>
+										</div>
+										<div class="p-2" style="background-color: #FDF0D3; border: 2px dotted black;">
+											<p style="font-size:12px;"><span
+													style="color: black; font-weight: 700;">Note:</span>
+												You
+												must finish the previous assessment before you can
+												assess the next.</p>
+										</div>
+
+										<div class="p-2" v-for="(week, ind) in weeks" :key="ind">
+											<div style=" background-color: #D6DBD4;" class="mb-1 mx-2 text-center"
+												:class="{ 'selected-week': week.id === selectedWeekId }">
+												<span class="btn" style="font-weight: 700; font-size: 15px;">
+													{{ week.week_name }} Assessment
+													<span v-if="week.id === selectedWeekId">
+														<img src="/images/checked_icon.png" class="selectedWeekId"
+															alt="Image" />
+													</span>
+												</span>
+
+											</div>
+										</div>
+
+									</div>
+								</div>
+							</div>
 							<div class="col-lg-6 col-md-12 col-12">
 								<div class="card px-4 py-2">
 									<div class="row">
@@ -55,7 +89,37 @@
 			<div class="col-md-7 mt-3">
 				<TimeStudied />
 			</div>
-			<div class="col-md-5">
+			<div class="col-md-5 large-dropdown-content mt-3">
+				<div style="background-color: #0B6914;" class="p-2 text-center">
+					<h1 style="font-size:15px; font-weight: 700; color: white;">Take Weekly Assessment</h1>
+				</div>
+				<div class="p-2" style="background-color: #FDF0D3; border: 2px dotted black;">
+					<p style="font-size:12px;">
+						<span style="color: black; font-weight: 700;">Note:</span> You
+						must finish the previous assessment before you can
+						assess the next.
+					</p>
+				</div>
+
+				<div class="card p-2 scroll-area-lg">
+
+					<div class="" v-for="(week, ind) in weeks" :key="ind">
+						<!-- @click="selectWeek(week.id)" -->
+						<inertia-link :href="'/digital_class/student_lesson_note/attempt/' + week.id">
+
+							<div style=" background-color: #D6DBD4;" class="mb-1 mx-2 text-center"
+								:class="{ 'selected-week': week.id === selectedWeekId }">
+								<span class="btn" style="font-weight: 700; font-size: 13px;">
+									{{ week.week_name }} Assessment
+									<span v-if="week.id === selectedWeekId">
+										<img src="/images/checked_icon.png" class="selectedWeekId" alt="Image" />
+									</span>
+								</span>
+
+							</div>
+						</inertia-link>
+					</div>
+				</div>
 
 			</div>
 		</div>
@@ -122,13 +186,19 @@ export default {
 			subheading: "Learning Progress Per Subject",
 			icon: "vsm-icon pe-7s-display1",
 			loading: false,
-			badgeloading:false,
+			badgeloading: false,
 			showModal: false,
 			chatComponentKey: 0,
 			currentPosition: 0,
 			cardWidth: 0,
 			tab: 'tab1',
 			tab2: 'tab2',
+
+
+			weeks: [],
+			selectedWeekId: null,
+
+			
 		};
 	},
 
@@ -139,12 +209,42 @@ export default {
 	},
 	methods: {
 
+		toggleContent() {
+			const content = document.querySelector('.mobile-dropdown-content');
+			const button = document.querySelector('.mobile-toggle-button');
+			if (content.style.display === 'none' || content.style.display === '') {
+				content.style.display = 'block';
+				button.classList.add('active');
+			} else {
+				content.style.display = 'none';
+				button.classList.remove('active');
+			}
+		},
+		loadWeeks() {
+			this.loading = true;
+			axios.get('/digital_class/student_lesson_note/weeks')
+				.then(response => {
+					this.weeks = response.data;
+					if (this.weeks.length > 0) {
+						this.selectedWeekId = this.weeks[0].id;
+						this.selectWeek(this.selectedWeekId);
+					}
+				})
+				.catch(error => {
+					this.loading = false;
+				})
+				.finally(() => (this.loading = false));
+		},
+
 	},
 	computed: {
 	},
 
 	created() {
 
+	},
+	mounted() {
+		this.loadWeeks()
 	},
 
 	watch: {},
@@ -324,5 +424,60 @@ export default {
 		padding: 2px;
 		border-radius: 25px;
 	}
+}
+
+.selected-week {
+	background-color: #7DB117 !important;
+}
+
+.selectedWeekId {
+	width: 20px;
+	height: 20px;
+}
+
+.mobile-dropdown-content {
+	display: none;
+}
+
+.button-container {
+	display: flex;
+	justify-content: flex-end;
+	margin-bottom: 10px;
+}
+
+.mobile-toggle-button {
+	color: black;
+	border: none;
+	cursor: pointer;
+	font-size: 15px;
+	display: flex;
+	display: none;
+}
+
+.mobile-toggle-button.active {
+	background-color: #FDF0D3;
+	color: black;
+}
+
+/* Style for the content */
+.mobile-dropdown-content {
+	background-color: #FDF0D3;
+	border: 2px dotted black;
+}
+
+@media (max-width: 768px) {
+	.mobile-dropdown-content {
+		display: none;
+	}
+
+	.large-dropdown-content {
+		display: none;
+	}
+
+	.mobile-toggle-button {
+		display: block;
+
+	}
+
 }
 </style>

@@ -1,7 +1,7 @@
 <template>
 	<div>
-		<div class="card p-4" style="box-shadow: none;">
-		<div class="card p-4">
+		<div class="card px-4" style="box-shadow: none;">
+		<div>
 			<h3 class="font-weight-bolder py-md-4 mb-md-2">Time Spent Studying</h3>
 			<div class="row">
 				<div class="col-md-4">
@@ -59,9 +59,14 @@ export default {
 
 	},
 	methods: {
+		// convertTimeToMinutes(timeString) {
+		// 	const [minutes, seconds] = timeString.split(':').map(Number);
+		// 	return (minutes + seconds / 60).toFixed(2); // Convert to total minutes
+		// },
 		convertTimeToMinutes(timeString) {
 			const [minutes, seconds] = timeString.split(':').map(Number);
-			return (minutes + seconds / 60).toFixed(2); // Convert to total minutes
+			// Format the result as `1.38` where `.38` directly represents seconds
+			return `${minutes}.${seconds.toString().padStart(2, '0')}`;
 		},
 
 		getTimeStudied() {
@@ -75,6 +80,8 @@ export default {
 				})
 				.then((res) => {
 					this.timeStudied = res.data;
+					console.log(this.timeStudied, 54635);
+					
 
 					// Prepare chart data
 					this.weekLabels = this.timeStudied.map(week => week.week_name);
