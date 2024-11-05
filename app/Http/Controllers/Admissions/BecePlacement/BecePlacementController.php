@@ -112,65 +112,70 @@ class BecePlacementController extends Controller
 
     public function  all_students(Request $request)
     {
-
-
-        $admissionId = Admission::where(['session_id' => $request->filters["ses_id"], 'apptype_id' => 2])->first();
-
-        $admissionId = $admissionId->id ?? null;
-        if ($admissionId == null) return response('No record found!!!', 405);
+        try {
 
 
 
-        $data = NewBece::with('bece_result')->where(['admission_id' => $admissionId, 'prev_sch_id' => auth()->user()->teacher->school_id])
-            ->join('users', 'users.id', 'new_beces.user_id')
-            ->join('bece_placement', 'new_beces.prev_sch_id', 'bece_placement.from_sch_id')
-            ->join('schools as s', 's.id', 'bece_placement.to_sch_id')
-            ->join('state_lgas', 'state_lgas.id', 's.state_lga_id')
-            ->join('school_types', 'school_types.id', 's.school_type_id')
-            //    ->leftJoin('student_bece_placements as sbp','sbp.user_id','users.id')
-            ->select(
-                'users.fname',
-                'users.mname',
-                'users.lname',
-                'users.email',
-                'users.phone',
-                'users.user_type_id',
-                'users.userid',
-                'users.sex',
-                'users.dob',
-                'users.image',
-                'users.lga_id',
-                'users.religion',
-                'users.created_at',
-                'users.updated_at',
-                'users.address',
-                'users.id as logged_user_id',
-                'new_beces.applicant_number',
-                'new_beces.id as bece_id',
-                'new_beces.applicant_number',
-                'new_beces.admitted_school_id',
-                's.id as snr_sch_id',
-                's.school_name',
-                's.school_logo',
-                's.school_code',
-                's.school_category',
-                'bece_placement.from_sch_id as current_sch_id',
-                'school_types.type',
-                'state_lgas.*'
-            );
-        if (!is_null($request->input('filters.search'))) {
-            $data->where(function ($where) use ($request) {
-                $where->where('users.lname', 'like', '%' . $request->input('filters.search') . '%')
-                    ->orWhere('users.fname', 'like', '%' . $request->input('filters.search') . '%')
-                    ->orWhere('users.mname', 'like', '%' . $request->input('filters.search') . '%')
-                    ->orWhere('bece.applicant_number', 'like', '%' . $request->input('filters.search') . '%')
-                    ->orWhere('users.userid', 'like', '%' . $request->input('filters.search') . '%');
-            });
+            $admissionId = Admission::where(['session_id' => $request->filters["ses_id"], 'apptype_id' => 2])->first();
+
+            $admissionId = $admissionId->id ?? null;
+            if ($admissionId == null) return response('No record found!!!', 405);
+
+
+
+            $data = NewBece::with('bece_result')->where(['admission_id' => $admissionId, 'prev_sch_id' => auth()->user()->teacher->school_id])
+                ->join('users', 'users.id', 'new_beces.user_id')
+                ->join('bece_placement', 'new_beces.prev_sch_id', 'bece_placement.from_sch_id')
+                ->join('schools as s', 's.id', 'bece_placement.to_sch_id')
+                ->join('state_lgas', 'state_lgas.id', 's.state_lga_id')
+                ->join('school_types', 'school_types.id', 's.school_type_id')
+                //    ->leftJoin('student_bece_placements as sbp','sbp.user_id','users.id')
+                ->select(
+                    'users.fname',
+                    'users.mname',
+                    'users.lname',
+                    'users.email',
+                    'users.phone',
+                    'users.user_type_id',
+                    'users.userid',
+                    'users.sex',
+                    'users.dob',
+                    'users.image',
+                    'users.lga_id',
+                    'users.religion',
+                    'users.created_at',
+                    'users.updated_at',
+                    'users.address',
+                    'users.id as logged_user_id',
+                    'new_beces.applicant_number',
+                    'new_beces.id as bece_id',
+                    'new_beces.applicant_number',
+                    'new_beces.admitted_school_id',
+                    's.id as snr_sch_id',
+                    's.school_name',
+                    's.school_logo',
+                    's.school_code',
+                    's.school_category',
+                    'bece_placement.from_sch_id as current_sch_id',
+                    'school_types.type',
+                    'state_lgas.*'
+                );
+            if (!is_null($request->input('filters.search'))) {
+                $data->where(function ($where) use ($request) {
+                    $where->where('users.lname', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('users.fname', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('users.mname', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('bece.applicant_number', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('users.userid', 'like', '%' . $request->input('filters.search') . '%');
+                });
+            }
+
+            $data = $data->where('remarks', 'pass')->orderBy('users.lname')->paginate(40);
+
+            return response()->json($data, 200);
+        } catch (\Throwable $th) {
+            return $th->getMessage();
         }
-
-        $data = $data->where('remarks', 'pass')->orderBy('users.lname')->paginate(40);
-
-        return response()->json($data, 200);
     }
 
 
@@ -228,67 +233,70 @@ class BecePlacementController extends Controller
 
     public function  all_placed_students(Request $request)
     {
+        try {
+            $admissionId = Admission::where(['session_id' => $request->filters["session_id"], 'apptype_id' => 2])->first();
+            $admissionId = $admissionId->id ?? null;
+            if ($admissionId == null) return response('No record found!!!', 405);
+            $schid = $request->user()->teacher->school_id;
 
-        $admissionId = Admission::where(['session_id' => $request->filters["session_id"], 'apptype_id' => 2])->first();
-        $admissionId = $admissionId->id ?? null;
-        if ($admissionId == null) return response('No record found!!!', 405);
-        $schid = $request->user()->teacher->school_id;
+            $data = NewBece::where(['admitted_school_id' => $schid, 'admission_id' => $admissionId])
+                ->join('users', 'users.id', 'new_beces.user_id')
+                ->join('schools as s', 's.id', 'new_beces.prev_sch_id')
+                ->join('school_types as st', 'st.id', 's.school_type_id')
+                ->leftJoin('class_schools as cs', 'cs.id', 'new_beces.class_school_id')
+                ->leftJoin('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+                ->leftJoin('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+                ->leftJoin('programmes as p', 'p.id', 'cp.programme_id')
+                ->leftJoin('classes as c', 'c.id', 'cp.classes_id')
+                ->select(
+                    'users.fname',
+                    'users.mname',
+                    'users.lname',
+                    'users.email',
+                    'users.phone',
+                    'users.user_type_id',
+                    'users.userid',
+                    'users.sex',
+                    'users.dob',
+                    'users.image',
+                    'users.lga_id',
+                    'users.religion',
+                    'users.created_at',
+                    'users.updated_at',
+                    'users.address',
+                    'users.id',
+                    "st.*",
+                    "c.*",
+                    "s.id as prev_school_id",
+                    "s.school_name as prev_school_name",
+                    "s.school_code as prev_school_code",
+                    "s.school_logo as prev_school_logo",
+                    'p.name as dept_name',
+                    "cd.name as class_desc_name",
+                    'new_beces.applicant_number',
+                    'new_beces.admitted_school_id as current_sch_id'
+                );
 
-        $data = NewBece::where(['admitted_school_id' => $schid, 'admission_id' => $admissionId])
-            ->join('users', 'users.id', 'new_beces.user_id')
-            ->join('schools as s', 's.id', 'new_beces.prev_sch_id')
-            ->join('school_types as st', 'st.id', 's.school_type_id')
-            ->leftJoin('class_schools as cs', 'cs.id', 'new_beces.class_school_id')
-            ->leftJoin('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
-            ->leftJoin('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-            ->leftJoin('programmes as p', 'p.id', 'cp.programme_id')
-            ->leftJoin('classes as c', 'c.id', 'cp.classes_id')
-            ->select(
-                'users.fname',
-                'users.mname',
-                'users.lname',
-                'users.email',
-                'users.phone',
-                'users.user_type_id',
-                'users.userid',
-                'users.sex',
-                'users.dob',
-                'users.image',
-                'users.lga_id',
-                'users.religion',
-                'users.created_at',
-                'users.updated_at',
-                'users.address',
-                'users.id',
-                "st.*",
-                "c.*",
-                "s.id as prev_school_id",
-                "s.school_name as prev_school_name",
-                "s.school_code as prev_school_code",
-                "s.school_logo as prev_school_logo",
-                'p.name as dept_name',
-                "cd.name as class_desc_name",
-                'new_beces.applicant_number',
-                'new_beces.admitted_school_id as current_sch_id'
-            );
+            if ($request->has('filters')) {
 
-        if ($request->has('filters')) {
+                if ($request->input("filters.ses_id") != null) {
+                    $data->where('session_id', $request->input('filters.ses_id'));
+                }
 
-            if ($request->input("filters.ses_id") != null) {
-                $data->where('session_id', $request->input('filters.ses_id'));
+                if (!is_null($request->input('filters.search'))) {
+                    $data->where('users.lname', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('users.fname', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('users.mname', 'like', '%' . $request->input('filters.search') . '%')
+                        // ->orWhere('users.email', 'like', '%'.$request->input('filters.search').'%')
+                        ->orWhere('new_beces.applicant_number', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('users.userid', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orderBy('lname', 'asc');
+                }
             }
-
-            if (!is_null($request->input('filters.search'))) {
-                $data->where('users.lname', 'like', '%' . $request->input('filters.search') . '%')
-                    ->orWhere('users.fname', 'like', '%' . $request->input('filters.search') . '%')
-                    ->orWhere('users.mname', 'like', '%' . $request->input('filters.search') . '%')
-                    // ->orWhere('users.email', 'like', '%'.$request->input('filters.search').'%')
-                    ->orWhere('new_beces.applicant_number', 'like', '%' . $request->input('filters.search') . '%')
-                    ->orWhere('users.userid', 'like', '%' . $request->input('filters.search') . '%')
-                    ->orderBy('lname', 'asc');
-            }
+            return $data->paginate(40);
+        } catch (\Throwable $th) {
+            return $th->getMessage();
         }
-        return $data->paginate(40);
     }
 
     public function get_ss1_classes($school_id = null)

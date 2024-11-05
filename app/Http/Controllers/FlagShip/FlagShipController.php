@@ -172,59 +172,90 @@ class FlagShipController extends Controller
 				'total_no_of_teacher',
 			]);
 
-			// Handle hostel facilities images
 			if ($request->hasFile('hostel_facilities_images') && !is_string($request->input('hostel_facilities_images'))) {
+				$arrIndex = $request->hostel_facilities_images_idx;
 				$files = $request->file('hostel_facilities_images');
-				foreach ($files as $file) {
-					$hostelFacilitiesImages[] = uploadAvater($file, "flagship/{$request->school_code}/", "hostel_facility_" . count($hostelFacilitiesImages) + 1, true);
-					if (count($hostelFacilitiesImages) >= 4) break;
+
+				$convert_json = !is_null($flagship) ? json_decode($flagship->hostel_facilities_images, true) : [];
+
+				foreach ($files as $key => $file) {
+					$idx = $arrIndex[$key];
+					$convert_json[$idx] = uploadAvater($file, "flagship/{$request->school_code}/", "hostel_facility_" . ($idx + 1), true);
 				}
+
+				$hostelFacilitiesImages = $convert_json;
 			}
 
-			// Handle facilities images
 			if ($request->hasFile('facilities_images') && !is_string($request->input('facilities_images'))) {
+				$arrIndex = $request->facilities_images_idx;
 				$files = $request->file('facilities_images');
-				foreach ($files as $file) {
-					$facilityImages[] = uploadAvater($file, "flagship/{$request->school_code}/", "facility_" . count($facilityImages) + 1, true);
-					if (count($hostelFacilitiesImages) >= 4) break;
-				}
-			}
 
-			// Handle learners' images
-			if ($request->hasFile('learners_images') && !is_string($request->input('learners_images'))) {
-				$files = $request->file('learners_images');
-				foreach ($files as $file) {
-					$learnersImages[] = uploadAvater($file, "flagship/{$request->school_code}/", "learner_" . count($learnersImages) + 1, true);
-					if (count($learnersImages) >= 4) break;
-				}
-			}
+				$convert_json = !is_null($flagship) ? json_decode($flagship->facilities_images, true) : [];
 
-			// Handle school views images
-			if ($request->hasFile('school_views_images') && !is_string($request->input('school_views_images'))) {
-				$files = $request->file('school_views_images');
-				foreach ($files as $file) {
-					$schoolViewsImages[] = uploadAvater($file, "flagship/{$request->school_code}/", "school_view_" . count($schoolViewsImages) + 1, true);
-					if (count($schoolViewsImages) >= 4) break;
+				foreach ($files as $key => $file) {
+					$idx = $arrIndex[$key];
+					$convert_json[$idx] = uploadAvater($file, "flagship/{$request->school_code}/", "facility_" . ($idx + 1), true);
 				}
-			}
 
-			// Handle club voluntary images
-			if ($request->hasFile('club_voluntary_images') && !is_string($request->input('club_voluntary_images'))) {
-				$files = $request->file('club_voluntary_images');
-				foreach ($files as $file) {
-					$clubVoluntaryImages[] = uploadAvater($file, "flagship/{$request->school_code}/", "club_voluntary_" . count($clubVoluntaryImages) + 1, true);
-					if (count($clubVoluntaryImages) >= 4) break;
-				}
+				$facilityImages = $convert_json;
 			}
 
 			if ($request->hasFile('front_view_images') && !is_string($request->input('front_view_images'))) {
+				$arrIndex = $request->front_view_images_idx;
 				$files = $request->file('front_view_images');
-				foreach ($files as $file) {
 
-					$frontViews[] = uploadAvater($file, "flagship/{$request->school_code}/", "front_view_" . count($frontViews) + 1, true);
-					if (count($frontViews) >= 1) break;
+				$convert_json = !is_null($flagship) ? json_decode($flagship->front_view_images, true) : [];
+
+				foreach ($files as $key => $file) {
+					$idx = $arrIndex[$key];
+					$convert_json[$idx] = uploadAvater($file, "flagship/{$request->school_code}/", "front_view_" . ($idx + 1), true);
 				}
+
+				$frontViews = $convert_json;
 			}
+
+			if ($request->hasFile('learners_images') && !is_string($request->input('learners_images'))) {
+				$arrIndex = $request->learners_images_idx;
+				$files = $request->file('learners_images');
+
+				$convert_json = !is_null($flagship) ? json_decode($flagship->learners_images, true) : [];
+
+				foreach ($files as $key => $file) {
+					$idx = $arrIndex[$key];
+					$convert_json[$idx] = uploadAvater($file, "flagship/{$request->school_code}/", "learner_" . ($idx + 1), true);
+				}
+
+				$learnersImages = $convert_json;
+			}
+
+			if ($request->hasFile('school_views_images') && !is_string($request->input('school_views_images'))) {
+				$arrIndex = $request->school_views_images_idx;
+				$files = $request->file('school_views_images');
+
+				$convert_json = !is_null($flagship) ? json_decode($flagship->school_views_images, true) : [];
+
+				foreach ($files as $key => $file) {
+					$idx = $arrIndex[$key];
+					$convert_json[$idx] = uploadAvater($file, "flagship/{$request->school_code}/", "school_view_" . ($idx + 1), true);
+				}
+
+				$schoolViewsImages = $convert_json;
+			}
+
+			if ($request->hasFile('club_voluntary_images') && !is_string($request->input('club_voluntary_images'))) {
+				$arrIndex = $request->club_voluntary_images_idx;
+				$files = $request->file('club_voluntary_images');
+
+				$convert_json = !is_null($flagship) ? json_decode($flagship->club_voluntary_images, true) : [];
+
+				foreach ($files as $key => $file) {
+					$idx = $arrIndex[$key];
+					$convert_json[$idx] = uploadAvater($file, "flagship/{$request->school_code}/", "club_voluntary_" . ($idx + 1), true);
+				}
+
+				$clubVoluntaryImages = $convert_json;
+			}
+
 
 			// Prepare image data for storing in JSON columns
 			$data['hostel_facilities_images'] = !empty($hostelFacilitiesImages) ? json_encode($hostelFacilitiesImages) : ($flagship->hostel_facilities_images ?? null);
@@ -515,7 +546,7 @@ class FlagShipController extends Controller
 						if (Storage::disk('public')->exists($existingFilePath)) {
 							Storage::disk('public')->delete($existingFilePath);
 							unset($convert_json[$arrIndex]);
-							$convert_json = array_values($convert_json); // re-index array
+							$convert_json = array_values($convert_json);
 
 							// Update the corresponding field
 							switch ($req_coulmn) {
