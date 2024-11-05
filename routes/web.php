@@ -981,10 +981,13 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::get('/student-analytics/leaderboard', [StudentLessonNoteController::class, 'showLeaderboard'])->name('student-analytics-leaderboard');
             Route::get('/get-student-analytics', [StudentLessonNoteController::class, 'getStudentAnalytics'])->name('get-student-analytics');
             Route::get('/get_time_studied', [StudentLessonNoteController::class, 'TimeSpentStudying'])->name('get_time_studied');
-            Route::post('/create-badge-point', [StudentLessonNoteController::class, 'createBadgePoint'])->name('create-badge-point');
+            Route::post('/create-point-weekly', [StudentLessonNoteController::class, 'createPointForWeekly'])->name('create-point-weekly');
+            Route::post('/create-badge-point-quiz', [StudentLessonNoteController::class, 'createBadgePointForQuiz'])->name('create-badge-point-quiz');
             Route::get('/get-badge-point', [StudentLessonNoteController::class, 'getBadgePoint'])->name('get-badge-point');
+            Route::get('/get-badge-point-quiz-main', [StudentLessonNoteController::class, 'getBadgePointForMain'])->name('get-badge-point-quiz-main');
             Route::get('/get-all-badge-point', [StudentLessonNoteController::class, 'getAllBadgePoint'])->name('get-all-badge-point');
             Route::post('/claim-badge-point', [StudentLessonNoteController::class, 'claimBadgePoint'])->name('claim-badge-point');
+            Route::post('/claim-badge-point-quiz-main', [StudentLessonNoteController::class, 'claimBadgePointForMainQuiz'])->name('claim-badge-point-quiz-main');
             Route::get('/get_subjects', [StudentLessonNoteController::class, 'getSubjects'])->name('get_subjects');
             Route::get('/get_months_by_session_term', [StudentLessonNoteController::class, 'getMonthsBySessionTerm'])->name('get_months_by_session_term');
             Route::post('/get_all_learners_points', [StudentLessonNoteController::class, 'getAllLernersPoint'])->name('get_all_learners_points');
