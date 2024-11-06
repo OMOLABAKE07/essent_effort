@@ -820,7 +820,8 @@
                                   <button
                                     type="button"
                                     v-if="
-                                      !ap.registration && usertypeId !== 3 &&
+                                      !ap.registration &&
+                                      usertypeId !== 3 &&
                                       ap.school.school_category != 'private'
                                     "
                                     tabindex="0"
@@ -1285,6 +1286,7 @@
         >
           <AddtoClass
             :apptypeId="6"
+            :apptypeIdPrivate="8"
             :my_modal="$bvModal"
             @created="getPaginatedSchoolTRansfer(filters, currentLink)"
             :current="current"
@@ -1391,7 +1393,7 @@ export default {
       admission: {},
       payload: {},
       page_cat: "",
-      userTypeId:""
+      userTypeId: "",
     };
   },
   methods: {
@@ -1717,7 +1719,7 @@ export default {
   computed: {},
   mounted() {
     this.userTypeId = this.$page.props.auth.user.user_type_id;
-    
+
     this.admin_status = 1 == this.$page.props.auth.user.user_type_id;
     if (!this.admin_status)
       this.filters.school_id = this.$page.props.auth.school;

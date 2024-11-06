@@ -1,10 +1,6 @@
 <template>
   <div class="main-card card">
-    <VueElementLoading
-      :active="loading"
-      spinner="line-scale"
-      color="var(--primary)"
-    />
+    <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
     <form @submit.prevent="save" enctype="multipart/form-data">
       <div class="card-body">
         <div class="alert alert-info">
@@ -33,233 +29,304 @@
             check the uploaded schools and try again
           </p>
         </div>
+        <!-- <div class="row">
+          <div class="col-md-12"> -->
+        <div class="d-flex justify-content-between" style="margin-left: 200px;">
+          <div class="col-md-2">
+            <h5 class="text-muted"><b>LGA</b></h5>
+          </div>
+          <div class="col-md-4">
+            <h5 class="text-muted"><b>Public</b></h5>
+          </div>
+          <div class="col-md-4">
+            <h5 class="text-muted"><b>Private</b></h5>
+          </div>
+        </div>
+        <!-- </div>
+        </div> -->
         <div class="row">
-          <div>
-            <div class="col-12 mb-3">
-              <div class="row">
-                <div class="col-4 mb-2">
-                  <div class="input-group">
-                    <div class="input-group-append">
-                      <div class="input-group-text">L.G.A</div>
+          <div class="col-12 mb-3">
+            <div class="row">
+              <div class="col-4 mb-2">
+                <div class="input-group">
+                  <div class="input-group-append">
+                    <div class="input-group-text">L.G.A</div>
+                  </div>
+                  <select id="lgaone" v-model="lga.lga1" class="form-control custom-select input-select">
+                    <option value="">select</option>
+                    <option v-for="(dt, i) in lgas" :value="dt.id" :key="i">
+                      {{ dt.lganame }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-8">
+                <div class="row">
+                  <div class="col-6 mb-2">
+                    <div class="input-group">
+                      <div class="input-group-append">
+                        <div class="input-group-text" v-if="!loading1">
+                          Sec. School
+                        </div>
+                        <div class="input-group-text" v-else>
+                          <i class="fa fa-spinner fa-spin"></i>
+                        </div>
+                      </div>
+                      <select name="" class="form-control custom-select input-select" v-model="form['sch1']['id']"
+                        id="one">
+                        <option value="">select</option>
+                        <option v-for="(dt, i) in sec_school1" :value="dt.id" :key="i">
+                          {{ dt.school_name }}
+                        </option>
+                      </select>
                     </div>
-                    <select
-                      id="lgaone"
-                      v-model="lga.lga1"
-                      class="form-control custom-select input-select"
-                    >
-                      <option value="">select</option>
-                      <option v-for="(dt, i) in lgas" :value="dt.id" :key="i">
-                        {{ dt.lganame }}
-                      </option>
-                    </select>
+                  </div>
+                  <div class="col-6 mb-2">
+                    <div class="input-group">
+                      <div class="input-group-append">
+                        <div class="input-group-text" v-if="!loading1">
+                          Sec. School
+                        </div>
+                        <div class="input-group-text" v-else>
+                          <i class="fa fa-spinner fa-spin"></i>
+                        </div>
+                      </div>
+                      <select name="" class="form-control custom-select input-select" v-model="form['sch1_pr']['id']"
+                        id="two">
+                        <option value="">select</option>
+                        <option v-for="(dt, i) in sec_private_school1" :value="dt.id" :key="i">
+                          {{ dt.school_name }}
+                        </option>
+                      </select>
+                    </div>
                   </div>
                 </div>
-                <div class="col-8 mb-2">
-                  <div class="input-group">
-                    <div class="input-group-append">
-                      <div class="input-group-text" v-if="!loading1">
-                        Secondary School
+              </div>
+              <div class="col-4 mb-2">
+                <div class="input-group">
+                  <div class="input-group-append">
+                    <div class="input-group-text">L.G.A</div>
+                  </div>
+                  <select id="lgatwo" v-model="lga.lga2" class="form-control custom-select input-select">
+                    <option value="">select</option>
+                    <option v-for="(dt, i) in lgas" :value="dt.id" :key="i">
+                      {{ dt.lganame }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-8">
+                <div class="row">
+                  <div class="col-6 mb-2">
+                    <div class="input-group">
+                      <div class="input-group-append">
+                        <div class="input-group-text" v-if="!loading2">
+                          Sec. School
+                        </div>
+                        <div class="input-group-text" v-else>
+                          <i class="fa fa-spinner fa-spin"></i>
+                        </div>
                       </div>
-                      <div class="input-group-text" v-else>
-                        <i class="fa fa-spinner fa-spin"></i>
-                      </div>
-                    </div>
-                    <select
-                      name=""
-                      class="form-control custom-select input-select"
-                      v-model="form['sch1']['id']"
-                      id="one"
-                    >
-                      <option value="">select</option>
+                      <select name="" class="form-control custom-select input-select" v-model="form['sch2']['id']"
+                        id="one">
+                        <option value="">select</option>
 
-                      <option
-                        v-for="(dt, i) in sec_school1"
-                        :value="dt.id"
-                        :key="i"
-                      >
-                        {{ dt.school_name }}
-                      </option>
-                    </select>
-                  </div>
-                </div>
-                <div class="col-4 mb-2">
-                  <div class="input-group">
-                    <div class="input-group-append">
-                      <div class="input-group-text">L.G.A</div>
+                        <option v-for="(dt, i) in sec_school2" :value="dt.id" :key="i">
+                          {{ dt.school_name }}
+                        </option>
+                      </select>
                     </div>
-                    <select
-                      id="lgatwo"
-                      v-model="lga.lga2"
-                      class="form-control custom-select input-select"
-                    >
-                      <option value="">select</option>
-                      <option v-for="(dt, i) in lgas" :value="dt.id" :key="i">
-                        {{ dt.lganame }}
-                      </option>
-                    </select>
                   </div>
-                </div>
-                <div class="col-8 mb-2">
-                  <div class="input-group">
-                    <div class="input-group-append">
-                      <div class="input-group-text" v-if="!loading2">
-                        Secondary School
+                  <div class="col-6 mb-2">
+                    <div class="input-group">
+                      <div class="input-group-append">
+                        <div class="input-group-text" v-if="!loading2">
+                          Sec. School
+                        </div>
+                        <div class="input-group-text" v-else>
+                          <i class="fa fa-spinner fa-spin"></i>
+                        </div>
                       </div>
-                      <div class="input-group-text" v-else>
-                        <i class="fa fa-spinner fa-spin"></i>
-                      </div>
-                    </div>
-                    <select
-                      name=""
-                      class="form-control custom-select input-select"
-                      v-model="form['sch2']['id']"
-                      id="one"
-                    >
-                      <option value="">select</option>
+                      <select name="" class="form-control custom-select input-select" v-model="form['sch2_pr']['id']"
+                        id="two">
+                        <option value="">select</option>
 
-                      <option
-                        v-for="(dt, i) in sec_school2"
-                        :value="dt.id"
-                        :key="i"
-                      >
-                        {{ dt.school_name }}
-                      </option>
-                    </select>
+                        <option v-for="(dt, i) in sec_private_school2" :value="dt.id" :key="i">
+                          {{ dt.school_name }}
+                        </option>
+                      </select>
+                    </div>
                   </div>
                 </div>
-                <div class="col-4 mb-2">
-                  <div class="input-group">
-                    <div class="input-group-append">
-                      <div class="input-group-text">L.G.A</div>
-                    </div>
-                    <select
-                      id="lgathree"
-                      v-model="lga.lga3"
-                      class="form-control custom-select input-select"
-                    >
-                      <option value="">select</option>
-                      <option v-for="(dt, i) in lgas" :value="dt.id" :key="i">
-                        {{ dt.lganame }}
-                      </option>
-                    </select>
+              </div>
+              <div class="col-4 mb-2">
+                <div class="input-group">
+                  <div class="input-group-append">
+                    <div class="input-group-text">L.G.A</div>
                   </div>
+                  <select id="lgathree" v-model="lga.lga3" class="form-control custom-select input-select">
+                    <option value="">select</option>
+                    <option v-for="(dt, i) in lgas" :value="dt.id" :key="i">
+                      {{ dt.lganame }}
+                    </option>
+                  </select>
                 </div>
-                <div class="col-8 mb-2">
-                  <div class="input-group">
-                    <div class="input-group-append">
-                      <div class="input-group-text" v-if="!loading3">
-                        Secondary School
+              </div>
+              <div class="col-md-8 mb-2">
+                <div class="row">
+                  <div class="col-6">
+                    <div class="input-group">
+                      <div class="input-group-append">
+                        <div class="input-group-text" v-if="!loading3">
+                          Sec. School
+                        </div>
+                        <div class="input-group-text" v-else>
+                          <i class="fa fa-spinner fa-spin"></i>
+                        </div>
                       </div>
-                      <div class="input-group-text" v-else>
-                        <i class="fa fa-spinner fa-spin"></i>
-                      </div>
-                    </div>
-                    <select
-                      name=""
-                      class="form-control custom-select input-select"
-                      v-model="form['sch3']['id']"
-                      id="one"
-                    >
-                      <option value="">select</option>
+                      <select name="" class="form-control custom-select input-select" v-model="form['sch3']['id']"
+                        id="one">
+                        <option value="">select</option>
 
-                      <option
-                        v-for="(dt, i) in sec_school3"
-                        :value="dt.id"
-                        :key="i"
-                      >
-                        {{ dt.school_name }}
-                      </option>
-                    </select>
-                  </div>
-                </div>
-                <div class="col-4 mb-2">
-                  <div class="input-group">
-                    <div class="input-group-append">
-                      <div class="input-group-text">L.G.A</div>
+                        <option v-for="(dt, i) in sec_school3" :value="dt.id" :key="i">
+                          {{ dt.school_name }}
+                        </option>
+                      </select>
                     </div>
-                    <select
-                      id="lgafour"
-                      v-model="lga.lga4"
-                      class="form-control custom-select input-select"
-                    >
-                      <option value="">select</option>
-                      <option v-for="(dt, i) in lgas" :value="dt.id" :key="i">
-                        {{ dt.lganame }}
-                      </option>
-                    </select>
                   </div>
-                </div>
-                <div class="col-8 mb-2">
-                  <div class="input-group">
-                    <div class="input-group-append">
-                      <div class="input-group-text" v-if="!loading4">
-                        Secondary School
+                  <div class="col-6 mb-2">
+                    <div class="input-group">
+                      <div class="input-group-append">
+                        <div class="input-group-text" v-if="!loading3">
+                          Sec. School
+                        </div>
+                        <div class="input-group-text" v-else>
+                          <i class="fa fa-spinner fa-spin"></i>
+                        </div>
                       </div>
-                      <div class="input-group-text" v-else>
-                        <i class="fa fa-spinner fa-spin"></i>
-                      </div>
-                    </div>
-                    <select
-                      name=""
-                      class="form-control custom-select input-select"
-                      v-model="form['sch4']['id']"
-                      id="one"
-                    >
-                      <option value="">select</option>
+                      <select name="" class="form-control custom-select input-select" v-model="form['sch3_pr']['id']"
+                        id="two">
+                        <option value="">select</option>
 
-                      <option
-                        v-for="(dt, i) in sec_school4"
-                        :value="dt.id"
-                        :key="i"
-                      >
-                        {{ dt.school_name }}
-                      </option>
-                    </select>
+                        <option v-for="(dt, i) in sec_private_school3" :value="dt.id" :key="i">
+                          {{ dt.school_name }}
+                        </option>
+                      </select>
+                    </div>
                   </div>
                 </div>
-                <div class="col-4 mb-2">
-                  <div class="input-group">
-                    <div class="input-group-append">
-                      <div class="input-group-text">L.G.A</div>
-                    </div>
-                    <select
-                      id="lgafive"
-                      v-model="lga.lga5"
-                      class="form-control custom-select input-select"
-                    >
-                      <option value="">select</option>
-                      <option v-for="(dt, i) in lgas" :value="dt.id" :key="i">
-                        {{ dt.lganame }}
-                      </option>
-                    </select>
+              </div>
+              <div class="col-4 mb-2">
+                <div class="input-group">
+                  <div class="input-group-append">
+                    <div class="input-group-text">L.G.A</div>
                   </div>
+                  <select id="lgafour" v-model="lga.lga4" class="form-control custom-select input-select">
+                    <option value="">select</option>
+                    <option v-for="(dt, i) in lgas" :value="dt.id" :key="i">
+                      {{ dt.lganame }}
+                    </option>
+                  </select>
                 </div>
-                <div class="col-8 mb-2">
-                  <div class="input-group">
-                    <div class="input-group-append">
-                      <div class="input-group-text" v-if="!loading5">
-                        Secondary School
+              </div>
+              <div class="col-md-8 mb-2">
+                <div class="row">
+                  <div class="col-6">
+                    <div class="input-group">
+                      <div class="input-group-append">
+                        <div class="input-group-text" v-if="!loading4">
+                          Sec. School
+                        </div>
+                        <div class="input-group-text" v-else>
+                          <i class="fa fa-spinner fa-spin"></i>
+                        </div>
                       </div>
-                      <div class="input-group-text" v-else>
-                        <i class="fa fa-spinner fa-spin"></i>
-                      </div>
-                    </div>
-                    <select
-                      name=""
-                      class="form-control custom-select input-select"
-                      v-model="form['sch5']['id']"
-                      id="one"
-                    >
-                      <option value="">select</option>
+                      <select name="" class="form-control custom-select input-select" v-model="form['sch4']['id']"
+                        id="one">
+                        <option value="">select</option>
 
-                      <option
-                        v-for="(dt, i) in sec_school5"
-                        :value="dt.id"
-                        :key="i"
-                      >
-                        {{ dt.school_name }}
-                      </option>
-                    </select>
+                        <option v-for="(dt, i) in sec_school4" :value="dt.id" :key="i">
+                          {{ dt.school_name }}
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="input-group">
+                      <div class="input-group-append">
+                        <div class="input-group-text" v-if="!loading4">
+                          Sec. School
+                        </div>
+                        <div class="input-group-text" v-else>
+                          <i class="fa fa-spinner fa-spin"></i>
+                        </div>
+                      </div>
+                      <select name="" class="form-control custom-select input-select" v-model="form['sch4_pr']['id']"
+                        id="two">
+                        <option value="">select</option>
+
+                        <option v-for="(dt, i) in sec_private_school4" :value="dt.id" :key="i">
+                          {{ dt.school_name }}
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-4 mb-2">
+                <div class="input-group">
+                  <div class="input-group-append">
+                    <div class="input-group-text">L.G.A</div>
+                  </div>
+                  <select id="lgafive" v-model="lga.lga5" class="form-control custom-select input-select">
+                    <option value="">select</option>
+                    <option v-for="(dt, i) in lgas" :value="dt.id" :key="i">
+                      {{ dt.lganame }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-8 mb-2">
+                <div class="row">
+                  <div class="col-6">
+                    <div class="input-group">
+                      <div class="input-group-append">
+                        <div class="input-group-text" v-if="!loading5">
+                          Sec. School
+                        </div>
+                        <div class="input-group-text" v-else>
+                          <i class="fa fa-spinner fa-spin"></i>
+                        </div>
+                      </div>
+                      <select name="" class="form-control custom-select input-select" v-model="form['sch5']['id']"
+                        id="one">
+                        <option value="">select</option>
+
+                        <option v-for="(dt, i) in sec_school5" :value="dt.id" :key="i">
+                          {{ dt.school_name }}
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="input-group">
+                      <div class="input-group-append">
+                        <div class="input-group-text" v-if="!loading5">
+                          Sec. School
+                        </div>
+                        <div class="input-group-text" v-else>
+                          <i class="fa fa-spinner fa-spin"></i>
+                        </div>
+                      </div>
+                      <select name="" class="form-control custom-select input-select" v-model="form['sch5_pr']['id']"
+                        id="two">
+                        <option value="">select</option>
+
+                        <option v-for="(dt, i) in sec_private_school5" :value="dt.id" :key="i">
+                          {{ dt.school_name }}
+                        </option>
+                      </select>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -295,6 +362,12 @@ export default {
         sch3: { id: "", placement_id: null },
         sch4: { id: "", placement_id: null },
         sch5: { id: "", placement_id: null },
+
+        sch1_pr: { id: "", placement_id: null },
+        sch2_pr: { id: "", placement_id: null },
+        sch3_pr: { id: "", placement_id: null },
+        sch4_pr: { id: "", placement_id: null },
+        sch5_pr: { id: "", placement_id: null },
       },
       loading1: false,
       loading2: false,
@@ -319,6 +392,11 @@ export default {
       sec_school3: [],
       sec_school4: [],
       sec_school5: [],
+      sec_private_school1: [],
+      sec_private_school2: [],
+      sec_private_school3: [],
+      sec_private_school4: [],
+      sec_private_school5: [],
     };
   },
   watch: {
@@ -327,6 +405,7 @@ export default {
         this.lgaSchools1(val);
       },
     },
+   
     "lga.lga2": {
       handler: function (val) {
         this.lgaSchools2(val);
@@ -361,10 +440,22 @@ export default {
           placement_id: this.form.sch1.placement_id,
         });
       }
+      if (this.form.sch1_pr.id != "") {
+        sec_schools_ids.push({
+          id: Number(this.form.sch1_pr.id),
+          placement_id: this.form.sch1_pr.placement_id,
+        });
+      }
       if (this.form.sch2.id != "") {
         sec_schools_ids.push({
           id: Number(this.form.sch2.id),
           placement_id: this.form.sch2.placement_id,
+        });
+      }
+      if (this.form.sch2_pr.id != "") {
+        sec_schools_ids.push({
+          id: Number(this.form.sch2_pr.id),
+          placement_id: this.form.sch2_pr.placement_id,
         });
       }
       if (this.form.sch3.id != "") {
@@ -373,10 +464,22 @@ export default {
           placement_id: this.form.sch3.placement_id,
         });
       }
+      if (this.form.sch3_pr.id != "") {
+        sec_schools_ids.push({
+          id: Number(this.form.sch3_pr.id),
+          placement_id: this.form.sch3_pr.placement_id,
+        });
+      }
       if (this.form.sch4.id != "") {
         sec_schools_ids.push({
           id: Number(this.form.sch4.id),
           placement_id: this.form.sch4.placement_id,
+        });
+      }
+      if (this.form.sch4_pr.id != "") {
+        sec_schools_ids.push({
+          id: Number(this.form.sch4_pr.id),
+          placement_id: this.form.sch4_pr.placement_id,
         });
       }
 
@@ -384,6 +487,12 @@ export default {
         sec_schools_ids.push({
           id: Number(this.form.sch5.id),
           placement_id: this.form.sch5.placement_id,
+        });
+      }
+      if (this.form.sch5_pr.id != "") {
+        sec_schools_ids.push({
+          id: Number(this.form.sch5_pr.id),
+          placement_id: this.form.sch5_pr.placement_id,
         });
       }
 
@@ -405,6 +514,11 @@ export default {
               this.sec_school1.find((el) => el.id == item)
             );
           }
+          // if (count > 1) {
+          //   this.duplicateEntries.push(
+          //     this.sec_private_school1.find((el) => el.id == item)
+          //   );
+          // }
         });
         if (this.duplicateEntries.length) {
           this.statusCode = 400;
@@ -458,7 +572,9 @@ export default {
       axios
         .post(this.route("placements.admin.all-secondary"), { lgaid })
         .then((res) => {
-          this.sec_school1 = res.data;
+          // this.sec_school1 = res.data;
+          this.sec_school1 = res.data.filter(school => school.school_category === 'public');
+          this.sec_private_school1 = res.data.filter(school => school.school_category === 'private');
           this.loading1 = false;
         })
         .catch((err) => {
@@ -477,7 +593,8 @@ export default {
           pry_sch_id: this.current.id,
         })
         .then((res) => {
-          this.sec_school2 = res.data;
+          this.sec_school2 = res.data.filter(school => school.school_category === 'public');
+          this.sec_private_school2 = res.data.filter(school => school.school_category === 'private');
           this.loading2 = false;
         })
         .catch((err) => {
@@ -493,7 +610,8 @@ export default {
       axios
         .post(this.route("placements.admin.all-secondary"), { lgaid })
         .then((res) => {
-          this.sec_school3 = res.data;
+          this.sec_school3 = res.data.filter(school => school.school_category === 'public');
+          this.sec_private_school3 = res.data.filter(school => school.school_category === 'private')
           this.loading3 = false;
         })
         .catch((err) => {
@@ -509,7 +627,8 @@ export default {
       axios
         .post(this.route("placements.admin.all-secondary"), { lgaid })
         .then((res) => {
-          this.sec_school4 = res.data;
+          this.sec_school4 = res.data.filter(school => school.school_category === 'public');
+          this.sec_private_school4 = res.data.filter(school => school.school_category === 'private')
           this.loading4 = false;
         })
         .catch((err) => {
@@ -526,7 +645,8 @@ export default {
       axios
         .post(this.route("placements.admin.all-secondary"), { lgaid })
         .then((res) => {
-          this.sec_school5 = res.data;
+          this.sec_school5 = res.data.filter(school => school.school_category === 'public');
+          this.sec_private_school5 = res.data.filter(school => school.school_category === 'private');
           this.loading5 = false;
         })
         .catch((err) => {

@@ -2459,7 +2459,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
                 Route::prefix('catchment_area')->name('catchment_area.')->group(function () {
                     Route::get('/', [LearnersEnrollmentPlacementController::class, 'manageCatchmentArea'])->name('index'); //->middleware('permission:learners_enrollment.learner_placement.admin.catchment_area.index');
-                    Route::post('/create', [LearnersEnrollmentPlacementController::class, 'setCatchmentAreaForSchool'])->name('create')->middleware('permission:learners_enrollment.learner_placement.admin.catchment_area.set_catchment_area');
+                    Route::post('/create', [LearnersEnrollmentPlacementController::class, 'setCatchmentAreaForSchool'])->name('create'); //->middleware('permission:learners_enrollment.learner_placement.admin.catchment_area.set_catchment_area');
                     Route::post('/set_quota', [LearnersEnrollmentPlacementController::class, 'setPlacementQuota'])->name('set_quota'); //->middleware('permission:learners_enrollment.learner_placement.admin.catchment_area.set_quota');
                     Route::match(['get', 'post'], '/get_all_school', [LearnersEnrollmentPlacementController::class, 'GetPrimarySchoolsWithCatchmentArea'])->name('get_all_paginated_schools');
                     Route::match(['get', 'post'], '/get_all_secondary_school', [LearnersEnrollmentPlacementController::class, 'GetSecondarySchoolsWithCatchmentArea'])->name('get_all_paginated_sec_schools');
