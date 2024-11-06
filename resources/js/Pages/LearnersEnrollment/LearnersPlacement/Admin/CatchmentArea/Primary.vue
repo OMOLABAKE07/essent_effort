@@ -474,7 +474,7 @@
       </div>
     </transition>
     <!-- MODAL -->
-    <b-modal id="add" size="lg" hide-footer title="Add Secondary School">
+    <b-modal id="add" size="xl" hide-footer title="Add Secondary School">
       <Create
         :my_modal="this.$bvModal"
         :current="current"
