@@ -884,7 +884,7 @@ class AdminController extends Controller
             ->select('c.name', 'cd.name as armname', 'class_schools.id as id', 'p.name as p_name')
 
             ->where('class_schools.school_id', $school_id)
-            ->whereNotIn('c.id', [1, 2, 3, 4, 5, 11, 16])
+            ->whereNotIn('c.id', [1, 2, 3, 4, 5, 16])
             ->orderBy('cd.id');
         // dd($data);
         return response()->json(['status' => true, 'data' => $data->get()]);
