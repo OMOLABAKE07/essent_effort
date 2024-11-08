@@ -2,7 +2,7 @@
   <div>
     <div class="card" v-if="
         js_result.spa_publish == 'yes' &&
-        js_result.head_of_school_publish == 'yes' && (result_payment != null || multiple_result_payment.length > 0 || userHasPermission('result.super_admin.view'))
+        js_result.head_of_school_publish == 'yes' && (userHasPermission('result.super_admin.view') || result_payment != null || multiple_result_payment.length > 0)
       ">
       <!-- <div class="card"> -->
       <div class="card-header" v-if="type != 'no-header'">
@@ -590,11 +590,12 @@
     </div>
     <div class="row" v-if="
         type != 'no-header' &&
+        !userHasPermission('result.super_admin.view') &&
         (js_result.spa_publish != 'yes' ||
           js_result.head_of_school_publish != 'yes' ||
-          result_payment == null || !userHasPermission('result.super_admin.view'))
+          result_payment == null)
       ">
-      <div class="col-sm-12" v-if="result_payment == null || !userHasPermission('result.super_admin.view')">
+      <div class="col-sm-12" v-if="result_payment == null && !userHasPermission('result.super_admin.view')">
         <div class="alert alert-info">
           <h3>Result Payment Notification</h3>
           <div>This action requires platform fee</div>
