@@ -34,7 +34,27 @@ a {
 	margin-left: auto;
 }
 
+.navbar-toggler {
+    border-color: #189655; /* Sets the border color */
+}
 
+.navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath stroke='%23189655' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+}
+
+.first-content{
+	border-right: 1px solid #918c8c;
+	height: auto;
+	/* margin: 0 10px; */
+	width: 1px;
+}
+
+.second-content {
+	border-left: 1px solid #918c8c;
+	height: auto;
+	/* margin: 0 10px; */
+	width: 1px;
+}
 .home {
 	color: black;
 	font-size: 21.25px;
@@ -84,32 +104,29 @@ a {
 .home-flagship {
 	background-color: #f8fffb;
 	padding-top: 100px;
-	height: 830px;
+	height: 820px;
 }
 
 .home-flagship h1 {
 	color: black;
 	font-size: 75.74px;
-
 	font-weight: 700;
-	line-height: 97.71px;
+	/* line-height: 97.71px; */
 }
 
 .home-flagship h6 {
 	color: black;
 	font-size: 22.64px;
-
 	font-weight: 400;
-	line-height: 35.99px;
+	/* line-height: 35.99px; */
 }
 
 .flag-head {
 	color: black;
 	font-size: 75.74px;
-
 	font-weight: 700;
-	line-height: 97.71px;
-	word-wrap: break-word
+	/* line-height: 97.71px; */
+	/* word-wrap: break-word */
 }
 
 .elevate {
@@ -123,12 +140,12 @@ a {
 
 .peach-hold {
 	width: 100%;
-	height: 20%;
+	/* height: 20%; */
 	background: #F8EEC6;
 	position: relative;
 	border-radius: 9.75px;
 	overflow: hidden;
-	display: flex;
+	/* display: flex; */
 
 }
 
@@ -137,7 +154,7 @@ a {
 	font-size: 14.08px;
 	font-family: Rubik;
 	font-weight: 400;
-	line-height: 17.39px;
+	/* line-height: 17.39px; */
 	letter-spacing: 1.76px;
 }
 
@@ -150,11 +167,10 @@ a {
 
 .peach-content h4 {
 	color: black;
-	font-size: 49.02px;
-
+	font-size: 35.02px;
 	font-weight: 700;
-	line-height: 63.24px;
-	word-wrap: break-word;
+	/* line-height: 63.24px; */
+	/* word-wrap: break-word; */
 }
 
 .view-sch-btn {
@@ -245,15 +261,15 @@ a {
 
 .student-image {
 	width: 100%;
-	height: 80%;
+	height: 70%;
 	object-fit: contain;
 	display: inline-block;
 	transition: transform 0.3s ease-in-out;
 }
 
-.student-image:hover {
+/* .student-image:hover {
 	transform: scale(1.06);
-}
+} */
 
 .all-schools {
 	background-color: #fefeff;
@@ -341,9 +357,10 @@ a {
 	text-decoration: underline;
 }
 
+
 .admission-card img {
-	height: 380px;
-	width: 380px;
+	height: 400px;
+	width: 75%;
 	object-fit: contain;
 	margin-right: auto;
 }
@@ -351,34 +368,29 @@ a {
 .admission-card h4 {
 	color: black;
 	font-size: 22.56px;
-
 	font-weight: 700;
 	line-height: 27.75px;
 	letter-spacing: 1.13px;
-	word-wrap: break-word
 }
 
 .safe-text {
 	color: black;
-	font-size: 15.47px;
-	width: 420px;
+	font-size: 18px;
+	word-wrap: break-word;
 	font-weight: 400;
 	line-height: 19.03px;
 	letter-spacing: 0.77px;
-	word-wrap: break-word
 }
 
 .bold-heading {
 	font-size: 22.56px;
 	line-height: 27.75px;
 	letter-spacing: 1.13px;
-	word-wrap: break-word
 }
 
 .admission-card h6 {
 	color: black;
 	font-size: 15.47px;
-
 	font-weight: 300;
 	line-height: 19.03px;
 	letter-spacing: 0.77px;
@@ -436,7 +448,6 @@ a {
 .copy-ryt {
 	color: white;
 	font-size: 20px;
-
 	font-weight: 500;
 	line-height: 23.50px;
 }
@@ -446,8 +457,11 @@ a {
 }
 
 /* For mobile devices (min-width: 360px and max-width: 800px) */
-@media only screen and (min-width: 360px) and (max-width: 800px) {
-
+@media only screen and (min-width: 320px) and (max-width: 800px) {
+	.navbar-logo {
+	    height: 30px;
+    	margin-left: 8px;
+	}
 	/* Adjust font sizes */
 	.home-flagship h1 {
 		font-size: 30px;
@@ -461,18 +475,18 @@ a {
 
 	.peach-content h6 {
 		font-size: 13px;
-		line-height: 15px;
+		line-height: 12px;
 	}
 
 	.peach-content h4 {
 		font-size: 23px;
-		line-height: 30px;
+		line-height: 25px;
 	}
 	.safe-text {
 		color: black;
 		font-size: 15.47px;
 		font-weight: 400;
-		width: auto;
+		/* width: auto; */
 		line-height: 19.03px;
 		letter-spacing: 0.3px;
 		word-wrap: break-word
@@ -588,9 +602,9 @@ a {
 		transition: transform 0.3s ease-in-out;
 	}
 
-	.student-image:hover {
+	/* .student-image:hover {
 		transform: scale(1.06);
-	}
+	} */
 
 	.custom-carousel-control,
 	.carousel-control-prev,
@@ -658,21 +672,22 @@ a {
 	.home-flagship h6 {
 		font-size: 16px;
 		/* font-weight: bolder; */
-		line-height: 20px;
+		line-height: 15px;
 	}
 
 	.peach-content h6 {
 		font-size: 13px;
+		line-height: 12px
 	}
 
 	.peach-content h4 {
-		font-size: 23px;
+		font-size: 20px;
 	}
 	.safe-text {
 		color: black;
 		font-size: 15.47px;
 		font-weight: 400;
-		width: auto;
+		/* width: auto; */
 		line-height: 19.03px;
 		letter-spacing: 0px;
 		word-wrap: break-word
@@ -753,7 +768,7 @@ a {
 		margin: 2px 5px;
 	}
 	.carousel-control-prev {
-		left: 250px !important;
+		left: 201px !important;
 	}
 
 	.carousel-control-next {
@@ -803,9 +818,9 @@ a {
 		transition: transform 0.3s ease-in-out;
 	}
 
-	.student-image:hover {
+	/* .student-image:hover {
 		transform: scale(1.06);
-	}
+	} */
 
 	/* Adjust padding and margin */
 	.home-flagship {

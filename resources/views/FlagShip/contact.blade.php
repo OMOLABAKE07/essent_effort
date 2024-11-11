@@ -65,22 +65,20 @@
                     <div class="row">
                         <div class="col-md-6 order-sm-2 order-md-1">
                             <h1>Ogun State Flagship Schools</h1>
-                            <h6 class="mt-md-3">Elevating Education Standard, Nuturings Talented Learners</h6>
-                            <div class="peach-hold mt-md-3 pt-lg-0 pt-2">
-                                <div class="d-flex flex-wrap align-items-center justify-content-center mx-md-auto">
-                                    <div class="flex-grow-1 peach-content mr-lg-5">
+                            <h6 class="mt-md-3">Elevating Education Standard, Nurturing Talented Learners</h6>
+                            <div class="peach-hold py-md-2 py-2">
+                                <div class="row align-items-center justify-content-center">
+                                    <div class="col-md-4 col-4 peach-content first-content">
                                         <h6 class="text-center"> Flagship Schools</h6>
                                         <h4 class="text-center">@{{
                                             analytics?.total_flagship_schools?.toLocaleString() || 0}}</h4>
                                     </div>
-                                    <div class="vertical-line mx-2"></div>
-                                    <div class="flex-grow-1 peach-content mx-lg-5">
+                                    <div class="col-md-4 col-4 peach-content ">
                                         <h6 class="text-center"> No of Male Learners</h6>
                                         <h4 class="text-center">@{{
                                             analytics?.total_flag_ship_male_learners?.toLocaleString() || 0}}</h4>
                                     </div>
-                                    <div class="vertical-line mx-2 d-none d-lg-inline"></div>
-                                    <div class="flex-grow-1 peach-content m-lg-4">
+                                    <div class="col-md-4 col-4 peach-content second-content">
                                         <h6 class="text-center">No of Female Learners</h6>
                                         <h4 class="text-center">@{{ analytics?.total_flag_ship_female_learners?.toLocaleString() || 0 }}</h4>
                                     </div>
