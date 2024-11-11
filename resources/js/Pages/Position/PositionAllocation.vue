@@ -20,12 +20,7 @@
         />
         <div class="card-header">
           <div
-            class="
-              card-header-title
-              font-size-lg
-              text-capitalize
-              font-weight-normal
-            "
+            class="card-header-title font-size-lg text-capitalize font-weight-normal"
           >
             <i class="header-icon lnr-list icon-gradient bg-amy-crisp"></i>
             School Head Allocation for {{ session_term }}
@@ -41,7 +36,10 @@
                 <select
                   class="form-control custom-select"
                   v-model="filter.ses_term_id"
-                  @change=" getAllStaffs(); getTeacherAndPosition(filter)"
+                  @change="
+                    getAllStaffs();
+                    getTeacherAndPosition(filter);
+                  "
                 >
                   <option value="">-- Select Term --</option>
                   <option
@@ -72,12 +70,13 @@
                 <th>#</th>
                 <th>Position Name</th>
                 <th>Teachers Name</th>
-                <th>Display Name</th>
+                <th class="text-center">Display Name</th>
                 <th></th>
               </thead>
               <tbody v-for="(subject, index) in subject_teachers" :key="index">
                 <td>{{ index + 1 }}</td>
                 <td>{{ subject.position_name }}</td>
+
                 <td>
                   <select
                     class="form-control custom-select"
@@ -104,7 +103,16 @@
                   </select>
                 </td>
                 <td class="text-center">
-                  <input
+                  <span
+                    class="badge badge-pill"
+                    :class="
+                      school_type_id === 1 ? 'badge-primary' : 'badge-secondary'
+                    "
+                  >
+                    {{ school_type_id === 1 ? "Head Teacher" : "Principal" }}
+                  </span>
+
+                  <!-- <input
                     type="text"
                     name=""
                     class="form-control"
@@ -112,7 +120,7 @@
                     required
                     v-model="subject.display_name"
                     placeholder="Enter Principal or Head of School"
-                  />
+                  /> -->
                 </td>
                 <td class="text-center" v-if="subject.user_id != null">
                   <button
@@ -178,6 +186,8 @@ export default {
   layout: (h, page) => h(Main, [page]),
   mounted: function () {
     this.reloadData();
+    // console.log(this.$page.props, 9999);
+    this.school_type_id = this.$page?.props?.auth.school.school_type_id;
   },
   data() {
     return {
@@ -206,6 +216,7 @@ export default {
         teacher: [],
       },
       subschid: this.$cookies.get("current_sub_school"),
+      school_type_id: 1, //default primary
     };
   },
 
@@ -273,7 +284,7 @@ export default {
         ? url
         : this.route("core.users.teachers.school_teacher", {
             school_id: this.$page.props.auth.school.id,
-            session_term_id : this.filter.ses_term_id
+            session_term_id: this.filter.ses_term_id,
           });
       axios
         .get(uri, { filters: filters })
@@ -298,7 +309,8 @@ export default {
         data: {
           filter: this.filter,
           data: this.subject_teachers,
-          display_name: this.display_name,
+          display_name:
+            this.school_type_id === 1 ? "Head Teacher" : "Principal",
         },
       })
         .then(({ data }) => {
