@@ -351,7 +351,7 @@ Route::get('/list_result/{admission_id}/{school_id}', [AdmissionController::clas
 Route::get('/ogun_teach/get-batch-status', [OgunTeachController::class, 'batchStatus'])->name('ogun_teach.get-batch-status');
 
 
-Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active'])->group(function () {
+Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set'])->group(function () {
     // DOWNLOAD List
 
     Route::get('/download-list', [HomeController::class, 'DownloadList'])->name('DownloadList');
@@ -993,7 +993,6 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/get_all_learners_points', [StudentLessonNoteController::class, 'getAllLernersPoint'])->name('get_all_learners_points');
             Route::get('/get_top_learners', [StudentLessonNoteController::class, 'getTopLearners'])->name('get_top_learners');
             Route::get('/get_top_five_learners', [StudentLessonNoteController::class, 'getTopFiveLearners'])->name('get_top_five_learners');
-            
         });
         // End of Student Lesson Note route
 
@@ -1139,9 +1138,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
 
-    Route::get('/menu', [MenuContoller::class, 'menu'])->withoutMiddleware(['restrict_private_school_admin', 'ensure_teacher_status_is_active'])->name('menu');
+    Route::get('/menu', [MenuContoller::class, 'menu'])->withoutMiddleware(['restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set'])->name('menu');
 
-    Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard')->middleware(['student_has_uncompleted_form'])->withoutMiddleware('restrict_private_school_admin');
+    Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard')->middleware(['student_has_uncompleted_form'])->withoutMiddleware(['restrict_private_school_admin']);
 
     Route::get('/profile/{user_id?}', [ProfileController::class, 'index'])->name('profile');
     Route::post('/profile/update', [ProfileController::class, 'updateUser'])->name('updateUser');
@@ -1154,7 +1153,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
     Route::post('/dologin', [UserController::class, 'doLoginAs'])->name('dologin')->middleware('permission:core.users.teachers.login_as');
     Route::post('/dologinback', [UserController::class, 'dologinback'])->name('dologinback');
-    Route::get('/previousLoggedUser', [UserController::class, 'previousLoggedUser'])->name('previousLoggedUser');
+    Route::get('/previousLoggedUser', [UserController::class, 'previousLoggedUser'])->withoutMiddleware('ensure_school_allocation_is_set')->name('previousLoggedUser');
 
     Route::prefix('info')->name('info.')->group(function () {
         Route::get('/class-teacher', [DashboardController::class, 'classTeacher'])->name('classTeacher');
@@ -1536,12 +1535,12 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::get('/all-school-classes/{school_id}', [ProgrammeController::class, 'getAllSchoolClasses'])->name('all_school_classes');
         Route::get('/programme-subject/{programme_id}', [ProgrammeSubjectController::class, 'getProgrammeSubject'])->name('getProgrammeSubject');
         Route::get('/school-programme-subject/{programme_id}', [ProgrammeSubjectController::class, 'getSchoolProgrammeSubject'])->name('getSchoolProgrammeSubject');
-        Route::get('/session-term', [SessionTermController::class, 'get_session_term'])->name('get_session_term');
+        Route::get('/session-term', [SessionTermController::class, 'get_session_term'])->name('get_session_term')->withoutMiddleware(['ensure_school_allocation_is_set']);
         Route::get('/term', [SessionTermController::class, 'get_all_term'])->name('get_term');
         Route::get('/sessions', [SessionTermController::class, 'get_sessions'])->name('sessions');
         Route::get('/all-sessions', [SessionTermController::class, 'get_all_sessions'])->name('all_sessions');
         Route::get('/prev_session/{cur_ses_id}', [SessionTermController::class, 'prev_session'])->name('prev_session');
-        Route::get('/active-session-term', [SessionTermController::class, 'getActiveSessionTerm'])->name('get_active_term');
+        Route::get('/active-session-term', [SessionTermController::class, 'getActiveSessionTerm'])->name('get_active_term')->withoutMiddleware(['ensure_school_allocation_is_set']);
         Route::get('/divisions', [ResultSettingsController::class, 'get_all_divisions'])->name('divisions');
         Route::get('/get-analytics/{school_type_id?}', [SchoolController::class, 'get_analytics'])->name('get_analytics');
         Route::get('/get-teacher-analytics/{school_type_id?}', [SchoolController::class, 'get_teacher_analytics'])->name('get_teacher_analytics');
@@ -1622,7 +1621,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             |  Pls I DO NOT want to see any route related to teachers outside of this route group
             | and follow the route naming pattern
             */
-            Route::prefix('teachers')->name('teachers.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
+            Route::prefix('teachers')->name('teachers.')->withoutMiddleware(['restrict_private_school_admin', 'ensure_school_allocation_is_set'])->group(function () {
                 Route::get('/', [TeacherController::class, 'index'])->name('index')->middleware('ensure_user_has_permission:core.users.teachers.index');
                 Route::get('/inactive_teacher', [TeacherController::class, 'inactiveTeacher'])->name('inactive_teacher')->withoutMiddleware('ensure_teacher_status_is_active');
                 Route::get('/get_excel', [TeacherController::class, 'exportToExcel'])->name('export_to_excel');
@@ -2067,15 +2066,15 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         });
     });
 
-    Route::prefix('position')->name('position.')->group(function () {
-        Route::get('/', [PositionController::class, 'index'])->withoutMiddleware('restrict_private_school_admin')->name('index');
+    Route::prefix('position')->name('position.')->withoutMiddleware(['ensure_school_allocation_is_set'])->group(function () {
+        Route::get('/', [PositionController::class, 'index'])->withoutMiddleware(['restrict_private_school_admin'])->name('index');
         Route::get('/manage', [PositionController::class, 'managePosition'])->name('managePosition');
         Route::get('/get-position', [PositionController::class, 'getPositions'])->name('getPositions');
         Route::post('/add-position', [PositionController::class, 'addPosition'])->name('addPosition');
         Route::post('/edit-position', [PositionController::class, 'updatePosition'])->name('updatePosition');
         Route::delete('/delete-position/{position_id}', [PositionController::class, 'deletePosition'])->name('deletePosition');
         Route::post('/{school_id}', [PositionController::class, 'getTeacherAndPosition'])->name('getTeacherAndPosition');
-        Route::post('allocation/{school_id}', [PositionController::class, 'saveTeacherAndPosition'])->name('saveTeacherAndPosition');
+        Route::post('allocation/{school_id}', [PositionController::class, 'saveTeacherAndPosition'])->name('saveTeacherAndPosition')->withoutMiddleware(['ensure_school_allocation_is_set']);
         Route::post('remove-teacher/{school_id}', [PositionController::class, 'removeTeacher'])->name('removeTeacher');
     });
 
