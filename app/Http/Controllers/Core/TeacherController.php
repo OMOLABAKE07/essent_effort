@@ -792,6 +792,9 @@ class TeacherController extends Controller
                 'teacher_schools.session_term_id' => $session_term_id,
                 'teachers.retirement_status' => 'active',
             ])->get();
+
+
+        // $sch_data = School::where('id', $school_id)->first();
         return response()->json(['status' => true, 'data' => $teachers]);
     }
 

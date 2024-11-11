@@ -60,6 +60,7 @@ use Illuminate\Support\Facades\Cache;
 use App\Models\SchoolAdmissionCategory;
 use App\Models\SchoolBuildings;
 use App\Models\SchoolInfastructure;
+use App\Models\SchoolOwner;
 use App\Models\SchoolProgrammeSubject;
 use App\Models\SchoolQuoter;
 use App\Models\SchoolResultPromotion;
@@ -84,6 +85,9 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\Protection;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 use Illuminate\Support\Facades\Response;
+use Spatie\Permission\Models\Role;
+use Intervention\Image\Facades\Image;
+
 
 class SchoolController extends Controller
 {
@@ -97,21 +101,23 @@ class SchoolController extends Controller
         return Inertia::render('Core/Structure/School/Index');
     }
 
-	public function analysis()
+    public function analysis()
     {
         return Inertia::render('Core/Structure/School/Analytics');
     }
 
-	public function getAnalysis (Request $request){
+    public function getAnalysis(Request $request)
+    {
 
-		$session_term = SessionTerm::where('session_id', $request->session_id)->first();
+        $session_term = SessionTerm::where('session_id', $request->session_id)->first();
 
-		if (empty($session_term)) {
-			return response()->json(['message' => 'Invalid Session Id' ],500);
-		}
-		$schoolTypeId = ($request->school_type == 'Primary Schools') ? '= 1' : ($request->school_type == 'Secondary Schools' ? '> 1' : '');
+        if (empty($session_term)) {
+            return response()->json(['message' => 'Invalid Session Id'], 500);
+        }
+        $schoolTypeId = ($request->school_type == 'Primary Schools') ? '= 1' : ($request->school_type == 'Secondary Schools' ? '> 1' : '');
 
-		$analysis = DB::select("SELECT s.id, s.school_name, s.school_code, sl.lganame,
+        $analysis = DB::select(
+            "SELECT s.id, s.school_name, s.school_code, sl.lganame,
 		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 1 THEN 1 ELSE 0 END) AS tot_kg1,
 		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 3 THEN 1 ELSE 0 END) AS tot_nur1,
 		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 4 THEN 1 ELSE 0 END) AS tot_nur2,
@@ -136,22 +142,24 @@ class SchoolController extends Controller
 		JOIN classes c ON cp.classes_id = c.id
 		WHERE  s.school_type_id {$schoolTypeId}  AND r.session_term_id = $session_term->id
 		GROUP BY s.id ORDER BY s.school_name"
-		);
+        );
 
 
-		return $analysis;
-	}
+        return $analysis;
+    }
 
-	public function generateanalysiscsv(Request $request){
+    public function generateanalysiscsv(Request $request)
+    {
 
-		$session_term = SessionTerm::where('session_id',$request->filters['session_id'])->first();
+        $session_term = SessionTerm::where('session_id', $request->filters['session_id'])->first();
 
-		if (empty($session_term)) {
-			return response()->json(['message' => 'Invalid Session Id' ],500);
-		}
-		$schoolTypeId = ( $request->filters['school_type'] == 'Primary Schools') ? '= 1' : ($request->filters['school_type'] == 'Secondary Schools' ? '> 1' : '');
+        if (empty($session_term)) {
+            return response()->json(['message' => 'Invalid Session Id'], 500);
+        }
+        $schoolTypeId = ($request->filters['school_type'] == 'Primary Schools') ? '= 1' : ($request->filters['school_type'] == 'Secondary Schools' ? '> 1' : '');
 
-		$analysis = DB::select("SELECT s.id, s.school_name, s.school_code, sl.lganame,
+        $analysis = DB::select(
+            "SELECT s.id, s.school_name, s.school_code, sl.lganame,
 		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 1 THEN 1 ELSE 0 END) AS tot_kg1,
 		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 3 THEN 1 ELSE 0 END) AS tot_nur1,
 		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 4 THEN 1 ELSE 0 END) AS tot_nur2,
@@ -176,21 +184,21 @@ class SchoolController extends Controller
 		JOIN classes c ON cp.classes_id = c.id
 		WHERE  s.school_type_id {$schoolTypeId} AND r.session_term_id = $session_term->id
 		GROUP BY s.id ORDER BY s.school_name"
-		);
+        );
 
-		$csvData = $this->generateCSV($analysis);
+        $csvData = $this->generateCSV($analysis);
 
-            // Set the file name and headers
-            $filename = 'data.csv';
-            $headers = array(
-                'Content-Type' => 'text/csv',
-                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-            );
+        // Set the file name and headers
+        $filename = 'data.csv';
+        $headers = array(
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        );
 
-            // Generate the response with the file and headers
-            return Response::make($csvData, 200, $headers);
-	}
-	private function generateCSV($results)
+        // Generate the response with the file and headers
+        return Response::make($csvData, 200, $headers);
+    }
+    private function generateCSV($results)
     {
         $keys = [];
         foreach ($results[0] as $key => $value) {
@@ -204,7 +212,7 @@ class SchoolController extends Controller
         fputcsv($output, [
             'School Students Analysis'
         ]);
-        $head = ['School Name', 'School Code' , 'Local Government'];
+        $head = ['School Name', 'School Code', 'Local Government'];
         $header = array_merge($head, $keys);
         fputcsv($output, $header); // Replace with your column names
         // Write the data rows
@@ -407,7 +415,32 @@ class SchoolController extends Controller
     {
         $school = DB::table('schools')
             ->leftJoin('school_certificates as sc', 'sc.school_id', 'schools.id')
-            ->select('schools.*', 'sc.id as cert_id', 'schools.address as sch_addr', 'schools.id AS schid', 'school_types.type',  'users.*',  'state_lgas.lganame')
+            ->select(
+                'schools.*',
+                'sc.id as cert_id',
+                'schools.address as sch_addr',
+                'schools.id AS schid',
+                'school_types.type',
+                'users.*',
+                'state_lgas.lganame',
+                'sch_owner_info.lname as sch_owner_info_lname',
+                'sch_owner_info.mname as sch_owner_info_mname',
+                'sch_owner_info.fname as sch_owner_info_fname',
+                'sch_owner_info.email as sch_owner_info_email',
+                'sch_owner_info.phone as sch_owner_info_phone',
+                'sch_owner_info.sex as sch_owner_info_sex',
+                'sch_owner_info.image as sch_owner_info_image',
+                'sch_owner_info.userid as sch_owner_info_userid',
+
+                'school_head_info.lname as school_head_info_lname',
+                'school_head_info.mname as school_head_info_mname',
+                'school_head_info.fname as school_head_info_fname',
+                'school_head_info.email as school_head_info_email',
+                'school_head_info.phone as school_head_info_phone',
+                'school_head_info.sex as school_head_info_sex',
+                'school_head_info.image as school_head_info_image',
+                'school_head_info.userid as school_head_info_userid',
+            )
             ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
             ->join('school_admission_categories', 'schools.school_admission_category_id', '=', 'school_admission_categories.id')
             ->join('state_lgas', 'schools.state_lga_id', '=', 'state_lgas.id')
@@ -416,6 +449,19 @@ class SchoolController extends Controller
                     ->where('teachers.is_school_admin', '=', 'yes')->limit(1);
             })
             ->leftJoin('users', 'teachers.user_id', '=', 'users.id')
+            ->leftJoin('school_owners', function ($join) {
+                $join->on('school_owners.school_id', '=', 'schools.id');
+            })
+            ->leftJoin('users as sch_owner_info', function ($join) {
+                $join->on('school_owners.user_id', '=', 'sch_owner_info.id');
+            })
+            ->leftJoin('appointments', function ($join) {
+                $join->on('appointments.school_id', '=', 'schools.id')
+                    ->where('session_term_id', getActiveSessionTerm()->id);
+            })
+            ->leftJoin('users as school_head_info', function ($join) {
+                $join->on('appointments.user_id', '=', 'school_head_info.id');
+            })
             ->orderBy('school_name', 'asc');
 
         if ($request->user()->ministry_staff) {
@@ -1049,20 +1095,105 @@ class SchoolController extends Controller
      */
     public function create_school(Request $request)
     {
-        $request->validate([
-            'school_name' => 'required',
-            // 'school_email' => 'required',
-            // 'school_phone' => 'required',
-            'school_type_id' => 'required',
-            'school_admission_category_id' => 'required',
-            'state_lga_id' => 'required',
-            // 'status' => 'required',
-            'is_model' => 'required',
-        ]);
+        try {
+            return DB::transaction(function () use ($request) {
+                $request->validate([
+                    'school_name' => 'required',
+                    'school_type_id' => 'required',
+                    'school_admission_category_id' => 'required',
+                    'state_lga_id' => 'required',
+                    'is_model' => 'required',
+                ]);
 
-        $school = School::create($request->all());
-        return response()->json(['status' => true, 'data' => $school]);
+                $schoolData = $request->only([
+                    'school_name',
+                    'school_email',
+                    'school_phone',
+                    'address',
+                    'school_type_id',
+                    'school_admission_category_id',
+                    'state_lga_id',
+                    'status',
+                    'school_category',
+                    'is_model',
+                ]);
+
+                $school = School::create($schoolData);
+
+                if ($request->school_category == 'private') {
+
+                    $school_owner = User::create([
+                        'image' => $this->uploadAvatar($request->school_owner_image, 'avatars/school_owners/'),
+                        'lname' => $request->school_owner_lname,
+                        'mname' => $request->school_owner_mname,
+                        'fname' => $request->school_owner_fname,
+                        'email' => $request->school_owner_email,
+                        'phone' => $request->school_owner_phone,
+                        'sex' => $request->school_owner_sex,
+                        'user_type_id' => 8,
+
+                    ]);
+
+                    SchoolOwner::create([
+                        'user_id' => $school_owner->id,
+                        'school_id' => $school->id,
+                    ]);
+
+                    $school_head = User::create([
+                        'image' => $this->uploadAvatar($request->school_head_image, 'avatars/school_heads/'),
+                        'lname' => $request->school_head_lname,
+                        'mname' => $request->school_head_mname,
+                        'fname' => $request->school_head_fname,
+                        'email' => $request->school_head_email,
+                        'phone' => $request->school_head_phone,
+                        'sex' => $request->school_head_sex,
+                    ]);
+
+                    $session_term_id = getActiveSessionTerm()->id;
+
+                    $appointment = Appointment::firstOrNew([
+                        'position_id' => 1,
+                        'school_id' => $school->id,
+                        'session_term_id' => $session_term_id,
+                        'user_id' => $school_head->id,
+                    ]);
+                    $appointment->display_name =  $request->school_type_id ==  1 ? 'School Head' :  'Principal';
+                    $appointment->user_id = $school_head->id;
+                    $appointment->status = 'active';
+                    $appointment->save();
+
+                    $roles = Role::where('name', 'principal')->first();
+                    $school_head->roles()->attach($roles);
+                }
+
+                return response()->json(['status' => true, 'data' => $school]);
+            });
+        } catch (\Throwable $th) {
+            return response()->json(['status' => false, 'error' => $th->getMessage()], 500);
+        }
     }
+    public function uploadAvatar($image, $path, $custum_resize = null)
+    {
+        $name =  uniqid();
+        $destination = storage_path('app/public/' . $path);
+        //  check if file storage path already exists. If No, create a new one
+        if (!File::isDirectory($destination)) {
+            File::makeDirectory($destination, 0777, true, true);
+        }
+
+        if ($custum_resize !== null) {
+            $thumbnailImage = Image::make($image)
+                ->resize(100, 100)
+                ->save($destination . $name . '.png');
+        }
+
+        $thumbnailImage = Image::make($image)
+            ->resize(150, 150)
+            ->save($destination . $name . '.png');
+
+        return  asset('storage/' . $path . $thumbnailImage->basename);
+    }
+
 
     public function create_abbreviation(Request $request)
     {
