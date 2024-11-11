@@ -448,8 +448,10 @@
                   <thead>
                     <tr>
                       <th width="5%">#</th>
-                      <th width="40%">School Details</th>
-                      <th width="35%">School Admin Info</th>
+                      <th width="25%">School Details</th>
+                      <!-- <th width="15%">School Admin Info</th> -->
+                      <th width="15%">School Owner Info</th>
+                      <th width="15%">School Head Info</th>
                       <th width="5%">Status</th>
                       <th width="5%">Action</th>
                     </tr>
@@ -477,7 +479,36 @@
                               </div>
                               <div class="widget-subheading">
                                 {{ dt.type }} ({{ dt.school_category }})
+                                <br />
+
+                                <div
+                                  class="badge badge-danger"
+                                  v-if="dt.school_code"
+                                >
+                                  {{ dt.school_code }}
+                                </div>
+                                <br />
+                                <div
+                                  v-if="
+                                    dt.school_category == 'private' &&
+                                    dt.school_type_id == 1
+                                  "
+                                  class="mt-2 badge"
+                                  :class="{
+                                    'badge-warning':
+                                      dt.approval_status == 'ineligible',
+                                    'badge-success':
+                                      dt.approval_status == 'eligible',
+                                  }"
+                                >
+                                  {{
+                                    dt.approval_status == "eligible"
+                                      ? "Eligible for placement"
+                                      : "Not eligible for placement"
+                                  }}
+                                </div>
                               </div>
+
                               <!-- <div
                                 class="widget-subheading"
                                 v-if="dt.school_category == 'private'"
@@ -505,32 +536,6 @@
                               </div> -->
                             </div>
                             <div class="widget-content-right">
-                              <div
-                                class="badge badge-danger"
-                                v-if="dt.school_code"
-                              >
-                                {{ dt.school_code }}
-                              </div>
-                              <br />
-                              <div
-                                v-if="
-                                  dt.school_category == 'private' &&
-                                  dt.school_type_id == 1
-                                "
-                                class="mt-2 badge"
-                                :class="{
-                                  'badge-warning':
-                                    dt.approval_status == 'ineligible',
-                                  'badge-success':
-                                    dt.approval_status == 'eligible',
-                                }"
-                              >
-                                {{
-                                  dt.approval_status == "eligible"
-                                    ? "Eligible for placement"
-                                    : "Not eligible for placement"
-                                }}
-                              </div>
                               <div
                                 class="widget-content-left"
                                 v-if="dt.longitude && dt.latitude"
@@ -571,7 +576,7 @@
                         </div>
                       </td>
 
-                      <td>
+                      <!-- <td>
                         <div class="widget-content p-0" v-if="dt.userid">
                           <div class="widget-content-wrapper">
                             <div class="widget-content-left mr-3">
@@ -592,17 +597,111 @@
                               </div>
                               <div class="widget-subheading">
                                 {{ dt.phone }}
-                              </div>
-                            </div>
-                            <div class="widget-content-right">
-                              <div class="badge badge-danger">
-                                {{ dt.userid }}
+                                <div class="badge badge-danger">
+                                  {{ dt.userid }}
+                                </div>
                               </div>
                             </div>
                           </div>
                         </div>
                         <div class="alert alert-danger" v-else>
                           <p>School Admin not set</p>
+                        </div>
+                      </td> -->
+                      <td>
+                        <div
+                          class="widget-content p-0"
+                          v-if="
+                            dt.sch_owner_info_fname && dt.sch_owner_info_lname
+                          "
+                        >
+                          <div class="widget-content-wrapper">
+                            <div class="widget-content-left mr-3">
+                              <img
+                                width="42"
+                                height="50"
+                                :src="
+                                  dt?.sch_owner_info_image +
+                                  '?timestamp=' +
+                                  Date.now()
+                                "
+                                alt=""
+                                class="rounded"
+                              />
+                            </div>
+                            <div class="widget-content-left">
+                              <div class="widget-heading">
+                                {{
+                                  dt?.sch_owner_info_lname +
+                                  " " +
+                                  dt?.sch_owner_info_fname +
+                                  " " +
+                                  dt?.sch_owner_info_mname
+                                }}
+                              </div>
+                              <div class="widget-subheading">
+                                {{ dt?.sch_owner_info_email }}
+                              </div>
+                              <div class="widget-subheading">
+                                {{ dt?.sch_owner_info_phone }}
+                                <div class="badge badge-danger">
+                                  {{ dt?.sch_owner_info_userid || "Nill" }}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="alert alert-danger" v-else>
+                          <p>Set School Owner Info</p>
+                        </div>
+                      </td>
+                      <td>
+                        <div
+                          class="widget-content p-0"
+                          v-if="
+                            dt.school_head_info_fname &&
+                            dt.school_head_info_lname
+                          "
+                        >
+                          <div class="widget-content-wrapper">
+                            <div class="widget-content-left mr-3">
+                              <img
+                                width="42"
+                                height="50"
+                                :src="
+                                  dt?.school_head_info_image +
+                                  '?timestamp=' +
+                                  Date.now()
+                                "
+                                alt=""
+                                class="rounded"
+                              />
+                            </div>
+                            <div class="widget-content-left">
+                              <div class="widget-heading">
+                                {{
+                                  dt?.school_head_info_lname +
+                                  " " +
+                                  dt?.school_head_info_fname +
+                                  " " +
+                                  dt?.school_head_info_mname
+                                }}
+                              </div>
+                              <div class="widget-subheading">
+                                {{ dt?.school_head_info_email }}
+                              </div>
+                              <div class="widget-subheading">
+                                {{ dt?.school_head_info_phone }}
+                                <br />
+                                <div class="badge badge-danger">
+                                  {{ dt?.school_head_info_userid || "Nill" }}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="alert alert-danger" v-else>
+                          <p>School Head not set</p>
                         </div>
                       </td>
 
