@@ -522,6 +522,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 // Route::get('/studentClassSchAnalytics/{school_id}', [DataCollectionController::class, 'studentClassSchAnalytics'])->name('studentClassSchAnalytics');
                 Route::get('/getSchoolDetails/{school_id}', [DataCollectionController::class, 'getSchoolDetails'])->name('getSchoolDetails');
                 Route::get('/getAppointment/{school_id}', [DataCollectionController::class, 'getAppointment'])->name('getAppointment');
+                Route::get('/getSchoolOwner/{school_id}', [DataCollectionController::class, 'getSchoolOwner'])->name('getSchoolOwner');
                 Route::get('/getTeachersTypes/{school_id}', [DataCollectionController::class, 'getTeachingStaffsCount'])->name('getTeachingStaffsCount');
                 Route::post('/getTeachersTypes', [DataCollectionController::class, 'getTeachingStaffs'])->name('getTeachersTypes');
                 Route::get('/getNonTeachersTypes/{school_id}', [DataCollectionController::class, 'getNonTeachingStaffsCount'])->name('getNonTeachingStaffsCount');
@@ -1152,7 +1153,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
     Route::post('/dologin', [UserController::class, 'doLoginAs'])->name('dologin')->middleware('permission:core.users.teachers.login_as');
-    Route::post('/dologinback', [UserController::class, 'dologinback'])->name('dologinback');
+    Route::post('/dologinback', [UserController::class, 'dologinback'])->name('dologinback')->withoutMiddleware('ensure_school_allocation_is_set');
     Route::get('/previousLoggedUser', [UserController::class, 'previousLoggedUser'])->withoutMiddleware('ensure_school_allocation_is_set')->name('previousLoggedUser');
 
     Route::prefix('info')->name('info.')->group(function () {
