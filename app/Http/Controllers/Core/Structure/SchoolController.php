@@ -87,6 +87,9 @@ use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 use Illuminate\Support\Facades\Response;
 use Spatie\Permission\Models\Role;
 use Intervention\Image\Facades\Image;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+
+
 
 
 class SchoolController extends Controller
@@ -1827,112 +1830,155 @@ class SchoolController extends Controller
 
     public function export_to_excel(Request $request)
     {
-        $spreadsheet = new Spreadsheet();
+        try {
 
-        $schools = School::query();
 
-        if ($request->user()->ministry_staff) {
+            $spreadsheet = new Spreadsheet();
 
-            switch ($request->user()->ministry_staff->ministry_staff_category) {
-                case 'subeb':
-                    $schools->where('schools.school_type_id',  1);
-                    break;
-                case 'tescom':
-                    $schools->where('schools.school_type_id', '>', 1);
-                    break;
 
-                default:
-                    # code...
-                    break;
-            }
-        }
+            $schools = School::with(['schoolOwner', 'schoolHead', 'schoolAdmin']);
 
-        if ($request->has('filters')) {
-            if (!is_null($request->input('filters.lga'))) {
-                $schools->where('state_lga_id', $request->input('filters.lga'));
+
+            if ($request->user()->ministry_staff) {
+                switch ($request->user()->ministry_staff->ministry_staff_category) {
+                    case 'subeb':
+                        $schools->where('schools.school_type_id', 1);
+                        break;
+                    case 'tescom':
+                        $schools->where('schools.school_type_id', '>', 1);
+                        break;
+                }
             }
 
-            if (!is_null($request->input('filters.school_category'))) {
-                $schools->where('school_category', $request->input('filters.school_category'));
+            if ($request->has('filters')) {
+                $filters = $request->input('filters');
+                if (!is_null($filters['lga'] ?? null)) {
+                    $schools->where('state_lga_id', $filters['lga']);
+                }
+                if (!is_null($filters['school_category'] ?? null)) {
+                    $schools->where('school_category', $filters['school_category']);
+                }
+                if (!is_null($filters['school_type'] ?? null)) {
+                    $schools->where('school_type_id', $filters['school_type']);
+                }
+                if (!is_null($filters['search'] ?? null)) {
+                    $schools->where('school_name', $filters['search'])->orWhere('school_email', $filters['search'])
+                        ->orWhere('school_code', $filters['search']);
+                }
             }
 
-            if (!is_null($request->input('filters.school_type'))) {
-                $schools->where('school_type_id', $request->input('filters.school_type'));
+            if ($request->input("filters.sch_choice")) {
+                $schools->where('is_model', 'yes');
             }
+
+
+
+            $schools_data = $schools->get()->toArray();
+
+
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->getProtection()->setSheet(true);
+            $spreadsheet->getSecurity()->setLockWindows(true)->setLockStructure(true)
+                ->setWorkbookPassword("!OpenToMe2#");
+
+            $columns = [
+                'A' => 6,
+                'B' => 10,
+                'C' => 35,
+                'D' => 25,
+                'E' => 10,
+                'F' => 15,
+                'G' => 20,
+                'H' => 10,
+                'I' => 20,
+                'J' => 30,
+                'K' => 30,
+                'L' => 30,
+                'M' => 30,
+                'N' => 30
+            ];
+            foreach ($columns as $column => $width) {
+                $sheet->getColumnDimension($column)->setWidth($width);
+            }
+
+            $sheet->getStyle('A1:N1')->applyFromArray(['font' => ['bold' => true]]);
+
+            $headers = [
+                'A1' => '#',
+                'B1' => 'School Code',
+                'C1' => 'School Name',
+                'D1' => 'Type',
+                'E1' => 'Category',
+                'F1' => 'Adm. Category',
+                'G1' => 'Email',
+                'H1' => 'Phone',
+                'I1' => 'Address',
+                'J1' => 'LGA',
+                'K1' => 'Link',
+                'L1' => 'School Owner Information',
+                'M1' => 'School Head Information',
+                'N1' => 'School Admin Information',
+            ];
+            foreach ($headers as $cell => $header) {
+                $sheet->setCellValue($cell, strtoupper($header));
+            }
+            // dd($schools_data[0]['school_admin']);
+
+            foreach ($schools_data as $key => $value) {
+                $row = $key + 2;
+                $sheet->setCellValue("A{$row}", $key + 1);
+                $sheet->setCellValue("B{$row}", $value['school_code']);
+                $sheet->setCellValue("C{$row}", $value['school_name']);
+                $sheet->setCellValue("D{$row}", $value['school_type']['type'] ?? '');
+                $sheet->setCellValue("E{$row}", $value['school_category']);
+                $sheet->setCellValue("F{$row}", $value['school_admission_category']['school_category'] ?? '');
+                $sheet->setCellValue("G{$row}", $value['school_email']);
+                $sheet->setCellValue("H{$row}", $value['school_phone']);
+                $sheet->setCellValue("I{$row}", $value['address']);
+                $sheet->setCellValue("J{$row}", $value['lga']['lganame'] ?? '');
+                $sheet->setCellValue("K{$row}", $value['school_category'] === 'private' ? $value['school_abbreviation'] . '.edutams.net' : '');
+
+                $schoolHeadInfo = isset($value['school_head'][0]) ?
+                    "Name: " . ($value['school_head'][0]['user']['fname'] ?? '') . " " . ($value['school_head'][0]['user']['lname'] ?? '') . "\n" .
+                    "Email: " . ($value['school_head'][0]['user']['email'] ?? '') . "\n" .
+                    "Position: " . ($value['school_head'][0]['display_name'] ?? '') : '';
+
+                $schoolOwnerInfo = isset($value['school_owner']['user']) ?
+                    "Name: " . ($value['school_owner']['user']['fname'] ?? '') . " " . ($value['school_owner']['user']['lname'] ?? '') . "\n" .
+                    "Email: " . ($value['school_owner']['user']['email'] ?? '') . "\n" .
+                    "Phone: " . ($value['school_owner']['user']['phone'] ?? '') : '';
+
+                $schoolAdminInfo = isset($value['school_admin']['user']) ?
+                    "Name: " . ($value['school_admin']['user']['fname'] ?? '') . " " . ($value['school_admin']['user']['lname'] ?? '') . "\n" .
+                    "Email: " . ($value['school_admin']['user']['email'] ?? '') . "\n" .
+                    "Phone: " . ($value['school_admin']['user']['phone'] ?? '') : '';
+
+
+                $sheet->setCellValue("L{$row}", $schoolOwnerInfo);
+                $sheet->setCellValue("M{$row}", $schoolHeadInfo);
+                $sheet->setCellValue("N{$row}", $schoolAdminInfo);
+                $sheet->getStyle("L{$row}")->getAlignment()->setWrapText(true);
+                $sheet->getStyle("M{$row}")->getAlignment()->setWrapText(true);
+                $sheet->getStyle("N{$row}")->getAlignment()->setWrapText(true);
+                $sheet->getStyle("A{$row}:K{$row}")
+                    ->getAlignment()
+                    ->setVertical(Alignment::VERTICAL_CENTER);
+            }
+
+            // Output the Excel file
+            $writer = new Xlsx($spreadsheet);
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-disposition: attachment; filename=School_Report.xlsx');
+            header('Cache-Control: max-age=0');
+            if (ob_get_contents()) ob_end_clean();
+
+            return $writer->save('php://output');
+        } catch (\Throwable $th) {
+            return $th->getMessage();
         }
-        if (request()->input("filters.sch_choice")) {
-            $schools->where('is_model', 'yes');
-        }
-
-        $schools_data = $schools->orderBy('school_code', 'asc')->get()->toArray();
-
-        // dd($schools_data->toArray());
-        $security = $spreadsheet->getSecurity();
-        $sheet = $spreadsheet->getActiveSheet();
-        $sheet->getProtection()->setSheet(true);
-
-        $security->setLockWindows(true);
-        $security->setLockStructure(true);
-        $security->setWorkbookPassword("!OpenToMe2#");
-
-        // Set column widths
-        $sheet->getColumnDimension('A')->setWidth(6);
-        $sheet->getColumnDimension('B')->setWidth(30);
-        $sheet->getColumnDimension('C')->setWidth(30);
-        $sheet->getColumnDimension('D')->setWidth(30);
-        $sheet->getColumnDimension('E')->setWidth(50);
-        $sheet->getColumnDimension('F')->setWidth(30);
-        $sheet->getColumnDimension('G')->setWidth(30);
-        $sheet->getColumnDimension('H')->setWidth(80);
-        $sheet->getColumnDimension('I')->setWidth(30);
-        $sheet->getColumnDimension('J')->setWidth(30);
-        $sheet->getColumnDimension('K')->setWidth(30);
-
-        $styleArray = [
-            'font' => [
-                'bold' => true,
-            ]
-        ];
-        $sheet->getStyle('A1:K1')->applyFromArray($styleArray);
-
-        // Set table header
-        $sheet->setCellValue('A1', strtoupper('#'));
-        $sheet->setCellValue('B1', strtoupper('School Code'));
-        $sheet->setCellValue('C1', strtoupper('School Name'));
-        $sheet->setCellValue('D1', strtoupper('School Type'));
-        $sheet->setCellValue('E1', strtoupper('School Category'));
-        $sheet->setCellValue('F1', strtoupper('School Adm. Category'));
-        $sheet->setCellValue('G1', strtoupper('School Email'));
-        $sheet->setCellValue('H1', strtoupper('School Phone'));
-        $sheet->setCellValue('I1', strtoupper('School Address'));
-        $sheet->setCellValue('J1', strtoupper('LGA'));
-        $sheet->setCellValue('K1', strtoupper('Link'));
-
-        // Set table data
-        foreach ($schools_data as $key => $value) {
-
-            $sheet->setCellValue('A' . ($key + 2), ($key + 1));
-            $sheet->setCellValue('B' . ($key + 2), $value['school_code']);
-            $sheet->setCellValue('C' . ($key + 2), $value['school_name']);
-            $sheet->setCellValue('D' . ($key + 2), $value['school_type']['type'] ?? '');
-            $sheet->setCellValue('E' . ($key + 2), $value['school_category']);
-            $sheet->setCellValue('F' . ($key + 2), $value['school_admission_category']['school_category'] ?? '');
-            $sheet->setCellValue('G' . ($key + 2), $value['school_email']);
-            $sheet->setCellValue('H' . ($key + 2), $value['school_phone']);
-            $sheet->setCellValue('I' . ($key + 2), $value['address']);
-            $sheet->setCellValue('J' . ($key + 2), $value['lga']['lganame']);
-            $sheet->setCellValue('K' . ($key + 2), ($value['school_category'] == 'private') ? $value['school_abbreviation'] . '.edutams.net' : "");
-        }
-
-        $writer = new Xlsx($spreadsheet);
-
-        // set header info
-        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-disposition: attachment; filename=Transaction_report.xlsx');
-        header('Cache-Control: max-age=0');
-
-        return $writer->save('php://output');
     }
+
+
 
     public function create_certificate($code = null)
     {
