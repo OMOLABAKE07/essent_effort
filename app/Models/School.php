@@ -14,7 +14,7 @@ class School extends Model
     use HasFactory;
 
     protected $guarded = [];
-    protected $with = ['lga', 'schoolType', 'schoolAdmissionCategory'];
+    protected $with = ['lga', 'schoolType', 'schoolAdmissionCategory', 'schoolHead', 'schoolOwner'];
 
 
     protected $casts = [
@@ -45,6 +45,22 @@ class School extends Model
         }
 
         return "School Head not define";
+    }
+
+    public function schoolHead()
+    {
+        $curerent_term = getActiveSessionTerm();
+        return $this->hasMany(Appointment::class)->where(['session_term_id' => $curerent_term->id, 'position_id' => 1]);
+    }
+
+    public function schoolOwner()
+    {
+        return $this->hasOne(SchoolOwner::class);
+    }
+
+    public function schoolAdmin()
+    {
+        return $this->hasOne(Teacher::class, 'school_id')->where(['school_id' => $this->id, 'is_school_admin' => 'yes']);
     }
 
 

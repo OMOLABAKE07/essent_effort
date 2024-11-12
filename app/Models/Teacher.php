@@ -30,7 +30,7 @@ class Teacher extends Model
 
     protected $primaryKey = 'user_id';
 
-    protected $with = ['school', 'digitalContent'];
+    protected $with = ['school', 'digitalContent', 'user'];
 
     protected static $logUnguarded = true;
 
@@ -65,7 +65,7 @@ class Teacher extends Model
     {
         return $this->belongsTo(Subject::class, 'minor_subject_id', 'id');
     }
-    
+
     public function teachers_qualification(): HasMany
     {
         return $this->hasMany(TeacherQualification::class, 'user_id', 'user_id');
@@ -106,8 +106,7 @@ class Teacher extends Model
     {
         parent::boot();
 
-        static::creating(function ($instance) {
-        });
+        static::creating(function ($instance) {});
 
         static::created(function ($instance) {
             // $instance->user->assignRole('teacher');
