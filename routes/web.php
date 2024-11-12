@@ -1153,7 +1153,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
     Route::post('/dologin', [UserController::class, 'doLoginAs'])->name('dologin')->middleware('permission:core.users.teachers.login_as');
-    Route::post('/dologinback', [UserController::class, 'dologinback'])->name('dologinback');
+    Route::post('/dologinback', [UserController::class, 'dologinback'])->name('dologinback')->withoutMiddleware('ensure_school_allocation_is_set');
     Route::get('/previousLoggedUser', [UserController::class, 'previousLoggedUser'])->withoutMiddleware('ensure_school_allocation_is_set')->name('previousLoggedUser');
 
     Route::prefix('info')->name('info.')->group(function () {

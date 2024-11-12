@@ -14,7 +14,7 @@ class School extends Model
     use HasFactory;
 
     protected $guarded = [];
-    protected $with = ['lga', 'schoolType', 'schoolAdmissionCategory', 'schoolHead', 'schoolOwner'];
+    protected $with = ['lga', 'schoolType', 'schoolAdmissionCategory'];
 
 
     protected $casts = [
@@ -60,7 +60,8 @@ class School extends Model
 
     public function schoolAdmin()
     {
-        return $this->hasOne(Teacher::class, 'school_id')->where(['school_id' => $this->id, 'is_school_admin' => 'yes']);
+        return $this->hasOne(Teacher::class, 'school_id')->where(['is_school_admin' => 'yes'])
+            ->with('user');
     }
 
 

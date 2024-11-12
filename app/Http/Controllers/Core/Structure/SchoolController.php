@@ -1836,7 +1836,8 @@ class SchoolController extends Controller
             $spreadsheet = new Spreadsheet();
 
 
-            $schools = School::query();
+            $schools = School::with(['schoolOwner', 'schoolHead', 'schoolAdmin']);
+
 
             if ($request->user()->ministry_staff) {
                 switch ($request->user()->ministry_staff->ministry_staff_category) {
@@ -1882,14 +1883,14 @@ class SchoolController extends Controller
 
             $columns = [
                 'A' => 6,
-                'B' => 30,
-                'C' => 30,
-                'D' => 30,
-                'E' => 50,
-                'F' => 30,
-                'G' => 30,
-                'H' => 80,
-                'I' => 30,
+                'B' => 10,
+                'C' => 35,
+                'D' => 25,
+                'E' => 10,
+                'F' => 15,
+                'G' => 20,
+                'H' => 10,
+                'I' => 20,
                 'J' => 30,
                 'K' => 30,
                 'L' => 30,
@@ -1900,18 +1901,18 @@ class SchoolController extends Controller
                 $sheet->getColumnDimension($column)->setWidth($width);
             }
 
-            $sheet->getStyle('A1:M1')->applyFromArray(['font' => ['bold' => true]]);
+            $sheet->getStyle('A1:N1')->applyFromArray(['font' => ['bold' => true]]);
 
             $headers = [
                 'A1' => '#',
                 'B1' => 'School Code',
                 'C1' => 'School Name',
-                'D1' => 'School Type',
-                'E1' => 'School Category',
-                'F1' => 'School Adm. Category',
-                'G1' => 'School Email',
-                'H1' => 'School Phone',
-                'I1' => 'School Address',
+                'D1' => 'Type',
+                'E1' => 'Category',
+                'F1' => 'Adm. Category',
+                'G1' => 'Email',
+                'H1' => 'Phone',
+                'I1' => 'Address',
                 'J1' => 'LGA',
                 'K1' => 'Link',
                 'L1' => 'School Owner Information',
@@ -1921,6 +1922,7 @@ class SchoolController extends Controller
             foreach ($headers as $cell => $header) {
                 $sheet->setCellValue($cell, strtoupper($header));
             }
+            // dd($schools_data[0]['school_admin']);
 
             foreach ($schools_data as $key => $value) {
                 $row = $key + 2;
@@ -1954,7 +1956,7 @@ class SchoolController extends Controller
 
                 $sheet->setCellValue("L{$row}", $schoolOwnerInfo);
                 $sheet->setCellValue("M{$row}", $schoolHeadInfo);
-                $sheet->setCellValue("O{$row}", $schoolAdminInfo);
+                $sheet->setCellValue("N{$row}", $schoolAdminInfo);
                 $sheet->getStyle("L{$row}")->getAlignment()->setWrapText(true);
                 $sheet->getStyle("M{$row}")->getAlignment()->setWrapText(true);
                 $sheet->getStyle("N{$row}")->getAlignment()->setWrapText(true);

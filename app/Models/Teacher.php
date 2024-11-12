@@ -30,7 +30,7 @@ class Teacher extends Model
 
     protected $primaryKey = 'user_id';
 
-    protected $with = ['school', 'digitalContent', 'user'];
+    protected $with = ['school', 'digitalContent'];
 
     protected static $logUnguarded = true;
 
