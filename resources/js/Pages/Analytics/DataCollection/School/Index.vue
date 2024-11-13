@@ -125,31 +125,44 @@
                     <div class="col-md-6 col-12">
                       <div class="row">
                         <div class="col-md-7">
-                          <h5 class="font-weight-bold">PRINCIPAL</h5>
+                          <h5 class="font-weight-bold">
+                            {{
+                              SchoolDetails.school_type &&
+                              SchoolDetails.school_type.type &&
+                              SchoolDetails.school_type.id === 1
+                                ? "HEAD TEACHER"
+                                : "PRINCIPAL"
+                            }}
+                          </h5>
                         </div>
                         <div class="col-md-5"></div>
                       </div>
                       <div class="row">
-                        <div class="col-md-7" v-if="appointment != null">
-                          <span class="font-weight-bold">Name:</span
-                          ><a href="#"
-                            ><span
-                              class="font-weight-bold mb-4"
-                              @click="visitProfile(appointment.user)"
+                        <div
+                          class="col-md-7 appointment-wrapper mb-3"
+                          v-if="appointment != null"
+                        >
+                          <p class="m-0">
+                            <span class="font-weight-bold">Name:</span
+                            ><a href="#"
+                              ><span
+                                class="font-weight-bold mb-4"
+                                @click="visitProfile(appointment.user)"
+                              >
+                                {{
+                                  appointment.user && appointment.user.fname
+                                    ? appointment.user.fname
+                                    : "-"
+                                }}&nbsp;&nbsp;
+                                {{
+                                  appointment.user && appointment.user.lname
+                                    ? appointment.user.lname
+                                    : "-"
+                                }}</span
+                              ></a
                             >
-                              {{
-                                appointment.user && appointment.user.fname
-                                  ? appointment.user.fname
-                                  : "-"
-                              }}&nbsp;&nbsp;
-                              {{
-                                appointment.user && appointment.user.lname
-                                  ? appointment.user.lname
-                                  : "-"
-                              }}</span
-                            ></a
-                          >
-                          <p class="mb-3 mt-3">
+                          </p>
+                          <p class="m-0">
                             <span class="font-weight-bold">Phone No:</span>
                             {{
                               appointment.user && appointment.user.phone
@@ -157,7 +170,7 @@
                                 : "-"
                             }}
                           </p>
-                          <p>
+                          <p class="m-0">
                             <span class="font-weight-bold">Email Address:</span>
                             {{
                               appointment.user && appointment.user.email
@@ -170,7 +183,13 @@
                           <div
                             class="col-md-12 col-12 badge badge-dark text-center p-3"
                           >
-                            Principal not appointed.
+                            {{
+                              SchoolDetails.school_type &&
+                              SchoolDetails.school_type.type &&
+                              SchoolDetails.school_type.id === 1
+                                ? "Head Teacher Not Appointed."
+                                : "Principal Not Appointed."
+                            }}
                           </div>
                         </div>
                         <div class="col-md-5 text-center">
@@ -194,31 +213,39 @@
                         v-if="SchoolDetails.school_category == 'private'"
                       >
                         <div class="col-md-7">
-                          <h5 class="font-weight-bold">SCHOOL HEAD</h5>
+                          <h5 class="font-weight-bold">SCHOOL OWNER</h5>
                         </div>
                         <div class="col-md-5"></div>
                       </div>
-                      <div class="row">
-                        <div class="col-md-7" v-if="school_owner != null">
-                          <span class="font-weight-bold">Name:</span
-                          ><a href="#"
-                            ><span
-                              class="font-weight-bold mb-4"
-                              @click="visitProfile(school_owner.user)"
+                      <div
+                        class="row"
+                        v-if="SchoolDetails.school_category == 'private'"
+                      >
+                        <div
+                          class="col-md-7 appointment-wrapper mb-3"
+                          v-if="school_owner != null"
+                        >
+                          <p class="m-0">
+                            <span class="font-weight-bold">Name:</span
+                            ><a href="#"
+                              ><span
+                                class="font-weight-bold mb-4"
+                                @click="visitProfile(school_owner.user)"
+                              >
+                                {{
+                                  school_owner.user && school_owner.user.fname
+                                    ? school_owner.user.fname
+                                    : "-"
+                                }}&nbsp;&nbsp;
+                                {{
+                                  school_owner.user && school_owner.user.lname
+                                    ? school_owner.user.lname
+                                    : "-"
+                                }}</span
+                              ></a
                             >
-                              {{
-                                school_owner.user && school_owner.user.fname
-                                  ? school_owner.user.fname
-                                  : "-"
-                              }}&nbsp;&nbsp;
-                              {{
-                                school_owner.user && school_owner.user.lname
-                                  ? school_owner.user.lname
-                                  : "-"
-                              }}</span
-                            ></a
-                          >
-                          <p class="mb-3 mt-3">
+                          </p>
+                          <p class="m-0">
                             <span class="font-weight-bold">Phone No:</span>
                             {{
                               school_owner.user && school_owner.user.phone
@@ -226,7 +253,7 @@
                                 : "-"
                             }}
                           </p>
-                          <p>
+                          <p class="m-0">
                             <span class="font-weight-bold">Email Address:</span>
                             {{
                               school_owner.user && school_owner.user.email
@@ -239,7 +266,7 @@
                           <div
                             class="col-md-12 col-12 badge badge-dark text-center p-3"
                           >
-                            Principal not appointed.
+                            School Owner Not Set
                           </div>
                         </div>
                       </div>
@@ -1571,6 +1598,9 @@ export default {
 </script>
   
 <style scoped>
+.appointment-wrapper p {
+  line-height: 1.7;
+}
 .text-info {
   color: #023cc1 !important;
 }
