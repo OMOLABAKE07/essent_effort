@@ -59,7 +59,7 @@
               <input
                 type="number"
                 class="form-control"
-                v-model="form.total_no_of_teacher"
+                v-model="form.total_no_of_teachers"
                 disabled
               />
             </div>
@@ -347,7 +347,6 @@
               </b>
               <input
                 type="file"
-                multiple
                 accept="image/*"
                 ref="facilityImages"
                 @change="onChange5"
@@ -459,11 +458,10 @@
               <p>You are require to upload the 4 School View Image(s) Only</p>
               <b>
                 Choose Your Files
-                <small class="text-danger">(select multiple)</small>
+                <small class="text-danger">(select )</small>
               </b>
               <input
                 type="file"
-                multiple
                 accept="image/*"
                 ref="schoolViewsImages"
                 @change="onChange3"
@@ -523,7 +521,6 @@
               </b>
               <input
                 type="file"
-                multiple
                 accept="image/*"
                 ref="clubVoluntaryImages"
                 @change="onChange4"
@@ -1170,7 +1167,7 @@ export default {
       formData.append("school_id", this.form.school_id);
       formData.append("school_code", this.form.school_code);
       formData.append("year_founded", this.form.year_founded);
-      formData.append("total_no_of_teacher", this.form.total_no_of_teacher);
+      formData.append("total_no_of_teacher", this.form.total_no_of_teachers);
       formData.append("principal_incharge", this.form.principal_incharge);
       formData.append("school_mission", this.form.school_mission);
       formData.append("school_vision", this.form.school_vision);

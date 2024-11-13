@@ -169,7 +169,7 @@ class FlagShipController extends Controller
 				'extra_curricular_focus',
 				'year_founded',
 				'principal_incharge',
-				'total_no_of_teacher',
+				'total_no_of_teachers',
 			]);
 
 			if ($request->hasFile('hostel_facilities_images') && !is_string($request->input('hostel_facilities_images'))) {
