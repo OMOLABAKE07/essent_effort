@@ -37,8 +37,33 @@
               />
             </div>
           </div>
+          <div class="col-md-4 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Sch. Phone No.</span>
+              </div>
+              <input
+                type="number"
+                class="form-control"
+                v-model="form.school_phone"
+              />
+            </div>
+          </div>
+          <div class="col-md-4 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Sch. Email</span>
+              </div>
+              <input
+                type="text"
+                class="form-control"
+                v-model="form.school_email"
+              />
+            </div>
+          </div>
+          <div class="col-md-4 mb-3"></div>
 
-          <div class="col-md-5 mb-3">
+          <div class="col-md-4 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
                 <span class="input-group-text">Principal In Charge</span>
@@ -51,7 +76,7 @@
               />
             </div>
           </div>
-          <div class="col-md-3 mb-3">
+          <div class="col-md-4 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
                 <span class="input-group-text">Total No. Teacher</span>
@@ -64,7 +89,7 @@
               />
             </div>
           </div>
-          <div class="col-md-3 mb-3">
+          <div class="col-md-4 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
                 <span class="input-group-text">Total No. Student(s)</span>
@@ -91,6 +116,7 @@
               />
             </div>
           </div>
+
           <div class="col-md-3 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -104,6 +130,7 @@
               />
             </div>
           </div>
+
           <div class="col-md-3 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -116,14 +143,17 @@
               />
             </div>
           </div>
+
           <div class="col-md-6 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
                 <span class="input-group-text">Address</span>
               </div>
-              <textarea v-model="form.address" class="form-control"> </textarea>
+              <textarea v-model="form.school_address" class="form-control">
+              </textarea>
             </div>
           </div>
+
           <div class="col-md-6 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -133,6 +163,7 @@
               </textarea>
             </div>
           </div>
+
           <div class="col-md-6 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -142,6 +173,7 @@
               </textarea>
             </div>
           </div>
+
           <div class="col-md-6 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -151,6 +183,7 @@
               </textarea>
             </div>
           </div>
+
           <div class="col-md-6 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -163,6 +196,7 @@
               </textarea>
             </div>
           </div>
+
           <div class="col-md-6 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -172,6 +206,7 @@
               </textarea>
             </div>
           </div>
+
           <div class="col-md-6 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -181,6 +216,7 @@
               </textarea>
             </div>
           </div>
+
           <div class="col-md-6 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -193,6 +229,7 @@
               </textarea>
             </div>
           </div>
+
           <div class="col-md-6 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -205,6 +242,7 @@
               </textarea>
             </div>
           </div>
+
           <div class="col-md-12 mb-3">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -226,7 +264,7 @@
               <p>You are require to upload the school frontView</p>
               <b>
                 Choose Your Files
-                <small class="text-danger">(select multiple)</small>
+                <small class="text-danger">(select file)</small>
               </b>
               <input
                 type="file"
@@ -240,6 +278,7 @@
               </button> -->
             </div>
           </div>
+
           <div
             class="col-md-3 mb-3"
             v-for="(picture, index) in imagesArray6"
@@ -343,7 +382,7 @@
               <p>You are require to upload the 4 Facilities Images Only</p>
               <b>
                 Choose Your Files
-                <small class="text-danger">(select multiple)</small>
+                <small class="text-danger">(select file)</small>
               </b>
               <input
                 type="file"
@@ -402,7 +441,7 @@
               <p>You are require to upload the 4 Learners Image Only</p>
               <b>
                 Choose Your Files
-                <small class="text-danger">(select multiple)</small>
+                <small class="text-danger">(select file)</small>
               </b>
               <input
                 type="file"
@@ -517,7 +556,7 @@
               </p>
               <b>
                 Choose Your Files
-                <small class="text-danger">(select multiple)</small>
+                <small class="text-danger">(select file)</small>
               </b>
               <input
                 type="file"
@@ -1163,7 +1202,7 @@ export default {
       );
 
       formData.append("school_name", this.form.school_name);
-      formData.append("school_address", this.form.address);
+      formData.append("school_address", this.form.school_address);
       formData.append("school_id", this.form.school_id);
       formData.append("school_code", this.form.school_code);
       formData.append("year_founded", this.form.year_founded);
@@ -1180,6 +1219,8 @@ export default {
         "recent_accomplishments",
         this.form.recent_accomplishments
       );
+      formData.append("school_phone", this.form.school_phone);
+      formData.append("school_email", this.form.school_email);
       formData.append("developmental_plan", this.form.developmental_plan);
       formData.append("safety_and_security", this.form.safety_and_security);
       formData.append(

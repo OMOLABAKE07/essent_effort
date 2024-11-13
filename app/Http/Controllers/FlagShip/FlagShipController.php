@@ -81,13 +81,16 @@ class FlagShipController extends Controller
 					'schools.id as school_id',
 					'schools.school_name as school_name',
 					'schools.school_code as school_code',
-					'schools.school_email as school_email',
-					'schools.school_phone as school_phone',
+					// 'schools.school_email as school_email',
+					// 'schools.school_phone as school_phone',
 					'schools.school_category as school_category',
 					'schools.school_logo as school_logo',
 					'schools.address',
 					'flagship_schools.year_founded',
+					'flagship_schools.school_email as school_email',
+					'flagship_schools.school_phone as school_phone',
 					'flagship_schools.school_mission',
+					'flagship_schools.school_address',
 					'flagship_schools.school_vision',
 					'flagship_schools.brief_history',
 					'flagship_schools.school_capacity',
@@ -133,6 +136,26 @@ class FlagShipController extends Controller
 			return response()->json(['status' => false, 'error' => $th->getMessage()], 500);
 		}
 	}
+	public function uploadAvatar($originalImage, $path, $name, $custum_resize = null)
+	{
+		$destination = storage_path('app/public/' . $path);
+
+		if (!File::isDirectory($destination)) {
+			File::makeDirectory($destination, 0777, true, true);
+		}
+
+		$thumbnailImage = Image::make($originalImage);
+
+		if ($custum_resize !== null) {
+			$thumbnailImage->resize($custum_resize['width'], $custum_resize['height']);
+		}
+
+		$thumbnailImage->save($destination . $name . '.png', 100, 'png');
+
+		// Return the asset URL.
+		return asset('storage/' . $path . $thumbnailImage->basename);
+	}
+
 
 
 	public function submitData(Request $request)
@@ -169,7 +192,9 @@ class FlagShipController extends Controller
 				'extra_curricular_focus',
 				'year_founded',
 				'principal_incharge',
-				'total_no_of_teachers',
+				'total_no_of_teacher',
+				'school_phone',
+				'school_email'
 			]);
 
 			if ($request->hasFile('hostel_facilities_images') && !is_string($request->input('hostel_facilities_images'))) {
@@ -180,7 +205,7 @@ class FlagShipController extends Controller
 
 				foreach ($files as $key => $file) {
 					$idx = $arrIndex[$key];
-					$convert_json[$idx] = uploadAvater($file, "flagship/{$request->school_code}/", "hostel_facility_" . ($idx + 1), true);
+					$convert_json[$idx] = $this->uploadAvatar($file, "flagship/{$request->school_code}/", "hostel_facility_" . ($idx + 1));
 				}
 
 				$hostelFacilitiesImages = $convert_json;
@@ -194,7 +219,7 @@ class FlagShipController extends Controller
 
 				foreach ($files as $key => $file) {
 					$idx = $arrIndex[$key];
-					$convert_json[$idx] = uploadAvater($file, "flagship/{$request->school_code}/", "facility_" . ($idx + 1), true);
+					$convert_json[$idx] = $this->uploadAvatar($file, "flagship/{$request->school_code}/", "facility_" . ($idx + 1));
 				}
 
 				$facilityImages = $convert_json;
@@ -208,7 +233,7 @@ class FlagShipController extends Controller
 
 				foreach ($files as $key => $file) {
 					$idx = $arrIndex[$key];
-					$convert_json[$idx] = uploadAvater($file, "flagship/{$request->school_code}/", "front_view_" . ($idx + 1), true);
+					$convert_json[$idx] = $this->uploadAvatar($file, "flagship/{$request->school_code}/", "front_view_" . ($idx + 1));
 				}
 
 				$frontViews = $convert_json;
@@ -222,7 +247,7 @@ class FlagShipController extends Controller
 
 				foreach ($files as $key => $file) {
 					$idx = $arrIndex[$key];
-					$convert_json[$idx] = uploadAvater($file, "flagship/{$request->school_code}/", "learner_" . ($idx + 1), true);
+					$convert_json[$idx] = $this->uploadAvatar($file, "flagship/{$request->school_code}/", "learner_" . ($idx + 1));
 				}
 
 				$learnersImages = $convert_json;
@@ -236,7 +261,7 @@ class FlagShipController extends Controller
 
 				foreach ($files as $key => $file) {
 					$idx = $arrIndex[$key];
-					$convert_json[$idx] = uploadAvater($file, "flagship/{$request->school_code}/", "school_view_" . ($idx + 1), true);
+					$convert_json[$idx] = $this->uploadAvatar($file, "flagship/{$request->school_code}/", "school_view_" . ($idx + 1));
 				}
 
 				$schoolViewsImages = $convert_json;
@@ -250,7 +275,7 @@ class FlagShipController extends Controller
 
 				foreach ($files as $key => $file) {
 					$idx = $arrIndex[$key];
-					$convert_json[$idx] = uploadAvater($file, "flagship/{$request->school_code}/", "club_voluntary_" . ($idx + 1), true);
+					$convert_json[$idx] = $this->uploadAvatar($file, "flagship/{$request->school_code}/", "club_voluntary_" . ($idx + 1));
 				}
 
 				$clubVoluntaryImages = $convert_json;
@@ -275,6 +300,7 @@ class FlagShipController extends Controller
 			return response()->json(['status' => false, 'message' => $th->getMessage()], 500);
 		}
 	}
+
 
 	public function make_enquiry(Request $request)
 	{
@@ -692,11 +718,14 @@ class FlagShipController extends Controller
 					'schools.id as school_id',
 					'schools.school_name as school_name',
 					'schools.school_code as school_code',
-					'schools.school_email as school_email',
-					'schools.school_phone as school_phone',
+					// 'schools.school_email as school_email',
+					// 'schools.school_phone as school_phone',
 					'schools.school_category as school_category',
 					'schools.school_logo as school_logo',
 					'schools.address',
+					'flagship_schools.school_email',
+					'flagship_schools.school_phone',
+					'flagship_schools.school_address',
 					'flagship_schools.year_founded',
 					'flagship_schools.school_mission',
 					'flagship_schools.school_vision',
@@ -737,7 +766,7 @@ class FlagShipController extends Controller
 
 
 			foreach ($total_students_data as $school) {
-				$total_no_of_teachers += $school->total_no_of_teacher;
+				$total_no_of_teachers += $school->total_no_of_teachers;
 				$total_students += $school->total_no_of_students;
 				$total_male += $school->total_no_of_male;
 				$total_female += $school->total_no_of_female;
@@ -756,8 +785,10 @@ class FlagShipController extends Controller
 			$total_flag_ship_female_learners = $total_female;
 			$gallery = $result;
 			$banners = json_decode($school->school_views_images, true) ?? [];
+			$front_view = json_decode($school->front_view_images, true) ?? [];
 
-			return view('FlagShip.school', compact(['total_students_data', 'banners', 'gallery', 'total_flagship_schools', 'total_flag_ship_teachers', 'total_flag_ship_students', 'total_flag_ship_male_learners', 'total_flag_ship_female_learners']));
+
+			return view('FlagShip.school', compact(['front_view', 'total_students_data', 'banners', 'gallery', 'total_flagship_schools', 'total_flag_ship_teachers', 'total_flag_ship_students', 'total_flag_ship_male_learners', 'total_flag_ship_female_learners']));
 		} catch (\Throwable $th) {
 			return $th->getMessage();
 		}
@@ -837,11 +868,13 @@ class FlagShipController extends Controller
 					'schools.id as school_id',
 					'schools.school_name as school_name',
 					'schools.school_code as school_code',
-					'schools.school_email as school_email',
-					'schools.school_phone as school_phone',
+					// 'schools.school_email as school_email',
+					// 'schools.school_phone as school_phone',
 					'schools.school_category as school_category',
 					'schools.school_logo as school_logo',
 					'schools.address',
+					'flagship_schools.school_email as school_email',
+					'flagship_schools.school_phone as school_phone',
 					'flagship_schools.year_founded',
 					'flagship_schools.school_mission',
 					'flagship_schools.school_vision',
