@@ -94,7 +94,7 @@
                         </div>
                     </div>
                     <div class="col-md-6 text-center order-1 order-md-2">
-                        <img src="{{$total_students_data[0]['school_logo']}}" alt="" class="iganmode-image">
+                        <img src="{{$front_view[0]}}" alt="School Front View" class="iganmode-image">
                         <div class="found-date-holder mt-2">
                             <h5 class="found-date text-center pt-2">{{$total_students_data[0]['year_founded']}}</h5>
                         </div>
@@ -185,9 +185,9 @@
                         <h4 class="enrol-interest mt-md-5 mt-3 py-md-4 py-2">Interested in Enrolling :</h4>
                         <p class="vission-texts mt-md-5 pt-md-2"> Click the link below to see if the addmission is open
                         </p>
-                        <a class="mt-md-5 pt-md-2"> www.ogsera.gov.ng/screeningtest </a>
+                        <a class="mt-md-5 pt-md-2 text-sm" href="https://ogsera.ogunstate.gov.ng/learners_enrollment/screening_test/client">ogsera.ogunstate.gov.ng/screening_test</a>
                         <p class="contact text-center py-md-4"> or contact </p>
-                        <p class="phone text-center"> 07033194161 </p>
+                        <p class="phone text-center"> {{$total_students_data[0]['school_phone']}} </p>
                     </div>
                 </div>
             </div>
