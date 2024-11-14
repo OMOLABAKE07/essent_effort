@@ -76,19 +76,17 @@
                         <h6 class="mt-md-3 sch-add">{{$total_students_data[0]['school_address']}} <i
                                 class="fa fa-location-dot text-success fs-1"></i>
                         </h6>
-                        <div class="peach-hold peach-holder mt-md-3 pt-lg-0 pt-2">
-                            <div class="d-flex flex-wrap align-items-center justify-content-center mx-md-auto">
-                                <div class="flex-grow-1 peach-content mr-lg-5">
+                        <div class="peach-hold peach-holder py-md-2 py-2">
+                            <div class="row align-items-center justify-content-center ">
+                                <div class="col-md-4 col-4 first-content">
                                     <h6 class="text-center"> Male Learners</h6>
                                     <h4 class="text-center">{{$total_flag_ship_male_learners}}</h4>
                                 </div>
-                                <div class="vertical-line mx-2"></div>
-                                <div class="flex-grow-1 peach-content mx-lg-5">
+                                <div class="col-md-4 col-4 ">
                                     <h6 class="text-center">Female Learners</h6>
                                     <h4 class="text-center">{{$total_flag_ship_female_learners}}</h4>
                                 </div>
-                                <div class="vertical-line mx-2 d-none d-lg-inline"></div>
-                                <div class="flex-grow-1 peach-content m-lg-4">
+                                <div class="col-md-4 col-4 second-content">
                                     <h6 class="text-center">No of Teachers</h6>
                                     <h4 class="text-center">{{$total_flag_ship_teachers}}</h4>
                                 </div>
@@ -96,7 +94,7 @@
                         </div>
                     </div>
                     <div class="col-md-6 text-center order-1 order-md-2">
-                        <img src="{{$total_students_data[0]['school_logo']}}" alt="" class="iganmode-image">
+                        <img src="{{$front_view[0]}}" alt="School Front View" class="iganmode-image">
                         <div class="found-date-holder mt-2">
                             <h5 class="found-date text-center pt-2">{{$total_students_data[0]['year_founded']}}</h5>
                         </div>
@@ -187,9 +185,9 @@
                         <h4 class="enrol-interest mt-md-5 mt-3 py-md-4 py-2">Interested in Enrolling :</h4>
                         <p class="vission-texts mt-md-5 pt-md-2"> Click the link below to see if the addmission is open
                         </p>
-                        <a class="mt-md-5 pt-md-2"> www.ogsera.gov.ng/screeningtest </a>
+                        <a class="mt-md-5 pt-md-2 text-sm" href="https://ogsera.ogunstate.gov.ng/learners_enrollment/screening_test/client">ogsera.ogunstate.gov.ng/screening_test</a>
                         <p class="contact text-center py-md-4"> or contact </p>
-                        <p class="phone text-center"> 07033194161 </p>
+                        <p class="phone text-center"> {{$total_students_data[0]['school_phone']}} </p>
                     </div>
                 </div>
             </div>

@@ -42,13 +42,26 @@
 
 .peach-holder {
     width: 100%;
-    height: 35%;
+    /* height: 35%; */
     background: #F8EEC6;
     position: relative;
     border-radius: 9.75px;
     overflow: hidden;
-    display: flex;
+    /* display: flex; */
 
+}
+.first-content{
+	border-right: 1px solid #918c8c;
+	height: auto;
+	/* margin: 0 10px; */
+	width: 1px;
+}
+
+.second-content {
+	border-left: 1px solid #918c8c;
+	height: auto;
+	/* margin: 0 10px; */
+	width: 1px;
 }
 .skul-name h1{
 	color: black;
