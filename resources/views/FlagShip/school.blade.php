@@ -93,7 +93,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6 text-center order-1 order-md-2">
+                    <div class="col-md-6 text-center order-1 order-md-2 mt-5">
                         <img src="{{$front_view[0]}}" alt="School Front View" class="iganmode-image">
                         <div class="found-date-holder mt-2">
                             <h5 class="found-date text-center pt-2">{{$total_students_data[0]['year_founded']}}</h5>
