@@ -32,7 +32,7 @@
             <a class="navbar-brand mr-auto" href="/flagship">
                 <img src="/assets/web_assets/img/flagship_img/OGSERA-LOGO.png" alt="State-Logo" class="navbar-logo" />
             </a>
-            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+            <button class="navbar-toggler d-lg-none d-sm-block" type="button" data-toggle="collapse" data-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse ml-md-2 ml-md-0" id="navbarNav">
@@ -68,22 +68,20 @@
                     <div class="row">
                         <div class="col-md-6 order-sm-2 order-md-1">
                             <h1  class="flag-head">Ogun State Flagship Schools</h1>
-                            <h6 class="mt-md-3 elevate">Elevating Education Standard, Nuturing Talented Learners</h6>
-                            <div class="peach-hold mt-md-3 pt-lg-0 pt-2">
-                                <div class="d-flex flex-wrap align-items-center justify-content-center mx-md-auto">
-                                    <div class="flex-grow-1 peach-content mr-lg-5">
+                            <h6 class="mt-md-3 elevate">Elevating Education Standard, Nurturing Talented Learners</h6>
+                            <div class="peach-hold py-md-4 py-2">
+                                <div class="row align-items-center justify-content-center">
+                                    <div class="col-md-4 col-4 peach-content first-content">
                                         <h6 class="text-center"> Flagship Schools</h6>
                                         <h4 class="text-center">@{{
                                            analytics?.total_flagship_schools?.toLocaleString() || 0}}</h4>
                                     </div>
-                                    <div class="vertical-line mx-2"></div>
-                                    <div class="flex-grow-1 peach-content mx-lg-5">
+                                    <div class="col-md-4 col-4 peach-content">
                                         <h6 class="text-center"> No of Male Learners</h6>
                                         <h4 class="text-center">@{{
                                              analytics?.total_flag_ship_male_learners?.toLocaleString() || 0}}</h4>
                                     </div>
-                                    <div class="vertical-line mx-2 d-none d-lg-inline"></div>
-                                    <div class="flex-grow-1 peach-content m-lg-4">
+									<div class="col-md-4 col-4 peach-content second-content">
                                         <h6 class="text-center">No of Female Learners</h6>
                                         <h4 class="text-center">@{{ analytics?.total_flag_ship_female_learners?.toLocaleString() || 0 }}
                                         </h4>
@@ -222,8 +220,8 @@
         <section>
             <div class="customized-wrapper mt-3 mt-md-0">
                 <div class="row">
-                    <div class="col-md-4 col-12">
-                        <div class="card border-0 admission-card px-md-3 mb-2">
+                    <div class="col-md-4 col-lg-4 col-12">
+                        <div class="card border-0 admission-card  mb-2">
                             <img src="/assets/web_assets/img/flagship_img/admission-img.png" alt="">
                             <div class="text-position">
                                 <h3 class="mt-md-3 bold-heading font-weight-bolder">
@@ -237,8 +235,8 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-4 col-12">
-                        <div class="card border-0 admission-card px-md-3 mb-2">
+                    <div class="col-md-4 col-lg-4 col-12">
+                        <div class="card border-0 admission-card  mb-2">
                             <img src="/assets/web_assets/img/flagship_img/st-teach.png" alt="">
                             <div class="text-position">
                                 <h3 class="mt-md-3 bold-heading font-weight-bolder">
@@ -252,8 +250,8 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-4 col-12">
-                        <div class="card border-0 admission-card px-md-3 mb-2">
+                    <div class="col-md-4 col-lg-4 col-12">
+                        <div class="card border-0 admission-card  mb-2">
                             <img src="/assets/web_assets/img/flagship_img/safe.png" alt="">
                             <div class="text-position">
                                 <h3 class="mt-md-3 bold-heading font-weight-bolder">
