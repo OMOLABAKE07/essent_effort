@@ -693,7 +693,7 @@
                 <th>Fullname</th>
                 <th>
                   {{
-                    details.lname + " " + details.fname + " " + details.lname
+                    details.lname + " " + details.fname + " " + details.mname
                   }}
                 </th>
               </tr>
