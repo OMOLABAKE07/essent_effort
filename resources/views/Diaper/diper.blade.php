@@ -285,7 +285,7 @@
                                         school in Ogun State today, on my phone, I can put up the details of that learner and view their previous performances, including their current performances.
                                     </p> <br>
                                     <p>
-                                        (Prince Dapo Abiodun, CON) <br>
+                                        PRINCE DAPO ABIODUN <small>(CON)</small> <br>
                                         Executive Governor of Ogun State
                                     </p>
                                 </div>
