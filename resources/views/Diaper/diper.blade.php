@@ -150,6 +150,7 @@
                         <div class="col-md-9 impact px-3 " style="padding: 0; text-align: left;">
                             <h5 class="pt-2 g" style="font-size: 16px; line-height: 24px;">The six components informing <br class="d-none d-md-block d-lg-block">
                                 the direction of the revitalisation projects</h5>
+
                         </div>
                         <div class="col-md-3 p-0">
                             <img style="height: 64px; width: 100%;" class="img-fluid d-none d-md-block d-lg-block" src="assets/web_assets/img/diaper_img/img.png" alt="Side img ....">
