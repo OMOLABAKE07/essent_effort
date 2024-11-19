@@ -153,6 +153,7 @@
 
                         </div>
                         <div class="col-md-3 p-0">
+
                             <img style="height: 64px; width: 100%;" class="img-fluid d-none d-md-block d-lg-block" src="assets/web_assets/img/diaper_img/img.png" alt="Side img ....">
                         </div>
                     </div>
