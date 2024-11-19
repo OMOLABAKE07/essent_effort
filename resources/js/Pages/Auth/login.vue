@@ -680,7 +680,7 @@
       id="view-student"
       size="lg"
       hide-footer
-      :title="'View Student Details (' + form.learners_id + ')'"
+      :title="'View  Student Details (' + form.learners_id + ')'"
     >
       <div v-if="details">
         <div class="row">
@@ -693,7 +693,7 @@
                 <th>Fullname</th>
                 <th>
                   {{
-                    details.lname + " " + details.fname + " " + details.lname
+                    details.lname + " " + details.fname + " " + details.mname
                   }}
                 </th>
               </tr>
