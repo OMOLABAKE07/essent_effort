@@ -221,6 +221,7 @@ Route::get('/non_teaching_staff_posting_letter', function () {
     // return view('commission');
 });
 
+Route::get('/states/lgas/{id}', [StatesController::class, 'state_lgas'])->name('lgas');
 
 Route::get('/process_promotion', [HomeController::class, 'process_promotion']);
 
