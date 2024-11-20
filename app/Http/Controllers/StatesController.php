@@ -56,6 +56,16 @@ class StatesController extends Controller
         return StateLga::where('state_id', $id)->with('state')->get();
     }
 
+    public function state_lgas(Request $request, $id)
+    {
+        if (!$id) {
+            return StateLga::all();
+        }
+        return StateLga::where('state_id', $id)->with('state')->get();
+    }
+
+    
+
 
     public function fetchPrimarySchool(Request $request, $lgaid)
     {
