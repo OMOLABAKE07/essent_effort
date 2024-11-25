@@ -5,7 +5,12 @@
       spinner="line-scale"
       color="var(--primary)"
     />
-    <form action="" method="post" @submit.prevent="updateSchool" v-if="has_permission('core.structure.school.update')">
+    <form
+      action=""
+      method="post"
+      @submit.prevent="updateSchool"
+      v-if="has_permission('core.structure.school.update')"
+    >
       <div class="row" v-if="form_visibity">
         <div class="col-md-6 mb-3">
           <div class="input-group">
@@ -46,32 +51,48 @@
           </div>
         </div>
         <div class="col-md-6 mb-3">
-            <div class="input-group">
-              <div class="input-group-prepend">
-                <span class="input-group-text">School Type</span>
-              </div>
-              <select
-                class="form-control custom-select"
-                v-model="form.school_type_id"
-                :disabled="disable_form"
+          <div class="input-group">
+            <div class="input-group-prepend">
+              <span class="input-group-text">School Type</span>
+            </div>
+            <select
+              class="form-control custom-select"
+              v-model="form.school_type_id"
+              :disabled="disable_form"
+            >
+              <option value="">-- choose --</option>
+              <option
+                :value="sch_type.id"
+                v-for="sch_type in school_type"
+                :key="sch_type.id"
               >
-                <option value="">-- choose --</option>
-                <option :value="sch_type.id" v-for="sch_type in school_type" :key="sch_type.id">{{ sch_type.type }}</option>
-              </select>
-            </div>
+                {{ sch_type.type }}
+              </option>
+            </select>
           </div>
+        </div>
         <div class="col-md-6 mb-3">
-            <div class="input-group">
-              <div class="input-group-prepend">
-                <span class="input-group-text">School Admission Type</span>
-              </div>
-              <select class="form-control custom-select" v-model="form.school_admission_category_id" :disabled="disable_form">
-                <option value="">-- choose --</option>
-                <option :value="sch_cat.id" v-for="sch_cat in school_adm_cat" :key="sch_cat.id">{{ sch_cat.school_category }}</option>
-              </select>
+          <div class="input-group">
+            <div class="input-group-prepend">
+              <span class="input-group-text">School Admission Type</span>
             </div>
+            <select
+              class="form-control custom-select"
+              v-model="form.school_admission_category_id"
+              :disabled="disable_form"
+            >
+              <option value="">-- choose --</option>
+              <option
+                :value="sch_cat.id"
+                v-for="sch_cat in school_adm_cat"
+                :key="sch_cat.id"
+              >
+                {{ sch_cat.school_category }}
+              </option>
+            </select>
           </div>
-        
+        </div>
+
         <div class="col-md-6 mb-3">
           <div class="input-group">
             <div class="input-group-prepend">
@@ -97,7 +118,11 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Status</span>
             </div>
-            <select class="form-control custom-select" v-model="form.status" :disabled="disable_form">
+            <select
+              class="form-control custom-select"
+              v-model="form.status"
+              :disabled="disable_form"
+            >
               <option value="">-- choose --</option>
               <option :value="'active'">Active</option>
               <option :value="'inactive'">Inactive</option>
@@ -117,11 +142,12 @@
             >
               <option value="">-- choose --</option>
               <option value="public">Public</option>
-              <option value="private">Private</option>
+              <option value="aprivate">A.Private</option>
+              <option value="uprivate">U.Private</option>
             </select>
           </div>
         </div>
-         <!-- <div class="col-md-12 mb-3" v-if="form.school_category=='private'">
+        <!-- <div class="col-md-12 mb-3" v-if="form.school_category=='private'">
             <div class="input-group">
               <div class="input-group-prepend">
                 <span class="input-group-text">School Abbreviation</span>
@@ -147,7 +173,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Is Model ?</span>
             </div>
-              <select
+            <select
               class="form-control custom-select"
               v-model="form.is_model"
               :disabled="disable_form"
@@ -163,7 +189,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Is Flagship ?</span>
             </div>
-              <select
+            <select
               class="form-control custom-select"
               v-model="form.is_special"
               :disabled="disable_form"
@@ -175,57 +201,89 @@
           </div>
         </div>
         <!-- <div class="divider border"></div> -->
-        
-          <div class="col-md-6 mt-3">
-              <div class="input-group">
-                  <div class="input-group-prepend">
-                      <span class="input-group-text">Ward</span>
-                  </div>
-                  <input type="text" class="form-control" v-model="form.wards" placeholder="5" required />
-              </div>
+
+        <div class="col-md-6 mt-3">
+          <div class="input-group">
+            <div class="input-group-prepend">
+              <span class="input-group-text">Ward</span>
+            </div>
+            <input
+              type="text"
+              class="form-control"
+              v-model="form.wards"
+              placeholder="5"
+              required
+            />
           </div>
-          <div class="col-md-6 mt-3">
-              <div class="input-group">
-                  <div class="input-group-prepend">
-                      <span class="input-group-text">School Location</span>
-                  </div>
-                  <select name="" v-model="form.school_location" class="form-control" required>
-                      <option value="">Choose Location</option>
-                      <option value="rural">Rural</option>
-                      <option value="urban">Urban</option>
-                  </select>
-              </div>
+        </div>
+        <div class="col-md-6 mt-3">
+          <div class="input-group">
+            <div class="input-group-prepend">
+              <span class="input-group-text">School Location</span>
+            </div>
+            <select
+              name=""
+              v-model="form.school_location"
+              class="form-control"
+              required
+            >
+              <option value="">Choose Location</option>
+              <option value="rural">Rural</option>
+              <option value="urban">Urban</option>
+            </select>
           </div>
-          <div class="col-md-6 mt-3">
-              <div class="input-group">
-                  <div class="input-group-prepend">
-                      <span class="input-group-text">Latitude</span>
-                  </div>
-                  <input type="text" class="form-control" v-model="form.latitude" placeholder="81.90454" id="lat" required />
-              </div>
+        </div>
+        <div class="col-md-6 mt-3">
+          <div class="input-group">
+            <div class="input-group-prepend">
+              <span class="input-group-text">Latitude</span>
+            </div>
+            <input
+              type="text"
+              class="form-control"
+              v-model="form.latitude"
+              placeholder="81.90454"
+              id="lat"
+              required
+            />
           </div>
-          <div class="col-md-6 mt-3">
-              <div class="input-group">
-                  <div class="input-group-prepend">
-                      <span class="input-group-text">Longitude</span>
-                  </div>
-                  <input type="text" class="form-control" v-model="form.longitude" placeholder="74.90454" id="lng" required />
-              </div>
+        </div>
+        <div class="col-md-6 mt-3">
+          <div class="input-group">
+            <div class="input-group-prepend">
+              <span class="input-group-text">Longitude</span>
+            </div>
+            <input
+              type="text"
+              class="form-control"
+              v-model="form.longitude"
+              placeholder="74.90454"
+              id="lng"
+              required
+            />
           </div>
-           <div class="col-md-12 mt-3">
-              <div class="alert alert-info">
-                  <div class="row">
-                      <div class="col-md-10">
-                        This button automatically helps to generate Longitude and Latitude of your SCHOOL LOCATION.
-                        Please ensure you are in the SCHOOL PREMISE before using this button otherwise CANCEL and do it later.
-                      </div>
-                      <div class="col-md-2">
-                            <button class="btn btn-secondary" type="button" @click="geolocate">Get Position</button>
-                      </div>
-                  </div>
+        </div>
+        <div class="col-md-12 mt-3">
+          <div class="alert alert-info">
+            <div class="row">
+              <div class="col-md-10">
+                This button automatically helps to generate Longitude and
+                Latitude of your SCHOOL LOCATION. Please ensure you are in the
+                SCHOOL PREMISE before using this button otherwise CANCEL and do
+                it later.
               </div>
+              <div class="col-md-2">
+                <button
+                  class="btn btn-secondary"
+                  type="button"
+                  @click="geolocate"
+                >
+                  Get Position
+                </button>
+              </div>
+            </div>
           </div>
-      
+        </div>
 
         <div class="d-block text-right card-footer col-md-12">
           <button
@@ -256,7 +314,7 @@ export default {
   props: {
     my_modal: Object,
     current_school: {},
-    disable_form : Boolean
+    disable_form: Boolean,
   },
   components: {
     VuePerfectScrollbar,
@@ -272,7 +330,8 @@ export default {
         admin_email: this.current_school.school_email,
         phone: this.current_school.school_phone,
         school_type_id: this.current_school.school_type_id,
-        school_admission_category_id: this.current_school.school_admission_category_id,
+        school_admission_category_id:
+          this.current_school.school_admission_category_id,
         state_lga_id: this.current_school.state_lga_id,
         status: this.current_school.status,
         school_category: this.current_school.school_category,
@@ -283,19 +342,18 @@ export default {
         wards: this.current_school.wards,
         longitude: this.current_school.longitude,
         latitude: this.current_school.latitude,
-        school_location: this.current_school.school_location
+        school_location: this.current_school.school_location,
       },
-      school_type:{},
+      school_type: {},
       lgaLoading: {},
-      school_adm_cat:{},
-      lgas:{},
+      school_adm_cat: {},
+      lgas: {},
       errorMsg: "",
     };
   },
   methods: {
-    
     getSchoolType() {
-       var url = this.route('core.structure.school.type');
+      var url = this.route("core.structure.school.type");
       axios
         .get(url)
         .then((res) => {
@@ -303,34 +361,37 @@ export default {
         })
         .catch((err) => {});
     },
-    geolocate: function() {
-      navigator.geolocation.getCurrentPosition(position => {
-         document.getElementById('lat').value = position.coords.latitude
-        document.getElementById('lng').value = position.coords.longitude
-        this.form.latitude = position.coords.latitude
-        this.form.longitude = position.coords.longitude
-
+    geolocate: function () {
+      navigator.geolocation.getCurrentPosition((position) => {
+        document.getElementById("lat").value = position.coords.latitude;
+        document.getElementById("lng").value = position.coords.longitude;
+        this.form.latitude = position.coords.latitude;
+        this.form.longitude = position.coords.longitude;
       });
     },
 
     closeMe() {
       this.my_modal.hide("edit-school");
     },
-    
+
     updateSchool() {
       this.loading = true;
       axios
-        .put(this.route('core.structure.school.update', {school_id: this.current_school.schid}), this.form)
+        .put(
+          this.route("core.structure.school.update", {
+            school_id: this.current_school.schid,
+          }),
+          this.form
+        )
         .then((res) => {
-          if(res.data.status){
+          if (res.data.status) {
             toastr.success("School Updated Successfully");
             this.closeMe();
-            this.$emit("school-updated")
+            this.$emit("school-updated");
           }
         })
         .catch((err) => {
           this.$swal("Error", "Network Issue. Pls try again", "error");
-          
         })
         .finally(() => {
           this.loading = false;
@@ -350,12 +411,13 @@ export default {
         });
     },
     getSchoolAdmissionCategory() {
-        var url = this.route('core.structure.school.get_school_admission_category');
+      var url = this.route(
+        "core.structure.school.get_school_admission_category"
+      );
       axios
         .get(url)
         .then((res) => {
           this.school_adm_cat = res.data.data;
-         
         })
         .catch((err) => {});
     },
@@ -364,7 +426,6 @@ export default {
     this.fetchMoestLgas();
     this.getSchoolType();
     this.getSchoolAdmissionCategory();
-
   },
 };
 </script>

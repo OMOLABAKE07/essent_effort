@@ -301,7 +301,8 @@
                     >
                       <option value="">-- choose type --</option>
                       <option value="public">Public</option>
-                      <option value="private">Private</option>
+                      <option value="aprivate">A.Private</option>
+                      <option value="uprivate">U.Private</option>
                     </select>
                   </div>
                 </div>
@@ -383,7 +384,6 @@
                       <option value="">-- choose --</option>
                       <option value="inside">Inside</option>
                       <option value="outside">Outside</option>
-
                     </select>
                   </div>
                 </div>
@@ -636,7 +636,11 @@
                                     type="button"
                                     tabindex="0"
                                     class="dropdown-item"
-                                    v-if="has_permission('core.users.students.login_as')"
+                                    v-if="
+                                      has_permission(
+                                        'core.users.students.login_as'
+                                      )
+                                    "
                                     @click="
                                       doLoginAs(
                                         ap.applicants && ap.applicants.agent
