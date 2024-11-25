@@ -147,7 +147,8 @@
               >
                 <option value="">-- choose --</option>
                 <option value="public">Public</option>
-                <option value="private">Private</option>
+                <option value="aprivate">A.Private</option>
+                <option value="uprivate">U.Private</option>
               </select>
             </div>
           </div>
@@ -192,7 +193,13 @@
             </div>
             <small class="text-danger">{{ errorMsg.is_model }}</small>
           </div>
-          <div class="col-md-12 mb-3" v-if="form.school_category == 'private'">
+          <div
+            class="col-md-12 mb-3"
+            v-if="
+              form.school_category == 'uprivate' ||
+              form.school_category == 'aprivate'
+            "
+          >
             <div class="border p-2">
               <h6 class="text-info">
                 <strong>School Owner Information</strong>
@@ -312,7 +319,13 @@
               </div>
             </div>
           </div>
-          <div class="col-md-12 mb-3" v-if="form.school_category == 'private'">
+          <div
+            class="col-md-12 mb-3"
+            v-if="
+              form.school_category == 'uprivate' ||
+              form.school_category == 'aprivate'
+            "
+          >
             <div class="border p-2">
               <h6 class="text-info">
                 <strong> School Head Information </strong>

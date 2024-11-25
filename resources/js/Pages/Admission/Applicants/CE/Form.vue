@@ -11,12 +11,7 @@
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
               <div
-                class="
-                  card-header-title
-                  font-size-lg
-                  text-capitalize
-                  font-weight-normal
-                "
+                class="card-header-title font-size-lg text-capitalize font-weight-normal"
               >
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"> </i>
                 Form
@@ -57,12 +52,7 @@
                   <div class="card mb-2">
                     <div class="card-header">
                       <div
-                        class="
-                          card-header-title
-                          font-size-lg
-                          text-capitalize
-                          font-weight-normal
-                        "
+                        class="card-header-title font-size-lg text-capitalize font-weight-normal"
                       >
                         <i
                           class="header-icon lnr-dice mr-3 text-muted opacity-6"
@@ -73,12 +63,7 @@
                     </div>
                     <div class="card-body">
                       <div
-                        class="
-                          alert alert-warning alert-dismissible
-                          fade
-                          show
-                          px-3
-                        "
+                        class="alert alert-warning alert-dismissible fade show px-3"
                         role="alert"
                         v-if="hideFormStatus"
                       >
@@ -319,12 +304,7 @@
                   <div class="card mb-2">
                     <div class="card-header">
                       <div
-                        class="
-                          card-header-title
-                          font-size-lg
-                          text-capitalize
-                          font-weight-normal
-                        "
+                        class="card-header-title font-size-lg text-capitalize font-weight-normal"
                       >
                         <i
                           class="header-icon lnr-dice mr-3 text-muted opacity-6"
@@ -381,12 +361,7 @@
                   <div v-if="form.learner_id == null" class="card mb-2">
                     <div class="card-header">
                       <div
-                        class="
-                          card-header-title
-                          font-size-lg
-                          text-capitalize
-                          font-weight-normal
-                        "
+                        class="card-header-title font-size-lg text-capitalize font-weight-normal"
                       >
                         <i
                           class="header-icon lnr-dice mr-3 text-muted opacity-6"
@@ -395,11 +370,7 @@
                         Documents
                       </div>
                       <div
-                        class="
-                          btn-actions-pane-right
-                          text-capitalize
-                          actions-icon-btn
-                        "
+                        class="btn-actions-pane-right text-capitalize actions-icon-btn"
                       >
                         <button
                           @click="$bvModal.show('uploadDocument')"
@@ -446,10 +417,7 @@
                               </td> -->
                               <td>
                                 <div
-                                  class="
-                                    btn-actions-pane-right
-                                    actions-icon-btn
-                                  "
+                                  class="btn-actions-pane-right actions-icon-btn"
                                 >
                                   <b-dropdown
                                     toggle-class="btn-icon btn-icon-only"
@@ -485,12 +453,7 @@
                   <div class="card mb-3">
                     <div class="card-header">
                       <div
-                        class="
-                          card-header-title
-                          font-size-lg
-                          text-capitalize
-                          font-weight-normal
-                        "
+                        class="card-header-title font-size-lg text-capitalize font-weight-normal"
                       >
                         <i
                           class="header-icon lnr-dice mr-3 text-muted opacity-6"
@@ -537,7 +500,8 @@
                             >
                               <option value="">-- choose --</option>
                               <option value="public">Public</option>
-                              <option value="private">Private</option>
+                              <option value="aprivate">A.Private</option>
+                              <option value="uprivate">U.Private</option>
                             </select>
                           </div>
                         </div>
@@ -777,12 +741,7 @@
                   <div class="card">
                     <div class="card-header">
                       <div
-                        class="
-                          card-header-title
-                          font-size-lg
-                          text-capitalize
-                          font-weight-normal
-                        "
+                        class="card-header-title font-size-lg text-capitalize font-weight-normal"
                       >
                         <i
                           class="header-icon lnr-dice mr-3 text-muted opacity-6"

@@ -288,33 +288,43 @@ function generate_student_number($school_id)
 
 function generate_number($student)
 {
-    $year = $student->session_name;
-    $school_code = $student->school->school_code;
+    try {
 
-    if (strlen($school_code) > 0) {
-        $last_code = StudentNumberManager::where(['school_id' => $student->school_id, 'entry_session_id' => $student->entry_session_id])->first();
-        if (!$last_code) {
-            $last_code =  StudentNumberManager::create([
-                'school_id' => $student->school_id,
-                'entry_session_id' => $student->entry_session_id,
-                'last_generated_code' => 0,
-                'created_at' => Carbon::now(),
-                'updated_at' => Carbon::now()
-            ]);
+        $year = $student->session_name;
+        $school_code = $student->school->school_code;
+
+        if (strlen($school_code) > 0) {
+            $last_code = StudentNumberManager::where(['school_id' => $student->school_id, 'entry_session_id' => $student->entry_session_id])->first();
+            if (!$last_code) {
+                $last_code =  StudentNumberManager::create([
+                    'school_id' => $student->school_id,
+                    'entry_session_id' => $student->entry_session_id,
+                    'last_generated_code' => 0,
+                    'created_at' => Carbon::now(),
+                    'updated_at' => Carbon::now()
+                ]);
+            }
+
+            $new_code = intVal($last_code->last_generated_code) + 1;
+            $new_code = sprintf('%04d', $new_code);
+            $year = explode('/', $year)[0];
+
+
+            if ($student->user->userid == null) {
+                if ($student->school->school_category == 'uprivate') {
+                    $student->user->userid = $year . $school_code . $new_code . 'U';
+                } else {
+                    $student->user->userid = $year . $school_code . $new_code;
+                }
+
+                $student->user->save();
+
+                $last_code->last_generated_code = $new_code;
+                $last_code->save();
+            }
         }
-
-        $new_code = intVal($last_code->last_generated_code) + 1;
-        $new_code = sprintf('%04d', $new_code);
-        $year = explode('/', $year)[0];
-
-
-        if ($student->user->userid == null) {
-            $student->user->userid = $year . $school_code . $new_code;
-            $student->user->save();
-
-            $last_code->last_generated_code = $new_code;
-            $last_code->save();
-        }
+    } catch (\Throwable $th) {
+        return $th->getMessage();
     }
 }
 

@@ -7,7 +7,6 @@
         :icon="icon"
       ></page-title>
 
-
       <div class="row">
         <div class="col-md-12 col-lg-12 col-xl-12">
           <div class="mb-3 card">
@@ -19,12 +18,15 @@
                   class="header-icon lnr-apartment mr-3 text-muted opacity-6"
                 ></i>
                 School Information
-                <span class="position-absolute" style="right:10%;" v-if="generatingCode">
+                <span
+                  class="position-absolute"
+                  style="right: 10%"
+                  v-if="generatingCode"
+                >
                   Generating Code
-                  <span class="text-danger fa fa-spinner fa-spin" ></span>
+                  <span class="text-danger fa fa-spinner fa-spin"></span>
                 </span>
               </div>
-
             </div>
             <div class="card-body">
               <div class="row mb-3 px-4 my-4">
@@ -33,11 +35,19 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Session</span>
                     </div>
-                    <select @change="getPaginatedSchools(filters)" class="form-control custom-select" v-model="filters.ses_id">
-                        <option value="">-- Select -- </option>
-                        <option v-for="ses_term in session" :key="ses_term.id"
-                            :value="ses_term.id">{{ses_term.session_name}}
-                        </option>
+                    <select
+                      @change="getPaginatedSchools(filters)"
+                      class="form-control custom-select"
+                      v-model="filters.ses_id"
+                    >
+                      <option value="">-- Select --</option>
+                      <option
+                        v-for="ses_term in session"
+                        :key="ses_term.id"
+                        :value="ses_term.id"
+                      >
+                        {{ ses_term.session_name }}
+                      </option>
                     </select>
                   </div>
                 </div>
@@ -49,10 +59,7 @@
                     <select
                       class="form-control custom-select"
                       v-model="filters.lga"
-                      @change="
-                        getPaginatedSchools(filters)
-
-                      "
+                      @change="getPaginatedSchools(filters)"
                     >
                       <option value="">-- choose one --</option>
                       <option
@@ -73,9 +80,7 @@
                     <select
                       class="form-control custom-select"
                       v-model="filters.school_type_id"
-                      @change="
-                        getPaginatedSchools(filters);
-                      "
+                      @change="getPaginatedSchools(filters)"
                     >
                       <option value="">-- choose type --</option>
                       <option
@@ -96,17 +101,16 @@
                     <select
                       class="form-control custom-select"
                       v-model="filters.school_category"
-                      @change="
-                        getPaginatedSchools(filters);
-                      "
+                      @change="getPaginatedSchools(filters)"
                     >
                       <option value="">-- choose type --</option>
                       <option value="public">Public</option>
-                      <option value="private">Private</option>
+                      <option value="aprivate">A.Private</option>
+                      <option value="uprivate">U.Private</option>
                     </select>
                   </div>
                 </div>
-                <div class="col-md-4 ">
+                <div class="col-md-4">
                   <div class="input-group">
                     <div class="input-group-prepend">
                       <span class="input-group-text">Search School</span>
@@ -179,9 +183,12 @@
                                 {{ dt.lga.lganame }}
                               </div>
                               <div class="widget-subheading">
-                                {{ dt.school_type.type }} ({{dt.school_category}})
+                                {{ dt.school_type.type }} ({{
+                                  dt.school_category
+                                }})
                               </div>
-                            </div><br>
+                            </div>
+                            <br />
                             <div class="">
                               <div class="badge badge-danger">
                                 {{ dt.school_code }}
@@ -192,14 +199,27 @@
                       </td>
 
                       <td class="text-center">
-                        <div v-if="dt.placement_quotas.length" class="d-flex justify-content-between">
+                        <div
+                          v-if="dt.placement_quotas.length"
+                          class="d-flex justify-content-between"
+                        >
                           <div class="">
                             Quota:
-                            <p><span class="badge badge-success">{{dt.placement_quotas.length ? dt.placement_quotas[0].quota : 'Not set'}}</span></p>
+                            <p>
+                              <span class="badge badge-success">{{
+                                dt.placement_quotas.length
+                                  ? dt.placement_quotas[0].quota
+                                  : "Not set"
+                              }}</span>
+                            </p>
                           </div>
                           <div class="">
                             Used:
-                            <p><span class="badge badge-secondary">{{dt.student_placement_secondary.length}}</span></p>
+                            <p>
+                              <span class="badge badge-secondary">{{
+                                dt.student_placement_secondary.length
+                              }}</span>
+                            </p>
                           </div>
                         </div>
                         <div v-else class="alert alert-info">
@@ -238,8 +258,8 @@
                                 tabindex="0"
                                 class="dropdown-item"
                                 @click="
-                                  setCurrent(dt)
-                                  $bvModal.show('set-quota')
+                                  setCurrent(dt);
+                                  $bvModal.show('set-quota');
                                 "
                               >
                                 <i class="dropdown-icon lnr-inbox"></i>
@@ -266,12 +286,7 @@
       </div>
 
       <!-- Manage School Admin -->
-      <b-modal
-          id="set-quota"
-          hide-footer
-          title="Set School Quota"
-        >
-
+      <b-modal id="set-quota" hide-footer title="Set School Quota">
         <SetQuota
           :my_modal="this.$bvModal"
           :school="current"
@@ -280,23 +295,20 @@
           @quota-created="getPaginatedSchools(filters)"
         />
       </b-modal>
-
-
-
     </div>
   </div>
 </template>
 
 <script>
-import toastr from 'toastr'
-import Main from '@/Layout/Wrappers/baseLayout'
-import PageTitle from '@/Layout/Components/PageTitle.vue'
-import VuePerfectScrollbar from 'vue-perfect-scrollbar'
-import VueElementLoading from 'vue-element-loading'
-import Sparkline from 'vue-sparklines'
-import SetQuota from './Partials/SetQuota'
-import Pagination from '@/Layout/Components/Pagination'
-import { library } from '@fortawesome/fontawesome-svg-core'
+import toastr from "toastr";
+import Main from "@/Layout/Wrappers/baseLayout";
+import PageTitle from "@/Layout/Components/PageTitle.vue";
+import VuePerfectScrollbar from "vue-perfect-scrollbar";
+import VueElementLoading from "vue-element-loading";
+import Sparkline from "vue-sparklines";
+import SetQuota from "./Partials/SetQuota";
+import Pagination from "@/Layout/Components/Pagination";
+import { library } from "@fortawesome/fontawesome-svg-core";
 import {
   faCalendarAlt,
   faAngleDown,
@@ -308,8 +320,8 @@ import {
   faArrowRight,
   faCog,
   faDotCircle,
-} from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 
 library.add(
   faAngleDown,
@@ -321,13 +333,13 @@ library.add(
   faCog,
   faArrowLeft,
   faArrowRight,
-  faDotCircle,
-)
+  faDotCircle
+);
 
 export default {
   components: {
     VuePerfectScrollbar,
-    'font-awesome-icon': FontAwesomeIcon,
+    "font-awesome-icon": FontAwesomeIcon,
     Sparkline,
     PageTitle,
     VueElementLoading,
@@ -342,9 +354,9 @@ export default {
   },
   layout: (h, page) => h(Main, [page]),
   data: () => ({
-    heading: 'School Quota Information ',
-    subheading: '',
-    icon: 'pe-7s-study icon-gradient bg-ripe-malin',
+    heading: "School Quota Information ",
+    subheading: "",
+    icon: "pe-7s-study icon-gradient bg-ripe-malin",
 
     school_analytics: {},
     lgas: {},
@@ -360,7 +372,7 @@ export default {
     current: {},
     form: {},
     used_by: {},
-    ses_term_id: '',
+    ses_term_id: "",
     schools: {},
     admCat: {},
     session: {},
@@ -368,93 +380,92 @@ export default {
   props: {},
   methods: {
     setCurrent(cur) {
-      this.current = cur
+      this.current = cur;
     },
     getPaginatedSchools(filters = null, url = false) {
-      this.loading = true
-      let uri = url ? url : this.route('placements.admin.quota.painated')
+      this.loading = true;
+      let uri = url ? url : this.route("placements.admin.quota.painated");
       axios
         .post(uri, { filters: filters })
         .then((res) => {
           if (res.data.status) {
-            this.schools = res.data.data
+            this.schools = res.data.data;
           }
         })
-        .catch((err) => {
-        })
+        .catch((err) => {})
         .finally(() => {
-          this.loading = false
-        })
+          this.loading = false;
+        });
     },
     getSchoolType() {
-      var url = this.route('core.structure.school.type')
+      var url = this.route("core.structure.school.type");
       axios
         .get(url)
         .then((res) => {
-          this.school_type = res.data.data
+          this.school_type = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => {});
     },
     getSchoolAdmissionCategory() {
       var url = this.route(
-        'core.structure.school.get_school_admission_category',
-      )
+        "core.structure.school.get_school_admission_category"
+      );
       axios
         .get(url)
         .then((res) => {
-          this.school_adm_cat = res.data.data
+          this.school_adm_cat = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => {});
     },
     fetchMoestLgas() {
-      let url = this.route('api.get_moest_lga')
+      let url = this.route("api.get_moest_lga");
       axios.get(url).then((res) => {
-        this.localGovt = res.data
-      })
+        this.localGovt = res.data;
+      });
     },
     // method to get the next page of items
     getNextPage(k) {
-      this.getPaginatedSchools(this.filters, k)
+      this.getPaginatedSchools(this.filters, k);
     },
 
     deleteSchool(id) {
       this.$swal({
-        icon: 'warning',
-        title: 'Delete School',
-        text: 'Are you sure you want to Perform this operation ? ',
-        type: 'warning',
+        icon: "warning",
+        title: "Delete School",
+        text: "Are you sure you want to Perform this operation ? ",
+        type: "warning",
         showCancelButton: true,
-        confirmButtonText: 'Yes Continue!',
-        cancelButtonText: 'No, Exit!',
-        cancelButtonColor: '#d92550',
+        confirmButtonText: "Yes Continue!",
+        cancelButtonText: "No, Exit!",
+        cancelButtonColor: "#d92550",
         showCloseButton: true,
         showLoaderOnConfirm: true,
       }).then((result) => {
         if (result.value) {
-          this.loading = true
+          this.loading = true;
           axios
-            .delete('../structure/school/delete/' + id)
+            .delete("../structure/school/delete/" + id)
             .then((res) => {
-              toastr.success('School Deleted Successfully')
-              this.getPaginatedSchools()
+              toastr.success("School Deleted Successfully");
+              this.getPaginatedSchools();
             })
             .catch((err) => {
               // this.$swal("Error", "Network Issue.Pls try again ", "error");
             })
             .finally(() => {
-              this.loading = false
-            })
+              this.loading = false;
+            });
         } else {
-          this.$swal('Cancelled', 'Operation Cancelled', 'info')
-          this.loading = false
+          this.$swal("Cancelled", "Operation Cancelled", "info");
+          this.loading = false;
         }
-      })
+      });
     },
 
-    getAllSession(){
-        this.loading = true;
-        axios
-        .get(this.route('api.sessions'))
+    getAllSession() {
+      this.loading = true;
+      axios
+        .get(this.route("api.sessions"))
         .then((res) => {
           this.session = res.data;
         })
@@ -465,20 +476,18 @@ export default {
           this.loading = false;
         });
     },
-
   },
   mounted() {
-    this.filters.ses_id = this.$page.props.active_session.session_id
-    this.getAllSession()
+    this.filters.ses_id = this.$page.props.active_session.session_id;
+    this.getAllSession();
 
-    this.fetchMoestLgas()
+    this.fetchMoestLgas();
 
-    this.getPaginatedSchools(this.filters)
-    this.getSchoolType()
-    this.getSchoolAdmissionCategory()
-
+    this.getPaginatedSchools(this.filters);
+    this.getSchoolType();
+    this.getSchoolAdmissionCategory();
   },
-}
+};
 </script>
 <style scoped>
 .widget-chart {

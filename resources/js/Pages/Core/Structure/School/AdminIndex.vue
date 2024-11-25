@@ -24,13 +24,13 @@
                 </div>
                 <div
                   class="widget-subtitle opacity-7 pl-3"
-                  style="border-left: 1px solid black;"
+                  style="border-left: 1px solid black"
                 >
                   <span>
                     Pub. -
                     <span
                       class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px;"
+                      style="font-weight: 500; font-size: 12px"
                     >
                       {{ school_analytics.total_public }}
                     </span>
@@ -40,7 +40,7 @@
                     Priv. -
                     <span
                       class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px;"
+                      style="font-weight: 500; font-size: 12px"
                     >
                       {{ school_analytics.total_private }}
                     </span>
@@ -63,13 +63,13 @@
                 </div>
                 <div
                   class="widget-subtitle opacity-7 pl-3"
-                  style="border-left: 1px solid black;"
+                  style="border-left: 1px solid black"
                 >
                   <span>
                     Pub. -
                     <span
                       class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px;"
+                      style="font-weight: 500; font-size: 12px"
                     >
                       {{ school_analytics.total_primary_public }}
                     </span>
@@ -79,7 +79,7 @@
                     Priv. -
                     <span
                       class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px;"
+                      style="font-weight: 500; font-size: 12px"
                     >
                       {{ school_analytics.total_primary_private }}
                     </span>
@@ -102,13 +102,13 @@
                 </div>
                 <div
                   class="widget-subtitle opacity-7 pl-3"
-                  style="border-left: 1px solid black;"
+                  style="border-left: 1px solid black"
                 >
                   <span>
                     Pub. -
                     <span
                       class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px;"
+                      style="font-weight: 500; font-size: 12px"
                     >
                       {{ school_analytics.total_junior_public }}
                     </span>
@@ -118,7 +118,7 @@
                     Priv. -
                     <span
                       class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px;"
+                      style="font-weight: 500; font-size: 12px"
                     >
                       {{ school_analytics.total_junior_private }}
                     </span>
@@ -141,13 +141,13 @@
                 </div>
                 <div
                   class="widget-subtitle opacity-7 pl-3"
-                  style="border-left: 1px solid black;"
+                  style="border-left: 1px solid black"
                 >
                   <span>
                     Pub. -
                     <span
                       class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px;"
+                      style="font-weight: 500; font-size: 12px"
                     >
                       {{ school_analytics.total_senior_public }}
                     </span>
@@ -157,7 +157,7 @@
                     Priv. -
                     <span
                       class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px;"
+                      style="font-weight: 500; font-size: 12px"
                     >
                       {{ school_analytics.total_senior_private }}
                     </span>
@@ -180,13 +180,13 @@
                 </div>
                 <div
                   class="widget-subtitle opacity-7 pl-3"
-                  style="border-left: 1px solid black;"
+                  style="border-left: 1px solid black"
                 >
                   <span>
                     Pub. -
                     <span
                       class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px;"
+                      style="font-weight: 500; font-size: 12px"
                     >
                       {{ school_analytics.total_combine_public }}
                     </span>
@@ -196,7 +196,7 @@
                     Priv. -
                     <span
                       class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px;"
+                      style="font-weight: 500; font-size: 12px"
                     >
                       {{ school_analytics.total_combine_private }}
                     </span>
@@ -219,12 +219,22 @@
                   class="header-icon lnr-apartment mr-3 text-muted opacity-6"
                 ></i>
                 School Information
-                <span class="position-absolute" style="right:10%;" v-if="generatingCode">
+                <span
+                  class="position-absolute"
+                  style="right: 10%"
+                  v-if="generatingCode"
+                >
                   Generating Code
-                  <span class="text-danger fa fa-spinner fa-spin" ></span>
+                  <span class="text-danger fa fa-spinner fa-spin"></span>
                 </span>
               </div>
-              <div class="btn-actions-pane-right actions-icon-btn" v-if="has_permission('core.structure.school.create') || has_permission('core.structure.school.generate_code')">
+              <div
+                class="btn-actions-pane-right actions-icon-btn"
+                v-if="
+                  has_permission('core.structure.school.create') ||
+                  has_permission('core.structure.school.generate_code')
+                "
+              >
                 <b-dropdown
                   toggle-class="btn-icon btn-icon-only"
                   variant="link"
@@ -263,7 +273,9 @@
                       tabindex="0"
                       class="dropdown-item"
                       @click="generateCodeForSchool()"
-                      v-if="has_permission('core.structure.school.generate_code')"
+                      v-if="
+                        has_permission('core.structure.school.generate_code')
+                      "
                     >
                       <i class="dropdown-icon lnr-inbox"></i>
                       <span>Generate School Code</span>
@@ -283,8 +295,8 @@
                       class="form-control custom-select"
                       v-model="filters.lga"
                       @change="
-                        getPaginatedSchools(filters)
-                        getAnalytics(filters)
+                        getPaginatedSchools(filters);
+                        getAnalytics(filters);
                       "
                     >
                       <option value="">-- choose one --</option>
@@ -308,8 +320,8 @@
                       v-model="filters.school_type_id"
                       @change="
                         getClasses(filters.school_type_id);
-                        getPaginatedSchools(filters)
-                        getAnalytics(filters)
+                        getPaginatedSchools(filters);
+                        getAnalytics(filters);
                       "
                     >
                       <option value="">-- choose type --</option>
@@ -332,13 +344,14 @@
                       class="form-control custom-select"
                       v-model="filters.school_category"
                       @change="
-                        getPaginatedSchools(filters)
-                        getAnalytics(filters)
+                        getPaginatedSchools(filters);
+                        getAnalytics(filters);
                       "
                     >
                       <option value="">-- choose type --</option>
                       <option value="public">Public</option>
-                      <option value="private">Private</option>
+                      <option value="aprivate">A.Private</option>
+                      <option value="uprivate">U.Private</option>
                     </select>
                   </div>
                 </div>
@@ -389,7 +402,9 @@
                     <tr>
                       <th width="5%">#</th>
                       <th width="40%">School Details</th>
-                      <th v-for="(cl, index) in schClass" :key="index">{{ cl.name }}</th>
+                      <th v-for="(cl, index) in schClass" :key="index">
+                        {{ cl.name }}
+                      </th>
                       <th>Total Student</th>
                       <th>Total Teacher</th>
                     </tr>
@@ -423,72 +438,268 @@
                           </div>
                         </div>
                       </td>
-                      <td v-if="dt.CRECHE1 !=undefined">
-                        <span class="text-danger font-weight-bold" v-if="dt.CRECHE1 == 0">{{ dt.CRECHE1 }}</span>
-                        <span class="text-success font-weight-bold cursor-pointer" v-else @click="getCurrentSchInfo(dt, 'CRECHE 1'); $bvModal.show('add-class')">{{ dt.CRECHE1 }}</span>
+                      <td v-if="dt.CRECHE1 != undefined">
+                        <span
+                          class="text-danger font-weight-bold"
+                          v-if="dt.CRECHE1 == 0"
+                          >{{ dt.CRECHE1 }}</span
+                        >
+                        <span
+                          class="text-success font-weight-bold cursor-pointer"
+                          v-else
+                          @click="
+                            getCurrentSchInfo(dt, 'CRECHE 1');
+                            $bvModal.show('add-class');
+                          "
+                          >{{ dt.CRECHE1 }}</span
+                        >
                       </td>
-                      <td v-if="dt.CRECHE2 !=undefined">
-                        <span class="text-danger font-weight-bold" v-if="dt.CRECHE2 == 0">{{ dt.CRECHE2 }}</span>
-                        <span class="text-success font-weight-bold cursor-pointer" v-else @click="getCurrentSchInfo(dt, 'CRECHE 2'); $bvModal.show('add-class')">{{ dt.CRECHE2 }}</span>
+                      <td v-if="dt.CRECHE2 != undefined">
+                        <span
+                          class="text-danger font-weight-bold"
+                          v-if="dt.CRECHE2 == 0"
+                          >{{ dt.CRECHE2 }}</span
+                        >
+                        <span
+                          class="text-success font-weight-bold cursor-pointer"
+                          v-else
+                          @click="
+                            getCurrentSchInfo(dt, 'CRECHE 2');
+                            $bvModal.show('add-class');
+                          "
+                          >{{ dt.CRECHE2 }}</span
+                        >
                       </td>
-                      <td v-if="dt.KG1 !=undefined">
-                        <span class="text-danger font-weight-bold" v-if="dt.KG1 == 0">{{ dt.KG1 }}</span>
-                        <span class="text-success font-weight-bold cursor-pointer" v-else @click="getCurrentSchInfo(dt, 'KG 1'); $bvModal.show('add-class')">{{ dt.KG1 }}</span>
+                      <td v-if="dt.KG1 != undefined">
+                        <span
+                          class="text-danger font-weight-bold"
+                          v-if="dt.KG1 == 0"
+                          >{{ dt.KG1 }}</span
+                        >
+                        <span
+                          class="text-success font-weight-bold cursor-pointer"
+                          v-else
+                          @click="
+                            getCurrentSchInfo(dt, 'KG 1');
+                            $bvModal.show('add-class');
+                          "
+                          >{{ dt.KG1 }}</span
+                        >
                       </td>
-                      <td v-if="dt.KG2 !=undefined">
-                        <span class="text-danger font-weight-bold" v-if="dt.KG2 == 0">{{ dt.KG2 }}</span>
-                        <span class="text-success font-weight-bold cursor-pointer" v-else @click="getCurrentSchInfo(dt, 'KG 2'); $bvModal.show('add-class')">{{ dt.KG2 }}</span>
+                      <td v-if="dt.KG2 != undefined">
+                        <span
+                          class="text-danger font-weight-bold"
+                          v-if="dt.KG2 == 0"
+                          >{{ dt.KG2 }}</span
+                        >
+                        <span
+                          class="text-success font-weight-bold cursor-pointer"
+                          v-else
+                          @click="
+                            getCurrentSchInfo(dt, 'KG 2');
+                            $bvModal.show('add-class');
+                          "
+                          >{{ dt.KG2 }}</span
+                        >
                       </td>
-                      <td v-if="dt.PRY1 !=undefined">
-                        <span class="text-danger font-weight-bold" v-if="dt.PRY1 == 0">{{ dt.PRY1 }}</span>
-                        <span class="text-success font-weight-bold cursor-pointer" v-else @click="getCurrentSchInfo(dt, 'PRY 1'); $bvModal.show('add-class')">{{ dt.PRY1 }}</span>
+                      <td v-if="dt.PRY1 != undefined">
+                        <span
+                          class="text-danger font-weight-bold"
+                          v-if="dt.PRY1 == 0"
+                          >{{ dt.PRY1 }}</span
+                        >
+                        <span
+                          class="text-success font-weight-bold cursor-pointer"
+                          v-else
+                          @click="
+                            getCurrentSchInfo(dt, 'PRY 1');
+                            $bvModal.show('add-class');
+                          "
+                          >{{ dt.PRY1 }}</span
+                        >
                       </td>
-                      <td v-if="dt.PRY2 !=undefined">
-                        <span class="text-danger font-weight-bold" v-if="dt.PRY2 == 0">{{ dt.PRY2 }}</span>
-                        <span class="text-success font-weight-bold cursor-pointer" v-else @click="getCurrentSchInfo(dt, 'PRY 2'); $bvModal.show('add-class')">{{ dt.PRY2 }}</span>
+                      <td v-if="dt.PRY2 != undefined">
+                        <span
+                          class="text-danger font-weight-bold"
+                          v-if="dt.PRY2 == 0"
+                          >{{ dt.PRY2 }}</span
+                        >
+                        <span
+                          class="text-success font-weight-bold cursor-pointer"
+                          v-else
+                          @click="
+                            getCurrentSchInfo(dt, 'PRY 2');
+                            $bvModal.show('add-class');
+                          "
+                          >{{ dt.PRY2 }}</span
+                        >
                       </td>
-                      <td v-if="dt.PRY3 !=undefined">
-                        <span class="text-danger font-weight-bold" v-if="dt.PRY3 == 0">{{ dt.PRY3 }}</span>
-                        <span class="text-success font-weight-bold cursor-pointer" v-else @click="getCurrentSchInfo(dt, 'PRY 3'); $bvModal.show('add-class')">{{ dt.PRY3 }}</span>
+                      <td v-if="dt.PRY3 != undefined">
+                        <span
+                          class="text-danger font-weight-bold"
+                          v-if="dt.PRY3 == 0"
+                          >{{ dt.PRY3 }}</span
+                        >
+                        <span
+                          class="text-success font-weight-bold cursor-pointer"
+                          v-else
+                          @click="
+                            getCurrentSchInfo(dt, 'PRY 3');
+                            $bvModal.show('add-class');
+                          "
+                          >{{ dt.PRY3 }}</span
+                        >
                       </td>
-                      <td v-if="dt.PRY4 !=undefined">
-                        <span class="text-danger font-weight-bold" v-if="dt.PRY4 == 0">{{ dt.PRY4 }}</span>
-                        <span class="text-success font-weight-bold cursor-pointer" v-else @click="getCurrentSchInfo(dt, 'PRY 4'); $bvModal.show('add-class')">{{ dt.PRY4 }}</span>
+                      <td v-if="dt.PRY4 != undefined">
+                        <span
+                          class="text-danger font-weight-bold"
+                          v-if="dt.PRY4 == 0"
+                          >{{ dt.PRY4 }}</span
+                        >
+                        <span
+                          class="text-success font-weight-bold cursor-pointer"
+                          v-else
+                          @click="
+                            getCurrentSchInfo(dt, 'PRY 4');
+                            $bvModal.show('add-class');
+                          "
+                          >{{ dt.PRY4 }}</span
+                        >
                       </td>
-                      <td v-if="dt.PRY5 !=undefined">
-                        <span class="text-danger font-weight-bold" v-if="dt.PRY5 == 0">{{ dt.PRY5 }}</span>
-                        <span class="text-success font-weight-bold cursor-pointer" v-else @click="getCurrentSchInfo(dt, 'PRY 5'); $bvModal.show('add-class')">{{ dt.PRY5 }}</span>
+                      <td v-if="dt.PRY5 != undefined">
+                        <span
+                          class="text-danger font-weight-bold"
+                          v-if="dt.PRY5 == 0"
+                          >{{ dt.PRY5 }}</span
+                        >
+                        <span
+                          class="text-success font-weight-bold cursor-pointer"
+                          v-else
+                          @click="
+                            getCurrentSchInfo(dt, 'PRY 5');
+                            $bvModal.show('add-class');
+                          "
+                          >{{ dt.PRY5 }}</span
+                        >
                       </td>
-                      <td v-if="dt.PRY6 !=undefined">
-                        <span class="text-danger font-weight-bold" v-if="dt.PRY6 == 0">{{ dt.PRY6 }}</span>
-                        <span class="text-success font-weight-bold cursor-pointer" v-else @click="getCurrentSchInfo(dt, 'PRY 6'); $bvModal.show('add-class')">{{ dt.PRY6 }}</span>
+                      <td v-if="dt.PRY6 != undefined">
+                        <span
+                          class="text-danger font-weight-bold"
+                          v-if="dt.PRY6 == 0"
+                          >{{ dt.PRY6 }}</span
+                        >
+                        <span
+                          class="text-success font-weight-bold cursor-pointer"
+                          v-else
+                          @click="
+                            getCurrentSchInfo(dt, 'PRY 6');
+                            $bvModal.show('add-class');
+                          "
+                          >{{ dt.PRY6 }}</span
+                        >
                       </td>
-                      <td v-if="dt.JSS1 !=undefined">
-                        <span class="text-danger font-weight-bold" v-if="dt.JSS1 == 0">{{ dt.JSS1 }}</span>
-                        <span class="text-success font-weight-bold cursor-pointer" v-else @click="getCurrentSchInfo(dt, 'JSS 1'); $bvModal.show('add-class')">{{ dt.JSS1 }}</span>
+                      <td v-if="dt.JSS1 != undefined">
+                        <span
+                          class="text-danger font-weight-bold"
+                          v-if="dt.JSS1 == 0"
+                          >{{ dt.JSS1 }}</span
+                        >
+                        <span
+                          class="text-success font-weight-bold cursor-pointer"
+                          v-else
+                          @click="
+                            getCurrentSchInfo(dt, 'JSS 1');
+                            $bvModal.show('add-class');
+                          "
+                          >{{ dt.JSS1 }}</span
+                        >
                       </td>
-                      <td v-if="dt.JSS2 !=undefined">
-                        <span class="text-danger font-weight-bold"  v-if="dt.JSS2 == 0">{{ dt.JSS2 }}</span>
-                        <span class="text-success font-weight-bold cursor-pointer" v-else @click="getCurrentSchInfo(dt, 'JSS 2'); $bvModal.show('add-class')">{{ dt.JSS2 }}</span>
+                      <td v-if="dt.JSS2 != undefined">
+                        <span
+                          class="text-danger font-weight-bold"
+                          v-if="dt.JSS2 == 0"
+                          >{{ dt.JSS2 }}</span
+                        >
+                        <span
+                          class="text-success font-weight-bold cursor-pointer"
+                          v-else
+                          @click="
+                            getCurrentSchInfo(dt, 'JSS 2');
+                            $bvModal.show('add-class');
+                          "
+                          >{{ dt.JSS2 }}</span
+                        >
                       </td>
-                      <td v-if="dt.JSS3 !=undefined">
-                        <span class="text-danger font-weight-bold"  v-if="dt.JSS3 == 0">{{ dt.JSS3 }}</span>
-                        <span class="text-success font-weight-bold cursor-pointer" v-else @click="getCurrentSchInfo(dt, 'JSS 3'); $bvModal.show('add-class')">{{ dt.JSS3 }}</span>
+                      <td v-if="dt.JSS3 != undefined">
+                        <span
+                          class="text-danger font-weight-bold"
+                          v-if="dt.JSS3 == 0"
+                          >{{ dt.JSS3 }}</span
+                        >
+                        <span
+                          class="text-success font-weight-bold cursor-pointer"
+                          v-else
+                          @click="
+                            getCurrentSchInfo(dt, 'JSS 3');
+                            $bvModal.show('add-class');
+                          "
+                          >{{ dt.JSS3 }}</span
+                        >
                       </td>
-                      <td v-if="dt.SSS1 !=undefined">
-                        <span class="text-danger font-weight-bold"  v-if="dt.SSS1 == 0">{{ dt.SSS1 }}</span>
-                        <span class="text-success font-weight-bold cursor-pointer" v-else @click="getCurrentSchInfo(dt, 'SSS 1'); $bvModal.show('add-class')">{{ dt.SSS1 }}</span>
+                      <td v-if="dt.SSS1 != undefined">
+                        <span
+                          class="text-danger font-weight-bold"
+                          v-if="dt.SSS1 == 0"
+                          >{{ dt.SSS1 }}</span
+                        >
+                        <span
+                          class="text-success font-weight-bold cursor-pointer"
+                          v-else
+                          @click="
+                            getCurrentSchInfo(dt, 'SSS 1');
+                            $bvModal.show('add-class');
+                          "
+                          >{{ dt.SSS1 }}</span
+                        >
                       </td>
-                      <td v-if="dt.SSS2 !=undefined">
-                        <span class="text-danger font-weight-bold"  v-if="dt.SSS2 == 0">{{ dt.SSS2 }}</span>
-                        <span class="text-success font-weight-bold cursor-pointer" v-else @click="getCurrentSchInfo(dt, 'SSS 2'); $bvModal.show('add-class')">{{ dt.SSS2 }}</span>
+                      <td v-if="dt.SSS2 != undefined">
+                        <span
+                          class="text-danger font-weight-bold"
+                          v-if="dt.SSS2 == 0"
+                          >{{ dt.SSS2 }}</span
+                        >
+                        <span
+                          class="text-success font-weight-bold cursor-pointer"
+                          v-else
+                          @click="
+                            getCurrentSchInfo(dt, 'SSS 2');
+                            $bvModal.show('add-class');
+                          "
+                          >{{ dt.SSS2 }}</span
+                        >
                       </td>
-                      <td v-if="dt.SSS3 !=undefined">
-                        <span class="text-danger font-weight-bold"  v-if="dt.SSS3 == 0">{{ dt.SSS3 }}</span>
-                        <span class="text-success font-weight-bold cursor-pointer" v-else @click="getCurrentSchInfo(dt, 'SSS 3'); $bvModal.show('add-class')">{{ dt.SSS3 }}</span>
+                      <td v-if="dt.SSS3 != undefined">
+                        <span
+                          class="text-danger font-weight-bold"
+                          v-if="dt.SSS3 == 0"
+                          >{{ dt.SSS3 }}</span
+                        >
+                        <span
+                          class="text-success font-weight-bold cursor-pointer"
+                          v-else
+                          @click="
+                            getCurrentSchInfo(dt, 'SSS 3');
+                            $bvModal.show('add-class');
+                          "
+                          >{{ dt.SSS3 }}</span
+                        >
                       </td>
-                      <td v-if="dt.TOTAL_REG_STUDENT !=undefined">{{ dt.TOTAL_REG_STUDENT }}</td>
-                      <td v-if="dt.TOTAL_TEACHER !=undefined">{{ dt.TOTAL_TEACHER }}</td>
+                      <td v-if="dt.TOTAL_REG_STUDENT != undefined">
+                        {{ dt.TOTAL_REG_STUDENT }}
+                      </td>
+                      <td v-if="dt.TOTAL_TEACHER != undefined">
+                        {{ dt.TOTAL_TEACHER }}
+                      </td>
                     </tr>
                   </tbody>
                 </table>
@@ -506,23 +717,31 @@
       </div>
 
       <b-modal id="add-class" hide-footer title="View Break Down" size="md">
-         <div class="main-card card">
-             <VueElementLoading
-          :active="modalLoading"
-          spinner="line-scale"
-          color="var(--primary)"
-        />
+        <div class="main-card card">
+          <VueElementLoading
+            :active="modalLoading"
+            spinner="line-scale"
+            color="var(--primary)"
+          />
           <div class="grid-menu grid-menu-2col">
-              <div class="no-gutters row">
-                  <div class="col-sm-6" v-for=" (stud, index) in studCount" :key="index">
-                      <div class="p-2">
-                          <button class="btn-icon-vertical btn-transition-text btn-transition btn-transition-alt pt-2 pb-2 btn btn-outline-dark">
-                              <i class=" text-dark opacity-7 btn-icon-wrapper mb-2">{{ stud.studentCount }} </i> 
-                              {{ stud.class_name }} {{ stud.desc_name }}
-                          </button>
-                      </div>
-                  </div>
+            <div class="no-gutters row">
+              <div
+                class="col-sm-6"
+                v-for="(stud, index) in studCount"
+                :key="index"
+              >
+                <div class="p-2">
+                  <button
+                    class="btn-icon-vertical btn-transition-text btn-transition btn-transition-alt pt-2 pb-2 btn btn-outline-dark"
+                  >
+                    <i class="text-dark opacity-7 btn-icon-wrapper mb-2"
+                      >{{ stud.studentCount }}
+                    </i>
+                    {{ stud.class_name }} {{ stud.desc_name }}
+                  </button>
+                </div>
               </div>
+            </div>
           </div>
         </div>
       </b-modal>
@@ -531,19 +750,19 @@
 </template>
 
 <script>
-import toastr from 'toastr'
-import Main from '@/Layout/Wrappers/baseLayout'
-import PageTitle from '@/Layout/Components/PageTitle.vue'
-import VuePerfectScrollbar from 'vue-perfect-scrollbar'
-import VueElementLoading from 'vue-element-loading'
-import Sparkline from 'vue-sparklines'
-import CreateSchool from './Partials/CreateSchool'
-import EditSchool from './Partials/EditSchool'
-import UploadSchool from './Partials/UploadSchool'
-import UploadSchooLogo from './Partials/UploadLogo'
-import Pagination from '@/Layout/Components/Pagination'
-import SchoolAdminUser from './Admin/Index'
-import { library } from '@fortawesome/fontawesome-svg-core'
+import toastr from "toastr";
+import Main from "@/Layout/Wrappers/baseLayout";
+import PageTitle from "@/Layout/Components/PageTitle.vue";
+import VuePerfectScrollbar from "vue-perfect-scrollbar";
+import VueElementLoading from "vue-element-loading";
+import Sparkline from "vue-sparklines";
+import CreateSchool from "./Partials/CreateSchool";
+import EditSchool from "./Partials/EditSchool";
+import UploadSchool from "./Partials/UploadSchool";
+import UploadSchooLogo from "./Partials/UploadLogo";
+import Pagination from "@/Layout/Components/Pagination";
+import SchoolAdminUser from "./Admin/Index";
+import { library } from "@fortawesome/fontawesome-svg-core";
 import {
   faCalendarAlt,
   faAngleDown,
@@ -555,8 +774,8 @@ import {
   faArrowRight,
   faCog,
   faDotCircle,
-} from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 
 library.add(
   faAngleDown,
@@ -568,13 +787,13 @@ library.add(
   faCog,
   faArrowLeft,
   faArrowRight,
-  faDotCircle,
-)
+  faDotCircle
+);
 
 export default {
   components: {
     VuePerfectScrollbar,
-    'font-awesome-icon': FontAwesomeIcon,
+    "font-awesome-icon": FontAwesomeIcon,
     Sparkline,
     PageTitle,
     VueElementLoading,
@@ -587,9 +806,9 @@ export default {
   },
   layout: (h, page) => h(Main, [page]),
   data: () => ({
-    heading: 'School Information ',
-    subheading: '',
-    icon: 'pe-7s-study icon-gradient bg-ripe-malin',
+    heading: "School Information ",
+    subheading: "",
+    icon: "pe-7s-study icon-gradient bg-ripe-malin",
 
     school_analytics: {},
     lgas: {},
@@ -615,211 +834,213 @@ export default {
   props: {},
   methods: {
     setCurrent(cur) {
-      this.current = cur
+      this.current = cur;
       // console.log(this.current);
     },
     getCurrentSchInfo(data, cl) {
-      this.modalLoading = true
+      this.modalLoading = true;
       data.class_name = cl;
-      let uri = this.route('core.structure.school.getStdInfo')
+      let uri = this.route("core.structure.school.getStdInfo");
       axios
-        .post(uri,  data)
+        .post(uri, data)
         .then((res) => {
-          this.studCount = res.data
-          this.modalLoading = false
+          this.studCount = res.data;
+          this.modalLoading = false;
         })
-        .catch((err) => {
-        })
+        .catch((err) => {})
         .finally(() => {
-          this.modalLoading = false
-        })
+          this.modalLoading = false;
+        });
     },
     getPaginatedSchools(filters = null, url = false) {
-      this.loading = true
-      let uri = url ? url : this.route('core.structure.school.paginatedStudentCount')
+      this.loading = true;
+      let uri = url
+        ? url
+        : this.route("core.structure.school.paginatedStudentCount");
       axios
         .post(uri, { filters: filters })
         .then((res) => {
           if (res.data.status) {
-            this.schools = res.data
+            this.schools = res.data;
           }
         })
-        .catch((err) => {
-        })
+        .catch((err) => {})
         .finally(() => {
-          this.loading = false
-        })
+          this.loading = false;
+        });
     },
 
     getClasses(division_id) {
-       this.loading = true
-      let uri =  this.route('core.structure.school.getClasses')
+      this.loading = true;
+      let uri = this.route("core.structure.school.getClasses");
       axios
         .post(uri, { division_id: division_id })
         .then((res) => {
-          this.schClass = res.data
+          this.schClass = res.data;
         })
-        .catch((err) => {
-        })
+        .catch((err) => {})
         .finally(() => {
-          this.loading = false
-        })
+          this.loading = false;
+        });
     },
     getSchoolType() {
-      var url = this.route('core.structure.school.type')
+      var url = this.route("core.structure.school.type");
       axios
         .get(url)
         .then((res) => {
-          this.school_type = res.data.data
+          this.school_type = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => {});
     },
     getSchoolAdmissionCategory() {
       var url = this.route(
-        'core.structure.school.get_school_admission_category',
-      )
+        "core.structure.school.get_school_admission_category"
+      );
       axios
         .get(url)
         .then((res) => {
-          this.school_adm_cat = res.data.data
+          this.school_adm_cat = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => {});
     },
     fetchMoestLgas() {
-      let url = this.route('api.get_moest_lga')
+      let url = this.route("api.get_moest_lga");
       axios.get(url).then((res) => {
-        this.localGovt = res.data
-      })
+        this.localGovt = res.data;
+      });
     },
     // method to get the next page of items
     getNextPage(k) {
-      this.getPaginatedSchools(this.filters, k)
+      this.getPaginatedSchools(this.filters, k);
     },
 
     deleteSchool(id) {
       this.$swal({
-        icon: 'warning',
-        title: 'Delete School',
-        text: 'Are you sure you want to Perform this operation ?',
-        type: 'warning',
+        icon: "warning",
+        title: "Delete School",
+        text: "Are you sure you want to Perform this operation ?",
+        type: "warning",
         showCancelButton: true,
-        confirmButtonText: 'Yes Continue!',
-        cancelButtonText: 'No, Exit!',
-        cancelButtonColor: '#d92550',
+        confirmButtonText: "Yes Continue!",
+        cancelButtonText: "No, Exit!",
+        cancelButtonColor: "#d92550",
         showCloseButton: true,
         showLoaderOnConfirm: true,
       }).then((result) => {
         if (result.value) {
-          this.loading = true
+          this.loading = true;
           axios
-            .delete('../structure/school/delete/' + id)
+            .delete("../structure/school/delete/" + id)
             .then((res) => {
-              toastr.success('School Deleted Successfully')
-              this.getPaginatedSchools()
+              toastr.success("School Deleted Successfully");
+              this.getPaginatedSchools();
             })
             .catch((err) => {
               // this.$swal("Error", "Network Issue.Pls try again ", "error");
             })
             .finally(() => {
-              this.loading = false
-            })
+              this.loading = false;
+            });
         } else {
-          this.$swal('Cancelled', 'Operation Cancelled', 'info')
-          this.loading = false
+          this.$swal("Cancelled", "Operation Cancelled", "info");
+          this.loading = false;
         }
-      })
+      });
     },
 
     generateCodeForSchool() {
       this.$swal({
-        icon: 'warning',
-        title: 'Generate School Code',
-        text: 'Are you sure you want to Perform this operation ?',
-        type: 'warning',
+        icon: "warning",
+        title: "Generate School Code",
+        text: "Are you sure you want to Perform this operation ?",
+        type: "warning",
         showCancelButton: true,
-        confirmButtonText: 'Yes Continue!',
-        cancelButtonText: 'No, Exit!',
-        cancelButtonColor: '#d92550',
+        confirmButtonText: "Yes Continue!",
+        cancelButtonText: "No, Exit!",
+        cancelButtonColor: "#d92550",
         showCloseButton: true,
         showLoaderOnConfirm: true,
       }).then((result) => {
         if (result.value) {
           this.generatingCode = true;
-          let url = this.route('core.structure.school.generate_code')
+          let url = this.route("core.structure.school.generate_code");
           axios
             .get(url)
             .then((res) => {
-              toastr['success']('School Code Generated Successfully', 'Success')
+              toastr["success"](
+                "School Code Generated Successfully",
+                "Success"
+              );
               this.getPaginatedSchools();
             })
             .catch((err) => {
               this.$swal("Error", "Error Generating School Code", "error");
             })
             .finally(() => {
-              this.generatingCode = false
-            })
+              this.generatingCode = false;
+            });
         } else {
-          this.$swal('Cancelled', 'Operation Cancelled', 'info')
-          this.loading = false
+          this.$swal("Cancelled", "Operation Cancelled", "info");
+          this.loading = false;
         }
-      })
+      });
     },
     downloadCodeForSchool() {
       axios({
-        url: '/school/download',
-        method: 'post',
+        url: "/school/download",
+        method: "post",
         data: this.filter,
-        responseType: 'blob',
+        responseType: "blob",
       })
         .then((res) => {
-          var fileURL = window.URL.createObjectURL(new Blob([res.data]))
-          var fileLink = document.createElement('a')
+          var fileURL = window.URL.createObjectURL(new Blob([res.data]));
+          var fileLink = document.createElement("a");
 
-          fileLink.href = fileURL
+          fileLink.href = fileURL;
           fileLink.setAttribute(
-            'download',
-            this.$page.props.active_session.session_name + '_schools.xlsx',
-          )
-          document.body.appendChild(fileLink)
+            "download",
+            this.$page.props.active_session.session_name + "_schools.xlsx"
+          );
+          document.body.appendChild(fileLink);
 
-          fileLink.click()
+          fileLink.click();
         })
         .catch((err) => {
-          this.loading = false
+          this.loading = false;
           // this.$swal("Error", "Network Issue.Pls try again ", "error");
         })
         .finally(() => {
-          this.loading = false
-        })
+          this.loading = false;
+        });
     },
 
     getAnalytics(filters = null) {
-      this.analytics_loading = true
+      this.analytics_loading = true;
       axios
-        .post(this.route('core.structure.school.analytics'), {
+        .post(this.route("core.structure.school.analytics"), {
           filters: filters,
         })
         .then((res) => {
-          this.school_analytics = res.data.data
+          this.school_analytics = res.data.data;
         })
         .catch((err) => {
           // this.$swal("Error", "Network Issue.Pls try again ", "error");
         })
         .finally(() => {
-          this.loading = false
-          this.analytics_loading = false
-        })
+          this.loading = false;
+          this.analytics_loading = false;
+        });
     },
   },
   mounted() {
-    this.fetchMoestLgas()
-    this.getAnalytics()
-    this.getPaginatedSchools()
-    this.getSchoolType()
-    this.getSchoolAdmissionCategory()
+    this.fetchMoestLgas();
+    this.getAnalytics();
+    this.getPaginatedSchools();
+    this.getSchoolType();
+    this.getSchoolAdmissionCategory();
     this.getClasses();
   },
-}
+};
 </script>
 <style scoped>
 .widget-chart {
@@ -847,7 +1068,7 @@ export default {
   line-height: 1;
   margin: 0.4rem auto;
 }
-.cursor-pointer{
+.cursor-pointer {
   cursor: pointer !important;
 }
 </style>

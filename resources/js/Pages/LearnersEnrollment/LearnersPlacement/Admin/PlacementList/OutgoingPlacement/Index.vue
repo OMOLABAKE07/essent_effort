@@ -188,7 +188,8 @@
               >
                 <option value="">-- choose type --</option>
                 <option value="public">Public</option>
-                <option value="private">Private</option>
+                <option value="aprivate">A.Private</option>
+                <option value="uprivate">U.Private</option>
               </select>
             </div>
           </div>
@@ -218,105 +219,109 @@
             color="var(--primary)"
           />
           <div
-              class="table-responsive-sm"
-              v-if="schools_data.data && schools_data.data.length > 0"
+            class="table-responsive-sm"
+            v-if="schools_data.data && schools_data.data.length > 0"
+          >
+            <table
+              class="table table-bordered table-striped table-hover m-2"
+              id="printMe"
             >
-              <table
-                class="table table-bordered table-striped table-hover m-2"
-                id="printMe"
-              >
-                <thead>
-                  <tr>
-                    <th width="5%">#</th>
-                    <th width="60%">School Details</th>
-                    <th width="10%" class="text-center">Quota</th>
-                    <th width="10%" class="text-center">Placement</th>
-                    <th width="10%" class="text-center">Available Space</th>
-                    <th width="5%">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(sch, ind) in schools_data.data" :key="ind">
-                    <td>{{ ind + 1 }}</td>
-                    <td>
-                      <div class="widget-content p-0">
-                        <div class="widget-content-wrapper">
-                          <div class="widget-content-left mr-3">
-                            <img
-                              width="42"
-                              height="50"
-                              :src="sch.school_logo"
-                              alt=""
-                              class="rounded"
-                            />
+              <thead>
+                <tr>
+                  <th width="5%">#</th>
+                  <th width="60%">School Details</th>
+                  <th width="10%" class="text-center">Quota</th>
+                  <th width="10%" class="text-center">Placement</th>
+                  <th width="10%" class="text-center">Available Space</th>
+                  <th width="5%">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(sch, ind) in schools_data.data" :key="ind">
+                  <td>{{ ind + 1 }}</td>
+                  <td>
+                    <div class="widget-content p-0">
+                      <div class="widget-content-wrapper">
+                        <div class="widget-content-left mr-3">
+                          <img
+                            width="42"
+                            height="50"
+                            :src="sch.school_logo"
+                            alt=""
+                            class="rounded"
+                          />
+                        </div>
+                        <div class="widget-content-left">
+                          <div class="widget-heading">
+                            {{ sch.school_name }} {{ sch.lga.lganame }}
                           </div>
-                          <div class="widget-content-left">
-                            <div class="widget-heading">
-                              {{ sch.school_name }} {{ sch.lga.lganame }}
-                            </div>
-                            <div class="widget-subheading">
-                              {{ sch.school_category }} ({{
-                                sch.school_category
-                              }})
-                            </div>
+                          <div class="widget-subheading">
+                            {{ sch.school_category }} ({{
+                              sch.school_category
+                            }})
                           </div>
-                          <div class="widget-content-right">
-                            <div class="badge badge-danger">
-                              {{ sch.school_code }}
-                            </div>
-                            <div
-                              class="widget-content-left"
-                              v-if="sch.longitude && sch.latitude"
-                            >
-                              <inertia-link :href="'/location/' + sch.schid">
-                                <span
-                                  class="fa fa-map-marker fa-2x"
-                                  title="View Location Google Map"
-                                ></span>
-                              </inertia-link>
-                            </div>
+                        </div>
+                        <div class="widget-content-right">
+                          <div class="badge badge-danger">
+                            {{ sch.school_code }}
+                          </div>
+                          <div
+                            class="widget-content-left"
+                            v-if="sch.longitude && sch.latitude"
+                          >
+                            <inertia-link :href="'/location/' + sch.schid">
+                              <span
+                                class="fa fa-map-marker fa-2x"
+                                title="View Location Google Map"
+                              ></span>
+                            </inertia-link>
                           </div>
                         </div>
                       </div>
-                    </td>
-                    <th class="table-info text-center">{{ sch.quota }}</th>
-                    <th class="table-success text-center">
-                      {{ sch.tot_placed }}
-                    </th>
-                    <th class="table-warning text-center">
-                      {{ sch.quota - sch.tot_placed }}
-                    </th>
-                    <td v-if="$page.props.auth.user.user_type_id == 1">
-                      <div class="btn-actions-pane-right actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
-                          <span slot="button-content">
-                            <font-awesome-icon icon="th" />
-                          </span>
-                          <div v-if="Number(sch.tot_placed) > 0">
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click="
-                                setCurrent(sch);
-                                $bvModal.show('placed-learner');
-                              "
-                            >
-                              <i class="dropdown-icon lnr-inbox"></i>
-                              <span>View students </span>
-                            </button>
-                          </div>
-                        </b-dropdown>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-              <vue-easy-print tableShow ref="easyPrint" v-if="schools_data_print.length">
+                    </div>
+                  </td>
+                  <th class="table-info text-center">{{ sch.quota }}</th>
+                  <th class="table-success text-center">
+                    {{ sch.tot_placed }}
+                  </th>
+                  <th class="table-warning text-center">
+                    {{ sch.quota - sch.tot_placed }}
+                  </th>
+                  <td v-if="$page.props.auth.user.user_type_id == 1">
+                    <div class="btn-actions-pane-right actions-icon-btn">
+                      <b-dropdown
+                        toggle-class="btn-icon btn-icon-only"
+                        variant="link"
+                        right
+                      >
+                        <span slot="button-content">
+                          <font-awesome-icon icon="th" />
+                        </span>
+                        <div v-if="Number(sch.tot_placed) > 0">
+                          <button
+                            type="button"
+                            tabindex="0"
+                            class="dropdown-item"
+                            @click="
+                              setCurrent(sch);
+                              $bvModal.show('placed-learner');
+                            "
+                          >
+                            <i class="dropdown-icon lnr-inbox"></i>
+                            <span>View students </span>
+                          </button>
+                        </div>
+                      </b-dropdown>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <vue-easy-print
+              tableShow
+              ref="easyPrint"
+              v-if="schools_data_print.length"
+            >
               <table
                 class="table table-bordered table-striped table-hover m-2"
                 id="printMe"
@@ -384,11 +389,11 @@
                   </tr>
                 </tbody>
               </table>
-              </vue-easy-print>
+            </vue-easy-print>
           </div>
           <div class="alert alert-danger" v-else>
-              No record found use the filter to query the needed data.
-            </div>
+            No record found use the filter to query the needed data.
+          </div>
         </div>
       </div>
 
@@ -470,9 +475,9 @@ export default {
   },
 
   methods: {
-    printDoc(){
-      this.$refs.easyPrint.print()
-      this.schools_data_print=[]
+    printDoc() {
+      this.$refs.easyPrint.print();
+      this.schools_data_print = [];
     },
     print() {
       this.loading = true;
@@ -486,7 +491,7 @@ export default {
         .post(uri, { filters: this.filters })
         .then((res) => {
           this.schools_data_print = res.data.data;
-          this.printDoc()
+          this.printDoc();
         })
         .catch((err) => {
           this.loading = false;
@@ -507,7 +512,7 @@ export default {
         method: "post",
         responseType: "blob",
         data: {
-          filters: this.filters 
+          filters: this.filters,
         },
       })
         .then((response) => {

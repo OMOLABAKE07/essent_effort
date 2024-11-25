@@ -183,7 +183,8 @@
                 >
                   <option value="">-- choose type --</option>
                   <option value="public">Public</option>
-                  <option value="private">Private</option>
+                  <option value="aprivate">A.Private</option>
+                  <option value="uprivate">U.Private</option>
                 </select>
               </div>
             </div>
@@ -436,7 +437,8 @@
                 >
                   <option value="">-- choose type --</option>
                   <option value="public">Public</option>
-                  <option value="private">Private</option>
+                  <option value="aprivate">A.Private</option>
+                  <option value="uprivate">U.Private</option>
                 </select>
               </div>
             </div>
@@ -842,10 +844,14 @@ export default {
           })
         )
         .then((res) => {
-          if (this.filters.school_type_id === 2 || this.filters.school_type_id === 4) {
-            this.schoolClasses = res.data.data.filter(schclass => schclass.name != "JSS 1")
-          }
-          else{
+          if (
+            this.filters.school_type_id === 2 ||
+            this.filters.school_type_id === 4
+          ) {
+            this.schoolClasses = res.data.data.filter(
+              (schclass) => schclass.name != "JSS 1"
+            );
+          } else {
             this.schoolClasses = res.data.data;
           }
           if (this.form.transfer_placement)
