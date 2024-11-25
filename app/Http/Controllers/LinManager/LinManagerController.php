@@ -855,6 +855,17 @@ class LinManagerController extends Controller
 		return response()->json(['status' => true, 'data' => $users]);
 	}
 
+	public function getNameResemblanceStudentRequest(Request $request)
+	{
+		// $student = LinRequest::where(['id' => $student_id])->first();
+		// if (empty($student)) {
+		// 	return response()->json(['message' => 'Student Does Not Exist'], 500);
+		// }
+
+		$users = studentNameResemblance($request->fname, $request->lname, $request->mname);
+		return response()->json(['status' => true, 'data' => $users]);
+	}
+
 	public function setWebhook(Request $request, $school_code)
 	{
 		$check_sch = School::where('school_code', $school_code)->first();
@@ -898,9 +909,9 @@ class LinManagerController extends Controller
 				$data->whereIn('c.id', [1, 2, 3, 4, 5]);
 			}
 
-			if (request()->user()->teacher->school->school_category == 'private') {
-				$data->whereIn('c.id', [1, 2, 3, 4, 5]);
-			}
+			// if (request()->user()->teacher->school->school_category == 'private') {
+			// 	$data->whereIn('c.id', [1, 2, 3, 4, 5]);
+			// }
 
 			$data =  $data->get();
 			return response()->json(['data' => $data], 200);

@@ -37,22 +37,42 @@
                   </span>
                   <br />
                   <span>
-                    Priv. -
+                    A.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_private }}
+                      {{ school_analytics.total_aprivate }}
                     </span>
                   </span>
                   <br />
                   <span>
-                    Actv. -
+                    U.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_active_private }}
+                      {{ school_analytics.total_uprivate }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    A.Priv.Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_active_aprivate }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    U.Priv.Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_active_uprivate }}
                     </span>
                   </span>
                 </div>
@@ -86,22 +106,42 @@
                   </span>
                   <br />
                   <span>
-                    Priv. -
+                    A.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_primary_private }}
+                      {{ school_analytics.total_primary_aprivate }}
                     </span>
                   </span>
                   <br />
                   <span>
-                    Actv. -
+                    U.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_primary_private_active }}
+                      {{ school_analytics.total_primary_uprivate }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    A.Priv.Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_primary_aprivate_active }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    U.Priv.Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_primary_uprivate_active }}
                     </span>
                   </span>
                 </div>
@@ -135,22 +175,42 @@
                   </span>
                   <br />
                   <span>
-                    Priv. -
+                    A.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_junior_private }}
+                      {{ school_analytics.total_junior_aprivate }}
                     </span>
                   </span>
                   <br />
                   <span>
-                    Actv. -
+                    U.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_junior_private_active }}
+                      {{ school_analytics.total_junior_uprivate }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    A.Priv.Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_junior_aprivate_active }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    U.Priv.Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_junior_uprivate_active }}
                     </span>
                   </span>
                 </div>
@@ -184,22 +244,42 @@
                   </span>
                   <br />
                   <span>
-                    Priv. -
+                    A.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_senior_private }}
+                      {{ school_analytics.total_senior_aprivate }}
                     </span>
                   </span>
                   <br />
                   <span>
-                    Actv. -
+                    U.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_senior_private_active }}
+                      {{ school_analytics.total_senior_uprivate }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    A.Priv. Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_senior_aprivate_active }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    U.Priv. Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_senior_uprivate_active }}
                     </span>
                   </span>
                 </div>
@@ -233,22 +313,42 @@
                   </span>
                   <br />
                   <span>
-                    Priv. -
+                    A.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_combine_private }}
+                      {{ school_analytics.total_combine_aprivate }}
                     </span>
                   </span>
                   <br />
                   <span>
-                    Actv. -
+                    U.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_combine_private_active }}
+                      {{ school_analytics.total_combine_uprivate }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    A.Priv. Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_combine_aprivate_active }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    U.Priv.Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_combine_uprivate_active }}
                     </span>
                   </span>
                 </div>
@@ -399,7 +499,8 @@
                     >
                       <option value="">-- choose type --</option>
                       <option value="public">Public</option>
-                      <option value="private">Private</option>
+                      <option value="aprivate">A.Private</option>
+                      <option value="uprivate">U.Private</option>
                     </select>
                   </div>
                 </div>

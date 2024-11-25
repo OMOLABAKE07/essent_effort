@@ -207,9 +207,7 @@
                       ).toLocaleString()
                     }}
                     out of
-                    {{
-                      Number(analytics.tot_lin_request).toLocaleString()
-                    }}
+                    {{ Number(analytics.tot_lin_request).toLocaleString() }}
                     Approved</strong
                   >)</span
                 >
@@ -260,13 +258,9 @@
                   style="cursor: pointer"
                   @click="$bvModal.show('view-all-student-analytic-rej')"
                   >Learners : (<strong
-                    >{{
-                      Number(analytics.tot_rejected_lin).toLocaleString()
-                    }}
+                    >{{ Number(analytics.tot_rejected_lin).toLocaleString() }}
                     out of
-                    {{
-                      Number(analytics.tot_lin_request).toLocaleString()
-                    }}
+                    {{ Number(analytics.tot_lin_request).toLocaleString() }}
                     Rejected</strong
                   >)</span
                 >
@@ -302,13 +296,9 @@
                   style="cursor: pointer"
                   @click="$bvModal.show('view-all-student-analytic-pend')"
                   >Learners : (<strong
-                    >{{
-                      Number(analytics.tot_pending_lin).toLocaleString()
-                    }}
+                    >{{ Number(analytics.tot_pending_lin).toLocaleString() }}
                     out of
-                    {{
-                      Number(analytics.tot_lin_request).toLocaleString()
-                    }}
+                    {{ Number(analytics.tot_lin_request).toLocaleString() }}
                     Pending</strong
                   >)</span
                 >
@@ -455,7 +445,8 @@
                 >
                   <option value="">--select--</option>
                   <option value="public">Public</option>
-                  <option value="private">Private</option>
+                  <option value="aprivate">A.Private</option>
+                  <option value="uprivate">U.Private</option>
                 </select>
               </div>
             </div>
