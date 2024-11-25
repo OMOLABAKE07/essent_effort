@@ -1037,24 +1037,34 @@ class SchoolController extends Controller
     {
         $analytics = School::select(DB::raw("COUNT(id) AS total_school,
                         SUM(school_category = 'public') AS total_public,
-                        SUM(school_category = 'private') AS total_private,
-                        SUM(school_category = 'private' AND school_abbreviation IS NOT NULL) AS total_active_private,
+                        SUM(school_category = 'aprivate') AS total_aprivate,
+                        SUM(school_category = 'uprivate') AS total_uprivate,
+                        SUM(school_category = 'aprivate' AND school_abbreviation IS NOT NULL) AS total_active_aprivate,
+                        SUM(school_category = 'uprivate' AND school_abbreviation IS NOT NULL) AS total_active_uprivate,
                         SUM(school_type_id = 1) AS total_primary,
                         SUM(school_type_id = 1 AND school_category = 'public') AS total_primary_public,
-                        SUM(school_type_id = 1 AND school_category = 'private') AS total_primary_private,
-                        SUM(school_type_id = 1 AND school_category = 'private' AND school_abbreviation IS NOT NULL) AS total_primary_private_active,
+                        SUM(school_type_id = 1 AND school_category = 'aprivate') AS total_primary_aprivate,
+                        SUM(school_type_id = 1 AND school_category = 'uprivate') AS total_primary_uprivate,
+                        SUM(school_type_id = 1 AND school_category = 'aprivate' AND school_abbreviation IS NOT NULL) AS total_primary_aprivate_active,
+                        SUM(school_type_id = 1 AND school_category = 'uprivate' AND school_abbreviation IS NOT NULL) AS total_primary_uprivate_active,
                         SUM(school_type_id = 2) AS total_junior,
                         SUM(school_type_id = 2 AND school_category = 'public') AS total_junior_public,
-                        SUM(school_type_id = 2 AND school_category = 'private') AS total_junior_private,
-                        SUM(school_type_id = 2 AND school_category = 'private' AND school_abbreviation IS NOT NULL) AS total_junior_private_active,
+                        SUM(school_type_id = 2 AND school_category = 'aprivate') AS total_junior_aprivate,
+                        SUM(school_type_id = 2 AND school_category = 'uprivate') AS total_junior_uprivate,
+                        SUM(school_type_id = 2 AND school_category = 'aprivate' AND school_abbreviation IS NOT NULL) AS total_junior_aprivate_active,
+                        SUM(school_type_id = 2 AND school_category = 'uprivate' AND school_abbreviation IS NOT NULL) AS total_junior_uprivate_active,
                         SUM(school_type_id = 3) AS total_senior,
                         SUM(school_type_id = 3 AND school_category = 'public') AS total_senior_public,
-                        SUM(school_type_id = 3 AND school_category = 'private') AS total_senior_private,
-                        SUM(school_type_id = 3 AND school_category = 'private' AND school_abbreviation IS NOT NULL) AS total_senior_private_active,
+                        SUM(school_type_id = 3 AND school_category = 'aprivate') AS total_senior_aprivate,
+                        SUM(school_type_id = 3 AND school_category = 'uprivate') AS total_senior_uprivate,
+                        SUM(school_type_id = 3 AND school_category = 'aprivate' AND school_abbreviation IS NOT NULL) AS total_senior_aprivate_active,
+                        SUM(school_type_id = 3 AND school_category = 'uprivate' AND school_abbreviation IS NOT NULL) AS total_senior_uprivate_active,
                         SUM(school_type_id = 4) AS total_combine,
                         SUM(school_type_id = 4 AND school_category = 'public') AS total_combine_public,
-                        SUM(school_type_id = 4 AND school_category = 'private') AS total_combine_private,
-                        SUM(school_type_id = 4 AND school_category = 'private' AND school_abbreviation IS NOT NULL) AS total_combine_private_active,
+                        SUM(school_type_id = 4 AND school_category = 'aprivate') AS total_combine_aprivate,
+                        SUM(school_type_id = 4 AND school_category = 'aprivate') AS total_combine_uprivate,
+                        SUM(school_type_id = 4 AND school_category = 'aprivate' AND school_abbreviation IS NOT NULL) AS total_combine_aprivate_active,
+                        SUM(school_type_id = 4 AND school_category = 'uprivate' AND school_abbreviation IS NOT NULL) AS total_combine_uprivate_active,
 
 
                         SUM(is_model = 'yes') AS total_model,
@@ -1100,12 +1110,16 @@ class SchoolController extends Controller
     {
         try {
             return DB::transaction(function () use ($request) {
-                $request->validate([
+                $validated = $request->validate([
                     'school_name' => 'required',
                     'school_type_id' => 'required',
                     'school_admission_category_id' => 'required',
                     'state_lga_id' => 'required',
                     'is_model' => 'required',
+                    'school_owner_email' => 'required|email|unique:users,email',
+                    'school_owner_phone' => 'required|unique:users,phone',
+                    'school_head_email' => 'required|email|unique:users,email',
+                    'school_head_phone' => 'required|unique:users,phone',
                 ]);
 
                 $schoolData = $request->only([
@@ -1123,8 +1137,7 @@ class SchoolController extends Controller
 
                 $school = School::create($schoolData);
 
-                if ($request->school_category == 'private') {
-
+                if ($request->school_category == 'aprivate' || $request->school_category == 'uprivate') {
                     $school_owner = User::create([
                         'image' => $this->uploadAvatar($request->school_owner_image, 'avatars/school_owners/'),
                         'lname' => $request->school_owner_lname,
@@ -1134,7 +1147,6 @@ class SchoolController extends Controller
                         'phone' => $request->school_owner_phone,
                         'sex' => $request->school_owner_sex,
                         'user_type_id' => 8,
-
                     ]);
 
                     SchoolOwner::create([
@@ -1160,7 +1172,7 @@ class SchoolController extends Controller
                         'session_term_id' => $session_term_id,
                         'user_id' => $school_head->id,
                     ]);
-                    $appointment->display_name =  $request->school_type_id ==  1 ? 'School Head' :  'Principal';
+                    $appointment->display_name = $request->school_type_id == 1 ? 'School Head' : 'Principal';
                     $appointment->user_id = $school_head->id;
                     $appointment->status = 'active';
                     $appointment->save();
@@ -1171,10 +1183,14 @@ class SchoolController extends Controller
 
                 return response()->json(['status' => true, 'data' => $school]);
             });
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['status' => false, 'errors' => $e->errors()], 422);
         } catch (\Throwable $th) {
             return response()->json(['status' => false, 'error' => $th->getMessage()], 500);
         }
     }
+
+
     public function uploadAvatar($image, $path, $custum_resize = null)
     {
         $name =  uniqid();

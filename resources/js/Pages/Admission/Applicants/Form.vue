@@ -28,8 +28,8 @@
                 <p>
                   Please note that this form is not a guarantee of admission
                   into any of the Ogun State Model Colleges but your eligibility
-                  for writing the screening test. Therefore ensure that
-                  you fill appropriately and submit after completion.
+                  for writing the screening test. Therefore ensure that you fill
+                  appropriately and submit after completion.
                 </p>
                 <p>
                   Ensure that you enter your preferred school of choice and
@@ -445,7 +445,8 @@
                             >
                               <option value="">-- choose --</option>
                               <option value="public">Public</option>
-                              <option value="private">Private</option>
+                              <option value="aprivate">A.Private</option>
+                              <option value="uprivate">U.Private</option>
                             </select>
                           </div>
                         </div>
@@ -889,7 +890,7 @@ export default {
     ToggleButton,
     "font-awesome-icon": FontAwesomeIcon,
     VueElementLoading,
-    UploadPassport
+    UploadPassport,
   },
   data: () => ({
     loading: false,
@@ -938,9 +939,11 @@ export default {
     getApplicantDetails() {
       this.loading = true;
       axios
-        .post(route("admission.form.applicant_details"), { id: this.application_id })
+        .post(route("admission.form.applicant_details"), {
+          id: this.application_id,
+        })
         .then((res) => {
-          this.heading = res.data.apptype_name.toUpperCase()
+          this.heading = res.data.apptype_name.toUpperCase();
           this.form = res.data;
           this.selectedChallenges = [];
           this.form.physical_challeng_details.forEach((element) => {
@@ -1018,7 +1021,11 @@ export default {
     getSchoolChoiceOne(schoolLga1) {
       this.getSchoolLoading = true;
       axios
-        .get(this.route("core.structure.school.get", {filters:{lga: schoolLga1, sch_choice: 1}}))
+        .get(
+          this.route("core.structure.school.get", {
+            filters: { lga: schoolLga1, sch_choice: 1 },
+          })
+        )
         .then((res) => {
           this.schoolOne = res.data.data;
         })
@@ -1030,7 +1037,11 @@ export default {
     getSchoolChoiceTwo(schoolLga2) {
       this.getSchoolTwoLoading = true;
       axios
-        .get(this.route("core.structure.school.get", {filters:{lga: schoolLga2, sch_choice: 1}}))
+        .get(
+          this.route("core.structure.school.get", {
+            filters: { lga: schoolLga2, sch_choice: 1 },
+          })
+        )
         .then((res) => {
           this.schoolTwo = res.data.data;
         })
@@ -1042,7 +1053,11 @@ export default {
     getSchoolChoiceThree(schoolLga3) {
       this.getSchoolThreeLoading = true;
       axios
-        .get(this.route("core.structure.school.get", {filters:{lga: schoolLga3, sch_choice: 1}}))
+        .get(
+          this.route("core.structure.school.get", {
+            filters: { lga: schoolLga3, sch_choice: 1 },
+          })
+        )
         .then((res) => {
           this.schoolThree = res.data.data;
         })
@@ -1072,7 +1087,10 @@ export default {
             .post(route("admission.form.complete"), this.form)
             .then((res) => {
               if (res.status == 200) {
-                toastr["success"](res.data + ' You will be redirct to the print form page', "Success");
+                toastr["success"](
+                  res.data + " You will be redirct to the print form page",
+                  "Success"
+                );
                 this.$inertia.visit("/admission/printform", {
                   method: "get",
                   data: { id: this.application_id },
@@ -1085,7 +1103,8 @@ export default {
               //this.getApplicantDetails();
             })
             .catch((err) => {
-              if(err.response.status == 500) this.$swal("Error", "Unable to upload passport", "error");
+              if (err.response.status == 500)
+                this.$swal("Error", "Unable to upload passport", "error");
               else this.$swal("Error", "Unable to submit form", "error");
               // this.$swal("Error", "Network Issue.Pls try again ", "error");
             })
