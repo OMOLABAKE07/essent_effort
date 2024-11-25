@@ -28,8 +28,8 @@
                 <p>
                   Please note that this form is not a guarantee of admission
                   into any of the Ogun State Model Colleges but your eligibility
-                  for writing the screening test. Therefore ensure that
-                  you fill appropriately and submit after completion.
+                  for writing the screening test. Therefore ensure that you fill
+                  appropriately and submit after completion.
                 </p>
                 <p>
                   Ensure that you enter your preferred school of choice and
@@ -62,11 +62,22 @@
                       </div>
                     </div>
                     <div class="card-body">
-                      <div class="alert alert-warning alert-dismissible fade show px-3" role="alert" v-if="hideFormStatus">
-                        <strong>Sorry!</strong> 
-                        We Noticed that you are already a student in Ogun State, You do not have the liberty to alter some of your information.
-                        <strong>({{form.learner_id}})</strong>
-                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <div
+                        class="alert alert-warning alert-dismissible fade show px-3"
+                        role="alert"
+                        v-if="hideFormStatus"
+                      >
+                        <strong>Sorry!</strong>
+                        We Noticed that you are already a student in Ogun State,
+                        You do not have the liberty to alter some of your
+                        information.
+                        <strong>({{ form.learner_id }})</strong>
+                        <button
+                          type="button"
+                          class="close"
+                          data-dismiss="alert"
+                          aria-label="Close"
+                        >
                           <span aria-hidden="true">&times;</span>
                         </button>
                       </div>
@@ -354,7 +365,8 @@
                             >
                               <option value="">-- choose --</option>
                               <option value="public">Public</option>
-                              <option value="private">Private</option>
+                              <option value="aprivate">A.Private</option>
+                              <option value="uprivate">U.Private</option>
                             </select>
                           </div>
                         </div>
@@ -495,15 +507,12 @@
                             />
                           </div>
                         </div>
-
                       </div>
                       <div class="row" v-else>
-                         <div class="col-sm-12 col-12 mb-3">
-                           <div class="alert alert-info">
-                             <div class="card">
-                               <p class="p-3">
-                               SCHOOL INFORMATION
-                               </p>
+                        <div class="col-sm-12 col-12 mb-3">
+                          <div class="alert alert-info">
+                            <div class="card">
+                              <p class="p-3">SCHOOL INFORMATION</p>
                               <table class="table table-striped p-3">
                                 <tr>
                                   <td>School Name</td>
@@ -514,25 +523,31 @@
                                   <td>{{ form.prev_sch_category }}</td>
                                 </tr>
                                 <tr>
-                                  <td> School Address</td>
+                                  <td>School Address</td>
                                   <td>{{ form.prev_school.address }}</td>
                                 </tr>
                                 <tr>
-                                  <td> School State/LGA</td>
-                                  <td>{{ form.prev_school.lga.state.stname+' State'  }} /{{ form.prev_school.lga.lganame  }}</td>
+                                  <td>School State/LGA</td>
+                                  <td>
+                                    {{
+                                      form.prev_school.lga.state.stname +
+                                      " State"
+                                    }}
+                                    /{{ form.prev_school.lga.lganame }}
+                                  </td>
                                 </tr>
                                 <tr>
                                   <td>School Head</td>
                                   <td>{{ form.prev_sch_head_teacher }}</td>
                                 </tr>
                               </table>
-                             </div>
-                           </div>
-                         </div>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
-            
+
                   <div class="card card-body">
                     <div class="row">
                       <div class="col-sm-4">
@@ -586,7 +601,7 @@ export default {
     ToggleButton,
     "font-awesome-icon": FontAwesomeIcon,
     VueElementLoading,
-    UploadPassport
+    UploadPassport,
   },
   data: () => ({
     loading: false,
@@ -636,11 +651,13 @@ export default {
     getApplicantDetails() {
       this.loading = true;
       axios
-        .post(route("admission.client.bece.get_bece_form_applicant_details"), { id: this.application_id })
+        .post(route("admission.client.bece.get_bece_form_applicant_details"), {
+          id: this.application_id,
+        })
         .then((res) => {
-          this.heading = res.data.apptype_name.toUpperCase()
+          this.heading = res.data.apptype_name.toUpperCase();
           this.form = res.data;
-          if(this.form.learner_id){
+          if (this.form.learner_id) {
             this.hideFormStatus = true;
           }
           this.selectedChallenges = [];
@@ -737,7 +754,10 @@ export default {
             .post(route("admission.client.ce.form.complete"), this.form)
             .then((res) => {
               if (res.status == 200) {
-                toastr["success"](res.data + ' You will be redirct to the print form page', "Success");
+                toastr["success"](
+                  res.data + " You will be redirct to the print form page",
+                  "Success"
+                );
                 this.$inertia.visit("/admission/client/ce/printform", {
                   method: "get",
                   data: { id: this.application_id },
@@ -750,7 +770,8 @@ export default {
               //this.getApplicantDetails();
             })
             .catch((err) => {
-              if(err.response.status == 500) this.$swal("Error", "Unable to upload passport", "error");
+              if (err.response.status == 500)
+                this.$swal("Error", "Unable to upload passport", "error");
               else this.$swal("Error", "Unable to submit form", "error");
               // this.$swal("Error", "Network Issue.Pls try again ", "error");
             })

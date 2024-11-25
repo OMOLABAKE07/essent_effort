@@ -3040,6 +3040,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/approve/{school_code}', [LinManagerController::class, 'approve'])->name('approve');
             Route::post('/reject_all/{school_code}', [LinManagerController::class, 'rejectAll'])->name('reject_all');
             Route::get('/get_name_resemblance/{student_id}', [LinManagerController::class, 'getNameResemblanceStudent'])->name('get_name_resemblance');
+            Route::post('/get_name_resemblance_request', [LinManagerController::class, 'getNameResemblanceStudentRequest'])->name('getNameResemblanceStudentRequest');
+
             Route::post('/verify/{student_id}', [LinManagerController::class, 'verify'])->name('verify');
             Route::post('/approve_duplicate/{student_id}', [LinManagerController::class, 'approveduplicate'])->name('approve_duplicate');
             Route::post('/reject/{id}', [LinManagerController::class, 'reject'])->name('reject_lin');
@@ -3047,7 +3049,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::prefix('generate_lin')->name('generate_lin.')->group(function () {
                 Route::post('/getschools', [LinManagerController::class, 'getVerifedSchools'])->name('getschools');
                 Route::post('/analytics', [LinManagerController::class, 'adminanalytics'])->name('analytics');
-                Route::match(['get', 'post'], '/', [LinManagerController::class, 'generate'])->middleware('permission:lin_manager.admin.generate')->name('index');
+                Route::match(['get', 'post'], '/', [LinManagerController::class, 'generate']); //->middleware('permission:lin_manager.admin.generate')->name('index');
                 Route::post('/getstudents', [LinManagerController::class, 'getVerifiedStudents'])->name('getstudents');
                 Route::post('/generatelin/{school_code}', [LinManagerController::class, 'generatelin'])->name('generate_lin');
             });

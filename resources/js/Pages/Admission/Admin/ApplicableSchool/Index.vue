@@ -20,7 +20,7 @@
 
             <div class="row my-3">
               <div class="col-md-3">
-                <div class="input-group"> 
+                <div class="input-group">
                   <div class="input-group-prepend">
                     <span class="input-group-text">LGA</span>
                   </div>
@@ -73,7 +73,8 @@
                   >
                     <option value="">-- choose type --</option>
                     <option value="public">Public</option>
-                    <option value="private">Private</option>
+                    <option value="aprivate">A.Private</option>
+                    <option value="uprivate">U.Private</option>
                   </select>
                 </div>
               </div>
@@ -176,7 +177,9 @@
                           Disable
                         </button>
                       </th>
-                      <th width="5%"  v-if="apptypeid.apptype_id == 6">Set Quota</th>
+                      <th width="5%" v-if="apptypeid.apptype_id == 6">
+                        Set Quota
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -295,9 +298,9 @@
                           </button>
                         </div>
                       </td>
-                      <td  v-if="apptypeid.apptype_id == 6" >
+                      <td v-if="apptypeid.apptype_id == 6">
                         <div
-                         v-if="dt.asco_id && dt.asco_id > 0"
+                          v-if="dt.asco_id && dt.asco_id > 0"
                           class="btn-actions-pane-right text-capitalize actions-icon-btn"
                         >
                           <b-dropdown
@@ -314,7 +317,7 @@
                                 tabindex="0"
                                 class="dropdown-item"
                                 @click="
-                                  setCurrent(dt)
+                                  setCurrent(dt);
                                   $bvModal.show('set-quota');
                                 "
                               >
@@ -339,10 +342,8 @@
               v-on:fetchDataFrom="getNextPage($event)"
             ></pagination>
           </div>
-          <b-modal id="set-quota" size="xl" hide-footer :title = text>
-              <Quota :school="current" :admission_id="admission_id">
-
-              </Quota>
+          <b-modal id="set-quota" size="xl" hide-footer :title="text">
+            <Quota :school="current" :admission_id="admission_id"> </Quota>
           </b-modal>
         </div>
       </div>
@@ -354,7 +355,7 @@
 import { library } from "@fortawesome/fontawesome-svg-core";
 import VueElementLoading from "vue-element-loading";
 import Pagination from "@/Layout/Components/Pagination";
-import Quota from './setQuota.vue'
+import Quota from "./setQuota.vue";
 import {
   faTrashAlt,
   faCheck,
@@ -386,7 +387,7 @@ export default {
   },
   props: {
     admission_id: Number | String,
-    apptypeid: Object
+    apptypeid: Object,
   },
   data() {
     return {
@@ -400,8 +401,8 @@ export default {
       localGovt: {},
       school_type: {},
       school_adm_cat: {},
-      current:null,
-      text:''
+      current: null,
+      text: "",
     };
   },
   methods: {
@@ -591,10 +592,10 @@ export default {
           this.loading = false;
         });
     },
-    setCurrent(schooldata){
-      this.current = schooldata
-      this.text = `Set Quota for ${schooldata.school_name} (${schooldata.school_code})`
-    }
+    setCurrent(schooldata) {
+      this.current = schooldata;
+      this.text = `Set Quota for ${schooldata.school_name} (${schooldata.school_code})`;
+    },
   },
 
   mounted() {
