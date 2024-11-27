@@ -229,8 +229,8 @@
                         </option>
                         <option value="" v-else>-- choose one --</option>
                         <option value="public">Public</option>
-                        <option value="a_private">A.Private</option>
-                        <option value="u_private">U.Private</option>
+                        <option value="aprivate">A.Private</option>
+                        <option value="uprivate">U.Private</option>
                       </select>
                     </div>
                   </div>
