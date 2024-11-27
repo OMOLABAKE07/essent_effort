@@ -492,11 +492,23 @@ export default {
     this.getClassForSchoolType();
     this.getSchoolAdmissionCategory();
 
-    this.form.definedQuota =
-      typeof this.current_school.school_defined_class_quota === "string"
-        ? JSON.parse(this.current_school.school_defined_class_quota) ||
-          JSON.parse(JSON.parse(this.current_school.school_defined_class_quota))
-        : this.current_school.school_defined_class_quota;
+    if (typeof this.current_school.school_defined_class_quota === "string") {
+      try {
+        const parsedQuota = JSON.parse(
+          this.current_school.school_defined_class_quota
+        );
+
+        if (typeof parsedQuota === "string" && parsedQuota !== null) {
+          this.form.definedQuota = JSON.parse(parsedQuota);
+        } else {
+          this.form.definedQuota = parsedQuota;
+        }
+      } catch (e) {
+        this.form.definedQuota = null;
+      }
+    } else {
+      this.form.definedQuota = this.current_school.school_defined_class_quota;
+    }
   },
 };
 </script>
