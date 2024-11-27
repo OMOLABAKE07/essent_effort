@@ -1100,6 +1100,27 @@ class SchoolController extends Controller
         return response()->json(['status' => true, 'data' => $data]);
     }
 
+    public function get_all_classes_for_school_type(Request $request)
+    {
+        $code = [];
+        if ($request->school_type_id == 1)
+            $code = ['PRY'];
+        if ($request->school_type_id == 2)
+            $code = ['J_SEC'];
+        if ($request->school_type_id == 3)
+            $code = ['S_SEC'];
+        if ($request->school_type_id == 4)
+            $code = ['J_SEC', 'S_SEC'];
+        if ($request->school_type_id == 5)
+            $code = ['J_SEC', 'S_SEC', 'TECH'];
+
+        $data =  ClassProgramme::join('classes as cl', 'cl.id', 'class_programmes.classes_id')
+            ->join('programmes as p', 'p.id', 'class_programmes.programme_id')
+            ->select('*', 'p.name as prog_name', 'cl.name as class_name', 'class_programmes.id as class_programme_id')
+            ->whereIn('school_type_code', $code)->orderBy('cl.id', 'asc')->get();
+
+        return $data;
+    }
     /**
      * Create School.
      *
@@ -1134,6 +1155,14 @@ class SchoolController extends Controller
                     'school_category',
                     'is_model',
                 ]);
+
+                if ($request->school_category == 'uprivate') {
+                    $request->validate([
+                        'definedQuota' => 'required'
+                    ]);
+                    $schoolData['school_defined_class_quota'] = json_encode($request->definedQuota);
+                }
+
 
                 $school = School::create($schoolData);
 
@@ -1501,7 +1530,8 @@ class SchoolController extends Controller
                 'longitude' => $request->longitude,
                 'latitude' => $request->latitude,
                 'wards' => $request->wards,
-                'school_location' => $request->school_location
+                'school_location' => $request->school_location,
+                'school_defined_class_quota' => json_encode($request->definedQuota)
             ]);
         return response()->json(['status' => true, 'data' => $res]);
     }
