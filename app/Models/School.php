@@ -21,6 +21,7 @@ class School extends Model
         'longitude' => 'double',
         'latitude' => 'double',
         'school_pictures' => 'array',
+        'school_defined_class_quota' => 'array'
     ];
 
     /**

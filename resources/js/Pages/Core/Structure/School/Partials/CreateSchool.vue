@@ -152,6 +152,31 @@
               </select>
             </div>
           </div>
+          <div class="col-md-12 mb-3" v-if="form.school_category == 'uprivate'">
+            <div class="row" v-if="school_defined_class_quota.length > 0">
+              <div
+                class="col-md-6 mb-3 mt-1"
+                v-for="(definClass, i) in school_defined_class_quota"
+                :key="i"
+              >
+                <div class="input-group">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text">{{
+                      definClass?.class_name
+                    }}</span>
+                  </div>
+                  <input
+                    class="form-control custom-select"
+                    :id="definClass?.class_name"
+                    v-model="form.definedQuota[definClass?.class_name]"
+                    required
+                    type="number"
+                  />
+                </div>
+                <small class="text-danger">{{ errorMsg.definedQuota }}</small>
+              </div>
+            </div>
+          </div>
           <!-- <div class="col-md-12 mb-3" v-if="form.school_category=='private'">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -488,13 +513,29 @@ export default {
       form_visibity: true,
       school_type: {},
       school_adm_cat: {},
-      form: {},
+      form: {
+        definedQuota: {},
+      },
       lgaOrigin: {},
       lgaLoading: {},
       lgas: {},
       errorMsg: {},
+      school_defined_class_quota: {},
     };
   },
+  watch: {
+    "form.school_type_id"(newValue) {
+      if (this.form.school_category === "uprivate") {
+        this.getClassForSchoolType();
+      }
+    },
+    "form.school_category"(newValue) {
+      if (newValue === "uprivate" && this.form.school_type_id) {
+        this.getClassForSchoolType();
+      }
+    },
+  },
+
   methods: {
     closeMe() {
       this.my_modal.hide("create-school");
@@ -552,6 +593,26 @@ export default {
     },
     getDataImg2(data) {
       this.form.school_head_image = data;
+    },
+    getClassForSchoolType() {
+      if (!this.form.school_type_id) return console.log("Select School Type");
+
+      this.loading = true;
+      axios
+        .post(
+          this.route("core.structure.school.get_all_classes_for_school_type"),
+          { school_type_id: this.form.school_type_id }
+        )
+        .then((res) => {
+          console.log(res.data, 999);
+          this.school_defined_class_quota = res.data;
+        })
+        .catch((err) => {
+          console.log(err.response);
+        })
+        .finally(() => {
+          this.loading = false;
+        });
     },
   },
   mounted() {
