@@ -147,6 +147,37 @@
             </select>
           </div>
         </div>
+        <div class="col-md-12 mb-3" v-if="form.school_category == 'uprivate'">
+          <div
+            class="row"
+            v-if="
+              school_defined_class_quot &&
+              Object.keys(form.definedQuota).length > 0
+            "
+          >
+            <div
+              class="col-md-6 mb-3 mt-1"
+              v-for="(definClass, i) in school_defined_class_quot"
+              :key="i"
+            >
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">{{
+                    definClass?.class_name
+                  }}</span>
+                </div>
+                <input
+                  class="form-control custom-select"
+                  :id="definClass.class_name"
+                  v-model="form.definedQuota[definClass.class_name]"
+                  required
+                  type="number"
+                />
+              </div>
+              <small class="text-danger">{{ errorMsg.definedQuota }}</small>
+            </div>
+          </div>
+        </div>
         <!-- <div class="col-md-12 mb-3" v-if="form.school_category=='private'">
             <div class="input-group">
               <div class="input-group-prepend">
@@ -343,13 +374,27 @@ export default {
         longitude: this.current_school.longitude,
         latitude: this.current_school.latitude,
         school_location: this.current_school.school_location,
+        definedQuota: {},
       },
       school_type: {},
       lgaLoading: {},
       school_adm_cat: {},
       lgas: {},
       errorMsg: "",
+      school_defined_class_quot: {},
     };
+  },
+  watch: {
+    "form.school_type_id"(newValue) {
+      if (this.form.school_category === "uprivate") {
+        this.getClassForSchoolType();
+      }
+    },
+    "form.school_category"(newValue) {
+      if (newValue === "uprivate" && this.form.school_type_id) {
+        this.getClassForSchoolType();
+      }
+    },
   },
   methods: {
     getSchoolType() {
@@ -421,11 +466,49 @@ export default {
         })
         .catch((err) => {});
     },
+    getClassForSchoolType() {
+      if (!this.form.school_type_id) return console.log("Select School Type");
+
+      this.loading = true;
+      axios
+        .post(
+          this.route("core.structure.school.get_all_classes_for_school_type"),
+          { school_type_id: this.form.school_type_id }
+        )
+        .then((res) => {
+          this.school_defined_class_quot = res.data;
+        })
+        .catch((err) => {
+          console.log(err.response);
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
   },
   mounted() {
     this.fetchMoestLgas();
     this.getSchoolType();
+    this.getClassForSchoolType();
     this.getSchoolAdmissionCategory();
+
+    if (typeof this.current_school.school_defined_class_quota === "string") {
+      try {
+        const parsedQuota = JSON.parse(
+          this.current_school.school_defined_class_quota
+        );
+
+        if (typeof parsedQuota === "string" && parsedQuota !== null) {
+          this.form.definedQuota = JSON.parse(parsedQuota);
+        } else {
+          this.form.definedQuota = parsedQuota;
+        }
+      } catch (e) {
+        this.form.definedQuota = null;
+      }
+    } else {
+      this.form.definedQuota = this.current_school.school_defined_class_quota;
+    }
   },
 };
 </script>

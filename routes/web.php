@@ -1847,6 +1847,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::post('/admin/lga/registration-analytics', [EdutamsRegistrationController::class, 'registration_per_lga_report'])->name('admin.registration.lga.report');
                 Route::get('/admin-result-analytics', [SchoolController::class, 'adminResult'])->name('adminResult');
                 Route::post('/', [SchoolController::class, 'create_school'])->name('create');
+                Route::post('/get_all_classes_for_school_type', [SchoolController::class, 'get_all_classes_for_school_type'])->name('get_all_classes_for_school_type');
                 Route::get('/get_excel', [SchoolController::class, 'export_to_excel'])->name('export_to_excel');
                 Route::get('/certificate/create_entry/{code?}', [SchoolController::class, 'create_certificate'])->name('create_certificate')->withoutMiddleware('restrict_private_school_admin');
                 // Route::post('/create/abbreviation', [SchoolController::class, 'create_abbreviation'])->name('create-abbreviation');
