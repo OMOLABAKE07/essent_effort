@@ -23,7 +23,10 @@
               </table>
             </div>
           </div>
-          <div class="col mb-2" v-if="this.$page.props.auth.school.school_category === 'private'">
+          <div
+            class="col mb-2"
+            v-if="this.$page.props.auth.school.school_category === 'private'"
+          >
             <div class="box shadow-sm">
               <table class="table table-borderless">
                 <th width="50%" class="border-right">
@@ -47,7 +50,10 @@
               </table>
             </div>
           </div>
-          <div class="col mb-2" v-if="this.$page.props.auth.school.school_category === 'private'">
+          <div
+            class="col mb-2"
+            v-if="this.$page.props.auth.school.school_category === 'private'"
+          >
             <div class="box shadow-sm">
               <table class="table table-borderless">
                 <th width="50%" class="border-right">
@@ -99,7 +105,7 @@
             </div> -->
         </div>
         <tabs
-          :tabs="tabs.filter(tab => tab.showInward || tab.showOutward)"
+          :tabs="tabs.filter((tab) => tab.showInward || tab.showOutward)"
           :currentTab="currentTab"
           :wrapper-class="'body-tabs shadow-tabs'"
           :tab-class="'tab-item'"
@@ -186,34 +192,46 @@ export default {
   layout: (h, page) => h(Main, [page]),
 
   data() {
-    return{
-
-    heading: "STUDENT TRANSFER",
-    subheading: "Transfer Student from one school to the other",
-    icon: "pe-7s-user icon-gradient bg-tempting-azure",
-    loading: false,
-    analytics: {},
-    currentTab: {},
-    filters: {},
-    tabs: [
-      {
-        title: (this.$page.props.auth.school.school_category === 'private' ? '<i class="badge badge-pill badge-primary">1</i> Inward Transfers' : ''), 
-        value: "tab1",
-        disabled: false,
-        showInward: this.$page.props.auth.school.school_category === 'private',
-      },
-      {
-        title:
-        this.$page.props.auth.school.school_category === 'private' ? '<i class="badge badge-pill badge-primary">2</i> Outward Transfers.' : '<i class="badge badge-pill badge-primary">1</i> Outward Transfers.' 
-         ,
-        value: "tab2",
-        disabled: false,
-        showOutward: true,
-      },
-    ],
-    currentTab: this.$page.props.auth.school.school_category === 'private' ? "tab1" : "tab2",
-    my_modal: Object,
-  }},
+    return {
+      heading: "STUDENT TRANSFER",
+      subheading: "Transfer Student from one school to the other",
+      icon: "pe-7s-user icon-gradient bg-tempting-azure",
+      loading: false,
+      analytics: {},
+      currentTab: {},
+      filters: {},
+      tabs: [
+        {
+          title:
+            this.$page.props.auth.school.school_category === "aprivate" ||
+            this.$page.props.auth.school.school_category === "uprivate"
+              ? '<i class="badge badge-pill badge-primary">1</i> Inward Transfers'
+              : "",
+          value: "tab1",
+          disabled: false,
+          showInward:
+            this.$page.props.auth.school.school_category === "aprivate" ||
+            this.$page.props.auth.school.school_category === "uprivate",
+        },
+        {
+          title:
+            this.$page.props.auth.school.school_category === "aprivate" ||
+            this.$page.props.auth.school.school_category === "uprivate"
+              ? '<i class="badge badge-pill badge-primary">2</i> Outward Transfers.'
+              : '<i class="badge badge-pill badge-primary">1</i> Outward Transfers.',
+          value: "tab2",
+          disabled: false,
+          showOutward: true,
+        },
+      ],
+      currentTab:
+        this.$page.props.auth.school.school_category === "aprivate" ||
+        this.$page.props.auth.school.school_category === "uprivate"
+          ? "tab1"
+          : "tab2",
+      my_modal: Object,
+    };
+  },
 
   methods: {
     closeMe(param) {
