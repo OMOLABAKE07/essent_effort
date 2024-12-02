@@ -375,7 +375,7 @@
                       <option value="">--Choose--</option>
                       <option value="public">Public</option>
                       <option
-                        value="private"
+                        value="aprivate"
                         v-if="
                           $page.props.auth.user.ministry_staff
                             .ministry_staff_category != 'tescom' &&
@@ -383,7 +383,18 @@
                             .ministry_staff_category != 'subeb'
                         "
                       >
-                        Private
+                        A.Private
+                      </option>
+                      <option
+                        value="uprivate"
+                        v-if="
+                          $page.props.auth.user.ministry_staff
+                            .ministry_staff_category != 'tescom' &&
+                          $page.props.auth.user.ministry_staff
+                            .ministry_staff_category != 'subeb'
+                        "
+                      >
+                        U.Private
                       </option>
                     </select>
                   </div>
