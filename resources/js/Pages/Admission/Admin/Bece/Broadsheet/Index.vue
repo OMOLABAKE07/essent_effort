@@ -11,8 +11,16 @@
             class="btn-actions-pane-right text-capitalize actions-icon-btn"
             v-if="broadsheet_data"
           >
-           <div v-if="!($page.props.auth.user.user_type_id == 1 && $page.props.auth.user.ministry_staff.staff_type == 'zonal') &&
-                       ($page.props.auth.user.teacher && $page.props.auth.user.teacher.is_school_admin == 'yes')">
+            <div
+              v-if="
+                !(
+                  $page.props.auth.user.user_type_id == 1 &&
+                  $page.props.auth.user.ministry_staff.staff_type == 'zonal'
+                ) &&
+                $page.props.auth.user.teacher &&
+                $page.props.auth.user.teacher.is_school_admin == 'yes'
+              "
+            >
               <button
                 class="btn btn-primary"
                 v-if="filters.classId != '' && filters.session_id != ''"
@@ -21,7 +29,6 @@
                 <span class="fa fa-download mr-2"></span> Export Broadsheet
               </button>
             </div>
-
 
             <!-- (broadsheet_data &&
                 $page.props.auth.user.user_type_id == 1 &&
@@ -109,7 +116,8 @@
                 >
                   <option value="">-- choose one --</option>
                   <option value="public">Public</option>
-                  <option value="private">Private</option>
+                  <option value="aprivate">A.Private</option>
+                  <option value="uprivate">U.Private</option>
                 </select>
               </div>
             </div>
@@ -198,7 +206,10 @@
             </div>
             <div
               class="col-md-6"
-              v-if="$page.props.auth.school.school_category == 'private'"
+              v-if="
+                $page.props.auth.school.school_category == 'aprivate' ||
+                $page.props.auth.school.school_category == 'uprivate'
+              "
             >
               <div class="alert alert-info text-center mb-0 pb-2">
                 <h5 class="font-weight-bolder">
@@ -366,7 +377,9 @@
                             <td
                               v-if="
                                 $page.props.auth.school.school_category ==
-                                'private'
+                                  'aprivate' ||
+                                $page.props.auth.school.school_category ==
+                                  'uprivate'
                               "
                             >
                               Action
@@ -445,7 +458,9 @@
                             <td
                               v-if="
                                 $page.props.auth.school.school_category ==
-                                'private'
+                                  'aprivate' ||
+                                $page.props.auth.school.school_category ==
+                                  'uprivate'
                               "
                             >
                               Action
@@ -615,8 +630,11 @@
                             </td>
                             <td
                               v-if="
-                                $page.props.auth.school.school_category ==
-                                  'private' && reg_result.bece_remarks == 'pass'
+                                ($page.props.auth.school.school_category ==
+                                  'aprivate' ||
+                                  $page.props.auth.school.school_category ==
+                                    'uprivate') &&
+                                reg_result.bece_remarks == 'pass'
                               "
                               style="font-weight: 600; vertical-align: middle"
                             >
