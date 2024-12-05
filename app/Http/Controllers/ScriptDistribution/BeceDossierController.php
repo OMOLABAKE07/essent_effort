@@ -36,7 +36,7 @@ class BeceDossierController extends Controller
         $learner_id = null;
         if ($applicant_number) {
             // check if the school of admin is private and if the student is in his school
-            if (request()->user()->teacher->school->school_category == 'private') {
+            if (request()->user()->teacher->school->school_category == 'aprivate' || request()->user()->teacher->school->school_category == 'uprivate') {
                 $newBece = NewBece::where('applicant_number', $applicant_number)
                     ->where('new_beces.prev_sch_id', request()->user()->teacher->school->id)
                     ->join('users', 'new_beces.user_id', 'users.id')->first();
@@ -46,7 +46,7 @@ class BeceDossierController extends Controller
 
         return Inertia::render('Admission/Admin/Bece/Dossier/MyBeceResult', ['learner_id' => $learner_id]);
     }
-	public function admin_bece_result($applicant_number = null)
+    public function admin_bece_result($applicant_number = null)
     {
         $learner_id = null;
         if ($applicant_number) {
@@ -55,9 +55,9 @@ class BeceDossierController extends Controller
                 $newBece = NewBece::where('applicant_number', $applicant_number)
                     ->where('new_beces.prev_sch_id', request()->user()->teacher->school->id)
                     ->join('users', 'new_beces.user_id', 'users.id')->first();
-					if(empty($newBece)){
-						dd('Wrong BECE ID Passed');
-					}
+                if (empty($newBece)) {
+                    dd('Wrong BECE ID Passed');
+                }
                 $learner_id = $newBece->userid;
             }
         }
