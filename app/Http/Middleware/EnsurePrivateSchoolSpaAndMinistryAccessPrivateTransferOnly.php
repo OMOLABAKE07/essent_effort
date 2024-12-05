@@ -18,7 +18,7 @@ class EnsurePrivateSchoolSpaAndMinistryAccessPrivateTransferOnly
     {
         if (
             ($request->user()->user_type_id != 1 && $request->user()->user_type_id != 3) ||
-            $request->user()->teacher->school->school_category != 'private' ||
+            ($request->user()->teacher->school->school_category != 'aprivate' && $request->user()->teacher->school->school_category != 'uprivate') ||
             $request->user()->teacher->is_school_admin != 'yes'
         ) {
             if (!$request->expectsJson()) {
