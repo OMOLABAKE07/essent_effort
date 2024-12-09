@@ -51,7 +51,7 @@ class BeceDossierController extends Controller
         $learner_id = null;
         if ($applicant_number) {
             // check if the school of admin is private and if the student is in his school
-            if (request()->user()->teacher->school->school_category == 'private') {
+            if (request()->user()->teacher->school->school_category == 'aprivate' || request()->user()->teacher->school->school_category == 'uprivate') {
                 $newBece = NewBece::where('applicant_number', $applicant_number)
                     ->where('new_beces.prev_sch_id', request()->user()->teacher->school->id)
                     ->join('users', 'new_beces.user_id', 'users.id')->first();
@@ -768,7 +768,7 @@ class BeceDossierController extends Controller
         if (auth()->user()->student == null) {
             $school_category = auth()->user()->teacher->school->school_category;
         }
-        if ((in_array($school_category, ['public', 'private']))) {
+        if ((in_array($school_category, ['public', 'aprivate', 'uprivate']))) {
             // dd($student_id);
             $school_id = $student_details->prev_sch_id;
             $admission_id = $student_details->admission_id;
