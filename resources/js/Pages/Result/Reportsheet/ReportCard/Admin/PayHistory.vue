@@ -56,9 +56,10 @@
                     <tr>
                       <th width="2%">#</th>
                       <th width="20%">Batch ID</th>
+                      <th width="20%">Transaction ID</th>
                       <th width="15%">Amount (₦)</th>
                       <th width="15%">Price (₦)</th>
-                      <th width="20%">Transaction Date</th>
+                      <th width="15%">Transaction Date</th>
                       <th width="5%">Status</th>
                       <th width="3%">Action</th>
                     </tr>
