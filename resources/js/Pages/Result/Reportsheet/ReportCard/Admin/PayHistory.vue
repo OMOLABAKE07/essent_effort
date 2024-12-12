@@ -55,7 +55,7 @@
                   <thead>
                     <tr>
                       <th width="2%">#</th>
-                      <th width="20%">Transaction ID</th>
+                      <th width="20%">Batch ID</th>
                       <th width="15%">Amount (₦)</th>
                       <th width="15%">Price (₦)</th>
                       <th width="20%">Transaction Date</th>
@@ -66,6 +66,7 @@
                   <tbody>
                     <tr v-for="(his, index) in history" :key="his.id">
                       <td>{{ index + 1 }}</td>
+                      <td>{{ his.batch_id }}</td>
                       <td>{{ his.transaction_reference_id }}</td>
                       <td>₦{{ his.amount }}</td>
                       <td>₦{{ his.calculated_amount }}</td>
@@ -100,9 +101,7 @@
                                 v-if="his.status != 'approved'"
                                 tabindex="0"
                                 class="dropdown-item"
-                                @click="
-                                  checkStatus(his.batch_id)
-                                "
+                                @click="checkStatus(his.batch_id)"
                               >
                                 <i
                                   class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
@@ -191,7 +190,6 @@ export default {
         )
         .then((res) => {
           this.history = res.data.data;
-          
         })
         .catch((err) => {
           this.$swal("Error", "Network Issue.Pls try again ", "error");
