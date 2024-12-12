@@ -813,7 +813,7 @@ class ReportSheetController extends Controller
     }
 
     public function allListPaymentHistory(Request $request, $session_term_id)
-    {
+     {
         $history = NewTransaction::join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
             ->join('result_payments as rp', 'new_transactions.payment_schedule_id', 'rp.payment_schedule_id')
             ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
