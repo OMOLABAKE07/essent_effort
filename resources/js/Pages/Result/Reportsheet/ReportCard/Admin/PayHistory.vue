@@ -68,7 +68,7 @@
                     <tr v-for="(his, index) in history" :key="his.id">
                       <td>{{ index + 1 }}</td>
                       <td>{{ his.batch_id }}</td>
-                      <!-- <td>{{ his.transaction_reference_id }}</td> -->
+                      <td>{{ his.transaction_reference_id }}</td>
                       <td>₦{{ his.amount }}</td>
                       <td>₦{{ his.calculated_amount }}</td>
                       <td>{{ his.transaction_date }}</td>
