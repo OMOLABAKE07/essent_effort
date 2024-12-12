@@ -839,7 +839,7 @@ class ReportSheetController extends Controller
                 ->groupBy(
                     // 'new_transactions.id',
                     // 'new_transactions.amount_paid',
-                    // 'new_transactions.expected_amount',
+                    // 'new_transactions.expected_amount', 
                     'new_transactions.batch_id'
                 )
                 ->get();
