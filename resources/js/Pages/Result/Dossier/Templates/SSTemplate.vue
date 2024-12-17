@@ -1,14 +1,23 @@
 <template>
   <div>
-    <div class="card" v-if="
+    <div
+      class="card"
+      v-if="
         js_result.spa_publish == 'yes' &&
         js_result.head_of_school_publish == 'yes' &&
-        (userHasPermission('result.super_admin.view') || result_payment != null || multiple_result_payment.length > 0)
-      ">
+        (userHasPermission('result.super_admin.view') ||
+          result_payment != null ||
+          (multiple_result_payment &&
+            multiple_result_payment.includes(registration_id)))
+      "
+    >
       <!--<div class="card">-->
       <div class="card-header" v-if="type != 'no-header'">
         <div class="card-header-title">Report Sheet</div>
-        <button class="btn-actions-pane-right btn btn-sm btn-primary" @click="printDemo">
+        <button
+          class="btn-actions-pane-right btn btn-sm btn-primary"
+          @click="printDemo"
+        >
           <span class="fa fa-print"></span> Print
         </button>
       </div>
@@ -22,13 +31,13 @@
               <h4 style="text-decoration: underline">
                 {{ js_result.class_name }}
                 {{
-                js_result.session_term.session &&
-                js_result.session_term.session.session_name
+                  js_result.session_term.session &&
+                  js_result.session_term.session.session_name
                 }}
                 -
                 {{
-                js_result.session_term.term &&
-                js_result.session_term.term.term_name
+                  js_result.session_term.term &&
+                  js_result.session_term.term.term_name
                 }}
               </h4>
             </div>
@@ -36,19 +45,24 @@
           <!-- NEW STudenr Info -->
           <div class="row">
             <div class="col-2">
-              <img :src="js_result.user && js_result.user.image" width="100" height="80" />
+              <img
+                :src="js_result.user && js_result.user.image"
+                width="100"
+                height="80"
+              />
             </div>
             <div class="col-8 pl-md-0 pl-2">
               <div class="row">
                 <div class="col-12">
                   <b class="mr-2">SCHOOL DETAILS:</b>
                   {{ js_result.school.school_name }} ({{
-                  js_result.school.lga.lganame
+                    js_result.school.lga.lganame
                   }}
                   LGA ) {{ "[" + js_result.school.school_code + "]" }}
                 </div>
                 <div class="col-6">
-                  <b class="mr-2">LEARNERS ID:</b>{{ js_result.user && js_result.user.userid }}
+                  <b class="mr-2">LEARNERS ID:</b
+                  >{{ js_result.user && js_result.user.userid }}
                 </div>
                 <div class="col-6">
                   <b class="mr-2"> ADMISSION NUMBER:</b> xxxxxxxxxxxx
@@ -56,12 +70,12 @@
                 <div class="col-12">
                   <b class="mr-2">LEARNER NAME:</b>
                   {{
-                  js_result.user &&
-                  js_result.user.lname +
-                  " " +
-                  js_result.user.fname +
-                  " " +
-                  js_result.user.mname
+                    js_result.user &&
+                    js_result.user.lname +
+                      " " +
+                      js_result.user.fname +
+                      " " +
+                      js_result.user.mname
                   }}
                 </div>
                 <div class="col-6">
@@ -75,7 +89,10 @@
             <div class="col-2">
               <img
                 src="https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/dossier/verify/&amp;size=100x100"
-                :key="myKey" width="100" height="80" />
+                :key="myKey"
+                width="100"
+                height="80"
+              />
             </div>
           </div>
           <!-- END NEW STudenr Info -->
@@ -92,13 +109,17 @@
                   <th class="slant-td2 tb promotion" rowspan="2">
                     <span v-if="js_result.promotion_recommendation">
                       <h6><u> Promotion Status</u></h6>
-                      <p v-if="
+                      <p
+                        v-if="
                           js_result.promotion_recommendation == 'not promoted'
-                        ">
+                        "
+                      >
                         Not promoted, to repeat {{ js_result.class_name }}
                       </p>
 
-                      <div v-if="js_result.promotion_recommendation == 'promoted'">
+                      <div
+                        v-if="js_result.promotion_recommendation == 'promoted'"
+                      >
                         <p v-if="nextclassname === 'graduated'">Graduated</p>
                         <p v-else>Promoted to {{ nextclassname }}</p>
                       </div>
@@ -111,23 +132,23 @@
                       <p class="font-weight-bold">
                         Total number of times present:
                         {{
-                        days_present == 0
-                        ? 0
-                        : current.days && days_present > current.days
-                        ? current.days
-                        : days_present + " times"
+                          days_present == 0
+                            ? 0
+                            : current.days && days_present > current.days
+                            ? current.days
+                            : days_present + " times"
                         }}
                       </p>
                       <p class="font-weight-bold">
                         Total number of times absent:
                         {{
-                        (current.days == null ? 0 : current.days) -
-                        (days_present == 0
-                        ? 0
-                        : current.days && days_present > current.days
-                        ? current.days
-                        : days_present) +
-                        " times"
+                          (current.days == null ? 0 : current.days) -
+                          (days_present == 0
+                            ? 0
+                            : current.days && days_present > current.days
+                            ? current.days
+                            : days_present) +
+                          " times"
                         }}
                       </p>
                     </div>
@@ -135,82 +156,109 @@
                   <th class="slant-td tb" rowspan="2">
                     <span class="slant">MARKS OBTAINABLE</span>
                   </th>
-                  <th class="tb subject-heading text-center" :colspan="
+                  <th
+                    class="tb subject-heading text-center"
+                    :colspan="
                       js_result.final_result.General.length +
                         js_result.final_group_result.General.length >
                       0
                         ? js_result.final_result.General.length +
                           js_result.final_group_result.General.length
                         : 1
-                    ">
+                    "
+                  >
                     GENERAL
                   </th>
-                  <th class="tb subject-heading text-center" :colspan="
+                  <th
+                    class="tb subject-heading text-center"
+                    :colspan="
                       js_result.final_result.Business.length +
                         js_result.final_group_result.Business.length >
                       0
                         ? js_result.final_result.Business.length +
                           js_result.final_group_result.Business.length
                         : 1
-                    ">
+                    "
+                  >
                     BUSINESS
                   </th>
-                  <th class="tb subject-heading text-center" :colspan="
+                  <th
+                    class="tb subject-heading text-center"
+                    :colspan="
                       js_result.final_result.Humanities.length +
                         js_result.final_group_result.Humanities.length >
                       0
                         ? js_result.final_result.Humanities.length +
                           js_result.final_group_result.Humanities.length
                         : 1
-                    ">
+                    "
+                  >
                     HUMANITIES
                   </th>
-                  <th class="tb subject-heading text-center" :colspan="
+                  <th
+                    class="tb subject-heading text-center"
+                    :colspan="
                       js_result.final_result.Science.length +
                         js_result.final_group_result.Science.length >
                       0
                         ? js_result.final_result.Science.length +
                           js_result.final_group_result.Science.length
                         : 1
-                    ">
+                    "
+                  >
                     SCIENCE & MATHEMATICS
                   </th>
-                  <th class="tb subject-heading text-center" :colspan="
+                  <th
+                    class="tb subject-heading text-center"
+                    :colspan="
                       js_result.final_result.Technology.length +
                         js_result.final_group_result.Technology.length >
                       0
                         ? js_result.final_result.Technology.length +
                           js_result.final_group_result.Technology.length
                         : 1
-                    ">
+                    "
+                  >
                     TECHNOLOGY
                   </th>
-                  <th class="tb subject-heading text-center" :colspan="
+                  <th
+                    class="tb subject-heading text-center"
+                    :colspan="
                       js_result.final_result.Elective.length +
                         js_result.final_group_result.Elective.length >
                       0
                         ? js_result.final_result.Elective.length +
                           js_result.final_group_result.Elective.length
                         : 1
-                    ">
+                    "
+                  >
                     TRADE
                   </th>
                 </tr>
                 <tr>
                   <template v-if="js_result.final_result.General.length > 0">
-                    <th class="slant-td tb" v-for="(gen_sub, idx) in js_result.final_result.General"
-                      :key="idx + '_gen_sub'">
+                    <th
+                      class="slant-td tb"
+                      v-for="(gen_sub, idx) in js_result.final_result.General"
+                      :key="idx + '_gen_sub'"
+                    >
                       <span class="slant subject-name">{{
                         gen_sub.subject.subject_name
-                        }}</span>
+                      }}</span>
                     </th>
                   </template>
-                  <template v-if="js_result.final_group_result.General.length > 0">
-                    <th class="slant-td tb" v-for="(gen_sub, idx) in js_result.final_group_result
-                        .General" :key="idx + '_gen_sub'">
+                  <template
+                    v-if="js_result.final_group_result.General.length > 0"
+                  >
+                    <th
+                      class="slant-td tb"
+                      v-for="(gen_sub, idx) in js_result.final_group_result
+                        .General"
+                      :key="idx + '_gen_sub'"
+                    >
                       <span class="slant subject-name">{{
                         gen_sub.subject_name
-                        }}</span>
+                      }}</span>
                     </th>
                   </template>
 
@@ -221,19 +269,28 @@
                   </template>
 
                   <template v-if="js_result.final_result.Business.length > 0">
-                    <th class="slant-td tb" v-for="(bus_sub, idx) in js_result.final_result.Business"
-                      :key="idx + '_bus_sub'">
+                    <th
+                      class="slant-td tb"
+                      v-for="(bus_sub, idx) in js_result.final_result.Business"
+                      :key="idx + '_bus_sub'"
+                    >
                       <span class="slant subject-name">{{
                         bus_sub.subject.subject_name
-                        }}</span>
+                      }}</span>
                     </th>
                   </template>
-                  <template v-if="js_result.final_group_result.Business.length > 0">
-                    <th class="slant-td tb" v-for="(gen_sub, idx) in js_result.final_group_result
-                        .Business" :key="idx + '_gen_sub'">
+                  <template
+                    v-if="js_result.final_group_result.Business.length > 0"
+                  >
+                    <th
+                      class="slant-td tb"
+                      v-for="(gen_sub, idx) in js_result.final_group_result
+                        .Business"
+                      :key="idx + '_gen_sub'"
+                    >
                       <span class="slant subject-name">{{
                         gen_sub.subject_name
-                        }}</span>
+                      }}</span>
                     </th>
                   </template>
                   <template v-else>
@@ -243,19 +300,29 @@
                   </template>
 
                   <template v-if="js_result.final_result.Humanities.length > 0">
-                    <th class="slant-td tb" v-for="(hum_sub, idx) in js_result.final_result
-                        .Humanities" :key="idx + '_hum_sub'">
+                    <th
+                      class="slant-td tb"
+                      v-for="(hum_sub, idx) in js_result.final_result
+                        .Humanities"
+                      :key="idx + '_hum_sub'"
+                    >
                       <span class="slant subject-name">{{
                         hum_sub.subject.subject_name
-                        }}</span>
+                      }}</span>
                     </th>
                   </template>
-                  <template v-if="js_result.final_group_result.Humanities.length > 0">
-                    <th class="slant-td tb" v-for="(gen_sub, idx) in js_result.final_group_result
-                        .Humanities" :key="idx + '_gen_sub'">
+                  <template
+                    v-if="js_result.final_group_result.Humanities.length > 0"
+                  >
+                    <th
+                      class="slant-td tb"
+                      v-for="(gen_sub, idx) in js_result.final_group_result
+                        .Humanities"
+                      :key="idx + '_gen_sub'"
+                    >
                       <span class="slant subject-name">{{
                         gen_sub.subject_name
-                        }}</span>
+                      }}</span>
                     </th>
                   </template>
                   <template v-else>
@@ -265,19 +332,28 @@
                   </template>
 
                   <template v-if="js_result.final_result.Science.length > 0">
-                    <th class="slant-td tb" v-for="(sci_sub, idx) in js_result.final_result.Science"
-                      :key="idx + '_sci_sub'">
+                    <th
+                      class="slant-td tb"
+                      v-for="(sci_sub, idx) in js_result.final_result.Science"
+                      :key="idx + '_sci_sub'"
+                    >
                       <span class="slant subject-name">{{
                         sci_sub.subject.subject_name
-                        }}</span>
+                      }}</span>
                     </th>
                   </template>
-                  <template v-if="js_result.final_group_result.Science.length > 0">
-                    <th class="slant-td tb" v-for="(gen_sub, idx) in js_result.final_group_result
-                        .Science" :key="idx + '_gen_sub'">
+                  <template
+                    v-if="js_result.final_group_result.Science.length > 0"
+                  >
+                    <th
+                      class="slant-td tb"
+                      v-for="(gen_sub, idx) in js_result.final_group_result
+                        .Science"
+                      :key="idx + '_gen_sub'"
+                    >
                       <span class="slant subject-name">{{
                         gen_sub.subject_name
-                        }}</span>
+                      }}</span>
                     </th>
                   </template>
                   <template v-else>
@@ -287,19 +363,29 @@
                   </template>
 
                   <template v-if="js_result.final_result.Technology.length > 0">
-                    <th class="slant-td tb" v-for="(tech_sub, idx) in js_result.final_result
-                        .Technology" :key="idx + '_tech_sub'">
+                    <th
+                      class="slant-td tb"
+                      v-for="(tech_sub, idx) in js_result.final_result
+                        .Technology"
+                      :key="idx + '_tech_sub'"
+                    >
                       <span class="slant subject-name">{{
                         tech_sub.subject.subject_name
-                        }}</span>
+                      }}</span>
                     </th>
                   </template>
-                  <template v-if="js_result.final_group_result.Technology.length > 0">
-                    <th class="slant-td tb" v-for="(gen_sub, idx) in js_result.final_group_result
-                        .Technology" :key="idx + '_gen_sub'">
+                  <template
+                    v-if="js_result.final_group_result.Technology.length > 0"
+                  >
+                    <th
+                      class="slant-td tb"
+                      v-for="(gen_sub, idx) in js_result.final_group_result
+                        .Technology"
+                      :key="idx + '_gen_sub'"
+                    >
                       <span class="slant subject-name">{{
                         gen_sub.subject_name
-                        }}</span>
+                      }}</span>
                     </th>
                   </template>
                   <template v-else>
@@ -309,19 +395,28 @@
                   </template>
 
                   <template v-if="js_result.final_result.Elective.length > 0">
-                    <th class="slant-td tb" v-for="(elec_sub, idx) in js_result.final_result.Elective"
-                      :key="idx + '_elec_sub'">
+                    <th
+                      class="slant-td tb"
+                      v-for="(elec_sub, idx) in js_result.final_result.Elective"
+                      :key="idx + '_elec_sub'"
+                    >
                       <span class="slant subject-name">{{
                         elec_sub.subject.subject_name
-                        }}</span>
+                      }}</span>
                     </th>
                   </template>
-                  <template v-if="js_result.final_group_result.Elective.length > 0">
-                    <th class="slant-td tb" v-for="(gen_sub, idx) in js_result.final_group_result
-                        .Elective" :key="idx + '_gen_sub'">
+                  <template
+                    v-if="js_result.final_group_result.Elective.length > 0"
+                  >
+                    <th
+                      class="slant-td tb"
+                      v-for="(gen_sub, idx) in js_result.final_group_result
+                        .Elective"
+                      :key="idx + '_gen_sub'"
+                    >
                       <span class="slant subject-name">{{
                         gen_sub.subject_name
-                        }}</span>
+                      }}</span>
                     </th>
                   </template>
                   <template v-else>
@@ -419,14 +514,23 @@
                     {{ marks_config.ca_max_score }}
                   </th>
                   <template v-if="js_result.final_result.General.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_ca, idx) in js_result.final_result.General"
-                      :key="idx + '_gen_ca'">
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_ca, idx) in js_result.final_result.General"
+                      :key="idx + '_gen_ca'"
+                    >
                       {{ gen_ca.result && gen_ca.result.ca_total }}
                     </td>
                   </template>
-                  <template v-if="js_result.final_group_result.General.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_ca, idx) in js_result.final_group_result
-                        .General" :key="idx + '_gen_ca'">
+                  <template
+                    v-if="js_result.final_group_result.General.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_ca, idx) in js_result.final_group_result
+                        .General"
+                      :key="idx + '_gen_ca'"
+                    >
                       {{ gen_ca.ca_total }}
                     </td>
                   </template>
@@ -435,14 +539,23 @@
                   </template>
 
                   <template v-if="js_result.final_result.Business.length > 0">
-                    <td class="tb text-center v-middle" v-for="(bus_ca, idx) in js_result.final_result.Business"
-                      :key="idx + '_bus_ca'">
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(bus_ca, idx) in js_result.final_result.Business"
+                      :key="idx + '_bus_ca'"
+                    >
                       {{ bus_ca.result && bus_ca.result.ca_total }}
                     </td>
                   </template>
-                  <template v-if="js_result.final_group_result.Business.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_ca, idx) in js_result.final_group_result
-                        .Business" :key="idx + '_gen_ca'">
+                  <template
+                    v-if="js_result.final_group_result.Business.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_ca, idx) in js_result.final_group_result
+                        .Business"
+                      :key="idx + '_gen_ca'"
+                    >
                       {{ gen_ca.ca_total }}
                     </td>
                   </template>
@@ -451,14 +564,23 @@
                   </template>
 
                   <template v-if="js_result.final_result.Humanities.length > 0">
-                    <th class="tb text-center v-middle" v-for="(hum_ca, idx) in js_result.final_result.Humanities"
-                      :key="idx + '_hum_ca'">
+                    <th
+                      class="tb text-center v-middle"
+                      v-for="(hum_ca, idx) in js_result.final_result.Humanities"
+                      :key="idx + '_hum_ca'"
+                    >
                       {{ hum_ca.result && hum_ca.result.ca_total }}
                     </th>
                   </template>
-                  <template v-if="js_result.final_group_result.Humanities.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_ca, idx) in js_result.final_group_result
-                        .Humanities" :key="idx + '_gen_ca'">
+                  <template
+                    v-if="js_result.final_group_result.Humanities.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_ca, idx) in js_result.final_group_result
+                        .Humanities"
+                      :key="idx + '_gen_ca'"
+                    >
                       {{ gen_ca.ca_total }}
                     </td>
                   </template>
@@ -467,14 +589,23 @@
                   </template>
 
                   <template v-if="js_result.final_result.Science.length > 0">
-                    <td class="tb text-center v-middle" v-for="(sci_ca, idx) in js_result.final_result.Science"
-                      :key="idx + '_sci_ca'">
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(sci_ca, idx) in js_result.final_result.Science"
+                      :key="idx + '_sci_ca'"
+                    >
                       {{ sci_ca.result && sci_ca.result.ca_total }}
                     </td>
                   </template>
-                  <template v-if="js_result.final_group_result.Science.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_ca, idx) in js_result.final_group_result
-                        .Science" :key="idx + '_gen_ca'">
+                  <template
+                    v-if="js_result.final_group_result.Science.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_ca, idx) in js_result.final_group_result
+                        .Science"
+                      :key="idx + '_gen_ca'"
+                    >
                       {{ gen_ca.ca_total }}
                     </td>
                   </template>
@@ -483,14 +614,24 @@
                   </template>
 
                   <template v-if="js_result.final_result.Technology.length > 0">
-                    <td class="tb text-center v-middle" v-for="(tech_ca, idx) in js_result.final_result
-                        .Technology" :key="idx + '_tech_ca'">
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(tech_ca, idx) in js_result.final_result
+                        .Technology"
+                      :key="idx + '_tech_ca'"
+                    >
                       {{ tech_ca.result && tech_ca.result.ca_total }}
                     </td>
                   </template>
-                  <template v-if="js_result.final_group_result.Technology.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_ca, idx) in js_result.final_group_result
-                        .Technology" :key="idx + '_gen_ca'">
+                  <template
+                    v-if="js_result.final_group_result.Technology.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_ca, idx) in js_result.final_group_result
+                        .Technology"
+                      :key="idx + '_gen_ca'"
+                    >
                       {{ gen_ca.ca_total }}
                     </td>
                   </template>
@@ -499,14 +640,23 @@
                   </template>
 
                   <template v-if="js_result.final_result.Elective.length > 0">
-                    <td class="tb text-center v-middle" v-for="(elec_ca, idx) in js_result.final_result.Elective"
-                      :key="idx + '_elec_ca'">
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(elec_ca, idx) in js_result.final_result.Elective"
+                      :key="idx + '_elec_ca'"
+                    >
                       {{ elec_ca.result && elec_ca.result.ca_total }}
                     </td>
                   </template>
-                  <template v-if="js_result.final_group_result.Elective.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_ca, idx) in js_result.final_group_result
-                        .Elective" :key="idx + '_gen_ca'">
+                  <template
+                    v-if="js_result.final_group_result.Elective.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_ca, idx) in js_result.final_group_result
+                        .Elective"
+                      :key="idx + '_gen_ca'"
+                    >
                       {{ gen_ca.ca_total }}
                     </td>
                   </template>
@@ -521,14 +671,23 @@
                     {{ marks_config.exam_max_score }}
                   </th>
                   <template v-if="js_result.final_result.General.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_result.General"
-                      :key="idx18 + '_gen_ex'">
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_ex, idx18) in js_result.final_result.General"
+                      :key="idx18 + '_gen_ex'"
+                    >
                       {{ gen_ex.result && gen_ex.result.exam_score }}
                     </td>
                   </template>
-                  <template v-if="js_result.final_group_result.General.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                        .General" :key="idx18 + '_gen_ex'">
+                  <template
+                    v-if="js_result.final_group_result.General.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_ex, idx18) in js_result.final_group_result
+                        .General"
+                      :key="idx18 + '_gen_ex'"
+                    >
                       {{ gen_ex.exam_score }}
                     </td>
                   </template>
@@ -537,14 +696,23 @@
                   </template>
 
                   <template v-if="js_result.final_result.Business.length > 0">
-                    <td class="tb text-center v-middle" v-for="(bus_ex, idx17) in js_result.final_result.Business"
-                      :key="idx17 + '_bus_ex'">
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(bus_ex, idx17) in js_result.final_result.Business"
+                      :key="idx17 + '_bus_ex'"
+                    >
                       {{ bus_ex.result && bus_ex.result.exam_score }}
                     </td>
                   </template>
-                  <template v-if="js_result.final_group_result.Business.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                        .Business" :key="idx18 + '_gen_ex'">
+                  <template
+                    v-if="js_result.final_group_result.Business.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_ex, idx18) in js_result.final_group_result
+                        .Business"
+                      :key="idx18 + '_gen_ex'"
+                    >
                       {{ gen_ex.exam_score }}
                     </td>
                   </template>
@@ -553,14 +721,24 @@
                   </template>
 
                   <template v-if="js_result.final_result.Humanities.length > 0">
-                    <th class="tb text-center v-middle" v-for="(hum_ex, idx16) in js_result.final_result
-                        .Humanities" :key="idx16 + '_hum_ex'">
+                    <th
+                      class="tb text-center v-middle"
+                      v-for="(hum_ex, idx16) in js_result.final_result
+                        .Humanities"
+                      :key="idx16 + '_hum_ex'"
+                    >
                       {{ hum_ex.result && hum_ex.result.exam_score }}
                     </th>
                   </template>
-                  <template v-if="js_result.final_group_result.Humanities.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                        .Humanities" :key="idx18 + '_gen_ex'">
+                  <template
+                    v-if="js_result.final_group_result.Humanities.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_ex, idx18) in js_result.final_group_result
+                        .Humanities"
+                      :key="idx18 + '_gen_ex'"
+                    >
                       {{ gen_ex.exam_score }}
                     </td>
                   </template>
@@ -569,14 +747,23 @@
                   </template>
 
                   <template v-if="js_result.final_result.Science.length > 0">
-                    <td class="tb text-center v-middle" v-for="(sci_ex, idx15) in js_result.final_result.Science"
-                      :key="idx15 + '_sci_ex'">
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(sci_ex, idx15) in js_result.final_result.Science"
+                      :key="idx15 + '_sci_ex'"
+                    >
                       {{ sci_ex.result && sci_ex.result.exam_score }}
                     </td>
                   </template>
-                  <template v-if="js_result.final_group_result.Science.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                        .Science" :key="idx18 + '_gen_ex'">
+                  <template
+                    v-if="js_result.final_group_result.Science.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_ex, idx18) in js_result.final_group_result
+                        .Science"
+                      :key="idx18 + '_gen_ex'"
+                    >
                       {{ gen_ex.exam_score }}
                     </td>
                   </template>
@@ -585,14 +772,24 @@
                   </template>
 
                   <template v-if="js_result.final_result.Technology.length > 0">
-                    <td class="tb text-center v-middle" v-for="(tech_ex, idx14) in js_result.final_result
-                        .Technology" :key="idx14 + '_tech_ex'">
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(tech_ex, idx14) in js_result.final_result
+                        .Technology"
+                      :key="idx14 + '_tech_ex'"
+                    >
                       {{ tech_ex.result && tech_ex.result.exam_score }}
                     </td>
                   </template>
-                  <template v-if="js_result.final_group_result.Technology.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                        .Technology" :key="idx18 + '_gen_ex'">
+                  <template
+                    v-if="js_result.final_group_result.Technology.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_ex, idx18) in js_result.final_group_result
+                        .Technology"
+                      :key="idx18 + '_gen_ex'"
+                    >
                       {{ gen_ex.exam_score }}
                     </td>
                   </template>
@@ -601,14 +798,24 @@
                   </template>
 
                   <template v-if="js_result.final_result.Elective.length > 0">
-                    <td class="tb text-center v-middle" v-for="(elec_ex, idx13) in js_result.final_result
-                        .Elective" :key="idx13 + '_elec_ex'">
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(elec_ex, idx13) in js_result.final_result
+                        .Elective"
+                      :key="idx13 + '_elec_ex'"
+                    >
                       {{ elec_ex.result && elec_ex.result.exam_score }}
                     </td>
                   </template>
-                  <template v-if="js_result.final_group_result.Elective.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                        .Elective" :key="idx18 + '_gen_ex'">
+                  <template
+                    v-if="js_result.final_group_result.Elective.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_ex, idx18) in js_result.final_group_result
+                        .Elective"
+                      :key="idx18 + '_gen_ex'"
+                    >
                       {{ gen_ex.exam_score }}
                     </td>
                   </template>
@@ -621,18 +828,27 @@
                   <th class="tb">weighted Average</th>
                   <th class="tb text-center v-middle">
                     {{
-                    marks_config.exam_max_score + marks_config.ca_max_score
+                      marks_config.exam_max_score + marks_config.ca_max_score
                     }}
                   </th>
                   <template v-if="js_result.final_result.General.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_tot, idx12) in js_result.final_result.General"
-                      :key="idx12 + '_gen_tot'">
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_tot, idx12) in js_result.final_result.General"
+                      :key="idx12 + '_gen_tot'"
+                    >
                       {{ gen_tot.result && gen_tot.result.overall_total }}
                     </td>
                   </template>
-                  <template v-if="js_result.final_group_result.General.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_tot, idx12) in js_result.final_group_result
-                        .General" :key="idx12 + '_gen_tot'">
+                  <template
+                    v-if="js_result.final_group_result.General.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_tot, idx12) in js_result.final_group_result
+                        .General"
+                      :key="idx12 + '_gen_tot'"
+                    >
                       {{ gen_tot.overall_total }}
                     </td>
                   </template>
@@ -641,14 +857,24 @@
                   </template>
 
                   <template v-if="js_result.final_result.Business.length > 0">
-                    <td class="tb text-center v-middle" v-for="(bus_tot, idx11) in js_result.final_result
-                        .Business" :key="idx11 + '_bus_tot'">
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(bus_tot, idx11) in js_result.final_result
+                        .Business"
+                      :key="idx11 + '_bus_tot'"
+                    >
                       {{ bus_tot.result && bus_tot.result.overall_total }}
                     </td>
                   </template>
-                  <template v-if="js_result.final_group_result.Business.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_tot, idx12) in js_result.final_group_result
-                        .Business" :key="idx12 + '_gen_tot'">
+                  <template
+                    v-if="js_result.final_group_result.Business.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_tot, idx12) in js_result.final_group_result
+                        .Business"
+                      :key="idx12 + '_gen_tot'"
+                    >
                       {{ gen_tot.overall_total }}
                     </td>
                   </template>
@@ -657,14 +883,24 @@
                   </template>
 
                   <template v-if="js_result.final_result.Humanities.length > 0">
-                    <th class="tb text-center v-middle" v-for="(hum_tot, idx10) in js_result.final_result
-                        .Humanities" :key="idx10 + '_hum_tot'">
+                    <th
+                      class="tb text-center v-middle"
+                      v-for="(hum_tot, idx10) in js_result.final_result
+                        .Humanities"
+                      :key="idx10 + '_hum_tot'"
+                    >
                       {{ hum_tot.result && hum_tot.result.overall_total }}
                     </th>
                   </template>
-                  <template v-if="js_result.final_group_result.Humanities.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_tot, idx12) in js_result.final_group_result
-                        .Humanities" :key="idx12 + '_gen_tot'">
+                  <template
+                    v-if="js_result.final_group_result.Humanities.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_tot, idx12) in js_result.final_group_result
+                        .Humanities"
+                      :key="idx12 + '_gen_tot'"
+                    >
                       {{ gen_tot.overall_total }}
                     </td>
                   </template>
@@ -673,14 +909,23 @@
                   </template>
 
                   <template v-if="js_result.final_result.Science.length > 0">
-                    <td class="tb text-center v-middle" v-for="(sci_tot, idx9) in js_result.final_result.Science"
-                      :key="idx9 + '_sci_tot'">
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(sci_tot, idx9) in js_result.final_result.Science"
+                      :key="idx9 + '_sci_tot'"
+                    >
                       {{ sci_tot.result && sci_tot.result.overall_total }}
                     </td>
                   </template>
-                  <template v-if="js_result.final_group_result.Science.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_tot, idx12) in js_result.final_group_result
-                        .Science" :key="idx12 + '_gen_tot'">
+                  <template
+                    v-if="js_result.final_group_result.Science.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_tot, idx12) in js_result.final_group_result
+                        .Science"
+                      :key="idx12 + '_gen_tot'"
+                    >
                       {{ gen_tot.overall_total }}
                     </td>
                   </template>
@@ -689,14 +934,24 @@
                   </template>
 
                   <template v-if="js_result.final_result.Technology.length > 0">
-                    <td class="tb text-center v-middle" v-for="(tech_tot, idx8) in js_result.final_result
-                        .Technology" :key="idx8 + '_tech_tot'">
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(tech_tot, idx8) in js_result.final_result
+                        .Technology"
+                      :key="idx8 + '_tech_tot'"
+                    >
                       {{ tech_tot.result && tech_tot.result.overall_total }}
                     </td>
                   </template>
-                  <template v-if="js_result.final_group_result.Technology.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_tot, idx12) in js_result.final_group_result
-                        .Technology" :key="idx12 + '_gen_tot'">
+                  <template
+                    v-if="js_result.final_group_result.Technology.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_tot, idx12) in js_result.final_group_result
+                        .Technology"
+                      :key="idx12 + '_gen_tot'"
+                    >
                       {{ gen_tot.overall_total }}
                     </td>
                   </template>
@@ -705,14 +960,24 @@
                   </template>
 
                   <template v-if="js_result.final_result.Elective.length > 0">
-                    <td class="tb text-center v-middle" v-for="(elec_tot, idx7) in js_result.final_result
-                        .Elective" :key="idx7 + '_elec_tot'">
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(elec_tot, idx7) in js_result.final_result
+                        .Elective"
+                      :key="idx7 + '_elec_tot'"
+                    >
                       {{ elec_tot.result && elec_tot.result.overall_total }}
                     </td>
                   </template>
-                  <template v-if="js_result.final_group_result.Elective.length > 0">
-                    <td class="tb text-center v-middle" v-for="(gen_tot, idx12) in js_result.final_group_result
-                        .Elective" :key="idx12 + '_gen_tot'">
+                  <template
+                    v-if="js_result.final_group_result.Elective.length > 0"
+                  >
+                    <td
+                      class="tb text-center v-middle"
+                      v-for="(gen_tot, idx12) in js_result.final_group_result
+                        .Elective"
+                      :key="idx12 + '_gen_tot'"
+                    >
                       {{ gen_tot.overall_total }}
                     </td>
                   </template>
@@ -727,23 +992,33 @@
                     <td>1st Term score</td>
                     <td class="text-center tb">100</td>
                     <template v-if="js_result.final_result.General.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_result
-                          .General" :key="idx18 + '_gen_overall'">
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_result
+                          .General"
+                        :key="idx18 + '_gen_overall'"
+                      >
                         <span>{{
                           gen_ex.result.second_term_score
-                          ? roundToWhole(gen_ex.result.first_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.result.first_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.General.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .General" :key="idx18 + '_gen_overall'">
+                    <template
+                      v-if="js_result.final_group_result.General.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .General"
+                        :key="idx18 + '_gen_overall'"
+                      >
                         <span>{{
                           gen_ex.second_term_score
-                          ? roundToWhole(gen_ex.first_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.first_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
 
@@ -752,23 +1027,33 @@
                     </template>
 
                     <template v-if="js_result.final_result.Business.length > 0">
-                      <td class="tb text-center v-middle" v-for="(bus_ex, idx17) in js_result.final_result
-                          .Business" :key="idx17 + '_bus_overall'">
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(bus_ex, idx17) in js_result.final_result
+                          .Business"
+                        :key="idx17 + '_bus_overall'"
+                      >
                         <span>{{
                           bus_ex.result.first_term_score
-                          ? roundToWhole(bus_ex.result.first_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(bus_ex.result.first_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.Business.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Business" :key="idx18 + '_gen_overall'">
+                    <template
+                      v-if="js_result.final_group_result.Business.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Business"
+                        :key="idx18 + '_gen_overall'"
+                      >
                         <span>{{
                           gen_ex.second_term_score
-                          ? roundToWhole(gen_ex.first_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.first_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
 
@@ -776,24 +1061,36 @@
                       <th class="tb text-center v-middle">-</th>
                     </template>
 
-                    <template v-if="js_result.final_result.Humanities.length > 0">
-                      <th class="tb text-center v-middle" v-for="(hum_ex, idx16) in js_result.final_result
-                          .Humanities" :key="idx16 + '_hum_overall'">
+                    <template
+                      v-if="js_result.final_result.Humanities.length > 0"
+                    >
+                      <th
+                        class="tb text-center v-middle"
+                        v-for="(hum_ex, idx16) in js_result.final_result
+                          .Humanities"
+                        :key="idx16 + '_hum_overall'"
+                      >
                         <span>{{
                           hum_ex.result.first_term_score
-                          ? roundToWhole(hum_ex.result.first_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(hum_ex.result.first_term_score)
+                            : "-"
+                        }}</span>
                       </th>
                     </template>
-                    <template v-if="js_result.final_group_result.Humanities.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Humanities" :key="idx18 + '_gen_overall'">
+                    <template
+                      v-if="js_result.final_group_result.Humanities.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Humanities"
+                        :key="idx18 + '_gen_overall'"
+                      >
                         <span>{{
                           gen_ex.second_term_score
-                          ? roundToWhole(gen_ex.first_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.first_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
@@ -801,47 +1098,69 @@
                     </template>
 
                     <template v-if="js_result.final_result.Science.length > 0">
-                      <td class="tb text-center v-middle" v-for="(sci_ex, idx15) in js_result.final_result
-                          .Science" :key="idx15 + '_sci_overall'">
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(sci_ex, idx15) in js_result.final_result
+                          .Science"
+                        :key="idx15 + '_sci_overall'"
+                      >
                         <span>{{
                           sci_ex.result.first_term_score
-                          ? roundToWhole(sci_ex.result.first_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(sci_ex.result.first_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.Science.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Science" :key="idx18 + '_gen_overall'">
+                    <template
+                      v-if="js_result.final_group_result.Science.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Science"
+                        :key="idx18 + '_gen_overall'"
+                      >
                         <span>{{
                           gen_ex.second_term_score
-                          ? roundToWhole(gen_ex.first_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.first_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
                       <td class="tb text-center v-middle">-</td>
                     </template>
 
-                    <template v-if="js_result.final_result.Technology.length > 0">
-                      <td class="tb text-center v-middle" v-for="(tech_ex, idx14) in js_result.final_result
-                          .Technology" :key="idx14 + '_tech_overall'">
+                    <template
+                      v-if="js_result.final_result.Technology.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(tech_ex, idx14) in js_result.final_result
+                          .Technology"
+                        :key="idx14 + '_tech_overall'"
+                      >
                         <span>{{
                           tech_ex.result.first_term_score
-                          ? roundToWhole(tech_ex.result.first_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(tech_ex.result.first_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.Technology.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Technology" :key="idx18 + '_gen_overall'">
+                    <template
+                      v-if="js_result.final_group_result.Technology.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Technology"
+                        :key="idx18 + '_gen_overall'"
+                      >
                         <span>{{
                           gen_ex.second_term_score
-                          ? roundToWhole(gen_ex.first_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.first_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
@@ -849,23 +1168,33 @@
                     </template>
 
                     <template v-if="js_result.final_result.Elective.length > 0">
-                      <td class="tb text-center v-middle" v-for="(elec_ex, idx13) in js_result.final_result
-                          .Elective" :key="idx13 + '_elec_overall'">
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(elec_ex, idx13) in js_result.final_result
+                          .Elective"
+                        :key="idx13 + '_elec_overall'"
+                      >
                         <span>{{
                           elec_ex.result.first_term_score
-                          ? roundToWhole(elec_ex.result.first_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(elec_ex.result.first_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.Elective.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Elective" :key="idx18 + '_gen_overall'">
+                    <template
+                      v-if="js_result.final_group_result.Elective.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Elective"
+                        :key="idx18 + '_gen_overall'"
+                      >
                         <span>{{
                           gen_ex.second_term_score
-                          ? roundToWhole(gen_ex.first_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.first_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
@@ -876,23 +1205,33 @@
                     <th>2nd Term score</th>
                     <th class="text-center">100</th>
                     <template v-if="js_result.final_result.General.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_result
-                          .General" :key="idx18 + '_gen_overall_second'">
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_result
+                          .General"
+                        :key="idx18 + '_gen_overall_second'"
+                      >
                         <span>{{
                           gen_ex.result.second_term_score
-                          ? roundToWhole(gen_ex.result.second_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.result.second_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.General.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .General" :key="idx18 + '_gen_overall_second'">
+                    <template
+                      v-if="js_result.final_group_result.General.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .General"
+                        :key="idx18 + '_gen_overall_second'"
+                      >
                         <span>{{
                           gen_ex.second_term_score
-                          ? roundToWhole(gen_ex.second_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.second_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
 
@@ -901,47 +1240,69 @@
                     </template>
 
                     <template v-if="js_result.final_result.Business.length > 0">
-                      <td class="tb text-center v-middle" v-for="(bus_ex, idx17) in js_result.final_result
-                          .Business" :key="idx17 + '_bus_overall_second'">
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(bus_ex, idx17) in js_result.final_result
+                          .Business"
+                        :key="idx17 + '_bus_overall_second'"
+                      >
                         <span>{{
                           bus_ex.result.second_term_score
-                          ? roundToWhole(bus_ex.result.second_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(bus_ex.result.second_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.Business.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Business" :key="idx18 + '_gen_overall_second'">
+                    <template
+                      v-if="js_result.final_group_result.Business.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Business"
+                        :key="idx18 + '_gen_overall_second'"
+                      >
                         <span>{{
                           gen_ex.second_term_score
-                          ? roundToWhole(gen_ex.second_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.second_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
                       <th class="tb text-center v-middle">-</th>
                     </template>
 
-                    <template v-if="js_result.final_result.Humanities.length > 0">
-                      <th class="tb text-center v-middle" v-for="(hum_ex, idx16) in js_result.final_result
-                          .Humanities" :key="idx16 + '_hum_overall_second'">
+                    <template
+                      v-if="js_result.final_result.Humanities.length > 0"
+                    >
+                      <th
+                        class="tb text-center v-middle"
+                        v-for="(hum_ex, idx16) in js_result.final_result
+                          .Humanities"
+                        :key="idx16 + '_hum_overall_second'"
+                      >
                         <span>{{
                           hum_ex.result.second_term_score
-                          ? roundToWhole(hum_ex.result.second_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(hum_ex.result.second_term_score)
+                            : "-"
+                        }}</span>
                       </th>
                     </template>
-                    <template v-if="js_result.final_group_result.Humanities.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Humanities" :key="idx18 + '_gen_overall_second'">
+                    <template
+                      v-if="js_result.final_group_result.Humanities.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Humanities"
+                        :key="idx18 + '_gen_overall_second'"
+                      >
                         <span>{{
                           gen_ex.second_term_score
-                          ? roundToWhole(gen_ex.second_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.second_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
@@ -949,47 +1310,69 @@
                     </template>
 
                     <template v-if="js_result.final_result.Science.length > 0">
-                      <td class="tb text-center v-middle" v-for="(sci_ex, idx15) in js_result.final_result
-                          .Science" :key="idx15 + '_sci_overall_second'">
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(sci_ex, idx15) in js_result.final_result
+                          .Science"
+                        :key="idx15 + '_sci_overall_second'"
+                      >
                         <span>{{
                           sci_ex.result.second_term_score
-                          ? roundToWhole(sci_ex.result.second_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(sci_ex.result.second_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.Science.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Science" :key="idx18 + '_gen_overall_second'">
+                    <template
+                      v-if="js_result.final_group_result.Science.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Science"
+                        :key="idx18 + '_gen_overall_second'"
+                      >
                         <span>{{
                           gen_ex.second_term_score
-                          ? roundToWhole(gen_ex.second_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.second_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
                       <td class="tb text-center v-middle">-</td>
                     </template>
 
-                    <template v-if="js_result.final_result.Technology.length > 0">
-                      <td class="tb text-center v-middle" v-for="(tech_ex, idx14) in js_result.final_result
-                          .Technology" :key="idx14 + '_tech_overall_second'">
+                    <template
+                      v-if="js_result.final_result.Technology.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(tech_ex, idx14) in js_result.final_result
+                          .Technology"
+                        :key="idx14 + '_tech_overall_second'"
+                      >
                         <span>{{
                           tech_ex.result.second_term_score
-                          ? roundToWhole(tech_ex.result.second_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(tech_ex.result.second_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.Technology.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Technology" :key="idx18 + '_gen_overall_second'">
+                    <template
+                      v-if="js_result.final_group_result.Technology.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Technology"
+                        :key="idx18 + '_gen_overall_second'"
+                      >
                         <span>{{
                           gen_ex.second_term_score
-                          ? roundToWhole(gen_ex.second_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.second_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
@@ -997,23 +1380,33 @@
                     </template>
 
                     <template v-if="js_result.final_result.Elective.length > 0">
-                      <td class="tb text-center v-middle" v-for="(elec_ex, idx13) in js_result.final_result
-                          .Elective" :key="idx13 + '_elec_overall_second'">
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(elec_ex, idx13) in js_result.final_result
+                          .Elective"
+                        :key="idx13 + '_elec_overall_second'"
+                      >
                         <span>{{
                           elec_ex.result.second_term_score
-                          ? roundToWhole(elec_ex.result.second_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(elec_ex.result.second_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.Elective.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Elective" :key="idx18 + '_gen_overall_second'">
+                    <template
+                      v-if="js_result.final_group_result.Elective.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Elective"
+                        :key="idx18 + '_gen_overall_second'"
+                      >
                         <span>{{
                           gen_ex.second_term_score
-                          ? roundToWhole(gen_ex.second_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.second_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
@@ -1024,23 +1417,33 @@
                     <th>3rd Term score</th>
                     <th class="text-center">100</th>
                     <template v-if="js_result.final_result.General.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_result
-                          .General" :key="idx18 + '_gen_overall_third'">
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_result
+                          .General"
+                        :key="idx18 + '_gen_overall_third'"
+                      >
                         <span>{{
                           gen_ex.result.third_term_score
-                          ? roundToWhole(gen_ex.result.third_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.result.third_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.General.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .General" :key="idx18 + '_gen_overall_third'">
+                    <template
+                      v-if="js_result.final_group_result.General.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .General"
+                        :key="idx18 + '_gen_overall_third'"
+                      >
                         <span>{{
                           gen_ex.third_term_score
-                          ? roundToWhole(gen_ex.third_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.third_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
 
@@ -1049,47 +1452,69 @@
                     </template>
 
                     <template v-if="js_result.final_result.Business.length > 0">
-                      <td class="tb text-center v-middle" v-for="(bus_ex, idx17) in js_result.final_result
-                          .Business" :key="idx17 + '_bus_overall_third'">
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(bus_ex, idx17) in js_result.final_result
+                          .Business"
+                        :key="idx17 + '_bus_overall_third'"
+                      >
                         <span>{{
                           bus_ex.result.third_term_score
-                          ? roundToWhole(bus_ex.result.third_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(bus_ex.result.third_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.Business.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Business" :key="idx18 + '_gen_overall_third'">
+                    <template
+                      v-if="js_result.final_group_result.Business.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Business"
+                        :key="idx18 + '_gen_overall_third'"
+                      >
                         <span>{{
                           gen_ex.third_term_score
-                          ? roundToWhole(gen_ex.third_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.third_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
                       <th class="tb text-center v-middle">-</th>
                     </template>
 
-                    <template v-if="js_result.final_result.Humanities.length > 0">
-                      <th class="tb text-center v-middle" v-for="(hum_ex, idx16) in js_result.final_result
-                          .Humanities" :key="idx16 + '_hum_overall_third'">
+                    <template
+                      v-if="js_result.final_result.Humanities.length > 0"
+                    >
+                      <th
+                        class="tb text-center v-middle"
+                        v-for="(hum_ex, idx16) in js_result.final_result
+                          .Humanities"
+                        :key="idx16 + '_hum_overall_third'"
+                      >
                         <span>{{
                           hum_ex.result.third_term_score
-                          ? roundToWhole(hum_ex.result.third_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(hum_ex.result.third_term_score)
+                            : "-"
+                        }}</span>
                       </th>
                     </template>
-                    <template v-if="js_result.final_group_result.Humanities.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Humanities" :key="idx18 + '_gen_overall_third'">
+                    <template
+                      v-if="js_result.final_group_result.Humanities.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Humanities"
+                        :key="idx18 + '_gen_overall_third'"
+                      >
                         <span>{{
                           gen_ex.third_term_score
-                          ? roundToWhole(gen_ex.third_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.third_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
@@ -1097,47 +1522,69 @@
                     </template>
 
                     <template v-if="js_result.final_result.Science.length > 0">
-                      <td class="tb text-center v-middle" v-for="(sci_ex, idx15) in js_result.final_result
-                          .Science" :key="idx15 + '_sci_overall_third'">
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(sci_ex, idx15) in js_result.final_result
+                          .Science"
+                        :key="idx15 + '_sci_overall_third'"
+                      >
                         <span>{{
                           sci_ex.result.third_term_score
-                          ? roundToWhole(sci_ex.result.third_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(sci_ex.result.third_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.Science.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Science" :key="idx18 + '_gen_overall_third'">
+                    <template
+                      v-if="js_result.final_group_result.Science.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Science"
+                        :key="idx18 + '_gen_overall_third'"
+                      >
                         <span>{{
                           gen_ex.third_term_score
-                          ? roundToWhole(gen_ex.third_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.third_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
                       <td class="tb text-center v-middle">-</td>
                     </template>
 
-                    <template v-if="js_result.final_result.Technology.length > 0">
-                      <td class="tb text-center v-middle" v-for="(tech_ex, idx14) in js_result.final_result
-                          .Technology" :key="idx14 + '_tech_overall_third'">
+                    <template
+                      v-if="js_result.final_result.Technology.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(tech_ex, idx14) in js_result.final_result
+                          .Technology"
+                        :key="idx14 + '_tech_overall_third'"
+                      >
                         <span>{{
                           tech_ex.result.third_term_score
-                          ? roundToWhole(tech_ex.result.third_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(tech_ex.result.third_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.Technology.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Technology" :key="idx18 + '_gen_overall_third'">
+                    <template
+                      v-if="js_result.final_group_result.Technology.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Technology"
+                        :key="idx18 + '_gen_overall_third'"
+                      >
                         <span>{{
                           gen_ex.third_term_score
-                          ? roundToWhole(gen_ex.third_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.third_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
@@ -1145,23 +1592,33 @@
                     </template>
 
                     <template v-if="js_result.final_result.Elective.length > 0">
-                      <td class="tb text-center v-middle" v-for="(elec_ex, idx13) in js_result.final_result
-                          .Elective" :key="idx13 + '_elec_overall_third'">
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(elec_ex, idx13) in js_result.final_result
+                          .Elective"
+                        :key="idx13 + '_elec_overall_third'"
+                      >
                         <span>{{
                           elec_ex.result.third_term_score
-                          ? roundToWhole(elec_ex.result.third_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(elec_ex.result.third_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.Elective.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Elective" :key="idx18 + '_gen_overall_third'">
+                    <template
+                      v-if="js_result.final_group_result.Elective.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Elective"
+                        :key="idx18 + '_gen_overall_third'"
+                      >
                         <span>{{
                           gen_ex.third_term_score
-                          ? roundToWhole(gen_ex.third_term_score)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.third_term_score)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
@@ -1172,25 +1629,35 @@
                     <th>Weighted Annual Score</th>
                     <th class="text-center">100</th>
                     <template v-if="js_result.final_result.General.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_result
-                          .General" :key="idx18 + '_gen_overall_weighted'">
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_result
+                          .General"
+                        :key="idx18 + '_gen_overall_weighted'"
+                      >
                         <span>{{
                           gen_ex.result.overall_third_term_total
-                          ? roundToWhole(
-                          gen_ex.result.overall_third_term_total
-                          )
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(
+                                gen_ex.result.overall_third_term_total
+                              )
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.General.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .General" :key="idx18 + '_gen_overall_weighted'">
+                    <template
+                      v-if="js_result.final_group_result.General.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .General"
+                        :key="idx18 + '_gen_overall_weighted'"
+                      >
                         <span>{{
                           gen_ex.overall_third_term_total
-                          ? roundToWhole(gen_ex.overall_third_term_total)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.overall_third_term_total)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
 
@@ -1199,25 +1666,35 @@
                     </template>
 
                     <template v-if="js_result.final_result.Business.length > 0">
-                      <td class="tb text-center v-middle" v-for="(bus_ex, idx17) in js_result.final_result
-                          .Business" :key="idx17 + '_bus_overall_weighted'">
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(bus_ex, idx17) in js_result.final_result
+                          .Business"
+                        :key="idx17 + '_bus_overall_weighted'"
+                      >
                         <span>{{
                           bus_ex.result.overall_third_term_total
-                          ? roundToWhole(
-                          bus_ex.result.overall_third_term_total
-                          )
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(
+                                bus_ex.result.overall_third_term_total
+                              )
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.Business.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Business" :key="idx18 + '_gen_overall_weighted'">
+                    <template
+                      v-if="js_result.final_group_result.Business.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Business"
+                        :key="idx18 + '_gen_overall_weighted'"
+                      >
                         <span>{{
                           gen_ex.overall_third_term_total
-                          ? roundToWhole(gen_ex.overall_third_term_total)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.overall_third_term_total)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
 
@@ -1225,26 +1702,38 @@
                       <th class="tb text-center v-middle">-</th>
                     </template>
 
-                    <template v-if="js_result.final_result.Humanities.length > 0">
-                      <th class="tb text-center v-middle" v-for="(hum_ex, idx16) in js_result.final_result
-                          .Humanities" :key="idx16 + '_hum_overall_weighted'">
+                    <template
+                      v-if="js_result.final_result.Humanities.length > 0"
+                    >
+                      <th
+                        class="tb text-center v-middle"
+                        v-for="(hum_ex, idx16) in js_result.final_result
+                          .Humanities"
+                        :key="idx16 + '_hum_overall_weighted'"
+                      >
                         <span>{{
                           hum_ex.result.overall_third_term_total
-                          ? roundToWhole(
-                          hum_ex.result.overall_third_term_total
-                          )
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(
+                                hum_ex.result.overall_third_term_total
+                              )
+                            : "-"
+                        }}</span>
                       </th>
                     </template>
-                    <template v-if="js_result.final_group_result.Humanities.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Humanities" :key="idx18 + '_gen_overall_weighted'">
+                    <template
+                      v-if="js_result.final_group_result.Humanities.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Humanities"
+                        :key="idx18 + '_gen_overall_weighted'"
+                      >
                         <span>{{
                           gen_ex.overall_third_term_total
-                          ? roundToWhole(gen_ex.overall_third_term_total)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.overall_third_term_total)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
@@ -1252,51 +1741,73 @@
                     </template>
 
                     <template v-if="js_result.final_result.Science.length > 0">
-                      <td class="tb text-center v-middle" v-for="(sci_ex, idx15) in js_result.final_result
-                          .Science" :key="idx15 + '_sci_overall_weighted'">
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(sci_ex, idx15) in js_result.final_result
+                          .Science"
+                        :key="idx15 + '_sci_overall_weighted'"
+                      >
                         <span>{{
                           sci_ex.result.overall_third_term_total
-                          ? roundToWhole(
-                          sci_ex.result.overall_third_term_total
-                          )
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(
+                                sci_ex.result.overall_third_term_total
+                              )
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.Science.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Science" :key="idx18 + '_gen_overall_weighted'">
+                    <template
+                      v-if="js_result.final_group_result.Science.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Science"
+                        :key="idx18 + '_gen_overall_weighted'"
+                      >
                         <span>{{
                           gen_ex.overall_third_term_total
-                          ? roundToWhole(gen_ex.overall_third_term_total)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.overall_third_term_total)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
                       <td class="tb text-center v-middle">-</td>
                     </template>
 
-                    <template v-if="js_result.final_result.Technology.length > 0">
-                      <td class="tb text-center v-middle" v-for="(tech_ex, idx14) in js_result.final_result
-                          .Technology" :key="idx14 + '_tech_overall_weighted'">
+                    <template
+                      v-if="js_result.final_result.Technology.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(tech_ex, idx14) in js_result.final_result
+                          .Technology"
+                        :key="idx14 + '_tech_overall_weighted'"
+                      >
                         <span>{{
                           tech_ex.result.overall_third_term_total
-                          ? roundToWhole(
-                          tech_ex.result.overall_third_term_total
-                          )
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(
+                                tech_ex.result.overall_third_term_total
+                              )
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.Technology.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Technology" :key="idx18 + '_gen_overall_weighted'">
+                    <template
+                      v-if="js_result.final_group_result.Technology.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Technology"
+                        :key="idx18 + '_gen_overall_weighted'"
+                      >
                         <span>{{
                           gen_ex.overall_third_term_total
-                          ? roundToWhole(gen_ex.overall_third_term_total)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.overall_third_term_total)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
@@ -1304,25 +1815,35 @@
                     </template>
 
                     <template v-if="js_result.final_result.Elective.length > 0">
-                      <td class="tb text-center v-middle" v-for="(elec_ex, idx13) in js_result.final_result
-                          .Elective" :key="idx13 + '_elec_overall_weighted'">
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(elec_ex, idx13) in js_result.final_result
+                          .Elective"
+                        :key="idx13 + '_elec_overall_weighted'"
+                      >
                         <span>{{
                           elec_ex.result.overall_third_term_total
-                          ? roundToWhole(
-                          elec_ex.result.overall_third_term_total
-                          )
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(
+                                elec_ex.result.overall_third_term_total
+                              )
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
-                    <template v-if="js_result.final_group_result.Elective.length > 0">
-                      <td class="tb text-center v-middle" v-for="(gen_ex, idx18) in js_result.final_group_result
-                          .Elective" :key="idx18 + '_gen_overall_weighted'">
+                    <template
+                      v-if="js_result.final_group_result.Elective.length > 0"
+                    >
+                      <td
+                        class="tb text-center v-middle"
+                        v-for="(gen_ex, idx18) in js_result.final_group_result
+                          .Elective"
+                        :key="idx18 + '_gen_overall_weighted'"
+                      >
                         <span>{{
                           gen_ex.overall_third_term_total
-                          ? roundToWhole(gen_ex.overall_third_term_total)
-                          : "-"
-                          }}</span>
+                            ? roundToWhole(gen_ex.overall_third_term_total)
+                            : "-"
+                        }}</span>
                       </td>
                     </template>
                     <template v-else>
@@ -1385,8 +1906,10 @@
           <!-- End of performace in subject  -->
           <div class="row mt-md-3 mt-0">
             <div class="col-12">
-              <span><b>Class Teacher's Comment:</b>
-                {{ js_result.class_teachers_comment }}</span>
+              <span
+                ><b>Class Teacher's Comment:</b>
+                {{ js_result.class_teachers_comment }}</span
+              >
             </div>
           </div>
           <div class="row mt-3">
@@ -1543,18 +2066,18 @@
                     <td class="tb2">=</td>
                     <td class="tb2">
                       {{
-                      (marks_config.ca_max_score +
-                      marks_config.exam_max_score) *
-                      js_result.subjects_taken
+                        (marks_config.ca_max_score +
+                          marks_config.exam_max_score) *
+                        js_result.subjects_taken
                       }}
                     </td>
                     <td class="tb2"><b>Class Position</b></td>
                     <td class="tb2">=</td>
                     <td class="tb2">
                       {{
-                      js_result.session_term.term_id == 3
-                      ? js_result.all_term_overall_class_position
-                      : js_result.overall_class_position
+                        js_result.session_term.term_id == 3
+                          ? js_result.all_term_overall_class_position
+                          : js_result.overall_class_position
                       }}
                     </td>
                   </tr>
@@ -1564,18 +2087,18 @@
                     <td class="tb2">=</td>
                     <td class="tb2">
                       {{
-                      js_result.session_term.term_id == 3
-                      ? js_result.all_term_total_score
-                      : js_result.total_score
+                        js_result.session_term.term_id == 3
+                          ? js_result.all_term_total_score
+                          : js_result.total_score
                       }}
                     </td>
                     <td class="tb2"><b>Percentage</b></td>
                     <td class="tb2">=</td>
                     <td class="tb2">
                       {{
-                      js_result.session_term.term_id == 3
-                      ? js_result.all_term_percentage
-                      : js_result.percentage
+                        js_result.session_term.term_id == 3
+                          ? js_result.all_term_percentage
+                          : js_result.percentage
                       }}%
                     </td>
                   </tr>
@@ -1613,7 +2136,11 @@
                     {{ js_result.class_teachers_comment }}
                   </td>
                   <td style="vertical-align: bottom" width="20%">
-                    <img :src="class_teacher_signature" width="60" height="30" />
+                    <img
+                      :src="class_teacher_signature"
+                      width="60"
+                      height="30"
+                    />
                     <br />Signature:
                   </td>
                 </tr>
@@ -1661,31 +2188,51 @@
             <p style="display: inline">Powered by &nbsp; &nbsp; &nbsp;</p>
             <!-- <img :src="'/images/tams-logo-png.png'"  alt /> -->
             <a href="https://edutams.net" target="tabs">
-              <img :src="'/images/tams@2x.png'" alt style="height: 30px" class="rounded-circle img-fluid edutams" />
+              <img
+                :src="'/images/tams@2x.png'"
+                alt
+                style="height: 30px"
+                class="rounded-circle img-fluid edutams"
+              />
             </a>
           </div>
         </div>
       </vue-easy-print>
     </div>
 
-    <div class="row" v-if="
+    <div
+      class="row"
+      v-if="
         type != 'no-header' &&
         !userHasPermission('result.super_admin.view') &&
         (js_result.spa_publish != 'yes' ||
           js_result.head_of_school_publish != 'yes' ||
           result_payment == null)
-      ">
-      <div class="col-sm-12" v-if="result_payment == null && !userHasPermission('result.super_admin.view')">
+      "
+    >
+      <div
+        class="col-sm-12"
+        v-if="
+          result_payment == null &&
+          !userHasPermission('result.super_admin.view')
+        "
+      >
         <div class="alert alert-info">
           <h3>Result Payment Notification</h3>
           <div>This action requires platform fee</div>
           <div class="d-flex text-right justify-content-end">
             <div class="mr-auto">
-              <button class="btn btn-dark" @click="$bvModal.show('print-bece-dossier2')">
+              <button
+                class="btn btn-dark"
+                @click="$bvModal.show('print-bece-dossier2')"
+              >
                 <i class="dropdown-icon lnr-inbox"></i>
                 Pay Now
               </button>
-              <button class="btn btn-dark" @click="$bvModal.show('transaction-history')">
+              <button
+                class="btn btn-dark"
+                @click="$bvModal.show('transaction-history')"
+              >
                 <i class="dropdown-icon lnr-inbox"></i>
                 Payment History
               </button>
@@ -1712,7 +2259,12 @@
         </div>
       </div>
     </div>
-    <b-modal id="print-bece-dossier2" size="md" hide-footer title="Result Payment Fee">
+    <b-modal
+      id="print-bece-dossier2"
+      size="md"
+      hide-footer
+      title="Result Payment Fee"
+    >
       <form @submit.prevent="makePayment">
         <div class="card">
           <div class="card-body">
@@ -1731,7 +2283,11 @@
               Proceed to Payment
             </button>
             <div class="d-block text-right card-footer col-md-12">
-              <button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMeTwo">
+              <button
+                type="button"
+                class="mr-2 btn btn-link btn-sm"
+                @click="closeMeTwo"
+              >
                 Cancel
               </button>
             </div>
@@ -1739,8 +2295,17 @@
         </div>
       </form>
     </b-modal>
-    <b-modal id="transaction-history" size="xl" hide-footer title="Transaction History">
-      <PayHistory :my_modal="this.$bvModal" :user_id="user_id" :session_term_id="session_term_id" />
+    <b-modal
+      id="transaction-history"
+      size="xl"
+      hide-footer
+      title="Transaction History"
+    >
+      <PayHistory
+        :my_modal="this.$bvModal"
+        :user_id="user_id"
+        :session_term_id="session_term_id"
+      />
     </b-modal>
   </div>
 </template>
@@ -1879,7 +2444,6 @@ export default {
         })
         .then((res) => {
           this.makeSkoolPayPayment(res.data);
-
         })
         .catch((err) => {
           // this.$swal("Error", err.response.data.message, "error");

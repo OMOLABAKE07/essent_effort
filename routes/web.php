@@ -2235,7 +2235,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
                 //    result payment
                 Route::get('/check_result_payment_status/{user_id}/{session_term_id}', [ReportSheetController::class, 'check_result_payment_status'])->name('check_result_payment_status');
-                Route::get('/check_result_payment_status_bulk/{session_term_id}', [ReportSheetController::class, 'check_result_payment_status_bulk'])->name('check_result_payment_status_bulk');
+                Route::get('/check_result_payment_status_bulk/{session_term_id}/{class_school_id}', [ReportSheetController::class, 'check_result_payment_status_bulk'])->name('check_result_payment_status_bulk');
                 Route::post('/create_transaction', [ReportSheetController::class, 'create_transaction'])->name('create_transaction');
                 Route::match(['get', 'post'], '/callback-autocredit', [ReportSheetController::class, 'callback_autocredit'])->name('callback_autocredit');
                 Route::post('/make_report_payment_bulk', [ReportSheetController::class, 'make_report_payment_bulk'])->name('make_report_payment_bulk');
