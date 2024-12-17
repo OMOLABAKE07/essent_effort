@@ -7,7 +7,8 @@
         js_result.head_of_school_publish == 'yes' &&
         (userHasPermission('result.super_admin.view') ||
           result_payment != null ||
-          multiple_result_payment.length > 0)
+          (multiple_result_payment &&
+            multiple_result_payment.includes(registration_id)))
       "
     >
       <!-- <div class="card"> -->

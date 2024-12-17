@@ -170,6 +170,7 @@ export default {
         const res = await axios.get(
           route("result.client.dossier.check_result_payment_status_bulk", {
             session_term_id: this.session_term_id,
+            class_school_id: this.registrations[0]?.class_school_id,
           })
         );
 
