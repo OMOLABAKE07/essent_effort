@@ -8,7 +8,7 @@
         (userHasPermission('result.super_admin.view') ||
           result_payment != null ||
           (multiple_result_payment &&
-            multiple_result_payment.includes(registration_id)))
+            multiple_result_payment.includes(js_result?.user?.user_id)))
       "
     >
       <!-- <div class="card"> -->
