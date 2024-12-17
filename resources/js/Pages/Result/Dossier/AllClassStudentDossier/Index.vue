@@ -152,6 +152,7 @@ export default {
         })
         .then((res) => {
           this.registrations = res.data;
+          this.getResultPayment();
         })
         .catch((err) => {
           // swal("Error", this.getMessage("failedMessage"), "error");
@@ -166,6 +167,8 @@ export default {
       this.$refs.bulkPrint.print();
     },
     async getResultPayment() {
+      console.log(this.registrations[0]?.class_school_id, 999);
+
       try {
         const res = await axios.get(
           route("result.client.dossier.check_result_payment_status_bulk", {
@@ -182,7 +185,6 @@ export default {
   },
   mounted() {
     this.getClassStudentsRegistration();
-    this.getResultPayment();
     eventBus.$on("PaymentSuccessful", () => {
       this.getResultPayment();
     });
