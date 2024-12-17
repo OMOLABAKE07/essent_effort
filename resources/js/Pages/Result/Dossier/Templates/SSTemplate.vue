@@ -2379,11 +2379,12 @@ export default {
             this.marks_config = res.data.mark_config;
             this.school_head_signature = res.data.school_head_signature;
             this.class_teacher_signature = res.data.class_teacher_signature;
-
-            this.getnextclass(
-              this.js_result.class_name,
-              this.js_result.division_id
-            );
+            if (this.js_result.session_term.term_id == 3) {
+              this.getnextclass(
+                this.js_result.class_name,
+                this.js_result.division_id
+              );
+            }
           }
         })
         .catch((err) => {
