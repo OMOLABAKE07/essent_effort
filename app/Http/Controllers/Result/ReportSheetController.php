@@ -744,7 +744,7 @@ class ReportSheetController extends Controller
                 'c.name as class_name',
                 'cd.name as class_desc_name',
                 'sl.lganame',
-                DB::raw("IF(nt.status = 'approved' AND nt.expected_amount = {$payment_amount}, true, false) as is_paid"),
+                DB::raw("IF(nt.status = 'approved', true, false) as is_paid"),
                 'ps.amount as amount'
             );
 
@@ -2091,14 +2091,20 @@ class ReportSheetController extends Controller
     //Checking if student has paid becfore allowing print action
     public function check_result_payment_status_bulk($sess_term_id)
     {
-
+        $school_id = request()->user()->teacher->school_id;
         $multiple_result_payment = ResultPayment::where('result_payments.session_term_id', $sess_term_id)
             ->join('payment_schedules', 'payment_schedules.id', 'result_payments.payment_schedule_id')
             ->join('new_transactions as nt', 'nt.payment_schedule_id', 'payment_schedules.id')
             ->join('payment_names', 'payment_names.id', 'payment_schedules.payment_name_id')
-            ->where('payment_names.code', 'res_pay_fee')
+            ->join('registrations as reg', function ($q) use ($sess_term_id) {
+                 $q->on('reg.user_id', 'nt.paid_for')
+                    ->where(['reg.class_school_id' => 4494, 'reg.session_term_id' => $sess_term_id]);
+                })
+            ->where('payment_names.code', 'res_pay_fee_spa')
             ->where('nt.status', 'approved')
-            ->get();
+            ->where('reg.school_id', $school_id)
+            ->pluck('nt.paid_for')
+            ->toArray();
 
         return response()->json(['multiple_result_payment' => $multiple_result_payment]);
     }
