@@ -177,140 +177,147 @@ class ReportSheetController extends Controller
 
     public function getStudentResultForJs($registration_id)
     {
-        $numberFormatter = new NumberFormatter('en_US', NumberFormatter::ORDINAL);
-        $registration = Registration::join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
-            ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
-            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-            ->join('programmes as p', 'p.id', 'cp.programme_id')
-            ->join('divisions as dv', 'dv.id', 'p.division_id')
-            ->join('classes as c', 'c.id', 'cp.classes_id')
-            ->select('c.*', 'p.*', 'cd.*', 'registrations.*', 'p.id as programme_id', 'registrations.id as reg_id')
-            ->where('registrations.id', $registration_id)->first();
-
-        $grp_subj = $this->grouped_subject_data($registration);
-        $subject_id_group_array = $grp_subj['sub_id_grp_array'];
-
-        $registrations = Registration::with(['subjects' => function ($query) use ($subject_id_group_array) {
-            $query->whereNotIn('subject_id', $subject_id_group_array);
-        }])->withCount('subjects')
-            ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
-            ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
-            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-            ->join('classes as c', 'c.id', 'cp.classes_id')
-            ->leftJoin('results_publishes as rp', function ($leftJoin) {
-                return $leftJoin->on('rp.school_id', 'registrations.school_id')
-                    ->on('rp.session_term_id', 'registrations.session_term_id')
-                    ->on('rp.class_programme_id', 'cp.id');
-            })
-            ->where('registrations.id', $registration_id)
-            ->select(
-                "registrations.*",
-                "c.name as class_name",
-                "cp.id as class_prog_id",
-                "c.division_id",
-                "cp.programme_id",
-                "rp.spa_publish",
-                "head_of_school_publish"
-            )
-            ->first();
-        $registrations->overall_class_position = $registrations->overall_class_position ? $numberFormatter->format($registrations->overall_class_position) : '-';
-        $registrations->all_term_overall_class_position = $registrations->all_term_overall_class_position ? $numberFormatter->format($registrations->all_term_overall_class_position) : '-';
-        $registrations->percentage = $registrations->total_score ? round(($registrations->total_score / ($registrations->subjects_taken * 100) * 100)) : '-';
-        $registrations->all_term_percentage = $registrations->all_term_total_score ? round(($registrations->all_term_total_score / ($registrations->subjects_taken * 100) * 100)) : '-';
-        $registrations->group_subject = $grp_subj['sample_array'];
-        /***************************************** TOTAL NUMBER OF DAYS EACH STUDENT IS PRESENT*********************************************/
-        $morning_present = Attendance::where('registration_id', $registration_id)->whereJsonContains('content->morning->is_present', true)->count();
-        $afternoon_present = Attendance::where('registration_id', $registration_id)->whereJsonContains('content->afternoon->is_present', true)->count();
-        $days_present = $morning_present + $afternoon_present;
-        /***************************************** TOTAL NUMBER OF DAYS EACH STUDENT IS PRESENT*********************************************/
-
-        //Todo: Get School head stamp and class teacher stamp
-        $class_teacher = ClassTeacher::with('user')
-            ->where('class_school_id', $registrations->class_school_id)
-            ->where('session_term_id', $registrations->session_term_id)
-            ->first();
-
-        $school_head = Appointment::with('user')
-            ->where('session_term_id', $registrations->session_term_id)
-            ->where('school_id', $registrations->school_id)
-            ->where('position_id', 1)
-            ->first();
-
-        $marks_config = DB::table('result_marks_configurations as rm')
-            ->join('divisions as d', 'rm.division_id', '=', 'd.id')
-            ->join('programmes as prog', 'prog.division_id', '=', 'd.id')
-            ->where(['rm.session_term_id' => $registrations->session_term_id, 'prog.id' => $registrations->programme_id])->first();
-
-        //queries to get affective & psychomtor domain avaerage for the student
-        $domain = AttendanceAffectivePsychomotor::join('registrations as sr', 'sr.id', 'attendance_affective_psychomotor.registration_id')
-            ->join('session_term_weeks as wt', 'wt.id', 'attendance_affective_psychomotor.session_term_week_id')
-            // ->where(['wt.session_term_id' => $registrations->session_term_id, 'sr.user_id' => $registrations->user_id])
-            ->where('sr.id', $registrations->id)
-            ->select('attendance_affective_psychomotor.*')
-            ->get();
-
-        $affective = [];
-        $psychomotor = [];
-        $aff = [];
-        $psyc = [];
-
-        //queries to get the list of the affective and psychomtor domain set under result
-        $affectives = ResultAffective::where('session_term_id', $registrations->session_term_id)->get();
-        $psychomotors = ResultPsychomotor::where('session_term_id', $registrations->session_term_id)->get();
-
-        //loop through the student's record to geth the affective_and_psychomtor doamin scores
-        foreach ($domain as $dom) {
-
-            $aff[] = json_decode($dom->affective, true);
-            $psyc[] = json_decode($dom->psychomotor, true);
-        }
-        $testArr = [];
+        try {
 
 
-        foreach ($aff as $k => $value) {
-            foreach ($value as $key => $val) {
-                $testArr[$k][$val['name']] = $val['value'];
+            $numberFormatter = new NumberFormatter('en_US', NumberFormatter::ORDINAL);
+            $registration = Registration::join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+                ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+                ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+                ->join('programmes as p', 'p.id', 'cp.programme_id')
+                ->join('divisions as dv', 'dv.id', 'p.division_id')
+                ->join('classes as c', 'c.id', 'cp.classes_id')
+                ->select('c.*', 'p.*', 'cd.*', 'registrations.*', 'p.id as programme_id', 'registrations.id as reg_id')
+                ->where('registrations.id', $registration_id)->first();
+
+
+            $grp_subj = $this->grouped_subject_data($registration);
+            $subject_id_group_array = $grp_subj['sub_id_grp_array'];
+
+            $registrations = Registration::with(['subjects' => function ($query) use ($subject_id_group_array) {
+                $query->whereNotIn('subject_id', $subject_id_group_array);
+            }])->withCount('subjects')
+                ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+                ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+                ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+                ->join('classes as c', 'c.id', 'cp.classes_id')
+                ->leftJoin('results_publishes as rp', function ($leftJoin) {
+                    return $leftJoin->on('rp.school_id', 'registrations.school_id')
+                        ->on('rp.session_term_id', 'registrations.session_term_id')
+                        ->on('rp.class_programme_id', 'cp.id');
+                })
+                ->where('registrations.id', $registration_id)
+                ->select(
+                    "registrations.*",
+                    "c.name as class_name",
+                    "cp.id as class_prog_id",
+                    "c.division_id",
+                    "cp.programme_id",
+                    "rp.spa_publish",
+                    "head_of_school_publish"
+                )
+                ->first();
+            $registrations->overall_class_position = $registrations->overall_class_position ? $numberFormatter->format($registrations->overall_class_position) : '-';
+            $registrations->all_term_overall_class_position = $registrations->all_term_overall_class_position ? $numberFormatter->format($registrations->all_term_overall_class_position) : '-';
+            $registrations->percentage = $registrations->total_score ? round(($registrations->total_score / ($registrations->subjects_taken * 100) * 100)) : '-';
+            $registrations->all_term_percentage = $registrations->all_term_total_score ? round(($registrations->all_term_total_score / ($registrations->subjects_taken * 100) * 100)) : '-';
+            $registrations->group_subject = $grp_subj['sample_array'];
+            /***************************************** TOTAL NUMBER OF DAYS EACH STUDENT IS PRESENT*********************************************/
+            $morning_present = Attendance::where('registration_id', $registration_id)->whereJsonContains('content->morning->is_present', true)->count();
+            $afternoon_present = Attendance::where('registration_id', $registration_id)->whereJsonContains('content->afternoon->is_present', true)->count();
+            $days_present = $morning_present + $afternoon_present;
+            /***************************************** TOTAL NUMBER OF DAYS EACH STUDENT IS PRESENT*********************************************/
+
+            //Todo: Get School head stamp and class teacher stamp
+            $class_teacher = ClassTeacher::with('user')
+                ->where('class_school_id', $registrations->class_school_id)
+                ->where('session_term_id', $registrations->session_term_id)
+                ->first();
+
+            $school_head = Appointment::with('user')
+                ->where('session_term_id', $registrations->session_term_id)
+                ->where('school_id', $registrations->school_id)
+                ->where('position_id', 1)
+                ->first();
+
+            $marks_config = DB::table('result_marks_configurations as rm')
+                ->join('divisions as d', 'rm.division_id', '=', 'd.id')
+                ->join('programmes as prog', 'prog.division_id', '=', 'd.id')
+                ->where(['rm.session_term_id' => $registrations->session_term_id, 'prog.id' => $registrations->programme_id])->first();
+
+            //queries to get affective & psychomtor domain avaerage for the student
+            $domain = AttendanceAffectivePsychomotor::join('registrations as sr', 'sr.id', 'attendance_affective_psychomotor.registration_id')
+                ->join('session_term_weeks as wt', 'wt.id', 'attendance_affective_psychomotor.session_term_week_id')
+                // ->where(['wt.session_term_id' => $registrations->session_term_id, 'sr.user_id' => $registrations->user_id])
+                ->where('sr.id', $registrations->id)
+                ->select('attendance_affective_psychomotor.*')
+                ->get();
+
+            $affective = [];
+            $psychomotor = [];
+            $aff = [];
+            $psyc = [];
+
+            //queries to get the list of the affective and psychomtor domain set under result
+            $affectives = ResultAffective::where('session_term_id', $registrations->session_term_id)->get();
+            $psychomotors = ResultPsychomotor::where('session_term_id', $registrations->session_term_id)->get();
+
+            //loop through the student's record to geth the affective_and_psychomtor doamin scores
+            foreach ($domain as $dom) {
+
+                $aff[] = json_decode($dom->affective, true);
+                $psyc[] = json_decode($dom->psychomotor, true);
             }
-        }
-        $testArr2 = [];
-        foreach ($psyc as $k => $value) {
-            foreach ($value as $key => $val) {
-                $testArr2[$k][$val['name']] = $val['value'];
+            $testArr = [];
+
+
+            foreach ($aff as $k => $value) {
+                foreach ($value as $key => $val) {
+                    $testArr[$k][$val['name']] = $val['value'];
+                }
             }
+            $testArr2 = [];
+            foreach ($psyc as $k => $value) {
+                foreach ($value as $key => $val) {
+                    $testArr2[$k][$val['name']] = $val['value'];
+                }
+            }
+
+
+            $affective = [];
+            $psychomotor = [];
+
+            $affective_result = [];
+            $psychomotor_result = [];
+            //loop through the list and assign the average score for each key to it
+
+            $arr = [];
+            foreach ($affectives as $aff) {
+                $affective_result[$aff->name] = (array_sum(array_column($testArr, $aff->name)) > 0) ? round(array_sum(array_column($testArr, $aff->name)) / count($testArr)) : 0;
+            }
+
+            foreach ($psychomotors as $psy) {
+                $psychomotor_result[$psy->name] = (array_sum(array_column($testArr2, $psy->name)) > 0) ?  round(array_sum(array_column($testArr2, $psy->name)) / count($testArr2)) : 0;
+            }
+
+            $data = [
+                'affective' => $affective_result,
+                'psychomotor' => $psychomotor_result
+            ];
+
+            return response()->json([
+                'status' => true,
+                'data' => $registrations,
+                'mark_config' => $marks_config,
+                'domain' => $data,
+                'grouped_subject_result' => $grp_subj['sample_array'],
+                'days_present' => $days_present,
+                'class_teacher_signature' => !is_null($class_teacher->user) ? $class_teacher->user->signature : "",
+                'school_head_signature' => (!is_null($school_head) &&  !is_null($school_head->user)) ? $school_head->user->signature : ""
+            ]);
+        } catch (\Throwable $th) {
+            return $th->getMessage();
         }
-
-
-        $affective = [];
-        $psychomotor = [];
-
-        $affective_result = [];
-        $psychomotor_result = [];
-        //loop through the list and assign the average score for each key to it
-
-        $arr = [];
-        foreach ($affectives as $aff) {
-            $affective_result[$aff->name] = (array_sum(array_column($testArr, $aff->name)) > 0) ? round(array_sum(array_column($testArr, $aff->name)) / count($testArr)) : 0;
-        }
-
-        foreach ($psychomotors as $psy) {
-            $psychomotor_result[$psy->name] = (array_sum(array_column($testArr2, $psy->name)) > 0) ?  round(array_sum(array_column($testArr2, $psy->name)) / count($testArr2)) : 0;
-        }
-
-        $data = [
-            'affective' => $affective_result,
-            'psychomotor' => $psychomotor_result
-        ];
-
-        return response()->json([
-            'status' => true,
-            'data' => $registrations,
-            'mark_config' => $marks_config,
-            'domain' => $data,
-            'grouped_subject_result' => $grp_subj['sample_array'],
-            'days_present' => $days_present,
-            'class_teacher_signature' => !is_null($class_teacher->user) ? $class_teacher->user->signature : "",
-            'school_head_signature' => (!is_null($school_head) &&  !is_null($school_head->user)) ? $school_head->user->signature : ""
-        ]);
     }
 
     public function getStudentResultForSs($registration_id)
