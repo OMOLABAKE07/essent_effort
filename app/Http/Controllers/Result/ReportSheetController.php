@@ -703,7 +703,8 @@ class ReportSheetController extends Controller
             ->whereHas('payment_schedule.payment_name', function ($q) {
                 $q->where('code', 'res_pay_fee_spa');
             })
-            ->where('session_term_id', $request->filters['session_term_id'])->first();
+            ->where('result_payments.session_term_id', $request->filters['session_term_id'])->first();
+        // dd($payment_schedule);
 
         $payment_amount = $payment_schedule->payment_schedule->amount;
 
