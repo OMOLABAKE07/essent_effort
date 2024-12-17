@@ -5,10 +5,12 @@
       v-if="
         js_result.spa_publish == 'yes' &&
         js_result.head_of_school_publish == 'yes' &&
-        (result_payment != null || multiple_result_payment.length > 0)
+        (userHasPermission('result.super_admin.view') ||
+          result_payment != null ||
+          (multiple_result_payment &&
+            multiple_result_payment.includes(registration_id)))
       "
     >
-      <!-- userHasPermission('result.super_admin.view') ||  -->
       <!-- <div class="card"> -->
       <div class="card-header" v-if="type != 'no-header'">
         <div class="card-header-title">Report Sheet</div>
@@ -872,10 +874,12 @@ export default {
             this.marks_config = res.data.mark_config;
             this.school_head_signature = res.data.school_head_signature;
             this.class_teacher_signature = res.data.class_teacher_signature;
-            this.getnextclass(
-              this.js_result.class_name,
-              this.js_result.division_id
-            );
+            if (this.js_result.session_term.term_id == 3) {
+              this.getnextclass(
+                this.js_result.class_name,
+                this.js_result.division_id
+              );
+            }
           }
         })
         .catch((err) => {
