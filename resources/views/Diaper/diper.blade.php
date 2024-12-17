@@ -26,21 +26,21 @@
                                 <span class="navbar-toggler-icon"></span>
                             </button>
                             <a class="navbar-brand ml-4" href="#">
-                                <img src="https://res.cloudinary.com/crownbirthltd/image/upload/v1685367252/dqmlgli2sh9r1qypqoxs.png" alt="Logo" class="navbar-brand h-100 w-75">
+                                <img src="{{asset('assets/web_assets/img/diaper_img/Logo01.png')}}" alt="Logo" class="navbar-brand h-100 w-75">
                             </a>
                         </div>
                         <div class="collapse navbar-collapse mb-3" id="collapsibleNavbar">
                             <ul class="navbar-nav mx-auto mt-3">
-                                <li class="nav-item mb-4">
+                                <li class="nav-item">
                                     <a class="nav-link same-text" href="#">Home</a>
                                 </li>
-                                <li class="nav-item pl-md-5 mb-4">
+                                <li class="nav-item pl-md-5">
                                     <a class="nav-link pl-md-4 same-text" target="_blank" href="https://ogsera.ogunstate.gov.ng/osf2022rfp">Downloads</a>
                                 </li>
-                                <li class="nav-item pl-md-5 mb-4">
+                                <li class="nav-item pl-md-5">
                                     <a class="nav-link pl-md-4 same-text" target="_blank" href="https://ogsera.ogunstate.gov.ng/alumni">Alumni</a>
                                 </li>
-                                <li class="nav-item pl-md-5 mb-4">
+                                <li class="nav-item pl-md-5">
                                     <a class="nav-link pl-md-4 same-text" target="_blank" href="/edu-analytics">Education Statistics</a>
                                 </li>
                             </ul>
