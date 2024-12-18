@@ -177,10 +177,6 @@ export default {
         );
 
         this.multiple_result_payment = res.data.multiple_result_payment;
-
-        // this.multiple_result_payment = res.data.multiple_result_payment;
-        console.log(this.multiple_result_payment, 9992);
-        console.log(res.data, 888);
       } catch (err) {
         console.error(err);
       }
