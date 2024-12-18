@@ -172,7 +172,6 @@ class ReportSheetController extends Controller
                 'registrations.session_term_id' => $request->session_term_id
             ])
             ->where('registrations.school_id',  $request->school_id);
-
         return $reg_query->get();
     }
 
