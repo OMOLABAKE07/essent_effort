@@ -739,7 +739,8 @@ class ReportSheetController extends Controller
                 'sl.lganame',
                 DB::raw("IF(nt.status = 'approved', true, false) as is_paid"),
                 'ps.amount as amount'
-            );
+            )
+            ->distinct();
 
         // return $data;
 
