@@ -1,12 +1,13 @@
 <template>
   <div>
-    <!-- userHasPermission('result.super_admin.view') || -->
+    <!--  -->
     <div
       class="card"
       v-if="
         js_result?.spa_publish == 'yes' &&
         js_result?.head_of_school_publish == 'yes' &&
-        (result_payment != null ||
+        (userHasPermission('result.super_admin.view') ||
+          result_payment != null ||
           (multiple_result_payment.length > 0 &&
             multiple_result_payment.includes(js_result?.user_id)))
       "
@@ -992,7 +993,6 @@ export default {
   mounted() {
     this.getResultData();
     this.get_total_number_of_days();
-    console.log(this.multiple_result_payment, 4345);
   },
 };
 </script>
