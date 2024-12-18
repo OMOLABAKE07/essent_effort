@@ -170,8 +170,7 @@ class ReportSheetController extends Controller
                 'cd.id' => $request->class_description_id,
                 'registrations.session_term_id' => $request->session_term_id
             ])
-            ->where('registrations.school_id',  $request->school_id)
-            ->distinct();
+            ->where('registrations.school_id',  $request->school_id);
 
         return $reg_query->get();
     }
@@ -740,8 +739,7 @@ class ReportSheetController extends Controller
                 'sl.lganame',
                 DB::raw("IF(nt.status = 'approved', true, false) as is_paid"),
                 'ps.amount as amount'
-            )
-            ->distinct();
+            );
 
         // return $data;
 
