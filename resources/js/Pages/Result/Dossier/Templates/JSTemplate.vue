@@ -8,7 +8,7 @@
         (userHasPermission('result.super_admin.view') ||
           result_payment != null ||
           (multiple_result_payment &&
-            multiple_result_payment.includes(js_result?.user?.user_id)))
+            multiple_result_payment.includes(js_result?.user_id)))
       "
     >
       <!-- <div class="card"> -->
@@ -868,6 +868,8 @@ export default {
           var subj_category = [];
           if (res.data.status) {
             this.js_result = res.data.data;
+            console.log(this.js_result, 33);
+
             this.grouped_subject = res.data.grouped_subject_result;
             this.domains = res.data.domain;
             this.days_present = res.data.days_present;

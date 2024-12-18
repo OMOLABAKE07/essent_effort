@@ -139,6 +139,7 @@ export default {
       filters: {
         registration: false,
       },
+      multiple_result_payment: [],
     };
   },
   methods: {
