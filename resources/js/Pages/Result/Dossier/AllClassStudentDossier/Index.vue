@@ -168,8 +168,6 @@ export default {
       this.$refs.bulkPrint.print();
     },
     async getResultPayment() {
-      console.log(this.registrations[0]?.class_school_id, 999);
-
       try {
         const res = await axios.get(
           route("result.client.dossier.check_result_payment_status_bulk", {
@@ -179,6 +177,10 @@ export default {
         );
 
         this.multiple_result_payment = res.data.multiple_result_payment;
+
+        // this.multiple_result_payment = res.data.multiple_result_payment;
+        console.log(this.multiple_result_payment, 9992);
+        console.log(res.data, 888);
       } catch (err) {
         console.error(err);
       }
