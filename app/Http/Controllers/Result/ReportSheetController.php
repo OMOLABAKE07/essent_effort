@@ -166,12 +166,12 @@ class ReportSheetController extends Controller
                 "rp.spa_publish",
                 "head_of_school_publish"
             )
+            ->distinct()
             ->where([
                 'cd.id' => $request->class_description_id,
                 'registrations.session_term_id' => $request->session_term_id
             ])
-            ->where('registrations.school_id',  $request->school_id)
-            ->distinct();
+            ->where('registrations.school_id',  $request->school_id);
 
         return $reg_query->get();
     }
@@ -2098,6 +2098,7 @@ class ReportSheetController extends Controller
             ->where('payment_names.code', 'res_pay_fee_spa')
             ->where('nt.status', 'approved')
             ->where('reg.school_id', $school_id)
+            ->distinct()
             ->pluck('nt.paid_for')
             ->toArray();
 
