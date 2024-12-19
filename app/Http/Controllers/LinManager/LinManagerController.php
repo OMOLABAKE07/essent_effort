@@ -905,7 +905,8 @@ class LinManagerController extends Controller
 				->join('programmes as p', 'cp.programme_id', 'p.id')
 				->select('c.name', 'cd.name as armname', 'class_schools.id as id', 'p.name as p_name')
 				->where('class_schools.school_id', $sch_id)->where('c.status', 'active')->orderBy('cd.id');
-			if (request()->user()->teacher->school->school_category == 'public') {
+
+			if (request()->user()->teacher->school->school_category == 'public' && !request()->user()->hasPermissionTo('lin_manager.client.all_classes')) {
 				$data->whereIn('c.id', [1, 2, 3, 4, 5]);
 			}
 
