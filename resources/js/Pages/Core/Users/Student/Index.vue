@@ -311,7 +311,8 @@
                             $page.props.auth.user.user_type_id == 1 &&
                             $page.props.auth.user.ministry_staff.staff_type !=
                               'zonal' &&
-                            $page.props.auth.user.user_type_id == 1
+                            $page.props.auth.user.user_type_id == 1 &&
+                            has_permission('core.users.students.create.multiple')
                           "
                         >
                           <!-- && has_permission('core.users.students.create') -->

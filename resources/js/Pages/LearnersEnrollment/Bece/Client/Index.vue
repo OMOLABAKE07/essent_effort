@@ -44,7 +44,7 @@
           <div
             class="card bg-secondary widget-chart"
             v-if="
-              $page.props.auth.school.school_category == 'private' &&
+              $page.props.auth.school.school_category == 'aprivate' &&
               applicantsCount &&
               countIsPaid.length > 0
             "
@@ -71,7 +71,7 @@
 
           <div
             class="card bg-secondary widget-chart"
-            v-if="$page.props.auth.school.school_category != 'private'"
+            v-if="$page.props.auth.school.school_category != 'aprivate'"
           >
             <button
               class="btn btn-success px-0 btn-block"
@@ -97,7 +97,7 @@
           <div
             class="card bg-secondary widget-chart"
             v-if="
-              $page.props.auth.school.school_category == 'private' &&
+              $page.props.auth.school.school_category == 'aprivate' &&
               applicantsCount &&
               countIsPaid.length > 0
             "
@@ -116,7 +116,7 @@
 
           <div
             class="card bg-secondary widget-chart"
-            v-if="$page.props.auth.school.school_category != 'private'"
+            v-if="$page.props.auth.school.school_category != 'aprivate'"
           >
             <button
               class="btn btn-success px-0 btn-block"
@@ -184,7 +184,7 @@
                 <div class="col-12">
                   <div
                     class="row"
-                    v-if="$page.props.auth.school.school_category == 'private'"
+                    v-if="$page.props.auth.school.school_category == 'aprivate'"
                   >
                     <div class="col-6">
                       <div class="alert alert-danger">
@@ -371,7 +371,7 @@
                 <div class="col-12">
                   <div
                     class="row"
-                    v-if="$page.props.auth.school.school_category == 'private'"
+                    v-if="$page.props.auth.school.school_category == 'aprivate'"
                   >
                     <div class="col-md-9">
                       <div class="alert alert-info">
@@ -426,7 +426,7 @@
                           <div
                             v-if="
                               $page.props.auth.school.school_category ==
-                              'private'
+                              'aprivate'
                             "
                           >
                             <input
@@ -617,7 +617,7 @@
                               <div
                                 v-if="
                                   $page.props.auth.school.school_category ==
-                                    'private' && !app.is_paid
+                                    'aprivate' && !app.is_paid
                                 "
                               >
                                 <button
@@ -1206,7 +1206,7 @@ export default {
       });
 
       if (
-        this.$page.props.auth.school.school_category == "private" &&
+        this.$page.props.auth.school.school_category == "aprivate" &&
         findStudent
       ) {
         try {
