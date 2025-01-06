@@ -1134,7 +1134,7 @@ export default {
         this.$swal({
           icon: "warning",
           title:
-            "Please, ensure that only the platform fee is paid to Wema account",
+            "Please, ensure that only the platform fee is paid to Globus account",
           text: "Are you sure you want to perform this operation?",
           type: "warning",
           showCancelButton: true,
@@ -1145,7 +1145,8 @@ export default {
           showLoaderOnConfirm: true,
         }).then((result) => {
           if (result.value) {
-            this.$inertia
+            // this.$inertia
+            axios
               .post(
                 route("learners_enrollment.bece.client.payment", {
                   payment_schedule_id: id,
@@ -1156,7 +1157,11 @@ export default {
                 }
               )
               .then((res) => {
-                this.applicants = res.data;
+                console.log(res.data, 99);
+
+                this.makeSkoolPayPayment(res.data);
+
+                // this.applicants = res.data;
               })
               .catch((err) => {
                 // this.$swal("Error", "Network Issue.Pls try again ", "error");
