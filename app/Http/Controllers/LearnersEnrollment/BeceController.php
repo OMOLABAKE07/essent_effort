@@ -333,67 +333,86 @@ class BeceController extends Controller
 
     public function make_payment_bece(Request $request, $payment_schedule_id)
     {
-        #create a record in the transaction table
-        $batch_id = Str::random(12) . time();
-        $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $payment_schedule_id)->first()->toArray();
-        $private_key = PaymentGateway::where('id', $payment_schedule['payment_gateway']['id'])->first()->private_key;
+        try {
 
-        $data = [];
+            #create a record in the transaction table
+            $batch_id = Str::random(12) . time();
+            $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $payment_schedule_id)->first()->toArray();
+            $private_key = PaymentGateway::where('id', $payment_schedule['payment_gateway']['id'])->first()->private_key;
 
-        foreach ($request->selectedApplicant as $key => $value) {
+            $data = [];
 
-            $transaction_reference_id = Str::random(12) . time();
-            $data[] = [
-                'transaction_reference_id' => $transaction_reference_id,
-                'user_id' => Auth::id(),
-                'paid_for' => $value,
-                'expected_amount' => $payment_schedule['amount'] * count($request->selectedApplicant),
-                'transaction_date' => Carbon::now(),
-                'batch_id' => $batch_id,
-                'payment_schedule_id' => $payment_schedule_id
+            foreach ($request->selectedApplicant as $key => $value) {
+
+                $transaction_reference_id = Str::random(12) . time();
+                $data[] = [
+                    'transaction_reference_id' => $transaction_reference_id,
+                    'user_id' => Auth::id(),
+                    'paid_for' => $value,
+                    'expected_amount' => $payment_schedule['amount'] * count($request->selectedApplicant),
+                    'transaction_date' => Carbon::now(),
+                    'batch_id' => $batch_id,
+                    'payment_schedule_id' => $payment_schedule_id
+                ];
+            }
+
+            NewTransaction::insert($data);
+            $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
+
+            $data = [];
+            $data['request_id'] =  $batch_id;
+            $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
+            $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
+            $data['customer_id'] = Auth::user()->id;
+            $data['amount'] = $payment_schedule['amount'] * count($request->selectedApplicant);
+            $data['customer_fname'] = Auth::user()->fname;
+            $data['customer_lname'] = Auth::user()->lname;
+            $data['pay_type'] = $payment_schedule['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
+            // $data['public_key'] = $payment_schedule['payment_gateway']['public_key'];
+            // $data['private_key'] = $private_key;
+            $data['public_key'] = config('skoolPay.keys.public');
+            $data['private_key'] = config('skoolPay.keys.private');
+            $data['merchant_id'] = config('skoolPay.keys.merchant_id');
+            $data['schedule'] = $payment_schedule;
+            // $data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
+            $data['fee_bearer'] = 'client';
+            $data['school_rev_code'] = $payment_schedule['payment_revenue']['revenue_code'];
+            $data['school_key'] = config('skoolPay.keys.merchant_id');
+            // dd($payment_schedule['payment_revenue']['revenue_code']);
+
+            $data['transaction_items'][] = [
+                "item_description" => $payment_schedule['payment_name']['name'] . " for " . $payment_schedule['session']['session_name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'],
+                "item_amount" => $payment_schedule['amount'] * count($request->selectedApplicant),
+                "item_revenue_code" => $payment_schedule['payment_name']['revenue_code']
             ];
+            // $data['school_key'] = $payment_schedule['payment_gateway']['merchant_id'];
+            $data['application_id'] = $request->id;
+            $data['callback_url'] = config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback";
+            $data['hash_type'] = 'sha256';
+            $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
+
+
+            // ksort($data);
+            // // dd($data);
+            // $hash_string = http_build_query($data);
+            // // dd($hash_string);
+            // $data['hash'] = hash_hmac($data['hash_type'], $hash_string, $private_key);
+
+            $data['hash_string'] = "request_id={$data['request_id']}"
+                . "&callback_url={$data['callback_url']}"
+                . "&customer_email={$data['customer_email']}"
+                . "&customer_phone={$data['customer_email']}"
+                . "&customer_first_name={$data['customer_fname']}"
+                . "&customer_first_name={$data['customer_lname']}"
+                . "&public-key={$data['public_key']}";
+            $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+
+            return $data;
+        } catch (\Throwable $th) {
+            return $th->getMessage();
         }
 
-        NewTransaction::insert($data);
-        $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
-
-        $data = [];
-        $data['request_id'] =  $batch_id;
-        $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
-        $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
-        $data['customer_id'] = Auth::user()->id;
-        $data['amount'] = $payment_schedule['amount'] * count($request->selectedApplicant);
-        $data['customer_fname'] = Auth::user()->fname;
-        $data['customer_lname'] = Auth::user()->lname;
-        $data['pay_type'] = $payment_schedule['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
-        $data['public_key'] = $payment_schedule['payment_gateway']['public_key'];
-        $data['private_key'] = $private_key;
-        $data['schedule'] = $payment_schedule;
-        $data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
-        $data['fee_bearer'] = 'client';
-        $data['school_rev_code'] = $payment_schedule['payment_revenue']['revenue_code'];
-        $data['school_key'] = $payment_schedule['payment_gateway']['merchant_id'];
-        $data['application_id'] = $request->id;
-        $data['callback_url'] = config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback";
-        $data['hash_type'] = 'sha256';
-        $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
-
-        // ksort($data);
-        // // dd($data);
-        // $hash_string = http_build_query($data);
-        // // dd($hash_string);
-        // $data['hash'] = hash_hmac($data['hash_type'], $hash_string, $private_key);
-
-        $data['hash_string'] = "request_id={$data['request_id']}"
-            . "&callback_url={$data['callback_url']}"
-            . "&customer_email={$data['customer_email']}"
-            . "&customer_phone={$data['customer_email']}"
-            . "&customer_first_name={$data['customer_fname']}"
-            . "&customer_first_name={$data['customer_lname']}"
-            . "&public-key={$data['public_key']}";
-        $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
-
-        return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
+        // return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
     }
 
     public function import(Request $request, $school_id)
@@ -459,12 +478,15 @@ class BeceController extends Controller
         $admission_payment = AdmissionPayment::where('admission_id', $admission_id)->get();
         $last_admission_payment = $admission_payment[count($admission_payment) - 1];
         $first_admission_payment = $admission_payment[0];
-        $applicant = NewBece::with('bece_result.subject')->with('bece_result', function ($query) {
+        $applicant = NewBece::where('prev_sch_id', $school_id)->where('new_beces.admission_id', $admission_id)->with('bece_result.subject')->with('bece_result', function ($query) {
             $query->where('ca_computed', '!=', 0);
-        })->where('new_beces.admission_id', $admission_id)
+        })
             ->join('admissions', 'admissions.id', 'new_beces.admission_id')
             ->join('users', 'users.id', 'new_beces.user_id')
-            ->leftJoin('new_bece_exam_results as ber', 'ber.bece_id', 'new_beces.id')
+            ->leftJoin('new_bece_exam_results as ber', function ($query) use ($admission_id) {
+                $query->on('ber.bece_id', '=', 'new_beces.id')
+                    ->where('ber.admission_id', $admission_id);
+            })
             ->leftJoin('new_transactions', function ($query) use ($last_admission_payment) {
                 $query->on('new_beces.user_id', 'new_transactions.paid_for');
                 $query->where('new_transactions.payment_schedule_id', $last_admission_payment->payment_schedule_id);
@@ -475,7 +497,7 @@ class BeceController extends Controller
                 $query->where('t1.payment_schedule_id', $first_admission_payment->payment_schedule_id);
                 $query->where('t1.status', 'approved');
             })
-            ->where('prev_sch_id', $school_id)
+
             ->orderBy('lname', 'asc')
             ->groupBy('new_beces.id')
             ->orderBy('is_paid', 'asc')
@@ -611,6 +633,42 @@ class BeceController extends Controller
         return $history;
     }
 
+    private function verifyBulkPayment($batch_id)
+    {
+        $paymentInfo =  NewTransaction::join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+            ->join('payment_gateways as pg', 'pg.id', 'ps.payment_gateway_id')
+            ->where('batch_id', $batch_id);
+        $countStudent =    $paymentInfo->count();
+        $paymentInfo = $paymentInfo->first()->toArray();
+        $public_key = config('skoolPay.keys.public');
+
+        $url = config('skoolPay.keys.url') . "/api/verify_transaction/" . $batch_id;
+
+        // $res = Http::get($url);
+        $res = Http::withHeaders(['publicKey' => $public_key])->get($url);
+        $response = $res->json();
+
+
+        if (($response['status'] == 'success' && $response['data']['transaction_status'] == 'approved') && $response['data']['original_amount'] >= $paymentInfo['expected_amount']) {
+            DB::table('new_transactions')
+                ->where('new_transactions.batch_id', $batch_id)
+                ->update([
+                    'new_transactions.status' => 'approved',
+                    'new_transactions.raw_response' => $response,
+                    'new_transactions.amount_paid' => $response['data']['original_amount'] / $countStudent
+                ]);
+        } else {
+            if (!is_null($batch_id)) {
+                $record = NewTransaction::where(['batch_id' => $batch_id])->update([
+                    'status' => "DECLINED",
+                    'raw_response' => $response
+                ]);
+            }
+        }
+
+        return $response;
+    }
+
     public function callback(Request $request)
     {
         try {
@@ -626,10 +684,14 @@ class BeceController extends Controller
                 ->where('batch_id', $request->request_id)->first()->toArray();
 
             // test the gateway
-            if ($paymentInfo['payment_schedule']['payment_gateway']['gateway_slug'] == 'creditpay') {
+            // if ($paymentInfo['payment_schedule']['payment_gateway']['gateway_slug'] == 'creditpay') {
 
 
-                return $this->verifyPayment($request->request_id);
+            //     return $this->verifyPayment($request->request_id);
+            // }
+
+            if ($paymentInfo['payment_schedule']['payment_gateway']['gateway_slug'] == 'skoolpay') {
+                return $this->verifyBulkPayment($request->request_id);
             }
 
             if ($paymentInfo['payment_schedule']['payment_gateway']['gateway_slug'] == 'ticrms') {
@@ -897,12 +959,12 @@ class BeceController extends Controller
     public function getDuplicateApplicants(Request $request)
     {
         $subQuery = DB::table('new_beces')
-        ->select('applicant_number')
-        ->groupBy('applicant_number')
-        ->havingRaw('COUNT(*) > 1');
+            ->select('applicant_number')
+            ->groupBy('applicant_number')
+            ->havingRaw('COUNT(*) > 1');
 
         $uniqueApplicants = NewBece::select('id', 'applicant_number')
-        ->whereIn('applicant_number', $subQuery)
+            ->whereIn('applicant_number', $subQuery)
             ->where('admission_id', 18)
             ->groupBy('applicant_number')
             ->get();
@@ -916,21 +978,21 @@ class BeceController extends Controller
                 $newApplicantNumber = 'BECE_' . explode('/', $adm->session->session_name)[1] . '_' . $adm->id . '_' . str_pad($app_num, 7, '0', STR_PAD_LEFT);
                 $existedApplicant = NewBece::where('applicant_number',  $newApplicantNumber)->first();
 
-                if(is_null($existedApplicant)) {
-                     NewBece::where('id', $value->id)->update([
-                    'old_applicant_number' => $value->applicant_number,
-                    'applicant_number' => $newApplicantNumber,
-                    'form_submit_status' => 'completed',
-                ]);
+                if (is_null($existedApplicant)) {
+                    NewBece::where('id', $value->id)->update([
+                        'old_applicant_number' => $value->applicant_number,
+                        'applicant_number' => $newApplicantNumber,
+                        'form_submit_status' => 'completed',
+                    ]);
                 }
                 $adm->app_counter = $app_num;
                 $adm->save();
             }
 
-            DB::commit(); 
+            DB::commit();
         } catch (\Exception $e) {
-            DB::rollBack(); 
-            throw $e; 
+            DB::rollBack();
+            throw $e;
         }
         return $uniqueApplicants;
     }
@@ -2177,6 +2239,4 @@ class BeceController extends Controller
             ])->count();
         return $registrations;
     }
-
-   
 }

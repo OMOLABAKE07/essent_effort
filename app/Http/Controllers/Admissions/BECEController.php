@@ -1187,52 +1187,60 @@ class BECEController extends Controller
 
     public function make_payment_bece(Request $request)
     {
-        #create a record in the transaction table
-        $batch_id = Str::random(12) . time();
-        $data = [];
-        foreach ($request->selectedApplicant as $key => $value) {
-            $transaction_reference_id = Str::random(12) . time();
-            $data[] = [
-                'transaction_reference_id' => $transaction_reference_id,
-                'user_id' => Auth::id(),
-                'amount' => $request->admission['amount'],
-                'transaction_date' => Carbon::now(),
-                'batch_id' => $batch_id,
-                'transactionable_id' => $value,
-                'transactionable_type' => NewBece::class
-            ];
+        try {
+
+
+            #create a record in the transaction table
+            $batch_id = Str::random(12) . time();
+            $data = [];
+            foreach ($request->selectedApplicant as $key => $value) {
+                $transaction_reference_id = Str::random(12) . time();
+                $data[] = [
+                    'transaction_reference_id' => $transaction_reference_id,
+                    'user_id' => Auth::id(),
+                    'amount' => $request->admission['amount'],
+                    'transaction_date' => Carbon::now(),
+                    'batch_id' => $batch_id,
+                    'transactionable_id' => $value,
+                    'transactionable_type' => NewBece::class
+                ];
+            }
+
+            Transaction::insert($data);
+
+            $data = [];
+            $data['application_id'] = $request->id;
+            $data['request_id'] =  $batch_id;
+            $data['callback_url'] = config('bpms.url.ogmoest_callback') . "/bece/payment/callback";
+            $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
+            $data['customer_phone'] = Auth::user()->phone;
+            $data['customer_id'] = Auth::user()->id;
+            $data['amount'] = $request->admission['amount'] * count($request->selectedApplicant);
+            $data['pay_type'] = "Bece Application Fee";
+            $data['customer_fname'] = Auth::user()->fname;
+            $data['customer_lname'] = Auth::user()->lname;
+            $data['public_key'] = config('skoolPay.keys.public');
+            $data['private_key'] = config('skoolPay.keys.private');
+            $data['merchant_id'] = config('skoolPay.keys.merchant_id');
+            $data['school_key'] = config('bpms.keys.school_key');
+            $data['school_rev_code'] = config('bpms.keys.school_rev_code');
+            $data['hash_type'] = 'sha256';
+            $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
+
+            $data['hash_string'] = "request_id={$data['request_id']}"
+                . "&callback_url={$data['callback_url']}"
+                . "&customer_email={$data['customer_email']}"
+                . "&customer_phone={$data['customer_email']}"
+                . "&customer_first_name={$data['customer_email']}"
+                . "&customer_first_name={$data['customer_email']}"
+                . "&public-key={$data['public_key']}";
+            $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+            return  $data;
+        } catch (\Throwable $th) {
+            return $th->getMessage();
         }
 
-        Transaction::insert($data);
-
-        $data = [];
-        $data['application_id'] = $request->id;
-        $data['request_id'] =  $batch_id;
-        $data['callback_url'] = config('bpms.url.ogmoest_callback') . "/bece/payment/callback";
-        $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
-        $data['customer_phone'] = Auth::user()->phone;
-        $data['customer_id'] = Auth::user()->id;
-        $data['amount'] = $request->admission['amount'] * count($request->selectedApplicant);
-        $data['pay_type'] = "Bece Application Fee";
-        $data['customer_fname'] = Auth::user()->fname;
-        $data['customer_lname'] = Auth::user()->lname;
-        $data['public_key'] = config('bpms.keys.public');
-        $data['private_key'] = config('bpms.keys.private');
-        $data['school_key'] = config('bpms.keys.school_key');
-        $data['school_rev_code'] = config('bpms.keys.school_rev_code');
-        $data['hash_type'] = 'sha256';
-        $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
-
-        $data['hash_string'] = "request_id={$data['request_id']}"
-            . "&callback_url={$data['callback_url']}"
-            . "&customer_email={$data['customer_email']}"
-            . "&customer_phone={$data['customer_email']}"
-            . "&customer_first_name={$data['customer_email']}"
-            . "&customer_first_name={$data['customer_email']}"
-            . "&public-key={$data['public_key']}";
-        $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
-
-        return Inertia::render('Admission/Applicants/Pay', ['data' => $data]);
+        // return Inertia::render('Admission/Applicants/Pay', ['data' => $data]);
         // return view('test',['data'=> $data]);
     }
 
