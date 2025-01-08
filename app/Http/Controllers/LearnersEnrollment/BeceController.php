@@ -331,6 +331,10 @@ class BeceController extends Controller
         return response()->json(['status' => true, 'check_existing_paid_for_student' => $existing_paid_student_data]);
     }
 
+
+
+
+
     public function make_payment_bece(Request $request, $payment_schedule_id)
     {
         try {
