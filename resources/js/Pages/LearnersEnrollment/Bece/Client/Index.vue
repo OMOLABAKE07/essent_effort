@@ -220,7 +220,7 @@
                         <p class="text-danger">
                           <strong
                             >Please, ensure that only the platform fee is paid
-                            to Wema account</strong
+                            to Globus account</strong
                           >
                         </p>
                         <div v-if="admissions.apply_status == 'active'">
@@ -1157,8 +1157,6 @@ export default {
                 }
               )
               .then((res) => {
-                console.log(res.data, 99);
-
                 this.makeSkoolPayPayment(res.data);
 
                 // this.applicants = res.data;
