@@ -8,6 +8,7 @@ use App\Http\Middleware\StudentHasUncompletedForm;
 use App\Http\Middleware\AuthenticateRouteVisit;
 use App\Http\Middleware\EnsurePrivateSchoolSpaAndMinistryAccessPrivateTransferOnly;
 use App\Http\Middleware\EnsureSchoolAllocationIsSet;
+use App\Http\Middleware\EnsureSchoolStatusIsActive;
 use App\Http\Middleware\EnsureTeacherStatusIsActive;
 use App\Http\Middleware\Jss3CompleteProfile;
 use App\Http\Middleware\OgunTeachMiddleware;
@@ -89,6 +90,6 @@ class Kernel extends HttpKernel
         'ensure_teacher_status_is_active' => EnsureTeacherStatusIsActive::class,
         'ensure_school_allocation_is_set' => EnsureSchoolAllocationIsSet::class,
         'ensure_private_school_spa_and_ministry_access_private_transfer_only' => EnsurePrivateSchoolSpaAndMinistryAccessPrivateTransferOnly::class,
-
+        'ensure_school_is_active' => EnsureSchoolStatusIsActive::class,
     ];
 }
