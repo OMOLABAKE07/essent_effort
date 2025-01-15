@@ -21,7 +21,7 @@ VueClipboard.config.autoSetContainer = true;
 Vue.use(VueClipboard);
 Vue.use(VueGoogleMaps, {
     load: {
-        key: "AIzaSyApU66cUAr6CkP8LxOFQ0_ur4XBuFZwwEk",
+        key: "AIzaSyDxdNT8VPS-fU6UkAF4sW4ICsDKbex0o6g",
         // key: "AIzaSyBkeM7Jy4UgopcDfBtJ4YBpLF2zJZYyyfw"
         libraries: "places" // This is required if you use the Autocomplete plugin
         // OR: libraries: 'places,drawing'
@@ -138,6 +138,25 @@ Vue.mixin({
         },
         makeSkoolPayPayment(data) {
             paymentGateway.payWithSkoolPay(data)
+        },
+        
+        getLocation() {
+            if (navigator.geolocation) {
+                this.loading = true;
+                navigator.geolocation.getCurrentPosition(success, error);
+            } else {
+                alert("Geolocation not supported");
+            }
+    
+            function success(position) {
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+                alert(latitude, longitude); 
+            }
+    
+            function error() {
+                alert("Unable to retrieve your location");
+            }
         }
     }
 });

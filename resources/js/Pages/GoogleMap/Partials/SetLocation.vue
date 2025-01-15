@@ -9,17 +9,17 @@
       <div class="card-body">
         <div class="row">
           <div class="col-md-4">
-            You school is located at Latitude <b>{{ geolocation.lat }} </b> and
-            Longitude
-            <b>{{ geolocation.lng }}</b>
-            you can also confirm this on the map. if you are sure of this click
+            You school is located at <br> <b class="text-info">Latitude:</b> <b class="text-danger">{{ geolocation?.lat }} </b> <br>
+            <b class="text-info">Longitude:</b>
+            <b class="text-danger">{{ geolocation?.lng }}</b> <br>
+            You can also confirm this on the map. if you are sure of this click
             the save location button bellow
           </div>
           <div class="col-md-8">
             <GmapMap
               :center="{
-                lat: parseFloat(geolocation.lat),
-                lng: parseFloat(geolocation.lng),
+                lat: parseFloat(geolocation?.lat),
+                lng: parseFloat(geolocation?.lng),
               }"
               :zoom="10"
               map-type-id="terrain"
@@ -29,8 +29,8 @@
               <GmapMarker
                 :position="{
                   lable: school.school_name,
-                  lat: parseFloat(geolocation.lat),
-                  lng: parseFloat(geolocation.lng),
+                  lat: parseFloat(geolocation?.lat),
+                  lng: parseFloat(geolocation?.lng),
                 }"
                 :clickable="false"
                 :draggable="false"
@@ -143,6 +143,8 @@ export default {
     },
   },
   mounted() {
+    this.geolocation.lat = this.school?.latitude
+    this.geolocation.lng = this.school?.longitude
     this.getMyLocation();
   },
   created() {},
