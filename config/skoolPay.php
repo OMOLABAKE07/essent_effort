@@ -41,6 +41,7 @@ return [
         'public' => env('SKOOLPAY_PUBLIC_KEY', 'ZTliZDE2YWNkZTI1MzczMmQyODcwOWMw'),
         'merchant_id' => env('SKOOLPAY_MERCHANT_ID', 'SP42978316'),
         'amount' => env('AMOUNT', '500'),
+        'google_map_key' => env('GOOGLE_MAP_API_KEY')
     ],
    
     'amount' => 500

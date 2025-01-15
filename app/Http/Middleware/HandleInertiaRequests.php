@@ -80,6 +80,7 @@ class HandleInertiaRequests extends Middleware
             'skoolpay_merchant_id' => config('skoolPay.keys.merchant_id'),
             'skoolpay_public_key' => config('skoolPay.keys.public'),
             'skoolpay_private_key' => config('skoolPay.keys.private'),
+            'google_map_key' => config('skoolPay.keys.google_map_key'),
             'flash' => function () use ($request) {
                 return [
                     'message' => fn () => $request->session()->get('message'),

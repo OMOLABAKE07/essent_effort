@@ -54,10 +54,7 @@
               <button
                 class="btn btn-sm btn-info"
                 type="button"
-                @click="
-                  $bvModal.show('set_geo_location');
-                  setCurrent(school);
-                "
+                @click="configureLocation(school)"
               >
                 Get School Geo-Location
               </button>
@@ -115,7 +112,7 @@
             class="btn btn-sm btn-primary"
             @click="onUpload"
           >
-            Upoad Pictures
+            Upload Pictures
           </button>
         </div>
       </div>
@@ -202,6 +199,7 @@ export default {
       lat: 7.14777,
       lng: 3.339374,
     },
+    
     current_tag: false,
     imagesArray: [],
   }),
@@ -209,8 +207,12 @@ export default {
     school: Object,
   },
   methods: {
-    setCurrent(cur) {
+    async setCurrent(cur) {
       this.current = cur;
+    },
+    async configureLocation(school) {
+      await this.setCurrent(school);
+      this.$bvModal.show('set_geo_location');
     },
     onChange(event) {
       this.imagesArray = event.target.files;
