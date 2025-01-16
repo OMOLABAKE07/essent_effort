@@ -245,11 +245,11 @@
                     <select
                       class="form-control custom-select"
                       v-model="filters.session_term_id"
-                      @change="
+                    >
+                      <!-- @change="
                         getPaginatedRegistration(filters);
                         getAnalytics(filters);
-                      "
-                    >
+                      " -->
                       <option value="">--select--</option>
                       <option
                         v-for="item in session_term"
@@ -275,13 +275,18 @@
                       @change="
                         lgaName = lgas.find(
                           (el) => el.id == filters.lga
+                        ).lganame
+                      "
+                    >
+                      <!-- @change="
+                        lgaName = lgas.find(
+                          (el) => el.id == filters.lga
                         ).lganame;
                         getSchool(filters);
                         getPaginatedRegistration(filters);
                         getAnalytics(filters);
                         getNonPaginatedRegisteredStudents(filters);
-                      "
-                    >
+                      " -->
                       <option value="">--Choose LGA--</option>
                       <option v-for="lga in lgas" :value="lga.id" :key="lga.id">
                         {{ lga.lganame }}
@@ -300,13 +305,13 @@
                     <select
                       class="form-control custom-select"
                       v-model="filters.school_category"
-                      @change="
+                    >
+                      <!-- @change="
                         getSchool(filters);
                         getPaginatedRegistration(filters);
                         getAnalytics(filters);
                         getNonPaginatedRegisteredStudents(filters);
-                      "
-                    >
+                      " -->
                       <option value="">--Choose--</option>
                       <option value="public">Public</option>
                       <option value="aprivate">A.Private</option>
@@ -330,11 +335,17 @@
                           (el) => el.id == filters.school_type
                         ).type;
                         getSchool(filters);
+                      "
+                    >
+                      <!-- @change="
+                        schType = school_type.find(
+                          (el) => el.id == filters.school_type
+                        ).type;
+                        getSchool(filters);
                         getPaginatedRegistration(filters);
                         getAnalytics(filters);
                         getNonPaginatedRegisteredStudents(filters);
-                      "
-                    >
+                      " -->
                       <option value="">--Choose LGA--</option>
                       <option
                         v-for="sch_t in school_type"
@@ -351,15 +362,16 @@
                   class="col-md-3 mb-2"
                   v-if="$page.props.auth.user.user_type_id == 1"
                 >
+                  <!-- @input="
+                      getPaginatedRegistration(filters);
+                      getSchoolProgrammes(filters);
+                      getAnalytics(filters);
+                    " -->
                   <v-select
                     label="school_name"
                     v-model="filters.school_id"
                     :options="schools"
-                    @input="
-                      getPaginatedRegistration(filters);
-                      getSchoolProgrammes(filters);
-                      getAnalytics(filters);
-                    "
+                    @input="getSchoolProgrammes(filters)"
                   ></v-select>
                 </div>
                 <div class="col-md-4 mb-2">
@@ -370,13 +382,14 @@
                     <select
                       class="form-control custom-select"
                       v-model="filters.programme_id"
-                      @change="
+                      @change="getClasses(filters.programme_id)"
+                    >
+                      <!-- @change="
                         getClasses(filters.programme_id);
                         getNonPaginatedRegisteredStudents(filters);
                         getPaginatedRegistration(filters);
                         getAnalytics(filters);
-                      "
-                    >
+                      " -->
                       <option value="">--Select Programme--</option>
                       <option
                         v-for="program in school_programmes"
@@ -388,7 +401,7 @@
                     </select>
                   </div>
                 </div>
-                <div class="col-md-4 mb-2">
+                <div class="col-md-3 mb-2">
                   <div class="input-group">
                     <div class="input-group-prepend">
                       <span
@@ -401,12 +414,10 @@
                     <select
                       class="form-control custom-select"
                       v-model="filters.class_school_id"
-                      @change="
-                        getPaginatedRegistration(filters);
-                        getNonPaginatedRegisteredStudents(filters);
-                        getAnalytics(filters);
-                      "
                     >
+                      <!-- @change=" getPaginatedRegistration(filters);
+                      getNonPaginatedRegisteredStudents(filters);
+                      getAnalytics(filters); " -->
                       <option value="">--Select Class--</option>
                       <option
                         v-for="cl_sch in class_school"
@@ -442,6 +453,26 @@
                     </button>
                   </b-dropdown>
                 </div>
+                <div class="col-md-2 mb-2">
+                  <button
+                    class="btn btn-alternate"
+                    v-if="
+                      filters.programme_id &&
+                      filters.class_school_id &&
+                      filters.school_type &&
+                      filters.school_category &&
+                      filters.lga
+                    "
+                    @click="
+                      getNonPaginatedRegisteredStudents(filters);
+                      getPaginatedRegistration(filters);
+                      getAnalytics(filters);
+                      sbtn = true;
+                    "
+                  >
+                    Fetch
+                  </button>
+                </div>
                 <!-- <div class="col-md-4 mb-2">
                   <div class="input-group">
                     <div class="input-group-prepend">
@@ -456,9 +487,11 @@
               <div class="">
                 <button
                   v-if="
-                    filters.lga &&
+                    filters.programme_id &&
+                    filters.class_school_id &&
+                    filters.school_type &&
                     filters.school_category &&
-                    filters.school_type
+                    filters.lga
                   "
                   @click="printReg"
                   class="btn btn-success float-right px-3 mb-3"
@@ -467,15 +500,36 @@
                 </button>
                 <button
                   v-if="
-                    filters.lga &&
+                    filters.programme_id &&
+                    filters.class_school_id &&
+                    filters.school_type &&
                     filters.school_category &&
-                    filters.school_type
+                    filters.lga
                   "
                   @click="downloadReg"
                   class="btn btn-alternate float-right px-3 mr-3 mb-3"
                 >
                   Download Class Register
                 </button>
+                <!-- -->
+                <a
+                  v-if="
+                    filters.programme_id &&
+                    filters.class_school_id &&
+                    filters.school_type &&
+                    filters.school_category &&
+                    filters.lga &&
+                    userHasPermission(
+                      'core.structure.registration.admin.view_wassce_list'
+                    )
+                  "
+                  :href="`/core/structure/registration/admin/wassce-list/${filters.lga}/${filters.school_category}/${filters.school_type}/${filters.school_id.id}/${filters.session_term_id}`"
+                  target="_blank"
+                  class="btn btn-primary float-right px-3 mr-3 mb-3"
+                  rel="noopener noreferrer"
+                >
+                  View WASSCE List
+                </a>
 
                 <VueElementLoading
                   :active="loading"
@@ -483,145 +537,164 @@
                   color="var(--primary)"
                 />
                 <div
-                  class="table-responsive-sm"
-                  v-if="registrations.data.length"
+                  v-if="
+                    filters.programme_id &&
+                    filters.class_school_id &&
+                    filters.school_type &&
+                    filters.school_category &&
+                    filters.lga &&
+                    sbtn
+                  "
                 >
-                  <table
-                    class="table table-sm table-striped table-bordered table-hover"
+                  <div
+                    class="table-responsive-sm"
+                    v-if="registrations.data.length"
                   >
-                    <thead>
-                      <tr>
-                        <th width="5%">#</th>
-                        <th width="45%">Basic Info</th>
-                        <th width="45%">School</th>
-                        <th width="45%">Registered Subjects</th>
-                        <th width="5%">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr
-                        v-for="(rg, index) in registrations.data"
-                        :key="index"
-                      >
-                        <td>{{ index + 1 }}</td>
-                        <td>
-                          <div class="widget-content p-0">
-                            <div class="widget-content-wrapper">
-                              <div class="widget-content-left mr-3">
-                                <img
-                                  width="42"
-                                  height="50"
-                                  :src="
-                                    rg.user.image
-                                      ? rg.user.image
-                                      : 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848'
-                                  "
-                                  alt=""
-                                  class="rounded"
-                                />
-                              </div>
-                              <div class="widget-content-left">
-                                <div class="widget-heading">
-                                  {{
-                                    rg.user.lname +
-                                    " " +
-                                    rg.user.fname +
-                                    " " +
-                                    rg.user.mname
-                                  }}
+                    <table
+                      class="table table-sm table-striped table-bordered table-hover"
+                    >
+                      <thead>
+                        <tr>
+                          <th width="5%">#</th>
+                          <th width="45%">Basic Info</th>
+                          <th width="45%">School</th>
+                          <th width="45%">Registered Subjects</th>
+                          <th width="5%">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr
+                          v-for="(rg, index) in registrations.data"
+                          :key="index"
+                        >
+                          <td>{{ index + 1 }}</td>
+                          <td>
+                            <div class="widget-content p-0">
+                              <div class="widget-content-wrapper">
+                                <div class="widget-content-left mr-3">
+                                  <img
+                                    width="42"
+                                    height="50"
+                                    :src="
+                                      rg.user.image
+                                        ? rg.user.image
+                                        : 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848'
+                                    "
+                                    alt=""
+                                    class="rounded"
+                                  />
                                 </div>
-                                <div class="widget-subheading">
-                                  {{ rg.user.email }}
+                                <div class="widget-content-left">
+                                  <div class="widget-heading">
+                                    {{
+                                      rg.user.lname +
+                                      " " +
+                                      rg.user.fname +
+                                      " " +
+                                      rg.user.mname
+                                    }}
+                                  </div>
+                                  <div class="widget-subheading">
+                                    {{ rg.user.email }}
+                                  </div>
+                                  <div class="widget-subheading">
+                                    {{ rg.user.sex }}
+                                  </div>
+                                  <div class="widget-subheading">
+                                    {{
+                                      rg.class_name + " " + rg.class_desc_name
+                                    }}
+                                  </div>
                                 </div>
-                                <div class="widget-subheading">
-                                  {{ rg.user.sex }}
-                                </div>
-                                <div class="widget-subheading">
-                                  {{ rg.class_name + " " + rg.class_desc_name }}
-                                </div>
-                              </div>
-                              <div class="widget-content-right">
-                                <div class="badge badge-danger">
-                                  {{ rg.user.userid }}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-                        <td>
-                          <div class="widget-content p-0">
-                            <div class="widget-content-wrapper">
-                              <div class="widget-content-left mr-3">
-                                <img
-                                  width="42"
-                                  height="50"
-                                  :src="rg.school.school_logo"
-                                  alt=""
-                                  class="rounded"
-                                />
-                              </div>
-                              <div class="widget-content-left">
-                                <div class="widget-heading">
-                                  {{ rg.school.school_name }}
-                                </div>
-                                <div class="widget-subheading">
-                                  {{ rg.school.lga.lganame + " LGA" }}
-                                </div>
-                                <div class="widget-subheading">
-                                  {{ rg.school.school_type.type }}
-                                </div>
-                              </div>
-                              <div class="widget-content-right">
-                                <div class="badge badge-danger">
-                                  {{ rg.school.school_code }}
+                                <div class="widget-content-right">
+                                  <div class="badge badge-danger">
+                                    {{ rg.user.userid }}
+                                  </div>
                                 </div>
                               </div>
                             </div>
-                          </div>
-                        </td>
-                        <td>
-                          <span class="font-weight-bold"
-                            ><a
-                              href="#"
-                              @click="
-                                $bvModal.show('registered-courses');
-                                setCurrentStudent(rg);
-                              "
-                            >
-                              {{ rg.subjects.length }}
-                            </a></span
-                          >
-                        </td>
-                        <td>
-                          <div class="btn-actions-pane-right actions-icon-btn">
-                            <b-dropdown
-                              toggle-class="btn-icon btn-icon-only"
-                              variant="link"
-                              right
-                            >
-                              <span slot="button-content">
-                                <font-awesome-icon icon="th" />
-                              </span>
-                              <div>
-                                <button
-                                  type="button"
-                                  tabindex="0"
-                                  class="dropdown-item"
-                                  @click="resetPassword(rg)"
-                                >
-                                  <i class="dropdown-icon lnr-inbox"></i>
-                                  <span>Download</span>
-                                </button>
+                          </td>
+                          <td>
+                            <div class="widget-content p-0">
+                              <div class="widget-content-wrapper">
+                                <div class="widget-content-left mr-3">
+                                  <img
+                                    width="42"
+                                    height="50"
+                                    :src="rg.school.school_logo"
+                                    alt=""
+                                    class="rounded"
+                                  />
+                                </div>
+                                <div class="widget-content-left">
+                                  <div class="widget-heading">
+                                    {{ rg.school.school_name }}
+                                  </div>
+                                  <div class="widget-subheading">
+                                    {{ rg.school.lga.lganame + " LGA" }}
+                                  </div>
+                                  <div class="widget-subheading">
+                                    {{ rg.school.school_type.type }}
+                                  </div>
+                                </div>
+                                <div class="widget-content-right">
+                                  <div class="badge badge-danger">
+                                    {{ rg.school.school_code }}
+                                  </div>
+                                </div>
                               </div>
-                            </b-dropdown>
-                          </div>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
+                            </div>
+                          </td>
+                          <td>
+                            <span class="font-weight-bold"
+                              ><a
+                                href="#"
+                                @click="
+                                  $bvModal.show('registered-courses');
+                                  setCurrentStudent(rg);
+                                "
+                              >
+                                {{ rg.subjects.length }}
+                              </a></span
+                            >
+                          </td>
+                          <td>
+                            <div
+                              class="btn-actions-pane-right actions-icon-btn"
+                            >
+                              <b-dropdown
+                                toggle-class="btn-icon btn-icon-only"
+                                variant="link"
+                                right
+                              >
+                                <span slot="button-content">
+                                  <font-awesome-icon icon="th" />
+                                </span>
+                                <div>
+                                  <button
+                                    type="button"
+                                    tabindex="0"
+                                    class="dropdown-item"
+                                    @click="resetPassword(rg)"
+                                  >
+                                    <i class="dropdown-icon lnr-inbox"></i>
+                                    <span>Download</span>
+                                  </button>
+                                </div>
+                              </b-dropdown>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="alert alert-info shadow-sm text-center" v-else>
+                    <h4>No records found</h4>
+                  </div>
                 </div>
-                <div class="alert alert-info shadow-sm" v-else>
-                  <h4>No records found</h4>
+                <div class="alert alert-warning text-center" v-else>
+                  <i class="fa fa-exclamation-triangle"></i> Kindly use filters
+                  to narrow down
                 </div>
               </div>
             </div>
@@ -845,6 +918,7 @@ export default {
       currentStudentFullame: {},
       currentStudentUserId: {},
       currentStudent: {},
+      sbtn: false,
     };
   },
   methods: {
@@ -951,6 +1025,7 @@ export default {
 
       let url = this.route("api.get_school_classes", {
         programme_id: this.filters.programme_id,
+        school_id: this.filters.school_id,
       });
       axios
         .get(url)
@@ -979,9 +1054,9 @@ export default {
       this.sts = false;
       this.getPaginatedRegistration(this.filters);
     },
-    getSchoolProgrammes() {
+    getSchoolProgrammes(filters) {
       let url = this.route("api.school_programme", {
-        school_id: this.school_id,
+        school_id: filters.school_id,
       });
       axios.get(url).then((res) => {
         this.school_programmes = res.data.data;
@@ -1045,11 +1120,11 @@ export default {
   computed: {},
   mounted() {
     this.getSchoolType();
-    this.getPaginatedRegistration();
+    // this.getPaginatedRegistration();
     this.fetchMoestLgas();
     this.getSessionTerm();
-    this.getSchoolProgrammes();
-    this.getAnalytics(this.filters);
+    // this.getSchoolProgrammes();
+    // this.getAnalytics(this.filters);
   },
   layout: (h, page) => h(Main, [page]),
 };
