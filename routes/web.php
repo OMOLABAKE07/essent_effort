@@ -1530,7 +1530,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::get('/moest/lgas', [StatesController::class, 'moest_lgas'])->name('get_moest_lga');
         Route::get('/all-programme', [ProgrammeController::class, 'getAllProgrammes'])->name('getAllProgrammes');
         Route::get('/school-programme/{school_id}', [ProgrammeController::class, 'getSchoolProgrammes'])->name('school_programme');
-        Route::get('/get-school-classes/{programme_id}', [ProgrammeController::class, 'getSchoolClasses'])->name('get_school_classes');
+        Route::get('/get-school-classes/{programme_id}/{school_id?}', [ProgrammeController::class, 'getSchoolClasses'])->name('get_school_classes');
         Route::get('/get-school-class/{programme_id}/{class_id}', [ProgrammeController::class, 'getSchoolClass'])->name('get_school_class');
 
         Route::get('/get-higher-classes', [ProgrammeController::class, 'getHigherClass'])->name('get_high_class');
@@ -1938,7 +1938,11 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::get('/get-school-classes/{class_id}/{school_id}', [RegistrationController::class, 'getClassesArm'])->name('get_classes_arms');
                 Route::post('/change-arm', [RegistrationController::class, 'ChangeClassArm'])->name('change_class_arm');
                 Route::post('/migrate_students', [RegistrationController::class, 'migrate_students'])->name('migrate_students');
+
                 Route::get('/admin', [RegistrationController::class, 'admin_student_registration_index'])->name('admin_student_registration_index')->middleware('ensure_user_has_permission:core.structure.registration.admin_student_registration_index');
+                Route::get('/admin/wassce-list/{lga}/{school_category}/{school_type}/{school_id}/{session_term_id}', [RegistrationController::class, 'admin_student_registration_wassce_list'])
+                    ->name('admin_student_registration_wassce_list');
+                //->middleware('ensure_user_has_permission:core.structure.registration.admin_student_registration_index');
                 Route::get('/export_excel', [RegistrationController::class, 'exportToExcel'])->name('export_to_excel');
                 Route::post('/all', [RegistrationController::class, 'admin_student_registration_paginated'])->name('paginated');
                 Route::post('/deleteSubjectForStudent/subjId/regId/UserId/className', [RegistrationController::class, 'updateSubjectForStudent'])->name('updateSubjectForStudent');

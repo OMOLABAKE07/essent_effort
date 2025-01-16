@@ -119,16 +119,28 @@
                 </b-dropdown>
               </div>
             </div>
-            <div
-              class="col-md-4 mt-2"
-              v-if="
+            <div class="col-md-4 mt-2">
+              <!-- v-if="
                 migrate &&
                 this.$page.props.auth.school.school_category == 'public'
-              "
-            >
-              <button @click="migrateStudent()" class="btn btn-success">
+              " -->
+              <!-- <button @click="migrateStudent()" class="btn btn-success">
                 Register All Student to Current Term
-              </button>
+              </button> -->
+
+              <a
+                v-if="
+                  userHasPermission(
+                    'core.structure.registration.admin.view_wassce_list'
+                  )
+                "
+                :href="`/core/structure/registration/admin/wassce-list/${$page?.props?.auth?.school?.state_lga_id}/${$page?.props?.auth?.school?.school_category}/${$page?.props?.auth?.school?.school_type_id}/${$page?.props?.auth?.school?.id}/${filters.session_term_id}`"
+                target="_blank"
+                class="btn btn-primary"
+                rel="noopener noreferrer"
+              >
+                View WASSCE List
+              </a>
             </div>
             <div class="card-body">
               <div class="row mb-3">

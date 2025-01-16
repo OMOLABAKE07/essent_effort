@@ -46,13 +46,13 @@ class ProgrammeController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function getSchoolClasses($programme_id)
+    public function getSchoolClasses($programme_id, $school_id)
     {
         $data =  ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
             ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
             ->join('classes as c', 'c.id', 'cp.classes_id')
             ->select('c.name', 'cd.name as armname', 'class_schools.id as id', 'c.id as class_id')
-            ->where(['cp.programme_id' => $programme_id, 'cp.status' => 'active', 'c.status' => 'active']);
+            ->where(['cp.programme_id' => $programme_id, 'cp.status' => 'active', 'c.status' => 'active', 'school_id' => $school_id]);
 
         if (Auth::user()->teacher) {
             if (isCurrentClassTeacher(Auth::user()->id) && Auth::user()->teacher->is_school_admin != 'yes') {
