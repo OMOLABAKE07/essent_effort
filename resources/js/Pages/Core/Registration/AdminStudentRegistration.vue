@@ -511,6 +511,7 @@
                 >
                   Download Class Register
                 </button>
+                <!-- -->
                 <a
                   v-if="
                     filters.programme_id &&
@@ -522,7 +523,7 @@
                       'core.structure.registration.admin.view_wassce_list'
                     )
                   "
-                  :href="`/core/structure/registration/admin/wassce-list/${filters.lga}/${filters.school_category}/${filters.school_type}/${filters.class_school_id}/${filters.programme_id}/${filters.school_id.id}/${filters.session_term_id}`"
+                  :href="`/core/structure/registration/admin/wassce-list/${filters.lga}/${filters.school_category}/${filters.school_type}/${filters.school_id.id}/${filters.session_term_id}`"
                   target="_blank"
                   class="btn btn-primary float-right px-3 mr-3 mb-3"
                   rel="noopener noreferrer"

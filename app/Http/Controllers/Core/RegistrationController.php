@@ -133,8 +133,10 @@ class RegistrationController extends Controller
         return Inertia::render('Core/Registration/AdminStudentRegistration');
     }
 
-    public function admin_student_registration_wassce_list(Request $request, $lga, $school_category, $school_type, $class_school_id, $programme_id, $school_id, $session_term_id)
+    public function admin_student_registration_wassce_list(Request $request, $lga, $school_category, $school_type, $school_id, $session_term_id)
     {
+
+
         $data =  Registration::without(['user', 'subjects', 'school'])->join('users as u', 'u.id', 'registrations.user_id')
             ->join('schools as s', 's.id', 'registrations.school_id')
             ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
@@ -165,22 +167,28 @@ class RegistrationController extends Controller
             ->where('s.state_lga_id', $lga)
             ->where('s.school_category',  $school_category)
             ->where('s.school_type_id', $school_type)
-            ->where('registrations.class_school_id', $class_school_id)
-            ->where('p.id', $programme_id)
+            // ->where('registrations.class_school_id', $class_school_id)
+            // ->where('p.id', $programme_id)   
             ->where('registrations.school_id', $school_id)
             ->where('registrations.session_term_id', $session_term_id)
             ->where('c.name', 'SSS 3')
             ->orderBy('lname', 'asc')->orderBy('c.name', 'asc')->get()->toArray();
+
+        if (count($data) === 0) {
+            dd('No Registered Student for the selected Session and  Term');
+        }
         foreach ($data as &$student) {
             $student_session_record = $this->getPreviousRegistrationSessionClass($student);
             $student['prev_class_session'] = $student_session_record['session_class'];
             $student['reg_count'] = $student_session_record['regCount'];
         }
-        $appointment = Appointment::where(['session_term_id' => $data[0]['session_term_id'], 'school_id' => $data[0]['sch_id'], 'status' => 'active'])
+
+        $appointment = Appointment::where(['session_term_id' => $data[0]['session_term_id'], 'school_id' => $data[0]['sch_id']])
             ->join('users', 'users.id', 'appointments.user_id')
             ->select('users.fname', 'users.lname', 'users.mname')->first();
 
-        $data[0]['school_head'] =  $appointment->fname . ' ' . $appointment->lname . ' ' . $appointment->mname;
+
+        $data[0]['school_head'] =  $appointment ? $appointment->fname . ' ' . $appointment->lname . ' ' . $appointment->mname : '';
 
         $data[0]['session_name'] = $data[0]['session_term']['session']['session_name'];
         $dataChunks = array_chunk($data, 10000);

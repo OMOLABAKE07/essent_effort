@@ -1939,7 +1939,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::post('/migrate_students', [RegistrationController::class, 'migrate_students'])->name('migrate_students');
 
                 Route::get('/admin', [RegistrationController::class, 'admin_student_registration_index'])->name('admin_student_registration_index')->middleware('ensure_user_has_permission:core.structure.registration.admin_student_registration_index');
-                Route::get('/admin/wassce-list/{lga}/{school_category}/{school_type}/{class_school_id}/{programme_id}/{school_id}/{session_term_id}', [RegistrationController::class, 'admin_student_registration_wassce_list'])
+                Route::get('/admin/wassce-list/{lga}/{school_category}/{school_type}/{school_id}/{session_term_id}', [RegistrationController::class, 'admin_student_registration_wassce_list'])
                     ->name('admin_student_registration_wassce_list');
                 //->middleware('ensure_user_has_permission:core.structure.registration.admin_student_registration_index');
                 Route::get('/export_excel', [RegistrationController::class, 'exportToExcel'])->name('export_to_excel');
