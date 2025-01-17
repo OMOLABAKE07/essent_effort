@@ -350,9 +350,10 @@ Route::get('/admission-cutt-off-info/{admission_id}', [AdmissionController::clas
 Route::get('/list_result/{admission_id}/{school_id}', [AdmissionController::class, 'admission_result'])->name('admission_result');
 
 Route::get('/ogun_teach/get-batch-status', [OgunTeachController::class, 'batchStatus'])->name('ogun_teach.get-batch-status');
+Route::get('/not-active', [HomeController::class, 'inactiveSchool'])->name('not-active');
 
 
-Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set'])->group(function () {
+Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->group(function () {
     // DOWNLOAD List
 
     Route::get('/download-list', [HomeController::class, 'DownloadList'])->name('DownloadList');

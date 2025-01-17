@@ -495,8 +495,10 @@ class StudentsController extends Controller
         $profile_analytics->groupBy('st.id');
 
         return response()->json([
-            'status' => true, 'data' => $analytics->first(),
-            'profile' => $profile_analytics->get(), 'total_lin' => $total_lin->count()
+            'status' => true,
+            'data' => $analytics->first(),
+            'profile' => $profile_analytics->get(),
+            'total_lin' => $total_lin->count()
         ]);
     }
 
@@ -670,8 +672,8 @@ class StudentsController extends Controller
     public function purge_student_data(Request $request)
     {
         try {
-        	//code...
-        	DB::transaction(function () use ($request) {
+            //code...
+            DB::transaction(function () use ($request) {
                 $user = User::where('id', $request->user_id)->first();
                 $user->syncRoles([]);
                 Result::where('user_id', $request->user_id)->delete();
@@ -681,8 +683,8 @@ class StudentsController extends Controller
                 Attendance::whereIn('registration_id', array_column($reg->toArray(), 'id'))->delete();
                 CourseRegistration::whereIn('registration_id', array_column($reg->toArray(), 'id'))->delete();
                 $registration = Registration::where('user_id', $request->user_id)->first();
-                
-                if($registration) {
+
+                if ($registration) {
                     DB::table("result_comments")->where('registration_id', $registration->id)->delete();
                     $registration->delete();
                 }
@@ -694,8 +696,8 @@ class StudentsController extends Controller
 
             return response()->json(['status' => true, 'message' => "Student deleted Successfully"]);
         } catch (\Throwable $th) {
-        	//throw $th;
-        	return $th->getMessage();
+            //throw $th;
+            return $th->getMessage();
         }
     }
 
@@ -1732,7 +1734,7 @@ class StudentsController extends Controller
             // });
             return response()->json(['message' => 'Added To Class Successfully'], 200);
         } catch (\Throwable $th) {
-            return response()->json(['message' => 'Error Adding Learner to the Class'], 400);
+            return response()->json(['message' => 'Error Adding Learner to the Class', 'message' => $th->getMessage()], 400);
         }
     }
 }
