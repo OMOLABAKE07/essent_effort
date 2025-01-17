@@ -132,7 +132,10 @@
                 v-if="
                   userHasPermission(
                     'core.structure.registration.admin.view_wassce_list'
-                  )
+                  ) &&
+                  ($page?.props?.auth?.school?.school_type_id == 3 ||
+                    $page?.props?.auth?.school?.school_type_id == 4 ||
+                    $page?.props?.auth?.school?.school_type_id == 5)
                 "
                 :href="`/core/structure/registration/admin/wassce-list/${$page?.props?.auth?.school?.state_lga_id}/${$page?.props?.auth?.school?.school_category}/${$page?.props?.auth?.school?.school_type_id}/${$page?.props?.auth?.school?.id}/${filters.session_term_id}`"
                 target="_blank"

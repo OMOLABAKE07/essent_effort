@@ -519,6 +519,9 @@
                     filters.school_type &&
                     filters.school_category &&
                     filters.lga &&
+                    (filters.school_type == 3 ||
+                      filters.school_type == 4 ||
+                      filters.school_type == 5) &&
                     userHasPermission(
                       'core.structure.registration.admin.view_wassce_list'
                     )
