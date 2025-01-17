@@ -76,11 +76,14 @@
     <div>
         <!-- Header content for the first page -->
         <div class="header-content">
+            <div class="text-center">
+                <img src="{{asset('assets/web_assets/img/OgunLogo1.jpg')}}" alt="" style="height:100px; width:100px;">
+            </div>
             <h3 class="text-center" style="margin: 1px; padding:1px;">MINISTRY OF EDUCATION, SCIENCE & TECHNOLOGY</h3>
             <p class="text-center" style="margin: 1px; padding:1px;">DEPARTMENT OF PLANNING, RESEARCH AND STATISTICS</p>
             <br />
             @if (isset($data[0]['school_name']))
-            <p class="text-left" style="margin: 1px; padding:1px;">SCHOOL NAME: <strong>{{$data[0]['school_name']}}</strong></p>
+            <p class="text-left" style="margin: 1px;padding-right:20px;padding-left:20px;">SCHOOL NAME: <strong>{{$data[0]['school_name']}}</strong></p>
             @endif
             @if (isset($data[0]['school_code']))
 
