@@ -135,9 +135,7 @@ class RegistrationController extends Controller
 
     public function admin_student_registration_wassce_list(Request $request, $lga, $school_category, $school_type, $school_id, $session_term_id)
     {
-
-
-        $data =  Registration::without(['user', 'subjects', 'school'])->join('users as u', 'u.id', 'registrations.user_id')
+        $data =  Registration::without(['user', 'subjects', 'school', 'next_class', 'class_school'])->join('users as u', 'u.id', 'registrations.user_id')
             ->join('schools as s', 's.id', 'registrations.school_id')
             ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
             ->join('state_lgas as sl', 'sl.id', 's.state_lga_id')
@@ -151,7 +149,9 @@ class RegistrationController extends Controller
                 's.school_name',
                 's.school_logo',
                 's.id as sch_id',
-                'registrations.*',
+                'registrations.user_id',
+                'registrations.school_id',
+                'registrations.session_term_id',
                 'u.id',
                 'u.image',
                 'u.userid',
@@ -161,8 +161,7 @@ class RegistrationController extends Controller
                 'u.sex',
                 'u.dob',
                 'u.lga_id',
-                'registrations.id as reg_id',
-
+                'registrations.id as reg_id'
             )
             ->where('s.state_lga_id', $lga)
             ->where('s.school_category',  $school_category)
@@ -173,15 +172,25 @@ class RegistrationController extends Controller
             ->where('registrations.session_term_id', $session_term_id)
             ->where('c.name', 'SSS 3')
             ->orderBy('lname', 'asc')->orderBy('c.name', 'asc')->get()->toArray();
-
+            
         if (count($data) === 0) {
             dd('No Registered Student for the selected Session and  Term');
         }
+        
+        $session = $data[0]['session_term']['session']['session_name'];
+
+        $previousTwoAndCurrentSessions = Session::where('session_name', '<=', $session)
+            ->orderBy('session_name', 'desc')
+            ->limit(3)
+            ->select('id', 'session_name')
+            ->get();
+            
         foreach ($data as &$student) {
-            $student_session_record = $this->getPreviousRegistrationSessionClass($student);
+            $student_session_record = $this->getPreviousRegistrationSessionClass($student, $previousTwoAndCurrentSessions);
             $student['prev_class_session'] = $student_session_record['session_class'];
             $student['reg_count'] = $student_session_record['regCount'];
         }
+    
 
         $appointment = Appointment::where(['session_term_id' => $data[0]['session_term_id'], 'school_id' => $data[0]['sch_id']])
             ->join('users', 'users.id', 'appointments.user_id')
@@ -191,7 +200,7 @@ class RegistrationController extends Controller
         $data[0]['school_head'] =  $appointment ? $appointment->fname . ' ' . $appointment->lname . ' ' . $appointment->mname : '';
 
         $data[0]['session_name'] = $data[0]['session_term']['session']['session_name'];
-        $dataChunks = array_chunk($data, 10000);
+        $dataChunks = array_chunk($data, 500);
 
         foreach ($dataChunks as $chunk) {
             PDF::chunkLoadView('<html-separator/>', 'wassce_list', ['data' => $chunk])
@@ -199,57 +208,36 @@ class RegistrationController extends Controller
         }
     }
 
-    public function getPreviousRegistrationSessionClass($reg)
+    public function getPreviousRegistrationSessionClass($reg, $previousTwoAndCurrentSessions)
     {
         $sessionClasses = [];
-
-        $session = $reg['session_term']['session']['session_name'] ?? null;
-
-        $previousTwoAndCurrentSessions = Session::where('session_name', '<=', $session)
-            ->orderBy('session_name', 'desc')
-            ->limit(3)
-            ->select('id', 'session_name')
-            ->get();
 
         $reg_count = 0;
 
         foreach ($previousTwoAndCurrentSessions as $session) {
-            $previousTwoAndCurrentSessionTerm = SessionTerm::where('session_id', $session->id)
-                ->get()
-                ->pluck('id');
-
 
             $userIds = $reg["user_id"];
             $schoolIds = $reg['school_id'];
+            
+            $registrations = Registration::without(['user', 'subjects', 'school', 'next_class', 'session_term', 'class_school'])
+                                ->join('session_terms as st', 'st.id', 'registrations.session_term_id')
+                                ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+                                ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+                                ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+                                ->join('classes as cls', 'cls.id', 'cp.classes_id')
+                                ->select('registrations.class_school_id', 'cls.name as class_name')
+                                ->where('registrations.user_id', $userIds)
+                                ->where('registrations.school_id', $schoolIds)
+                                ->where('st.session_id', $session->id)
+                                ->first();
 
-            $registrations = Registration::without(['user', 'subjects', 'school'])
-                ->where('user_id', $userIds)
-                ->where('school_id', $schoolIds)
-                ->whereIn('session_term_id', $previousTwoAndCurrentSessionTerm)
-                ->orderBy('session_term_id', 'desc')
-                ->get()
-                ->toArray();
-
-            if (count($registrations) > 0) {
-                $sessionName = $registrations[0]['session_term']['session']['session_name'];
-                $class = $registrations[0]['class_school']['class_description'][0]['class_programme'][0]['classess'][0]['name'] ?? null;
+            if ($registrations) {
+                $class = $registrations->class_name ?? null;
                 $reg_count += 1;
             } else {
-                $sessionName = $session->session_name;
                 $class = '--';
             }
-            $sessionClasses[$sessionName] = $class;
-
-            // if(count($registrations) > 0) {
-            //     foreach ($registrations as $regRecord) {
-            //         $sessionName = count($registrations) > 0 ? $regRecord['session_term']['session']['session_name'] : $session->session_name;
-            //         $class = $regRecord['class_school']['class_description'][0]['class_programme'][0]['classess'][0]['name'] ?? null;
-
-            //         if ($sessionName) {
-            //             $sessionClasses[$sessionName] = $class ? $class : '-';
-            //         }
-            //     }
-            // }
+            $sessionClasses[$session->session_name] = $class;
 
         }
         $data = ['session_class' => $sessionClasses, 'regCount' => $reg_count];
