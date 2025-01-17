@@ -511,17 +511,16 @@
                 >
                   Download Class Register
                 </button>
-                <!-- -->
+                <!-- && userHasPermission(
+                      'core.structure.registration.admin.view_wassce_list'
+                    ) -->
                 <a
                   v-if="
                     filters.programme_id &&
                     filters.class_school_id &&
                     filters.school_type &&
                     filters.school_category &&
-                    filters.lga &&
-                    userHasPermission(
-                      'core.structure.registration.admin.view_wassce_list'
-                    )
+                    filters.lga
                   "
                   :href="`/core/structure/registration/admin/wassce-list/${filters.lga}/${filters.school_category}/${filters.school_type}/${filters.school_id.id}/${filters.session_term_id}`"
                   target="_blank"

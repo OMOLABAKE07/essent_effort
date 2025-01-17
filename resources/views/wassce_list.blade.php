@@ -84,10 +84,10 @@
             @endif
             @if (isset($data[0]['school_code']))
 
-            <p class="text-left" style="margin: 1px; padding:1px;">SCHOOL CODE: <strong>{{$data[0]['school_code']}}</strong> </p>
+            <p class="text-left" style="margin: 1px; padding-right:20px;padding-left:20px;">SCHOOL CODE: <strong>{{$data[0]['school_code']}}</strong> </p>
             @endif
             @if (isset($data[0]['school_head']))
-            <p class="text-left" style="margin: 1px; padding:1px;">NAME OF PRINCIPAL: <strong>{{$data[0]['school_head']}}</strong> </p>
+            <p class="text-left" style="margin: 1px;padding-right:20px;padding-left:20px;">NAME OF PRINCIPAL: <strong>{{$data[0]['school_head']}}</strong> </p>
             @endif
             <br />
 
@@ -96,7 +96,7 @@
     </div>
 
     <div class="col-12" style="padding-right:20px;padding-left:20px;">
-        <h4 class="text-center" style="margin: 1px; padding:1px;">PROPOSED TEMPLATE FOR {{$data[0]['session_name']}} WASSCE CLEARANCE FOR SCHOOL CANDIDATES</h4>
+        <h4 class="text-center" style="margin: 1px; padding:1px;">{{$data[0]['session_name']}} WASSCE CLEARANCE FOR SCHOOL CANDIDATES</h4>
 
         <table style="width:100%; margin-top:20px;" width="100%">
             <thead>
@@ -104,8 +104,8 @@
                     <th>#</th>
                     <th>Passport</th>
                     <th>LEARNERS ID (LIN)</th>
-                    <th>First Name</th>
                     <th>Last Name</th>
+                    <th>First Name</th>
                     <th>Other Name</th>
                     <th>Sex</th>
                     @if (isset($data[0]['prev_class_session']))
