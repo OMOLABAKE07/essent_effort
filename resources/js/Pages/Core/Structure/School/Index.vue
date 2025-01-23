@@ -1112,6 +1112,22 @@
                                 </a>
                               </button>
                             </div>
+                            <div>
+                              <button
+                                type="button"
+                                tabindex="0"
+                                class="dropdown-item"
+                              >
+                                <a
+                                  target="_blank"
+                                  :href="`/wassce-list-certificate/${dt.state_lga_id}/${dt.school_category}/${dt.school_type_id}/${dt.schid}/${$page?.props?.active_session?.id}`"
+                                  class="text-decoration-none"
+                                >
+                                  <i class="dropdown-icon lnr-inbox"></i>
+                                  <span>View Wassce certificate</span>
+                                </a>
+                              </button>
+                            </div>
                           </b-dropdown>
                         </div>
                       </td>
@@ -1778,6 +1794,7 @@ export default {
     this.getPaginatedSchools();
     this.getSchoolType();
     this.getSchoolAdmissionCategory();
+    console.log(this.$page?.props?.active_session?.id);
   },
 };
 </script>

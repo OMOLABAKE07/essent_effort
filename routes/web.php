@@ -186,6 +186,12 @@ Route::get('/get-teacher-subjects', [TeacherController::class, 'teachers_subject
 Route::get('/approved-schools', [TeacherController::class, 'teachers_subjects'])->name('teachers_subjects');
 Route::get('/search-student/{leaners_id}', [HomeController::class, 'getApplicantDetails'])->name('getApplicantDetails');
 
+Route::get('/wassce-list/{lga}/{school_category}/{school_type}/{school_id}/{session_term_id}', [RegistrationController::class, 'admin_student_registration_wassce_list'])
+    ->name('admin_student_registration_wassce_list');
+
+Route::get('/wassce-list-certificate/{lga}/{school_category}/{school_type}/{school_id}/{session_term_id}', [RegistrationController::class, 'wassce_list_cert'])
+    ->name('admin_student_registration_wassce_list_cert');
+
 
 Route::prefix('flagship')->name('flagship.')->group(function () {
     Route::get('/', [FlagShipController::class, 'flagship'])->name('flagship');
@@ -1940,8 +1946,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::post('/migrate_students', [RegistrationController::class, 'migrate_students'])->name('migrate_students');
 
                 Route::get('/admin', [RegistrationController::class, 'admin_student_registration_index'])->name('admin_student_registration_index')->middleware('ensure_user_has_permission:core.structure.registration.admin_student_registration_index');
-                Route::get('/admin/wassce-list/{lga}/{school_category}/{school_type}/{school_id}/{session_term_id}', [RegistrationController::class, 'admin_student_registration_wassce_list'])
-                    ->name('admin_student_registration_wassce_list');
+
                 //->middleware('ensure_user_has_permission:core.structure.registration.admin_student_registration_index');
                 Route::get('/export_excel', [RegistrationController::class, 'exportToExcel'])->name('export_to_excel');
                 Route::post('/all', [RegistrationController::class, 'admin_student_registration_paginated'])->name('paginated');
