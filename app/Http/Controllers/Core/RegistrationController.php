@@ -133,6 +133,80 @@ class RegistrationController extends Controller
         return Inertia::render('Core/Registration/AdminStudentRegistration');
     }
 
+
+
+    public function wassce_list_cert(Request $request, $lga, $school_category, $school_type, $school_id, $session_term_id)
+    {
+        $data =  Registration::without(['user', 'subjects', 'school', 'next_class', 'class_school'])->join('users as u', 'u.id', 'registrations.user_id')
+            ->join('schools as s', 's.id', 'registrations.school_id')
+            ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+            ->join('state_lgas as sl', 'sl.id', 's.state_lga_id')
+            ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+            ->join('programmes as p', 'p.id', 'cp.programme_id')
+            ->join('classes as c', 'c.id', 'cp.classes_id')
+            ->join('students as stu', 'stu.user_id', 'u.id')
+            ->select(
+                's.school_code',
+                's.school_name',
+                's.school_logo',
+                's.id as sch_id',
+                'sl.lganame',
+                's.address',
+                'registrations.user_id',
+                'registrations.school_id',
+                'registrations.session_term_id',
+                'u.id',
+                'u.image',
+                'u.userid',
+                'u.fname',
+                'u.lname',
+                'u.mname',
+                'u.sex',
+                'u.dob',
+                'u.lga_id',
+                'registrations.id as reg_id',
+                's.school_category',
+                's.school_type_id'
+            )
+            ->where('s.state_lga_id', $lga)
+            ->where('s.school_category',  $school_category)
+            ->where('s.school_type_id', $school_type)
+            // ->where('registrations.class_school_id', $class_school_id)
+            // ->where('p.id', $programme_id)   
+            ->where('registrations.school_id', $school_id)
+            ->where('registrations.session_term_id', $session_term_id)
+            ->where('c.name', 'SSS 3')
+            ->orderBy('lname', 'asc')->orderBy('c.name', 'asc')->get()->toArray();
+
+
+
+        // dd($data);
+
+        if (count($data) === 0) {
+            dd('No Registered Student for the selected Session and  Term');
+        }
+
+        $session = $data[0]['session_term']['session']['session_name'];
+        $data[0]['session_term']['session']['session_name'] = explode('/', $session)[1];
+
+        $previousTwoAndCurrentSessions = Session::where('session_name', '<=', $session)
+            ->orderBy('session_name', 'desc')
+            ->limit(3)
+            ->select('id', 'session_name')
+            ->get();
+
+        foreach ($data as &$student) {
+            $student_session_record = $this->getPreviousRegistrationSessionClass($student, $previousTwoAndCurrentSessions);
+            $student['reg_count'] = $student_session_record['regCount'];
+        }
+
+        // return $data;
+
+        return  PDF::chunkLoadView('<html-separator/>', 'certificate.wassce_pdf', ['data' => $data])
+            ->stream('document.pdf');
+    }
+
     public function admin_student_registration_wassce_list(Request $request, $lga, $school_category, $school_type, $school_id, $session_term_id)
     {
         $data =  Registration::without(['user', 'subjects', 'school', 'next_class', 'class_school'])->join('users as u', 'u.id', 'registrations.user_id')
@@ -172,11 +246,11 @@ class RegistrationController extends Controller
             ->where('registrations.session_term_id', $session_term_id)
             ->where('c.name', 'SSS 3')
             ->orderBy('lname', 'asc')->orderBy('c.name', 'asc')->get()->toArray();
-            
+
         if (count($data) === 0) {
             dd('No Registered Student for the selected Session and  Term');
         }
-        
+
         $session = $data[0]['session_term']['session']['session_name'];
 
         $previousTwoAndCurrentSessions = Session::where('session_name', '<=', $session)
@@ -184,13 +258,13 @@ class RegistrationController extends Controller
             ->limit(3)
             ->select('id', 'session_name')
             ->get();
-            
+
         foreach ($data as &$student) {
             $student_session_record = $this->getPreviousRegistrationSessionClass($student, $previousTwoAndCurrentSessions);
             $student['prev_class_session'] = $student_session_record['session_class'];
             $student['reg_count'] = $student_session_record['regCount'];
         }
-    
+
 
         $appointment = Appointment::where(['session_term_id' => $data[0]['session_term_id'], 'school_id' => $data[0]['sch_id']])
             ->join('users', 'users.id', 'appointments.user_id')
@@ -218,18 +292,18 @@ class RegistrationController extends Controller
 
             $userIds = $reg["user_id"];
             $schoolIds = $reg['school_id'];
-            
+
             $registrations = Registration::without(['user', 'subjects', 'school', 'next_class', 'session_term', 'class_school'])
-                                ->join('session_terms as st', 'st.id', 'registrations.session_term_id')
-                                ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
-                                ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
-                                ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-                                ->join('classes as cls', 'cls.id', 'cp.classes_id')
-                                ->select('registrations.class_school_id', 'cls.name as class_name')
-                                ->where('registrations.user_id', $userIds)
-                                ->where('registrations.school_id', $schoolIds)
-                                ->where('st.session_id', $session->id)
-                                ->first();
+                ->join('session_terms as st', 'st.id', 'registrations.session_term_id')
+                ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+                ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+                ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+                ->join('classes as cls', 'cls.id', 'cp.classes_id')
+                ->select('registrations.class_school_id', 'cls.name as class_name')
+                ->where('registrations.user_id', $userIds)
+                ->where('registrations.school_id', $schoolIds)
+                ->where('st.session_id', $session->id)
+                ->first();
 
             if ($registrations) {
                 $class = $registrations->class_name ?? null;
@@ -238,7 +312,6 @@ class RegistrationController extends Controller
                 $class = '--';
             }
             $sessionClasses[$session->session_name] = $class;
-
         }
         $data = ['session_class' => $sessionClasses, 'regCount' => $reg_count];
         return $data;
