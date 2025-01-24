@@ -1112,7 +1112,12 @@
                                 </a>
                               </button>
                             </div>
-                            <div>
+                            <div
+                              v-if="
+                                dt?.school_type_id == 3 ||
+                                dt?.school_type_id == 4
+                              "
+                            >
                               <button
                                 type="button"
                                 tabindex="0"
