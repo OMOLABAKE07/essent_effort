@@ -227,6 +227,10 @@
               </div>
               <div
                 class="col-6"
+                v-if="
+                  $page?.props?.auth?.school?.school_type_id == 3 ||
+                  $page?.props?.auth?.school?.school_type_id == 4
+                "
               >
                 <div class="card-body">
                   <a
