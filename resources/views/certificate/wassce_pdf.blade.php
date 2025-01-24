@@ -20,7 +20,7 @@
     }
 
     .container-fluid {
-        background-image: url("{{ asset('assets/web_assets/img/ogsera_certificate.jpeg') }}");
+        background-image: url("{{ asset('assets/web_assets/img/wassce_certificate.png') }}");
         background-size: cover;
         background-repeat: no-repeat;
         position: relative !important;
