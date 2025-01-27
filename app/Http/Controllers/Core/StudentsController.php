@@ -1716,9 +1716,10 @@ class StudentsController extends Controller
                 $session_term =  getActiveSessionTerm();
                 $registration = Registration::updateOrCreate([
                     'user_id' => $user->id,
+                    'session_term_id' => $session_term->id
+                ], [
                     'school_id' => $request->user()->teacher->school->id,
                     'class_school_id' => $request->class_school_id,
-                    'session_term_id' => $session_term->id
                 ]);
                 $update_student = Student::where('user_id', $user->id)->update([
                     'school_id' => $request->user()->teacher->school->id
