@@ -23,3 +23,5 @@ composer.lock
 /public/error_log
 error_log
 ogsera_edu_moest.sql
+
+.codegpt

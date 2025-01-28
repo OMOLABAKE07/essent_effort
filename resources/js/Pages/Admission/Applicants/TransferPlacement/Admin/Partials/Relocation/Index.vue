@@ -563,6 +563,8 @@
                                 <button
                                   v-if="
                                     $page.props.auth.user.user_type_id == 1 &&
+                                    $page.props.auth.user.ministry_staff
+                                      .staff_type != 'zonal' &&
                                     has_permission(
                                       'core.users.students.login_as'
                                     )
@@ -584,7 +586,9 @@
                                     ap.applicants &&
                                     ap.applicants.form_submit_status ==
                                       'completed' &&
-                                    $page.props.auth.user.user_type_id == 1
+                                      $page.props.auth.user.user_type_id == 1 &&
+                                      $page.props.auth.user.ministry_staff
+                                        .staff_type != 'zonal'
                                   "
                                   class="dropdown-item"
                                   :href="
@@ -613,7 +617,9 @@
                                   v-if="
                                     !admin_status &&
                                     ap.registration == null &&
-                                    ap.status == 'approved'
+                                    ap.status == 'approved' && ($page.props.auth.user.user_type_id == 1 &&
+                                      $page.props.auth.user.ministry_staff
+                                        .staff_type != 'zonal')
                                   "
                                   tabindex="0"
                                   class="dropdown-item"
@@ -633,7 +639,9 @@
                                     !(
                                       !admin_status &&
                                       ap.registration == null &&
-                                      ap.status == 'approved'
+                                      ap.status == 'approved' && ($page.props.auth.user.user_type_id == 1 &&
+                                        $page.props.auth.user.ministry_staff
+                                          .staff_type != 'zonal')
                                     )
                                   "
                                   tabindex="0"
@@ -650,7 +658,7 @@
                               <div>
                                 <button
                                   type="button"
-                                  v-if="!ap.registration"
+                                  v-if="!ap.registration && $page.props.auth.user.user_type_id != 3 && $page.props.auth.user.user_type_id == 1 && $page.props.auth.user.ministry_staff.staff_type != 'zonal'"
                                   tabindex="0"
                                   class="dropdown-item"
                                   @click="
