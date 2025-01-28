@@ -220,7 +220,7 @@
                         </td>
                         <td rowspan="4" style="width: 50%">
                             <div class="qr-code" style="width:20%">
-                                <img src="https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/wassce-list/{{$data[0]['lga_id']}}/{{$data[0]['school_category']}}/{{$data[0]['school_type_id']}}/{{$data[0]['sch_id']}}/{{$data[0]['session_term_id']}}&amp;size=100x100" alt="img logo" height="150px" width="150px">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/wassce-list/{{$data[0]['state_lga_id']}}/{{$data[0]['school_category']}}/{{$data[0]['school_type_id']}}/{{$data[0]['sch_id']}}/{{$data[0]['session_term_id']}}&amp;size=100x100" alt="img logo" height="150px" width="150px">
                             </div>
                         </td>
                     </tr>
