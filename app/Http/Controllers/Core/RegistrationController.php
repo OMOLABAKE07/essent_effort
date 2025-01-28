@@ -153,6 +153,7 @@ class RegistrationController extends Controller
                 's.id as sch_id',
                 'sl.lganame',
                 's.address',
+                's.state_lga_id',
                 'registrations.user_id',
                 'registrations.school_id',
                 'registrations.session_term_id',
