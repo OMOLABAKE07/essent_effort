@@ -273,9 +273,6 @@ export default {
           this.loading = false;
         });
     },
-
-   
-
   },
   mounted() {
     this.check_incomplete_profile();
