@@ -207,7 +207,7 @@
               >
                 <h5>
                   This page allows you to view and approve all learners transfer
-                  application .
+                  application.
                 </h5>
               </div>
               <div class="row mb-3">
@@ -648,6 +648,9 @@
                                     type="button"
                                     tabindex="0"
                                     class="dropdown-item"
+                                    v-if="$page.props.auth.user.user_type_id == 1 &&
+                                      $page.props.auth.user.ministry_staff
+                                        .staff_type != 'zonal'"
                                     @click="
                                       $bvModal.show('view_result');
                                       current = ap;
@@ -682,7 +685,8 @@
                                     tabindex="0"
                                     class="dropdown-item"
                                     v-if="
-                                      admin_status && ap.status == 'approved'
+                                    admin_status && ap.status == 'approved' && ($page.props.auth.user.user_type_id == 1 &&
+                                      $page.props.auth.user.ministry_staff.staff_type != 'zonal')
                                     "
                                     @click="
                                       $bvModal.show('add-to-school');
@@ -696,6 +700,8 @@
                                   <button
                                     v-if="
                                       $page.props.auth.user.user_type_id == 1 &&
+                                      $page.props.auth.user.ministry_staff
+                                        .staff_type != 'zonal' &&
                                       has_permission(
                                         'core.users.students.login_as'
                                       )
@@ -717,7 +723,9 @@
                                       ap.applicants &&
                                       ap.applicants.form_submit_status ==
                                         'completed' &&
-                                      $page.props.auth.user.user_type_id == 1 &&
+                                        $page.props.auth.user.user_type_id == 1 &&
+                                        $page.props.auth.user.ministry_staff
+                                          .staff_type != 'zonal' &&
                                       filters.school_category == 'public'
                                     "
                                     class="dropdown-item"
@@ -734,7 +742,9 @@
                                       ap.applicants &&
                                       ap.applicants.form_submit_status ==
                                         'completed' &&
-                                      $page.props.auth.user.user_type_id == 1 &&
+                                        $page.props.auth.user.user_type_id == 1 &&
+                                        $page.props.auth.user.ministry_staff
+                                          .staff_type != 'zonal' &&
                                       filters.school_category == 'private'
                                     "
                                     class="dropdown-item"
@@ -769,7 +779,9 @@
                                     v-if="
                                       (admin_status &&
                                         ap.status == 'pending') ||
-                                      ap.status == 'declined'
+                                      ap.status == 'declined' && ($page.props.auth.user.user_type_id == 1 &&
+                                        $page.props.auth.user.ministry_staff
+                                          .staff_type != 'zonal')
                                     "
                                     @click="changeStatus(ap.id, 'declined')"
                                   >
@@ -783,7 +795,9 @@
                                     v-if="
                                       !admin_status &&
                                       ap.registration == null &&
-                                      ap.status == 'approved'
+                                      ap.status == 'approved' && ($page.props.auth.user.user_type_id == 1 &&
+                                        $page.props.auth.user.ministry_staff
+                                          .staff_type != 'zonal')
                                     "
                                     tabindex="0"
                                     class="dropdown-item"
@@ -802,8 +816,10 @@
                                     v-if="
                                       !(
                                         !admin_status &&
-                                        ap.registration == null &&
-                                        ap.status == 'approved'
+                                        ap.registration == null && $page.props.auth.user.user_type_id !== 3 &&
+                                        ap.status == 'approved' && ($page.props.auth.user.user_type_id == 1 &&
+                                          $page.props.auth.user.ministry_staff
+                                            .staff_type != 'zonal')
                                       )
                                     "
                                     tabindex="0"
@@ -822,8 +838,10 @@
                                     type="button"
                                     v-if="
                                       !ap.registration &&
-                                      usertypeId !== 3 &&
-                                      ap.school.school_category != 'private'
+                                      usertypeId !== 3 && $page.props.auth.user.user_type_id !== 3 &&
+                                      ap.school.school_category != 'private' && ($page.props.auth.user.user_type_id == 1 &&
+                                        $page.props.auth.user.ministry_staff
+                                          .staff_type != 'zonal')
                                     "
                                     tabindex="0"
                                     class="dropdown-item"
@@ -1112,7 +1130,9 @@
 
                                   <button
                                     v-if="
-                                      $page.props.auth.user.user_type_id == 1 &&
+                                    $page.props.auth.user.user_type_id == 1 &&
+                                    $page.props.auth.user.ministry_staff
+                                      .staff_type != 'zonal' &&
                                       has_permission(
                                         'core.users.students.login_as'
                                       )
