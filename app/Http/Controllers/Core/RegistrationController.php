@@ -170,6 +170,7 @@ class RegistrationController extends Controller
                 's.school_category',
                 's.school_type_id'
             )
+
             ->where('s.state_lga_id', $lga)
             ->where('s.school_category',  $school_category)
             ->where('s.school_type_id', $school_type)
