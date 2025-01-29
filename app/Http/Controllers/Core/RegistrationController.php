@@ -303,7 +303,7 @@ class RegistrationController extends Controller
                 ->join('classes as cls', 'cls.id', 'cp.classes_id')
                 ->select('registrations.class_school_id', 'cls.name as class_name')
                 ->where('registrations.user_id', $userIds)
-                ->where('registrations.school_id', $schoolIds)
+                // ->where('registrations.school_id', $schoolIds)
                 ->where('st.session_id', $session->id)
                 ->first();
 
