@@ -157,7 +157,7 @@
 
         <div class="content">
             <div style="padding: 70px 0 20px; line-height: 1.5; font-size: 16px; font-weight: 500">
-                <p style="margin: 0 !important">The Director,</p>
+                <p style="margin: 0 !important">The Branch Controller,</p>
                 <p style="margin: 0 !important">West African Examination Council, </p>
                 <p style="margin: 0 !important"> Abeokuta.</p>
             </div>
