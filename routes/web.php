@@ -149,6 +149,7 @@ use App\Http\Controllers\WebController;
 use App\Models\SchoolClassQuota;
 use PhpParser\Node\Expr\List_;
 use App\Http\Controllers\LearnersEnrollment\TechnicalScreeningTestController;
+use App\Http\Controllers\Ogsq\SkillAquisitionController;
 
 // use App\Http\Controllers\GeneralReport\StudentReportController;
 /*
@@ -3127,6 +3128,14 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::get('/get-centre/{lga_id?}', [OgunTeachController::class, 'getCentre'])->name('get_centre');
             Route::post('/update-centre', [OgunTeachController::class, 'updateCentreQuota'])->name('update_centre_quota');
             Route::post('/check-quota/{centre_id}', [OgunTeachController::class, 'checkQuota'])->name('check_quota');
+        });
+    });
+
+    Route::prefix('ogsq')->name('ogsq.')->group(function () {
+        Route::prefix('skill_area')->name('skill_area.')->group(function () {
+            Route::get('/', [SkillAquisitionController::class, 'index'])->name('index');
+            Route::post('/create_skill_area', [SkillAquisitionController::class, 'create_skill_area'])->name('create_skill_area');
+            Route::post('/fetch_skill_area', [SkillAquisitionController::class, 'fetch_skill_area'])->name('fetch_skill_area');
         });
     });
 });
