@@ -125,7 +125,64 @@
                         <th width="5%">Action</th>
                       </tr>
                     </thead>
-                    <tbody></tbody>
+                    <tbody>
+                      <tr
+                        v-for="(ska, index) in skillQualification.data"
+                        :key="index"
+                      >
+                        <td>{{ index + 1 }}</td>
+                        <td>
+                          {{ ska.sector_name }}
+                        </td>
+                        <td>
+                          {{ ska.skill_area_qualification.length }}
+                        </td>
+                        <td>
+                          {{ ska.created_at | moment("D/M/YYYY") }}
+                        </td>
+                        <td>
+                          {{ ska.updated_at | moment("D/M/YYYY") }}
+                        </td>
+                        <td>
+                          <div class="btn-actions-pane-right actions-icon-btn">
+                            <b-dropdown
+                              toggle-class="btn-icon btn-icon-only"
+                              variant="link"
+                              right
+                            >
+                              <span slot="button-content">
+                                <font-awesome-icon icon="th" />
+                              </span>
+                              <div>
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="
+                                    setCurrent(ska);
+                                    $bvModal.show('edit-skill_qua');
+                                  "
+                                >
+                                  <i class="dropdown-icon lnr-inbox"></i>
+                                  <span>Edit</span>
+                                </button>
+                              </div>
+                              <div>
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="$bvModal.show('attach-')"
+                                >
+                                  <i class="dropdown-icon lnr-inbox"></i>
+                                  <span>View Qualification</span>
+                                </button>
+                              </div>
+                            </b-dropdown>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
                   </table>
                 </div>
                 <div class="alert alert-info shadow-sm" v-else>
@@ -151,6 +208,14 @@
     >
       <Create :my_modal="this.$bvModal" />
     </b-modal>
+    <b-modal
+      id="edit-skill_qua"
+      size="lg"
+      hide-footer
+      title="Edit New Skill Area"
+    >
+      <Edit :my_modal="this.$bvModal" :current="current" />
+    </b-modal>
   </div>
 </template>
   
@@ -160,6 +225,7 @@ import PageTitle from "@/Layout/Components/PageTitle";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import Pagination from "@/Layout/Components/Pagination";
 import Create from "./Partials/Create";
+import Edit from "./Partials/Edit";
 
 import VueElementLoading from "vue-element-loading";
 import {
@@ -190,6 +256,7 @@ export default {
     "font-awesome-icon": FontAwesomeIcon,
     Create,
     VueElementLoading,
+    Edit,
   },
   data() {
     return {
@@ -199,7 +266,7 @@ export default {
       current_users: null,
       skillQualification: { data: [] },
       filters: {},
-      guardian_data: {},
+      current: {},
       loading: false,
 
       guardians_analytics: {},
@@ -208,10 +275,9 @@ export default {
     };
   },
   methods: {
-    // method to get all teachers
-    getPaginatedGuardians(filters = null, url = false) {
+    getPaginatedSkillArea(filters = null, url = false) {
       this.loading = true;
-      let uri = url ? url : this.route("core.users.parents.paginated");
+      let uri = url ? url : this.route("ogsq.skill_area.fetch_skill_area");
       axios
         .post(uri, { filters: this.filters })
         .then((res) => {
@@ -223,8 +289,8 @@ export default {
           this.loading = false;
         });
     },
-    getCurrent(data) {
-      this.guardian_data = data;
+    setCurrent(data) {
+      this.current = data;
     },
 
     getAnalytics(filters = null) {
@@ -241,13 +307,13 @@ export default {
     },
 
     getNextPage(k) {
-      this.getPaginatedGuardians(this.filters, k);
+      this.getPaginatedSkillArea(this.filters, k);
       this.currentPg = k;
     },
   },
   computed: {},
   mounted() {
-    this.getPaginatedGuardians(this.filters);
+    this.getPaginatedSkillArea(this.filters);
   },
   layout: (h, page) => h(Main, [page]),
 };

@@ -3132,8 +3132,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
     });
 
     Route::prefix('ogsq')->name('ogsq.')->group(function () {
-        Route::prefix('skill_qualification')->name('skill_qualification.')->group(function () {
-            Route::get('/', [SkillAquisitionController::class, 'index'])->name('centre');
+        Route::prefix('skill_area')->name('skill_area.')->group(function () {
+            Route::get('/', [SkillAquisitionController::class, 'index'])->name('index');
+            Route::post('/create_skill_area', [SkillAquisitionController::class, 'create_skill_area'])->name('create_skill_area');
+            Route::post('/fetch_skill_area', [SkillAquisitionController::class, 'fetch_skill_area'])->name('fetch_skill_area');
         });
     });
 });

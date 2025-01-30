@@ -5,7 +5,7 @@
       spinner="line-scale"
       color="var(--primary)"
     />
-    <form>
+    <form @submit.prevent="createLvl">
       <div class="card-body">
         <div class="row">
           <div class="col-md-12">
@@ -22,12 +22,13 @@
             >
               <div class="input-group">
                 <div class="input-group-prepend">
-                  <span class="input-group-text">Topic</span>
+                  <span class="input-group-text">Level</span>
                 </div>
                 <input
                   type="text"
                   class="form-control"
                   v-model="lvl[`lvl-${i}`]"
+                  required
                 />
                 <div class="input-group-append" v-if="i > 0">
                   <button type="button" class="btn btn-outline-danger">
@@ -43,9 +44,7 @@
         <button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">
           Cancel
         </button>
-        <button type="submit" class="btn btn-primary btn-sm">
-          Create Skill Area
-        </button>
+        <button type="submit" class="btn btn-primary btn-sm">Create</button>
       </div>
     </form>
   </div>
@@ -55,31 +54,67 @@ import VueMask from "v-mask";
 import toastr from "toastr";
 import ImageUpload from "@/Layout/Components/ImageUpload";
 import VueElementLoading from "vue-element-loading";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import {
+  faTrashAlt,
+  faCheck,
+  faCalendarAlt,
+  faAngleDown,
+  faAngleUp,
+  faTh,
+  faQrcode,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+
+library.add(
+  faTrashAlt,
+  faCheck,
+  faAngleDown,
+  faAngleUp,
+  faTh,
+  faCalendarAlt,
+  faQrcode
+);
 
 export default {
   components: {
     VueMask,
     ImageUpload,
     VueElementLoading,
+    "font-awesome-icon": FontAwesomeIcon,
   },
-  props: ["my_modal"],
+  props: ["my_modal", "qualification", "selected"],
   data() {
     return {
       loading: false,
       filters: {},
       newQualification: "",
       errorMessage: {},
-      qualification: {
-        levels: [],
-      },
     };
   },
   methods: {
     addLvl() {
-      this.qualification.levels.push({});
+      this.qualification?.levels.push({});
+    },
+    createLvl() {
+      toastr.success("Qualification Level added successfully");
+
+      this.$emit("qualificationLvl", this.qualification);
+      this.closeMe();
+    },
+    closeMe() {
+      this.my_modal.hide("create-skill_lvl" + this.selected);
     },
   },
-  mounted() {},
+  mounted() {
+    console.log(this.selected, this.qualification, 4333111);
+
+    this.qualification.levels = this.qualification.levels.map(
+      (level, index) => {
+        return { [`lvl-${index}`]: level };
+      }
+    );
+  },
 };
 </script>
       

@@ -8,13 +8,71 @@ use Inertia\Inertia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-
-
+use App\Models\SkillAreaQualification;
+use App\Models\SkillAreaSector;
 
 class SkillAquisitionController extends Controller
 {
     public function index()
     {
         return Inertia::render('Ogsq/Admin/SkillQualification/Index');
+    }
+
+
+    public function create_skill_area(Request $request)
+    {
+        DB::beginTransaction();
+
+        try {
+            $request->validate([
+                'sector' => 'required',
+                'qualification' => 'required|array',
+            ]);
+
+            $skill_sector = SkillAreaSector::create([
+                'sector_name' => $request->sector,
+            ]);
+            foreach ($request->qualification as $value) {
+                $levels = $value['levels'];
+
+                SkillAreaQualification::create([
+                    'qualification_name' => $value['qualification_name'],
+                    'skill_area_sector_id' => $skill_sector->id,
+                    'levels' => ($levels && $levels[0] !== null) ? $levels : null,
+                ]);
+            }
+
+
+            DB::commit();
+
+            return response()->json(['status' => true, 'message' => 'Skill Area Created Successfully'], 200);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            DB::rollBack();
+
+            return response()->json([
+                'status' => false,
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Throwable $th) {
+            DB::rollBack();
+
+            return response()->json([
+                'status' => false,
+                'message' => $th->getMessage()
+            ], 500);
+        }
+    }
+
+
+    public function fetch_skill_area(Request $request)
+    {
+        try {
+            $skill_area = SkillAreaSector::with(['skill_area_qualification' => function ($query) {
+                $query->orderBy('qualification_name');
+            }])->paginate(40);
+            return response()->json(['status' => true, 'data' => $skill_area], 200);
+        } catch (\Throwable $th) {
+            throw $th->getMessage();
+        }
     }
 }

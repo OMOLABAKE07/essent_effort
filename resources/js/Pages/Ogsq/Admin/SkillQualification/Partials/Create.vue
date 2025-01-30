@@ -5,7 +5,7 @@
       spinner="line-scale"
       color="var(--primary)"
     />
-    <form>
+    <form @submit.prevent="submitForm">
       <div class="card-body">
         <div class="row">
           <div class="col-md-12 mt-2 mb-3">
@@ -18,6 +18,7 @@
                 type="text"
                 class="form-control"
                 v-model="form.sector"
+                required
               />
             </div>
           </div>
@@ -31,6 +32,7 @@
                 type="text"
                 class="form-control"
                 v-model="newQualification"
+                required
               />
               <div class="input-group-append">
                 <button
@@ -60,14 +62,22 @@
                     <td class="text-center">{{ index + 1 }}</td>
                     <td>{{ qua.qualification_name }}</td>
                     <td>
-                      <span v-if="qua.levels.length > 0">
+                      <span
+                        v-if="
+                          qua.levels.length > 0 &&
+                          Object.keys(qua.levels[0]).length > 0
+                        "
+                      >
                         <span
                           v-for="(level, levIndex) in qua.levels"
                           :key="levIndex"
                         >
-                          {{ level }}
-                          <span v-if="levIndex < qua.levels.length - 1"
-                            >,
+                          <span class="badge badge-dark mr-1">
+                            {{ Object.values(level)[0] }}
+                          </span>
+                          <span
+                            v-if="levIndex < Object.keys(qua.levels).length - 1"
+                          >
                           </span>
                         </span>
                       </span>
@@ -75,23 +85,40 @@
                         >No Level Attached</span
                       >
                     </td>
-                    <td class="text-center">
-                      <button
-                        class="btn btn-alternate btn-sm mx-2"
-                        type="button"
-                        @click.prevent="
-                          setCurrent(qua, index);
-                          $bvModal.show(`create-skill_lvl` + index);
-                        "
-                      >
-                        <i class="pe-7s-plus mr-2"></i> Level
-                      </button>
-                      <button
-                        class="btn btn-danger btn-sm mx-2"
-                        @click="removeQualification(index)"
-                      >
-                        Remove
-                      </button>
+                    <td>
+                      <div class="btn-actions-pane-right actions-icon-btn">
+                        <b-dropdown
+                          toggle-class="btn-icon btn-icon-only"
+                          variant="link"
+                          right
+                        >
+                          <span slot="button-content">
+                            <font-awesome-icon icon="th" />
+                          </span>
+                          <div>
+                            <button
+                              type="button"
+                              tabindex="0"
+                              class="dropdown-item"
+                              @click.prevent="setCurrent(qua, index)"
+                            >
+                              <i class="dropdown-icon lnr-inbox"></i>
+                              <span>set levels</span>
+                            </button>
+                          </div>
+                          <div>
+                            <button
+                              type="button"
+                              tabindex="0"
+                              class="dropdown-item"
+                              @click="removeQualification(index)"
+                            >
+                              <i class="dropdown-icon lnr-inbox"></i>
+                              <span>remove</span>
+                            </button>
+                          </div>
+                        </b-dropdown>
+                      </div>
                     </td>
                   </tr>
                 </tbody>
@@ -117,12 +144,51 @@
       </div>
     </form>
     <b-modal
-      id="create-skill_lvl"
+      :id="`create-skill_lvl` + selected"
       size="lg"
       hide-footer
-      title="Add Qualification Level"
+      :title="`Add Qualification Level for  ${selectedQuali?.qualification_name}`"
     >
-      <Level :my_modal="this.$bvModal" />
+      <Level
+        :my_modal="this.$bvModal"
+        :qualification="selectedQuali"
+        @qualificationLvl="
+          (receive) => {
+            if (receive && typeof receive === 'object') {
+              if (!Array.isArray(form.qualification)) {
+                form.qualification = [];
+              }
+
+              if (Array.isArray(receive.levels)) {
+                const qualificationToUpdate = form.qualification.find(
+                  (q) => q.qualification_name === receive.qualification_name
+                );
+
+                if (qualificationToUpdate) {
+                  const uniqueLevels = receive.levels.filter((newLevel) => {
+                    return !qualificationToUpdate.levels.some(
+                      (existingLevel) =>
+                        JSON.stringify(existingLevel) ===
+                        JSON.stringify(newLevel)
+                    );
+                  });
+
+                  qualificationToUpdate.levels = [
+                    ...(qualificationToUpdate.levels || []),
+                    ...uniqueLevels,
+                  ];
+                } else {
+                  form.qualification.push({
+                    qualification_name: receive.qualification_name,
+                    levels: [...receive.levels],
+                  });
+                }
+              }
+            }
+          }
+        "
+        :selected="selected"
+      />
     </b-modal>
   </div>
 </template>
@@ -132,6 +198,27 @@ import toastr from "toastr";
 import ImageUpload from "@/Layout/Components/ImageUpload";
 import VueElementLoading from "vue-element-loading";
 import Level from "./Level.vue";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import {
+  faTrashAlt,
+  faCheck,
+  faCalendarAlt,
+  faAngleDown,
+  faAngleUp,
+  faTh,
+  faQrcode,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+
+library.add(
+  faTrashAlt,
+  faCheck,
+  faAngleDown,
+  faAngleUp,
+  faTh,
+  faCalendarAlt,
+  faQrcode
+);
 
 export default {
   components: {
@@ -139,11 +226,13 @@ export default {
     ImageUpload,
     VueElementLoading,
     Level,
+    "font-awesome-icon": FontAwesomeIcon,
   },
   props: ["my_modal"],
   data() {
     return {
       form: {
+        sector: "",
         qualification: [],
       },
       sts: false,
@@ -151,6 +240,8 @@ export default {
       filters: {},
       newQualification: "",
       errorMessage: {},
+      selected: 0,
+      selectedQuali: {},
     };
   },
   methods: {
@@ -172,9 +263,14 @@ export default {
           this.loading = false;
         });
     },
+
     setCurrent(qua, index) {
-      this.currentQualification = qua;
-      this.currentQualificationIndex = index;
+      this.selected = index;
+      this.selectedQuali = qua;
+
+      this.$nextTick(() => {
+        this.my_modal.show(`create-skill_lvl` + index);
+      });
     },
     closeMe() {
       this.my_modal.hide("create-skill_qua");
@@ -182,9 +278,36 @@ export default {
     addQualification() {
       this.form.qualification.push({
         qualification_name: this.newQualification,
-        levels: [],
+        levels: [{}],
       });
       this.newQualification = "";
+    },
+    submitForm() {
+      console.log(this.form, 888);
+
+      let data = {
+        sector: this.form.sector,
+        qualification: this.form.qualification.map((qua) => {
+          return {
+            qualification_name: qua.qualification_name,
+            levels: qua.levels.map((level) => {
+              return Object.values(level)[0];
+            }),
+          };
+        }),
+      };
+
+      axios
+        .post(route("ogsq.skill_area.create_skill_area"), data)
+        .then((res) => {
+          console.log(res.data, 5555);
+        })
+        .catch((err) => {
+          this.$swal("Error", err.response.data.message, "error");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
     },
   },
   mounted() {},
