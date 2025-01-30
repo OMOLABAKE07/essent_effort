@@ -3136,6 +3136,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::get('/', [SkillAquisitionController::class, 'index'])->name('index');
             Route::post('/create_skill_area', [SkillAquisitionController::class, 'create_skill_area'])->name('create_skill_area');
             Route::post('/fetch_skill_area', [SkillAquisitionController::class, 'fetch_skill_area'])->name('fetch_skill_area');
+            Route::post('/update_skill_area', [SkillAquisitionController::class, 'update_skill_area'])->name('update_skill_area');
+            Route::post('/skill_analytic', [SkillAquisitionController::class, 'skill_analytic'])->name('skill_analytic');
         });
     });
 });

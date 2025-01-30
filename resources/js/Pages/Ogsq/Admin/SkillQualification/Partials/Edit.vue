@@ -58,7 +58,13 @@
                 <tbody v-if="form.qualification.length > 0">
                   <tr v-for="(qua, index) in form.qualification" :key="index">
                     <td>{{ index + 1 }}</td>
-                    <td>{{ qua.qualification_name }}</td>
+                    <td>
+                      <input
+                        type="text"
+                        class="form-control"
+                        v-model="qua.qualification_name"
+                      />
+                    </td>
                     <td>
                       <span
                         v-if="
@@ -71,9 +77,19 @@
                           v-for="(level, levIndex) in qua.levels"
                           :key="levIndex"
                         >
-                          <span class="badge badge-dark mr-1">
+                          <span
+                            class="badge badge-dark mr-1"
+                            v-if="typeof level === 'string'"
+                          >
                             {{ level }}
                           </span>
+                          <span
+                            class="badge badge-dark mr-1"
+                            v-else-if="typeof level === 'object'"
+                          >
+                            {{ Object.values(level)[0] }}
+                          </span>
+
                           <span
                             v-if="levIndex < Object.keys(qua.levels).length - 1"
                           >
@@ -144,13 +160,15 @@
     </form>
     <b-modal
       :id="`create-skill_lvl` + selected"
-      size="lg"
+      size="md"
       hide-footer
       :title="`Add Qualification Level for  ${selectedQuali?.qualification_name}`"
     >
       <Level
         :my_modal="this.$bvModal"
         :qualification="selectedQuali"
+        :selected="selected"
+        :edit="true"
         @qualificationLvl="
           (receive) => {
             if (receive && typeof receive === 'object') {
@@ -186,7 +204,6 @@
             }
           }
         "
-        :selected="selected"
       />
     </b-modal>
   </div>
@@ -244,25 +261,6 @@ export default {
     };
   },
   methods: {
-    createGuardian() {
-      this.loading = true;
-      let url = this.route("core.users.parents.add_guardian");
-
-      axios
-        .post(url, form_data)
-        .then((res) => {
-          this.closeMe();
-          toastr.success(res.data.messsage);
-          this.$emit("skill_created");
-        })
-        .catch((err) => {
-          toastr.error("Unable to create...");
-        })
-        .finally(() => {
-          this.loading = false;
-        });
-    },
-
     setCurrent(qua, index) {
       this.selected = index;
       this.selectedQuali = qua;
@@ -274,7 +272,7 @@ export default {
     },
 
     closeMe() {
-      this.my_modal.hide("create-skill_qua");
+      this.my_modal.hide("edit-skill_qua");
     },
 
     addQualification() {
@@ -287,34 +285,56 @@ export default {
     submitForm() {
       let data = {
         sector: this.form.sector,
+        sector_id: this.form.sector_id,
         qualification: this.form.qualification.map((qua) => {
           return {
             qualification_name: qua.qualification_name,
+            qualification_id: qua.id,
             levels: qua.levels.map((level) => {
-              return Object.values(level)[0];
+              return typeof level === "object"
+                ? Object.values(level)[0]
+                : level;
             }),
           };
         }),
       };
 
-      axios
-        .post(route("ogsq.skill_area.create_skill_area"), data)
-        .then((res) => {
-          console.log(res.data, 5555);
-        })
-        .catch((err) => {
-          this.$swal("Error", err.response.data.message, "error");
-        })
-        .finally(() => {
-          this.loading = false;
-        });
+      this.$swal({
+        icon: "warning",
+        text: "Are you sure you want to perform this operation?",
+        type: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes Update!",
+        cancelButtonText: "No, Exit!",
+        cancelButtonColor: "#d92550",
+        showCloseButton: true,
+        showLoaderOnConfirm: true,
+      }).then((result) => {
+        if (result.value) {
+          axios
+            .post(route("ogsq.skill_area.update_skill_area"), data)
+            .then((res) => {
+              toastr.success(res.data.message);
+              this.closeMe();
+              this.$emit("dcreate");
+            })
+            .catch((err) => {
+              this.$swal("Error", err.response.data.message, "error");
+            })
+            .finally(() => {
+              this.loading = false;
+            });
+        }
+      });
     },
   },
   mounted() {
-    console.log(this.current);
     this.form.sector = this.current.sector_name;
     this.form.qualification = this.current.skill_area_qualification;
+    this.form.sector_id = this.current.id;
   },
 };
 </script>
+
+
     

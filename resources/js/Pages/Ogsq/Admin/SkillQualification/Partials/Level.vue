@@ -83,7 +83,7 @@ export default {
     VueElementLoading,
     "font-awesome-icon": FontAwesomeIcon,
   },
-  props: ["my_modal", "qualification", "selected"],
+  props: ["my_modal", "qualification", "selected", "edit"],
   data() {
     return {
       loading: false,
@@ -104,16 +104,19 @@ export default {
     },
     closeMe() {
       this.my_modal.hide("create-skill_lvl" + this.selected);
+      this.$emit("qualificationLvl", this.qualification);
     },
   },
   mounted() {
-    console.log(this.selected, this.qualification, 4333111);
-
-    this.qualification.levels = this.qualification.levels.map(
-      (level, index) => {
-        return { [`lvl-${index}`]: level };
+    if (this.edit && Array.isArray(this.qualification.levels)) {
+      if (typeof this.qualification.levels[0] !== "object") {
+        this.qualification.levels = this.qualification.levels.map(
+          (level, index) => ({ [`lvl-${index}`]: level })
+        );
       }
-    );
+    } else {
+      this.qualification.levels = [{}];
+    }
   },
 };
 </script>
