@@ -92,6 +92,9 @@ export default {
 		Footer,
 		VueElementLoading,
 	},
+	props: {
+		errors: Object,
+	},
 	data() {
 		return {
 			loading: false,
@@ -101,33 +104,15 @@ export default {
 				password: null,
 				remember: null,
 			},
-			errors: {
-				email: '',
-				password: ''
-			}
 		};
 	},
 	methods: {
 		async submit() {
 			this.loading = true;
-			try {
-				await this.$inertia.post(("/login"), this.form);
-			} catch (error) {
-				if (error.response && error.response.status === 422) {
-					this.errors = error.response.data.errors || {};
-				} else if (error.response && error.response.status === 401) {
-					this.errors = {
-						email: ["Invalid credentials. Please try again."],
-						password: []
-					};
-				} else {
-					console.error('Error:', error);
-				}
-			} finally {
-				this.loading = false;
-			}
-		},
-	}
+			await this.$inertia.post(("/login"), this.form);
+			this.loading = false;
+		}
+	},
 }
 </script>
 

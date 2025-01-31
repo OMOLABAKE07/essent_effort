@@ -232,8 +232,15 @@ Route::prefix('ogsq')->group(function () {
 	Route::get('/', [SkillAquisitionController::class, 'login'])->name('login');
 	Route::get('/landing', [SkillAquisitionController::class, 'index'])->name('home');
 	Route::get('/about', [SkillAquisitionController::class, 'about'])->name('about');
-	Route::get('/tsp', [SkillAquisitionController::class, 'contact'])->name('tsp');
-	Route::get('/registration', [SkillAquisitionController::class, 'contact'])->name('registration');
+	Route::get('/tsp', [SkillAquisitionController::class, 'tsp'])->name('tsp');
+
+	Route::get('/registration', [SkillAquisitionController::class, 'registration'])->name('registration');
+	Route::get('/organization-details', [SkillAquisitionController::class, 'organizationDetails'])->name('organization_details');
+	Route::get('/requirements', [SkillAquisitionController::class, 'requirements'])->name('requirements');
+	Route::get('/staffing', [SkillAquisitionController::class, 'staffing'])->name('staffing');
+	Route::get('/add-staff-modal', [SkillAquisitionController::class, 'addStaff'])->name('add_staff_modal');
+
+
 });
 
 Route::get('/states/lgas/{id}', [StatesController::class, 'state_lgas'])->name('lgas');
