@@ -150,6 +150,7 @@ use App\Models\SchoolClassQuota;
 use PhpParser\Node\Expr\List_;
 use App\Http\Controllers\LearnersEnrollment\TechnicalScreeningTestController;
 use App\Http\Controllers\Ogsq\SkillAquisitionController;
+use App\Http\Controllers\Ogsq\TrainingCenterController;
 
 // use App\Http\Controllers\GeneralReport\StudentReportController;
 /*
@@ -3151,6 +3152,14 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::get('/', [SkillAquisitionController::class, 'index'])->name('index');
             Route::post('/create_skill_area', [SkillAquisitionController::class, 'create_skill_area'])->name('create_skill_area');
             Route::post('/fetch_skill_area', [SkillAquisitionController::class, 'fetch_skill_area'])->name('fetch_skill_area');
+            Route::post('/update_skill_area', [SkillAquisitionController::class, 'update_skill_area'])->name('update_skill_area');
+            Route::post('/skill_analytic', [SkillAquisitionController::class, 'skill_analytic'])->name('skill_analytic');
+        });
+
+        Route::prefix('training_center')->name('training_center.')->group(function () {
+            Route::get('/', [TrainingCenterController::class, 'index'])->name('index');
+            Route::post('/create_train_center', [TrainingCenterController::class, 'create_train_center'])->name('create_train_center');
+            Route::post('/fetch_train_center', [TrainingCenterController::class, 'fetch_train_center'])->name('fetch_train_center');
         });
     });
 });

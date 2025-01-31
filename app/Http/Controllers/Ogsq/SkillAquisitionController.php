@@ -104,4 +104,73 @@ class SkillAquisitionController extends Controller
         }
     }
 
+    public function update_skill_area(Request $request)
+    {
+
+        DB::beginTransaction();
+
+        try {
+            $request->validate([
+                'sector' => 'required',
+                'qualification' => 'required|array',
+            ]);
+
+            $skill_sector = SkillAreaSector::where('id', $request->sector_id)->update([
+                'sector_name' => $request->sector
+            ]);
+
+            foreach ($request->qualification as $value) {
+                $levels = $value['levels'];
+
+                if (isset($value['qualification_id'])) {
+                    SkillAreaQualification::where('id', $value['qualification_id'])->update([
+                        'qualification_name' => $value['qualification_name'],
+                        'skill_area_sector_id' => $request->sector_id,
+                        'levels' => ($levels && $levels[0] !== null) ? $levels : null,
+                    ]);
+                } else {
+                    SkillAreaQualification::create([
+                        'qualification_name' => $value['qualification_name'],
+                        'skill_area_sector_id' => $request->sector_id,
+                        'levels' => ($levels && $levels[0] !== null) ? $levels : null,
+                    ]);
+                }
+            }
+
+
+            DB::commit();
+
+            return response()->json(['status' => true, 'message' => 'Skill Area Modified Successfully'], 200);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            DB::rollBack();
+
+            return response()->json([
+                'status' => false,
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Throwable $th) {
+            DB::rollBack();
+
+            return response()->json([
+                'status' => false,
+                'message' => $th->getMessage()
+            ], 500);
+        }
+    }
+
+    public function skill_analytic(Request $request)
+    {
+        $count_sector = SkillAreaSector::count();
+        $count_qualification = SkillAreaQualification::count();
+        $count_nsq_lvl = SkillAreaQualification::selectRaw('SUM(JSON_LENGTH(levels)) as total_levels')->value('total_levels');
+
+        $data = [
+            'total_sector' => $count_sector,
+            'total_qualification' => $count_qualification,
+            'total_nsq_lvl' => $count_nsq_lvl,
+        ];
+
+
+        return response()->json(['data' => $data, 'message' => 'skill area analytic'], 200);
+    }
 }

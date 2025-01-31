@@ -32,7 +32,6 @@
                 type="text"
                 class="form-control"
                 v-model="newQualification"
-                required
               />
               <div class="input-group-append">
                 <button
@@ -81,9 +80,15 @@
                           </span>
                         </span>
                       </span>
-                      <span v-else class="badge badge-info"
-                        >No Level Attached</span
-                      >
+                      <div v-else class="alert alert-info text-center">
+                        <span class="d-block">No Level Attached</span>
+                        <span
+                          class="text-success"
+                          style="cursor: pointer"
+                          @click.prevent="setCurrent(qua, index)"
+                          >Set Level</span
+                        >
+                      </div>
                     </td>
                     <td>
                       <div class="btn-actions-pane-right actions-icon-btn">
@@ -103,7 +108,7 @@
                               @click.prevent="setCurrent(qua, index)"
                             >
                               <i class="dropdown-icon lnr-inbox"></i>
-                              <span>set levels</span>
+                              <span>Set Level</span>
                             </button>
                           </div>
                           <div>
@@ -188,6 +193,7 @@
           }
         "
         :selected="selected"
+        :edit="false"
       />
     </b-modal>
   </div>
@@ -245,25 +251,6 @@ export default {
     };
   },
   methods: {
-    createGuardian() {
-      this.loading = true;
-      let url = this.route("core.users.parents.add_guardian");
-
-      axios
-        .post(url, form_data)
-        .then((res) => {
-          this.closeMe();
-          toastr.success(res.data.messsage);
-          this.$emit("skill_created");
-        })
-        .catch((err) => {
-          toastr.error("Unable to create...");
-        })
-        .finally(() => {
-          this.loading = false;
-        });
-    },
-
     setCurrent(qua, index) {
       this.selected = index;
       this.selectedQuali = qua;
@@ -300,7 +287,9 @@ export default {
       axios
         .post(route("ogsq.skill_area.create_skill_area"), data)
         .then((res) => {
-          console.log(res.data, 5555);
+          this.$emit("dcreate");
+          toastr.success("Skill Area added successfully");
+          this.closeMe();
         })
         .catch((err) => {
           this.$swal("Error", err.response.data.message, "error");

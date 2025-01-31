@@ -7,7 +7,7 @@
     ></page-title>
     <div class="row">
       <div class="col-md-4">
-        <div class="card mb-3 widget-chart widget-chart2 text-left">
+        <div class="card mb-3 widget-chart widget-chart2 text-center">
           <div class="widget-chart-content">
             <div class="widget-chart-flex">
               <div class="widget-title text-center">
@@ -21,7 +21,7 @@
                   <span
                     class="ml-3 text-right text-danger"
                     style="font-weight: 500; font-size: 12px"
-                    >{{ guardians_analytics.male }}</span
+                    >{{ skillQualificationAnalytic?.total_sector }}</span
                   ></span
                 >
               </div>
@@ -44,7 +44,7 @@
                   <span
                     class="ml-3 text-center text-danger"
                     style="font-weight: 500; font-size: 12px"
-                    >{{ guardians_analytics.male }}</span
+                    >{{ skillQualificationAnalytic.total_qualification }}</span
                   ></span
                 >
               </div>
@@ -67,7 +67,7 @@
                   <span
                     class="ml-3 text-right text-danger"
                     style="font-weight: 500; font-size: 12px"
-                    >{{ guardians_analytics.male }}</span
+                    >{{ skillQualificationAnalytic.total_nsq_lvl || 0 }}</span
                   ></span
                 >
               </div>
@@ -164,18 +164,7 @@
                                   "
                                 >
                                   <i class="dropdown-icon lnr-inbox"></i>
-                                  <span>Edit</span>
-                                </button>
-                              </div>
-                              <div>
-                                <button
-                                  type="button"
-                                  tabindex="0"
-                                  class="dropdown-item"
-                                  @click="$bvModal.show('attach-')"
-                                >
-                                  <i class="dropdown-icon lnr-inbox"></i>
-                                  <span>View Qualification</span>
+                                  <span>Edit/View Qua.</span>
                                 </button>
                               </div>
                             </b-dropdown>
@@ -206,15 +195,19 @@
       hide-footer
       title="Add New Skill Area"
     >
-      <Create :my_modal="this.$bvModal" />
+      <Create :my_modal="this.$bvModal" @dcreate="getPaginatedSkillArea()" />
     </b-modal>
     <b-modal
       id="edit-skill_qua"
       size="lg"
       hide-footer
-      title="Edit New Skill Area"
+      title="Edit/View Skill Area"
     >
-      <Edit :my_modal="this.$bvModal" :current="current" />
+      <Edit
+        :my_modal="this.$bvModal"
+        :current="current"
+        @dcreate="getPaginatedSkillArea()"
+      />
     </b-modal>
   </div>
 </template>
@@ -269,7 +262,7 @@ export default {
       current: {},
       loading: false,
 
-      guardians_analytics: {},
+      skillQualificationAnalytic: {},
 
       currentPg: false,
     };
@@ -295,9 +288,11 @@ export default {
 
     getAnalytics(filters = null) {
       axios
-        .post(this.route("core.users.parents.analytics"), { filters: filters })
+        .post(this.route("ogsq.skill_area.skill_analytic"), {
+          filters: filters,
+        })
         .then((res) => {
-          this.guardians_analytics = res.data.data;
+          this.skillQualificationAnalytic = res.data.data;
         })
         .catch((err) => {})
         .finally(() => {
