@@ -18,6 +18,11 @@ class SkillAquisitionController extends Controller
         return Inertia::render('Ogsq/Admin/SkillQualification/Index');
     }
 
+	public function login()
+	{
+		return Inertia::render('Ogsq/OgsqWeb/OgsqAuthentication/Login');
+	}
+
 
     public function create_skill_area(Request $request)
     {
@@ -75,4 +80,5 @@ class SkillAquisitionController extends Controller
             throw $th->getMessage();
         }
     }
+
 }
