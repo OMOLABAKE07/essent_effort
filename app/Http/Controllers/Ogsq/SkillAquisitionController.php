@@ -18,6 +18,34 @@ class SkillAquisitionController extends Controller
         return Inertia::render('Ogsq/Admin/SkillQualification/Index');
     }
 
+	public function login()
+	{
+		return Inertia::render('Ogsq/OgsqWeb/OgsqAuthentication/Login');
+	}
+	public function tsp()
+	{
+		return Inertia::render('Ogsq/OgsqWeb/TSPRegistration/BasicDetails');
+	}
+	public function organizationDetails()
+	{
+		return Inertia::render('Ogsq/OgsqWeb/TSPRegistration/OrganizationDetails');
+	}
+	public function requirements()
+	{
+		return Inertia::render('Ogsq/OgsqWeb/TSPRegistration/Requirements');
+	}
+
+	public function staffing()
+	{
+		return Inertia::render('Ogsq/OgsqWeb/TSPRegistration/Staffing');
+	}
+
+	public function addStaff()
+	{
+		return Inertia::render('Ogsq/OgsqWeb/TSPRegistration/AddStaffModal');
+	}
+
+
 
     public function create_skill_area(Request $request)
     {
