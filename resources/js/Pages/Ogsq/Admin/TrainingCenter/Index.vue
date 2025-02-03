@@ -1,0 +1,235 @@
+<template>
+  <div>
+    <page-title
+      :heading="heading"
+      :subheading="subheading"
+      :icon="icon"
+    ></page-title>
+    <div class="row">
+      <div class="col-md-4">
+        <div class="card mb-3 widget-chart widget-chart2 text-center">
+          <div class="widget-chart-content">
+            <div class="widget-chart-flex">
+              <div class="widget-title text-center">
+                <span class="text-primary">Approved Center</span>
+              </div>
+              <div
+                class="widget-subtitle opacity-7 pl-3"
+                style="border-left: 1px solid black"
+              >
+                <span>
+                  <span
+                    class="ml-3 text-right text-danger"
+                    style="font-weight: 500; font-size: 12px"
+                    >{{ skillQualificationAnalytic?.total_sector || 0 }}</span
+                  ></span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card mb-3 widget-chart widget-chart2 text-left">
+          <div class="widget-chart-content">
+            <div class="widget-chart-flex">
+              <div class="widget-title text-center">
+                <span class="text-primary">Pending Approval</span>
+              </div>
+              <div
+                class="widget-subtitle opacity-7 pr-3"
+                style="border-left: 1px solid black"
+              >
+                <span>
+                  <span
+                    class="ml-3 text-center text-danger"
+                    style="font-weight: 500; font-size: 12px"
+                    >{{
+                      skillQualificationAnalytic?.total_qualification || 0
+                    }}</span
+                  ></span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card mb-3 widget-chart widget-chart2 text-left">
+          <div class="widget-chart-content">
+            <div class="widget-chart-flex">
+              <div class="widget-title text-center">
+                <span class="text-primary">Rejected Applications</span>
+              </div>
+              <div
+                class="widget-subtitle opacity-7 pl-3"
+                style="border-left: 1px solid black"
+              >
+                <span>
+                  <span
+                    class="ml-3 text-right text-danger"
+                    style="font-weight: 500; font-size: 12px"
+                    >{{ skillQualificationAnalytic?.total_nsq_lvl || 0 }}</span
+                  ></span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-12">
+        <div class="pt-4">
+          <tabs
+            :tabs="tabs"
+            :currentTab="currentTab"
+            :wrapper-class="'body-tabs shadow-tabs'"
+            :tab-class="'tab-item'"
+            :tab-active-class="'tab-item-active'"
+            :line-class="'tab-item-line'"
+            @onClick="handleClick"
+          />
+        </div>
+        <div class="col-md-12" v-if="currentTab === 'tab1'">
+          <b-card class="mb-3" no-body>
+            <template v-slot:title
+              >Approved Centers
+              <b-badge href="#" variant="info" id="rolePerm" pill
+                ><i class="fa fa-question" aria-hidden="true"></i></b-badge
+            ></template>
+            <b-popover
+              :target="'approvedCenters'"
+              :placement="'right'"
+              title="Role Perm Help"
+              triggers="hover focus"
+              :content="'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Molestiae, esse. Minima labore doloribus quaerat aspernatur repudiandae quo laudantium veniam aperiam itaque delectus, ipsam excepturi vel saepe earum, voluptates aut error.'"
+            >
+            </b-popover>
+            <div class="row">
+              <div class="col-md-12">
+                <ApprovedIndex />
+              </div>
+            </div>
+          </b-card>
+        </div>
+        <div class="col-md-12" v-if="currentTab === 'tab2'">
+          <b-card class="mb-3" no-body>
+            <template v-slot:title
+              >Pending Applications
+              <b-badge href="#" variant="info" id="manageRolePerm" pill
+                ><i class="fa fa-question" aria-hidden="true"></i></b-badge
+            ></template>
+            <b-popover
+              :target="'manageRolePerm'"
+              :placement="'right'"
+              title="manage pending applications"
+              triggers="hover focus"
+              :content="'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Molestiae, esse. Minima labore doloribus quaerat aspernatur repudiandae quo laudantium veniam aperiam itaque delectus, ipsam excepturi vel saepe earum, voluptates aut error.'"
+            >
+            </b-popover>
+            <div class="row">
+              <div class="col-md-12">
+                <assignRolePerm />
+              </div>
+            </div>
+          </b-card>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+    
+    <script>
+import Main from "@/Layout/Wrappers/baseLayout";
+import PageTitle from "@/Layout/Components/PageTitle";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import Pagination from "@/Layout/Components/Pagination";
+import Tabs from "vue-tabs-with-active-line";
+import Slick from "vue-slick";
+import Trend from "vuetrend";
+import Spinner from "vue-spinkit";
+import ApprovedIndex from "./ApprovedIndex.vue";
+import PendApplication from "./PendApplication.vue";
+
+import VueElementLoading from "vue-element-loading";
+import {
+  faTrashAlt,
+  faCheck,
+  faCalendarAlt,
+  faAngleDown,
+  faAngleUp,
+  faTh,
+  faQrcode,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+
+library.add(
+  faTrashAlt,
+  faCheck,
+  faAngleDown,
+  faAngleUp,
+  faTh,
+  faCalendarAlt,
+  faQrcode
+);
+
+const TABS = [
+  {
+    title: '<i class="badge badge-pill badge-primary">1</i>  Approved Center',
+    value: "tab1",
+    disabled: false,
+  },
+  {
+    title:
+      '<i class="badge badge-pill badge-primary">2</i>  Pending Applications',
+    value: "tab2",
+    disabled: false,
+  },
+];
+
+export default {
+  components: {
+    PageTitle,
+    Pagination,
+    "font-awesome-icon": FontAwesomeIcon,
+    VueElementLoading,
+    Tabs,
+    Slick,
+    trend: Trend,
+    Spinner,
+    ApprovedIndex,
+    PendApplication,
+  },
+  props: ["skillQualificationAnalytic"],
+  data() {
+    return {
+      heading: "Training Center",
+      subheading: "Training Center",
+      icon: "pe-7s-user icon-gradient bg-tempting-azure",
+      current_users: null,
+      skillQualification: { data: [] },
+      filters: {},
+      current: {},
+      loading: false,
+      tabs: TABS,
+      currentTab: "tab1",
+    };
+  },
+  methods: {
+    handleClick(newTab) {
+      var tab = newTab.replace("tab", "");
+      if (tab == "1") {
+        this.currentTab = newTab;
+      }
+      if (tab == "2") {
+        this.currentTab = newTab;
+      }
+    },
+  },
+  computed: {},
+  mounted() {},
+  layout: (h, page) => h(Main, [page]),
+};
+</script>
+    
+    <style></style>
+    
