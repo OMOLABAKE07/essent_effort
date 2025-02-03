@@ -301,13 +301,12 @@ class RegistrationController extends Controller
                 ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
                 ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
                 ->join('classes as cls', 'cls.id', 'cp.classes_id')
-                ->select('registrations.class_school_id', 'cls.name as class_name')
+                ->select('registrations.class_school_id', 'cls.name as class_name', 'cls.division_id')
                 ->where('registrations.user_id', $userIds)
-                ->where('registrations.school_id', $schoolIds)
+                // ->where('registrations.school_id', $schoolIds)
                 ->where('st.session_id', $session->id)
                 ->first();
-
-            if ($registrations) {
+            if ($registrations && $registrations->division_id == 5) {
                 $class = $registrations->class_name ?? null;
                 $reg_count += 1;
             } else {
