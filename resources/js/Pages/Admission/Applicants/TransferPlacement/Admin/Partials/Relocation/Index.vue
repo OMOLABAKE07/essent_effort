@@ -418,12 +418,13 @@
                                   <span>Admit student</span>
                                 </button>
                                 <button type="button" tabindex="0" class="dropdown-item"
-                                  @click="reverseApplicantAdmission(ap.id)" v-if="
-                                    admin_status &&
-                                    $page.props.auth.user.user_type_id == 1 &&
-                                    $page.props.auth.user.ministry_staff
-                                      .staff_type != 'zonal'
-                                  ">
+                                  @click="reverseApplicantAdmission(ap.id)" 
+                                  v-if="
+    (admin_status && ap.status === 'pending') || 
+    (ap.status === 'declined' && 
+      $page.props.auth.user.user_type_id === 1 &&
+      $page.props.auth.user.ministry_staff?.staff_type !== 'zonal')
+  ">
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Reverse Admission</span>
                                 </button>
@@ -490,15 +491,17 @@
                                 </button>
                               </div>
                               <div>
-                                <button type="button" v-if="
-                                    !(
-                                      !admin_status &&
-                                      ap.registration == null &&
-                                      ap.status == 'approved' && ($page.props.auth.user.user_type_id == 1 &&
-                                        $page.props.auth.user.ministry_staff
-                                          .staff_type != 'zonal')
-                                    )
-                                  " tabindex="0" class="dropdown-item" @click="
+                                <button type="button" 
+                                v-if="
+                                  (
+                                    $page.props.auth.user.user_type_id === 3 ||
+                                    ($page.props.auth.user.user_type_id === 1 &&
+                                      $page.props.auth.user.ministry_staff?.staff_type !== 'zonal')
+                                  ) &&
+                                  !admin_status &&
+                                  ap.registration == null &&
+                                  ap.status == 'approved'
+                                " tabindex="0" class="dropdown-item" @click="
                                     current = ap;
                                     $bvModal.show('add-to-class');
                                   ">
