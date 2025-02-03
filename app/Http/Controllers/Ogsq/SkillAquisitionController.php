@@ -18,6 +18,17 @@ class SkillAquisitionController extends Controller
         return Inertia::render('Ogsq/Admin/SkillQualification/Index');
     }
 
+
+	public function home()
+	{
+		return Inertia::render('Ogsq/OgsqWeb/Index');
+	}
+
+	public function about()
+	{
+		return Inertia::render('Ogsq/OgsqWeb/About');
+	}
+
 	public function login()
 	{
 		return Inertia::render('Ogsq/OgsqWeb/OgsqAuthentication/Login');
@@ -43,6 +54,11 @@ class SkillAquisitionController extends Controller
 	public function addStaff()
 	{
 		return Inertia::render('Ogsq/OgsqWeb/TSPRegistration/AddStaffModal');
+	}
+
+	public function resetPassword()
+	{
+		return Inertia::render('Ogsq/OgsqWeb/OgsqAuthentication/Passwords/ResetPassword');
 	}
 
 

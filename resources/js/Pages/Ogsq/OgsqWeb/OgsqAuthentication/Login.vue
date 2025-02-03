@@ -54,7 +54,7 @@
 							<div class="modal-footer clearfix">
 								<div>
 									<inertia-link class="btn-sm btn btn-link"
-										:href="route('ogun_teach.forgot_password')">
+										:href="route('reset_password')">
 										Recover Password
 									</inertia-link>
 								</div>
@@ -117,6 +117,7 @@ export default {
 </script>
 
 <style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Bellefair&family=Kumbh+Sans:wght@100..900&family=League+Spartan:wght@100..900&family=Manrope:wght@200..800&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 .login-container {
 	width: 100%;
 	background-color: #118E34;
