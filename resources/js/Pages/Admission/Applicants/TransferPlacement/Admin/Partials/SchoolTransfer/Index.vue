@@ -777,11 +777,10 @@
                                     tabindex="0"
                                     class="dropdown-item"
                                     v-if="
-                                      (admin_status &&
-                                        ap.status == 'pending') ||
-                                      ap.status == 'declined' && ($page.props.auth.user.user_type_id == 1 &&
-                                        $page.props.auth.user.ministry_staff
-                                          .staff_type != 'zonal')
+                                      (admin_status && ap.status === 'pending') ||
+                                      (ap.status === 'declined' &&
+                                        $page.props.auth.user.user_type_id === 1 &&
+                                        $page.props.auth.user.ministry_staff?.staff_type !== 'zonal')
                                     "
                                     @click="changeStatus(ap.id, 'declined')"
                                   >
@@ -814,13 +813,14 @@
                                   <button
                                     type="button"
                                     v-if="
-                                      !(
-                                        !admin_status &&
-                                        ap.registration == null && $page.props.auth.user.user_type_id !== 3 &&
-                                        ap.status == 'approved' && ($page.props.auth.user.user_type_id == 1 &&
-                                          $page.props.auth.user.ministry_staff
-                                            .staff_type != 'zonal')
-                                      )
+                                      (
+                                        $page.props.auth.user.user_type_id === 3 ||
+                                        ($page.props.auth.user.user_type_id === 1 &&
+                                          $page.props.auth.user.ministry_staff?.staff_type !== 'zonal')
+                                      ) &&
+                                      !admin_status &&
+                                      ap.registration == null &&
+                                      ap.status == 'approved'
                                     "
                                     tabindex="0"
                                     class="dropdown-item"
