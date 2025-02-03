@@ -230,9 +230,8 @@ Route::get('/non_teaching_staff_posting_letter', function () {
 });
 
 Route::prefix('ogsq')->group(function () {
-	Route::get('/', [SkillAquisitionController::class, 'home'])->name('home');
-	Route::get('/log-in', [SkillAquisitionController::class, 'login'])->name('log_in');
-	// Route::get('/landing', [SkillAquisitionController::class, 'index'])->name('home');
+	Route::get('/', [SkillAquisitionController::class, 'login'])->name('log_in');
+	Route::get('/landing', [SkillAquisitionController::class, 'index'])->name('home');
 	Route::get('/about', [SkillAquisitionController::class, 'about'])->name('about');
 	Route::get('/tsp', [SkillAquisitionController::class, 'tsp'])->name('tsp');
 
