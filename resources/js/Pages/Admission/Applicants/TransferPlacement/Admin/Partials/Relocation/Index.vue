@@ -329,11 +329,11 @@
                             Approved :
                             <span>
                               {{
-                                ap?.approved_by
-                                  ? JSON.parse(ap?.approved_by)?.fname +
-                                  " " +
-                                  JSON.parse(ap?.approved_by)?.lname
-                                  : "Nill"
+                              ap?.approved_by
+                              ? JSON.parse(ap?.approved_by)?.fname +
+                              " " +
+                              JSON.parse(ap?.approved_by)?.lname
+                              : "Nill"
                               }}
                             </span>
                           </span>
@@ -418,12 +418,12 @@
                                   <span>Admit student</span>
                                 </button>
                                 <button type="button" tabindex="0" class="dropdown-item"
-                                  @click="reverseApplicantAdmission(ap.id)" 
-                                  v-if="
+                                  @click="reverseApplicantAdmission(ap.id)" v-if="
     (admin_status && ap.status === 'pending') || 
     (ap.status === 'declined' && 
-      $page.props.auth.user.user_type_id === 1 &&
-      $page.props.auth.user.ministry_staff?.staff_type !== 'zonal')
+    has_permission(
+      'core.admission.transfer_placement.admin.treat'
+    ))
   ">
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Reverse Admission</span>
@@ -435,9 +435,9 @@
                                   <span>Decline</span>
                                 </button>
                                 <button v-if="
-                                    $page.props.auth.user.user_type_id == 1 &&
-                                    $page.props.auth.user.ministry_staff
-                                      .staff_type != 'zonal' &&
+  has_permission(
+    'core.admission.transfer_placement.admin.treat'
+  ) &&
                                     has_permission(
                                       'core.users.students.login_as'
                                     )
@@ -453,9 +453,9 @@
                                     ap.applicants &&
                                     ap.applicants.form_submit_status ==
                                       'completed' &&
-                                      $page.props.auth.user.user_type_id == 1 &&
-                                      $page.props.auth.user.ministry_staff
-                                        .staff_type != 'zonal'
+  has_permission(
+    'core.admission.transfer_placement.admin.treat'
+  )
                                   " class="dropdown-item" :href="
                                     '/admission/transfer_placement/relocation/form/' +
                                     ap.applicants.id
@@ -479,9 +479,9 @@
                                 <button type="button" v-if="
                                     !admin_status &&
                                     ap.registration == null &&
-                                    ap.status == 'approved' && ($page.props.auth.user.user_type_id == 1 &&
-                                      $page.props.auth.user.ministry_staff
-                                        .staff_type != 'zonal')
+  ap.status == 'approved' && (has_permission(
+    'core.admission.transfer_placement.admin.treat'
+  ))
                                   " tabindex="0" class="dropdown-item" @click="
                                     current = ap;
                                     $bvModal.show('add-to-class');
@@ -491,12 +491,12 @@
                                 </button>
                               </div>
                               <div>
-                                <button type="button" 
-                                v-if="
+                                <button type="button" v-if="
                                   (
                                     $page.props.auth.user.user_type_id === 3 ||
-                                    ($page.props.auth.user.user_type_id === 1 &&
-                                      $page.props.auth.user.ministry_staff?.staff_type !== 'zonal')
+    (has_permission(
+      'core.admission.transfer_placement.admin.treat'
+    ))
                                   ) &&
                                   !admin_status &&
                                   ap.registration == null &&
@@ -510,9 +510,9 @@
                                 </button>
                               </div>
                               <div>
-                                <button type="button"
-                                  v-if="!ap.registration && $page.props.auth.user.user_type_id != 3 && $page.props.auth.user.user_type_id == 1 && $page.props.auth.user.ministry_staff.staff_type != 'zonal'"
-                                  tabindex="0" class="dropdown-item" @click="
+                                <button type="button" v-if="!ap.registration && $page.props.auth.user.user_type_id != 3 && has_permission(
+                                    'core.admission.transfer_placement.admin.treat'
+                                  )" tabindex="0" class="dropdown-item" @click="
                                     setCurrentStudent(ap);
                                     $bvModal.show('change-addmission');
                                   ">
@@ -634,6 +634,20 @@
                                 ? "Ministry Approved"
                                 : ap.status
                                 }}
+                              </span>
+                              <br />
+                              <br />
+                              <span class="text-dark d-block">
+                                Approved :
+                                <span>
+                                  {{
+                                    ap?.approved_by
+                                      ? JSON.parse(ap?.approved_by)?.fname +
+                                      " " +
+                                      JSON.parse(ap?.approved_by)?.lname
+                                      : "Nill"
+                                  }}
+                                </span>
                               </span>
                             </td>
                             <td>
