@@ -1,10 +1,14 @@
 <template>
   <transition name="fade" mode="out-in">
     <div>
-      <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
+      <page-title
+        :heading="heading"
+        :subheading="subheading"
+        :icon="icon"
+      ></page-title>
 
-       <div class="pt-4">
-          <tabs
+      <div class="pt-4">
+        <tabs
           :tabs="tabs"
           :currentTab="currentTab"
           :wrapper-class="'body-tabs shadow-tabs'"
@@ -15,46 +19,57 @@
         />
       </div>
 
-  <div class="col-md-12" v-if="currentTab === 'tab1'">
-      <b-card class="mb-3" no-body>          
-          <template v-slot:title>Roles & Permission <b-badge href="#" variant="info" id="rolePerm" pill><i class="fa fa-question" aria-hidden="true"></i></b-badge></template>
-            <b-popover :target="'rolePerm'"
-                      :placement="'right'"
-                      title="Role Perm Help"
-                      triggers="hover focus"
-                      :content="'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Molestiae, esse. Minima labore doloribus quaerat aspernatur repudiandae quo laudantium veniam aperiam itaque delectus, ipsam excepturi vel saepe earum, voluptates aut error.'">
-            </b-popover>
-            <div class="row">
-                <div class="col-md-12">
-                  <rolesPermission />
-                </div>
+      <div class="col-md-12" v-if="currentTab === 'tab1'">
+        <b-card class="mb-3" no-body>
+          <template v-slot:title
+            >Roles & Permission
+            <b-badge href="#" variant="info" id="rolePerm" pill
+              ><i class="fa fa-question" aria-hidden="true"></i></b-badge
+          ></template>
+          <b-popover
+            :target="'rolePerm'"
+            :placement="'right'"
+            title="Role Perm Help"
+            triggers="hover focus"
+            :content="'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Molestiae, esse. Minima labore doloribus quaerat aspernatur repudiandae quo laudantium veniam aperiam itaque delectus, ipsam excepturi vel saepe earum, voluptates aut error.'"
+          >
+          </b-popover>
+          <div class="row">
+            <div class="col-md-12">
+              <rolesPermission />
             </div>
-      </b-card>
-  </div>
-  <div class="col-md-12" v-if="currentTab === 'tab2'">
-     <b-card class="mb-3" no-body>  
-      <template v-slot:title>Manage User Permission/Role <b-badge href="#" variant="info" id="manageRolePerm" pill><i class="fa fa-question" aria-hidden="true"></i></b-badge></template>
-        <b-popover :target="'manageRolePerm'"
-                  :placement="'right'"
-                  title="Manage Role Permission"
-                  triggers="hover focus"
-                  :content="'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Molestiae, esse. Minima labore doloribus quaerat aspernatur repudiandae quo laudantium veniam aperiam itaque delectus, ipsam excepturi vel saepe earum, voluptates aut error.'">
-        </b-popover>
-        <div class="row">
+          </div>
+        </b-card>
+      </div>
+      <div class="col-md-12" v-if="currentTab === 'tab2'">
+        <b-card class="mb-3" no-body>
+          <template v-slot:title
+            >Manage User Permission/Role
+            <b-badge href="#" variant="info" id="manageRolePerm" pill
+              ><i class="fa fa-question" aria-hidden="true"></i></b-badge
+          ></template>
+          <b-popover
+            :target="'manageRolePerm'"
+            :placement="'right'"
+            title="Manage Role Permission"
+            triggers="hover focus"
+            :content="'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Molestiae, esse. Minima labore doloribus quaerat aspernatur repudiandae quo laudantium veniam aperiam itaque delectus, ipsam excepturi vel saepe earum, voluptates aut error.'"
+          >
+          </b-popover>
+          <div class="row">
             <div class="col-md-12">
               <assignRolePerm />
             </div>
-        </div>                
-    </b-card>  
-  </div>      
-           
+          </div>
+        </b-card>
+      </div>
     </div>
   </transition>
 </template>
 
 <script>
-import Main from '@/Layout/Wrappers/baseLayout'
-import PageTitle from '@/Layout/Components/PageTitle'
+import Main from "@/Layout/Wrappers/baseLayout";
+import PageTitle from "@/Layout/Components/PageTitle";
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
 import VueElementLoading from "vue-element-loading";
 import Slick from "vue-slick";
@@ -63,7 +78,7 @@ import Spinner from "vue-spinkit";
 import rolesPermission from "@/Pages/Core/ACL/Roles/Index";
 import assignRolePerm from "@/Pages/Core/ACL/Assignments/Index";
 import Trend from "vuetrend";
-import Tabs from 'vue-tabs-with-active-line';
+import Tabs from "vue-tabs-with-active-line";
 
 import { library } from "@fortawesome/fontawesome-svg-core";
 import {
@@ -77,20 +92,23 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 
 library.add(faTrashAlt, faCheck, faAngleDown, faAngleUp, faTh, faCalendarAlt);
-const TABS = [{
-    title: '<i class="badge badge-pill badge-primary">1</i>  Roles & Permission.',
-    value: 'tab1',
+const TABS = [
+  {
+    title:
+      '<i class="badge badge-pill badge-primary">1</i>  Roles & Permission.',
+    value: "tab1",
     disabled: false,
-  }, {
-    title: '<i class="badge badge-pill badge-primary">2</i>  Manage User Permission/Role.',
-    value: 'tab2',
+  },
+  {
+    title:
+      '<i class="badge badge-pill badge-primary">2</i>  Manage User Permission/Role.',
+    value: "tab2",
     disabled: false,
-  }];
+  },
+];
 
 export default {
-  props: {
-
-  },
+  props: {},
   components: {
     PageTitle,
     VuePerfectScrollbar,
@@ -106,23 +124,22 @@ export default {
   layout: (h, page) => h(Main, [page]),
   data: () => ({
     heading: "Roles & Permission",
-    subheading:
-      "Manage Roles & Permission.",
+    subheading: "Manage Roles & Permission.",
     icon: "pe-7s-lock icon-gradient bg-tempting-azure",
     tabs: TABS,
-    currentTab: 'tab1',
+    currentTab: "tab1",
   }),
 
   methods: {
-      handleClick(newTab) {
-      var tab = newTab.replace('tab', '')
-      if(tab == '1'){
-          this.currentTab = newTab;       
-      }  
-      if(tab == '2'){
-          this.currentTab = newTab; 
-        } 
-      },
+    handleClick(newTab) {
+      var tab = newTab.replace("tab", "");
+      if (tab == "1") {
+        this.currentTab = newTab;
+      }
+      if (tab == "2") {
+        this.currentTab = newTab;
+      }
+    },
   },
 };
 </script>

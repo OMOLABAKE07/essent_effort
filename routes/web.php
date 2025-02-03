@@ -149,6 +149,8 @@ use App\Http\Controllers\WebController;
 use App\Models\SchoolClassQuota;
 use PhpParser\Node\Expr\List_;
 use App\Http\Controllers\LearnersEnrollment\TechnicalScreeningTestController;
+use App\Http\Controllers\Ogsq\SkillAquisitionController;
+use App\Http\Controllers\Ogsq\TrainingCenterController;
 
 // use App\Http\Controllers\GeneralReport\StudentReportController;
 /*
@@ -225,6 +227,21 @@ Route::get('/non_teaching_staff_posting_letter', function () {
     $pdf = PDF::LoadView('non_teaching_staff_posting_letter');
     return $pdf->stream('document.pdf');
     // return view('commission');
+});
+
+Route::prefix('ogsq')->group(function () {
+	Route::get('/', [SkillAquisitionController::class, 'login'])->name('login');
+	Route::get('/landing', [SkillAquisitionController::class, 'index'])->name('home');
+	Route::get('/about', [SkillAquisitionController::class, 'about'])->name('about');
+	Route::get('/tsp', [SkillAquisitionController::class, 'tsp'])->name('tsp');
+
+	Route::get('/registration', [SkillAquisitionController::class, 'registration'])->name('registration');
+	Route::get('/organization-details', [SkillAquisitionController::class, 'organizationDetails'])->name('organization_details');
+	Route::get('/requirements', [SkillAquisitionController::class, 'requirements'])->name('requirements');
+	Route::get('/staffing', [SkillAquisitionController::class, 'staffing'])->name('staffing');
+	Route::get('/add-staff-modal', [SkillAquisitionController::class, 'addStaff'])->name('add_staff_modal');
+
+
 });
 
 Route::get('/states/lgas/{id}', [StatesController::class, 'state_lgas'])->name('lgas');
@@ -3127,6 +3144,22 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::get('/get-centre/{lga_id?}', [OgunTeachController::class, 'getCentre'])->name('get_centre');
             Route::post('/update-centre', [OgunTeachController::class, 'updateCentreQuota'])->name('update_centre_quota');
             Route::post('/check-quota/{centre_id}', [OgunTeachController::class, 'checkQuota'])->name('check_quota');
+        });
+    });
+
+    Route::prefix('ogsq')->name('ogsq.')->group(function () {
+        Route::prefix('skill_area')->name('skill_area.')->group(function () {
+            Route::get('/', [SkillAquisitionController::class, 'index'])->name('index');
+            Route::post('/create_skill_area', [SkillAquisitionController::class, 'create_skill_area'])->name('create_skill_area');
+            Route::post('/fetch_skill_area', [SkillAquisitionController::class, 'fetch_skill_area'])->name('fetch_skill_area');
+            Route::post('/update_skill_area', [SkillAquisitionController::class, 'update_skill_area'])->name('update_skill_area');
+            Route::post('/skill_analytic', [SkillAquisitionController::class, 'skill_analytic'])->name('skill_analytic');
+        });
+
+        Route::prefix('training_center')->name('training_center.')->group(function () {
+            Route::get('/', [TrainingCenterController::class, 'index'])->name('index');
+            Route::post('/create_train_center', [TrainingCenterController::class, 'create_train_center'])->name('create_train_center');
+            Route::post('/fetch_train_center', [TrainingCenterController::class, 'fetch_train_center'])->name('fetch_train_center');
         });
     });
 });
