@@ -1,6 +1,6 @@
 <template>
 	<nav class="navbar navbar-expand-sm navbar-expand-md bg-white">
-		<div class="container">
+		<div class="container-fluid mr-4 ml-5">
 			<inertia-link class="navbar-brand" :href="route('home')">
 				<img src="/assets/images/ogsqimages/ogsq_logo.png" alt="GSQ Logo" height="50">
 			</inertia-link>
@@ -23,7 +23,7 @@
 						<a class="nav-link fw-bold" href="#">Awarding Bodies</a>
 					</li>
 					<li class="nav-item">
-						<inertia-link class="nav-link fw-bold" href="/certification">Certifications</inertia-link>
+						<inertia-link class="nav-link fw-bold" :href="route('certification')">Certifications</inertia-link>
 					</li>
 					<li class="nav-item ms-3">
 						<inertia-link :href="route('log_in')" class="btn btn-success px-4 fw-bold">Login as
@@ -44,7 +44,7 @@ export default {
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Bellefair&family=Kumbh+Sans:wght@100..900&family=League+Spartan:wght@100..900&family=Manrope:wght@200..800&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 .navbar {
-	padding: 1rem 0;
+	padding: 1.6rem 0;
 	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 	position: sticky;
 	top: 0;
@@ -88,8 +88,10 @@ export default {
 
 .nav-link.fw-bold,
 .btn-success.fw-bold {
-	font-weight: bold;
+	font-weight:500;
+	padding: auto !important;
 }
+
 
 @media (max-width: 991px) {
 	.navbar-nav {

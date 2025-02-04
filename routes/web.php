@@ -240,7 +240,8 @@ Route::prefix('ogsq')->group(function () {
 	Route::get('/requirements', [SkillAquisitionController::class, 'requirements'])->name('requirements');
 	Route::get('/staffing', [SkillAquisitionController::class, 'staffing'])->name('staffing');
 	Route::get('/add-staff-modal', [SkillAquisitionController::class, 'addStaff'])->name('add_staff_modal');
-	Route::get('/reset-password', [SkillAquisitionController::class, 'resetPassword'])->name('reset_password');
+	Route::get('/reset-password', [SkillAquisitionController::class, 'resetPassword'])->name('password_reset');
+	Route::get('/certification', [SkillAquisitionController::class, 'certification'])->name('certification');
 
 
 

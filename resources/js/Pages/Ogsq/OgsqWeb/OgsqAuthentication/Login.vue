@@ -54,7 +54,7 @@
 							<div class="modal-footer clearfix">
 								<div>
 									<inertia-link class="btn-sm btn btn-link"
-										:href="route('reset_password')">
+										:href="route('password_reset')">
 										Recover Password
 									</inertia-link>
 								</div>

@@ -29,6 +29,11 @@ class SkillAquisitionController extends Controller
 		return Inertia::render('Ogsq/OgsqWeb/About');
 	}
 
+	public function certification()
+	{
+		return Inertia::render('Ogsq/OgsqWeb/Certification');
+	}
+
 	public function login()
 	{
 		return Inertia::render('Ogsq/OgsqWeb/OgsqAuthentication/Login');
