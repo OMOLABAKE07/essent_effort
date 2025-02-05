@@ -18,11 +18,11 @@
 									<h1 class="brand-text fw-bold">OG<span class="text-warning">SQ</span></h1>
 									<p style="font-size: 15px;">Ogun State Skills Qualification</p>
 								</div>
-								<h5 class="hero-text text-white">
+								<h3 class="hero-text text-white">
 									Empower your career with industry-recognized certifications that validate your
 									skills
 									and competency.
-								</h5>
+								</h3>
 							</div>
 						</div>
 					</div>
@@ -53,7 +53,7 @@
 					</div>
 					<div class="text-center">
 						<CustomButton variant="light" size="lg" label="Learn More" :href="route('about')"
-							class="px-4 mb-4 custom-button" />
+							class="px-4 mb-4 custom-button" style="font-size: 18px;" />
 					</div>
 				</div>
 			</section>
@@ -66,7 +66,7 @@
 							<div class="stat-card p-4">
 								<h1 class="display-3 text-warning mb-3" style="font-weight: bold; ">10,000+</h1>
 								<p class="text-dark fw-semibold text-secondary mb-0"
-									style="font-weight: bold; font-size: 17px; ">Certifications <br> Issued</p>
+									style="font-weight: bold; font-size: 20px; ">Certifications <br> Issued</p>
 							</div>
 						</div>
 
@@ -75,7 +75,7 @@
 							<div class="stat-card p-4">
 								<h1 class="display-3 text-warning mb-3" style="font-weight: bold;">300+</h1>
 								<p class="text-dark fw-semibold text-secondary mb-0"
-									style="font-weight: bold; font-size: 17px;">Accredited Training <br>
+									style="font-weight: bold; font-size: 20px;">Accredited Training <br>
 									Providers
 								</p>
 							</div>
@@ -86,7 +86,7 @@
 							<div class="stat-card p-4">
 								<h1 class="display-3 text-warning mb-3" style="font-weight: bold;">98%</h1>
 								<p class="text-dark fw-semibold text-secondary mb-0"
-									style="font-weight: bold; font-size: 17px;">
+									style="font-weight: bold; font-size: 20px;">
 									Satisfaction Rate from
 									Certified
 									Professionals</p>
@@ -102,7 +102,7 @@
 				<div class="container journey-text">
 					<div class="row align-items-center">
 						<div class="col-lg-7 boosts">
-							<h5 class="text-light mb-3">Start Your NSQ Journey Today</h5>
+							<h5 class="text-light mb-3" style="font-weight: 500;">Start Your NSQ Journey Today</h5>
 							<h2 class="mb-2 boost" style="font-weight: bold; font-size: 30px;">Boost
 								Your Career, Build Confidence, & Demonstrate
 								Competency
@@ -138,9 +138,9 @@
 								</div>
 							</div>
 
-							<p class="mb-3 text-dark" >Take the First Step Today</p>
-							<CustomButton variant=" warning" label="Apply for NSQ Certification" icon="fas fa-arrow-right" to="/apply"
-								class="custom-button" />
+							<p class="mb-3 text-dark" style="font-size:17px;">Take the First Step Today</p>
+							<CustomButton variant="warning" label="Apply for NSQ Certification"
+								icon="fas fa-arrow-right" :href="route('tsp')" class="custom-button" />
 						</div>
 						<div class="col-lg-5 position-relative">
 							<div class="journey">
@@ -176,40 +176,46 @@
 
 						<div class="col-md-7">
 							<div class="content-section ">
-								<p class="mb-1 fw-bold">Training Service Provider</p>
-								<h2 class="mb-3 fw-bold">Become an Accredited Training Provider with Ogun Skills
+								<p class="mb-1" style="font-weight: 500;">Training Service Provider</p>
+								<h2 class="mb-3" style="font-weight: 700;">Become an Accredited Training Provider with
+									Ogun Skills
 									Qualification</h2>
 
-								<p class="mb-4 fw-medium">As an NSQ Training Provider, you gain access to:</p>
+								<p class="mb-4" style="font-weight: 400;">As an NSQ Training Provider, you gain access
+									to:</p>
 
 								<div class="benefits-list">
 									<div class="benefit-item d-flex align-items-center mb-3">
 										<i class="fas fa-check-circle text-success mx-2" style="font-size: 1.5rem;"></i>
-										<p class="mb-0">Recognition and Credibility: Your institution will be accredited
+										<p class="mb-0" style="font-size: 17px;">Recognition and Credibility: Your
+											institution will be accredited
 											by nationally recognised awarding bodies, boosting your credibility in the
 											industry.</p>
 									</div>
 
 									<div class="benefit-item d-flex align-items-center mb-3">
 										<i class="fas fa-check-circle text-success mx-2" style="font-size: 1.5rem;"></i>
-										<p class="mb-0">Expand Impact: Deliver NSQs that help individuals gain the
+										<p class="mb-0" style="font-size: 17px;">Expand Impact: Deliver NSQs that help
+											individuals gain the
 											skills needed for career advancement.</p>
 									</div>
 
 									<div class="benefit-item d-flex align-items-center mb-3">
 										<i class="fas fa-check-circle text-success mx-2" style="font-size: 1.5rem;"></i>
-										<p class="mb-0">Support Workforce Development: Contribute to creating a skilled
+										<p class="mb-0" style="font-size: 17px;">Support Workforce Development:
+											Contribute to creating a skilled
 											workforce in line with national and international standards.</p>
 									</div>
 
 									<div class="benefit-item d-flex align-items-center  mb-4">
 										<i class="fas fa-check-circle text-success mx-2" style="font-size: 1.5rem;"></i>
-										<p class="mb-0">Access to Resources: Benefit from robust frameworks, tools, and
+										<p class="mb-0" style="font-size: 17px;">Access to Resources: Benefit from
+											robust frameworks, tools, and
 											support systems to deliver high-quality training.</p>
 									</div>
 								</div>
 								<CustomButton variant="success" label="Register as TSP" icon="fas fa-arrow-right"
-									:href="route('registration')" class="pe-5 custom-button" />
+									:href="route('registration')" class="pe-5 custom-button" style="font-size: 17px;" />
 							</div>
 						</div>
 					</div>
@@ -222,7 +228,7 @@
 
 
 				<div class="container my-5">
-					<h2 class="mb-5 text-center fw-bold">What People are Saying......</h2>
+					<h1 class="mb-5 text-center fw-bold">What People are Saying......</h1>
 
 					<div class="row g-3 justify-content-center">
 						<!-- First Testimonial -->
@@ -238,8 +244,8 @@
 										<img src="/assets/images/ogsqimages/woman.png" alt="Mary A."
 											class="rounded-circle me-3" />
 										<div class="testimonial-author-info">
-											<h5 class="mb-0 fw-bold">Mary A.</h5>
-											<p class="mb-0 text-muted">Skilled Artisan</p>
+											<h5 class="mb-0 mx-2" style="font-weight: 700;">Mary A.</h5>
+											<p class="mb-0 text-muted mx-2">Skilled Artisan</p>
 										</div>
 									</div>
 								</div>
@@ -259,8 +265,8 @@
 										<img src="/assets/images/ogsqimages/woman.png" alt="Mary A."
 											class="rounded-circle me-3" />
 										<div class="testimonial-author-info">
-											<h5 class="mb-0 fw-bold">Adebayo O.</h5>
-											<p class="mb-0 text-muted">Certified Professional</p>
+											<h5 class="mb-0 mx-2" style="font-weight: 700;">Adebayo O.</h5>
+											<p class="mb-0 text-muted mx-2">Certified Professional</p>
 										</div>
 									</div>
 								</div>
@@ -280,8 +286,8 @@
 										<img src="/assets/images/ogsqimages/woman.png" alt="Mary A."
 											class="rounded-circle me-3" />
 										<div class="testimonial-author-info">
-											<h5 class="mb-0 fw-bold">Mary A.</h5>
-											<p class="mb-0 text-muted">Skilled Artisan</p>
+											<h5 class="mb-0 mx-2" style="font-weight: 700;">Mary A.</h5>
+											<p class="mb-0 text-muted mx-2">Skilled Artisan</p>
 										</div>
 									</div>
 								</div>
@@ -426,7 +432,7 @@ html {
 }
 
 .feature-card>p {
-    font-size: 18px;
+    font-size: 20px;
     line-height: 1.2;
     font-weight: 500;
     text-align: left;

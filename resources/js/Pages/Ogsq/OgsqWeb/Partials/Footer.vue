@@ -6,7 +6,7 @@
 				<div class="col-md-8">
 					<div class="align-items-center mb-3">
 						<img src="/assets/images/ogsqimages/ogsq_logo.png" alt="GSQ Logo" height="60" class="me-3">
-						<div class="mt-2">
+						<div class="mt-2" style="font-weight: 700;">
 							<h5 class="mb-1 text-dark">Ogun State Skills Qualification</h5>
 							<p class="mb-0 text-dark">Equipping you with Skills for the Future</p>
 						</div>
@@ -17,17 +17,19 @@
 				<div class="col-md-4 ">
 					<div class="address-block">
 						<h5 class="fw-bold">Address</h5>
-						<p class="mb-1 fw-bold">Ministry of Education, Science and Technology,</p>
-						<p class="mb-2 fw-bold">Governor's Office, Oke Mosan, Abeokuta.</p>
-						<a class="text-success text-decoration-none">
+						<p class="mb-1" style="font-weight: 600; font-size: 15px;">Ministry of Education, Science and
+							Technology,</p>
+						<p class="mb-2" style="font-weight: 600; font-size: 16px;">Governor's Office, Oke Mosan,
+							Abeokuta.</p>
+						<a class="text-success text-decoration-none" style="font-weight: 500; font-size: 14px;">
 							moest@ogunstate.gov.ng
 						</a>
 					</div>
 					<div class="powered-by mt-3">
 						<div class="d-flex align-items-center justify-content">
-							<span class="me-2 fw-bold text-dark">Powered by</span>
-							<img src="/assets/images/ogsqimages/Ogun_1.png" alt="GSERA Logo" width="2">
-							<h1 class="ms-1 fw-bold sera">GSERA</h1>
+							<span class="me-2 text-dark" style="font-weight: 700;">Powered by</span>
+							<img src=" /assets/images/ogsqimages/Ogun_1.png" alt="GSERA Logo" width="2">
+							<h1 class="ms-1 sera" style="font-weight: 700;">GSERA</h1>
 
 						</div>
 
@@ -59,7 +61,7 @@ export default {
 }
 
 .sera {
-	font-size: 30px;
+	font-size: 42px;
 }
 
 .address-block {

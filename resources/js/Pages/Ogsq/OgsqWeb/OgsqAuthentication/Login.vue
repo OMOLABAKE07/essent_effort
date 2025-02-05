@@ -3,18 +3,18 @@
 		<!-- Add the Nav component here -->
 		<Nav />
 		<div class="login-container">
-			<div class="row g-0">
+			<div class="row g-0 ">
 				<!-- Left side with image and overlay -->
 				<div class="col-lg-6 d-lg-block position-relative">
 					<div>
 						<img src="/assets/images/ogsqimages/tailor.png" alt="Tailor at work"
-							class="img-fluid h-100 w-100 object-fit-cover" />
+							class="img-fluid  object-fit-cover" />
 					</div>
 				</div>
 
 				<!-- Right side with login form -->
 				<div class="col-lg-6">
-					<div class="login-form-container p-4 p-lg-5">
+					<div class="login-form-container p-4 p-lg-5 mx-5 my-5">
 						<div class="text-center">
 							<img src="/assets/images/ogsqimages/ogsq_logo.png" alt="GSQ Logo"
 								class="img-fluid mb-3 logo" />
@@ -25,36 +25,39 @@
 						<form @submit.prevent="submit" class="mt-4">
 							<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 
-							<b-form-group id="authEmailInputGroup" label-for="authEmailInput" label="Email">
+							<b-form-group id="authEmailInputGroup" label-for="authEmailInput" label="Email"
+								style="font-size: 16px;">
 								<b-form-input id="authEmailInput" type="text" v-model="form.email" required
 									placeholder="enter your email"
 									:state="errors.email && errors.email.length > 0 ? false : null"
-									aria-describedby="authEmailInputFeedback"></b-form-input>
+									aria-describedby="authEmailInputFeedback" style="font-size: 17px;"></b-form-input>
 								<b-form-invalid-feedback id="authEmailInputFeedback">
 									{{ errors.email }}
 								</b-form-invalid-feedback>
 							</b-form-group>
 
 							<!-- Password Input -->
-							<b-form-group id="authPasswordInputGroup" label-for="authPasswordInput" label="Password">
+							<b-form-group id="authPasswordInputGroup" label-for="authPasswordInput" label="Password"
+								style="font-size: 16px;">
 								<b-form-input id="authPasswordInput" type="password" v-model="form.password" required
 									placeholder="Enter password..."
 									:state="errors.password && errors.password.length > 0 ? false : null"
-									aria-describedby="authPasswordInputFeedback"></b-form-input>
+									aria-describedby="authPasswordInputFeedback"
+									style="font-size: 17px;"></b-form-input>
 								<b-form-invalid-feedback id="authPasswordInputFeedback">
 									{{ errors.password }}
 								</b-form-invalid-feedback>
 							</b-form-group>
 							<div class="d-flex justify-content-between align-items-center mb-4">
-								<b-form-checkbox v-model="form.remember" id="keepLoggedIn">
+								<b-form-checkbox v-model="form.remember" id="keepLoggedIn" style="font-size: 15px;">
 									Keep me Logged in
 								</b-form-checkbox>
 							</div>
 
 							<div class="modal-footer clearfix">
 								<div>
-									<inertia-link class="btn-sm btn btn-link"
-										:href="route('password_reset')">
+									<inertia-link class="btn-sm btn btn-link" :href="route('password_reset')"
+										style="font-size: 15px;">
 										Recover Password
 									</inertia-link>
 								</div>
@@ -65,9 +68,10 @@
 						</form>
 
 						<div class="text-center powered-by mt-5">
-							<span class="me-2 text-dark">Powered by</span>
+							<span class="me-2 text-dark" style="font-size: 15px; font-weight: 500;"><i>Powered
+									by</i></span>
 							<img src="/assets/images/ogsqimages/Ogun_1.png" alt="GSERA Logo" height="30">
-							<span class="ms-1 fw-bold fs-6">GSERA</span>
+							<span class="ms-1" style="font-size: 17px; font-weight: 700;">GSERA</span>
 						</div>
 					</div>
 				</div>
@@ -138,8 +142,8 @@ export default {
 }
 
 .form-control {
-	padding: 0.75rem 1rem;
 	border: 1px solid #e2e8f0;
+	padding: 1.3rem 1.3rem !important;
 }
 
 .form-control:focus {
@@ -163,7 +167,7 @@ export default {
 	flex-direction: column;
 	justify-content: center;
 	border: 2px solid #118E34;
-	border-radius: 10px;
+	border-radius: 25px;
 
 }
 

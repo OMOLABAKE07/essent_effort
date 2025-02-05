@@ -9,7 +9,7 @@
 
 						<div class="text-content">
 							<h1 class="ogsq">OG<span>SQ</span></h1>
-							<p class="OGSQ-p">Ogun State Skills Qualification</p>
+							<p class="OGSQ-p" style="font-size: 18px;">Ogun State Skills Qualification</p>
 							<h4 class="sub-ogsq">Empowering Ogun State through Skills and Competence</h4>
 
 						</div>
