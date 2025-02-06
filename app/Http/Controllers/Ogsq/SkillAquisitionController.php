@@ -29,6 +29,12 @@ class SkillAquisitionController extends Controller
 		return Inertia::render('Ogsq/OgsqWeb/About');
 	}
 
+	public function tsp()
+	{
+		return Inertia::render('Ogsq/OgsqWeb/Tsp');
+
+	}
+
 	public function certification()
 	{
 		return Inertia::render('Ogsq/OgsqWeb/Certification');
@@ -38,7 +44,7 @@ class SkillAquisitionController extends Controller
 	{
 		return Inertia::render('Ogsq/OgsqWeb/OgsqAuthentication/Login');
 	}
-	public function tsp()
+	public function registration()
 	{
 		return Inertia::render('Ogsq/OgsqWeb/TSPRegistration/BasicDetails');
 	}

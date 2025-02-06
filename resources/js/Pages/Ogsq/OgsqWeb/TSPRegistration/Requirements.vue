@@ -26,35 +26,56 @@
 							<form @submit.prevent="handleSubmit">
 								<!-- First Equipment Section -->
 								<div class="equipment-section first mb-4">
-									<div class="form-group mb-2">
-										<label>Name of equipment as per Training Guide of the Proposed Trade</label>
-										<input type="text" class="form-control" v-model="formData.equipment1.name"
-											placeholder="" required />
-										<span v-if="errors.equipment1Name" class="error">{{
-											errors.equipment1Name
-										}}</span>
+									<div class="form-group mb-4">
+										<label for="locationowned">Select available Skill area in your Training
+											Centre</label>
+										<div class="">
+											<select class="form-select inpt" v-model="formData.isLocationOwned"
+												required>
+												<option value="" disabled selected>Select Category</option>
+												<option value="owned">Ijebu-Ode</option>
+												<option value="leased">Sagamu</option>
+												<option value="rented">Abeokuta</option>
+											</select>
+											<span v-if="errors.isLocationOwned" class="error">{{ errors.isLocationOwned
+												}}</span>
+										</div>
 									</div>
 
-									<div class="form-group mb-2">
-										<label for="quantity1">Quantity as per the Training Guide </label>
-										<input type="number" class="form-control"
-											v-model.number="formData.equipment1.quantity" placeholder="" required
+									<div class="form-group mb-4">
+										<label for="locationowned">Select available Qualifications</label>
+										<div class="col-md-12">
+											<div class="facility-item">
+												<input type="checkbox" id="generator" v-model="selectedFacilities"
+													value="generator" class="custom-checkbox" />
+												<label for="generator">Front-End</label>
+												<input type="checkbox" id="generator" v-model="selectedFacilities"
+													value="generator" class="custom-checkbox" />
+												<label for="generator">Quality Assurance</label>
+												<input type="checkbox" id="generator" v-model="selectedFacilities"
+													value="generator" class="custom-checkbox" />
+												<label for="generator">Entrepreneurship</label>
+											</div>
+										</div>
+									</div>
+									<div class="form-group mb-4">
+										<label for="quantity2">List the available Equipment for the proposed Trade</label>
+										<input type="text" class="form-control"
+											 placeholder="" required
 											min="1" />
-										<span v-if="errors.equipment1Quantity" class="error">{{
-											errors.equipment1Quantity
-										}}</span>
-									</div>
 
-									<div class="form-group mb-2">
+									</div>
+									<div class="form-group mb-4">
 										<label for="quantity2">Quantity physically available at the training
 											location</label>
 										<input type="number" class="form-control"
-											v-model.number="formData.equipment1.quantity2" placeholder="" required
+											 placeholder="" required
 											min="1" />
-										<span v-if="errors.equipment1Quantity2" class="error">{{
+										<!-- <span v-if="errors.equipment1Quantity2" class="error">{{
 											errors.equipment1Quantity2
-										}}</span>
+											}}</span> -->
 									</div>
+
 								</div>
 
 								<!-- Additonal Equipment Sections -->
@@ -148,7 +169,7 @@
 									information provided above.
 								</li>
 							</ol>
-							<p class="fw-bold warning-text p-0 mt-0">
+							<p class="warning-text p-0 mt-0" style="font-weight: 800;">
 								False or misleading information will lead to disqualification of
 								the Training Provider.
 							</p>
@@ -202,6 +223,7 @@ export default {
 					quantity2: null,  // Changed from 'available' to 'quantity2' for consistency with template
 				},
 			},
+			selectedFacilities: [],
 			errors: {},
 			answer: null,  // Changed to null to ensure it's not an empty string by default
 		};
@@ -234,6 +256,9 @@ export default {
 			if (newVal !== null) {
 				this.clearError("equipment1Quantity2");
 			}
+		},
+		selectedFacilities() {
+			this.validateFacilities();
 		},
 
 		// Watch each additional equipment field
@@ -309,8 +334,23 @@ export default {
 			}
 		},
 
+		validateFacilities() {
+			if (this.selectedFacilities.length === 0) {
+				this.errors.facilities = "At least one facility must be selected.";
+			} else {
+				delete this.errors.facilities;
+			}
+		},
+
 		submitForm() {
-			this.handleSubmit();
+			if (Object.keys(this.errors).length === 0) {
+				const formDataWithFacilities = {
+					...this.formData,
+					facilities: this.selectedFacilities,
+				};
+				this.$emit("step-completed", formDataWithFacilities);
+				this.handleSubmit();
+			}
 		},
 
 		handleSubmit() {
@@ -387,6 +427,50 @@ export default {
 * {
 	font-family: "Poppins", sans-serif;
 }
+.facility-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0.75rem 1rem;
+	border-radius: 4px;
+}
+
+.custom-checkbox {
+	width: 29px;
+	height: 29px;
+	border: 3px solid #393939;
+	border-radius: 4px;
+	cursor: pointer;
+	margin-left: 1rem;
+	position: relative;
+	appearance: none;
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	background-color: transparent;
+}
+
+.custom-checkbox:checked {
+	background-color: #0e640e;
+	border-color: #393939;
+}
+
+.custom-checkbox:checked::after {
+	content: "\2713";
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	color: white;
+	font-size: 20px;
+}
+
+/* Ensure consistent sizing across browsers */
+input[type="checkbox"].custom-checkbox {
+	min-width: 29px;
+	min-height: 29px;
+	max-width: 29px;
+	max-height: 29px;
+}
 
 .registration-step-three {
 	display: flex;
@@ -439,6 +523,17 @@ export default {
 .form-group {
 	height: auto;
 	margin: 0;
+	width: 100%;
+
+}
+.inpt,
+.form-select {
+	padding: 0.75rem;
+	border: 1px solid #393939;
+	border-radius: 4px;
+	background-color: #edf0f9;
+	height: 45px;
+	width: 100%;
 }
 
 .form-group,
@@ -483,6 +578,8 @@ input:focus {
 	border: 1px solid #393939;
 	border-radius: 4px;
 	background-color: #edf0f9;
+	height: 45px;
+	width: 100%;
 }
 
 .error {
@@ -741,6 +838,7 @@ li {
 		margin-bottom: 1rem !important;
 		padding: 0;
 	}
+
 
 	.info-title {
 		padding: 0 1rem;

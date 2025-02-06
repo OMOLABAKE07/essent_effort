@@ -19,22 +19,32 @@
 			</section>
 
 			<div class="row d-flex justify-content-center mt-5">
+				<div class="who col-12 mb-1">
+					<h1 style="font-size: 35px; font-weight: 700;">Who We Are</h1>
+				</div>
 				<div class="col-md-6 first-box">
 					<div class="text-white box1">
 						<p>
-							OGSQ is a localized implementation of the Nigerian Skills Qualifications Framework (NSQF).
-							It provides a structured pathway for individuals to acquire, demonstrate, and certify their
-							competencies in various industries.
+							OGSQ is an Awarding body of the Nigerian Skills Qualification (NSQ), dedicated to promoting
+							excellence in technical and vocational education, and certifying industry-relevant skills
+							that empower individuals, strengthen the workforce, and drive economic growth.
 						</p>
 					</div>
 				</div>
 				<div class="col-md-5">
 					<div class="box2" style="margin-left: 20px;">
 						<p>
-							Whether skills are learned formally, informally, or on-the-job, OSQ ensures they are
-							recognized and certified through National Occupational Standards (NOS).
+							At OGSQ, We develop and accredit qualifications, ensuring they meet industry standards.
+							While not a training provider, we design assessment and quality assurance systems and
+							oversee NSQ-certified training providers and assessment centers.
 						</p>
 					</div>
+				</div>
+				<div class="who-text col-12 mb-1">
+					<p style="font-size: 25px; text-align: left; font-weight: 600;">As an NSQ Awarding Body, we work closely with sector
+						bodies, training organizations, and regulatory authorities to maintain the highest quality
+						standards in vocational and technical training across Ogun State and beyond.
+					</p>
 				</div>
 			</div>
 
@@ -42,7 +52,7 @@
 			<div class="container-fluid big-box">
 				<!-- <div class="container box3 "> -->
 				<div class="key-obj container-fluid ">
-					<h1 class="koo-OSQ">Key Objectives of OSQ</h1>
+					<h1 class="koo-OSQ">Our Role in the NSQ System</h1>
 				</div>
 
 				<!-- Promote Lifelong Learning -->
@@ -50,11 +60,11 @@
 					<h2 class="title">
 						<img src="/assets/images/ogsqimages/ICONKeyObjectives.png" ait="image-icon" width="50px"
 							class="image">
-						Promote Lifelong Learning
+						Accrediting Training Providers
 					</h2>
 					<ul class="foster">
-						<li>Access vocational education and training opportunities.</li>
-						<li> Recognized prior learning, helping individuals build on their skills.</li>
+						<li>We ensure that only qualified institutions deliver NSQ-approved training.</li>
+						<!-- <li> Recognized prior learning, helping individuals build on their skills.</li> -->
 					</ul>
 				</div>
 
@@ -63,11 +73,12 @@
 					<h2 class="title">
 						<img src="/assets/images/ogsqimages/ICONKeyObjectives.png" ait="image-icon" width="50px"
 							class="image">
-						Improve Workforce Competency
+						Developing & Approving Certification
 					</h2>
 					<ul class=" foster ">
-						<li> Address the skills gap between education and industry requirements.</li>
-						<li> Enhance job mobility and career progression through recognized certifications.</li>
+						<li> Our Qualifications are designedbased on Non-Occupational Standards (NOS) to match industry
+							needs</li>
+						<!-- <li> Enhance job mobility and career progression through recognized certifications.</li> -->
 					</ul>
 
 				</div>
@@ -78,52 +89,76 @@
 					<h2 class="title">
 						<img src="/assets/images/ogsqimages/ICONKeyObjectives.png" ait="image-icon" width="50px"
 							class="image">
-						Foster Economic Growth
+						Certifying Learners
 					</h2>
 					<ul class="foster">
-						<li> Equip individuals with skills that meet Ogun State's developmental and industrial needs.
+						<li> We issue recognized NSQ Certificate, enhancing employability and professional growth.
 						</li>
-						<li> Provide industries with a competent, multi-skilled workforce.</li>
+						<!-- <li> Provide industries with a competent, multi-skilled workforce.</li> -->
 					</ul>
 
 					<!-- </div> -->
+				</div>
+
+				<div class=" container-fluid  box4 ">
+					<h2 class="title">
+						<img src="/assets/images/ogsqimages/ICONKeyObjectives.png" ait="image-icon" width="50px"
+							class="image">
+						Ensuring Quality Assurance
+					</h2>
+					<ul class="foster">
+						<li>Through external verification and audits, wemaintain consistency in assessment and
+							certification</li>
+						<!-- <li> Recognized prior learning, helping individuals build on their skills.</li> -->
+					</ul>
 				</div>
 			</div>
 			<!-- Why OSQ Matters Section -->
 			<div class="container-fluid box7 p-5">
 				<h1 class="text-white why">Why OSQ Matters....</h1>
 				<div class="row gx-4">
-					<div class="col-md-4">
+					<div class="col-md-3">
 						<div class="card bg-warning card-height">
 							<div class="card-body">
-								<h2 class="card-title">Individual</h2>
+								<h2 class="card-title">Industry-Driven Qualification</h2>
 								<ul class="employer">
-									<li>Gain recognized certifications that validate your skills.</li>
-									<li>Improve career prospects and achieve personal growth.</li>
-									<li>Re-skill and upskill to meet the demands of an ever-evolving job market.</li>
+									<li>Our NSQs are designed in collaboration with employers to meet real workforce
+										needs.</li>
 								</ul>
 							</div>
 						</div>
 					</div>
-					<div class="col-md-4">
+					<div class="col-md-3">
 						<div class="card bg-warning card-height">
 							<div class="card-body">
-								<h2 class="card-title">Employers</h2>
+								<h2 class="card-title">Pathways for Growth</h2>
 								<ul class="employer">
-									<li>Build a confident and productive workforce.</li>
-									<li>Streamline recruitment with certified, competent professionals.</li>
-									<li>Enhance operational efficiency and workforce motivation.</li>
+									<li>OGSQ-certified qualifications open dooers forcareer progression, lifelong
+										learning, and entrepreneurship.</li>
+
 								</ul>
 							</div>
 						</div>
 					</div>
-					<div class="col-md-4">
+					<div class="col-md-3">
 						<div class="card bg-warning card-height">
 							<div class="card-body">
-								<h2 class="card-title">OGUN STATE</h2>
+								<h2 class="card-title">Quality Assurance</h2>
 								<ul class="employer">
-									<li>Develop a workforce ready to tackle global challenges.</li>
-									<li>Reduce unemployment through skills-driven opportunities.</li>
+									<li>We uphold regorous standards, ensuring that all training and assessment are
+										fair, transparent, and credible</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-3">
+						<div class="card bg-warning card-height">
+							<div class="card-body">
+								<h2 class="card-title">Government Recorgnised Certification</h2>
+								<ul class="employer">
+									<li>Our qualifications are accredited by the National Board for Technical Education
+										(NBTE) and recognized nationwide</li>
+
 								</ul>
 							</div>
 						</div>
@@ -249,7 +284,7 @@ span {
 .box2 {
 	font-size: 28px;
 	font-weight: 500;
-	margin-top: 60px;
+	margin-top: 30px;
 	background-color: #ffe7a2;
 	padding: 30px;
 	text-align: left;
@@ -271,10 +306,10 @@ span {
 	align-items: center;
 	justify-content: center;
 	margin: 10px auto;
-	margin-top: 40px;
+	margin-top: 20px;
 	text-align: center;
 	font-family: 'Open Sans';
-	font-size: 30px;
+	font-size: 35px;
 	font-weight: 700;
 }
 
@@ -292,6 +327,7 @@ span {
 }
 
 .title {
+	font-size: 35px !important;
 	font-weight: 700;
 }
 
@@ -345,7 +381,8 @@ ul li {
 	font-weight: 900;
 	margin-top: 15px;
 	margin-bottom: 18px;
-	font-size: 42px;
+	font-size: 30px;
+	text-transform: none;
 }
 .card {
 	flex: 1;
@@ -371,6 +408,13 @@ ul li {
 
 .employer li {
 	margin-bottom: 15px;
+}
+.who{
+	margin-left: 60px;
+	margin-top: 30px;
+}
+.who-text {
+padding: 80px;
 }
 
 

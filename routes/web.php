@@ -234,6 +234,7 @@ Route::prefix('ogsq')->group(function () {
 	Route::get('/landing', [SkillAquisitionController::class, 'home'])->name('home');
 	Route::get('/about', [SkillAquisitionController::class, 'about'])->name('about');
 	Route::get('/tsp', [SkillAquisitionController::class, 'tsp'])->name('tsp');
+	// Route::get('/register-tsp', [SkillAquisitionController::class, 'registerTsp'])->name('register_tsp');
 
 	Route::get('/registration', [SkillAquisitionController::class, 'registration'])->name('registration');
 	Route::get('/organization-details', [SkillAquisitionController::class, 'organizationDetails'])->name('organization_details');
