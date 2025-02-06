@@ -371,6 +371,20 @@ export default {
             this.clearError("facilities");
           }
           break;
+        case "classroomsAvailable":
+          if (!this.formData.classroomsAvailable) {
+            this.errors.classroomsAvailable = "Please select an option";
+          } else {
+            this.clearError("classroomsAvailable");
+          }
+          break;
+        case "officesAvailable":
+          if (!this.formData.officesAvailable) {
+            this.errors.officesAvailable = "Please select an option";
+          } else {
+            this.clearError("officesAvailable");
+          }
+          break;
       }
       this.scrollToFirstError();
     },
@@ -387,6 +401,9 @@ export default {
 
       this.validateField("trainingCenter");
       this.validateField("isLocationOwned");
+      this.validateField("facilities");
+      this.validateField("officesAvailable");
+      this.validateField("classroomsAvailable");
 
       if (Object.keys(this.errors).length > 0) {
         this.scrollToFirstError();
@@ -398,6 +415,8 @@ export default {
           ...this.formData,
           facilities: this.selectedFacilities,
         };
+        // return console.log(formDataWithFacilities, 8484);
+
         this.$emit("step-completed", formDataWithFacilities);
         this.$inertia.visit(route("requirements"));
       }
