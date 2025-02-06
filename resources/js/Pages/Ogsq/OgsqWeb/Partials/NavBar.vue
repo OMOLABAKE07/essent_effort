@@ -9,7 +9,9 @@
 				<span class="navbar-toggler-icon"></span>
 			</button>
 			<div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-				<ul class="navbar-nav align-items-center" style="font-size: 16px;">
+				<ul class="navbar-nav w-100 justify-content-between align-items-center" style="font-size: 16px;">
+					<!-- Add an empty list item as a spacer -->
+					<li class="nav-item spacer"></li>
 					<li class="nav-item">
 						<inertia-link class="nav-link fw-bold" :href="route('home')">Home</inertia-link>
 					</li>
@@ -17,24 +19,24 @@
 						<inertia-link class="nav-link fw-bold" :href="route('about')">About</inertia-link>
 					</li>
 					<li class="nav-item">
-						<inertia-link class="nav-link fw-bold" :href="route('tsp')">TSP</inertia-link>
+						<inertia-link class="nav-link fw-bold" :href="route('tsp')">NSQ Training Centre</inertia-link>
 					</li>
 					<li class="nav-item">
-						<a class="nav-link fw-bold" href="#">Awarding Bodies</a>
+						<a class="nav-link fw-bold" href="#">NSQ Assesment Centres</a>
 					</li>
 					<li class="nav-item">
-						<inertia-link class="nav-link fw-bold" :href="route('certification')">Certifications</inertia-link>
+						<inertia-link class="nav-link fw-bold"
+							:href="route('certification')">Certifications</inertia-link>
 					</li>
-					<li class="nav-item ms-3">
-						<inertia-link :href="route('log_in')" class="btn btn-success px-4 fw-bold">Login as
-							TSP</inertia-link>
+					<li class="nav-item">
+						<inertia-link :href="route('log_in')"
+							class="btn btn-success btn-lg px-4 fw-bold custom-login-btn">Login</inertia-link>
 					</li>
 				</ul>
 			</div>
 		</div>
 	</nav>
 </template>
-
 <script>
 export default {
 	name: 'Navbar'
@@ -88,10 +90,31 @@ export default {
 
 .nav-link.fw-bold,
 .btn-success.fw-bold {
-	font-weight:500;
+	font-weight: 500;
 	padding: auto !important;
 }
 
+.custom-login-btn {
+	font-size: 18px;
+}
+
+/* New styles for centering nav-links */
+@media (min-width: 768px) {
+	.navbar-collapse {
+		flex-grow: 1;
+	}
+
+	.navbar-nav {
+		display: flex;
+		justify-content: center !important;
+		/* Center the nav items */
+	}
+
+	.nav-item {
+		margin: 0 10px;
+		/* Add some margin between items for better spacing */
+	}
+}
 
 @media (max-width: 991px) {
 	.navbar-nav {
