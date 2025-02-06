@@ -18,12 +18,13 @@
 									<h1 class="brand-text fw-bold">OG<span class="text-warning">SQ</span></h1>
 									<p style="font-size: 15px;">Ogun State Skills Qualification</p>
 								</div>
-								<h3 class="hero-text text-white">
-									Empower your career with industry-recognized certifications that validate your
-									skills
-									and competency.
-								</h3>
+
 							</div>
+							<h6 class="hero-text text-white">
+								Empower your career with industry-recognized certifications that validate your
+								skills
+								and competency.
+							</h6>
 						</div>
 					</div>
 					<div class="container mb-4 mt-4">
@@ -402,9 +403,10 @@ html {
 
 .hero-text {
     font-weight: 700;
-    font-size: 20px;
+    font-size: 30px !important;
     line-height: 1.7;
-    width: 100%;
+	text-align: center;
+    /* width: 100%; */
 }
 
 .brand-text {
