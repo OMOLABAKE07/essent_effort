@@ -410,7 +410,7 @@ ul li {
 	margin-bottom: 15px;
 }
 .who{
-	margin-left: 60px;
+	margin-left: 80px;
 	margin-top: 30px;
 }
 .who-text {
