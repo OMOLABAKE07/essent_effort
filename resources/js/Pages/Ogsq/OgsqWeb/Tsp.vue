@@ -22,10 +22,9 @@
 				</div>
 			</div>
 		</section>
-		<section class="keyresponsibility-section py-5">
-			<div class="row container">
-				<div class="col-md-7 responsibility align-items-center">
-					<!-- <h5 class="text-light mb-3" style="font-weight: 500;">Start Your NSQ Journey Today</h5> -->
+		<section class="keyresponsibility-section">
+			<div class="row align-items-center">
+				<!-- <div class="col-md-7 responsibility my-5">
 					<h1 class="mb-4" style="font-weight: bold; font-size: 45px; font-weight: 700;">Key Responsibilities
 						of a
 						Training Service Provider
@@ -68,62 +67,55 @@
 							<p class="mb-0">Ensure compliance with health, safety, and ethical standards</p>
 						</div>
 					</div>
-				</div>
-				<div class="col-md-5">
-					<div class="journey">
-						<img src="/assets/images/ogsqimages/image-01.png" alt="NSQ Certification"
-							class="img-fluid rounded-start-5" style="border-radius: 20px;">
+				</div> -->
+				<div class="col-md-7 responsibility my-5">
+					<h1 class="mb-4" style="font-weight: bold; font-size: 45px; font-weight: 700;">Key Responsibilities
+						of a
+						Training Service Provider
+					</h1>
+					<div class="d-flex">
+						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
+							<i class="fas fa-check-circle text-success mx-3" style="font-size: 18px;"></i>
+							Deliver NSQ training in
+							collaboration with industry partners.
+						</p>
 					</div>
+					<div class="d-flex">
+						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
+							<i class="bi fas fa-check-circle text-success mx-3" style="font-size: 18px;"></i>
+							Maintain high standards of internal and external quality assurance.
+						</p>
+					</div>
+					<div class="d-flex">
+						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
+							<i class="bi fas fa-check-circle text-success mx-3" style="font-size: 18px;"></i>
+							Register and assess
+							candidates using
+							approved methodologies.
+						</p>
+					</div>
+					<div class="d-flex">
+						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
+							<i class="bi fas fa-check-circle text-success mx-3" style="font-size: 18px;"></i>
+							Provide regular
+							updates and data to
+							regulatory bodies.
+						</p>
+					</div>
+					<div class="d-flex">
+						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
+							<i class="bi fas fa-check-circle text-success mx-3" style="font-size: 18px;"></i>
+							Ensure compliance with health, safety, and ethical standards
+						</p>
+					</div>
+				</div>
+				<div class="col-md-5 mx-0 responsibility-image p-5">
+					<img src="/assets/images/ogsqimages/image-01.png" alt="NSQ Certification"
+						class="img-fluid rounded-start-5">
 				</div>
 			</div>
 
 		</section>
-
-
-		<!-- <section class="keyresponsibility-section">
-			<div class="row responsibility align-items-center">
-				<div class="col-md-7 key-text my-5">
-					<h1 class="fw-bold my-3">Key Responsibilities of a Training Service Provider</h1>
-					<div class="d-flex">
-						<div>
-							<i class="bi bi-check-circle-fill text-success me-3 fs-2"></i>
-						</div>
-						<h6 class="fs-3 mb-4">Deliver NSQ training in collaboration with industry partners.</h6>
-					</div>
-					<div class="d-flex">
-						<div>
-							<i class="bi bi-check-circle-fill text-success me-3 fs-2"></i>
-						</div>
-						<h6 class="fs-3  mb-4">Maintain high standards of internal and external quality assurance.
-						</h6>
-					</div>
-					<div class="d-flex">
-						<div>
-							<i class="bi bi-check-circle-fill text-success me-3 fs-2"></i>
-						</div>
-						<h6 class="fs-3  mb-4">Register and assess candidates using approved methodologies.</h6>
-					</div>
-					<div class="d-flex">
-						<div>
-							<i class="bi bi-check-circle-fill text-success me-3 fs-2"></i>
-						</div>
-						<h6 class="fs-3  mb-4">Provide regular updates and data to regulatory bodies.</h6>
-					</div>
-					<div class="d-flex">
-						<div>
-							<i class="bi bi-check-circle-fill text-success me-3 fs-2"></i>
-						</div>
-						<h6 class="fs-3  mb-4">Ensure compliance with health, safety, and ethical standards</h6>
-					</div>
-				</div>
-
-				<div class="col-md-5">
-					<img src="/assets/images/ogsqimages/image-01.png" class="w-100 m-1 rounded-start-5">
-				</div>
-			</div>
-		</section> -->
-
-
 		<section class="criteria">
 			<div class="row align-items-center">
 				<div class="col-md-7 criteria-text my-5">
@@ -183,9 +175,9 @@
 					<a href="#" class="btn btn-lg button fs-3">Register as TSP <i class="bi bi-arrow-right"></i></a>
 				</div>
 
-				<div class="col-md-5 mx-0">
-					<img src="/assets/images/ogsqimages/criteria-img.png" class="w-100 my-5 rounded-start-5 me-0"
-						style="border-radius: 20px;">
+				<div class="col-md-5">
+					<img src="/assets/images/ogsqimages/criteria-img.png"
+						style="border-radius: 20px; padding: 50px !important;">
 				</div>
 			</div>
 		</section>
@@ -405,9 +397,7 @@ body {
 }
 
 .responsibility {
-	width: 90%;
-	margin: 0 auto;
-	gap: 38px;
+	padding-left: 7.5rem;
 }
 
 .keyresponsibility-section {
@@ -430,6 +420,7 @@ body {
 	margin: 0;
 	padding: 0;
 }
+
 
 .criteria .col-md-6:last-child {
 	padding: 0;
