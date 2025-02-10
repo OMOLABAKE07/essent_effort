@@ -3166,6 +3166,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::get('/', [TrainingCenterController::class, 'index'])->name('index');
             Route::post('/create_train_center', [TrainingCenterController::class, 'create_train_center'])->name('create_train_center');
             Route::post('/fetch_train_center', [TrainingCenterController::class, 'fetch_train_center'])->name('fetch_train_center');
+            Route::put('/update-train-center/{id}', [TrainingCenterController::class, 'update_train_center'])->name('update_train_center');
+            Route::put('/process-application/{id}', [TrainingCenterController::class, 'process_application'])->name('process_application');
         });
     });
 });

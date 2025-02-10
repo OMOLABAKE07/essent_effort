@@ -92,7 +92,7 @@
         <div class="col-md-12" v-if="currentTab === 'tab1'">
           <b-card class="mb-3" no-body>
             <template v-slot:title
-              >Approved Centers
+              >Approved/Rejected Centers
               <b-badge href="#" variant="info" id="rolePerm" pill
                 ><i class="fa fa-question" aria-hidden="true"></i></b-badge
             ></template>
@@ -121,14 +121,14 @@
             <b-popover
               :target="'manageRolePerm'"
               :placement="'right'"
-              title="manage pending applications"
+              title="manage pending/withdrawn applications"
               triggers="hover focus"
               :content="'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Molestiae, esse. Minima labore doloribus quaerat aspernatur repudiandae quo laudantium veniam aperiam itaque delectus, ipsam excepturi vel saepe earum, voluptates aut error.'"
             >
             </b-popover>
             <div class="row">
               <div class="col-md-12">
-                <assignRolePerm />
+                <PendApplication />
               </div>
             </div>
           </b-card>
@@ -174,13 +174,14 @@ library.add(
 
 const TABS = [
   {
-    title: '<i class="badge badge-pill badge-primary">1</i>  Approved Center',
+    title:
+      '<i class="badge badge-pill badge-primary">1</i>  Approved / Rejected Center',
     value: "tab1",
     disabled: false,
   },
   {
     title:
-      '<i class="badge badge-pill badge-primary">2</i>  Pending Applications',
+      '<i class="badge badge-pill badge-primary">2</i>  Pending / Withdrawn Applications',
     value: "tab2",
     disabled: false,
   },

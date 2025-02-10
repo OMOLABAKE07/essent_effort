@@ -512,10 +512,6 @@ export default {
   margin: 0.5rem 0 1rem 0;
 }
 
-.facilities-grid {
-  margin-bottom: 0;
-}
-
 .facility-item {
   display: flex;
   align-items: center;

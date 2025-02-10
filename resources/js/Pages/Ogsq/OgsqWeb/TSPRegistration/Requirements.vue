@@ -49,7 +49,7 @@
                           <div class="">
                             <select
                               class="form-select inpt"
-                              v-model="formData.skill_area"
+                              v-model="form.skill_area"
                               @change="
                                 getSkillAreaQualification(formData.skill_area)
                               "
