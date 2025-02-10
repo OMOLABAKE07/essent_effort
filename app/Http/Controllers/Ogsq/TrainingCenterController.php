@@ -62,14 +62,19 @@ class TrainingCenterController extends Controller
                     'quanity_physically_available_at_the_location' => 'required',
                     'organization_agreement_ensure_tools_and_equipment_required' => 'required',
                 ]);
-
-                $insert_equipment = TrainingCenterOrganizationEquipment::create([
-                    'organization_id' => $organization->id,
-                    'equipment_name' => $request->equipment_name,
-                    'quanity_per_training_guide' => $request->quanity_per_training_guide,
-                    'quanity_physically_available_at_the_location'  => $request->quanity_per_training_guide,
-                    'organization_agreement_ensure_tools_and_equipment_required' => $request->organization_agreement_ensure_tools_and_equipment_required
-                ]);
+                $eqp_count =  0;
+                foreach ($equipments as $key => $eqp) {
+                    $insert_equipment = TrainingCenterOrganizationEquipment::create([
+                        'organization_id' => $organization->id,
+                        'skill_area_id' => $eqp->skill_area_id,
+                        'skill_area_qualifications' => $eqp->skill_area_qualifications,
+                        'equipment_list' => $eqp->equipment_list,
+                        'quanity_per_training_guide' => $eqp->quanity_per_training_guide,
+                        'quanity_physically_available_at_the_location'  => $eqp->quanity_per_training_guide,
+                        'organization_agreement_ensure_tools_and_equipment_required' => $eqp->organization_agreement_ensure_tools_and_equipment_required
+                    ]);
+                    $eqp_count++;
+                }
             }
 
             if ($organization) {
