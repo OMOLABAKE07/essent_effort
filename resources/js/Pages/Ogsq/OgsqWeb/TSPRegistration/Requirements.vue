@@ -49,15 +49,19 @@
                           <div class="">
                             <select
                               class="form-select inpt"
-                              v-model="formData.isLocationOwned"
-                              required
+                              v-model="formData.skill_area"
+                              @change="
+                                getSkillAreaQualification(formData.skill_area)
+                              "
                             >
-                              <option value="" disabled selected>
-                                Select Category
+                              <option value="">Select Skill Area</option>
+                              <option
+                                :value="sk.id"
+                                v-for="(sk, i) in skill_area"
+                                :key="i"
+                              >
+                                {{ sk?.sector_name }}
                               </option>
-                              <option value="owned">Ijebu-Ode</option>
-                              <option value="leased">Sagamu</option>
-                              <option value="rented">Abeokuta</option>
                             </select>
                             <span v-if="errors.isLocationOwned" class="error">{{
                               errors.isLocationOwned
@@ -70,33 +74,21 @@
                           <label for="locationowned"
                             >Select available Qualifications</label
                           >
-                          <div class="row">
+                          <div class="row" v-if="qualifications.length > 0">
                             <div class="col-md-12">
-                              <div class="facility-item">
-                                <input
-                                  type="checkbox"
-                                  id="generator"
-                                  v-model="selectedFacilities"
-                                  value="generator"
-                                  class="custom-checkbox"
-                                />
-                                <label for="generator">Front-End</label>
-                                <input
-                                  type="checkbox"
-                                  id="generator"
-                                  v-model="selectedFacilities"
-                                  value="generator"
-                                  class="custom-checkbox"
-                                />
-                                <label for="generator">Quality Assurance</label>
-                                <input
-                                  type="checkbox"
-                                  id="generator"
-                                  v-model="selectedFacilities"
-                                  value="generator"
-                                  class="custom-checkbox"
-                                />
-                                <label for="generator">Entrepreneurship</label>
+                              <div class="d-flex">
+                                <div v-for="(q, i) in qualifications" :key="i">
+                                  <label class="form-check-label" :for="q?.id">
+                                    <input
+                                      type="checkbox"
+                                      class="form-check-input custom-checkbox"
+                                      :id="q?.id"
+                                      v-model="selectedFacilities"
+                                      :value="q?.id"
+                                      checked
+                                    />{{ q?.qualification_name }}
+                                  </label>
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -354,12 +346,14 @@ export default {
         equipment1: {
           name: "",
           quantity: null,
-          quantity2: null, // Changed from 'available' to 'quantity2' for consistency with template
+          quantity2: null,
         },
       },
       selectedFacilities: [],
       errors: {},
-      answer: null, // Changed to null to ensure it's not an empty string by default
+      answer: null,
+      skill_area: {},
+      qualifications: [],
     };
   },
 
@@ -372,6 +366,7 @@ export default {
 
   mounted() {
     window.scrollTo(0, 0);
+    this.fetchSkillArea();
   },
 
   watch: {
@@ -551,6 +546,26 @@ export default {
     handleNavigation(step) {
       this.$emit("navigate", step);
     },
+    fetchSkillArea() {
+      axios
+        .get("/ogsq/fetch_skill_area_web")
+        .then((res) => {
+          this.skill_area = res?.data?.data;
+        })
+        .catch((err) => {})
+        .finally(() => {});
+    },
+    getSkillAreaQualification(skill_area) {
+      axios
+        .get("/ogsq/skill_area_qualification/" + skill_area)
+        .then((res) => {
+          // console.log(res.data, 6464);
+
+          this.qualifications = res?.data?.data;
+        })
+        .catch((err) => {})
+        .finally(() => {});
+    },
   },
 };
 </script>
@@ -560,13 +575,13 @@ export default {
 * {
   font-family: "Poppins", sans-serif;
 }
-.facility-item {
+/* .facility-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 1rem;
   border-radius: 4px;
-}
+} */
 
 .custom-checkbox {
   width: 29px;
