@@ -1,7 +1,7 @@
 <template>
-	<div>
+	<div class="container-fluid">
 		<Nav />
-		<div class="container-fluid">
+		<div>
 			<section class="hero-section">
 				<!-- <div class="container-fluid"> -->
 				<div class="container con-section">
@@ -22,7 +22,7 @@
 				<div class="who col-12 mb-1">
 					<h1 style="font-size: 35px; font-weight: 700;">Who We Are</h1>
 				</div>
-				<div class="col-md-6 first-box">
+				<div class="col-md-6 col-sm-12 first-box">
 					<div class="text-white box1">
 						<p>
 							OGSQ is an Awarding body of the Nigerian Skills Qualification (NSQ), dedicated to promoting
@@ -31,7 +31,7 @@
 						</p>
 					</div>
 				</div>
-				<div class="col-md-5">
+				<div class="col-md-5 col-sm-12">
 					<div class="box2" style="margin-left: 20px;">
 						<p>
 							At OGSQ, We develop and accredit qualifications, ensuring they meet industry standards.
@@ -41,7 +41,8 @@
 					</div>
 				</div>
 				<div class="who-text col-12 mb-1">
-					<p style="font-size: 25px; text-align: left; font-weight: 600;">As an NSQ Awarding Body, we work closely with sector
+					<p style="font-size: 25px; text-align: left; font-weight: 600;">As an NSQ Awarding Body, we work
+						closely with sector
 						bodies, training organizations, and regulatory authorities to maintain the highest quality
 						standards in vocational and technical training across Ogun State and beyond.
 					</p>
@@ -49,14 +50,14 @@
 			</div>
 
 			<!-- Key Objectives Section -->
-			<div class="container-fluid big-box">
+			<div class="big-box">
 				<!-- <div class="container box3 "> -->
 				<div class="key-obj container-fluid ">
 					<h1 class="koo-OSQ">Our Role in the NSQ System</h1>
 				</div>
 
 				<!-- Promote Lifelong Learning -->
-				<div class=" container-fluid  box4 ">
+				<div class=" box4 ">
 					<h2 class="title">
 						<img src="/assets/images/ogsqimages/ICONKeyObjectives.png" ait="image-icon" width="50px"
 							class="image">
@@ -69,7 +70,7 @@
 				</div>
 
 				<!-- Improve Workforce Competency -->
-				<div class=" container-fluid box5 ">
+				<div class="box5 ">
 					<h2 class="title">
 						<img src="/assets/images/ogsqimages/ICONKeyObjectives.png" ait="image-icon" width="50px"
 							class="image">
@@ -85,7 +86,7 @@
 
 				<!-- Foster Economic Growth -->
 
-				<div class=" container-fluid box6">
+				<div class="box6">
 					<h2 class="title">
 						<img src="/assets/images/ogsqimages/ICONKeyObjectives.png" ait="image-icon" width="50px"
 							class="image">
@@ -100,7 +101,7 @@
 					<!-- </div> -->
 				</div>
 
-				<div class=" container-fluid  box4 ">
+				<div class="box4 ">
 					<h2 class="title">
 						<img src="/assets/images/ogsqimages/ICONKeyObjectives.png" ait="image-icon" width="50px"
 							class="image">
@@ -114,10 +115,10 @@
 				</div>
 			</div>
 			<!-- Why OSQ Matters Section -->
-			<div class="container-fluid box7 p-5">
+			<div class="box7 p-5">
 				<h1 class="text-white why">Why OSQ Matters....</h1>
 				<div class="row gx-4">
-					<div class="col-md-3">
+					<div class="col-md-3 col-sm-12">
 						<div class="card bg-warning card-height">
 							<div class="card-body">
 								<h2 class="card-title">Industry-Driven Qualification</h2>
@@ -128,7 +129,7 @@
 							</div>
 						</div>
 					</div>
-					<div class="col-md-3">
+					<div class="col-md-3 col-sm-12">
 						<div class="card bg-warning card-height">
 							<div class="card-body">
 								<h2 class="card-title">Pathways for Growth</h2>
@@ -140,7 +141,7 @@
 							</div>
 						</div>
 					</div>
-					<div class="col-md-3">
+					<div class="col-md-3 col-sm-12">
 						<div class="card bg-warning card-height">
 							<div class="card-body">
 								<h2 class="card-title">Quality Assurance</h2>
@@ -151,7 +152,7 @@
 							</div>
 						</div>
 					</div>
-					<div class="col-md-3">
+					<div class="col-md-3 col-sm-12">
 						<div class="card bg-warning card-height">
 							<div class="card-body">
 								<h2 class="card-title">Government Recorgnised Certification</h2>
@@ -295,7 +296,8 @@ span {
 	background-size: 100% 100%;
 	background-repeat: no-repeat;
 	background-position: center center;
-	padding-bottom: 20px;
+	/* padding-bottom: 20px; */
+	padding: 10px !important;
 }
 
 .key-obj {
@@ -358,6 +360,7 @@ ul li {
 
 .box7 {
 	background-color: #118e34;
+	background-size: cover;
 }
 
 .why {
@@ -443,6 +446,15 @@ padding: 80px;
 
 	}
 
+	.who-text p{
+		/* padding-left: 10px !important; */
+		font-size: 20px !important;
+		text-align: center !important;
+	}
+	.who-text  {
+		padding: 10px !important;
+	}
+
 	.key-obj {
 		width: 98%;
 	}
@@ -456,7 +468,8 @@ padding: 80px;
 	.box4,
 	.box5,
 	.box6 {
-		padding: 20px;
+		padding: 20px !important;
+		margin:30px !important;
 	}
 
 	.box4 .title,
@@ -464,8 +477,8 @@ padding: 80px;
 	.box6 .title {
 		display: flex;
 		align-items: center;
-		font-size: 16px;
-		margin-bottom: 10px;
+		font-size: 20px !important;
+		margin-bottom: 5px !important;
 	}
 
 	.box4 .image,
@@ -479,17 +492,21 @@ padding: 80px;
 	.box5 .foster,
 	.box6 .foster {
 		font-size: 14px;
-		padding-left: 45px;
+		padding:20px !important;
 	}
 
 	.box4,
 	.box5,
 	.box6 {
-		width: 98%;
+		width: 82% !important;
+		padding: 0px !important;
+		font-size: 12px;
 	}
 
 	.box7 {
-		padding: 0px;
+		background-color: #118e34;
+		padding: 0;
+		margin: 0;
 	}
 
 	.foster {
@@ -505,6 +522,7 @@ padding: 80px;
 
 	.hero-section {
 		height: 290px;
+		width: 100%;
 	}
 
 	.ogsq {
@@ -522,14 +540,17 @@ padding: 80px;
 		font-size: 20px;
 		padding: 5px;
 	}
-
+	.card{
+		max-width: 100% !important;
+	}
 	.card-title {
-		font-size: 30px;
+		font-size: 20px !important;
 	}
+	/* .box7>.row {
+		padding: 20px;
 
-	.box7 {
-		padding: 0 !important;
-	}
+	} */
+
 }
 
 @media screen and (min-width: 426px) and (max-width: 768px) {

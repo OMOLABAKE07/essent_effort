@@ -13,18 +13,13 @@
 				<div class="container">
 					<div class="">
 						<div class="row justify-content-center align-items-center">
-							<div class="col-lg-6 p-0 text-center">
+							<div class="col-12 text-center">
 								<div class="hero-title mt-5">
 									<h1 class="brand-text fw-bold">OG<span class="text-warning">SQ</span></h1>
 									<p style="font-size: 15px;">Ogun State Skills Qualification</p>
 								</div>
 
 							</div>
-							<!-- <h6 class="hero-text text-white">
-								Empower your career with industry-recognized certifications that validate your
-								skills
-								and competency.
-							</h6> -->
 						</div>
 						<div class="empower col-md-12">
 							<h6 class="hero-text text-white">
@@ -148,7 +143,7 @@
 
 								<p class="mb-3 text-dark" style="font-size:17px;">Take the First Step Today</p>
 								<CustomButton variant="warning" label="Apply for NSQ Certification"
-									icon="fas fa-arrow-right" :href="route('tsp')" class="custom-button" />
+									icon="fas fa-arrow-right" :href="route('tsp')" class="custom-button sp-button" />
 							</div>
 							<div class="col-md-5 mt-4">
 								<div class="journey">
@@ -225,6 +220,7 @@
 												support systems to deliver high-quality training.</p>
 										</div>
 									</div>
+
 									<CustomButton variant="success" label="Register as TSP" icon="fas fa-arrow-right"
 										:href="route('registration')" class="pe-5 custom-button"
 										style="font-size: 17px;" />
@@ -569,7 +565,7 @@ html {
 
 	.hero-title {
 		width: 300px;
-		margin-left: -70px;
+		margin-left: 20px;
 	}
 
 	.hero-title>p {
@@ -579,10 +575,10 @@ html {
 	}
 
 	.hero-text {
-		font-size: 15px;
+		font-size: 20px !important;
 		text-align: center;
 		width: 300px;
-		margin-left: -70px;
+		margin-left: -47px !important;
 		line-height: 25px;
 	}
 
@@ -612,10 +608,16 @@ html {
 		font-size: 15px;
 	}
 
+	.boost>h2 {
+		font-size: 15px;
+	}
+
 	.boosts>p {
 		font-size: 14px;
 	}
-
+	.boost>p {
+		font-size: 14px;
+	}
 	/* Card and Feature Styles */
 	.card,
 	.stat-card {
@@ -718,8 +720,71 @@ html {
 		padding: 8px 12px !important;
 		background-color: #198754 !important;
 	}
+
+	.sp-button {
+		padding: 8px 12px !important;
+		background-color: #f7b924 !important;
+	}
 }
 
+@media (max-width: 767px) {
+	.hero-title {
+		margin-top: 0;
+	}
+
+	.brand-text {
+		font-size: 40px;
+		/* Reduce size for mobile */
+	}
+
+	.hero-text {
+		font-size: 18px;
+		/* Adjust size for readability on smaller screens */
+		line-height: 1.2;
+	}
+
+	.features {
+		width: 100%;
+	}
+
+	.feature-card {
+		height: auto;
+	}
+
+	.feature-card img {
+		width: 25%;
+		/* Smaller icon for mobile */
+	}
+
+	.feature-card p {
+		font-size: 14px;
+		/* Smaller text for mobile */
+		text-align: center;
+	}
+
+	.journey-section .row {
+		flex-direction: column;
+	}
+
+	.journey>img {
+		position: relative;
+		top: 0;
+		right: 0;
+		width: 100%;
+	}
+
+	.competency-card {
+		position: relative;
+		left: 0;
+		width: 100%;
+		margin-top: 1rem;
+	}
+
+	.custom-button {
+		width: 100%;
+		font-size: 15px !important;
+	}
+}
 @media (min-width: 768px) and (max-width: 991.98px) {
 	.features .col-md-4 {
 		margin-bottom: 16px;
@@ -745,6 +810,23 @@ html {
 		border: 1px solid red;
 		width: 90%;
 		margin: 0 auto;
+	}
+	.feature-card {
+	height: auto;
+	}
+
+	.journey>img {
+	position: relative;
+	top: 0;
+	right: 0;
+	width: 100%;
+	}
+
+	.competency-card {
+	position: relative;
+	left: 0;
+	width: 50%;
+	margin-top: 1rem;
 	}
 }
 </style>
