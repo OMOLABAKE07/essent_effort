@@ -1132,17 +1132,28 @@ class SchoolController extends Controller
     {
         try {
             return DB::transaction(function () use ($request) {
-                $validated = $request->validate([
+                $rules = [
                     'school_name' => 'required',
                     'school_type_id' => 'required',
                     'school_admission_category_id' => 'required',
                     'state_lga_id' => 'required',
                     'is_model' => 'required',
-                    'school_owner_email' => 'required|email|unique:users,email',
-                    'school_owner_phone' => 'required|unique:users,phone',
-                    'school_head_email' => 'required|email|unique:users,email',
-                    'school_head_phone' => 'required|unique:users,phone',
-                ]);
+                ];
+
+                if ($request->school_category == 'uprivate') {
+                    $rules['definedQuota'] = 'required';
+                }
+
+                if (in_array($request->school_category, ['aprivate', 'uprivate'])) {
+                    $rules = array_merge($rules, [
+                        'school_owner_email' => 'required|email|unique:users,email',
+                        'school_owner_phone' => 'required|unique:users,phone',
+                        'school_head_email' => 'required|email|unique:users,email',
+                        'school_head_phone' => 'required|unique:users,phone',
+                    ]);
+                }
+
+                $validated = $request->validate($rules);
 
                 $schoolData = $request->only([
                     'school_name',
@@ -1158,9 +1169,6 @@ class SchoolController extends Controller
                 ]);
 
                 if ($request->school_category == 'uprivate') {
-                    $request->validate([
-                        'definedQuota' => 'required'
-                    ]);
                     $schoolData['school_defined_class_quota'] = json_encode($request->definedQuota);
                 }
 
