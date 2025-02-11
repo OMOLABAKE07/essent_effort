@@ -5,7 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class TrainingCenterOrganizationEquipment extends Model
+class OgsqTrainingCenterTradeSelection extends Model
 {
     use HasFactory;
+
+
+    protected $cast = [
+        'skill_area_qualifications' => 'array',
+    ];
 }
