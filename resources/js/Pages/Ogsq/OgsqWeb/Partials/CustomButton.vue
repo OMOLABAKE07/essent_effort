@@ -1,5 +1,5 @@
 <template>
-	<component :is="linkOrButton" :href="resolvedHref" :class="buttonClasses" @click="handleClick">
+	<component :is="linkOrButton"  :href="href" :class="buttonClasses" @click="handleClick">
 		<slot>{{ label }}</slot>
 		<i v-if="icon" :class="icon" class="ms-2"></i>
 	</component>
@@ -41,6 +41,11 @@ export default {
 			type: String,
 			default: ''
 		},
+		href: {
+			type: String,
+			default: ''
+		},
+
 		// // Renaming 'to' to 'route' for clarity since we're using Inertia
 		// route: {
 		// 	type: [String, Object],
@@ -85,17 +90,7 @@ export default {
 			return baseClasses.filter(cls => cls).join(' ')
 		},
 
-		resolvedHref() {
-			if (this.route) {
-				if (typeof this.route === 'string') {
-					return route(this.route)
-				}
-				if (typeof this.route === 'object' && this.route.name) {
-					return route(this.route.name, this.route.params)
-				}
-			}
-			return '';
-		}
+
 	},
 	methods: {
 		handleClick(event) {

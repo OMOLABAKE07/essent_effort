@@ -9,65 +9,15 @@
 							Become an Accredited Training Provider with Ogun Skills Qualification
 						</h1>
 					</div>
-					<div class="col-12 d-flex justify-content-center">
-						<div class="col-md-4"></div>
-						<div class="col-md-3">
-							<a href="#" class="btn btn-sm button">View TSP</a>
-							<a href="#" class="btn btn-sm button">Apply for TSP</a>
-						</div>
-
-						<div class="col-md-4"></div>
-
+					<div class="col-12 d-flex justify-content-center flex-wrap">
+						<a href="#" class="btn btn-sm button m-1">View TSP</a>
+						<a href="#" class="btn btn-sm button m-1">Apply for TSP</a>
 					</div>
 				</div>
 			</div>
 		</section>
 		<section class="keyresponsibility-section">
 			<div class="row align-items-center">
-				<!-- <div class="col-md-7 responsibility my-5">
-					<h1 class="mb-4" style="font-weight: bold; font-size: 45px; font-weight: 700;">Key Responsibilities
-						of a
-						Training Service Provider
-					</h1>
-
-					<div class="benefits mb-3" style="font-size: 25px; font-weight: 500;">
-						<div class="d-flex align-items-center mb-3">
-							<div class="check-circle mx-3">
-								<i class="fas fa-check-circle text-success  mx-3"
-									style="font-size: 25px; font-weight: 500;"></i>
-							</div>
-							<p class="mb-0">Deliver NSQ training in collaboration with industry partners.</p>
-						</div>
-						<div class="d-flex align-items-center mb-3">
-							<div class="check-circle mx-3">
-								<i class="fas fa-check-circle text-success  mx-3"
-									style="font-size: 25px; font-weight: 500;"></i>
-							</div>
-							<p class="mb-0">Maintain high standards of internal and external quality assurance.</p>
-						</div>
-						<div class="d-flex align-items-center mb-3">
-							<div class="check-circle mx-3">
-								<i class="fas fa-check-circle text-success  mx-3"
-									style="font-size: 25px; font-weight: 500;"></i>
-							</div>
-							<p class="mb-0">Register and assess candidates using approved methodologies.</p>
-						</div>
-						<div class="d-flex align-items-center mb-3">
-							<div class="check-circle mx-3">
-								<i class="fas fa-check-circle text-success  mx-3"
-									style="font-size: 25px; font-weight: 500;"></i>
-							</div>
-							<p class="mb-0">Provide regular updates and data to regulatory bodies.</p>
-						</div>
-						<div class="d-flex align-items-center mb-3">
-							<div class="check-circle mx-3">
-								<i class="fas fa-check-circle text-success  mx-3"
-									style="font-size: 25px; font-weight: 500;"></i>
-							</div>
-							<p class="mb-0">Ensure compliance with health, safety, and ethical standards</p>
-						</div>
-					</div>
-				</div> -->
 				<div class="col-md-7 responsibility my-5">
 					<h1 class="mb-4" style="font-weight: bold; font-size: 45px; font-weight: 700;">Key Responsibilities
 						of a
@@ -185,7 +135,7 @@
 
 		<section class="tables-section">
 			<div class="container py-5">
-				<h1 class="mb-4" style="font-size: 45px; font-weight: 700;">Approved Training Service Providers in the
+				<h1 class="mb-4 approved" style="font-size: 45px; font-weight: 700;">Approved Training Service Providers in the
 					State</h1>
 				<div class="d-flex align-items-center my-5">
 					<div class="custom-filter-btn">
@@ -389,6 +339,7 @@ body {
 	cursor: pointer;
 	text-decoration: none;
 	text-align: center;
+		max-width: 200px !important;
 }
 
 .button:hover {
@@ -590,10 +541,28 @@ body {
 	}
 
 
-		.filter-btn+.dropdown {
-			margin-left: -10px;
-			/* Adjust this value as needed */
-		}
+	.filter-btn+.dropdown {
+		margin-left: -10px;
+		/* Adjust this value as needed */
+	}
+
+	.responsibility {
+		padding-left: 20px !important;
+		font-size: 20px !important;
+	}
+	.responsibility h1 {
+		font-size: 24px !important;
+		padding: 20px !important;
+        /* margin-bottom: 10px !important; */
+	}
+	.responsibility p {
+		font-size: 18px !important;
+		padding: 20px !important;
+		list-style: 12px;
+	}
+	.approved {
+		font-size: 30px !important;
+	}
 }
 
 @media screen and (min-width: 768px) and (max-width: 1024px) {
@@ -697,6 +666,27 @@ body {
 		padding: 12px 20px;
 		font-size: 1rem;
 		text-align: center;
+	}
+	.filter-btn+.dropdown {
+		margin-left: -10px;
+		/* Adjust this value as needed */
+	}
+
+	.responsibility {
+		padding-left: 20px !important;
+		font-size: 20px !important;
+	}
+
+	.responsibility h1 {
+		font-size: 24px !important;
+		padding: 20px !important;
+		/* margin-bottom: 10px !important; */
+	}
+
+	.responsibility p {
+		font-size: 18px !important;
+		padding: 20px !important;
+		list-style: 12px;
 	}
 }
 </style>

@@ -8,6 +8,9 @@ use Inertia\Inertia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Models\OgsqTrainingCenterOrganization;
+use App\Models\OgsqTrainingCenterOrganizationStaff;
+use App\Models\OgsqTrainingCenterTradeSelection;
 use App\Models\SkillAreaQualification;
 use App\Models\SkillAreaSector;
 use App\Models\TrainingCenterOrganization;
@@ -42,7 +45,7 @@ class TrainingCenterController extends Controller
                 'available_office' => 'required',
             ]);
 
-            $organization = TrainingCenterOrganization::create([
+            $organization = OgsqTrainingCenterOrganization::create([
                 'org_name' => $request->org_name,
                 'phone' => $request->phone,
                 'email' => $request->email,
@@ -62,14 +65,19 @@ class TrainingCenterController extends Controller
                     'quanity_physically_available_at_the_location' => 'required',
                     'organization_agreement_ensure_tools_and_equipment_required' => 'required',
                 ]);
-
-                $insert_equipment = TrainingCenterOrganizationEquipment::create([
-                    'organization_id' => $organization->id,
-                    'equipment_name' => $request->equipment_name,
-                    'quanity_per_training_guide' => $request->quanity_per_training_guide,
-                    'quanity_physically_available_at_the_location'  => $request->quanity_per_training_guide,
-                    'organization_agreement_ensure_tools_and_equipment_required' => $request->organization_agreement_ensure_tools_and_equipment_required
-                ]);
+                $eqp_count =  0;
+                foreach ($equipments as $key => $eqp) {
+                    $insert_equipment = OgsqTrainingCenterTradeSelection::create([
+                        'organization_id' => $organization->id,
+                        'skill_area_id' => $eqp->skill_area_id,
+                        'skill_area_qualifications' => $eqp->skill_area_qualifications,
+                        'equipment_list' => $eqp->equipment_list,
+                        'quanity_per_training_guide' => $eqp->quanity_per_training_guide,
+                        'quanity_physically_available_at_the_location'  => $eqp->quanity_per_training_guide,
+                        'organization_agreement_ensure_tools_and_equipment_required' => $eqp->organization_agreement_ensure_tools_and_equipment_required
+                    ]);
+                    $eqp_count++;
+                }
             }
 
             if ($organization) {
@@ -109,7 +117,7 @@ class TrainingCenterController extends Controller
                         'password' => Hash::make('lname'),
                     ]);
 
-                    $staff_record = TrainingCenterOrganizationStaff::create([
+                    $staff_record = OgsqTrainingCenterOrganizationStaff::create([
                         'user_id' => $user->id,
                         'organization_id' => $organization->id,
                         'position' => $staff->position,
@@ -147,7 +155,7 @@ class TrainingCenterController extends Controller
     public function fetch_train_center(Request $request)
     {
         try {
-            $center = TrainingCenterOrganization::with(['skill_area_qualification' => function ($query) {
+            $center = OgsqTrainingCenterOrganization::with(['skill_area_qualification' => function ($query) {
                 $query->orderBy('qualification_name');
             }])->paginate(40);
             return response()->json(['status' => true, 'data' => $center], 200);
