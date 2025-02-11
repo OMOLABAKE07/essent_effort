@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateTrainingCenterOrganizationStaffTable extends Migration
+class CreateOgsqTrainingCenterOrganizationStaffTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,7 +13,7 @@ class CreateTrainingCenterOrganizationStaffTable extends Migration
      */
     public function up()
     {
-        Schema::create('training_center_organization_staff', function (Blueprint $table) {
+        Schema::create('ogsq_training_center_organization_staff', function (Blueprint $table) {
             $table->id();
             $table->uuid('staff_id');
             $table->foreign('staff_id')->references('id')->on('users');
