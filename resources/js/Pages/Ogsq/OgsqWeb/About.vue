@@ -38,7 +38,7 @@
 		</div>
 
 		<div class="text-center mt-4 p-5">
-			<p style="font-size: 24px;">
+			<p style="font-size: 24px;" class="details">
 				As an NSQ Awarding Body, we work closely with sector bodies, training organizations, and
 				regulatory authorities to maintain the highest quality standards in vocational and technical
 				training across Ogun State and beyond.
@@ -530,6 +530,13 @@ ul li {
 	.card {
 	min-height: auto;
 
+	}
+
+	.details {
+		font-size: 14px !important;
+        line-height: 1.5;
+		text-align: left !important;
+		margin-top: auto;
 	}
 }
 
