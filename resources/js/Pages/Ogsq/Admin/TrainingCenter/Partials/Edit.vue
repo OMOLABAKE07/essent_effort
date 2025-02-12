@@ -720,7 +720,8 @@ export default {
 
   mounted() {
     this.getAllLga();
-    let parsed = JSON.parse(this.current.facilities);
+    let parsed = this.current.facilities;
+    // let parsed = JSON.parse(this.current.facilities);
     this.current.selectedFacilities = [...parsed];
 
     this.$nextTick(() => {

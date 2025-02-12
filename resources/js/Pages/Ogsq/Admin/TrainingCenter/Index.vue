@@ -175,13 +175,13 @@ library.add(
 const TABS = [
   {
     title:
-      '<i class="badge badge-pill badge-primary">1</i>  Approved / Rejected Center',
+      '<i class="badge badge-pill badge-primary">1</i>  Approved Applications',
     value: "tab1",
     disabled: false,
   },
   {
     title:
-      '<i class="badge badge-pill badge-primary">2</i>  Pending / Withdrawn Applications',
+      '<i class="badge badge-pill badge-primary">2</i>  Pending Applications',
     value: "tab2",
     disabled: false,
   },

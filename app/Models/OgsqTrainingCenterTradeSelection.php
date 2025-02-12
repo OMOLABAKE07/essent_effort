@@ -12,7 +12,7 @@ class OgsqTrainingCenterTradeSelection extends Model
     use HasFactory;
     protected $table = 'ogsq_training_center_trade_selection';
 
-    protected $cast = [
+    protected $casts = [
         'skill_area_qualifications' => 'array',
     ];
     protected $guarded = [];

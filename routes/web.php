@@ -248,9 +248,12 @@ Route::prefix('ogsq')->group(function () {
     // 
     Route::get('/fetch_skill_area_web', [SkillAquisitionController::class, 'fetch_skill_area_web'])->name('fetch_skill_area_web');
     Route::get('/skill_area_qualification/{skill_area_id}', [SkillAquisitionController::class, 'skill_area_qualification'])->name('skill_area_qualification');
+    Route::post('/create_train_center', [TrainingCenterController::class, 'create_train_center'])->name('create_train_center');
 });
 
 Route::get('/states/lgas/{id}', [StatesController::class, 'state_lgas'])->name('lgas');
+Route::get('/api/state/lgas2', [StatesController::class, 'getMyLga'])->name('get_my_lga2');
+
 
 Route::get('/process_promotion', [HomeController::class, 'process_promotion']);
 
@@ -3164,7 +3167,6 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
         Route::prefix('training_center')->name('training_center.')->group(function () {
             Route::get('/', [TrainingCenterController::class, 'index'])->name('index');
-            Route::post('/create_train_center', [TrainingCenterController::class, 'create_train_center'])->name('create_train_center');
             Route::post('/fetch_train_center', [TrainingCenterController::class, 'fetch_train_center'])->name('fetch_train_center');
             Route::put('/update-train-center/{id}', [TrainingCenterController::class, 'update_train_center'])->name('update_train_center');
             Route::put('/process-application/{id}', [TrainingCenterController::class, 'process_application'])->name('process_application');

@@ -10,13 +10,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class OgsqTrainingCenterOrganization extends Model
 {
     use HasFactory;
-    protected $guarded = [];
     protected $table = 'ogsq_training_center_organizations';
 
 
-    protected $cast = [
+    protected $casts = [
         'facilities' => 'array',
     ];
+
+    protected $guarded = [];
+
     public function coordinator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'coordinator_id', 'id');

@@ -24,6 +24,7 @@ class CreateOgsqTrainingCenterOrganizationsTable extends Migration
             $table->json('facilities')->nullable();
             $table->string('available_classroom')->nullable();
             $table->string('available_office')->nullable();
+            $table->string('organization_agreement');
             $table->uuid('coordinator_id')->nullable();
             $table->foreign('coordinator_id')->references('id')->on('users');
             $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
