@@ -483,6 +483,9 @@ body {
 	.criteria-text h1 {
 		font-size: 24px !important;
 	}
+		.criteria-text h2 {
+			font-size: 18px !important;
+		}
 
 	.keyresponsibility-section img,
 	.criteria img {
@@ -561,7 +564,7 @@ body {
 		list-style: 12px;
 	}
 	.approved {
-		font-size: 30px !important;
+		font-size: 24px !important;
 	}
 }
 

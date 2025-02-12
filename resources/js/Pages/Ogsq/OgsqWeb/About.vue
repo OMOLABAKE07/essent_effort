@@ -113,38 +113,54 @@
 
 		<div class="container-fluid box7 p-5">
 			<h1 class="text-white why">Why OSQ Matters....</h1>
-			<div class="row p-3 gap-3 gap-md-4">
-				<div class="col-md-4 mb-3">
-					<div class="card bg-warning ">
-						<div class="card-body d-flex flex-column">
-							<h2 class="card-title">Individual</h2>
+			<div class="row gx-4">
+				<div class="col-md-3">
+					<div class="card bg-warning card-height">
+						<div class="card-body">
+							<h5 class="card-title">Industry-Driven Qualification</h5>
 							<ul class="employer">
-								<li>Gain recognized certifications that validate for your skills.</li>
-								<li>Improve career prospects and achieve personal growth.</li>
-								<li>Re-skill and upskill to meet the demands of an ever-evolving job market.</li>
+								<li>Our NSQs are designed in collaboration with employers to meet real workforce needs.
+									<br><br>
+								</li>
 							</ul>
 						</div>
 					</div>
 				</div>
-				<div class="col-md-4 mb-3">
-					<div class="card bg-warning ">
-						<div class="card-body d-flex flex-column">
-							<h2 class="card-title">Employers</h2>
+				<div class="col-md-3">
+					<div class="card bg-warning card-height">
+						<div class="card-body">
+							<h5 class="card-title">Pathways for Growth</h5>
 							<ul class="employer">
-								<li>Build a confident and productive workforce.</li>
-								<li>Streamline recruitment with certified, competent professionals.</li>
-								<li>Enhance operational efficiency and workforce motivation.</li>
+								<li>OGSQ-certified qualifications open dooers forcareer progression, lifelong learning,
+									and entrepreneurship.
+									<br><br>
+								</li>
 							</ul>
 						</div>
 					</div>
 				</div>
-				<div class="col-md-4 mb-3">
-					<div class="card bg-warning ">
-						<div class="card-body d-flex flex-column">
-							<h2 class="card-title">Ogun State</h2>
+				<div class="col-md-3">
+					<div class="card bg-warning card-height">
+						<div class="card-body">
+							<h5 class="card-title">Quality Assurance
+							</h5>
 							<ul class="employer">
-								<li>Develop a workforce ready to tackle global challenges.</li>
-								<li>Reduce unemployment through skills-driven opportunities.</li>
+								<li>We uphold regorous standards, ensuring that all training and assessment are fair,
+									transparent, and credible.
+									<br> <br>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="card bg-warning card-height">
+						<div class="card-body">
+							<h5 class="card-title">Government Recorgnised Certification</h5>
+							<ul class="employer">
+								<li>Our qualifications are accredited by the National Board for Technical Education
+									(NBTE) and recognized nationwide
+								</li>
 							</ul>
 						</div>
 					</div>
@@ -258,23 +274,21 @@ span {
 }
 
 .box1 {
-	font-size: 30px;
+	font-size: 23px;
 	font-weight: 500;
 	background-color: #269946;
 	padding: 45px;
 	text-align: left;
 }
 
-.who-we-are {
-
+.who-we-are h1 {
     font-weight: 700;
-
-    /* padding: 45px; */
+    padding: 45px;
     text-align: left;
 }
 
 .box2 {
-	font-size: 28px;
+	font-size: 23px;
 	font-weight: 500;
 	margin-top: 20px;
 	background-color: #ffe7a2;
@@ -392,20 +406,24 @@ ul li {
 }
 
 .card-body {
-	background-color: #ffc727;
+	/* background-color: #ffc727; */
 	padding: 30px;
 }
 
 .card-title {
 	font-family: 'Open Sans', sans-serif;
-	font-weight: 900;
+	font-weight: 700;
 	margin-top: 15px;
 	margin-bottom: 18px;
-	font-size: 42px;
+	font-size: 20px;
+	text-transform: none;
 }
 
-.card {
-	min-height: 280px;
+.card-height {
+	margin: 10px;
+	/* Adds spacing around the cards */
+	padding: 15px;
+	/* Ensures content inside has some space */
 }
 
 .employer {
@@ -453,7 +471,7 @@ ul li {
 
 	.box1,
 	.box2 {
-		font-size: 16px;
+		font-size: 14px;
 		padding: 20px;
 		margin: 10px 0;
 	}
@@ -509,10 +527,10 @@ ul li {
 		font-size: 14px;
 	}
 
-		  .card {
-		  	min-height: auto;
-		  	/* Allows flexible height on smaller screens */
-		  }
+	.card {
+	min-height: auto;
+
+	}
 }
 
 @media (min-width: 768px) and (max-width: 991.98px) {

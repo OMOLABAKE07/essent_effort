@@ -167,7 +167,7 @@ export default {
 	flex-direction: column;
 	justify-content: center;
 	border: 2px solid #118E34;
-	border-radius: 25px;
+	/* border-radius: 25px; */
 
 }
 
@@ -184,12 +184,13 @@ export default {
 
 	.login-form-container {
 		padding: 1rem !important;
+		border-radius: none !important;
 	}
 
 	/* Typography and Text Styles */
 	.login-text {
 		text-align: left;
-		font-size: 20px !important;
+		font-size: 18px !important;
 	}
 
 	.login-form-container h2 {
