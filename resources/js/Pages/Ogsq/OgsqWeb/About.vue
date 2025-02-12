@@ -1,174 +1,157 @@
 <template>
-	<div class="container-fluid">
+	<div>
 		<Nav />
-		<div>
-			<section class="hero-section">
-				<!-- <div class="container-fluid"> -->
-				<div class="container con-section">
-					<div class="hero-content">
-
-						<div class="text-content">
-							<h1 class="ogsq">OG<span>SQ</span></h1>
-							<p class="OGSQ-p" style="font-size: 18px;">Ogun State Skills Qualification</p>
-							<h4 class="sub-ogsq">Empowering Ogun State through Skills and Competence</h4>
-
-						</div>
+		<section class="hero-section">
+			<div class="container con-section">
+				<div class="hero-content">
+					<div class="text-content">
+						<h1 class="ogsq">OG<span>SQ</span></h1>
+						<p class="OGSQ-p">Ogun State Skills Qualification</p>
+						<h4 class="sub-ogsq">Empowering Ogun State through Skills and Competence</h4>
 					</div>
 				</div>
-				<!-- </div> -->
-			</section>
+			</div>
+		</section>
+		<div class="who-we-are mt-3 pl-lg-5">
+			<h1>Who We Are</h1>
+		</div>
 
-			<div class="row d-flex justify-content-center mt-5">
-				<div class="who col-12 mb-1">
-					<h1 style="font-size: 35px; font-weight: 700;">Who We Are</h1>
-				</div>
-				<div class="col-md-6 col-sm-12 first-box">
-					<div class="text-white box1">
-						<p>
-							OGSQ is an Awarding body of the Nigerian Skills Qualification (NSQ), dedicated to promoting
-							excellence in technical and vocational education, and certifying industry-relevant skills
-							that empower individuals, strengthen the workforce, and drive economic growth.
-						</p>
-					</div>
-				</div>
-				<div class="col-md-5 col-sm-12">
-					<div class="box2" style="margin-left: 20px;">
-						<p>
-							At OGSQ, We develop and accredit qualifications, ensuring they meet industry standards.
-							While not a training provider, we design assessment and quality assurance systems and
-							oversee NSQ-certified training providers and assessment centers.
-						</p>
-					</div>
-				</div>
-				<div class="who-text col-12 mb-1">
-					<p style="font-size: 25px; text-align: left; font-weight: 600;">As an NSQ Awarding Body, we work
-						closely with sector
-						bodies, training organizations, and regulatory authorities to maintain the highest quality
-						standards in vocational and technical training across Ogun State and beyond.
+		<div class="row d-flex justify-content-center f-box">
+			<div class="col-md-6 first-box mx-3">
+				<div class="text-white box1">
+					<p>
+						OGSQ is an Awarding body of the Nigerian Skills Qualification (NSQ), dedicated to promoting
+						excellence in technical and vocational education, and certifying industry-relevant skills
+						that empower individuals, strengthen the workforce, and drive economic growth.
 					</p>
 				</div>
 			</div>
-
-			<!-- Key Objectives Section -->
-			<div class="big-box">
-				<!-- <div class="container box3 "> -->
-				<div class="key-obj container-fluid ">
-					<h1 class="koo-OSQ">Our Role in the NSQ System</h1>
+			<div class="col-md-5 mx-3">
+				<div class="box2">
+					<p>
+						At OGSQ, We develop and accredit qualifications, ensuring they meet industry standards.
+						While not a training provider, we design assessment and quality assurance systems and
+						oversee NSQ-certified training providers and assessment centers.
+					</p>
 				</div>
+			</div>
+		</div>
 
-				<!-- Promote Lifelong Learning -->
-				<div class=" box4 ">
-					<h2 class="title">
-						<img src="/assets/images/ogsqimages/ICONKeyObjectives.png" ait="image-icon" width="50px"
-							class="image">
-						Accrediting Training Providers
-					</h2>
+		<div class="text-center mt-4 p-5">
+			<p style="font-size: 24px;">
+				As an NSQ Awarding Body, we work closely with sector bodies, training organizations, and
+				regulatory authorities to maintain the highest quality standards in vocational and technical
+				training across Ogun State and beyond.
+			</p>
+		</div>
+
+
+		<div class="container-fluid big-box">
+			<div class="key-obj container-fluid">
+				<h1 class="koo-OSQ">Key Objectives of OSQ</h1>
+			</div>
+
+			<!-- Promote Lifelong Learning -->
+			<div class="box box4 mb-3">
+				<div class="icon-container">
+					<img src="/assets/images/ogsqimages/ICONKeyObjectives.png" alt="icon">
+				</div>
+				<div class="text-content">
+					<h2 class="title">Accrediting Training Providers</h2>
 					<ul class="foster">
 						<li>We ensure that only qualified institutions deliver NSQ-approved training.</li>
-						<!-- <li> Recognized prior learning, helping individuals build on their skills.</li> -->
-					</ul>
-				</div>
-
-				<!-- Improve Workforce Competency -->
-				<div class="box5 ">
-					<h2 class="title">
-						<img src="/assets/images/ogsqimages/ICONKeyObjectives.png" ait="image-icon" width="50px"
-							class="image">
-						Developing & Approving Certification
-					</h2>
-					<ul class=" foster ">
-						<li> Our Qualifications are designedbased on Non-Occupational Standards (NOS) to match industry
-							needs</li>
-						<!-- <li> Enhance job mobility and career progression through recognized certifications.</li> -->
-					</ul>
-
-				</div>
-
-				<!-- Foster Economic Growth -->
-
-				<div class="box6">
-					<h2 class="title">
-						<img src="/assets/images/ogsqimages/ICONKeyObjectives.png" ait="image-icon" width="50px"
-							class="image">
-						Certifying Learners
-					</h2>
-					<ul class="foster">
-						<li> We issue recognized NSQ Certificate, enhancing employability and professional growth.
-						</li>
-						<!-- <li> Provide industries with a competent, multi-skilled workforce.</li> -->
-					</ul>
-
-					<!-- </div> -->
-				</div>
-
-				<div class="box4 ">
-					<h2 class="title">
-						<img src="/assets/images/ogsqimages/ICONKeyObjectives.png" ait="image-icon" width="50px"
-							class="image">
-						Ensuring Quality Assurance
-					</h2>
-					<ul class="foster">
-						<li>Through external verification and audits, wemaintain consistency in assessment and
-							certification</li>
-						<!-- <li> Recognized prior learning, helping individuals build on their skills.</li> -->
 					</ul>
 				</div>
 			</div>
-			<!-- Why OSQ Matters Section -->
-			<div class="box7 p-5">
-				<h1 class="text-white why">Why OSQ Matters....</h1>
-				<div class="row gx-4">
-					<div class="col-md-3 col-sm-12">
-						<div class="card bg-warning card-height">
-							<div class="card-body">
-								<h2 class="card-title">Industry-Driven Qualification</h2>
-								<ul class="employer">
-									<li>Our NSQs are designed in collaboration with employers to meet real workforce
-										needs.</li>
-								</ul>
-							</div>
-						</div>
-					</div>
-					<div class="col-md-3 col-sm-12">
-						<div class="card bg-warning card-height">
-							<div class="card-body">
-								<h2 class="card-title">Pathways for Growth</h2>
-								<ul class="employer">
-									<li>OGSQ-certified qualifications open dooers forcareer progression, lifelong
-										learning, and entrepreneurship.</li>
 
-								</ul>
-							</div>
-						</div>
-					</div>
-					<div class="col-md-3 col-sm-12">
-						<div class="card bg-warning card-height">
-							<div class="card-body">
-								<h2 class="card-title">Quality Assurance</h2>
-								<ul class="employer">
-									<li>We uphold regorous standards, ensuring that all training and assessment are
-										fair, transparent, and credible</li>
-								</ul>
-							</div>
-						</div>
-					</div>
-					<div class="col-md-3 col-sm-12">
-						<div class="card bg-warning card-height">
-							<div class="card-body">
-								<h2 class="card-title">Government Recorgnised Certification</h2>
-								<ul class="employer">
-									<li>Our qualifications are accredited by the National Board for Technical Education
-										(NBTE) and recognized nationwide</li>
-
-								</ul>
-							</div>
-						</div>
-					</div>
+			<div class="box box5 mb-3">
+				<div class="icon-container">
+					<img src="/assets/images/ogsqimages/ICONKeyObjectives.png" alt="icon">
+				</div>
+				<div class="text-content">
+					<h2 class="title">Developing & Approving Certification</h2>
+					<ul class="foster">
+						<li>Our Qualifications are designed based on Non-Occupational Standards (NOS) to match industry
+							needs.</li>
+					</ul>
 				</div>
 			</div>
+
+			<div class="box box6 mb-3">
+				<div class="icon-container">
+					<img src="/assets/images/ogsqimages/ICONKeyObjectives.png" alt="icon">
+				</div>
+				<div class="text-content">
+					<h2 class="title">Certifying Learners</h2>
+					<ul class="foster">
+						<li>We issue recognized NSQ Certificates, enhancing employability and professional growth.</li>
+					</ul>
+				</div>
+			</div>
+
+			<div class="box box4 mb-3">
+				<div class="icon-container">
+					<img src="/assets/images/ogsqimages/ICONKeyObjectives.png" alt="icon">
+				</div>
+				<div class="text-content">
+					<h2 class="title">Ensuring Quality Assurance</h2>
+					<ul class="foster">
+						<li>Through external verification and audits, we maintain consistency in assessment and
+							certification.</li>
+					</ul>
+				</div>
+			</div>
+
+
 
 
 		</div>
+
+
+
+		<!-- Why OSQ Matters Section -->
+
+		<div class="container-fluid box7 p-5">
+			<h1 class="text-white why">Why OSQ Matters....</h1>
+			<div class="row p-3 gap-3 gap-md-4">
+				<div class="col-md-4 mb-3">
+					<div class="card bg-warning ">
+						<div class="card-body d-flex flex-column">
+							<h2 class="card-title">Individual</h2>
+							<ul class="employer">
+								<li>Gain recognized certifications that validate for your skills.</li>
+								<li>Improve career prospects and achieve personal growth.</li>
+								<li>Re-skill and upskill to meet the demands of an ever-evolving job market.</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4 mb-3">
+					<div class="card bg-warning ">
+						<div class="card-body d-flex flex-column">
+							<h2 class="card-title">Employers</h2>
+							<ul class="employer">
+								<li>Build a confident and productive workforce.</li>
+								<li>Streamline recruitment with certified, competent professionals.</li>
+								<li>Enhance operational efficiency and workforce motivation.</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4 mb-3">
+					<div class="card bg-warning ">
+						<div class="card-body d-flex flex-column">
+							<h2 class="card-title">Ogun State</h2>
+							<ul class="employer">
+								<li>Develop a workforce ready to tackle global challenges.</li>
+								<li>Reduce unemployment through skills-driven opportunities.</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
 		<Footer />
 	</div>
 
@@ -218,14 +201,14 @@ export default {
 	padding: 0;
 	margin: 0;
 	box-sizing: border-box;
-	font-family: 'Poppins';
+	font-family: 'Poppins', sans-serif;
 }
 
 .hero-section {
 	background-image: url(/assets/images/ogsqimages/BKG_ABOUT_1.png);
-	background-size: 100% 100%;
+	background-size: cover;
 	background-repeat: no-repeat;
-	background-position: cover;
+	background-position: center;
 	display: flex;
 	justify-content: center;
 	align-items: center;
@@ -270,22 +253,30 @@ span {
 	font-size: 30px;
 }
 
-
+.f-box {
+	margin-top: 40px;
+}
 
 .box1 {
 	font-size: 30px;
 	font-weight: 500;
 	background-color: #269946;
 	padding: 45px;
-	/* margin-left: 15px; */
 	text-align: left;
+}
 
+.who-we-are {
+
+    font-weight: 700;
+
+    /* padding: 45px; */
+    text-align: left;
 }
 
 .box2 {
 	font-size: 28px;
 	font-weight: 500;
-	margin-top: 30px;
+	margin-top: 20px;
 	background-color: #ffe7a2;
 	padding: 30px;
 	text-align: left;
@@ -293,11 +284,10 @@ span {
 
 .big-box {
 	background-image: url(/assets/images/ogsqimages/Backgimageicon.png);
-	background-size: 100% 100%;
+	background-size: cover;
 	background-repeat: no-repeat;
 	background-position: center center;
-	/* padding-bottom: 20px; */
-	padding: 10px !important;
+	padding-bottom: 20px;
 }
 
 .key-obj {
@@ -308,29 +298,63 @@ span {
 	align-items: center;
 	justify-content: center;
 	margin: 10px auto;
-	margin-top: 20px;
+	margin-top: 40px;
 	text-align: center;
-	font-family: 'Open Sans';
-	font-size: 35px;
+	font-family: 'Open Sans', sans-serif;
+	font-size: 30px;
 	font-weight: 700;
 }
+
+/* .box4,
+.box5,
+.box6 {
+	padding: 50px 60px;
+	width: 93%;
+} */
 
 .box4,
 .box5,
 .box6 {
-	margin: 55px !important;
-	padding: 50px 60px;
-	width: 93%;
+padding: 20px;
+	max-width: 95%;
+	text-align: center;
+	margin: 0 auto;
+}
+.box {
+	display: flex;
+	align-items: center;
+	padding: 20px;
+	max-width: 90%;
+	text-align: left;
+	margin: 0 auto;
+	height: 250px;
+	flex-wrap: wrap;
+}
+
+.icon-container {
+	width: 60px;
+	height: 60px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-right: 20px;
+	flex-shrink: 0;
+}
+
+.icon-container img {
+	width: 35px;
+	height: 35px;
 }
 
 .image {
 	margin-right: 30px;
-
 }
 
 .title {
-	font-size: 35px !important;
 	font-weight: 700;
+	text-align: center !important;
+	margin-bottom: 20px;
 }
 
 ul li {
@@ -342,8 +366,7 @@ ul li {
 	font-size: 22px;
 	line-height: 2;
 	font-weight: 500;
-	text-align: left;
-
+	text-align: left !important;
 }
 
 .box5 {
@@ -360,7 +383,6 @@ ul li {
 
 .box7 {
 	background-color: #118e34;
-	background-size: cover;
 }
 
 .why {
@@ -369,34 +391,21 @@ ul li {
 	font-weight: 700;
 }
 
-.row {
-	display: flex;
-	justify-content: space-between;
-}
-
 .card-body {
 	background-color: #ffc727;
 	padding: 30px;
 }
 
 .card-title {
-	font-family: open sans;
+	font-family: 'Open Sans', sans-serif;
 	font-weight: 900;
 	margin-top: 15px;
 	margin-bottom: 18px;
-	font-size: 30px;
-	text-transform: none;
+	font-size: 42px;
 }
+
 .card {
-	flex: 1;
-	/* Ensures they grow equally */
-	margin: 0 12px;
-	/* Adds horizontal spacing */
-}
-
-.card-height {
-	height: 100%;
-
+	min-height: 280px;
 }
 
 .employer {
@@ -404,130 +413,21 @@ ul li {
 	line-height: 1.75;
 	font-size: 15px;
 	font-weight: 600;
-	/* color: #000000; */
 	margin-bottom: 20px;
-
 }
 
 .employer li {
 	margin-bottom: 15px;
 }
-.who{
-	margin-left: 80px;
-	margin-top: 30px;
-}
-.who-text {
-padding: 80px;
-}
 
-
-@media screen and (min-width: 320px) and (max-width: 425px) {
-	.f-box {
-		margin-top: 0px;
-		padding-top: 0px !important;
-	}
-
-	.first-box {
-		margin: 0px;
-		padding: 5px;
-	}
-
-	.box1 {
-		margin: 20px;
-		padding: 25px;
-		font-size: 16px;
-	}
-
-	.box2 {
-		padding: 25px;
-		font-size: 16px;
-		margin: 0 16px;
-		margin-top: -2px;
-
-	}
-
-	.who-text p{
-		/* padding-left: 10px !important; */
-		font-size: 20px !important;
-		text-align: center !important;
-	}
-	.who-text  {
-		padding: 10px !important;
-	}
-
-	.key-obj {
-		width: 98%;
-	}
-
-	.koo-OSQ {
-		font-size: 20px;
-		font-weight: 800;
-		text-align: center;
-	}
-
-	.box4,
-	.box5,
-	.box6 {
-		padding: 20px !important;
-		margin:30px !important;
-	}
-
-	.box4 .title,
-	.box5 .title,
-	.box6 .title {
-		display: flex;
-		align-items: center;
-		font-size: 20px !important;
-		margin-bottom: 5px !important;
-	}
-
-	.box4 .image,
-	.box5 .image,
-	.box6 .image {
-		width: 30px;
-		margin-right: 15px;
-	}
-
-	.box4 .foster,
-	.box5 .foster,
-	.box6 .foster {
-		font-size: 14px;
-		padding:20px !important;
-	}
-
-	.box4,
-	.box5,
-	.box6 {
-		width: 82% !important;
-		padding: 0px !important;
-		font-size: 12px;
-	}
-
-	.box7 {
-		background-color: #118e34;
-		padding: 0;
-		margin: 0;
-	}
-
-	.foster {
-		line-height: 1.8;
-	}
-
-	.why {
-		/* text-align: center; */
-		padding-top: 25px;
-		margin-bottom: 5px;
-		font-size: 20px;
-	}
-
+@media (max-width: 767px) {
 	.hero-section {
-		height: 290px;
-		width: 100%;
+		height: auto;
+		min-height: 200px;
 	}
 
 	.ogsq {
 		font-size: 60px;
-		padding: 10px;
 	}
 
 	.OGSQ-p {
@@ -536,33 +436,94 @@ padding: 80px;
 	}
 
 	.sub-ogsq {
-		margin-top: 5px;
 		font-size: 20px;
-		padding: 5px;
+		margin-top: 10px;
 	}
-	.card{
-		max-width: 100% !important;
+
+	.f-box {
+		margin-top: 20px;
 	}
-	.card-title {
-		font-size: 20px !important;
+
+
+	.box {
+	flex-direction: row;
+	/* Icon and text inline */
+	align-items: center;
 	}
-	/* .box7>.row {
+
+	.box1,
+	.box2 {
+		font-size: 16px;
 		padding: 20px;
-
-	} */
-
-}
-
-@media screen and (min-width: 426px) and (max-width: 768px) {
-	.box1 {
-		padding: 28px;
-		font-size: 21px;
-
+		margin: 10px 0;
 	}
 
 	.box2 {
-		padding: 25px;
+		margin-top: 0;
+	}
+
+	.key-obj {
+		width: 95%;
+		font-size: 20px;
+	}
+
+	.box4,
+	.box5,
+	.box6 {
+		padding: 20px;
+		width: 100%;
+	}
+
+	.title {
 		font-size: 16px;
+		display: flex;
+		align-items: center;
+	}
+
+	.image {
+		width: 30px;
+		margin-right: 10px;
+	}
+
+	.foster {
+		padding-left: 40px;
+		font-size: 14px;
+		line-height: 1.5;
+		text-align: left !important;
+	}
+
+	.box7 {
+		padding: 20px 0;
+	}
+
+	.why {
+		font-size: 24px;
+		padding-left: 10px;
+	}
+
+	.card-title {
+		font-size: 24px;
+	}
+
+	.employer {
+		font-size: 14px;
+	}
+
+		  .card {
+		  	min-height: auto;
+		  	/* Allows flexible height on smaller screens */
+		  }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+	.box1 {
+		font-size: 21px;
+		padding: 28px;
+	}
+
+	.box2 {
+		font-size: 21px;
+		padding: 25px;
 	}
 
 	.key-obj {
@@ -570,22 +531,11 @@ padding: 80px;
 	}
 
 	.box7 {
-		padding: 0px;
-		margin: 0;
-	}
-
-	.employer {
-		padding: 0;
-		padding-left: 15px;
-		line-height: 1.5;
-		font-size: 14px;
-		justify-content: space-between;
+		padding: 20px 0;
 	}
 
 	.card-title {
-		font-size: 20px;
+		font-size: 30px;
 	}
-
-
 }
 </style>
