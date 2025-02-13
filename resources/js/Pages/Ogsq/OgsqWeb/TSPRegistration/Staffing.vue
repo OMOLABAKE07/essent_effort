@@ -1,217 +1,381 @@
 <template>
-	<div>
-		<Nav />
-		<div class="registration-step-four row m-0">
-			<!-- Left side - Image -->
-			<div class="image-section p-0 m-0 col-5">
-				<img src="/assets/images/ogsqimages/cooperate_man.png" alt="Registration Image"
-					class="registration-image d-lg-block" width="100%" height="100%">
-			</div>
-			<!-- Right side - Form -->
-			<div class="form-section col-lg-6 p-0 m-0">
-				<ProgressBar :current-step="4" :total-steps="4" />
-				<div class="form-content p-0">
-					<div class="d-flex justify-content-between align-items-center px-4 mt-4 header-container">
-						<h2 class="info-title">Staffing</h2>
-						<button class="btn submit-btn ms-0" @click.stop="showModal">
-							+ Add New Role
-						</button>
-					</div>
-					<div class="table-responsive px-3 mt-4">
-						<table class="table">
-							<thead>
-								<tr>
-									<th>#</th>
-									<th>Name</th>
-									<th>Employment Type</th>
-									<th>Experience</th>
-									<th>Position</th>
-									<th>Action</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr v-for="(staff, index) in staffList" :key="index">
-									<td>{{ index + 1 }}</td>
-									<td class="name-cell">{{ staff.name }}</td>
-									<td>
-										<span class="employment-type-badge">{{ staff.employmentType }}</span>
-									</td>
-									<td>{{ staff.experience }}</td>
-									<td>{{ staff.position }}</td>
-									<td>
-										<div class="action-wrapper">
-											<button class="btn btn-action" @click="toggleActionMenu(index)">
-												⋮
-											</button>
-											<div v-if="activeActionIndex === index" class="action-popup">
-												<span class="popup-item edit"
-													@click.stop="editStaff(staff, index)">Edit</span>
-											</div>
-										</div>
-									</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
+  <div>
+    <Nav />
+    <div class="registration-step-four row">
+      <!-- Left side - Image -->
+      <div class="image-section p-0 m-0 col-6">
+        <img
+          src="/assets/images/ogsqimages/cooperate_man.png"
+          alt="Registration Image"
+          class="registration-image d-lg-block"
+          width="100%"
+          height="100%"
+        />
+      </div>
+      <!-- Right side - Form -->
+      <div class="col-lg-6">
+        <div class="container-fluid">
+          <ProgressBar :current-step="4" :total-steps="4" />
+          <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h2 class="info-title">Trade Selection</h2>
+              </div>
+              <div>
+                <button
+                  class="btn btn-sm btn-success float-right"
+                  style="background-color: #118e34"
+                  @click.stop="showModal"
+                >
+                  + Add New
+                </button>
+              </div>
+            </div>
+            <div class="table-responsive mt-3">
+              <table class="table table-striped">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Full Name</th>
+                    <th>Employment Type</th>
+                    <th>Experience</th>
+                    <th>Position</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template v-if="staffList.length > 0">
+                    <tr v-for="(staff, index) in staffList" :key="index">
+                      <td>{{ index + 1 }}</td>
+                      <td class="name-cell">
+                        {{
+                          staff.fname + " " + staff.mname + " " + staff.lname
+                        }}
+                      </td>
+                      <td>
+                        <span class="employment-type-badge">{{
+                          staff.employmentType
+                        }}</span>
+                      </td>
+                      <td>{{ staff.experience }}</td>
+                      <td>{{ staff.position }}</td>
+                      <td>
+                        <div class="action-wrapper">
+                          <button
+                            class="btn btn-action"
+                            @click="toggleActionMenu(index)"
+                          >
+                            ⋮
+                          </button>
+                          <div
+                            v-if="activeActionIndex === index"
+                            class="action-popup"
+                          >
+                            <span
+                              class="popup-item edit"
+                              @click.stop="editStaff(staff, index)"
+                              >Edit</span
+                            >
 
-					<div class="navigation-buttons">
-						<button type="button" class="btn btn-outline-success" @click="goBack">
-							<img src="/assets/images/ogsqimages/arrowleft.png" alt="Back" class="arrow-icon me-2" />
-							Back
-						</button>
-						<button type="submit" class="btn submit-btn" @click="submitForm">
-							Submit
-						</button>
-					</div>
-				</div>
-			</div>
+                            <span
+                              class="popup-item delete"
+                              @click.stop="deleteStaff(staff, index)"
+                              >delete</span
+                            >
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  </template>
+                  <tr v-else>
+                    <td colspan="6" class="alert alert-info text-center">
+                      <h6>No Staff Added Yet</h6>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
 
+            <div class="navigation-buttons">
+              <button
+                type="button"
+                class="btn btn-outline-success"
+                @click="goBack"
+              >
+                <img
+                  src="/assets/images/ogsqimages/arrowleft.png"
+                  alt="Back"
+                  class="arrow-icon me-2"
+                />
+                Back
+              </button>
+              <button
+                type="submit"
+                class="btn submit-btn"
+                @click="submitForm"
+                :disabled="!isSubmit"
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
 
-
-			<!-- Modal -->
-			<AddStaffModal :is-open="isModalOpen" @close="hideModal" @submit="handleAddStaff" />
-		</div>
-		<Footer />
-	</div>
+      <!-- Modal -->
+      <AddStaffModal
+        :is-open="isModalOpen"
+        @close="hideModal"
+        @submit="handleAddStaff"
+        :editingStaffData="editingStaffData"
+        :isEditing="isEditing"
+        @refreshKey="refreshKey"
+      />
+    </div>
+    <Footer />
+  </div>
 </template>
 
 <script>
-import ProgressBar from '../TSPRegistration/Partials/ProgressBar.vue';
-import Nav from '../Partials/NavBar.vue';
-import Footer from '../Partials/Footer.vue';
-import AddStaffModal from '../TSPRegistration/Partials/AddStaffModal.vue'
+import ProgressBar from "../TSPRegistration/Partials/ProgressBar.vue";
+import Nav from "../Partials/NavBar.vue";
+import Footer from "../Partials/Footer.vue";
+import AddStaffModal from "../TSPRegistration/Partials/AddStaffModal.vue";
+import toastr from "toastr";
 
 export default {
-	name: 'RegistrationStepFour',
-	components: {
-		ProgressBar,
-		Nav,
-		Footer,
-		AddStaffModal
-	},
-	data() {
-		return {
-			isModalOpen: false,
-			activeActionIndex: null,
-			editingStaffIndex: null,
-			isEditing: false,
-			editingStaffData: null,
-			staffList: [
-				{
-					name: "Oloyede Michael",
-					employmentType: "Full-Time",
-					experience: "2 Year",
-					position: "Manager",
-				},
-				{
-					name: "Oloyede Michael",
-					employmentType: "Part-Time",
-					experience: "2 Year",
-					position: "Manager",
-				},
-				{
-					name: "Oloyede Michael",
-					employmentType: "Contract",
-					experience: "2 Year",
-					position: "Manager",
-				},
-			],
-		};
-	},
-	methods: {
-		showModal() {
-			this.isModalOpen = true;
-			this.isEditing = false;
-			this.editingStaffIndex = null;
-			this.editingStaffData = null;
-		},
-		hideModal() {
-			this.isModalOpen = false;
-			this.isEditing = false;
-			this.editingStaffIndex = null;
-			this.editingStaffData = null;
-		},
-		editStaff(staff, index) {
-			this.isEditing = true;
-			this.editingStaffIndex = index;
-			this.editingStaffData = { ...staff };
-			this.isModalOpen = true;
-			this.activeActionIndex = null;
-		},
-		handleAddStaff(staffData) {
-			if (
-				staffData &&
-				staffData.name &&
-				staffData.employementType &&
-				staffData.experience &&
-				staffData.position
-			) {
-				if (this.isEditing && this.editingStaffIndex !== null) {
-					this.staffList[this.editingStaffIndex] = { ...staffData };
-				} else {
-					this.staffList.push({ ...staffData });
-				}
-				this.hideModal();
-			}
-		},
-		goBack() {
-			this.$inertia.visit(route('requirements'));
-		},
-		submitForm() {
-			this.$inertia.visit(route('tsp'));
-		},
-		toggleActionMenu(index) {
-			this.activeActionIndex = this.activeActionIndex === index ? null : index;
-		},
-		viewStaff(staff) {
-			console.log("View staff:", staff);
-			this.activeActionIndex = null;
-		},
-	}
-}
+  name: "RegistrationStepFour",
+  components: {
+    ProgressBar,
+    Nav,
+    Footer,
+    AddStaffModal,
+  },
+  data() {
+    return {
+      isModalOpen: false,
+      activeActionIndex: null,
+      editingStaffIndex: null,
+      isEditing: false,
+      editingStaffData: null,
+      staffList: [],
+      isSubmit: false,
+      refreshKey: 0,
+    };
+  },
+  methods: {
+    showModal() {
+      this.isModalOpen = true;
+      this.isEditing = false;
+      this.editingStaffIndex = null;
+      this.editingStaffData = null;
+    },
+
+    hideModal() {
+      this.isModalOpen = false;
+      this.isEditing = false;
+      this.editingStaffIndex = null;
+      this.editingStaffData = null;
+      this.formData = {};
+    },
+
+    editStaff(staff, index) {
+      this.isEditing = true;
+      this.editingStaffIndex = index;
+      this.editingStaffData = { ...staff };
+      this.isModalOpen = true;
+      this.activeActionIndex = null;
+      console.log(this.editingStaffData, this.isEditing);
+      this.refreshKey += 1;
+    },
+
+    handleAddStaff(staffData) {
+      console.log(staffData, 64646);
+
+      if (this.isEditing && this.editingStaffIndex !== null) {
+        this.$set(this.staffList, this.editingStaffIndex, { ...staffData });
+      } else {
+        this.staffList.push({ ...staffData });
+      }
+      this.hideModal();
+      if (this.staffList.length > 0) {
+        this.isSubmit = true;
+      }
+    },
+    goBack() {
+      this.$inertia.visit(route("requirements"));
+    },
+    submitForm() {
+      //   return console.log(this.staffList, 673636);
+
+      let staffList = {
+        staffList: this.staffList,
+      };
+
+      const storageKey = "t$pdvshs/#";
+      let existData = localStorage.getItem(storageKey);
+
+      if (existData) {
+        let formData = JSON.parse(existData);
+
+        let data = { ...formData, ...staffList };
+
+        localStorage.removeItem("t$pdvshs/#");
+
+        this.$swal({
+          icon: "info",
+          title: "You Are About To Submit This Application",
+          text: "Are you sure you want to perform this operation?",
+          showCancelButton: true,
+          confirmButtonText: "Yes Submit!",
+          cancelButtonText: "No, Exit!",
+          cancelButtonColor: "#d92550",
+          showCloseButton: true,
+        }).then((result) => {
+          if (result.value) {
+            this.loading = true;
+
+            let form = new FormData();
+            // coordinator info
+            form.append("adminEmail", data.adminEmail.trim());
+            form.append("firstName", data.firstName.trim());
+            form.append("lastName", data.lastName.trim());
+            form.append("middleName", data.middleName);
+            form.append("adminPhone", data.adminPhone);
+            form.append("gender", data.gender);
+
+            // organization info
+
+            form.append("organizationName", data.organizationName);
+            form.append("classroomsAvailable", data.classroomsAvailable);
+            form.append("facilities", JSON.stringify(data.facilities));
+            form.append("officesAvailable", data.officesAvailable);
+            form.append("email", data.email);
+            form.append("isLocationOwned", data.isLocationOwned);
+            form.append("emailAddress", data.emailAddress);
+            form.append("localGovernment", data.localGovernment);
+            form.append("organization_agreement", data.organization_agreement);
+            form.append("phoneNumber", data.phoneNumber);
+            form.append("trainingCenter", data.trainingCenter);
+            form.append("tradeData", JSON.stringify(data.tradeData));
+
+            data.staffList.forEach((staff, index) => {
+              form.append(`staffList[${index}][fname]`, staff.fname);
+              form.append(`staffList[${index}][lname]`, staff.lname);
+              form.append(`staffList[${index}][mname]`, staff.mname);
+              form.append(`staffList[${index}][phone]`, staff.phone);
+              form.append(`staffList[${index}][email]`, staff.email);
+              form.append(`staffList[${index}][experience]`, staff.experience);
+              form.append(`staffList[${index}][position]`, staff.position);
+              form.append(`staffList[${index}][gender]`, staff.gender);
+              form.append(
+                `staffList[${index}][employmentType]`,
+                staff.employmentType
+              );
+              form.append(
+                `staffList[${index}][qualification]`,
+                staff.qualification
+              );
+              form.append(`staffList[${index}][date]`, staff.date);
+
+              // Append Files (No changes here)
+              if (staff.files.cv) {
+                form.append(`staffList[${index}][cv]`, staff.files.cv);
+              }
+              if (staff.files.degree) {
+                form.append(`staffList[${index}][degree]`, staff.files.degree);
+              }
+              if (staff.files.employment) {
+                form.append(
+                  `staffList[${index}][employment]`,
+                  staff.files.employment
+                );
+              }
+              if (staff.files.previousExperience) {
+                form.append(
+                  `staffList[${index}][previousExperience]`,
+                  staff.files.previousExperience
+                );
+              }
+            });
+
+            axios
+              .post("/ogsq/create_train_center", form)
+              .then((res) => {
+                // return console.log(res.data.data);
+                toastr.success(res.data.message);
+                localStorage.removeItem("t$pdvshs/#");
+
+                this.$inertia.visit(route("tsp"));
+              })
+              .catch((err) => {
+                this.$swal("Error", err.response.data.message, "error");
+              })
+              .finally(() => {
+                this.loading = false;
+              });
+          } else {
+            this.$swal("Cancelled", "Operation Cancelled", "info");
+          }
+        });
+
+        // localStorage.setItem(storageKey, JSON.stringify(formData));
+      }
+
+      //
+    },
+    toggleActionMenu(index) {
+      this.activeActionIndex = this.activeActionIndex === index ? null : index;
+    },
+    viewStaff(staff) {
+      console.log("View staff:", staff);
+      this.activeActionIndex = null;
+    },
+  },
+};
 </script>
 
 <style scoped>
 .registration-step-four {
-	display: flex;
-	width: 100%;
-	height: auto;
-	background: #edf0f9;
-	margin: 0;
-	padding: 0;
+  display: flex;
+  width: 100%;
+  height: auto;
+  background: #edf0f9;
+  margin: 0;
+  padding: 0;
 }
 
 .registration-image {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.form-section {
-	background: #edf0f9;
-	min-height: 100vh;
-	padding: 0 1rem;
-}
+/* .form-section {
+  background: #edf0f9;
+  min-height: 100vh;
+  padding: 0 1rem;
+} */
 
-.form-content {
-	width: 100%;
-}
+/* .form-content {
+  width: 100%;
+} */
 
 .info-title {
-	font-size: 1.5rem;
-	font-weight: 500;
-	color: #333;
-	margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: #333;
+  margin: 0;
 }
 
 .btn-add-new {
-	background: #118E34;
-	color: white;
-	border: none;
-	padding: 6px 14px;
-	font-size: 0.9rem;
-	border-radius: 4px;
-	width: 50px !important;
+  background: #118e34;
+  color: white;
+  border: none;
+  padding: 6px 14px;
+  font-size: 0.9rem;
+  border-radius: 4px;
+  width: 50px !important;
 }
 
 /* .btn-add-new:hover {
@@ -224,319 +388,302 @@ export default {
 } */
 
 .table-container {
-	background:#fff;
-	border-radius: 8px;
-	padding: 1.5rem;
-	margin-bottom: 2rem;
-	width: 92%;
-	margin-left: 1rem;
+  background: #fff;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  width: 92%;
+  margin-left: 1rem;
 }
 
-.table {
-	width: 100%;
-	margin: 0;
-}
+/* .table {
+  width: 100%;
+  margin: 0;
+} */
 
 .table th {
-	color: #333;
-	background-color: #D9D9D9;
-	font-weight: 500;
-	padding: 1rem;
-	border: none;
-	font-size: 0.95rem;
+  color: #333;
+  background-color: #d9d9d9;
+  font-weight: 500;
+  padding: 1rem;
+  border: none;
+  font-size: 0.95rem;
 }
-
-
+/*
 .table td {
-	padding: 1rem;
-	border-top: 1px solid #dee2e6;
-	vertical-align: middle;
-	color: #666;
-	font-size: 0.95rem;
-}
+  padding: 1rem;
+  border-top: 1px solid #dee2e6;
+  vertical-align: middle;
+  color: #666;
+  font-size: 0.95rem;
+} */
 
-.name-cell {
-	min-width: 180px;
-	white-space: nowrap;
-}
-
-
+/* .name-cell {
+  min-width: 180px;
+  white-space: nowrap;
+} */
 
 .btn-action {
-	color: #666;
-	font-size: 1.2rem;
-	padding: 0;
-	background: none;
-	border: none;
-	font-weight: bold;
+  color: #666;
+  font-size: 1.2rem;
+  padding: 0;
+  background: none;
+  border: none;
+  font-weight: bold;
 }
 
 .navigation-buttons {
-	display: flex;
-	justify-content: space-between;
-	padding: 2rem 4rem;
-	margin-top: 5rem;
+  display: flex;
+  justify-content: space-between;
+  padding: 2rem 4rem;
+  /* margin-top: 1rem; */
 }
 
 .back-btn {
-	border: 1px solid #118E34;
-	color: #118E34;
-	padding: 8px 24px;
-	display: flex;
-	align-items: center;
+  border: 1px solid #118e34;
+  color: #118e34;
+  padding: 8px 24px;
+  display: flex;
+  align-items: center;
 }
 
 .back-btn:hover {
-	color: #118E34;
-	border: 1px solid #0ff851;
+  color: #118e34;
+  border: 1px solid #0ff851;
 }
 
 .submit-btn {
-	background: #118E34;
-	border: none;
-	color: white;
-	padding: 8px 24px;
+  background: #118e34;
+  border: none;
+  color: white;
+  padding: 8px 24px;
 }
 
 .submit-btn:hover {
-	background: #28a745;
-	color: white;
-
+  background: #28a745;
+  color: white;
 }
 
 .arrow-icon {
-	width: 20px;
-	height: 20px;
-	margin-right: 8px;
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
 }
 
 .action-wrapper {
-	position: relative;
-	display: inline-block;
+  position: relative;
+  display: inline-block;
 }
 
 .action-popup {
-	position: absolute;
-	bottom: 100%;
-	right: 0;
-	background: white;
-	border-radius: 4px;
-	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-	padding: 4px 0;
-	min-width: 80px;
-	margin-bottom: 5px;
-	z-index: 9999;
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  background: white;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 4px 0;
+  min-width: 80px;
+  margin-bottom: 5px;
+  z-index: 9999;
 }
 
 .action-popup::after {
-	content: "";
-	position: absolute;
-	top: 100%;
-	right: 10px;
-	border-width: 5px;
-	border-style: solid;
-	border-color: white transparent transparent transparent;
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 10px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: white transparent transparent transparent;
 }
 
 .popup-item {
-	display: block;
-	padding: 4px 12px;
-	font-size: 0.85rem;
-	color: #333;
-	cursor: pointer;
-	transition: background-color 0.2s;
-	text-align: left;
-	white-space: nowrap;
+  display: block;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  color: #333;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  text-align: left;
+  white-space: nowrap;
 }
 
 .popup-item:hover {
-	background-color: #f8f9fa;
+  background-color: #f8f9fa;
 }
 
 .employment-type-badge {
-	font-size: 0.8rem;
-
+  font-size: 0.8rem;
 }
 
 .popup-item.delete {
-	color: #dc3545;
+  color: #dc3545;
 }
 
 .popup-item.delete:hover {
-	background-color: #fff5f5;
+  background-color: #fff5f5;
 }
 
 .popup-item.edit {
-	color: #118e34;
+  color: #118e34;
 }
 
 .popup-item.edit:hover {
-	background-color: #f0fff4;
+  background-color: #f0fff4;
 }
 
+/* .table thead {
+  position: relative;
+  z-index: 1;
+} */
 
-.table thead {
-	position: relative;
-	z-index: 1;
-}
-
-.table-responsive {
-	position: relative;
-	z-index: 1;
-}
-
+/* .table-responsive {
+  position: relative;
+  z-index: 1;
+} */
 
 .modal {
-	z-index: 1050;
-	/* Ensure modal is above other content */
+  z-index: 1050;
+  /* Ensure modal is above other content */
 }
 
 .modal-backdrop {
-	z-index: 1040;
-	/* Below modal but above rest of page */
+  z-index: 1040;
+  /* Below modal but above rest of page */
 }
 @media (max-width: 1200px) {
-	.form-section {
-		padding: 0 0.5rem;
-	}
+  /* .form-section {
+    padding: 0 0.5rem;
+  } */
 
-	.navigation-buttons {
-		padding: 1.5rem 2rem;
-	}
+  .navigation-buttons {
+    padding: 1.5rem 2rem;
+  }
 
-	.info-title {
-		font-size: 1.3rem;
-	}
+  .info-title {
+    font-size: 1.3rem;
+  }
 }
-
 
 @media (max-width: 992px) {
-	.registration-step-four {
-		flex-direction: column;
-	}
+  .registration-step-four {
+    flex-direction: column;
+  }
 
-	.image-section {
-		display: none;
-	}
+  .image-section {
+    display: none;
+  }
 
-	.form-section {
-		width: 100%;
-		min-height: auto;
-		padding: 1rem;
-	}
+  /* .form-section {
+    width: 100%;
+    min-height: auto;
+    padding: 1rem;
+  } */
 
+  /* .form-section.col-7,
+  .image-section.col-5 {
+    width: 100%;
+    max-width: 100%;
+    flex: 0 0 100%;
+  } */
 
-	.form-section.col-7,
-	.image-section.col-5 {
-		width: 100%;
-		max-width: 100%;
-		flex: 0 0 100%;
-	}
-
-	.table-responsive {
-		margin: 0;
-		padding: 0.5rem;
-	}
-
-	.navigation-buttons {
-		padding: 1.5rem;
-		margin-top: 2rem;
-	}
+  .navigation-buttons {
+    padding: 1.5rem;
+    margin-top: 2rem;
+  }
 }
-
 
 @media (max-width: 768px) {
-	.info-title {
-		font-size: 1.2rem;
-	}
+  .info-title {
+    font-size: 1.2rem;
+  }
 
-	.btn-add-new {
-		font-size: 0.8rem;
-		padding: 5px 10px;
-	}
+  .btn-add-new {
+    font-size: 0.8rem;
+    padding: 5px 10px;
+  }
 
-	.table th,
-	.table td {
-		padding: 0.75rem;
-		font-size: 0.85rem;
-	}
+  /* .table th,
+  .table td {
+    padding: 0.75rem;
+    font-size: 0.85rem;
+  } */
 
-	.rank-badge {
-		padding: 2px 15px;
-		font-size: 0.8rem;
-	}
+  .rank-badge {
+    padding: 2px 15px;
+    font-size: 0.8rem;
+  }
 
-	.navigation-buttons {
-		padding: 1rem;
-		flex-direction: column;
-		gap: 1rem;
-	}
+  .navigation-buttons {
+    padding: 1rem;
+    flex-direction: column;
+    gap: 1rem;
+  }
 
-	.back-btn,
-	.submit-btn {
-		width: 100%;
-		justify-content: center;
-	}
+  .back-btn,
+  .submit-btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
-
 @media (max-width: 576px) {
-	.form-content {
-		padding: 0;
-	}
+  /* .form-content {
+    padding: 0;
+  } */
 
-	.info-title {
-		font-size: 1.1rem;
-	}
+  .info-title {
+    font-size: 1.1rem;
+  }
 
-	.table-responsive {
-		margin: 0;
-		padding: 0.25rem;
-	}
+  /* .table-responsive {
+    margin: 0;
+    padding: 0.25rem;
+  }
 
-	.table {
-		font-size: 0.8rem;
-	}
+  .table {
+    font-size: 0.8rem;
+  } */
 
-	.table th,
-	.table td {
-		padding: 0.5rem;
-		font-size: 0.8rem;
-	}
+  /* .table th,
+  .table td {
+    padding: 0.5rem;
+    font-size: 0.8rem;
+  } */
 
-	.name-cell {
-		min-width: 120px;
-	}
+  /* .name-cell {
+    min-width: 120px;
+  } */
 
-	.rank-badge {
-		padding: 2px 10px;
-		font-size: 0.75rem;
-	}
+  .rank-badge {
+    padding: 2px 10px;
+    font-size: 0.75rem;
+  }
 
+  /* .d-flex.justify-content-between {
+    padding: 0.5rem !important;
+    flex-direction: column;
+    gap: 1rem;
+  } */
 
-	.d-flex.justify-content-between {
-		padding: 0.5rem !important;
-		flex-direction: column;
-		gap: 1rem;
-	}
-
-	.btn-add-new {
-		width: 100%;
-	}
+  .btn-add-new {
+    width: 100%;
+  }
 }
 
 @media (max-width: 480px) {
-	.table-responsive {
-		overflow-x: auto;
-	}
+  /* .table-responsive {
+    overflow-x: auto;
+  }
 
-	.table {
-		min-width: 500px;
-	}
+  .table {
+    min-width: 500px;
+  } */
 
-	.navigation-buttons {
-		margin-top: 1rem;
-		padding: 0.5rem;
-	}
+  .navigation-buttons {
+    margin-top: 1rem;
+    padding: 0.5rem;
+  }
 }
 </style>

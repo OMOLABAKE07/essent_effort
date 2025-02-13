@@ -12,7 +12,7 @@
                 Training Centre Distribution
               </div>
 
-              <div
+              <!-- <div
                 class="btn-actions-pane-right text-capitalize actions-icon-btn"
               >
                 <button
@@ -22,7 +22,7 @@
                   <i class="pe-7s-plus mr-2"></i>
                   Add New Skill Area
                 </button>
-              </div>
+              </div> -->
             </div>
             <div class="card-body">
               <div class="">
@@ -31,40 +31,96 @@
                   spinner="line-scale"
                   color="var(--primary)"
                 />
-                <div
-                  class="table-responsive-sm"
-                  v-if="skillQualification.data.length"
-                >
+                <div class="table-responsive-sm" v-if="trainCenter.data.length">
                   <table
                     class="table table-sm table-striped table-bordered table-hover"
                   >
                     <thead>
                       <tr>
                         <th width="5%">#</th>
-                        <th width="30%">Sector</th>
-                        <th width="10%">Qualification</th>
-                        <th width="10%">Date Created</th>
-                        <th width="10%">Date Modified</th>
+                        <th width="32%">Organization</th>
+                        <th width="9%">Skills Area</th>
+                        <th width="12%">Qualifications</th>
+                        <th width="10%">Local Gov</th>
+                        <th width="10%">Status</th>
+                        <th width="17%">Coordinator Details</th>
                         <th width="5%">Action</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr
-                        v-for="(ska, index) in skillQualification.data"
+                        v-for="(center, index) in trainCenter.data"
                         :key="index"
                       >
                         <td>{{ index + 1 }}</td>
                         <td>
-                          {{ ska.sector_name }}
+                          {{ center?.org_name }}
                         </td>
                         <td>
-                          {{ ska.skill_area_qualification.length }}
+                          {{ center?.trade_selection_count }}
                         </td>
                         <td>
-                          {{ ska.created_at | moment("D/M/YYYY") }}
+                          {{ center?.total_qualifications }}
                         </td>
                         <td>
-                          {{ ska.updated_at | moment("D/M/YYYY") }}
+                          {{ center?.lga?.lganame }}
+                        </td>
+                        <td>
+                          <span
+                            class="badge"
+                            :class="{
+                              'badge-danger': center.status == 'pending',
+                              'badge-success': center.withdrawn != null,
+                            }"
+                          >
+                            {{
+                              center.withdrawn != null
+                                ? "WithDrawn"
+                                : center.status
+                            }}
+                          </span>
+                        </td>
+                        <td>
+                          <div class="widget-content p-0">
+                            <div class="widget-content-wrapper">
+                              <!-- <div class="widget-content-left mr-3">
+                                <img
+                                  :src="
+                                    center?.coordinator?.image +
+                                    '?timestamp=' +
+                                    Date.now()
+                                  "
+                                  width="42"
+                                  height="50"
+                                  :alt="`img-${index}`"
+                                  class="rounded"
+                                />
+                              </div> -->
+                              <div class="widget-content-left">
+                                <div class="widget-heading">
+                                  {{
+                                    center?.coordinator?.lname +
+                                    " " +
+                                    center?.coordinator?.fname +
+                                    " " +
+                                    center?.coordinator?.mname
+                                  }}
+                                </div>
+                                <div class="widget-subheading">
+                                  <span class="text-success">
+                                    {{ center?.coordinator?.email }}
+                                  </span>
+                                  <br />
+                                  <span class="text-capitalize text-upperCase">
+                                    <span class="text-danger">
+                                      {{ center?.coordinator?.phone }}
+                                    </span>
+                                    {{ center?.coordinator?.sex }}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
                         </td>
                         <td>
                           <div class="btn-actions-pane-right actions-icon-btn">
@@ -82,12 +138,26 @@
                                   tabindex="0"
                                   class="dropdown-item"
                                   @click="
-                                    setCurrent(ska);
-                                    $bvModal.show('edit-skill_qua');
+                                    setCurrent(center);
+                                    $bvModal.show('edit-train-center');
                                   "
                                 >
                                   <i class="dropdown-icon lnr-inbox"></i>
-                                  <span>Edit/View Qua.</span>
+                                  <span>Edit/View.</span>
+                                </button>
+                              </div>
+                              <div>
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="
+                                    setCurrent(center);
+                                    $bvModal.show('process-train-center');
+                                  "
+                                >
+                                  <i class="dropdown-icon lnr-inbox"></i>
+                                  <span>Process Application.</span>
                                 </button>
                               </div>
                             </b-dropdown>
@@ -104,7 +174,7 @@
             </div>
             <div class="card-footer">
               <pagination
-                :links="skillQualification.links"
+                :links="trainCenter.links"
                 v-on:fetchDataFrom="getNextPage($event)"
               ></pagination>
             </div>
@@ -112,6 +182,30 @@
         </div>
       </div>
     </transition>
+    <b-modal
+      id="edit-train-center"
+      size="xl"
+      hide-footer
+      title="Edit/View Training Center Information"
+    >
+      <Edit
+        :my_modal="this.$bvModal"
+        :current="current"
+        @dcreate="getPaginateTrainCenter()"
+      />
+    </b-modal>
+    <b-modal
+      id="process-train-center"
+      size="md"
+      hide-footer
+      title="Process Training Center Information"
+    >
+      <ProcessApplication
+        :my_modal="this.$bvModal"
+        :current="current"
+        @dcreate="getPaginateTrainCenter()"
+      />
+    </b-modal>
   </div>
 </template>
   <script>
@@ -119,6 +213,8 @@ import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import Pagination from "@/Layout/Components/Pagination";
+import ProcessApplication from "./Partials/ProcessApplication";
+import Edit from "./Partials/Edit";
 
 import VueElementLoading from "vue-element-loading";
 import {
@@ -148,6 +244,8 @@ export default {
     Pagination,
     "font-awesome-icon": FontAwesomeIcon,
     VueElementLoading,
+    Edit,
+    ProcessApplication,
   },
   data() {
     return {
@@ -155,24 +253,28 @@ export default {
       subheading: "Skills Qualification Overview",
       icon: "pe-7s-user icon-gradient bg-tempting-azure",
       current_users: null,
-      skillQualification: { data: [] },
-      filters: {},
+      trainCenter: { data: [] },
       current: {},
       loading: false,
-
-      skillQualificationAnalytic: {},
-
+      trainCenterAnalytic: {},
       currentPg: false,
+      filters: {
+        status: "pend",
+      },
     };
   },
   methods: {
-    getPaginatedSkillArea(filters = null, url = false) {
+    getPaginateTrainCenter(filters = null, url = false) {
       this.loading = true;
-      let uri = url ? url : this.route("ogsq.skill_area.fetch_skill_area");
+      let uri = url
+        ? url
+        : this.route("ogsq.training_center.fetch_train_center");
       axios
         .post(uri, { filters: this.filters })
         .then((res) => {
-          this.skillQualification = res.data.data;
+          // return console.log(res.data, 3445678);
+
+          this.trainCenter = res.data.data;
           this.getAnalytics();
         })
         .catch((err) => {})
@@ -190,7 +292,7 @@ export default {
           filters: filters,
         })
         .then((res) => {
-          this.skillQualificationAnalytic = res.data.data;
+          this.trainCenterAnalytic = res.data.data;
         })
         .catch((err) => {})
         .finally(() => {
@@ -200,13 +302,13 @@ export default {
     },
 
     getNextPage(k) {
-      this.getPaginatedSkillArea(this.filters, k);
+      this.getPaginateTrainCenter(this.filters, k);
       this.currentPg = k;
     },
   },
   computed: {},
   mounted() {
-    this.getPaginatedSkillArea(this.filters);
+    this.getPaginateTrainCenter(this.filters);
   },
   layout: (h, page) => h(Main, [page]),
 };
