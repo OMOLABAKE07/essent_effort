@@ -164,7 +164,7 @@
 						<div class="col-md-7">
 							<div class="content-section">
 								<p class="mb-1 font-weight-bold">Training Service Provider</p>
-								<h2 class="mb-3 font-weight-bold">Become an Accredited Training Provider with Ogun
+								<h2 class="mb-3 font-weight-bold">Become an Accredited Training Service Provider with Ogun
 									Skills Qualification</h2>
 
 								<p class="mb-4 font-weight-medium">As an NSQ Training Provider, you gain access to:</p>

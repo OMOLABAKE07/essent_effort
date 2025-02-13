@@ -10,8 +10,8 @@
 						</h1>
 					</div>
 					<div class="col-12 d-flex justify-content-center flex-wrap">
-						<a href="#" class="btn btn-sm button m-1">View TSP</a>
-						<a href="#" class="btn btn-sm button m-1">Apply for TSP</a>
+						<a href="#" @click.prevent="scrollToTSP" class="btn btn-sm button m-1">View TSP</a>
+						<a :href="route('registration')" class="btn btn-sm button m-1">Apply for TSP</a>
 					</div>
 				</div>
 			</div>
@@ -122,7 +122,8 @@
 							Awarding Body (AB) for delivering NSQ
 							qualifications.</h5>
 					</div>
-					<a href="#" class="btn btn-lg button fs-3">Register as TSP <i class="bi bi-arrow-right"></i></a>
+					<a :href="route('registration')" class="btn btn-lg button fs-3">Register as TSP <i
+							class="bi bi-arrow-right"></i></a>
 				</div>
 
 				<div class="col-md-5">
@@ -133,9 +134,10 @@
 		</section>
 
 
-		<section class="tables-section">
+		<section class="tables-section" id="approved-tsp-section">
 			<div class="container py-5">
-				<h1 class="mb-4 approved" style="font-size: 45px; font-weight: 700;">Approved Training Service Providers in the
+				<h1 class="mb-4 approved" style="font-size: 45px; font-weight: 700;">Approved Training Service Providers
+					in the
 					State</h1>
 				<div class="d-flex align-items-center my-5">
 					<div class="custom-filter-btn">
@@ -260,6 +262,13 @@ export default {
 		handleScroll() {
 			// Show back to top button when scrolled down
 			this.showBackToTop = window.scrollY > window.innerHeight
+		},
+
+		scrollToTSP() {
+			const target = document.getElementById("approved-tsp-section");
+			if (target) {
+				target.scrollIntoView({ behavior: "smooth" });
+			}
 		},
 		scrollToTop() {
 			window.scrollTo({
