@@ -276,12 +276,16 @@ class RegistrationController extends Controller
         $data[0]['school_head'] =  $appointment ? $appointment->fname . ' ' . $appointment->lname . ' ' . $appointment->mname : '';
 
         $data[0]['session_name'] = $data[0]['session_term']['session']['session_name'];
-        $dataChunks = array_chunk($data, 500);
 
-        foreach ($dataChunks as $chunk) {
-            PDF::chunkLoadView('<html-separator/>', 'wassce_list', ['data' => $chunk])
-                ->stream('document_part.pdf');
-        }
+        return Inertia::render('Core/Registration/WassceList', ['wassce_data' => $data]);
+
+
+        // $dataChunks = array_chunk($data, 500);
+
+        // foreach ($dataChunks as $chunk) {
+        //     PDF::chunkLoadView('<html-separator/>', 'wassce_list', ['data' => $chunk])
+        //         ->stream('document_part.pdf');
+        // }
     }
 
     public function getPreviousRegistrationSessionClass($reg, $previousTwoAndCurrentSessions)

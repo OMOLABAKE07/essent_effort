@@ -494,9 +494,9 @@
                                 <button type="button" v-if="
                                   (
                                     $page.props.auth.user.user_type_id === 3 ||
-    (has_permission(
-      'core.admission.transfer_placement.admin.treat'
-    ))
+                                    (has_permission(
+                                      'core.admission.transfer_placement.admin.treat'
+                                    ))
                                   ) &&
                                   !admin_status &&
                                   ap.registration == null &&
