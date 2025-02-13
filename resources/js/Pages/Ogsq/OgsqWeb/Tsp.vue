@@ -25,20 +25,20 @@
 					</h1>
 					<div class="d-flex">
 						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
-							<i class="fas fa-check-circle text-success mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi-check-circle-fill text-success mx-3" style="font-size: 18px;"></i>
 							Deliver NSQ training in
 							collaboration with industry partners.
 						</p>
 					</div>
 					<div class="d-flex">
 						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
-							<i class="bi fas fa-check-circle text-success mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-success mx-3" style="font-size: 18px;"></i>
 							Maintain high standards of internal and external quality assurance.
 						</p>
 					</div>
 					<div class="d-flex">
 						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
-							<i class="bi fas fa-check-circle text-success mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-success mx-3" style="font-size: 18px;"></i>
 							Register and assess
 							candidates using
 							approved methodologies.
@@ -46,7 +46,7 @@
 					</div>
 					<div class="d-flex">
 						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
-							<i class="bi fas fa-check-circle text-success mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-success mx-3" style="font-size: 18px;"></i>
 							Provide regular
 							updates and data to
 							regulatory bodies.
@@ -54,7 +54,7 @@
 					</div>
 					<div class="d-flex">
 						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
-							<i class="bi fas fa-check-circle text-success mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-success mx-3" style="font-size: 18px;"></i>
 							Ensure compliance with health, safety, and ethical standards
 						</p>
 					</div>
@@ -76,7 +76,7 @@
 						following requirement</h4>
 					<div class="d-flex">
 						<div>
-							<i class="fas fa-check-circle text-white mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi-check-circle-fill text-white mx-3" style="font-size: 18px;"></i>
 						</div>
 						<h5 class="mb-4" style="font-weight: 500; font-size: 22px;">Employ Qualified Quality Assuurance
 							Assessors (QAA) and Internal Quality
@@ -84,7 +84,7 @@
 					</div>
 					<div class="d-flex">
 						<div>
-							<i class="bi fas fa-check-circle text-white mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-white mx-3" style="font-size: 18px;"></i>
 						</div>
 						<h5 class="mb-4" style="font-weight: 500; font-size: 22px;">Develop strong industry liaison
 							relationships for workplace assessment
@@ -92,7 +92,7 @@
 					</div>
 					<div class="d-flex">
 						<div>
-							<i class="bi fas fa-check-circle text-white mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-white mx-3" style="font-size: 18px;"></i>
 						</div>
 						<h5 class="mb-4" style="font-weight: 500; font-size: 22px;">Ensure adequate facilities such as
 							classrooms, libraries, counselling
@@ -100,7 +100,7 @@
 					</div>
 					<div class="d-flex">
 						<div>
-							<i class="bi fas fa-check-circle text-white mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-white mx-3" style="font-size: 18px;"></i>
 						</div>
 						<h5 class="mb-4" style="font-weight: 500; font-size: 22px;">Provide secure storage and retrieval
 							systems for learner documentation and
@@ -108,7 +108,7 @@
 					</div>
 					<div class="d-flex">
 						<div>
-							<i class="bi fas fa-check-circle text-white mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-white mx-3" style="font-size: 18px;"></i>
 						</div>
 						<h5 class="mb-4" style="font-weight: 500; font-size: 22px;">Have a robust process for internal
 							quality assurance and continuous
@@ -116,7 +116,7 @@
 					</div>
 					<div class="d-flex">
 						<div>
-							<i class="bi fas fa-check-circle text-white mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-white mx-3" style="font-size: 18px;"></i>
 						</div>
 						<h5 class="mb-4" style="font-weight: 500; font-size: 22px;">Partner with at least one approved
 							Awarding Body (AB) for delivering NSQ
@@ -141,7 +141,7 @@
 					State</h1>
 				<div class="d-flex align-items-center my-5">
 					<div class="custom-filter-btn">
-						<i class="fas fa-filter mx-1"></i> Filter
+						<i class="bi bi-filter mx-1"></i> Filter
 					</div>
 					<div class="dropdown">
 						<button class="custom-dropdown btn btn-success dropdown-toggle" type="button"

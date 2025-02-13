@@ -108,21 +108,21 @@
 							<div class="benefits mb-3">
 								<div class="d-flex align-items-center mb-3">
 									<div class="check-circle me-3">
-										<i class="fas fa-check-circle text-warning me-2" style="font-size: 1.5rem;"></i>
+										<i class="bi bi-check-circle-fill text-warning me-2" style="font-size: 1.5rem;"></i>
 									</div>
 									<p class="mb-0">Practical Recognition: Validate your ability to perform job tasks
 										effectively</p>
 								</div>
 								<div class="d-flex align-items-center mb-3">
 									<div class="check-circle me-3">
-										<i class="fas fa-check-circle text-warning me-2" style="font-size: 1.5rem;"></i>
+										<i class="bi bi-check-circle-fill text-warning me-2" style="font-size: 1.5rem;"></i>
 									</div>
 									<p class="mb-0">Industry Standards: Meet and exceed the expectations of employers in
 										your sector</p>
 								</div>
 								<div class="d-flex align-items-center mb-3">
 									<div class="check-circle me-3">
-										<i class="fas fa-check-circle text-warning me-2" style="font-size: 1.5rem;"></i>
+										<i class="bi bi-check-circle-fill text-warning me-2" style="font-size: 1.5rem;"></i>
 									</div>
 									<p class="mb-0">Career Growth: Open doors to new opportunities and professional
 										development.</p>
@@ -171,26 +171,26 @@
 
 								<div class="benefits-list">
 									<div class="benefit-item d-flex align-items-center mb-3">
-										<i class="fas fa-check-circle text-success me-3" style="font-size: 1.5rem;"></i>
+										<i class="bi bi-check-circle-fill text-success me-3" style="font-size: 1.5rem;"></i>
 										<p class="mb-0">Recognition and Credibility: Your institution will be accredited
 											by nationally recognised awarding bodies, boosting your credibility in the
 											industry.</p>
 									</div>
 
 									<div class="benefit-item d-flex align-items-center mb-3">
-										<i class="fas fa-check-circle text-success me-3" style="font-size: 1.5rem;"></i>
+										<i class="bi bi-check-circle-fill text-success me-3" style="font-size: 1.5rem;"></i>
 										<p class="mb-0">Expand Impact: Deliver NSQs that help individuals gain the
 											skills needed for career advancement.</p>
 									</div>
 
 									<div class="benefit-item d-flex align-items-center mb-3">
-										<i class="fas fa-check-circle text-success me-3" style="font-size: 1.5rem;"></i>
+										<i class="bi bi-check-circle-fill text-success me-3" style="font-size: 1.5rem;"></i>
 										<p class="mb-0">Support Workforce Development: Contribute to creating a skilled
 											workforce in line with national and international standards.</p>
 									</div>
 
 									<div class="benefit-item d-flex align-items-center mb-4">
-										<i class="fas fa-check-circle text-success me-3" style="font-size: 1.5rem;"></i>
+										<i class="bi bi-check-circle-fill text-success me-3" style="font-size: 1.5rem;"></i>
 										<p class="mb-0">Access to Resources: Benefit from robust frameworks, tools, and
 											support systems to deliver high-quality training.</p>
 									</div>
@@ -430,7 +430,7 @@ html {
 }
 
 .feature-card>p {
-	font-size: 15px;
+	font-size: 18px;
 	line-height: 1.5;
 	font-weight: 500;
 	text-align: left;
