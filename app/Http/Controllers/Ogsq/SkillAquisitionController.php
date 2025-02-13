@@ -18,32 +18,58 @@ class SkillAquisitionController extends Controller
         return Inertia::render('Ogsq/Admin/SkillQualification/Index');
     }
 
-	public function login()
-	{
-		return Inertia::render('Ogsq/OgsqWeb/OgsqAuthentication/Login');
-	}
-	public function tsp()
-	{
-		return Inertia::render('Ogsq/OgsqWeb/TSPRegistration/BasicDetails');
-	}
-	public function organizationDetails()
-	{
-		return Inertia::render('Ogsq/OgsqWeb/TSPRegistration/OrganizationDetails');
-	}
-	public function requirements()
-	{
-		return Inertia::render('Ogsq/OgsqWeb/TSPRegistration/Requirements');
-	}
 
-	public function staffing()
-	{
-		return Inertia::render('Ogsq/OgsqWeb/TSPRegistration/Staffing');
-	}
+    public function home()
+    {
+        return Inertia::render('Ogsq/OgsqWeb/Index');
+    }
 
-	public function addStaff()
-	{
-		return Inertia::render('Ogsq/OgsqWeb/TSPRegistration/AddStaffModal');
-	}
+    public function about()
+    {
+        return Inertia::render('Ogsq/OgsqWeb/About');
+    }
+
+    public function tsp()
+    {
+        return Inertia::render('Ogsq/OgsqWeb/Tsp');
+    }
+
+    public function certification()
+    {
+        return Inertia::render('Ogsq/OgsqWeb/Certification');
+    }
+
+    public function login()
+    {
+        return Inertia::render('Ogsq/OgsqWeb/OgsqAuthentication/Login');
+    }
+    public function registration()
+    {
+        return Inertia::render('Ogsq/OgsqWeb/TSPRegistration/BasicDetails');
+    }
+    public function organizationDetails()
+    {
+        return Inertia::render('Ogsq/OgsqWeb/TSPRegistration/OrganizationDetails');
+    }
+    public function requirements()
+    {
+        return Inertia::render('Ogsq/OgsqWeb/TSPRegistration/Requirements');
+    }
+
+    public function staffing()
+    {
+        return Inertia::render('Ogsq/OgsqWeb/TSPRegistration/Staffing');
+    }
+
+    public function addStaff()
+    {
+        return Inertia::render('Ogsq/OgsqWeb/TSPRegistration/AddStaffModal');
+    }
+
+    public function resetPassword()
+    {
+        return Inertia::render('Ogsq/OgsqWeb/OgsqAuthentication/Passwords/ResetPassword');
+    }
 
 
 
@@ -103,6 +129,29 @@ class SkillAquisitionController extends Controller
             throw $th->getMessage();
         }
     }
+
+    public function fetch_skill_area_web(Request $request)
+    {
+        try {
+            $skill_area = SkillAreaSector::with(['skill_area_qualification' => function ($query) {
+                $query->orderBy('qualification_name');
+            }])->get();
+            return response()->json(['status' => true, 'data' => $skill_area], 200);
+        } catch (\Throwable $th) {
+            throw $th->getMessage();
+        }
+    }
+
+    public function skill_area_qualification(Request $request, $skill_area_id)
+    {
+        try {
+            $skill_area = SkillAreaQualification::where('skill_area_sector_id', $skill_area_id)->get();
+            return response()->json(['status' => true, 'data' => $skill_area], 200);
+        } catch (\Throwable $th) {
+            throw $th->getMessage();
+        }
+    }
+
 
     public function update_skill_area(Request $request)
     {

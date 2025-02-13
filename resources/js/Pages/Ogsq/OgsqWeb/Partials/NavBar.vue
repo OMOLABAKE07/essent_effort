@@ -1,32 +1,33 @@
 <template>
 	<nav class="navbar navbar-expand-lg bg-white">
-		<div class="container">
-			<a class="navbar-brand" href="/">
+		<div class="container-fluid d-flex justify-content-between align-items-center">
+			<inertia-link class="navbar-brand" :href="route('home')">
 				<img src="/assets/images/ogsqimages/ogsq_logo.png" alt="GSQ Logo" height="50">
-			</a>
-			<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-				aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+			</inertia-link>
+			<button class="navbar-toggler" type="button" @click="toggleNavbar">
 				<span class="navbar-toggler-icon"></span>
 			</button>
-			<div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-				<ul class="navbar-nav align-items-center">
+			<div class="collapse navbar-collapse justify-content-end" :class="{ show: isNavbarOpen }" id="navbarNav">
+				<ul class="navbar-nav ms-auto align-items-center">
 					<li class="nav-item">
-						<inertia-link class="nav-link fw-bold" href="/">Home</inertia-link>
+						<inertia-link class="nav-link fw-bold" :href="route('home')">Home</inertia-link>
 					</li>
 					<li class="nav-item">
-						<inertia-link class="nav-link fw-bold" href="/about">About</inertia-link>
+						<inertia-link class="nav-link fw-bold" :href="route('about')">About</inertia-link>
 					</li>
 					<li class="nav-item">
-						<inertia-link class="nav-link fw-bold" href="/tsp">TSP</inertia-link>
+						<inertia-link class="nav-link fw-bold" :href="route('tsp')">NSQ Training Centre</inertia-link>
 					</li>
 					<li class="nav-item">
-						<a class="nav-link fw-bold" href="#">Awarding Bodies</a>
+						<a class="nav-link" href="#">Awarding Bodies</a>
 					</li>
 					<li class="nav-item">
-						<inertia-link class="nav-link fw-bold" href="/certification">Certifications</inertia-link>
+						<inertia-link class="nav-link fw-bold"
+							:href="route('certification')">Certifications</inertia-link>
 					</li>
 					<li class="nav-item ms-3">
-						<inertia-link href="/login" class="btn btn-success px-4 fw-bold">Login as TSP</inertia-link>
+						<inertia-link :href="route('log_in')"
+							class="btn btn-success btn-lg pl-lg-4 fw-bold custom-login-btn">Login</inertia-link>
 					</li>
 				</ul>
 			</div>
@@ -36,19 +37,28 @@
 
 <script>
 export default {
-	name: 'Navbar'
-}
+	name: "Navbar",
+	data() {
+		return {
+			isNavbarOpen: false,
+		};
+	},
+	methods: {
+		toggleNavbar() {
+			this.isNavbarOpen = !this.isNavbarOpen;
+		},
+	},
+};
 </script>
 
 <style scoped>
 .navbar {
-	padding: 1rem 0;
+	padding: 0.5rem 1rem;
 	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 	position: sticky;
 	top: 0;
 	z-index: 1000;
 	background-color: white;
-	font-family: 'poppins', Arial, Helvetica;
 }
 
 .navbar-brand {
@@ -56,7 +66,9 @@ export default {
 	align-items: center;
 	gap: 0.5rem;
 }
-
+.navbar-brand img {
+	height: 60px;
+}
 .brand-text {
 	font-weight: bold;
 	font-size: 1.5rem;
@@ -66,8 +78,14 @@ export default {
 .nav-link {
 	color: #333;
 	font-weight: 500;
+	font-size: 20px;
 	padding: 0.5rem 1rem;
 	transition: color 0.3s ease;
+}
+
+.custom-login-btn {
+	font-size: 20px;
+	font-weight: 500;
 }
 
 .nav-link:hover {
@@ -82,11 +100,6 @@ export default {
 
 .btn-success:hover {
 	background-color: #218838;
-}
-
-.nav-link.fw-bold,
-.btn-success.fw-bold {
-	font-weight: bold;
 }
 
 @media (max-width: 991px) {
