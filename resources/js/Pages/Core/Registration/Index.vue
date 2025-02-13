@@ -105,6 +105,9 @@
                   </span>
                   <div>
                     <button
+                    v-if="(has_permission(
+                      'core.structure.school.manage.add_student_to_class'
+                    ))"
                       type="button"
                       tabindex="0"
                       class="dropdown-item"

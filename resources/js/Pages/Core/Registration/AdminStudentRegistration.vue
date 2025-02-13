@@ -512,7 +512,10 @@
                   Download Class Register
                 </button>
                 <!-- -->
-                <!-- -->
+                <!--&&
+                    userHasPermission(
+                      'core.structure.registration.admin.view_wassce_list'
+                    ) -->
                 <a
                   v-if="
                     filters.programme_id &&
