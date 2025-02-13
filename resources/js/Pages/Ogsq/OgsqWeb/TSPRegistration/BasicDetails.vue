@@ -265,7 +265,7 @@ export default {
     },
     getAllLga() {
       axios
-        .get("/api/state/lgas")
+        .get("/api/state/lgas2")
         .then((res) => {
           this.lgas = res.data;
         })
@@ -426,7 +426,13 @@ export default {
       }
 
       if (Object.keys(this.errors).length === 0) {
-        this.$emit("step-completed", this.formData);
+        // this.$emit("step-completed", this.formData);
+        const storageKey = "t$pdvshs/#";
+
+        if (!localStorage.getItem(storageKey)) {
+          localStorage.setItem(storageKey, JSON.stringify(this.formData));
+        }
+
         this.$inertia.visit(route("organization_details"));
       }
     },

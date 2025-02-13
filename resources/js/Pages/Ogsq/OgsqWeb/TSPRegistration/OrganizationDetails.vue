@@ -415,9 +415,21 @@ export default {
           ...this.formData,
           facilities: this.selectedFacilities,
         };
-        // return console.log(formDataWithFacilities, 8484);
 
-        this.$emit("step-completed", formDataWithFacilities);
+        // this.$emit("step-completed", formDataWithFacilities);
+
+        const storageKey = "t$pdvshs/#";
+        let existData = localStorage.getItem(storageKey);
+
+        if (existData) {
+          let formData = JSON.parse(existData);
+          console.log(formData, 8363);
+
+          formData = { ...formData, ...formDataWithFacilities };
+
+          localStorage.setItem(storageKey, JSON.stringify(formData));
+        }
+
         this.$inertia.visit(route("requirements"));
       }
     },
@@ -510,10 +522,6 @@ export default {
   border: none;
   border-top: 1px solid #d9d9d9;
   margin: 0.5rem 0 1rem 0;
-}
-
-.facilities-grid {
-  margin-bottom: 0;
 }
 
 .facility-item {
