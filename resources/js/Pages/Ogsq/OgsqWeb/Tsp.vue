@@ -10,8 +10,8 @@
 						</h1>
 					</div>
 					<div class="col-12 d-flex justify-content-center flex-wrap">
-						<a href="#" class="btn btn-sm button m-1">View TSP</a>
-						<a href="#" class="btn btn-sm button m-1">Apply for TSP</a>
+						<a href="#" @click.prevent="scrollToTSP" class="btn btn-sm button m-1">View TSP</a>
+						<a :href="route('registration')" class="btn btn-sm button m-1">Apply for TSP</a>
 					</div>
 				</div>
 			</div>
@@ -25,20 +25,20 @@
 					</h1>
 					<div class="d-flex">
 						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
-							<i class="fas fa-check-circle text-success mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi-check-circle-fill text-success mx-3" style="font-size: 18px;"></i>
 							Deliver NSQ training in
 							collaboration with industry partners.
 						</p>
 					</div>
 					<div class="d-flex">
 						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
-							<i class="bi fas fa-check-circle text-success mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-success mx-3" style="font-size: 18px;"></i>
 							Maintain high standards of internal and external quality assurance.
 						</p>
 					</div>
 					<div class="d-flex">
 						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
-							<i class="bi fas fa-check-circle text-success mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-success mx-3" style="font-size: 18px;"></i>
 							Register and assess
 							candidates using
 							approved methodologies.
@@ -46,7 +46,7 @@
 					</div>
 					<div class="d-flex">
 						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
-							<i class="bi fas fa-check-circle text-success mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-success mx-3" style="font-size: 18px;"></i>
 							Provide regular
 							updates and data to
 							regulatory bodies.
@@ -54,7 +54,7 @@
 					</div>
 					<div class="d-flex">
 						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
-							<i class="bi fas fa-check-circle text-success mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-success mx-3" style="font-size: 18px;"></i>
 							Ensure compliance with health, safety, and ethical standards
 						</p>
 					</div>
@@ -76,7 +76,7 @@
 						following requirement</h4>
 					<div class="d-flex">
 						<div>
-							<i class="fas fa-check-circle text-white mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi-check-circle-fill text-white mx-3" style="font-size: 18px;"></i>
 						</div>
 						<h5 class="mb-4" style="font-weight: 500; font-size: 22px;">Employ Qualified Quality Assuurance
 							Assessors (QAA) and Internal Quality
@@ -84,7 +84,7 @@
 					</div>
 					<div class="d-flex">
 						<div>
-							<i class="bi fas fa-check-circle text-white mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-white mx-3" style="font-size: 18px;"></i>
 						</div>
 						<h5 class="mb-4" style="font-weight: 500; font-size: 22px;">Develop strong industry liaison
 							relationships for workplace assessment
@@ -92,7 +92,7 @@
 					</div>
 					<div class="d-flex">
 						<div>
-							<i class="bi fas fa-check-circle text-white mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-white mx-3" style="font-size: 18px;"></i>
 						</div>
 						<h5 class="mb-4" style="font-weight: 500; font-size: 22px;">Ensure adequate facilities such as
 							classrooms, libraries, counselling
@@ -100,7 +100,7 @@
 					</div>
 					<div class="d-flex">
 						<div>
-							<i class="bi fas fa-check-circle text-white mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-white mx-3" style="font-size: 18px;"></i>
 						</div>
 						<h5 class="mb-4" style="font-weight: 500; font-size: 22px;">Provide secure storage and retrieval
 							systems for learner documentation and
@@ -108,7 +108,7 @@
 					</div>
 					<div class="d-flex">
 						<div>
-							<i class="bi fas fa-check-circle text-white mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-white mx-3" style="font-size: 18px;"></i>
 						</div>
 						<h5 class="mb-4" style="font-weight: 500; font-size: 22px;">Have a robust process for internal
 							quality assurance and continuous
@@ -116,13 +116,14 @@
 					</div>
 					<div class="d-flex">
 						<div>
-							<i class="bi fas fa-check-circle text-white mx-3" style="font-size: 18px;"></i>
+							<i class="bi bi bi-check-circle-fill text-white mx-3" style="font-size: 18px;"></i>
 						</div>
 						<h5 class="mb-4" style="font-weight: 500; font-size: 22px;">Partner with at least one approved
 							Awarding Body (AB) for delivering NSQ
 							qualifications.</h5>
 					</div>
-					<a href="#" class="btn btn-lg button fs-3">Register as TSP <i class="bi bi-arrow-right"></i></a>
+					<a :href="route('registration')" class="btn btn-lg button fs-3">Register as TSP <i
+							class="bi bi-arrow-right"></i></a>
 				</div>
 
 				<div class="col-md-5">
@@ -133,13 +134,14 @@
 		</section>
 
 
-		<section class="tables-section">
+		<section class="tables-section" id="approved-tsp-section">
 			<div class="container py-5">
-				<h1 class="mb-4 approved" style="font-size: 45px; font-weight: 700;">Approved Training Service Providers in the
+				<h1 class="mb-4 approved" style="font-size: 45px; font-weight: 700;">Approved Training Service Providers
+					in the
 					State</h1>
 				<div class="d-flex align-items-center my-5">
 					<div class="custom-filter-btn">
-						<i class="fas fa-filter mx-1"></i> Filter
+						<i class="bi bi-filter mx-1"></i> Filter
 					</div>
 					<div class="dropdown">
 						<button class="custom-dropdown btn btn-success dropdown-toggle" type="button"
@@ -260,6 +262,13 @@ export default {
 		handleScroll() {
 			// Show back to top button when scrolled down
 			this.showBackToTop = window.scrollY > window.innerHeight
+		},
+
+		scrollToTSP() {
+			const target = document.getElementById("approved-tsp-section");
+			if (target) {
+				target.scrollIntoView({ behavior: "smooth" });
+			}
 		},
 		scrollToTop() {
 			window.scrollTo({
