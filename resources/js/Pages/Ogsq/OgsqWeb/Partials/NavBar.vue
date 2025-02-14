@@ -78,13 +78,13 @@ export default {
 .nav-link {
 	color: #333;
 	font-weight: 500;
-	font-size: 20px;
+	font-size: 18px;
 	padding: 0.5rem 1rem;
 	transition: color 0.3s ease;
 }
 
 .custom-login-btn {
-	font-size: 20px;
+	font-size: 18px;
 	font-weight: 500;
 }
 

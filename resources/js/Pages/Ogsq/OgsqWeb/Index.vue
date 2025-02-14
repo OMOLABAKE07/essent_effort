@@ -9,15 +9,15 @@
 			</transition>
 
 			<section class="hero">
-				<div class="container-fluid hero-content">
-					<div class="container">
-						<div class="row justify-content-center align-items-center">
-							<div class="col-lg-6 p-0 text-center">
-								<div class="hero-title mt-5">
+				<div class="hero-content">
+					<div class="">
+						<div class="d-flex justify-content-center align-items-center">
+							<div class="p-0 text-center">
+								<div class="hero-title">
 									<h1 class="brand-text font-weight-bold">OG<span class="text-warning">SQ</span></h1>
 									<p>Ogun State Skills Qualification</p>
 								</div>
-								<h5 class="hero-text text-white">
+								<h5 class="hero-text text-white mx-auto">
 									Empower your career with industry-recognized certifications that validate your
 									skills
 									and competency.
@@ -25,34 +25,35 @@
 							</div>
 						</div>
 					</div>
-					<div class="container mb-4 mt-4">
-						<div class="row justify-content-center features">
-							<div class="col-md-4 mb-3 text-center">
+					<div class=" mb-4 mt-4">
+						<div class="justify-content-center features d-flex">
+							<div class="mb-3 text-center">
 								<div class="feature-card position-relative">
 									<img src="/assets/images/ogsqimages/hat.png" alt="" class="mt-3 img-fluid">
-									<p class="mb-0 text-left">Globally Recognized Certification:
+									<p class="mb-0">Globally Recognized Certification:
 										Stand out with qualifications employers trust.</p>
 								</div>
 							</div>
-							<div class="col-md-4 mb-3 text-center">
+							<div class="mb-3 text-center">
 								<div class="feature-card position-relative">
 									<img src="/assets/images/ogsqimages/Settingicon.png" alt="" class="mt-3 img-fluid">
 									<p class="mb-0">Practical and Flexible Training: Learn on the job and at your pace.
 									</p>
 								</div>
 							</div>
-							<div class="col-md-4 mb-3 text-center">
+							<div class="mb-3 text-center">
 								<div class="feature-card position-relative">
 									<img src="/assets/images/ogsqimages/start.png" alt="" class="mt-3 img-fluid">
 									<p class="mb-0">Career Advancement:
-										Unlock new opportunities in your chosen field.</p>
+										Unlock new opportunities in your chosen field.
+									</p>
 								</div>
 							</div>
 						</div>
 					</div>
 					<div class="text-center">
-						<CustomButton variant="light" size="lg" label="Learn More" :to="{ path: '/about' }"
-							class="px-4 mb-4 custom-button" />
+						<CustomButton variant="light" size="lg" label="Learn More" :href="route('about')"
+							class="px-5 py-3  mb-4 custom-button" />
 					</div>
 				</div>
 			</section>
@@ -108,24 +109,33 @@
 							<div class="benefits mb-3">
 								<div class="d-flex align-items-center mb-3">
 									<div class="check-circle me-3">
-										<i class="bi bi-check-circle-fill text-warning me-2" style="font-size: 1.5rem;"></i>
+										<i class="bi bi-check-circle-fill text-warning me-2"
+											style="font-size: 1.5rem;"></i>
 									</div>
-									<p class="mb-0">Practical Recognition: Validate your ability to perform job tasks
-										effectively</p>
+									<p class="mb-0">Practical Recognition:
+										Validate
+										your
+										ability to
+										perform job tasks
+										effectively &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;
+
+									</p>
 								</div>
 								<div class="d-flex align-items-center mb-3">
 									<div class="check-circle me-3">
-										<i class="bi bi-check-circle-fill text-warning me-2" style="font-size: 1.5rem;"></i>
+										<i class="bi bi-check-circle-fill text-warning me-2"
+											style="font-size: 1.5rem;"></i>
 									</div>
 									<p class="mb-0">Industry Standards: Meet and exceed the expectations of employers in
 										your sector</p>
 								</div>
 								<div class="d-flex align-items-center mb-3">
 									<div class="check-circle me-3">
-										<i class="bi bi-check-circle-fill text-warning me-2" style="font-size: 1.5rem;"></i>
+										<i class="bi bi-check-circle-fill text-warning me-2"
+											style="font-size: 1.5rem;"></i>
 									</div>
 									<p class="mb-0">Career Growth: Open doors to new opportunities and professional
-										development.</p>
+										development.&nbsp;&nbsp; &nbsp;</p>
 								</div>
 							</div>
 
@@ -164,35 +174,66 @@
 						<div class="col-md-7">
 							<div class="content-section">
 								<p class="mb-1 font-weight-bold">Training Service Provider</p>
-								<h2 class="mb-3 font-weight-bold">Become an Accredited Training Service Provider with Ogun
+								<h2 class="mb-3 font-weight-bold">Become an Accredited Training Service Provider with
+									Ogun
 									Skills Qualification</h2>
 
 								<p class="mb-4 font-weight-medium">As an NSQ Training Provider, you gain access to:</p>
 
 								<div class="benefits-list">
 									<div class="benefit-item d-flex align-items-center mb-3">
-										<i class="bi bi-check-circle-fill text-success me-3" style="font-size: 1.5rem;"></i>
-										<p class="mb-0">Recognition and Credibility: Your institution will be accredited
-											by nationally recognised awarding bodies, boosting your credibility in the
-											industry.</p>
+										<div class="check-circle mr-2">
+											<i class="bi bi-check-circle-fill text-success me-2"
+												style="font-size: 1.5rem;"></i>
+										</div>
+										<div class="">
+											<p class="mb-0">
+												Recognition and Credibility: Your institution will be accredited by
+												nationally recognised awarding bodies, boosting your credibility in the
+												industry.
+											</p>
+
+										</div>
 									</div>
 
 									<div class="benefit-item d-flex align-items-center mb-3">
-										<i class="bi bi-check-circle-fill text-success me-3" style="font-size: 1.5rem;"></i>
-										<p class="mb-0">Expand Impact: Deliver NSQs that help individuals gain the
-											skills needed for career advancement.</p>
+										<div class="check-circle mr-2">
+											<i class=" bi bi-check-circle-fill text-success me-2"
+												style="font-size: 1.5rem;"></i>
+
+										</div>
+										<div class="">
+											<p class="mb-0">Expand Impact: Deliver NSQs that help individuals gain the
+												skills needed for career advancement.
+											</p>
+										</div>
 									</div>
 
 									<div class="benefit-item d-flex align-items-center mb-3">
-										<i class="bi bi-check-circle-fill text-success me-3" style="font-size: 1.5rem;"></i>
-										<p class="mb-0">Support Workforce Development: Contribute to creating a skilled
-											workforce in line with national and international standards.</p>
+										<div class="check-circle mr-2">
+											<i class="bi bi-check-circle-fill text-success me-3"
+												style="font-size: 1.5rem;"></i>
+
+										</div>
+										<div class="">
+											<p class="mb-0">Support Workforce Development: Contribute to creating a
+												skilled
+												workforce in line with national and international standards.</p>
+										</div>
 									</div>
 
 									<div class="benefit-item d-flex align-items-center mb-4">
-										<i class="bi bi-check-circle-fill text-success me-3" style="font-size: 1.5rem;"></i>
-										<p class="mb-0">Access to Resources: Benefit from robust frameworks, tools, and
-											support systems to deliver high-quality training.</p>
+
+										<div class="check-circle mr-2">
+											<i class="bi bi-check-circle-fill text-success me-3"
+												style="font-size: 1.5rem;"></i>
+										</div>
+										<div class="">
+											<p class="mb-0">Access to Resources: Benefit from robust frameworks, tools,
+												and
+												support systems to deliver high-quality training.
+											</p>
+										</div>
 									</div>
 								</div>
 
@@ -207,7 +248,7 @@
 
 			<section class="testimonial p-4">
 
-				<div class="container my-5">
+				<div class="my-5">
 					<h2 class="mb-5 text-center font-weight-bold what">What People are Saying....</h2>
 
 					<div class="row g-3 justify-content-center">
@@ -358,11 +399,17 @@ h6 {
     font-size: 16px;
 }
 
+.container {
+max-width: 90%;
+}
+
 .hero {
 	background: url('/assets/images/ogsqimages/LandingBackground.png') center/cover;
-	min-height: 100vh;
+	min-height: 90vh;
 	color: white;
 	display: flex;
+	justify-content: center;
+	align-items: center;
 }
 
 .back-to-top-btn {
@@ -400,9 +447,10 @@ html {
 
 .hero-text {
 	font-weight: 700;
-	font-size: 20px;
+	font-size: 25px;
 	line-height: 1.7;
-	width: 100%;
+	width: 50%;
+
 }
 
 .brand-text {
@@ -442,6 +490,11 @@ html {
 	width: 30%;
 }
 
+.img-fluid {
+	max-width: 85%;
+	height: auto;
+}
+
 .card {
 	width: 90%;
 }
@@ -456,7 +509,7 @@ html {
 }
 
 .journey>img {
-	right: -60px;
+	right: 0px;
 	top: -250px;
 	position: absolute;
 }
@@ -504,8 +557,8 @@ html {
 }
 
 .rounded-circle {
-	width: 40px;
-	height: 60px;
+	width: 0px;
+	height: 96px;
 	object-fit: cover;
 }
 
@@ -531,6 +584,10 @@ html {
 	align-items: center;
 }
 
+.custom-button {
+	font-size: 18px;
+	/* padding: 8px 16px !important; */
+}
 @media (max-width: 767px) {
 
 	/* Hero and General Layout */
@@ -543,10 +600,10 @@ html {
 		font-size: 1.5rem !important;
 		letter-spacing: -0.5px;
 	}
-	.hero-title {
+	/* .hero-title {
 		width: 300px;
 		margin-left: -70px;
-	}
+	} */
 
 	.hero-title>p {
 		margin-top: -10px;
@@ -564,20 +621,20 @@ html {
 
 	/* Hide or adjust unnecessary elements for mobile */
 	.features {
-		width: 100%;
+		width: 90%;
 	}
 
-	.feature-card {
+	/* .feature-card {
 		height: auto;
 		margin-bottom: 20px;
-	}
+	} */
 
-	.feature-card>img {
+	/* .feature-card>img {
 		width: 50%;
-	}
+	} */
 
 	.feature-card>p {
-		font-size: 14px;
+		font-size: 9px;
 		text-align: center;
 	}
 
@@ -644,6 +701,7 @@ html {
 
 	.benefits .check-circle {
 		font-size: 20px;
+		margin-right: 10px;
 	}
 
 	.benefits p,
@@ -669,6 +727,12 @@ html {
 	}
 	.what{
 		font-size: 18px !important;
+	}
+
+	.rounded-circle {
+		width: 100px;
+		height: 96px;
+		object-fit: cover;
 	}
 }
 
