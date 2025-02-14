@@ -141,7 +141,7 @@
 
 							<p class="mb-3 text-dark">Take the First Step Today</p>
 							<CustomButton variant="warning" label="Apply for NSQ Certification" icon="bi bi-arrow-right"
-								:href="route('tsp')" class="custom-button" />
+								:href="route('tsp')" class="custom-button px-5 py-2" />
 						</div>
 						<div class="col-lg-5 position-relative">
 							<div class="journey">
@@ -238,7 +238,7 @@
 								</div>
 
 								<CustomButton variant="success" label="Register as TSP" icon="bi bi-arrow-right"
-									:href="route('registration')" class="pe-5 custom-button" />
+									:href="route('registration')" class="pe-5 custom-button px-5 py-1" />
 							</div>
 						</div>
 					</div>
