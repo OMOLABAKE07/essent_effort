@@ -3093,7 +3093,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         });
         // ->withoutMiddleware('restrict_private_school_admin')
         Route::prefix('client')->withoutMiddleware('restrict_private_school_admin')->name('client.')->group(function () {
-            Route::get('/', [LinManagerController::class, 'client'])->name('index')->middleware('permission:lin_manager.client.request_lin');
+            Route::get('/', [LinManagerController::class, 'client'])->name('index'); //->middleware('permission:lin_manager.client.request_lin');
             Route::get('/get_sch_class/{sch_code}', [LinManagerController::class, 'get_sch_class'])->name('get_sch_class');
             Route::post('/create_student', [LinManagerController::class, 'create_student'])->name('create_student');
             Route::post('/edit_student', [LinManagerController::class, 'edit_student'])->name('edit_student');
