@@ -23,40 +23,51 @@
 						of a
 						Training Service Provider
 					</h1>
-					<div class="d-flex">
-						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
-							<i class="bi bi-check-circle-fill text-success mx-3" style="font-size: 18px;"></i>
-							Deliver NSQ training in
-							collaboration with industry partners.
-						</p>
-					</div>
-					<div class="d-flex">
-						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
-							<i class="bi bi bi-check-circle-fill text-success mx-3" style="font-size: 18px;"></i>
-							Maintain high standards of internal and external quality assurance.
-						</p>
-					</div>
-					<div class="d-flex">
-						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
-							<i class="bi bi bi-check-circle-fill text-success mx-3" style="font-size: 18px;"></i>
-							Register and assess
-							candidates using
-							approved methodologies.
-						</p>
-					</div>
-					<div class="d-flex">
-						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
-							<i class="bi bi bi-check-circle-fill text-success mx-3" style="font-size: 18px;"></i>
-							Provide regular
-							updates and data to
-							regulatory bodies.
-						</p>
-					</div>
-					<div class="d-flex">
-						<p class="mb-4" style="font-weight: 500; font-size: 22px; text-align: left;">
-							<i class="bi bi bi-check-circle-fill text-success mx-3" style="font-size: 18px;"></i>
-							Ensure compliance with health, safety, and ethical standards
-						</p>
+					<div class="benefits mb-3">
+						<div class="d-flex">
+							<div class="m-3">
+								<i class="bi bi-check-circle-fill text-success me-2" style="font-size: 18px;"></i>
+							</div>
+							<h5 class="mb-4" style="font-weight: 500; font-size: 22px;">Deliver NSQ training in
+								collaboration with industry partners. &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
+								&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</h5>
+						</div>
+						<div class="d-flex">
+							<div class="m-3">
+								<i class="bi bi bi-check-circle-fill text-success me-2" style="font-size: 18px;"></i>
+							</div>
+							<h5 class="mb-4" style="font-weight: 500; font-size: 22px;">Maintain high standards of
+								internal and external quality assurance. &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;
+								&nbsp;</h5>
+						</div>
+						<div class="d-flex">
+							<div class="m-3">
+								<i class="bi bi bi-check-circle-fill text-success me-2" style="font-size: 18px;"></i>
+							</div>
+							<h5 class="mb-4" style="font-weight: 500; font-size: 22px;">Register and assess candidates
+								using
+								approved methodologies. &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;
+								&nbsp;&nbsp; &nbsp;&nbsp;
+							</h5>
+						</div>
+						<div class="d-flex">
+							<div class="m-3">
+								<i class="bi bi bi-check-circle-fill text-success me-2" style="font-size: 18px;"></i>
+							</div>
+							<h5 class="mb-4" style="font-weight: 500; font-size: 22px;">Provide regular updates and data
+								to
+								regulatory bodies. &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;
+								&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp; &nbsp;
+								&nbsp;&nbsp;</h5>
+						</div>
+						<div class="d-flex">
+							<div class="m-3">
+								<i class="bi bi bi-check-circle-fill text-success me-2" style="font-size: 18px;"></i>
+							</div>
+							<h5 class="mb-4" style="font-weight: 500; font-size: 22px;">Ensure compliance with health,
+								safety, and ethical standards &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;
+								&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;</h5>
+						</div>
 					</div>
 				</div>
 				<div class="col-md-5 mx-0 responsibility-image p-5">
@@ -306,6 +317,10 @@ body {
 
 .container {
 	max-width:85%;
+}
+
+.benefits {
+	width: 75%;
 }
 
 .sub-hero {
