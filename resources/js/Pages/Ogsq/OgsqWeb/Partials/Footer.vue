@@ -1,6 +1,6 @@
 <template>
 	<footer class="footer mt-auto py-4">
-		<div class="container p-2">
+		<div class="container-fluid d-flex">
 			<div class="row align-items-center">
 				<!-- Logo and Description -->
 				<div class="col-md-8">
@@ -23,9 +23,9 @@
 					</div>
 					<div
 						class="powered-by mt-3 d-flex align-items-center justify-content-md-end justify-content-center">
-						<span class="me-2 fw-bold text-dark" style="font-weight: 500;">Powered by</span>
-						<img src="/assets/images/ogsqimages/Ogun_1.png" alt="GSERA Logo" height="50" width="40">
-						<h1 class="fw-bold sera">GSERA</h1>
+						<span class="fw-bold text-dark" style="font-weight: 500;">Powered by</span>
+						<!-- <img src="/assets/images/ogsqimages/Ogun_1.png" alt="GSERA Logo" height="50" width="40"> -->
+						<h1 class="fw-bold sera">OGSERA</h1>
 					</div>
 				</div>
 			</div>
@@ -44,11 +44,11 @@ export default {
 	background: linear-gradient(to bottom, #EEFCF1, 90%, #0C8127);
 }
 
-.container {
+/* .container {
 	height: 250px;
 	width: 90%;
 	margin: 0 auto;
-}
+} */
 
 .sera {
 	font-size: 50px;
