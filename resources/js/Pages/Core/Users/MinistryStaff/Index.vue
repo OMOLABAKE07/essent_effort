@@ -343,7 +343,7 @@
                                 " -->
                             <div>
                               <button
-                                v-if="$page.props.auth.user.user_type_id == 1"
+                                v-if="userHasRole('ministry_admin')"
                                 type="button"
                                 tabindex="0"
                                 class="dropdown-item"
