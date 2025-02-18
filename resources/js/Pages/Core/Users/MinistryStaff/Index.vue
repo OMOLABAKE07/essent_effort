@@ -338,20 +338,21 @@
                                 <span>Edit Ministry Staff</span>
                               </button>
                             </div>
-                            <!-- <div>
+                            <!-- v-if="
+                                  has_permission('core.users.students.login_as')
+                                " -->
+                            <div>
                               <button
+                                v-if="$page.props.auth.user.user_type_id == 1"
                                 type="button"
                                 tabindex="0"
                                 class="dropdown-item"
-                                v-if="
-                                  has_permission('core.users.students.login_as')
-                                "
                                 @click="doLoginAs(min_staff)"
                               >
                                 <i class="dropdown-icon lnr-inbox"></i>
                                 <span>Login in as</span>
                               </button>
-                            </div> -->
+                            </div>
                             <div>
                               <button
                                 type="button"
