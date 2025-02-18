@@ -246,10 +246,10 @@
 			</section>
 			<!-- Testimonial Section -->
 
-			<section class="testimonial p-4">
+			<section class="testimonial">
 
-				<div class="my-5">
-					<h2 class="mb-5 text-center font-weight-bold what">What People are Saying....</h2>
+				<div class="my-5 mx-5">
+					<h2 class="mb-5 text-center font-weight-bold what py-5">What People are Saying....</h2>
 
 					<div class="row g-3 justify-content-center">
 						<!-- First Testimonial -->
@@ -257,8 +257,9 @@
 							<div class="card testimonial-card  border-0 p-4 rounded-4">
 								<div class="card-body">
 									<p class="testimonial-text mb-4">
-										"Earning my NSQ certification through Ogun Skills Qualification gave me the
-										confidence and credibility I needed to advance in my career. "
+										"The application process was seamless, and the certification has set me apart in
+										my
+										workplace. Highly recommended!"
 									</p>
 									<div class="testimonial-author d-flex align-items-center">
 										<img src="/assets/images/ogsqimages/woman.png" alt="Adebayo O."
@@ -297,8 +298,9 @@
 							<div class="card testimonial-card  border-0 p-4 rounded-4">
 								<div class="card-body">
 									<p class="testimonial-text mb-4">
-										"Earning my NSQ certification through Ogun Skills Qualification gave me the
-										confidence and credibility I needed to advance in my career. "
+										"The application process was seamless, and the certification has set me apart in
+										my
+										workplace. Highly recommended!"
 									</p>
 									<div class="testimonial-author d-flex align-items-center">
 										<img src="/assets/images/ogsqimages/woman.png" alt="Adebayo O."
@@ -509,7 +511,7 @@ html {
 }
 
 .journey>img {
-	right: 0px;
+	right: -83px;
 	top: -250px;
 	position: absolute;
 }
@@ -527,7 +529,7 @@ html {
 .competency-card {
 	top: -100px;
 	width: 30%;
-	left: -30px;
+	left: 50px;
 }
 
 .content-section>p {
@@ -557,7 +559,7 @@ html {
 }
 
 .rounded-circle {
-	width: 0px;
+	/* width: 0px; */
 	height: 96px;
 	object-fit: cover;
 }
@@ -582,6 +584,13 @@ html {
 .testimonial-author {
 	display: flex;
 	align-items: center;
+}
+
+.testimonial .row {
+	display: flex;
+	flex-wrap: wrap;
+	margin-right: -15px;
+	margin-left: 30px;
 }
 
 .custom-button {
@@ -715,6 +724,13 @@ html {
 		flex-direction: column;
 	}
 
+	.testimonial .row {
+		display: flex;
+		flex-wrap: wrap;
+		margin-right: -40px;
+		margin-left: -40px;
+	}
+
 	.testimonial-text {
 		font-size: 12px;
 		height: auto;
@@ -733,6 +749,11 @@ html {
 		width: 100px;
 		height: 96px;
 		object-fit: cover;
+	}
+
+	.img-fluid {
+		max-width: 100%;
+		height: auto;
 	}
 }
 
