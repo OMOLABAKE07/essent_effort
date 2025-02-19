@@ -1,14 +1,14 @@
 <template>
 	<div>
 		<Nav />
-		<div class="container-fluid landing-page">
+		<div class=" landing-page">
 
 			<transition name="fade">
 				<CustomButton v-if="showBackToTop" @click="scrollToTop" variant="warning" size="md"
 					:class="'back-to-top-btn'" icon="bi bi-arrow-up" />
 			</transition>
 
-			<section class="hero">
+			<section class="container-fluid hero">
 				<div class="hero-content">
 					<div class="">
 						<div class="d-flex justify-content-center align-items-center">
@@ -315,7 +315,7 @@
 						</div>
 					</div>
 
-					<div class="text-center mt-4">
+					<div class="text-center my-4">
 						<div class="d-inline-flex gap-2">
 							<div class="indicator-dot active"></div>
 							<div class="indicator-dot"></div>
@@ -469,8 +469,17 @@ html {
 }
 
 .features {
-	width: 80%;
+	width: 70%;
 	margin: 5px auto;
+}
+
+.features img {
+	width: 80px;
+	/* Adjust as needed */
+	height: 80px;
+	/* Adjust as needed */
+	object-fit: contain;
+	/* Ensures the image maintains its aspect ratio */
 }
 
 .feature-card {
@@ -480,7 +489,7 @@ html {
 }
 
 .feature-card>p {
-	font-size: 18px;
+	font-size: 20px;
 	line-height: 1.5;
 	font-weight: 500;
 	text-align: left;
