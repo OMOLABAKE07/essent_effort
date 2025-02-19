@@ -115,7 +115,7 @@
 			<h1 class="text-white why">Why OSQ Matters....</h1>
 			<div class="row gx-4">
 				<div class="col-md-3">
-					<div class="card bg-warning card-height">
+					<div class="card bg-warning card-height h-80">
 						<div class="card-body">
 							<h5 class="card-title">Industry-Driven Qualification</h5>
 							<ul class="employer">
@@ -127,7 +127,7 @@
 					</div>
 				</div>
 				<div class="col-md-3">
-					<div class="card bg-warning card-height">
+					<div class="card bg-warning card-height h-80">
 						<div class="card-body">
 							<h5 class="card-title">Pathways for Growth</h5>
 							<ul class="employer">
@@ -140,7 +140,7 @@
 					</div>
 				</div>
 				<div class="col-md-3">
-					<div class="card bg-warning card-height">
+					<div class="card bg-warning card-height h-80">
 						<div class="card-body">
 							<h5 class="card-title">Quality Assurance
 							</h5>
@@ -154,7 +154,7 @@
 					</div>
 				</div>
 				<div class="col-md-3">
-					<div class="card bg-warning card-height">
+					<div class="card bg-warning card-height h-80">
 						<div class="card-body">
 							<h5 class="card-title">Government Recorgnised Certification</h5>
 							<ul class="employer">
