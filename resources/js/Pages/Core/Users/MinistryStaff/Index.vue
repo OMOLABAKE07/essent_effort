@@ -329,6 +329,7 @@
                                 type="button"
                                 tabindex="0"
                                 class="dropdown-item"
+                                v-if="userHasRole('ministry_admin')"
                                 @click="
                                   $bvModal.show('edit-mins-staff');
                                   setCurrentUser(min_staff);
@@ -358,6 +359,7 @@
                                 type="button"
                                 tabindex="0"
                                 class="dropdown-item"
+                                v-if="userHasRole('ministry_admin')"
                                 @click="resetPassword(min_staff)"
                               >
                                 <i class="dropdown-icon lnr-inbox"></i>
