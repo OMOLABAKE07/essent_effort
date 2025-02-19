@@ -857,6 +857,11 @@ class AdminController extends Controller
             // $userRecords->save();
         }
 
+        $messg = auth()->user()->fname . " " . auth()->user()->mname . " " . auth()->user()->lname .
+            " added  " .  $userRecords['fname'] . ' ' . $userRecords['lname'] . $userRecords['mname'] . " to Class";
+
+        // dd($messg);
+        activity()->log($messg);
 
         if ($userRecords != "")  return response('Action succesful');
         return response('Action not  succesful', 405);
