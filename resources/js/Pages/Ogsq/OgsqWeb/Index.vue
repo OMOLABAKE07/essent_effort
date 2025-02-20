@@ -109,7 +109,7 @@
 							<div class="benefits mb-3">
 								<div class="d-flex align-items-center mb-3">
 									<div class="check-circle me-3">
-										<i class="bi bi-check-circle-fill text-warning me-2"
+										<i class="bi bi-check-circle-fill text-warning mr-2"
 											style="font-size: 1.5rem;"></i>
 									</div>
 									<p class="mb-0">Practical Recognition:
@@ -123,7 +123,7 @@
 								</div>
 								<div class="d-flex align-items-center mb-3">
 									<div class="check-circle me-3">
-										<i class="bi bi-check-circle-fill text-warning me-2"
+										<i class="bi bi-check-circle-fill text-warning mr-2"
 											style="font-size: 1.5rem;"></i>
 									</div>
 									<p class="mb-0">Industry Standards: Meet and exceed the expectations of employers in
@@ -131,7 +131,7 @@
 								</div>
 								<div class="d-flex align-items-center mb-3">
 									<div class="check-circle me-3">
-										<i class="bi bi-check-circle-fill text-warning me-2"
+										<i class="bi bi-check-circle-fill text-warning mr-2"
 											style="font-size: 1.5rem;"></i>
 									</div>
 									<p class="mb-0">Career Growth: Open doors to new opportunities and professional
@@ -246,7 +246,7 @@
 			</section>
 			<!-- Testimonial Section -->
 
-			<section class="testimonial">
+			<section class="testimonial py-1">
 
 				<div class="my-5 mx-5">
 					<h2 class="mb-5 text-center font-weight-bold what py-5">What People are Saying....</h2>
@@ -502,7 +502,7 @@ html {
 }
 
 .img-fluid {
-	max-width: 85%;
+	max-width: 81%;
 	height: auto;
 }
 
@@ -538,7 +538,7 @@ html {
 .competency-card {
 	top: -100px;
 	width: 30%;
-	left: 50px;
+	left: 70px;
 }
 
 .content-section>p {
