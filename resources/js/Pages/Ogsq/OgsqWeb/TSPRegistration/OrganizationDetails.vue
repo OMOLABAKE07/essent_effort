@@ -465,7 +465,7 @@ export default {
   padding: 10px 10px;
   margin-right: 0 !important;
   border-radius: 1px 0 0 1px;
-  height: 100%;
+  height: 60%;
   display: flex;
   align-items: center;
 }
@@ -484,7 +484,7 @@ export default {
   border-radius: 0 1px 1px 0;
   border: 1px solid #e0e0e0;
   border-left: none;
-  height: 100%;
+  height: 60%;
 }
 
 .input-wrapper input {
