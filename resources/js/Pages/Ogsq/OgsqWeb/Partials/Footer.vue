@@ -5,8 +5,7 @@
 				<!-- Logo and Description -->
 				<div class="col-md-8">
 					<div class="d-flex align-items-center mb-3">
-						<img src="/assets/images/ogsqimages/ogsq_logo.png" alt="GSQ Logo" class="me-3 footer-img"
-							style="width:200px">
+						<img src="/assets/images/ogsqimages/ogsq_logo.png" alt="GSQ Logo" class="me-3 footer-img">
 						<div class="mt-2">
 							<h5 class="mb-1 text-dark">Ogun State Skills Qualification</h5>
 							<p class="mb-0 text-dark">Equipping you with Skills for the Future</p>
@@ -77,7 +76,7 @@ export default {
 }
 
 .footer-img{
-	width: 20px !important;
+	width: 200px !important;
 }
 
 @media (max-width: 767px) {

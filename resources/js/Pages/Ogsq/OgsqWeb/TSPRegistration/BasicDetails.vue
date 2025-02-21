@@ -90,8 +90,8 @@
 
           <div>
             <h2 class="info-title mb-2">Organization Coordinator</h2>
-            <div class="alert alert-info">
-              <i class="bi bi-info-circle-fill me-2"></i>
+            <div class="alert alert-info d-flex">
+              <i class="bi bi-info-circle-fill mr-2"></i>
               <h6 class="mb-0">
                 This account will be use to login to your organization and
                 default password: 12345678
@@ -556,6 +556,10 @@ export default {
 .arrow-icon {
   width: 20px;
   height: 20px;
+}
+
+h6 {
+	font-size: 15px;
 }
 
 @media (max-width: 992px) {
