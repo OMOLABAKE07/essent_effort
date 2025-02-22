@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Position;
 use Spatie\Permission\Models\Permission;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 
 class AclController extends Controller
 {
@@ -29,6 +30,15 @@ class AclController extends Controller
     {
         $role = Role::create(['name' => $request->input('name'), 
                             'description' => $request->input('description')]);
+
+        activity()
+            ->performedOn($role)
+            ->withProperties([
+                'name' => $request->input('name'), 
+                'description' => $request->input('description'),
+                'created_by' => Auth::user()->lname . ' '. Auth::user()->fname
+            ])
+            ->log('New role created');
         return response()->json(['status' => true, 'data' => $role]);
 
     }
@@ -36,9 +46,22 @@ class AclController extends Controller
     public function update_role(Request $request, $id)
     {
         $role = Role::where('id', $id)->first();
+        $prev_role = $role;
+
         $role->name = $request->input('name');
         $role->description = $request->input('description');
         $role->save();
+
+        activity()
+            ->performedOn($role)
+            ->withProperties([
+                'prev_name' => $prev_role->name,
+                'updated_name' =>  $request->input('name'),
+                'prev_description' => $prev_role->description,
+                'description' => $request->input('description'),
+                'created_by' => Auth::user()->lname . ' '. Auth::user()->fname
+            ])
+            ->log('Role updated');
 
         return response()->json(['status' => true, 'data' => $role]);
     }
@@ -104,6 +127,16 @@ class AclController extends Controller
             }
         }
         $role->syncPermissions($postData);
+
+        activity()
+            ->performedOn($role)
+            ->withProperties([
+                'Role' => $role->name, 
+                'permissions' => $postData,
+                'attached_by' => Auth::user()->lname . ' '. Auth::user()->fname
+            ])
+            ->log('Permissions attached to role');
+
         return response()->json(['status' => true, 'data' => $role]);
     }
 
@@ -122,6 +155,16 @@ class AclController extends Controller
             }
         }
         $user->syncPermissions($postData);
+
+        activity()
+            ->performedOn($user)
+            ->withProperties([
+                'User' => $user->lname. ' ' . $user->fname. ' ' . $user->mname, 
+                'permissions' => $postData,
+                'attached_by' => Auth::user()->lname . ' '. Auth::user()->fname
+            ])
+            ->log('Permissions attached to user');
+
         return response()->json(['status' => true, 'data' => $user]);
     }
 
@@ -139,6 +182,16 @@ class AclController extends Controller
             }
         }
         $user->syncRoles($postData);
+
+        activity()
+            ->performedOn($user)
+            ->withProperties([
+                'User' => $user->lname. ' ' . $user->fname. ' ' . $user->mname, 
+                'Role' => $postData,
+                'attached_by' => Auth::user()->lname . ' '. Auth::user()->fname
+            ])
+            ->log('Role attached to user');
+        
         return response()->json(['status' => true, 'data' => $user]);
     }
 
