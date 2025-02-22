@@ -176,6 +176,26 @@ function uploadAvater($originalImage, $path, $name, $custum_resize = null)
     return  asset('storage/' . $path . $thumbnailImage->basename);
 }
 
+function fileConvertToUrl($file, $path)
+{
+    if (!$file->isValid()) {
+        return null;
+    }
+
+    $allowedExtensions = ['docx', 'pdf'];
+    $extension = $file->getClientOriginalExtension();
+
+    if (!in_array(strtolower($extension), $allowedExtensions)) {
+        return null;
+    }
+
+    $filePath = $file->store($path, 'public');
+    return  asset($filePath);
+
+
+    // return base_path() . Storage::url($filePath);
+}
+
 function getSchoolCode()
 {
     $schools = School::where(['school_code' => null])

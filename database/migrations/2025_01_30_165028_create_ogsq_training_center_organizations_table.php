@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateTrainingCenterOrganizationsTable extends Migration
+class CreateOgsqTrainingCenterOrganizationsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,7 +13,7 @@ class CreateTrainingCenterOrganizationsTable extends Migration
      */
     public function up()
     {
-        Schema::create('training_center_organizations', function (Blueprint $table) {
+        Schema::create('ogsq_training_center_organizations', function (Blueprint $table) {
             $table->id();
             $table->string('org_name');
             $table->string('phone')->nullable();
@@ -24,8 +24,11 @@ class CreateTrainingCenterOrganizationsTable extends Migration
             $table->json('facilities')->nullable();
             $table->string('available_classroom')->nullable();
             $table->string('available_office')->nullable();
+            $table->string('organization_agreement');
             $table->uuid('coordinator_id')->nullable();
             $table->foreign('coordinator_id')->references('id')->on('users');
+            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
+            $table->string('withdrawn')->nullable();
             $table->timestamps();
         });
     }

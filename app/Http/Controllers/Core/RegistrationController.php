@@ -179,6 +179,7 @@ class RegistrationController extends Controller
             ->where('registrations.school_id', $school_id)
             ->where('registrations.session_term_id', $session_term_id)
             ->where('c.name', 'SSS 3')
+            ->whereRaw("userid NOT LIKE '2024%'")
             ->orderBy('lname', 'asc')->orderBy('c.name', 'asc')->get()->toArray();
 
 
@@ -276,12 +277,16 @@ class RegistrationController extends Controller
         $data[0]['school_head'] =  $appointment ? $appointment->fname . ' ' . $appointment->lname . ' ' . $appointment->mname : '';
 
         $data[0]['session_name'] = $data[0]['session_term']['session']['session_name'];
-        $dataChunks = array_chunk($data, 500);
 
-        foreach ($dataChunks as $chunk) {
-            PDF::chunkLoadView('<html-separator/>', 'wassce_list', ['data' => $chunk])
-                ->stream('document_part.pdf');
-        }
+        return Inertia::render('Core/Registration/WassceList', ['wassce_data' => $data]);
+
+
+        // $dataChunks = array_chunk($data, 500);
+
+        // foreach ($dataChunks as $chunk) {
+        //     PDF::chunkLoadView('<html-separator/>', 'wassce_list', ['data' => $chunk])
+        //         ->stream('document_part.pdf');
+        // }
     }
 
     public function getPreviousRegistrationSessionClass($reg, $previousTwoAndCurrentSessions)
@@ -297,18 +302,21 @@ class RegistrationController extends Controller
 
             $registrations = Registration::without(['user', 'subjects', 'school', 'next_class', 'session_term', 'class_school'])
                 ->join('session_terms as st', 'st.id', 'registrations.session_term_id')
+                ->join('users as u', 'u.id', 'registrations.user_id')
                 ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
                 ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
                 ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
                 ->join('classes as cls', 'cls.id', 'cp.classes_id')
-                ->select('registrations.class_school_id', 'cls.name as class_name', 'cls.division_id')
+                ->select('registrations.class_school_id', 'cls.name as class_name', 'cls.division_id', 'u.userid')
                 ->where('registrations.user_id', $userIds)
                 // ->where('registrations.school_id', $schoolIds)
                 ->where('st.session_id', $session->id)
                 ->first();
             if ($registrations && $registrations->division_id == 5) {
                 $class = $registrations->class_name ?? null;
-                $reg_count += 1;
+                if(substr($registrations->userid, 0, 4) != '2024') {
+                    $reg_count += 1;
+                }
             } else {
                 $class = '--';
             }

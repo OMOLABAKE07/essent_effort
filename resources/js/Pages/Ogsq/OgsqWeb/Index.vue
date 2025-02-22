@@ -1,0 +1,795 @@
+<template>
+	<div>
+		<Nav />
+		<div class=" landing-page">
+
+			<transition name="fade">
+				<CustomButton v-if="showBackToTop" @click="scrollToTop" variant="warning" size="md"
+					:class="'back-to-top-btn'" icon="bi bi-arrow-up" />
+			</transition>
+
+			<section class="container-fluid hero">
+				<div class="hero-content">
+					<div class="">
+						<div class="d-flex justify-content-center align-items-center">
+							<div class="p-0 text-center">
+								<div class="hero-title">
+									<h1 class="brand-text font-weight-bold">OG<span class="text-warning">SQ</span></h1>
+									<p>Ogun State Skills Qualification</p>
+								</div>
+								<h5 class="hero-text text-white mx-auto">
+									Empower your career with industry-recognized certifications that validate your
+									skills
+									and competency.
+								</h5>
+							</div>
+						</div>
+					</div>
+					<div class=" mb-4 mt-4">
+						<div class="justify-content-center features d-flex">
+							<div class="mb-3 text-center">
+								<div class="feature-card position-relative">
+									<img src="/assets/images/ogsqimages/hat.png" alt="" class="mt-3 img-fluid">
+									<p class="mb-0">Globally Recognized Certification:
+										Stand out with qualifications employers trust.</p>
+								</div>
+							</div>
+							<div class="mb-3 text-center">
+								<div class="feature-card position-relative">
+									<img src="/assets/images/ogsqimages/Settingicon.png" alt="" class="mt-3 img-fluid">
+									<p class="mb-0">Practical and Flexible Training: Learn on the job and at your pace.
+									</p>
+								</div>
+							</div>
+							<div class="mb-3 text-center">
+								<div class="feature-card position-relative">
+									<img src="/assets/images/ogsqimages/start.png" alt="" class="mt-3 img-fluid">
+									<p class="mb-0">Career Advancement:
+										Unlock new opportunities in your chosen field.
+									</p>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="text-center">
+						<CustomButton variant="light" size="lg" label="Learn More" :href="route('about')"
+							class="px-5 py-3  mb-4 custom-button" />
+					</div>
+				</div>
+			</section>
+
+			<section class="stat py-5">
+				<div class="container">
+					<div class="row g-4">
+						<!-- First Stat -->
+						<div class="col-md-4 stats text-center">
+							<div class="stat-card p-4">
+								<h1 class="display-3 text-warning font-weight-bold mb-3">10,000+</h1>
+								<p class="h5 text-dark font-weight-semibold text-secondary mb-0">Certifications <br>
+									Issued</p>
+							</div>
+						</div>
+
+						<!-- Second Stat -->
+						<div class="col-md-4 stats text-center">
+							<div class="stat-card p-4">
+								<h1 class="display-3 text-warning font-weight-bold mb-3">300+</h1>
+								<p class="h5 text-dark font-weight-semibold text-secondary mb-0">Accredited Training
+									<br> Providers
+								</p>
+							</div>
+						</div>
+
+						<!-- Third Stat -->
+						<div class="col-md-4 stats text-center">
+							<div class="stat-card p-4">
+								<h1 class="display-3 text-warning font-weight-bold mb-3">98%</h1>
+								<p class="h5 text-dark font-weight-semibold text-secondary mb-0">Satisfaction Rate from
+									Certified Professionals</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- New Journey Section -->
+
+			<section class="journey-section py-5">
+				<div class="container journey-text">
+					<div class="row align-items-center">
+						<div class="col-lg-7 boosts">
+							<h5 class="text-light mb-3">Start Your NSQ Journey Today</h5>
+							<h2 class="mb-2 boost font-weight-bold fs-small">Boost Your Career, Build Confidence, &
+								Demonstrate Competency</h2>
+							<p class="mb-3">With Ogun Skills Qualification, you can gain the recognition you deserve by
+								earning an NSQ certification.</p>
+
+							<h5 class="text-warning mb-3">Why Choose NSQ Certification?</h5>
+
+							<div class="benefits mb-3">
+								<div class="d-flex align-items-center mb-3">
+									<div class="check-circle me-3">
+										<i class="bi bi-check-circle-fill text-warning mr-2"
+											style="font-size: 1.5rem;"></i>
+									</div>
+									<p class="mb-0">Practical Recognition:
+										Validate
+										your
+										ability to
+										perform job tasks
+										effectively &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;
+
+									</p>
+								</div>
+								<div class="d-flex align-items-center mb-3">
+									<div class="check-circle me-3">
+										<i class="bi bi-check-circle-fill text-warning mr-2"
+											style="font-size: 1.5rem;"></i>
+									</div>
+									<p class="mb-0">Industry Standards: Meet and exceed the expectations of employers in
+										your sector</p>
+								</div>
+								<div class="d-flex align-items-center mb-3">
+									<div class="check-circle me-3">
+										<i class="bi bi-check-circle-fill text-warning mr-2"
+											style="font-size: 1.5rem;"></i>
+									</div>
+									<p class="mb-0">Career Growth: Open doors to new opportunities and professional
+										development.&nbsp;&nbsp; &nbsp;</p>
+								</div>
+							</div>
+
+							<p class="mb-3 text-dark">Take the First Step Today</p>
+							<CustomButton variant="warning" label="Apply for NSQ Certification" icon="bi bi-arrow-right"
+								:href="route('tsp')" class="custom-button px-5 py-2" />
+						</div>
+						<div class="col-lg-5 position-relative">
+							<div class="journey">
+								<img src="/assets/images/ogsqimages/Home-section.png" alt="NSQ Certification"
+									class="img-fluid rounded">
+
+								<div class="col-lg-4 competency-card position-absolute">
+									<div>
+										<img src="/assets/images/ogsqimages/section-2-analg-icon.png"
+											alt="NSQ Certification" class="img-fluid rounded">
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- Training Service Provider section -->
+			<section class="py-5">
+				<div class="training container">
+					<div class="row">
+						<div class="col-md-5">
+							<div class="image-grid">
+								<img src="/assets/images/ogsqimages/homepage.png" alt="Training provider workspace"
+									class="img-fluid mb-3 rounded" />
+							</div>
+						</div>
+
+						<div class="col-md-7">
+							<div class="content-section">
+								<p class="mb-1 font-weight-bold">Training Service Provider</p>
+								<h2 class="mb-3 font-weight-bold">Become an Accredited Training Service Provider with
+									Ogun
+									Skills Qualification</h2>
+
+								<p class="mb-4 font-weight-medium">As an NSQ Training Provider, you gain access to:</p>
+
+								<div class="benefits-list">
+									<div class="benefit-item d-flex align-items-center mb-3">
+										<div class="check-circle mr-2">
+											<i class="bi bi-check-circle-fill text-success me-2"
+												style="font-size: 1.5rem;"></i>
+										</div>
+										<div class="">
+											<p class="mb-0">
+												Recognition and Credibility: Your institution will be accredited by
+												nationally recognised awarding bodies, boosting your credibility in the
+												industry.
+											</p>
+
+										</div>
+									</div>
+
+									<div class="benefit-item d-flex align-items-center mb-3">
+										<div class="check-circle mr-2">
+											<i class=" bi bi-check-circle-fill text-success me-2"
+												style="font-size: 1.5rem;"></i>
+
+										</div>
+										<div class="">
+											<p class="mb-0">Expand Impact: Deliver NSQs that help individuals gain the
+												skills needed for career advancement.
+											</p>
+										</div>
+									</div>
+
+									<div class="benefit-item d-flex align-items-center mb-3">
+										<div class="check-circle mr-2">
+											<i class="bi bi-check-circle-fill text-success me-3"
+												style="font-size: 1.5rem;"></i>
+
+										</div>
+										<div class="">
+											<p class="mb-0">Support Workforce Development: Contribute to creating a
+												skilled
+												workforce in line with national and international standards.</p>
+										</div>
+									</div>
+
+									<div class="benefit-item d-flex align-items-center mb-4">
+
+										<div class="check-circle mr-2">
+											<i class="bi bi-check-circle-fill text-success me-3"
+												style="font-size: 1.5rem;"></i>
+										</div>
+										<div class="">
+											<p class="mb-0">Access to Resources: Benefit from robust frameworks, tools,
+												and
+												support systems to deliver high-quality training.
+											</p>
+										</div>
+									</div>
+								</div>
+
+								<CustomButton variant="success" label="Register as TSP" icon="bi bi-arrow-right"
+									:href="route('registration')" class="pe-5 custom-button px-5 py-1" />
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+			<!-- Testimonial Section -->
+
+			<section class="testimonial py-1">
+
+				<div class="my-5 mx-5">
+					<h2 class="mb-5 text-center font-weight-bold what py-5">What People are Saying....</h2>
+
+					<div class="row g-3 justify-content-center">
+						<!-- First Testimonial -->
+						<div class="col-md-6 col-lg-4">
+							<div class="card testimonial-card  border-0 p-4 rounded-4">
+								<div class="card-body">
+									<p class="testimonial-text mb-4">
+										"The application process was seamless, and the certification has set me apart in
+										my
+										workplace. Highly recommended!"
+									</p>
+									<div class="testimonial-author d-flex align-items-center">
+										<img src="/assets/images/ogsqimages/woman.png" alt="Adebayo O."
+											class="rounded-circle mr-3" />
+										<div class="testimonial-author-info">
+											<h5 class="mb-0 font-weight-bold">Adebayo O.</h5>
+											<p class="mb-0 text-muted">Certified Professional</p>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Second Testimonial -->
+						<div class="col-md-6 col-lg-4">
+							<div class="card testimonial-card  border-0 p-4 rounded-4">
+								<div class="card-body">
+									<p class="testimonial-text mb-4">
+										"Earning my NSQ certification through Ogun Skills Qualification gave me the
+										confidence and credibility I needed to advance in my career. "
+									</p>
+									<div class="testimonial-author d-flex align-items-center">
+										<img src="/assets/images/ogsqimages/woman.png" alt="Adebayo O."
+											class="rounded-circle mr-3" />
+										<div class="testimonial-author-info">
+											<h5 class="mb-0 font-weight-bold">Adebayo O.</h5>
+											<p class="mb-0 text-muted">Certified Professional</p>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Third Testimonial -->
+						<div class="col-md-6 col-lg-4">
+							<div class="card testimonial-card  border-0 p-4 rounded-4">
+								<div class="card-body">
+									<p class="testimonial-text mb-4">
+										"The application process was seamless, and the certification has set me apart in
+										my
+										workplace. Highly recommended!"
+									</p>
+									<div class="testimonial-author d-flex align-items-center">
+										<img src="/assets/images/ogsqimages/woman.png" alt="Adebayo O."
+											class="rounded-circle mr-3" />
+										<div class="testimonial-author-info">
+											<h5 class="mb-0 font-weight-bold">Adebayo O.</h5>
+											<p class="mb-0 text-muted">Certified Professional</p>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="text-center my-4">
+						<div class="d-inline-flex gap-2">
+							<div class="indicator-dot active"></div>
+							<div class="indicator-dot"></div>
+							<div class="indicator-dot"></div>
+						</div>
+					</div>
+				</div>
+
+			</section>
+
+		</div>
+		<Footer />
+	</div>
+</template>
+
+<script>
+import CustomButton from './Partials/CustomButton.vue';
+import Footer from './Partials/Footer.vue';
+import Nav from './Partials/NavBar.vue';
+
+export default {
+	name: 'LandingPage',
+	components: {
+		CustomButton,
+		Footer,
+		Nav
+	},
+	data() {
+		return {
+			showBackToTop: false
+		}
+	},
+	mounted() {
+		window.addEventListener('scroll', this.handleScroll)
+	},
+	beforeUnmount() {
+		window.removeEventListener('scroll', this.handleScroll)
+	},
+	methods: {
+		handleScroll() {
+			// Show back to top button when scrolled down
+			this.showBackToTop = window.scrollY > window.innerHeight
+		},
+		scrollToTop() {
+			window.scrollTo({
+				top: 0,
+				behavior: 'smooth'
+			})
+		}
+	}
+}
+</script>
+
+<style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Bellefair&family=Kumbh+Sans:wght@100..900&family=League+Spartan:wght@100..900&family=Manrope:wght@200..800&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
+.landing-page {
+	font-family: 'Poppins', sans-serif;
+}
+/* Base text size for mobile */
+body, p, .hero-text, .testimonial-text, .feature-card > p, .stat-card > p {
+    font-size: 16px; /* or whatever size you prefer for mobile */
+}
+
+/* Base heading sizes for mobile */
+h1, .brand-text {
+    font-size: 30px; /* Uniform size for h1 and brand text on mobile */
+}
+
+h2, .boosts > h2 {
+    font-size: 24px; /* Uniform size for h2 */
+}
+
+h3 {
+    font-size: 20px;
+}
+
+h4, h5, .testimonial-author-info > h5 {
+    font-size: 18px; /* Uniform size for h4, h5, and similar headings */
+}
+
+h6 {
+    font-size: 16px;
+}
+
+.container {
+max-width: 90%;
+}
+
+.hero {
+	background: url('/assets/images/ogsqimages/LandingBackground.png') center/cover;
+	min-height: 90vh;
+	color: white;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.back-to-top-btn {
+	position: fixed;
+	bottom: 20px;
+	right: 20px;
+	z-index: 1;
+	width: 50px;
+	height: 50px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	opacity: 0.8;
+	transition: opacity 0.3s ease;
+}
+
+.back-to-top-btn:hover {
+	opacity: 1;
+}
+
+html {
+	scroll-behavior: smooth;
+}
+
+.hero-content {
+	width: 100%;
+	padding: 0;
+}
+
+.hero-title>p {
+	margin-top: -25px;
+	letter-spacing: 1.5px;
+}
+
+.hero-text {
+	font-weight: 700;
+	font-size: 25px;
+	line-height: 1.7;
+	width: 50%;
+
+}
+
+.brand-text {
+	font-weight: 700;
+	font-size: 100px;
+}
+
+.col-lg-6 {
+	width: 50%;
+}
+
+.brand-text>.text-warning {
+	color: #FFC727;
+}
+
+.features {
+	width: 70%;
+	margin: 5px auto;
+}
+
+.features img {
+	width: 80px;
+	/* Adjust as needed */
+	height: 80px;
+	/* Adjust as needed */
+	object-fit: contain;
+	/* Ensures the image maintains its aspect ratio */
+}
+
+.feature-card {
+	width: 90%;
+	height: 200px;
+	align-content: center;
+}
+
+.feature-card>p {
+	font-size: 20px;
+	line-height: 1.5;
+	font-weight: 500;
+	text-align: left;
+	width: 95%;
+	margin: 20px auto;
+}
+
+.feature-card>img {
+	width: 30%;
+}
+
+.img-fluid {
+	max-width: 81%;
+	height: auto;
+}
+
+.card {
+	width: 90%;
+}
+
+.display-3 {
+	font-size: 3.5rem;
+	letter-spacing: -0.5px;
+}
+
+.benefits {
+	width: 90%;
+}
+
+.journey>img {
+	right: -83px;
+	top: -250px;
+	position: absolute;
+}
+
+.journey-section {
+	background-color: #118E34;
+	font-family: 'Poppins', sans-serif;
+	color: white;
+}
+
+.col-lg-7>h2 {
+	font-size: 33px;
+}
+
+.competency-card {
+	top: -100px;
+	width: 30%;
+	left: 70px;
+}
+
+.content-section>p {
+	font-size: 20px;
+}
+
+.content-section>h2 {
+	font-size: 30px;
+}
+
+.testimonial-text {
+	font-size: 13px;
+	line-height: 1.5;
+	color: #2D3748;
+	height: 100px;
+}
+
+
+
+.card {
+	background-color: #F4FFF7;
+	transition: transform 0.3s ease;
+}
+
+.card:hover {
+	transform: translateY(-5px);
+}
+
+.rounded-circle {
+	/* width: 0px; */
+	height: 96px;
+	object-fit: cover;
+}
+
+.indicator-dot {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background-color: #CBD5E0;
+	opacity: 0.5;
+}
+
+.indicator-dot.active {
+	background-color: #2D3748;
+	opacity: 1;
+}
+
+.testimonial {
+	background-color: #F2F2F2;
+}
+
+.testimonial-author {
+	display: flex;
+	align-items: center;
+}
+
+.testimonial .row {
+	display: flex;
+	flex-wrap: wrap;
+	margin-right: -15px;
+	margin-left: 30px;
+}
+
+.custom-button {
+	font-size: 18px;
+	/* padding: 8px 16px !important; */
+}
+@media (max-width: 767px) {
+
+	/* Hero and General Layout */
+	.landing-page .hero {
+		min-height: auto;
+	}
+
+
+	.display-3 {
+		font-size: 1.5rem !important;
+		letter-spacing: -0.5px;
+	}
+	/* .hero-title {
+		width: 300px;
+		margin-left: -70px;
+	} */
+
+	.hero-title>p {
+		margin-top: -10px;
+		font-size: 14px;
+		width: 100%;
+	}
+
+	.hero-text {
+		font-size: 15px;
+		text-align: center;
+		width: 300px;
+		margin-left: -70px;
+		line-height: 25px;
+	}
+
+	/* Hide or adjust unnecessary elements for mobile */
+	.features {
+		width: 90%;
+	}
+
+	/* .feature-card {
+		height: auto;
+		margin-bottom: 20px;
+	} */
+
+	/* .feature-card>img {
+		width: 50%;
+	} */
+
+	.feature-card>p {
+		font-size: 9px;
+		text-align: center;
+	}
+
+	.competency-card {
+		display: none;
+	}
+
+	.indicator-dot {
+		display: none;
+	}
+
+	/* Adjust Typography and Text Styles */
+	.brand-text {
+		font-size: 50px;
+	}
+
+	.content-section>p,
+	.boosts>p {
+		font-size: 15px;
+	}
+
+	.content-section>h2,
+	.boosts>h2 {
+		font-size: 20px;
+		line-height: 1.5;
+	}
+
+	.boosts>h5 {
+		font-size: 15px;
+	}
+
+	/* Card and Feature Styles */
+	.card,
+	.stat-card {
+		width: 100%;
+		margin: 10px 0;
+		padding: 10px !important;
+	}
+
+	.stat-card>h1 {
+		font-size: 2rem;
+	}
+
+	.stat-card>p {
+		font-size: 14px;
+		margin-top: 0;
+	}
+
+	/* Journey and Benefits Sections */
+	.journey-section .row {
+		flex-direction: column-reverse;
+	}
+
+	.journey>img {
+		position: relative;
+		right: 0;
+		top: 0;
+		margin-bottom: 20px;
+	}
+
+	.benefits {
+		width: 100%;
+	}
+
+	.benefits .check-circle {
+		font-size: 20px;
+		margin-right: 10px;
+	}
+
+	.benefits p,
+	.benefit-item p {
+		font-size: 13px;
+		line-height: 1.5;
+	}
+
+	/* Testimonial Section */
+	.testimonial .row {
+		flex-direction: column;
+	}
+
+	.testimonial .row {
+		display: flex;
+		flex-wrap: wrap;
+		margin-right: -40px;
+		margin-left: -40px;
+	}
+
+	.testimonial-text {
+		font-size: 12px;
+		height: auto;
+	}
+
+	/* Custom Button */
+	.custom-button {
+		font-size: 14px;
+		padding: 8px 16px !important;
+	}
+	.what{
+		font-size: 18px !important;
+	}
+
+	.rounded-circle {
+		width: 100px;
+		height: 96px;
+		object-fit: cover;
+	}
+
+	.img-fluid {
+		max-width: 100%;
+		height: auto;
+	}
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+	.features .col-md-4 {
+		margin-bottom: 16px;
+	}
+
+	.stat .col-md-4 {
+		margin-bottom: 16px;
+	}
+
+	.competency-card {
+		display: none;
+	}
+
+	.journey>img {
+		top: 0;
+		position: relative;
+		margin: 20px 0;
+		left: 0;
+	}
+
+	.training .row {
+		flex-direction: column-reverse;
+		width: 100%;
+		margin: 0 auto;
+	}
+}
+</style>

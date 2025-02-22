@@ -160,6 +160,7 @@ class LinManagerController extends Controller
 				return response()->json(['status' => true, 'analytics' => $analytics->first(), 'data' => $data->get()]);
 			}
 		} catch (\Exception $th) {
+
 			return $th->getMessage();
 		}
 	}
@@ -906,7 +907,7 @@ class LinManagerController extends Controller
 				->select('c.name', 'cd.name as armname', 'class_schools.id as id', 'p.name as p_name')
 				->where('class_schools.school_id', $sch_id)->where('c.status', 'active')->orderBy('cd.id');
 
-			if (request()->user()->teacher->school->school_category == 'public' && !request()->user()->hasPermissionTo('lin_manager.client.all_classes')) {
+			if ((request()->user()->teacher->school->school_category == 'uprivate' || request()->user()->teacher->school->school_category == 'aprivate' || request()->user()->teacher->school->school_category == 'public') && !request()->user()->hasPermissionTo('lin_manager.client.all_classes')) {
 				$data->whereIn('c.id', [1, 2, 3, 4, 5]);
 			}
 
@@ -1255,4 +1256,37 @@ class LinManagerController extends Controller
 			return response()->json(['message' => $th->getMessage(), "status" => false], 500);
 		}
 	}
+
+	public function getLinApi(Request $request)
+	{
+		try {
+			// $userId = '2021T215400045';
+			$ses = 7;
+			// $ses = getActiveSessionTerm()->session_id;
+			$userId = $request->query('userid');
+
+			if (!$userId) {
+				return response()->json(['status' => false, 'message' => 'User ID is required'], 400);
+			}
+
+			// $user = User::where('userid', $userId)->get();
+			$registration = Registration::with('class_school','user', 'school')
+			->whereHas('user', function ($query) use ($userId) {
+				$query->where('userid', $userId);
+			})
+			->whereHas('session_term', function ($query) use ($ses) {
+				$query->where('session_id', $ses);
+			})
+			->get();
+
+			if (!$registration) {
+				return response()->json(['status' => false, 'message' => 'User not found'], 404);
+			}
+
+			return response()->json(['status' => true, 'student' => $registration]);
+		} catch (\Throwable $th) {
+			return response()->json(['message' => $th->getMessage(), "status" => false], 500);
+		}
+	}
+
 }

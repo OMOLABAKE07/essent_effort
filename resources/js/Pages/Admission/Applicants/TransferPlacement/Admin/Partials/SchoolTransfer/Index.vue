@@ -648,9 +648,11 @@
                                     type="button"
                                     tabindex="0"
                                     class="dropdown-item"
-                                    v-if="$page.props.auth.user.user_type_id == 1 &&
-                                      $page.props.auth.user.ministry_staff
-                                        .staff_type != 'zonal'"
+                                    v-if="
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.treat'
+                                      )
+                                    "
                                     @click="
                                       $bvModal.show('view_result');
                                       current = ap;
@@ -667,9 +669,9 @@
                                     v-if="
                                       admin_status &&
                                       ap.status == 'pending' &&
-                                      $page.props.auth.user.user_type_id == 1 &&
-                                      $page.props.auth.user.ministry_staff
-                                        .staff_type != 'zonal'
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.treat'
+                                      )
                                     "
                                     @click="
                                       $bvModal.show('add-to-school');
@@ -685,8 +687,11 @@
                                     tabindex="0"
                                     class="dropdown-item"
                                     v-if="
-                                    admin_status && ap.status == 'approved' && ($page.props.auth.user.user_type_id == 1 &&
-                                      $page.props.auth.user.ministry_staff.staff_type != 'zonal')
+                                      admin_status &&
+                                      ap.status == 'approved' &&
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.treat'
+                                      )
                                     "
                                     @click="
                                       $bvModal.show('add-to-school');
@@ -699,9 +704,9 @@
 
                                   <button
                                     v-if="
-                                      $page.props.auth.user.user_type_id == 1 &&
-                                      $page.props.auth.user.ministry_staff
-                                        .staff_type != 'zonal' &&
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.login_as'
+                                      ) &&
                                       has_permission(
                                         'core.users.students.login_as'
                                       )
@@ -723,9 +728,9 @@
                                       ap.applicants &&
                                       ap.applicants.form_submit_status ==
                                         'completed' &&
-                                        $page.props.auth.user.user_type_id == 1 &&
-                                        $page.props.auth.user.ministry_staff
-                                          .staff_type != 'zonal' &&
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.edit_form'
+                                      ) &&
                                       filters.school_category == 'public'
                                     "
                                     class="dropdown-item"
@@ -742,9 +747,9 @@
                                       ap.applicants &&
                                       ap.applicants.form_submit_status ==
                                         'completed' &&
-                                        $page.props.auth.user.user_type_id == 1 &&
-                                        $page.props.auth.user.ministry_staff
-                                          .staff_type != 'zonal' &&
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.edit_form'
+                                      ) &&
                                       filters.school_category == 'private'
                                     "
                                     class="dropdown-item"
@@ -760,9 +765,9 @@
                                   <button
                                     v-if="
                                       admin_status &&
-                                      $page.props.auth.user.user_type_id == 1 &&
-                                      $page.props.auth.user.ministry_staff
-                                        .staff_type != 'zonal'
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.treat'
+                                      )
                                     "
                                     type="button"
                                     tabindex="0"
@@ -777,11 +782,12 @@
                                     tabindex="0"
                                     class="dropdown-item"
                                     v-if="
-                                      (admin_status &&
-                                        ap.status == 'pending') ||
-                                      ap.status == 'declined' && ($page.props.auth.user.user_type_id == 1 &&
-                                        $page.props.auth.user.ministry_staff
-                                          .staff_type != 'zonal')
+                                      ((admin_status &&
+                                        ap.status === 'pending') ||
+                                        ap.status === 'declined') &&
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.treat'
+                                      )
                                     "
                                     @click="changeStatus(ap.id, 'declined')"
                                   >
@@ -795,9 +801,10 @@
                                     v-if="
                                       !admin_status &&
                                       ap.registration == null &&
-                                      ap.status == 'approved' && ($page.props.auth.user.user_type_id == 1 &&
-                                        $page.props.auth.user.ministry_staff
-                                          .staff_type != 'zonal')
+                                      ap.status == 'approved' &&
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.add_to_class'
+                                      )
                                     "
                                     tabindex="0"
                                     class="dropdown-item"
@@ -814,13 +821,14 @@
                                   <button
                                     type="button"
                                     v-if="
-                                      !(
-                                        !admin_status &&
-                                        ap.registration == null && $page.props.auth.user.user_type_id !== 3 &&
-                                        ap.status == 'approved' && ($page.props.auth.user.user_type_id == 1 &&
-                                          $page.props.auth.user.ministry_staff
-                                            .staff_type != 'zonal')
-                                      )
+                                      ($page.props.auth.user.user_type_id ===
+                                        3 ||
+                                        has_permission(
+                                          'core.admission.transfer_placement.admin.add_to_class'
+                                        )) &&
+                                      !admin_status &&
+                                      ap.registration == null &&
+                                      ap.status == 'approved'
                                     "
                                     tabindex="0"
                                     class="dropdown-item"
@@ -838,10 +846,13 @@
                                     type="button"
                                     v-if="
                                       !ap.registration &&
-                                      usertypeId !== 3 && $page.props.auth.user.user_type_id !== 3 &&
-                                      ap.school.school_category != 'private' && ($page.props.auth.user.user_type_id == 1 &&
-                                        $page.props.auth.user.ministry_staff
-                                          .staff_type != 'zonal')
+                                      usertypeId !== 3 &&
+                                      $page.props.auth.user.user_type_id !==
+                                        3 &&
+                                      ap.school.school_category != 'private' &&
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.change_admission'
+                                      )
                                     "
                                     tabindex="0"
                                     class="dropdown-item"
@@ -1130,9 +1141,9 @@
 
                                   <button
                                     v-if="
-                                    $page.props.auth.user.user_type_id == 1 &&
-                                    $page.props.auth.user.ministry_staff
-                                      .staff_type != 'zonal' &&
+                                      $page.props.auth.user.user_type_id == 1 &&
+                                      $page.props.auth.user.ministry_staff
+                                        .staff_type != 'zonal' &&
                                       has_permission(
                                         'core.users.students.login_as'
                                       )

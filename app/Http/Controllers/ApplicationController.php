@@ -171,7 +171,7 @@ class ApplicationController extends Controller
 
     public function create_application(Request $request)
     {
-        dd(1222);
+        // dd(1222);
         if (request()->apptype_name == 'Intra Transfer') {
             if (request()->learners_id && request()->learners_id != '') {
                 $users = User::where('userid', request()->learners_id)

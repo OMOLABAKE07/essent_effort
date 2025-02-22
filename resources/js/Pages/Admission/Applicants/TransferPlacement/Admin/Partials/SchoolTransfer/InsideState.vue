@@ -683,7 +683,8 @@
                                     v-if="
                                       (admin_status &&
                                         ap.status == 'pending') ||
-                                      ap.status == 'declined'
+                                      ap.status == 'declined' && ($page.props.auth.user.user_type_id == 1 &&
+                                        $page.props.auth.user.ministry_staff.staff_type != 'zonal')
                                     "
                                     @click="changeStatus(ap.id, 'declined')"
                                   >

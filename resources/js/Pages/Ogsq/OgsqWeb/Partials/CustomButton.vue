@@ -1,5 +1,5 @@
 <template>
-	<component :is="linkOrButton" :to="to" :href="href" :class="buttonClasses" @click="handleClick">
+	<component :is="linkOrButton"  :href="href" :class="buttonClasses" @click="handleClick">
 		<slot>{{ label }}</slot>
 		<i v-if="icon" :class="icon" class="ms-2"></i>
 	</component>
@@ -7,60 +7,65 @@
 
 <script>
 export default {
+	data() {
+		return {
+			localRoute: null // Use this if you need to mutate the route within the component
+		}
+	},
+	watch: {
+		route: {
+			handler(newValue) {
+				this.localRoute = newValue;
+			},
+			immediate: true
+		}
+	},
 	name: 'CustomButton',
 	props: {
 		// Button type and styling
 		variant: {
 			type: String,
-			default: 'primary', // primary, success, warning, etc.
+			default: 'primary',
 			validator: (value) => ['primary', 'success', 'warning', 'light', 'dark', 'custom'].includes(value)
 		},
-
-		// Button size
 		size: {
 			type: String,
-			default: 'md', // sm, md, lg
+			default: 'md',
 			validator: (value) => ['sm', 'md', 'lg'].includes(value)
 		},
-
-		// Optional label if not using slot
 		label: {
 			type: String,
 			default: ''
 		},
-
-		// Optional icon
 		icon: {
 			type: String,
 			default: ''
 		},
-
-		// Routing or link props
-		to: {
-			type: [String, Object],
-			default: null
-		},
-
 		href: {
 			type: String,
-			default: null
+			default: ''
 		},
 
-		// Additional custom classes
+		// // Renaming 'to' to 'route' for clarity since we're using Inertia
+		// route: {
+		// 	type: [String, Object],
+		// 	default: null
+		// },
+		// Removed href from props since it's now handled by computed property
 		customClass: {
 			type: String,
 			default: ''
 		}
 	},
 	computed: {
-		// Determine if it's a router-link or a button/anchor
+
 		linkOrButton() {
-			if (this.to) return 'router-link'
+			if (this.route) return 'inertia-link'
 			if (this.href) return 'a'
 			return 'button'
 		},
 
-		// Dynamic button classes based on props
+
 		buttonClasses() {
 			const baseClasses = [
 				'btn',
@@ -68,26 +73,26 @@ export default {
 				this.customClass
 			]
 
-			// Size classes
+
 			const sizeClasses = {
 				'sm': 'btn-sm',
 				'md': '',
 				'lg': 'btn-lg'
 			}
 
-			// Add size class
+
 			baseClasses.push(sizeClasses[this.size])
 
-			// Additional classes for specific variants
 			if (this.variant === 'light') {
 				baseClasses.push('text-success')
 			}
 
 			return baseClasses.filter(cls => cls).join(' ')
-		}
+		},
+
+
 	},
 	methods: {
-		// Click handler for additional actions if needed
 		handleClick(event) {
 			this.$emit('click', event)
 		}
