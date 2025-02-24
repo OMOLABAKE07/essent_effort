@@ -257,6 +257,19 @@ export default {
   mounted() {
     window.scrollTo(0, 0);
     this.getAllLga();
+    const savedFormData = localStorage.getItem("t$pdvshs/#");
+
+    if (savedFormData) {
+      this.formData = JSON.parse(savedFormData);
+    }
+  },
+  watch: {
+    formData: {
+      deep: true,
+      handler(newVal) {
+        localStorage.setItem("t$pdvshs/#", JSON.stringify(newVal));
+      },
+    },
   },
 
   methods: {
@@ -559,7 +572,7 @@ export default {
 }
 
 h6 {
-	font-size: 15px;
+  font-size: 15px;
 }
 
 @media (max-width: 992px) {

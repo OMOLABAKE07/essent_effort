@@ -298,7 +298,26 @@
                   </div>
                 </div>
               </div>
-              <button type="submit" class="btn btn-success w-100">
+              <div class="col-12 my-2" v-if="check_mail2">
+                <span class="mr-3 font-weight-bold text-danger">{{
+                  check_mail_msg
+                }}</span>
+                <!-- <button type="button" class="mr-2 btn btn-link btn-sm">
+                  No
+                </button> -->
+                <button
+                  type="button"
+                  class="btn btn-success w-100"
+                  @click="passInfo()"
+                >
+                  Re-Submit,Email Affirmed
+                </button>
+              </div>
+              <button
+                type="submit"
+                class="btn btn-success w-100"
+                v-if="!check_mail2"
+              >
                 {{ isEditing ? "Update Staff" : "Add Staff" }}
               </button>
             </form>
@@ -338,6 +357,9 @@ export default {
         previousExperience: null,
       },
       errors: {},
+      check_mail2: false,
+      check_mail_msg: "",
+      staffData: {},
     };
   },
   methods: {
@@ -417,13 +439,18 @@ export default {
 
       return isValid;
     },
+    passInfo() {
+      this.$emit("submit", this.staffData);
+      this.formData = {};
+      this.closeModal();
+    },
 
     submitForm() {
       if (!this.validateForm()) {
         return;
       }
 
-      const staffData = {
+      this.staffData = {
         fname: this.formData.fname.trim(),
         lname: this.formData.lname.trim(),
         mname: this.formData.mname.trim(),
@@ -442,13 +469,27 @@ export default {
           previousExperience: this.formData.previousExperience,
         },
       };
-      //   return console.log(staffData, 4555);
 
-      this.formData = {};
+      axios
+        .post("/ogsq/check_train_staff_exist", this.staffData)
+        .then((res) => {
+          if (res.data.status == true) {
+            this.check_mail2 = true;
+            this.check_mail_msg = res.data.error;
+          } else {
+            this.$emit("submit", this.staffData);
+            this.closeModal();
+            this.formData = {};
+          }
+        })
+        .catch((err) => {
+          this.$swal("Error", err.response.data.message, "error");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
 
       // Emit form data
-      this.$emit("submit", staffData);
-      this.closeModal();
     },
 
     resetForm() {

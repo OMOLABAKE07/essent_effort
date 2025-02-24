@@ -26,6 +26,19 @@ class TrainingCenterController extends Controller
         return Inertia::render('Ogsq/Admin/TrainingCenter/Index');
     }
 
+
+    public function check_train_staff_exist(Request $request)
+    {
+
+        $user = User::where('email', $request->email)->first();
+        if (!is_null($user)) {
+            return response()->json([
+                'error' => 'User with the specific email (' . $request->email . ') already exists, modify above or use !!!',
+                'status' => true
+            ], 200);
+        }
+        return response()->json(['status' => false], 200);
+    }
     public function create_train_center(Request $request)
     {
         DB::beginTransaction();
@@ -75,16 +88,20 @@ class TrainingCenterController extends Controller
                 $staffList = is_string($request->staffList) ? json_decode($request->staffList, true) : $request->staffList;
 
                 foreach ($staffList as $index => $staff) {
-                    $user = User::create([
-                        'fname' => $staff["fname"],
-                        'lname' => $staff["lname"],
-                        'mname' => $staff["mname"],
-                        'email' => $staff["email"],
-                        'phone' => $staff["phone"],
-                        'sex' => $staff["gender"],
-                        'user_type_id' => 10,
-                        'password' => Hash::make('lname'),
-                    ]);
+                    $user = User::where('email', $staff["email"])->first();
+                    if (is_null($user)) {
+                        $user = User::create([
+                            'fname' => $staff["fname"],
+                            'lname' => $staff["lname"],
+                            'mname' => $staff["mname"],
+                            'email' => $staff["email"],
+                            'phone' => $staff["phone"],
+                            'sex' => $staff["gender"],
+                            'user_type_id' => 10,
+                            'password' => Hash::make($staff["lname"])
+
+                        ]);
+                    }
 
                     $cvPath = $request->hasFile("staffList.$index.cv") ? fileConvertToUrl($request->file("staffList.$index.cv"), 'ogsq/uploads/cvs') : null;
                     $degreePath = $request->hasFile("staffList.$index.degree") ? fileConvertToUrl($request->file("staffList.$index.degree"), 'ogsq/uploads/degree') : null;
@@ -149,13 +166,13 @@ class TrainingCenterController extends Controller
 
             if (isset($request->filters['status']) && $request->filters['status'] === "approve") {
                 $data = $data->where(function ($q) {
-                    $q->where('status', 'approved')
-                        ->orWhere('status', 'rejected');
+                    $q->where('status', 'approved');
                 });
             }
 
             if (isset($request->filters['status']) && $request->filters['status'] === "pend") {
-                $data = $data->where('status', 'pending');
+                $data = $data->where('status', 'pending')
+                    ->orWhere('status', 'rejected');
             }
 
             $data = $data->paginate(30);
@@ -190,6 +207,26 @@ class TrainingCenterController extends Controller
         }
     }
 
+
+
+    public function fetch_train_center_analytic(Request $request)
+    {
+        $result = DB::select("
+            SELECT 
+                SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending_centers,
+                SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS rejected_centers,
+                SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approved_centers,
+                SUM(CASE WHEN withdrawn = 1 THEN 1 ELSE 0 END) AS withdrawn_centers
+            FROM ogsq_training_center_organizations
+        ");
+
+        return response()->json([
+            'status' => true,
+            'data' => $result[0] ?? []
+        ], 200);
+    }
+
+
     public function update_train_center(Request $request, $id)
     {
         try {
@@ -217,8 +254,8 @@ class TrainingCenterController extends Controller
                     'sector_id' => $eqp["sector_id"],
                     'skill_area_qualifications' => $qualificationIds,
                     'equipment_list' => $eqp["equipment_list"],
-                    'quanity_physically_available_at_the_location'  => $eqp["quanity_physically_available_at_the_location"],
-                    'organization_agreement_ensure_tools_and_equipment_required' => $eqp["organization_agreement_ensure_tools_and_equipment_required"]
+                    // 'skill_area_qualifications' => $eqp["selectedQualifications"],
+                    'physical_quantity' => $eqp["physical_quantity"]
                 ]);
             }
             DB::commit();

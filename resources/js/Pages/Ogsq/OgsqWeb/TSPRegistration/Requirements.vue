@@ -44,7 +44,7 @@
 
                 <div class="equipment-forms-container">
                   <div
-                    v-for="(equipment, index) in additionalEquipment"
+                    v-for="(equipment, index) in formData?.additionalEquipment"
                     :key="index"
                     class="equipment-section second mb-3"
                   >
@@ -176,7 +176,6 @@
                               class="form-control"
                               placeholder=""
                               required
-                              min="1"
                               v-model="equipment.eqp_available"
                             />
                             <span
@@ -196,11 +195,10 @@
                               location</label
                             >
                             <input
-                              type="number"
+                              type="text"
                               class="form-control"
                               placeholder=""
                               required
-                              min="1"
                               v-model="equipment.physical_quantity"
                             />
                             <span
@@ -236,8 +234,8 @@
                     type="button"
                     class="btn btn-success"
                     :class="{
-                      'btn-selected': answer === 'yes',
-                      'btn-unselected': answer !== 'yes',
+                      'btn-selected': formData?.answer === 'yes',
+                      'btn-unselected': formData?.answer !== 'yes',
                     }"
                     @click="setAnswer('yes')"
                   >
@@ -247,8 +245,8 @@
                     type="button"
                     class="btn btn-outline-success ms-2"
                     :class="{
-                      'btn-selected': answer === 'no',
-                      'btn-unselected': answer !== 'no',
+                      'btn-selected': formData?.answer === 'no',
+                      'btn-unselected': formData?.answer !== 'no',
                     }"
                     @click="setAnswer('no')"
                   >
@@ -359,17 +357,19 @@ export default {
   },
   data() {
     return {
-      additionalEquipment: [
-        {
-          skill_area: "",
-          qualifications: [],
-          selectedQualifications: [],
-          eqp_available: "",
-          physical_quantity: "",
-        },
-      ],
+      formData: {
+        additionalEquipment: [
+          {
+            skill_area: "",
+            qualifications: [],
+            selectedQualifications: [],
+            eqp_available: "",
+            physical_quantity: "",
+          },
+        ],
+        answer: null,
+      },
       errors: {},
-      answer: null,
       skill_area: {},
       qualifications: [],
       bgColor: "#7fff7f1f",
@@ -386,11 +386,39 @@ export default {
   mounted() {
     window.scrollTo(0, 0);
     this.fetchSkillArea();
-  },
 
+    const savedFormData = localStorage.getItem("t$pdvshs/#");
+    if (savedFormData) {
+      const parsedData = JSON.parse(savedFormData);
+      this.formData = { ...this.formData, ...parsedData };
+
+      if (
+        !this.formData.additionalEquipment ||
+        !Array.isArray(this.formData.additionalEquipment)
+      ) {
+        this.formData.additionalEquipment = [
+          {
+            skill_area: "",
+            qualifications: [],
+            selectedQualifications: [],
+            eqp_available: "",
+            physical_quantity: "",
+          },
+        ];
+      }
+    }
+  },
+  watch: {
+    formData: {
+      deep: true,
+      handler(newVal) {
+        localStorage.setItem("t$pdvshs/#", JSON.stringify(newVal));
+      },
+    },
+  },
   methods: {
     addNewEquipment() {
-      this.additionalEquipment.push({
+      this.formData.additionalEquipment?.push({
         skill_area: "",
         qualifications: [],
         selectedQualifications: [],
@@ -404,12 +432,12 @@ export default {
         .then((res) => {
           if (Array.isArray(res?.data?.data) && res.data.data.length > 0) {
             this.skill_area = res.data.data;
-            this.additionalEquipment[0].skill_area =
+            this.formData.additionalEquipment[0].skill_area =
               res?.data?.data[0]?.id || null;
 
-            if (this.additionalEquipment[0].skill_area) {
+            if (this.formData.additionalEquipment[0].skill_area) {
               this.getSkillAreaQualification(
-                this.additionalEquipment[0].skill_area,
+                this.formData.additionalEquipment[0].skill_area,
                 0
               );
             }
@@ -422,13 +450,14 @@ export default {
       axios
         .get("/ogsq/skill_area_qualification/" + skill_area)
         .then((res) => {
-          this.additionalEquipment[idx].qualifications = res?.data?.data;
+          this.formData.additionalEquipment[idx].qualifications =
+            res?.data?.data;
         })
         .catch((err) => {})
         .finally(() => {});
     },
     removeEquipment(index) {
-      this.additionalEquipment.splice(index, 1);
+      this.formData.additionalEquipment.splice(index, 1);
     },
     goBack() {
       this.$inertia.visit(route("organization_details"));
@@ -458,11 +487,11 @@ export default {
     },
 
     setAnswer(value) {
-      this.answer = value;
+      this.formData.answer = value;
     },
 
     validateAnswer() {
-      if (this.answer === null) {
+      if (this.formData?.answer === null) {
         this.errors.answer = "You must choose an option.";
       } else {
         delete this.errors.answer;
@@ -472,7 +501,7 @@ export default {
     handleSubmit() {
       this.errors = {};
 
-      this.additionalEquipment.forEach((equipment, index) => {
+      this.formData.additionalEquipment.forEach((equipment, index) => {
         this.validateEquipment(equipment, index);
       });
 
@@ -491,8 +520,8 @@ export default {
 
       if (!hasRealErrors) {
         let tradeSelected = {
-          organization_agreement: this.answer,
-          tradeData: this.additionalEquipment,
+          organization_agreement: this.formData?.answer,
+          tradeData: this.formData.additionalEquipment,
         };
         // this.$emit("step-completed", tradeSelected);
 

@@ -69,17 +69,18 @@
                           <span
                             class="badge"
                             :class="{
-                              'badge-danger': center.status == 'pending',
-                              'badge-success': center.withdrawn != null,
+                              'badge-danger':
+                                center.status === 'pending' &&
+                                !center.withdrawn,
+                              'badge-success': center.status === 'approved',
+                              'badge-info': center.withdrawn,
+                              'badge-primary': center.status === 'rejected',
                             }"
                           >
-                            {{
-                              center.withdrawn != null
-                                ? "WithDrawn"
-                                : center.status
-                            }}
+                            {{ center.withdrawn ? "Withdrawn" : center.status }}
                           </span>
                         </td>
+
                         <td>
                           <div class="widget-content p-0">
                             <div class="widget-content-wrapper">
