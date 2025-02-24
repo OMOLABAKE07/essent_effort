@@ -169,7 +169,7 @@
                           <div class="form-group mb-4">
                             <label for="quantity2"
                               >List the available Equipment for the proposed
-                              Trade (seperate list with ,)</label
+                              Trade (seperate list with comma)</label
                             >
                             <input
                               type="text"
@@ -192,7 +192,7 @@
                           <div class="form-group mb-4">
                             <label for="quantity2"
                               >Quantity physically available at the training
-                              location</label
+                              location (seperate list with comma)</label
                             >
                             <input
                               type="text"
