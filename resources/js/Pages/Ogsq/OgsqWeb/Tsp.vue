@@ -212,89 +212,88 @@
         </div>
       </div>
     </section>
-
-<section class="tables-section" id="approved-tsp-section">
-  <div class="container py-5">
-    <h1 class="mb-4 approved" style="font-size: 45px; font-weight: 700">
-      Approved Training Service Providers in the State
-    </h1>
-    <div class="d-flex align-items-center my-5">
-      <div class="custom-filter-btn">
-        <i class="bi bi-filter mx-1"></i> Filter
-      </div>
-      <div class="dropdown">
-        <button
-          class="custom-dropdown btn btn-success dropdown-toggle"
-          type="button"
-          id="dropdownMenuButton"
-          data-toggle="dropdown"
-          aria-haspopup="true"
-          aria-expanded="false"
-        >
-          Search by LGA
-        </button>
-        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-          <a
-            class="dropdown-item"
-            href="#"
-            v-for="lga in lgas"
-            :key="lga.id"
-            @click.prevent="filterByLga(lga.id)"
-          >
-            {{ lga.lganame }}
-          </a>
+    <section class="tables-section" id="approved-tsp-section">
+      <div class="container py-5">
+        <h1 class="mb-4 approved" style="font-size: 45px; font-weight: 700">
+          Approved Training Service Providers in the State
+        </h1>
+        <div class="d-flex align-items-center my-5">
+          <div class="custom-filter-btn">
+            <i class="bi bi-filter mx-1"></i> Filter
+          </div>
+          <div class="dropdown">
+            <button
+              class="custom-dropdown btn btn-success dropdown-toggle"
+              type="button"
+              id="dropdownMenuButton"
+              data-toggle="dropdown"
+              aria-haspopup="true"
+              aria-expanded="false"
+            >
+              Search by LGA
+            </button>
+            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+              <a
+                class="dropdown-item"
+                href="#"
+                v-for="lga in lgas"
+                :key="lga.id"
+                @click.prevent="filterByLga(lga.id)"
+              >
+                {{ lga.lganame }}
+              </a>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
-  <div class="table-container d-flex justify-content-center m-5">
-    <div class="table-responsive table-scroll" style="width: 80%; overflow-y: auto">
-      <table class="table table-bordered">
-        <thead style="font-size: 16px; font-weight: 700">
-          <tr>
-            <th class="p-3">#</th>
-            <th class="p-3">Organization</th>
-            <th class="p-3">Available Certification</th>
-            <th class="p-3">LGA</th>
-            <th class="p-3">Address</th>
-            <th class="p-3">Phone</th>
-            <th class="p-3">Coordinator Name</th>
-          </tr>
-        </thead>
-        <tbody style="font-size: 16px; font-weight: 400">
-          <tr v-for="(center, index) in trainingCenters" :key="center.id">
-            <td class="p-3">{{ index + 1 }}</td>
-            <td class="p-3">{{ center.org_name }}</td>
-            <td class="p-3">{{ center.total_qualifications }}</td>
-            <td class="p-3">{{ center.lga ? center.lga.lganame : 'N/A' }}</td>
-            <td class="p-3">{{ center.address }}</td>
-            <td class="p-3">{{ center.phone }}</td>
-            <td class="p-3">
-              {{ center.coordinator ? `${center.coordinator.fname} ${center.coordinator.lname}` : 'N/A' }}
-            </td>
-          </tr>
-          <tr v-if="trainingCenters.length === 0">
-            <td colspan="7" class="p-3 text-center">
-              No training centers available for this LGA.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
+      <div class="table-container d-flex justify-content-center m-5">
+        <div class="table-responsive table-scroll" style="width: 80%; overflow-y: auto">
+          <table class="table table-bordered">
+            <thead style="font-size: 16px; font-weight: 700">
+              <tr>
+                <th class="p-3">#</th>
+                <th class="p-3">Organization</th>
+                <th class="p-3">Available Certification</th>
+                <th class="p-3">LGA</th>
+                <th class="p-3">Address</th>
+                <th class="p-3">Phone</th>
+                <th class="p-3">Coordinator Name</th>
+              </tr>
+            </thead>
+            <tbody style="font-size: 16px; font-weight: 400">
+              <tr v-for="(center, index) in trainingCenters" :key="center.id">
+                <td class="p-3">{{ index + 1 }}</td>
+                <td class="p-3">{{ center.org_name }}</td>
+                <td class="p-3">{{ center.total_qualifications }}</td>
+                <td class="p-3">{{ center.lga ? center.lga.lganame : 'N/A' }}</td>
+                <td class="p-3">{{ center.address }}</td>
+                <td class="p-3">{{ center.phone }}</td>
+                <td class="p-3">
+                  {{ center.coordinator ? `${center.coordinator.fname} ${center.coordinator.lname}` : 'N/A' }}
+                </td>
+              </tr>
+              <tr v-if="trainingCenters.length === 0">
+                <td colspan="7" class="p-3 text-center">
+                  No training centers available for this LGA.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
     <Footer />
   </div>
 </template>
 
 <script>
-import CustomButton from './Partials/CustomButton.vue';
-import Footer from './Partials/Footer.vue';
-import Nav from './Partials/NavBar.vue';
+import CustomButton from "./Partials/CustomButton.vue";
+import Footer from "./Partials/Footer.vue";
+import Nav from "./Partials/NavBar.vue";
 import axios from 'axios';
 
 export default {
-  name: 'LandingPage',
+  name: "LandingPage",
   components: {
     CustomButton,
     Footer,
@@ -308,24 +307,24 @@ export default {
     };
   },
   mounted() {
-    window.addEventListener('scroll', this.handleScroll);
-    this.fetchLgas();
+    window.addEventListener("scroll", this.handleScroll);
+    this.fetchLgas(); // Fetch LGAs first, table updates via LGA selection
   },
   beforeUnmount() {
-    window.removeEventListener('scroll', this.handleScroll);
+    window.removeEventListener("scroll", this.handleScroll);
   },
   methods: {
     handleScroll() {
       this.showBackToTop = window.scrollY > window.innerHeight;
     },
     scrollToTSP() {
-      const target = document.getElementById('approved-tsp-section');
+      const target = document.getElementById("approved-tsp-section");
       if (target) {
-        target.scrollIntoView({ behavior: 'smooth' });
+        target.scrollIntoView({ behavior: "smooth" });
       }
     },
     scrollToTop() {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     },
     async fetchTrainingCenters(filters = {}) {
       try {
@@ -338,8 +337,9 @@ export default {
           },
         });
         this.trainingCenters = response.data.data.data;
+        console.log('Fetched Training Centers:', this.trainingCenters);
       } catch (error) {
-        console.error('Error fetching training centers:', error);
+        console.error('Error fetching training centers:', error.response?.data || error.message);
         this.trainingCenters = [];
       }
     },
@@ -347,8 +347,12 @@ export default {
       try {
         const response = await axios.get('/api/state/lgas2');
         this.lgas = response.data;
+        console.log('Fetched LGAs:', this.lgas);
+        if (this.lgas.length > 0) {
+          this.filterByLga(this.lgas[0].id);
+        }
       } catch (error) {
-        console.error('Error fetching LGAs:', error);
+        console.error('Error fetching LGAs:', error.response?.data || error.message);
       }
     },
     filterByLga(lgaId) {
@@ -357,7 +361,6 @@ export default {
   },
 };
 </script>
-
 
 <style scoped>
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap");

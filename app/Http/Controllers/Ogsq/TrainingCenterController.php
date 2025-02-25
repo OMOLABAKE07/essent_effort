@@ -39,124 +39,125 @@ class TrainingCenterController extends Controller
         }
         return response()->json(['status' => false], 200);
     }
-    public function create_train_center(Request $request)
-    {
-        DB::beginTransaction();
+	public function create_train_center(Request $request)
+	{
+	    DB::beginTransaction();
 
-        try {
-
-
-            $facilities = is_string($request->facilities) ? json_decode($request->facilities, true) : $request->facilities;
-
-            if (!is_array($facilities)) {
-                return response()->json(['error' => 'Facilities must be an array'], 400);
-            }
-
-            $organization = OgsqTrainingCenterOrganization::create([
-                'org_name' => $request->organizationName,
-                'phone' => $request->phoneNumber,
-                'email' => $request->emailAddress,
-                'lga_id' => $request->localGovernment,
-                'address' => $request->trainingCenter,
-                'property_status' => $request->isLocationOwned,
-                'facilities' =>  $facilities,
-                'available_classroom' => $request->classroomsAvailable,
-                'available_office' => $request->officesAvailable,
-                'organization_agreement' => $request->organization_agreement,
-            ]);
+	    try {
 
 
+	        $facilities = is_string($request->facilities) ? json_decode($request->facilities, true) : $request->facilities;
 
-            if ($organization) {
-                $coordinator = User::create([
-                    'fname' => $request->firstName,
-                    'lname' => $request->lastName,
-                    'email' => $request->adminEmail,
-                    'phone' => $request->adminPhone,
-                    'sex' => $request->gender,
-                    'mname' => $request->middleName,
-                    'user_type_id' => 9,
-                    'password' => Hash::make($request->lastName),
-                ]);
-                $organization->coordinator_id  = $coordinator->id;
-                $organization->save();
-            }
+	        if (!is_array($facilities)) {
+	            return response()->json(['error' => 'Facilities must be an array'], 400);
+	        }
+
+	        $organization = OgsqTrainingCenterOrganization::create([
+	            'org_name' => $request->organizationName,
+	            'phone' => $request->phoneNumber,
+	            'email' => $request->emailAddress,
+	            'lga_id' => $request->localGovernment,
+	            'address' => $request->trainingCenter,
+	            'property_status' => $request->isLocationOwned,
+	            'facilities' =>  $facilities,
+	            'available_classroom' => $request->classroomsAvailable,
+	            'available_office' => $request->officesAvailable,
+	            'organization_agreement' => $request->organization_agreement,
+	        ]);
 
 
 
-            if ($organization) {
-                $staffList = is_string($request->staffList) ? json_decode($request->staffList, true) : $request->staffList;
-
-                foreach ($staffList as $index => $staff) {
-                    $user = User::where('email', $staff["email"])->first();
-                    if (is_null($user)) {
-                        $user = User::create([
-                            'fname' => $staff["fname"],
-                            'lname' => $staff["lname"],
-                            'mname' => $staff["mname"],
-                            'email' => $staff["email"],
-                            'phone' => $staff["phone"],
-                            'sex' => $staff["gender"],
-                            'user_type_id' => 10,
-                            'password' => Hash::make($staff["lname"])
-
-                        ]);
-                    }
-
-                    $cvPath = $request->hasFile("staffList.$index.cv") ? fileConvertToUrl($request->file("staffList.$index.cv"), 'ogsq/uploads/cvs') : null;
-                    $degreePath = $request->hasFile("staffList.$index.degree") ? fileConvertToUrl($request->file("staffList.$index.degree"), 'ogsq/uploads/degree') : null;
-                    $employmentLetterPath = $request->hasFile("staffList.$index.employment") ? $request->file("staffList.$index.employment", 'ogsq/uploads/employment') : null;
-                    $previousExperiencePath = $request->hasFile("staffList.$index.previousExperience") ? $request->file("staffList.$index.previousExperience", 'ogsq/uploads/previousExperience') : null;
-
-                    $staff_record = OgsqTrainingCenterOrganizationStaff::create([
-                        'user_id' => $user->id,
-                        'organization_id' => $organization->id,
-                        'position' => $staff['position'],
-                        'employment_type' => $staff['employmentType'],
-                        'qualification' => $staff['qualification'],
-                        'qualification_date' => $staff['date'],
-                        'cv' => $cvPath,
-                        'highest_degree' => $degreePath,
-                        'employment_letter' => $employmentLetterPath,
-                        'previous_work_exprience' => $previousExperiencePath,
-                    ]);
-                }
-            }
-
-            if ($organization) {
-                $tradeData = is_string($request->tradeData) ? json_decode($request->tradeData, true) : $request->tradeData;
-
-                foreach ($tradeData as $key => $eqp) {
-                    $insert_equipment = OgsqTrainingCenterTradeSelection::create([
-                        'organization_id' => $organization->id,
-                        'sector_id' => $eqp["skill_area"],
-                        'skill_area_qualifications' => $eqp["selectedQualifications"],
-                        'equipment_list' => $eqp["eqp_available"],
-                        'physical_quantity'  => $eqp["physical_quantity"],
-                    ]);
-                }
-            }
+	        if ($organization) {
+	            $coordinator = User::create([
+	                'fname' => $request->firstName,
+	                'lname' => $request->lastName,
+	                'email' => $request->adminEmail,
+	                'phone' => $request->adminPhone,
+	                'sex' => $request->gender,
+	                'mname' => $request->middleName,
+	                'user_type_id' => 9,
+	                'password' => Hash::make($request->lastName),
+	            ]);
+	            $organization->coordinator_id  = $coordinator->id;
+	            $organization->save();
+	        }
 
 
-            DB::commit();
 
-            return response()->json(['status' => true, 'message' => 'Training Center Created Successfully'], 200);
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            DB::rollBack();
+	        if ($organization) {
+	            $staffList = is_string($request->staffList) ? json_decode($request->staffList, true) : $request->staffList;
 
-            return response()->json([
-                'status' => false,
-                'errors' => $e->errors()
-            ], 422);
-        } catch (\Throwable $th) {
-            DB::rollBack();
+	            foreach ($staffList as $index => $staff) {
+	                $user = User::where('email', $staff["email"])->first();
+	                if (is_null($user)) {
+	                    $user = User::create([
+	                        'fname' => $staff["fname"],
+	                        'lname' => $staff["lname"],
+	                        'mname' => $staff["mname"],
+	                        'email' => $staff["email"],
+	                        'phone' => $staff["phone"],
+	                        'sex' => $staff["gender"],
+	                        'user_type_id' => 10,
+	                        'password' => Hash::make($staff["lname"])
 
-            return response()->json([
-                'status' => false,
-                'message' => $th->getMessage()
-            ], 500);
-        }
-    }
+	                    ]);
+	                }
+
+	                $cvPath = $request->hasFile("staffList.$index.cv") ? fileConvertToUrl($request->file("staffList.$index.cv"), 'ogsq/uploads/cvs') : null;
+	                $degreePath = $request->hasFile("staffList.$index.degree") ? fileConvertToUrl($request->file("staffList.$index.degree"), 'ogsq/uploads/degree') : null;
+	                $employmentLetterPath = $request->hasFile("staffList.$index.employment") ? $request->file("staffList.$index.employment", 'ogsq/uploads/employment') : null;
+	                $previousExperiencePath = $request->hasFile("staffList.$index.previousExperience") ? $request->file("staffList.$index.previousExperience", 'ogsq/uploads/previousExperience') : null;
+
+	                $staff_record = OgsqTrainingCenterOrganizationStaff::create([
+	                    'user_id' => $user->id,
+	                    'organization_id' => $organization->id,
+	                    'position' => $staff['position'],
+	                    'employment_type' => $staff['employmentType'],
+	                    'qualification' => $staff['qualification'],
+	                    'qualification_date' => $staff['date'],
+	                    'cv' => $cvPath,
+	                    'highest_degree' => $degreePath,
+	                    'employment_letter' => $employmentLetterPath,
+	                    'previous_work_exprience' => $previousExperiencePath,
+	                ]);
+	            }
+	        }
+
+	        if ($organization) {
+	            $tradeData = is_string($request->tradeData) ? json_decode($request->tradeData, true) : $request->tradeData;
+
+	            foreach ($tradeData as $key => $eqp) {
+	                $insert_equipment = OgsqTrainingCenterTradeSelection::create([
+	                    'organization_id' => $organization->id,
+	                    'sector_id' => $eqp["skill_area"],
+	                    'skill_area_qualifications' => $eqp["selectedQualifications"],
+	                    'equipment_list' => $eqp["eqp_available"],
+	                    'physical_quantity'  => $eqp["physical_quantity"],
+	                ]);
+	            }
+	        }
+
+
+	        DB::commit();
+
+	        return response()->json(['status' => true, 'message' => 'Training Center Created Successfully'], 200);
+	    } catch (\Illuminate\Validation\ValidationException $e) {
+	        DB::rollBack();
+
+	        return response()->json([
+	            'status' => false,
+	            'errors' => $e->errors()
+	        ], 422);
+	    } catch (\Throwable $th) {
+	        DB::rollBack();
+
+	        return response()->json([
+	            'status' => false,
+	            'message' => $th->getMessage()
+	        ], 500);
+	    }
+	}
+
 
     public function fetch_train_center(Request $request)
     {
@@ -174,6 +175,10 @@ class TrainingCenterController extends Controller
                 $data = $data->where('status', 'pending')
                     ->orWhere('status', 'rejected');
             }
+
+			if (isset($request->filters['lga_id'])) {
+				$data = $data->where('lga_id', $request->filters['lga_id']);
+			}
 
             $data = $data->paginate(30);
 
@@ -212,7 +217,7 @@ class TrainingCenterController extends Controller
     public function fetch_train_center_analytic(Request $request)
     {
         $result = DB::select("
-            SELECT 
+            SELECT
                 SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending_centers,
                 SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS rejected_centers,
                 SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approved_centers,
