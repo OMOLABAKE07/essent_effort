@@ -76,7 +76,7 @@ class TrainingCenterController extends Controller
                     'sex' => $request->gender,
                     'mname' => $request->middleName,
                     'user_type_id' => 9,
-                    'password' => Hash::make('lname'),
+                    'password' => Hash::make($request->lastName),
                 ]);
                 $organization->coordinator_id  = $coordinator->id;
                 $organization->save();
