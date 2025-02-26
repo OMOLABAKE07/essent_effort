@@ -445,7 +445,24 @@ class BeceController extends Controller
         }
 
 
-        $junior_subjects = Subject::where('division_id', 4)->get()->toArray();
+        // $junior_subjects = Subject::where('division_id', 4)->get()->toArray();
+        $junior_subjects = Subject::join('school_programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
+            'subjects.division_id' => 4,
+            'spc.is_bece_subject' => 'yes',
+            'spc.school_id' => $school_id,
+        ])
+            ->select(
+                'subjects.id as id',
+                'subjects.subject_code',
+                'subjects.subject_name',
+                'subjects.status',
+                'subjects.division_id',
+                'subjects.updated_at',
+                'subjects.created_at',
+                'subjects.category',
+                'subjects.is_core'
+            )->get()->toArray();
+        // dd($junior_subjects);
         $duplicate_records = [];
         foreach ($registrations as $key => $reg) {
             $duplicate = NewBece::where([
