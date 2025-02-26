@@ -17,6 +17,7 @@ use App\Models\TrainingCenterOrganization;
 use App\Models\TrainingCenterOrganizationEquipment;
 use App\Models\TrainingCenterOrganizationStaff;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Hash;
 
 class TrainingCenterController extends Controller
@@ -76,7 +77,9 @@ class TrainingCenterController extends Controller
                     'sex' => $request->gender,
                     'mname' => $request->middleName,
                     'user_type_id' => 9,
-                    'password' => Hash::make($request->lastName),
+                    'password' => Hash::make(strtolower($request->lastName)),
+                    'email_verified_at' => Carbon::now(),
+
                 ]);
                 $organization->coordinator_id  = $coordinator->id;
                 $organization->save();
@@ -98,7 +101,8 @@ class TrainingCenterController extends Controller
                             'phone' => $staff["phone"],
                             'sex' => $staff["gender"],
                             'user_type_id' => 10,
-                            'password' => Hash::make($staff["lname"])
+                            'email_verified_at' => Carbon::now(),
+                            'password' => Hash::make(strtolower($staff["lname"]))
 
                         ]);
                     }
@@ -303,5 +307,16 @@ class TrainingCenterController extends Controller
         } catch (\Throwable $th) {
             return $th->getMessage();
         }
+    }
+
+    // client section
+    public function clientIndex()
+    {
+        return Inertia::render('Ogsq/Client/TrainService/Index');
+    }
+
+    public function certificate()
+    {
+        return Inertia::render('Ogsq/Client/TrainService/Certification');
     }
 }
