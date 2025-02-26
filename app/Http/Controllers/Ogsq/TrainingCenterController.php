@@ -162,6 +162,7 @@ class TrainingCenterController extends Controller
         }
     }
 
+
     public function fetch_train_center(Request $request)
     {
         try {
@@ -177,6 +178,10 @@ class TrainingCenterController extends Controller
             if (isset($request->filters['status']) && $request->filters['status'] === "pend") {
                 $data = $data->where('status', 'pending')
                     ->orWhere('status', 'rejected');
+            }
+
+            if (isset($request->filters['lga_id'])) {
+                $data = $data->where('lga_id', $request->filters['lga_id']);
             }
 
             $data = $data->paginate(30);
@@ -216,7 +221,7 @@ class TrainingCenterController extends Controller
     public function fetch_train_center_analytic(Request $request)
     {
         $result = DB::select("
-            SELECT 
+            SELECT
                 SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending_centers,
                 SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS rejected_centers,
                 SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approved_centers,
