@@ -249,7 +249,7 @@ Route::prefix('ogsq')->group(function () {
     Route::get('/fetch_skill_area_web', [SkillAquisitionController::class, 'fetch_skill_area_web'])->name('fetch_skill_area_web');
     Route::get('/skill_area_qualification/{skill_area_id}', [SkillAquisitionController::class, 'skill_area_qualification'])->name('skill_area_qualification');
     Route::post('/create_train_center', [TrainingCenterController::class, 'create_train_center'])->name('create_train_center');
-	Route::get('/fetch_train_center', [TrainingCenterController::class, 'fetch_train_center'])->name('fetch_train_center');
+	Route::get('/get_train_center', [TrainingCenterController::class, 'get_train_center'])->name('get_train_center');
     Route::post('/check_train_staff_exist', [TrainingCenterController::class, 'check_train_staff_exist'])->name('check_train_staff_exist');
 });
 

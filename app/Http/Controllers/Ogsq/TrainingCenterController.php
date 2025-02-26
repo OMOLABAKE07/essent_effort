@@ -217,6 +217,60 @@ class TrainingCenterController extends Controller
     }
 
 
+	public function get_train_center(Request $request)
+	{
+		try {
+			$lgaId = $request->input('lga_id');
+			// return 'Received lga_id parameter: ' . $lgaId;
+
+			$data = OgsqTrainingCenterOrganization::with([
+				'coordinator',
+				'trade_selection',
+				'trade_selection.skill_area_sector',
+				'staff',
+				'lga'
+			])->withCount('trade_selection');
+
+			// Always filter for approved centers
+			$data->where('status', 'approved');
+
+			// Apply LGA filter if provided
+			if ($lgaId) {
+				$data->where('lga_id', $lgaId);
+			}
+
+			// Paginate results
+			$data = $data->paginate(30);
+
+			// Transform collection to include per-center qualification counts
+			$data->getCollection()->transform(function ($item) {
+				if ($item->trade_selection->isNotEmpty()) {
+					$qualificationIds = $item->trade_selection
+						->pluck('skill_area_qualifications')
+						->flatten()
+						->filter()
+						->unique()
+						->values()
+						->all();
+					$item->total_qualifications = count($qualificationIds);
+					$item->qualifications = SkillAreaQualification::whereIn('id', $qualificationIds)->get();
+				} else {
+					$item->total_qualifications = 0;
+					$item->qualifications = [];
+				}
+				return $item;
+			});
+
+			return response()->json([
+				'status' => true,
+				'data' => $data
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json(['status' => false, 'error' => $th->getMessage()], 500);
+		}
+	}
+
+
 
     public function fetch_train_center_analytic(Request $request)
     {
