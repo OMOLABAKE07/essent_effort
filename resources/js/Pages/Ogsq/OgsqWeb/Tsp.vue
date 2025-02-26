@@ -159,7 +159,7 @@
 			</div>
 		</section>
 		<section class="tables-section" id="approved-tsp-section">
-			<div class="container py-5">
+			<div class="container-fluid py-5 mx-5">
 				<h1 class="mb-4 approved" style="font-size: 45px; font-weight: 700">
 					Approved Training Service Providers in the State
 				</h1>
