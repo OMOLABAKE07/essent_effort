@@ -17,6 +17,7 @@
                 name=""
                 class="form-control custom-select"
                 v-model="form.process_status"
+                required
               >
                 <option value="">--Select Process Status--</option>
                 <option value="rejected">Reject</option>
@@ -97,6 +98,8 @@ export default {
           this.loading = false;
           this.my_modal.hide("process-train-center");
           this.$emit("dcreate");
+          eventBus.$emit("reload");
+
           toastr.success("Application Processed successfully.");
         })
         .catch((err) => {

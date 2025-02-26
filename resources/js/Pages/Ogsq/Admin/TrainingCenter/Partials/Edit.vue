@@ -579,6 +579,41 @@
               </div>
             </div>
           </div>
+          <div class="col-md-12 mb-2">
+            <h6 class="text-success">Staff List</h6>
+
+            <div class="table-responsive-sm">
+              <table class="table table-striped table-bordered">
+                <thead class="thead">
+                  <tr>
+                    <th>FullName</th>
+                    <th>email</th>
+                    <th>position</th>
+                    <th>qualification</th>
+                    <!-- <th>Action</th> -->
+                  </tr>
+                </thead>
+                <tbody class="tbody">
+                  <tr v-for="(stf, idx) in form.staff || []" :key="idx">
+                    <td>
+                      {{
+                        stf.user.lname + " " + stf.user.fname + stf.user.mname
+                      }}
+                    </td>
+                    <td>
+                      {{ stf.user.email }}
+                    </td>
+                    <td>
+                      {{ stf.position }}
+                    </td>
+                    <td>
+                      {{ stf.qualification }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
       <div class="d-block text-right card-footer">

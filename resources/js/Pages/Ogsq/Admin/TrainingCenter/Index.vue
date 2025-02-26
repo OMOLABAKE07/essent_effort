@@ -6,7 +6,7 @@
       :icon="icon"
     ></page-title>
     <div class="row">
-      <div class="col-md-4">
+      <div class="col-md-3">
         <div class="card mb-3 widget-chart widget-chart2 text-center">
           <div class="widget-chart-content">
             <div class="widget-chart-flex">
@@ -21,7 +21,7 @@
                   <span
                     class="ml-3 text-right text-danger"
                     style="font-weight: 500; font-size: 12px"
-                    >{{ skillQualificationAnalytic?.total_sector || 0 }}</span
+                    >{{ trainCenterAnalytic?.approved_centers || 0 }}</span
                   ></span
                 >
               </div>
@@ -29,7 +29,7 @@
           </div>
         </div>
       </div>
-      <div class="col-md-4">
+      <div class="col-md-3">
         <div class="card mb-3 widget-chart widget-chart2 text-left">
           <div class="widget-chart-content">
             <div class="widget-chart-flex">
@@ -44,9 +44,7 @@
                   <span
                     class="ml-3 text-center text-danger"
                     style="font-weight: 500; font-size: 12px"
-                    >{{
-                      skillQualificationAnalytic?.total_qualification || 0
-                    }}</span
+                    >{{ trainCenterAnalytic?.pending_centers || 0 }}</span
                   ></span
                 >
               </div>
@@ -54,7 +52,7 @@
           </div>
         </div>
       </div>
-      <div class="col-md-4">
+      <div class="col-md-3">
         <div class="card mb-3 widget-chart widget-chart2 text-left">
           <div class="widget-chart-content">
             <div class="widget-chart-flex">
@@ -69,7 +67,30 @@
                   <span
                     class="ml-3 text-right text-danger"
                     style="font-weight: 500; font-size: 12px"
-                    >{{ skillQualificationAnalytic?.total_nsq_lvl || 0 }}</span
+                    >{{ trainCenterAnalytic?.rejected_centers || 0 }}</span
+                  ></span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card mb-3 widget-chart widget-chart2 text-left">
+          <div class="widget-chart-content">
+            <div class="widget-chart-flex">
+              <div class="widget-title text-center">
+                <span class="text-primary">Withdrawn Approvals</span>
+              </div>
+              <div
+                class="widget-subtitle opacity-7 pl-3"
+                style="border-left: 1px solid black"
+              >
+                <span>
+                  <span
+                    class="ml-3 text-right text-danger"
+                    style="font-weight: 500; font-size: 12px"
+                    >{{ trainCenterAnalytic?.withdrawn_centers || 0 }}</span
                   ></span
                 >
               </div>
@@ -106,7 +127,7 @@
             </b-popover>
             <div class="row">
               <div class="col-md-12">
-                <ApprovedIndex />
+                <PendApplication @dcreate="getAnalytics" />
               </div>
             </div>
           </b-card>
@@ -128,7 +149,7 @@
             </b-popover>
             <div class="row">
               <div class="col-md-12">
-                <PendApplication />
+                <ApprovedIndex @dcreate="getAnalytics" />
               </div>
             </div>
           </b-card>
@@ -175,13 +196,13 @@ library.add(
 const TABS = [
   {
     title:
-      '<i class="badge badge-pill badge-primary">1</i>  Approved Applications',
+      '<i class="badge badge-pill badge-primary">1</i> Pending Applications ',
     value: "tab1",
     disabled: false,
   },
   {
     title:
-      '<i class="badge badge-pill badge-primary">2</i>  Pending Applications',
+      '<i class="badge badge-pill badge-primary">2</i> Approved Applications ',
     value: "tab2",
     disabled: false,
   },
@@ -213,6 +234,7 @@ export default {
       loading: false,
       tabs: TABS,
       currentTab: "tab1",
+      trainCenterAnalytic: {},
     };
   },
   methods: {
@@ -225,9 +247,29 @@ export default {
         this.currentTab = newTab;
       }
     },
+    getAnalytics(filters = null) {
+      axios
+        .post(this.route("ogsq.training_center.fetch_train_center_analytic"))
+        .then((res) => {
+          this.trainCenterAnalytic = res.data.data;
+        })
+        .catch((err) => {})
+        .finally(() => {
+          this.loading = false;
+        });
+    },
   },
   computed: {},
-  mounted() {},
+  created() {
+    eventBus.$on("reload", () => {
+      console.log(12222);
+
+      this.getAnalytics();
+    });
+  },
+  mounted() {
+    this.getAnalytics();
+  },
   layout: (h, page) => h(Main, [page]),
 };
 </script>
