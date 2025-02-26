@@ -1,291 +1,230 @@
 <template>
-  <div>
-    <Nav />
-    <section class="hero-section">
-      <div
-        class="top-50 start-50 translate-middle text-center text-white sub-hero"
-      >
-        <div class="row">
-          <div class="col-12">
-            <h1 class="hero-text">
-              Become an Accredited Training Provider with Ogun Skills
-              Qualification
-            </h1>
-          </div>
-          <div class="col-12 d-flex justify-content-center flex-wrap">
-            <a
-              href="#"
-              @click.prevent="scrollToTSP"
-              class="btn btn-sm button m-1"
-              >View TSP</a
-            >
-            <a :href="route('registration')" class="btn btn-sm button m-1"
-              >Apply for TSP</a
-            >
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="keyresponsibility-section">
-      <div class="row align-items-center">
-        <div class="col-md-7 responsibility my-5">
-          <h1
-            class="mb-4"
-            style="font-weight: bold; font-size: 45px; font-weight: 700"
-          >
-            Key Responsibilities of a Training Service Provider
-          </h1>
-          <div class="benefits mb-3">
-            <div class="d-flex">
-              <div class="m-3">
-                <i
-                  class="bi bi-check-circle-fill text-success me-2"
-                  style="font-size: 18px"
-                ></i>
-              </div>
-              <h5 class="mb-4" style="font-weight: 500; font-size: 22px">
-                Deliver NSQ training in collaboration with industry partners.
-                &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;
-                &nbsp; &nbsp; &nbsp; &nbsp;
-              </h5>
-            </div>
-            <div class="d-flex">
-              <div class="m-3">
-                <i
-                  class="bi bi bi-check-circle-fill text-success me-2"
-                  style="font-size: 18px"
-                ></i>
-              </div>
-              <h5 class="mb-4" style="font-weight: 500; font-size: 22px">
-                Maintain high standards of internal and external quality
-                assurance. &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;
-              </h5>
-            </div>
-            <div class="d-flex">
-              <div class="m-3">
-                <i
-                  class="bi bi bi-check-circle-fill text-success me-2"
-                  style="font-size: 18px"
-                ></i>
-              </div>
-              <h5 class="mb-4" style="font-weight: 500; font-size: 22px">
-                Register and assess candidates using approved methodologies.
-                &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;
-                &nbsp;&nbsp; &nbsp;&nbsp;
-              </h5>
-            </div>
-            <div class="d-flex">
-              <div class="m-3">
-                <i
-                  class="bi bi bi-check-circle-fill text-success me-2"
-                  style="font-size: 18px"
-                ></i>
-              </div>
-              <h5 class="mb-4" style="font-weight: 500; font-size: 22px">
-                Provide regular updates and data to regulatory bodies. &nbsp;
-                &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;
-                &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;
-                &nbsp;&nbsp; &nbsp; &nbsp;&nbsp;
-              </h5>
-            </div>
-            <div class="d-flex">
-              <div class="m-3">
-                <i
-                  class="bi bi bi-check-circle-fill text-success me-2"
-                  style="font-size: 18px"
-                ></i>
-              </div>
-              <h5 class="mb-4" style="font-weight: 500; font-size: 22px">
-                Ensure compliance with health, safety, and ethical standards
-                &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;
-                &nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;
-              </h5>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-5 mx-0 responsibility-image p-5">
-          <img
-            src="/assets/images/ogsqimages/image-01.png"
-            alt="NSQ Certification"
-            class="img-fluid rounded-start-5"
-          />
-        </div>
-      </div>
-    </section>
-    <section class="criteria">
-      <div class="row align-items-center">
-        <div class="col-md-7 criteria-text my-5">
-          <h2 class="mb-2 mt-5">Eligibility Criteria</h2>
-          <h1 style="font-weight: 700; font-size: 40px">
-            To become a Training Service Provider under Ogun Skills
-            Qualification
-          </h1>
-          <h4
-            class="text-dark mt-3 mb-3"
-            style="font-weight: 700; font-size: 22px"
-          >
-            You need to meet the following requirement
-          </h4>
-          <div class="d-flex">
-            <div>
-              <i
-                class="bi bi-check-circle-fill text-white mx-3"
-                style="font-size: 18px"
-              ></i>
-            </div>
-            <h5 class="mb-4" style="font-weight: 500; font-size: 22px">
-              Employ Qualified Quality Assuurance Assessors (QAA) and Internal
-              Quality Assurance Managers (IQAM) with relevant training.
-            </h5>
-          </div>
-          <div class="d-flex">
-            <div>
-              <i
-                class="bi bi bi-check-circle-fill text-white mx-3"
-                style="font-size: 18px"
-              ></i>
-            </div>
-            <h5 class="mb-4" style="font-weight: 500; font-size: 22px">
-              Develop strong industry liaison relationships for workplace
-              assessment opportunities.
-            </h5>
-          </div>
-          <div class="d-flex">
-            <div>
-              <i
-                class="bi bi bi-check-circle-fill text-white mx-3"
-                style="font-size: 18px"
-              ></i>
-            </div>
-            <h5 class="mb-4" style="font-weight: 500; font-size: 22px">
-              Ensure adequate facilities such as classrooms, libraries,
-              counselling rooms, and ICT infrasctructure.
-            </h5>
-          </div>
-          <div class="d-flex">
-            <div>
-              <i
-                class="bi bi bi-check-circle-fill text-white mx-3"
-                style="font-size: 18px"
-              ></i>
-            </div>
-            <h5 class="mb-4" style="font-weight: 500; font-size: 22px">
-              Provide secure storage and retrieval systems for learner
-              documentation and evidence.
-            </h5>
-          </div>
-          <div class="d-flex">
-            <div>
-              <i
-                class="bi bi bi-check-circle-fill text-white mx-3"
-                style="font-size: 18px"
-              ></i>
-            </div>
-            <h5 class="mb-4" style="font-weight: 500; font-size: 22px">
-              Have a robust process for internal quality assurance and
-              continuous professional development (CPD) for trainers and
-              assessors.
-            </h5>
-          </div>
-          <div class="d-flex">
-            <div>
-              <i
-                class="bi bi bi-check-circle-fill text-white mx-3"
-                style="font-size: 18px"
-              ></i>
-            </div>
-            <h5 class="mb-4" style="font-weight: 500; font-size: 22px">
-              Partner with at least one approved Awarding Body (AB) for
-              delivering NSQ qualifications.
-            </h5>
-          </div>
-          <a :href="route('registration')" class="btn btn-lg button fs-3"
-            >Register as TSP <i class="bi bi-arrow-right"></i
-          ></a>
-        </div>
+	<div>
+		<Nav />
+		<section class="hero-section">
+			<div class="top-50 start-50 translate-middle text-center text-white sub-hero">
+				<div class="row">
+					<div class="col-12">
+						<h1 class="hero-text">
+							Become an Accredited Training Provider with Ogun Skills
+							Qualification
+						</h1>
+					</div>
+					<div class="col-12 d-flex justify-content-center flex-wrap">
+						<a href="#" @click.prevent="scrollToTSP" class="btn btn-sm button m-1">View TSP</a>
+						<a :href="route('registration')" class="btn btn-sm button m-1">Apply for TSP</a>
+					</div>
+				</div>
+			</div>
+		</section>
+		<section class="keyresponsibility-section">
+			<div class="row align-items-center">
+				<div class="col-md-7 responsibility my-5">
+					<h1 class="mb-4" style="font-weight: bold; font-size: 45px; font-weight: 700">
+						Key Responsibilities of a Training Service Provider
+					</h1>
+					<div class="benefits mb-3">
+						<div class="d-flex">
+							<div class="m-3">
+								<i class="bi bi-check-circle-fill text-success me-2" style="font-size: 18px"></i>
+							</div>
+							<h5 class="mb-4" style="font-weight: 500; font-size: 22px">
+								Deliver NSQ training in collaboration with industry partners.
+								&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;
+								&nbsp; &nbsp; &nbsp; &nbsp;
+							</h5>
+						</div>
+						<div class="d-flex">
+							<div class="m-3">
+								<i class="bi bi bi-check-circle-fill text-success me-2" style="font-size: 18px"></i>
+							</div>
+							<h5 class="mb-4" style="font-weight: 500; font-size: 22px">
+								Maintain high standards of internal and external quality
+								assurance. &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;
+							</h5>
+						</div>
+						<div class="d-flex">
+							<div class="m-3">
+								<i class="bi bi bi-check-circle-fill text-success me-2" style="font-size: 18px"></i>
+							</div>
+							<h5 class="mb-4" style="font-weight: 500; font-size: 22px">
+								Register and assess candidates using approved methodologies.
+								&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;
+								&nbsp;&nbsp; &nbsp;&nbsp;
+							</h5>
+						</div>
+						<div class="d-flex">
+							<div class="m-3">
+								<i class="bi bi bi-check-circle-fill text-success me-2" style="font-size: 18px"></i>
+							</div>
+							<h5 class="mb-4" style="font-weight: 500; font-size: 22px">
+								Provide regular updates and data to regulatory bodies. &nbsp;
+								&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;
+								&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;
+								&nbsp;&nbsp; &nbsp; &nbsp;&nbsp;
+							</h5>
+						</div>
+						<div class="d-flex">
+							<div class="m-3">
+								<i class="bi bi bi-check-circle-fill text-success me-2" style="font-size: 18px"></i>
+							</div>
+							<h5 class="mb-4" style="font-weight: 500; font-size: 22px">
+								Ensure compliance with health, safety, and ethical standards
+								&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;
+								&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;
+							</h5>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-5 mx-0 responsibility-image p-5">
+					<img src="/assets/images/ogsqimages/image-01.png" alt="NSQ Certification"
+						class="img-fluid rounded-start-5" />
+				</div>
+			</div>
+		</section>
+		<section class="criteria">
+			<div class="row align-items-center">
+				<div class="col-md-7 criteria-text my-5">
+					<h2 class="mb-2 mt-5">Eligibility Criteria</h2>
+					<h1 style="font-weight: 700; font-size: 40px">
+						To become a Training Service Provider under Ogun Skills
+						Qualification
+					</h1>
+					<h4 class="text-dark mt-3 mb-3" style="font-weight: 700; font-size: 22px">
+						You need to meet the following requirement
+					</h4>
+					<div class="d-flex">
+						<div>
+							<i class="bi bi-check-circle-fill text-white mx-3" style="font-size: 18px"></i>
+						</div>
+						<h5 class="mb-4" style="font-weight: 500; font-size: 22px">
+							Employ Qualified Quality Assuurance Assessors (QAA) and Internal
+							Quality Assurance Managers (IQAM) with relevant training.
+						</h5>
+					</div>
+					<div class="d-flex">
+						<div>
+							<i class="bi bi bi-check-circle-fill text-white mx-3" style="font-size: 18px"></i>
+						</div>
+						<h5 class="mb-4" style="font-weight: 500; font-size: 22px">
+							Develop strong industry liaison relationships for workplace
+							assessment opportunities.
+						</h5>
+					</div>
+					<div class="d-flex">
+						<div>
+							<i class="bi bi bi-check-circle-fill text-white mx-3" style="font-size: 18px"></i>
+						</div>
+						<h5 class="mb-4" style="font-weight: 500; font-size: 22px">
+							Ensure adequate facilities such as classrooms, libraries,
+							counselling rooms, and ICT infrasctructure.
+						</h5>
+					</div>
+					<div class="d-flex">
+						<div>
+							<i class="bi bi bi-check-circle-fill text-white mx-3" style="font-size: 18px"></i>
+						</div>
+						<h5 class="mb-4" style="font-weight: 500; font-size: 22px">
+							Provide secure storage and retrieval systems for learner
+							documentation and evidence.
+						</h5>
+					</div>
+					<div class="d-flex">
+						<div>
+							<i class="bi bi bi-check-circle-fill text-white mx-3" style="font-size: 18px"></i>
+						</div>
+						<h5 class="mb-4" style="font-weight: 500; font-size: 22px">
+							Have a robust process for internal quality assurance and
+							continuous professional development (CPD) for trainers and
+							assessors.
+						</h5>
+					</div>
+					<div class="d-flex">
+						<div>
+							<i class="bi bi bi-check-circle-fill text-white mx-3" style="font-size: 18px"></i>
+						</div>
+						<h5 class="mb-4" style="font-weight: 500; font-size: 22px">
+							Partner with at least one approved Awarding Body (AB) for
+							delivering NSQ qualifications.
+						</h5>
+					</div>
+					<a :href="route('registration')" class="btn btn-lg button fs-3">Register as TSP <i
+							class="bi bi-arrow-right"></i></a>
+				</div>
 
-        <div class="col-md-5">
-          <img
-            src="/assets/images/ogsqimages/criteria-img.png"
-            style="border-radius: 20px; padding: 50px !important"
-          />
-        </div>
-      </div>
-    </section>
-<section class="tables-section" id="approved-tsp-section">
-  <div class="container py-5">
-    <h1 class="mb-4 approved" style="font-size: 45px; font-weight: 700">
-      Approved Training Service Providers in the State
-    </h1>
-    <div class="d-flex align-items-center">
-      <div class="custom-filter-btn">
-        <i class="bi bi-filter mx-1"></i> Filter
-      </div>
-      <div class="dropdown">
-        <button
-          class="custom-dropdown btn btn-success dropdown-toggle"
-          type="button"
-          id="dropdownMenuButton"
-          data-toggle="dropdown"
-          aria-haspopup="true"
-          aria-expanded="false"
-        >
-          {{ selectedLga ? lgas.find(l => l.id === selectedLga)?.lganame || 'Search by LGA' : 'Search by LGA' }}
-        </button>
-        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-          <a class="dropdown-item" href="#" @click.prevent="filterByLga(null)">All LGAs</a>
-          <a
-            class="dropdown-item"
-            href="#"
-            v-for="lga in lgas"
-            :key="lga.id"
-            @click.prevent="filterByLga(lga.id)"
-          >
-            {{ lga.lganame }}
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="table-container d-flex justify-content-center m-5">
-    <div class="table-responsive table-scroll" style="width: 80%; overflow-y: auto">
-      <div v-if="isLoading" class="text-center my-3">Loading...</div>
-      <table v-else class="table table-bordered">
-        <thead style="font-size: 16px; font-weight: 700">
-          <tr>
-            <th class="p-3">#</th>
-            <th class="p-3">Organization</th>
-            <th class="p-3">Available Certification</th>
-            <th class="p-3">LGA</th>
-            <th class="p-3">Address</th>
-            <th class="p-3">Phone</th>
-            <th class="p-3">Coordinator Name</th>
-          </tr>
-        </thead>
-      <tbody style="font-size: 16px; font-weight: 400">
-          <tr v-for="(center, index) in trainingCenters" :key="center.id">
-            <td class="p-3">{{ index + 1 }}</td>
-            <td class="p-3">{{ center.org_name }}</td>
-            <td class="p-3">{{ center.total_qualifications }}</td>
-            <td class="p-3">{{ center.lga ? center.lga.lganame : 'N/A' }}</td>
-            <td class="p-3">{{ center.address }}</td>
-            <td class="p-3">{{ center.phone }}</td>
-            <td class="p-3">
-              {{ center.coordinator ? `${center.coordinator.fname} ${center.coordinator.lname}` : 'N/A' }}
-            </td>
-          </tr>
-          <tr v-if="trainingCenters.length === 0">
-            <td colspan="7" class="p-3 text-center">
-              No training centers available {{ selectedLga ? 'for this LGA' : 'in the state' }}.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-    <Footer />
-  </div>
+				<div class="col-md-5">
+					<img src="/assets/images/ogsqimages/criteria-img.png"
+						style="border-radius: 20px; padding: 50px !important" />
+				</div>
+			</div>
+		</section>
+		<section class="tables-section" id="approved-tsp-section">
+			<div class="container py-5">
+				<h1 class="mb-4 approved" style="font-size: 45px; font-weight: 700">
+					Approved Training Service Providers in the State
+				</h1>
+				<div class="d-flex align-items-center">
+					<div class="input-group col-md-7">
+						<div class="input-group-prepend">
+							<span class="input-group-text">Fetch by LGA</span>
+						</div>
+						<input type="text" class="form-control " placeholder="Search by LGA" readonly
+							:value="selectedLga ? lgas.find(l => l.id === selectedLga)?.lganame || 'Search by LGA' : 'Search by LGA'"
+							data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" id="dropdownMenuButton" />
+						<div class="dropdown-menu w-70" aria-labelledby="dropdownMenuButton"
+							style="max-height: 200px; overflow-y: auto;">
+							<a class="dropdown-item" href="#" @click.prevent="filterByLga(null)">All LGA</a>
+							<a class="dropdown-item" href="#" v-for="lga in lgas" :key="lga.id"
+								@click.prevent="filterByLga(lga.id)">
+								{{ lga.lganame }}
+							</a>
+						</div>
+					</div>
+				</div>
+
+			</div>
+			<div class="table-container d-flex justify-content-center m-5">
+				<div class="table-responsive table-scroll" style="width: 80%; overflow-y: auto">
+					<div v-if="analytics_loading" class="text-center my-3 py-5">
+						<VueElementLoading :active="analytics_loading" spinner="line-scale" color="var(--primary)" />
+					</div>
+					<table v-else class="table table-bordered">
+						<thead style="font-size: 16px; font-weight: 700">
+							<tr>
+								<th class="p-3">#</th>
+								<th class="p-3">Organization</th>
+								<th class="p-3">Available Certification</th>
+								<th class="p-3">LGA</th>
+								<th class="p-3">Address</th>
+								<th class="p-3">Phone</th>
+								<th class="p-3">Coordinator Name</th>
+							</tr>
+						</thead>
+						<tbody style="font-size: 16px; font-weight: 400">
+							<tr v-for="(center, index) in trainingCenters" :key="center.id">
+								<td class="p-3">{{ index + 1 }}</td>
+								<td class="p-3">{{ center.org_name }}</td>
+								<td class="p-3">{{ center.total_qualifications }}</td>
+								<td class="p-3">{{ center.lga ? center.lga.lganame : 'N/A' }}</td>
+								<td class="p-3">{{ center.address }}</td>
+								<td class="p-3">{{ center.phone }}</td>
+								<td class="p-3">
+									{{ center.coordinator ? `${center.coordinator.fname} ${center.coordinator.lname}` :
+									'N/A' }}
+								</td>
+							</tr>
+							<tr v-if="trainingCenters.length === 0">
+								<td colspan="7" class="p-3 text-center">
+									No training centers available {{ selectedLga ? 'for this LGA' : 'in the state' }}.
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</section>
+		<Footer />
+	</div>
 </template>
 
 
@@ -294,13 +233,17 @@ import CustomButton from "./Partials/CustomButton.vue";
 import Footer from "./Partials/Footer.vue";
 import Nav from "./Partials/NavBar.vue";
 import axios from 'axios';
+import VueElementLoading from "vue-element-loading";
+
 
 export default {
   name: "LandingPage",
   components: {
     CustomButton,
     Footer,
-    Nav,
+	  Nav,
+	  VueElementLoading,
+
   },
   data() {
     return {
@@ -308,7 +251,8 @@ export default {
       trainingCenters: [],
       lgas: [],
       selectedLga: null,
-      isLoading: false,
+		analytics_loading: false,
+
     };
   },
   mounted() {
@@ -334,7 +278,7 @@ export default {
     },
 async fetchTrainingCenters(filters = {}) {
   try {
-    this.isLoading = true;
+    this.analytics_loading = true;
     const response = await axios.get('/ogsq/get_train_center', {
       params: {
         status: 'approve', // Always fetch approved centers
@@ -346,7 +290,7 @@ async fetchTrainingCenters(filters = {}) {
     console.error('Error fetching training centers:', error.response?.data || error.message);
     this.trainingCenters = [];
   } finally {
-    this.isLoading = false;
+    this.analytics_loading = false;
   }
 },
     async fetchLgas() {
