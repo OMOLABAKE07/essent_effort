@@ -94,7 +94,7 @@
               <i class="bi bi-info-circle-fill mr-2"></i>
               <h6 class="mb-0">
                 This account will be use to login to your organization and
-                default password: 12345678
+                default password: is your lastname
               </h6>
             </div>
 
