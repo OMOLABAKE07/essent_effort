@@ -280,6 +280,8 @@ export default {
             .then((res) => {
               this.loading = false;
               toastr.success("Application Withdrawn successfully.");
+              eventBus.$emit("reload");
+
               this.getPaginateTrainCenter(this.filters);
             })
             .catch((err) => {
