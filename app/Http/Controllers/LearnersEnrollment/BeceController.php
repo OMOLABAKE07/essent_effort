@@ -445,7 +445,24 @@ class BeceController extends Controller
         }
 
 
-        $junior_subjects = Subject::where('division_id', 4)->get()->toArray();
+        // $junior_subjects = Subject::where('division_id', 4)->get()->toArray();
+        $junior_subjects = Subject::join('school_programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
+            'subjects.division_id' => 4,
+            'spc.is_bece_subject' => 'yes',
+            'spc.school_id' => $school_id,
+        ])
+            ->select(
+                'subjects.id as id',
+                'subjects.subject_code',
+                'subjects.subject_name',
+                'subjects.status',
+                'subjects.division_id',
+                'subjects.updated_at',
+                'subjects.created_at',
+                'subjects.category',
+                'subjects.is_core'
+            )->get()->toArray();
+        // dd($junior_subjects);
         $duplicate_records = [];
         foreach ($registrations as $key => $reg) {
             $duplicate = NewBece::where([
@@ -914,7 +931,7 @@ class BeceController extends Controller
         DB::transaction(function () use ($admission_id, $school_id, $last_admission_payment) {
 
             $sch = School::where('id', $school_id)->first();
-            if ($sch->school_category == 'private') {
+            if ($sch->school_category == 'aprivate' || $sch->school_category == 'uprivate') {
                 $applicant = NewBece::where('admission_id', $admission_id)
                     ->join('admissions', 'admissions.id', 'new_beces.admission_id')
                     ->join('users', 'users.id', 'new_beces.user_id')
@@ -1007,20 +1024,25 @@ class BeceController extends Controller
         // dd($request->admId, $request->school_id);
         //  get applicants from input data sent from the Vue end and hold in variable
         // dd($request->admId);
+        try {
 
-        $admission_id = $request->admId;
-        $admission_payment = AdmissionPayment::where('admission_id', $admission_id)->get();
-        $last_admission_payment = $admission_payment[count($admission_payment) - 1]->payment_schedule_id;
-        $sch = School::where('id', $request->user()->teacher->school_id)->first();
 
-        if ($sch->school_category == 'private') {
-            $applicant = DB::select("
-                SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed, COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
+
+            $admission_id = $request->admId;
+            $admission_payment = AdmissionPayment::where('admission_id', $admission_id)->get();
+            $last_admission_payment = $admission_payment[count($admission_payment) - 1]->payment_schedule_id;
+            $sch = School::where('id', $request->user()->teacher->school_id)->first();
+
+            if ($sch->school_category == 'aprivate' || $sch->school_category == 'uprivate') {
+
+                // JOIN new_transactions nt ON b.user_id = nt.paid_for and nt.status ='approved'
+                // AND payment_schedule_id = $last_admission_payment
+
+                $applicant = DB::select("
+                SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,users.userid, COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
                 FROM new_bece_exam_results ber
                 JOIN new_beces b ON b.id = ber.bece_id AND b.admission_id = ber.admission_id
-                JOIN new_transactions nt ON b.user_id = nt.paid_for and nt.status ='approved'
                 JOIN users ON users.id = b.user_id
-                AND payment_schedule_id = $last_admission_payment
                 WHERE b.admission_id = $admission_id
                 AND (ber.ca_computed IS NULL OR ber.ca_computed = 0)
                 AND b.prev_sch_id = $request->school_id
@@ -1028,20 +1050,20 @@ class BeceController extends Controller
                 AND b.applicant_number IS NOT NULL
                 GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
             ");
-            // $applicant = DB::select("
-            //     SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,
-            //     COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
-            //     FROM bece_exam_results ber
-            //     JOIN bece b ON b.id = ber.bece_id AND b.admission_id = ber.admission_id
-            //     JOIN users ON users.userid = b.learner_id
-            //     WHERE b.admission_id = $admission_id
-            //     AND b.prev_sch_id = $request->school_id
-            //     AND b.form_submit_status = 'completed'
-            //     GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
-            // ");
-        } else {
-            $applicant = DB::select("
-                SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,
+                // $applicant = DB::select("
+                //     SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,
+                //     COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
+                //     FROM bece_exam_results ber
+                //     JOIN bece b ON b.id = ber.bece_id AND b.admission_id = ber.admission_id
+                //     JOIN users ON users.userid = b.learner_id
+                //     WHERE b.admission_id = $admission_id
+                //     AND b.prev_sch_id = $request->school_id
+                //     AND b.form_submit_status = 'completed'
+                //     GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
+                // ");
+            } else {
+                $applicant = DB::select("
+                SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed, users.userid,
                 COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
                 FROM new_bece_exam_results ber
                 JOIN new_beces b ON b.id = ber.bece_id AND b.admission_id = ber.admission_id
@@ -1054,519 +1076,545 @@ class BeceController extends Controller
                 GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
             ");
 
-            // $applicant = DB::select("
-            //     SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,
-            //     COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
-            //     FROM bece_exam_results ber
-            //     JOIN bece b ON b.id = ber.bece_id AND b.admission_id = ber.admission_id
-            //     JOIN users ON users.userid = b.learner_id
-            //     WHERE b.admission_id = $admission_id
-            //     AND b.prev_sch_id = $request->school_id
-            //     AND b.form_submit_status = 'completed'
-            //     GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
-            // ");
-        }
+                // $applicant = DB::select("
+                //     SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,
+                //     COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
+                //     FROM bece_exam_results ber
+                //     JOIN bece b ON b.id = ber.bece_id AND b.admission_id = ber.admission_id
+                //     JOIN users ON users.userid = b.learner_id
+                //     WHERE b.admission_id = $admission_id
+                //     AND b.prev_sch_id = $request->school_id
+                //     AND b.form_submit_status = 'completed'
+                //     GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
+                // ");
+            }
+            // dd($applicant);
+            $no_of_applicants =  count($applicant);
+            $row_number = ($no_of_applicants + 7) - 1;                       //  calculate the max row number for the selected class to be uploaded
+            // $subjects = Subject::where('division_id', 4)->get();
+            // subject by curriculum
+            $subjects = Subject::join('school_programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
+                'subjects.division_id' => 4,
+                'spc.is_bece_subject' => 'yes',
+            ])
+                ->select(
+                    'subjects.id as id',
+                    'subjects.subject_code',
+                    'subjects.subject_name',
+                    'subjects.status',
+                    'subjects.division_id',
+                    'subjects.updated_at',
+                    'subjects.created_at',
+                    'subjects.category',
+                    'subjects.is_core'
+                )->get();
+            // dd($subjects);
+            $subject_count = count($subjects);
+            if ($subject_count == 0) {
+                dd('No bece subject set yet!!!');
+            }
 
-        $no_of_applicants =  count($applicant);
-        $row_number = ($no_of_applicants + 7) - 1;                       //  calculate the max row number for the selected class to be uploaded
-        $subjects = Subject::where('division_id', 4)->get();
-        $subject_count = count($subjects);                               //  Get the total number of subjects
-        $no_of_count = ($subject_count * 3) - 1;                               //  multiply total no of subjects by available CAs (i.e 3) to get editable columns
+            $no_of_count = ($subject_count * 3) - 1;                               //  multiply total no of subjects by available CAs (i.e 3) to get editable columns
 
-        //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
-        $alphabet = array(
-            'D',
-            'E',
-            'F',
-            'G',
-            'H',
-            'I',
-            'J',
-            'K',
-            'L',
-            'M',
-            'N',
-            'O',
-            'P',
-            'Q',
-            'R',
-            'S',
-            'T',
-            'U',
-            'V',
-            'W',
-            'X',
-            'Y',
-            'Z',
-            'AA',
-            'AB',
-            'AC',
-            'AD',
-            'AE',
-            'AF',
-            'AG',
-            'AH',
-            'AI',
-            'AJ',
-            'AK',
-            'AL',
-            'AM',
-            'AN',
-            'AO',
-            'AP',
-            'AQ',
-            'AR',
-            'AS',
-            'AT',
-            'AU',
-            'AV',
-            'AW',
-            'AX',
-            'AY',
-            'AZ',
-            'BA',
-            'BB',
-            'BC',
-            'BD',
-            'BE',
-            'BF',
-            'BG',
-            'BH',
-            'BI',
-            'BJ',
-            'BK',
-            'BL',
-            'BM',
-            'BN',
-            'BO',
-            'BP',
-            'BQ',
-            'BR',
-            'BS',
-            'BT',
-            'BU',
-            'BV',
-            'BW',
-            'BX',
-            'BY',
-            'BZ',
-            'CA',
-            'CB',
-            'CC',
-            'CD',
-            'CE',
-            'CF',
-            'CG',
-            'CH',
-            'CI',
-            'CJ',
-            'CK',
-            'CL',
-            'CM',
-            'CN',
-            'CO',
-            'CP',
-            'CQ',
-            'CR',
-            'CS',
-            'CT',
-            'CU',
-            'CV',
-            'CW',
-            'CX',
-            'CY',
-            'CZ',
-            'DA',
-            'DB',
-            'DC',
-            'DD',
-            'DE',
-            'DF',
-            'DG',
-            'DH',
-            'DI',
-            'DJ',
-            'DK',
-            'DL',
-            'DM',
-            'DN',
-            'DO',
-            'DP',
-            'DQ',
-            'DR',
-            'DS',
-            'DT',
-            'DU',
-            'DV',
-            'DW',
-            'DX',
-            'DY',
-            'DZ',
-            'EA',
-            'EB',
-            'EC',
-            'ED',
-            'EE',
-            'EF',
-            'EG',
-            'EH',
-            'EI',
-            'EJ',
-            'EK',
-            'EL',
-            'EM',
-            'EN',
-            'EO',
-            'EP',
-            'EQ',
-            'ER',
-            'ES',
-            'ET',
-            'EU',
-            'EV',
-            'EW',
-            'EX',
-            'EY',
-            'EZ',
-            'FA',
-            'FB',
-            'FC',
-            'FD',
-            'FE',
-            'FF',
-            'FG',
-            'FH',
-            'FI',
-            'FJ',
-            'FK',
-            'FL',
-            'FM',
-            'FN',
-            'FO',
-            'FP',
-            'FQ',
-            'FR',
-            'FS',
-            'FT',
-            'FU',
-            'FV',
-            'FW',
-            'FX',
-            'FY',
-            'FZ',
-            'GA',
-            'GB',
-            'GC',
-            'GD',
-            'GE',
-            'GF',
-            'GG',
-            'GH',
-            'GI',
-            'GJ',
-            'GK',
-            'GL',
-            'GM',
-            'GN',
-            'GO',
-            'GP',
-            'GQ',
-            'GR',
-            'GS',
-            'GT',
-            'GU',
-            'GV',
-            'GW',
-            'GX',
-            'GY',
-            'GZ',
-            'HA',
-            'HB',
-            'HC',
-            'HD',
-            'HE',
-            'HF',
-            'HG',
-            'HH',
-            'HI',
-            'HJ',
-            'HK',
-            'HL',
-            'HM',
-            'HN',
-            'HO',
-            'HP',
-            'HQ',
-            'HR',
-            'HS',
-            'HT',
-            'HU',
-            'HV',
-            'HW',
-            'HX',
-            'HY',
-            'HZ',
-        );
-        // return count($alphabet);
-        //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
-        $CAs = array(
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-        );
+            //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
+            $alphabet = array(
+                'D',
+                'E',
+                'F',
+                'G',
+                'H',
+                'I',
+                'J',
+                'K',
+                'L',
+                'M',
+                'N',
+                'O',
+                'P',
+                'Q',
+                'R',
+                'S',
+                'T',
+                'U',
+                'V',
+                'W',
+                'X',
+                'Y',
+                'Z',
+                'AA',
+                'AB',
+                'AC',
+                'AD',
+                'AE',
+                'AF',
+                'AG',
+                'AH',
+                'AI',
+                'AJ',
+                'AK',
+                'AL',
+                'AM',
+                'AN',
+                'AO',
+                'AP',
+                'AQ',
+                'AR',
+                'AS',
+                'AT',
+                'AU',
+                'AV',
+                'AW',
+                'AX',
+                'AY',
+                'AZ',
+                'BA',
+                'BB',
+                'BC',
+                'BD',
+                'BE',
+                'BF',
+                'BG',
+                'BH',
+                'BI',
+                'BJ',
+                'BK',
+                'BL',
+                'BM',
+                'BN',
+                'BO',
+                'BP',
+                'BQ',
+                'BR',
+                'BS',
+                'BT',
+                'BU',
+                'BV',
+                'BW',
+                'BX',
+                'BY',
+                'BZ',
+                'CA',
+                'CB',
+                'CC',
+                'CD',
+                'CE',
+                'CF',
+                'CG',
+                'CH',
+                'CI',
+                'CJ',
+                'CK',
+                'CL',
+                'CM',
+                'CN',
+                'CO',
+                'CP',
+                'CQ',
+                'CR',
+                'CS',
+                'CT',
+                'CU',
+                'CV',
+                'CW',
+                'CX',
+                'CY',
+                'CZ',
+                'DA',
+                'DB',
+                'DC',
+                'DD',
+                'DE',
+                'DF',
+                'DG',
+                'DH',
+                'DI',
+                'DJ',
+                'DK',
+                'DL',
+                'DM',
+                'DN',
+                'DO',
+                'DP',
+                'DQ',
+                'DR',
+                'DS',
+                'DT',
+                'DU',
+                'DV',
+                'DW',
+                'DX',
+                'DY',
+                'DZ',
+                'EA',
+                'EB',
+                'EC',
+                'ED',
+                'EE',
+                'EF',
+                'EG',
+                'EH',
+                'EI',
+                'EJ',
+                'EK',
+                'EL',
+                'EM',
+                'EN',
+                'EO',
+                'EP',
+                'EQ',
+                'ER',
+                'ES',
+                'ET',
+                'EU',
+                'EV',
+                'EW',
+                'EX',
+                'EY',
+                'EZ',
+                'FA',
+                'FB',
+                'FC',
+                'FD',
+                'FE',
+                'FF',
+                'FG',
+                'FH',
+                'FI',
+                'FJ',
+                'FK',
+                'FL',
+                'FM',
+                'FN',
+                'FO',
+                'FP',
+                'FQ',
+                'FR',
+                'FS',
+                'FT',
+                'FU',
+                'FV',
+                'FW',
+                'FX',
+                'FY',
+                'FZ',
+                'GA',
+                'GB',
+                'GC',
+                'GD',
+                'GE',
+                'GF',
+                'GG',
+                'GH',
+                'GI',
+                'GJ',
+                'GK',
+                'GL',
+                'GM',
+                'GN',
+                'GO',
+                'GP',
+                'GQ',
+                'GR',
+                'GS',
+                'GT',
+                'GU',
+                'GV',
+                'GW',
+                'GX',
+                'GY',
+                'GZ',
+                'HA',
+                'HB',
+                'HC',
+                'HD',
+                'HE',
+                'HF',
+                'HG',
+                'HH',
+                'HI',
+                'HJ',
+                'HK',
+                'HL',
+                'HM',
+                'HN',
+                'HO',
+                'HP',
+                'HQ',
+                'HR',
+                'HS',
+                'HT',
+                'HU',
+                'HV',
+                'HW',
+                'HX',
+                'HY',
+                'HZ',
+            );
+            // return count($alphabet);
+            //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
+            $CAs = array(
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+            );
 
 
 
-        //  declare a new spreadsheet class
-        $spreadsheet = new Spreadsheet();
-        $security = $spreadsheet->getSecurity();
+            //  declare a new spreadsheet class
+            $spreadsheet = new Spreadsheet();
+            $security = $spreadsheet->getSecurity();
 
-        $security->setLockWindows(true);
-        $security->setLockStructure(true);
-        $security->setWorkbookPassword("!OgunMoest2#");
+            $security->setLockWindows(true);
+            $security->setLockStructure(true);
+            $security->setWorkbookPassword("!OgunMoest2#");
 
-        //  set workbook metadata
-        $spreadsheet->getProperties()
-            ->setCreator('OGUNMOEST BECE Result Upload')
-            ->setLastModifiedBy("Administrator")
-            ->setTitle("Result upload for OGUNMOEST Basic Examination")
-            ->setSubject("result")
-            ->setManager("8ukkjkii")
-            ->setDescription("Generated result template for OGUNMOEST BECE Result upload")
-            ->setKeywords("office 2007 openxml Result ")
-            ->setCategory("Uploadable Result format ");
+            //  set workbook metadata
+            $spreadsheet->getProperties()
+                ->setCreator('OGUNMOEST BECE Result Upload')
+                ->setLastModifiedBy("Administrator")
+                ->setTitle("Result upload for OGUNMOEST Basic Examination")
+                ->setSubject("result")
+                ->setManager("8ukkjkii")
+                ->setDescription("Generated result template for OGUNMOEST BECE Result upload")
+                ->setKeywords("office 2007 openxml Result ")
+                ->setCategory("Uploadable Result format ");
 
-        //  get active sheet from the spreadsheet class
-        $sheet = $spreadsheet->getActiveSheet();
+            //  get active sheet from the spreadsheet class
+            $sheet = $spreadsheet->getActiveSheet();
 
-        $sheet->protectCells('A1:CC6', 'James');     //  protect cell A1 to D6 with password to avoid editing
-        $sheet->getProtection()->setSheet(true);    //  prevent all other cells from being editable
+            $sheet->protectCells('A1:CC6', 'James');     //  protect cell A1 to D6 with password to avoid editing
+            $sheet->getProtection()->setSheet(true);    //  prevent all other cells from being editable
 
-        $sheet->getStyle('D7:' . $alphabet[$no_of_count] . $row_number)->getProtection()->setLocked(Protection::PROTECTION_UNPROTECTED);    //  make cell D6 to the max number of subjects multiplied by number of CAs columns editable
-        $sheet->getColumnDimension('EE')->setVisible(false);    // Hide column EE (this holds the values of exam type Id (BECE))
-        $sheet->getColumnDimension('FF')->setVisible(false);    // Hide column FF (this holds the values of applicant ID)
+            $sheet->getStyle('D7:' . $alphabet[$no_of_count] . $row_number)->getProtection()->setLocked(Protection::PROTECTION_UNPROTECTED);    //  make cell D6 to the max number of subjects multiplied by number of CAs columns editable
+            $sheet->getColumnDimension('EE')->setVisible(false);    // Hide column EE (this holds the values of exam type Id (BECE))
+            $sheet->getColumnDimension('FF')->setVisible(false);    // Hide column FF (this holds the values of applicant ID)
 
-        // Array containing Bold fomatting for defined cells
-        $styleArray = [
-            'font' => [
-                'bold' => true,
-            ]
-        ];
+            // Array containing Bold fomatting for defined cells
+            $styleArray = [
+                'font' => [
+                    'bold' => true,
+                ]
+            ];
 
-        //  Array containing border outline for defined cells
-        $outlineArray = [
-            'borders' => [
-                'outline' => [
-                    'borderStyle' => Border::BORDER_THICK,
-                    //'color' => ['argb' => 'FFFF0000'],
+            //  Array containing border outline for defined cells
+            $outlineArray = [
+                'borders' => [
+                    'outline' => [
+                        'borderStyle' => Border::BORDER_THICK,
+                        //'color' => ['argb' => 'FFFF0000'],
+                    ],
                 ],
-            ],
-        ];
+            ];
 
-        $sheet->getStyle('A1:' . $alphabet[$no_of_count] . '6')->applyFromArray($styleArray);     // set cells A1 to D(max subject count) to be bold by picking formatting from the style array
-        $sheet->getStyle('A5:C5')->applyFromArray($outlineArray);
-        $sheet->getStyle('A6')->applyFromArray($outlineArray);
-        $sheet->getStyle('B6')->applyFromArray($outlineArray);
-        $sheet->getStyle('C6')->applyFromArray($outlineArray);
+            $sheet->getStyle('A1:' . $alphabet[$no_of_count] . '6')->applyFromArray($styleArray);     // set cells A1 to D(max subject count) to be bold by picking formatting from the style array
+            $sheet->getStyle('A5:C5')->applyFromArray($outlineArray);
+            $sheet->getStyle('A6')->applyFromArray($outlineArray);
+            $sheet->getStyle('B6')->applyFromArray($outlineArray);
+            $sheet->getStyle('C6')->applyFromArray($outlineArray);
 
-        $sheet->getStyle('A1:G1')->getFont()->getColor()->setARGB(Color::COLOR_WHITE);  //  set white font color for cell A1 to G1
-        $sheet->getStyle('A1:G1')->getFill()->setFillType(Fill::FILL_SOLID);            //  set solid background style for cell A1 to G1
-        $sheet->getStyle('A1:G1')->getFill()->getStartColor()->setARGB('FF0000');       //  set red background color for cell A1 to G1
-        $sheet->getStyle('A1:D4')->getAlignment()->setWrapText(true);                   //  Add text wrap for cell A1 to D4
+            $sheet->getStyle('A1:G1')->getFont()->getColor()->setARGB(Color::COLOR_WHITE);  //  set white font color for cell A1 to G1
+            $sheet->getStyle('A1:G1')->getFill()->setFillType(Fill::FILL_SOLID);            //  set solid background style for cell A1 to G1
+            $sheet->getStyle('A1:G1')->getFill()->getStartColor()->setARGB('FF0000');       //  set red background color for cell A1 to G1
+            $sheet->getStyle('A1:D4')->getAlignment()->setWrapText(true);                   //  Add text wrap for cell A1 to D4
 
-        $sheet->getRowDimension('1')->setRowHeight(20);                                 //  set row height for row 1
-        $sheet->getRowDimension('2')->setRowHeight(20);                                 //  set row height for row 2
-        $sheet->getRowDimension('3')->setRowHeight(20);                                 //  set row height for row 3
+            $sheet->getRowDimension('1')->setRowHeight(20);                                 //  set row height for row 1
+            $sheet->getRowDimension('2')->setRowHeight(20);                                 //  set row height for row 2
+            $sheet->getRowDimension('3')->setRowHeight(20);                                 //  set row height for row 3
 
-        $sheet->mergeCells('A1:z1');                                                    //  merge cells A1 to I1
-        $sheet->setCellValue('A1', 'Kindly upload the same sample of the excel sheet you download.');           //  set non editable data to merged cells starting from cell A1
-        $sheet->mergeCells('A2:z2');
-        $sheet->getStyle('A2:z2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true);                                                    //  merge cells A2 to I2
-        $sheet->setCellValue('A2', 'Ogun State Ministry of Education Science and Technology');              //  set non editable data to merged cells starting from cell A2
-        $sheet->mergeCells('A3:z3');                                                    //  merge cells A3 to I3
-        $sheet->getStyle('A3:z3')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true);
-        $sheet->setCellValue('A3', 'Result Upload for Basic Education Certification Examination');              //  set non editable data to merged cells starting from cell A3
-        $sheet->mergeCells('A4:z4');
+            $sheet->mergeCells('A1:z1');                                                    //  merge cells A1 to I1
+            $sheet->setCellValue('A1', 'Kindly upload the same sample of the excel sheet you download.');           //  set non editable data to merged cells starting from cell A1
+            $sheet->mergeCells('A2:z2');
+            $sheet->getStyle('A2:z2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true);                                                    //  merge cells A2 to I2
+            $sheet->setCellValue('A2', 'Ogun State Ministry of Education Science and Technology');              //  set non editable data to merged cells starting from cell A2
+            $sheet->mergeCells('A3:z3');                                                    //  merge cells A3 to I3
+            $sheet->getStyle('A3:z3')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true);
+            $sheet->setCellValue('A3', 'Result Upload for Basic Education Certification Examination');              //  set non editable data to merged cells starting from cell A3
+            $sheet->mergeCells('A4:z4');
 
-        $sheet->setCellValue('EE1', 'bece');
+            $sheet->setCellValue('EE1', 'bece');
 
-        //  fill subject names/codes to appropriate column
-        $cell_count = 0;
-        for ($cell = 0; $cell <= ($subject_count - 1); $cell++) {
-            $sheet->mergeCells($alphabet[$cell_count] . '5:' . $alphabet[($cell_count + 2)] . '5');           //  merge cells that contains each subject name starting from D
-            $sheet->getStyle($alphabet[$cell_count] . '5:' . $alphabet[($cell_count + 2)] . '5')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true);  //  center align texts in cells containing each subject name starting from D                           //  merge cells in 3s to prefil subjects
-            $sheet->setCellValue($alphabet[$cell_count] . '5', $subjects[$cell]['subject_code']);             //  Autofill subject names into appropriate columns starting from D
-            $sheet->getStyle($alphabet[$cell_count] . '5:' . $alphabet[($cell_count + 2)] . '5')->applyFromArray($outlineArray);                  //  apply outline from array to subject name cells from D
-            $sheet->getStyle($alphabet[$cell_count] . '6:' . $alphabet[($cell_count + 2)] . '6')->applyFromArray($outlineArray);                  //  apply outline from array to CA cells from D
-            for ($i = 0; $i <= ($no_of_applicants - 1); $i++) {
-                $sheet->getStyle($alphabet[$cell_count] . ($i + 7) . ':' . $alphabet[($cell_count + 2)] . ($i + 7))->applyFromArray($outlineArray);
-                $sheet->getStyle($alphabet[$cell_count] . ($i + 7) . ':' . $alphabet[($cell_count + 2)] . ($i + 7))->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+            //  fill subject names/codes to appropriate column
+            $cell_count = 0;
+            for ($cell = 0; $cell <= ($subject_count - 1); $cell++) {
+                $sheet->mergeCells($alphabet[$cell_count] . '5:' . $alphabet[($cell_count + 2)] . '5');           //  merge cells that contains each subject name starting from D
+                $sheet->getStyle($alphabet[$cell_count] . '5:' . $alphabet[($cell_count + 2)] . '5')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true);  //  center align texts in cells containing each subject name starting from D                           //  merge cells in 3s to prefil subjects
+                $sheet->setCellValue($alphabet[$cell_count] . '5', $subjects[$cell]['subject_code']);             //  Autofill subject names into appropriate columns starting from D
+                $sheet->getStyle($alphabet[$cell_count] . '5:' . $alphabet[($cell_count + 2)] . '5')->applyFromArray($outlineArray);                  //  apply outline from array to subject name cells from D
+                $sheet->getStyle($alphabet[$cell_count] . '6:' . $alphabet[($cell_count + 2)] . '6')->applyFromArray($outlineArray);                  //  apply outline from array to CA cells from D
+                for ($i = 0; $i <= ($no_of_applicants - 1); $i++) {
+                    $sheet->getStyle($alphabet[$cell_count] . ($i + 7) . ':' . $alphabet[($cell_count + 2)] . ($i + 7))->applyFromArray($outlineArray);
+                    $sheet->getStyle($alphabet[$cell_count] . ($i + 7) . ':' . $alphabet[($cell_count + 2)] . ($i + 7))->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+                }
+                $cell_count += 3;
             }
-            $cell_count += 3;
-        }
 
-        // auto generate serial numbers and fill into column A, starting from cell A11
-        $number = 0;
-        for ($cell = 7; $cell <= $row_number; $cell++) {
-            $sheet->setCellValue('A' . $cell, $number += 1);
-        }
-
-        // $applicant = $applicant->get()->toArray();
-        // dd($applicant);
-
-        //  auto fill applicants Details to appropriate column
-        for ($cell = 0; $cell <= ($no_of_applicants - 1); $cell++) {
-            $sheet->getStyle('A' . ($cell + 7))->applyFromArray($outlineArray);
-            $sheet->setCellValue('B' . ($cell + 7), $applicant[$cell]->applicant_number);     //  auto fill applicant Form Number starting from column B
-            $sheet->getStyle('B' . ($cell + 7))->applyFromArray($outlineArray);
-            $sheet->setCellValue('C' . ($cell + 7), $applicant[$cell]->lname . " " . $applicant[$cell]->fname . " " . $applicant[$cell]->mname);               //  auto fill applicant fullname starting from column C
-            $sheet->getStyle('C' . ($cell + 7))->applyFromArray($outlineArray);
-            $sheet->setCellValue('FF' . ($cell + 7), $applicant[$cell]->id);          //  auto fill student uuid starting from column M
-        }
-
-        //  fill CAs to appropriate column
-        $cell_count = 0;
-        for ($cell = 0; $cell <= ($subject_count - 1); $cell++) {
-            for ($i = $cell_count; $i < ($cell_count + 3); $i++) {
-                $sheet->setCellValue($alphabet[$i] . '6', 'CA' . $CAs[$i]);
+            // auto generate serial numbers and fill into column A, starting from cell A11
+            $number = 0;
+            for ($cell = 7; $cell <= $row_number; $cell++) {
+                $sheet->setCellValue('A' . $cell, $number += 1);
             }
-            $cell_count += 3;
-        }
-        $sheet->setCellValue('A6', '#');                      //  set cell A6 to non editable header (Serial Number)
-        $sheet->getColumnDimension('A')->setWidth(4);
-        $sheet->setCellValue('B6', 'Form Number');            //  set cell B6 to non editable header (Form Number)
-        $sheet->getColumnDimension('B')->setWidth(20);       //  set column width for column B
-        $sheet->setCellValue('C6', 'Fullname');              //  set cell C11 to non editable header (Fullname)
-        $sheet->getColumnDimension('C')->setWidth(37);       //  set column width for column C
-        $c = 0;
-        for ($cell = 0; $cell <= (($subject_count * 3) - 1); $cell++) {
-            for ($cellz = 7; $cellz <= $row_number; $cellz++) {
-                $validation = $sheet->getCell($alphabet[$cell] . $cellz)->getDataValidation();
-                $validation->setType(DataValidation::TYPE_DECIMAL);
-                $validation->setErrorStyle(DataValidation::STYLE_STOP);
-                $validation->setAllowBlank(false);
-                $validation->setShowInputMessage(true);
-                $validation->setShowErrorMessage(true);
-                $validation->setErrorTitle('Input error');
-                $validation->setError('Number is not allowed!');
-                $validation->setPromptTitle('Allowed input');
-                $validation->setFormula1(0);
-                if ($cell % 3 == 0) {
-                    $validation->setPrompt('Only numbers between 0 and 5 are allowed.');
-                    $validation->setFormula2(5);
-                } else {
-                    $validation->setPrompt('Only numbers between 0 and 12.5 are allowed.');
-                    $validation->setFormula2(12.5);
+
+            // $applicant = $applicant->get()->toArray();
+            // dd($applicant);
+
+            //  auto fill applicants Details to appropriate column
+            for ($cell = 0; $cell <= ($no_of_applicants - 1); $cell++) {
+                $sheet->getStyle('A' . ($cell + 7))->applyFromArray($outlineArray);
+                $sheet->setCellValue('B' . ($cell + 7), $applicant[$cell]->userid);     //  auto fill applicant Form Number starting from column B
+                // $sheet->setCellValue('B' . ($cell + 7), $applicant[$cell]->applicant_number);     //  auto fill applicant Form Number starting from column B
+                $sheet->getStyle('B' . ($cell + 7))->applyFromArray($outlineArray);
+                $sheet->setCellValue('C' . ($cell + 7), $applicant[$cell]->lname . " " . $applicant[$cell]->fname . " " . $applicant[$cell]->mname);               //  auto fill applicant fullname starting from column C
+                $sheet->getStyle('C' . ($cell + 7))->applyFromArray($outlineArray);
+                $sheet->setCellValue('FF' . ($cell + 7), $applicant[$cell]->id);          //  auto fill student uuid starting from column M
+            }
+
+            //  fill CAs to appropriate column
+            $cell_count = 0;
+            for ($cell = 0; $cell <= ($subject_count - 1); $cell++) {
+                for ($i = $cell_count; $i < ($cell_count + 3); $i++) {
+                    $sheet->setCellValue($alphabet[$i] . '6', 'CA' . $CAs[$i]);
+                }
+                $cell_count += 3;
+            }
+            $sheet->setCellValue('A6', '#');                      //  set cell A6 to non editable header (Serial Number)
+            $sheet->getColumnDimension('A')->setWidth(4);
+            // $sheet->setCellValue('B6', 'Form Number');            //  set cell B6 to non editable header (Form Number)
+            $sheet->setCellValue('B6', 'LIN');            //  set cell B6 to non editable header (Form Number)
+            $sheet->getColumnDimension('B')->setWidth(20);       //  set column width for column B
+            $sheet->setCellValue('C6', 'Fullname');              //  set cell C11 to non editable header (Fullname)
+            $sheet->getColumnDimension('C')->setWidth(37);       //  set column width for column C
+            $c = 0;
+            for ($cell = 0; $cell <= (($subject_count * 3) - 1); $cell++) {
+                for ($cellz = 7; $cellz <= $row_number; $cellz++) {
+                    $validation = $sheet->getCell($alphabet[$cell] . $cellz)->getDataValidation();
+                    $validation->setType(DataValidation::TYPE_DECIMAL);
+                    $validation->setErrorStyle(DataValidation::STYLE_STOP);
+                    $validation->setAllowBlank(false);
+                    $validation->setShowInputMessage(true);
+                    $validation->setShowErrorMessage(true);
+                    $validation->setErrorTitle('Input error');
+                    $validation->setError('Number is not allowed!');
+                    $validation->setPromptTitle('Allowed input');
+                    $validation->setFormula1(0);
+                    if ($cell % 3 == 0) {
+                        $validation->setPrompt('Only numbers between 0 and 5 are allowed.');
+                        $validation->setFormula2(5);
+                    } else {
+                        $validation->setPrompt('Only numbers between 0 and 12.5 are allowed.');
+                        $validation->setFormula2(12.5);
+                    }
                 }
             }
+
+
+            $writer = new Xlsx($spreadsheet);       // instantiate the writer class to identify data as a spreadsheet
+
+            //     set header info
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-disposition: attachment; filename=hello world.xlsx');
+            header('Cache-Control: max-age=0');
+
+            if (ob_get_contents())
+                ob_end_clean();
+
+            //  return spreadsheet to the client side for download
+            return $writer->save('php://output');
+        } catch (\Throwable $th) {
+            return $th->getMessage();
         }
-
-
-        $writer = new Xlsx($spreadsheet);       // instantiate the writer class to identify data as a spreadsheet
-
-        //     set header info
-        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-disposition: attachment; filename=hello world.xlsx');
-        header('Cache-Control: max-age=0');
-
-        if (ob_get_contents())
-            ob_end_clean();
-
-        //  return spreadsheet to the client side for download
-        return $writer->save('php://output');
     }
     public function download_bece_attendance_template(Request $request)
     {
@@ -1781,6 +1829,31 @@ class BeceController extends Controller
     }
 
 
+    public function school_curriculum_subject(Request $request, $school_id)
+    {
+        $subjects = Subject::join('school_programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
+            'subjects.division_id' => 4,
+            'spc.is_bece_subject' => 'yes',
+            'spc.school_id' => $school_id,
+        ])
+            ->select(
+                'subjects.id as id',
+                'subjects.subject_code',
+                'subjects.subject_name',
+                'subjects.status',
+                'subjects.division_id',
+                'subjects.updated_at',
+                'subjects.created_at',
+                'subjects.category',
+                'subjects.is_core'
+            )->get();
+        // dd($subjects);
+        $subject_count = count($subjects);
+        if ($subject_count == 0) {
+            dd('No bece subject set yet!!!');
+        }
+        return response()->json(['status' => true, 'data' => $subjects], 200);
+    }
     public function upload_bece_result(Request $request)
     {
         try {
@@ -1790,7 +1863,27 @@ class BeceController extends Controller
             // $applicant_count = count($applicants);
             // $row_number = ($applicant_count + 7) - 1;
 
-            $subjects = Subject::where('division_id', 4)->get();
+            // $subjects = Subject::where('division_id', 4)->get();
+            $subjects = Subject::join('school_programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
+                'subjects.division_id' => 4,
+                'spc.is_bece_subject' => 'yes',
+            ])
+                ->select(
+                    'subjects.id as id',
+                    'subjects.subject_code',
+                    'subjects.subject_name',
+                    'subjects.status',
+                    'subjects.division_id',
+                    'subjects.updated_at',
+                    'subjects.created_at',
+                    'subjects.category',
+                    'subjects.is_core'
+                )->get();
+            // dd($subjects);
+            $subject_count = count($subjects);
+            if ($subject_count == 0) {
+                dd('No bece subject set yet!!!');
+            }
             $subject_count = count($subjects);
 
             //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
@@ -2010,6 +2103,7 @@ class BeceController extends Controller
                 // return $highestRow;
                 for ($row = 7; $row <= $highestRow; $row++) {
                     $applicant_id = $sheet->getCellByColumnAndRow(162, $row)->getValue();   //  get applicant is from hidden column FF;
+                    // dd($applicant_id);
                     $cell_count = 0;
                     $status = [];
                     for ($cell = 0; $cell <= ($subject_count - 1); $cell++) {

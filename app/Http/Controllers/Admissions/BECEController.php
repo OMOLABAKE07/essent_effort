@@ -3128,230 +3128,236 @@ class BECEController extends Controller
 
     public function upload_old_bece_result(Request $request)
     {
-        $admission_id = $request->input('admissionId');
-        // $applicants = Applicant::where(['admission_id' => $admission_id, 'parent_id' => Auth::user()->id])->get();
-        // $applicant_count = count($applicants);
-        // $row_number = ($applicant_count + 7) - 1;
-        $subjects = Subject::where('division_id', 4)->get();
-        $subject_count = count($subjects);
+        try {
 
-        //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
-        $columnNumber = array(
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12,
-            13,
-            14,
-            15,
-            16,
-            17,
-            18,
-            19,
-            20,
-            21,
-            22,
-            23,
-            24,
-            25,
-            26,
-            27,
-            28,
-            29,
-            30,
-            31,
-            32,
-            33,
-            34,
-            35,
-            36,
-            37,
-            38,
-            39,
-            40,
-            41,
-            42,
-            43,
-            44,
-            45,
-            46,
-            47,
-            48,
-            49,
-            50
-        );
 
-        //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
-        $CAs = array(
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3',
-            '1',
-            '2',
-            '3'
-        );
+            $admission_id = $request->input('admissionId');
+            // $applicants = Applicant::where(['admission_id' => $admission_id, 'parent_id' => Auth::user()->id])->get();
+            // $applicant_count = count($applicants);
+            // $row_number = ($applicant_count + 7) - 1;
+            $subjects = Subject::where('division_id', 4)->get();
 
-        $result_array = [];
-        $inputFileType = 'Xls';                                 //  specify the filetype of the file to be read
-        $reader = IOFactory::createReader($inputFileType);      //  read file type to make sure it corresponds to uploaded file type
-        $reader->setReadDataOnly(true);                         //  read cell data only and ignore any cell formatting
 
-        //  read and decode uploaded file
-        $spreadsheet = IOFactory::load($request->file('file'));
+            //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
+            $columnNumber = array(
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50
+            );
 
-        //  get active sheed from the uploaded and read spreadsheet
-        $sheet = $spreadsheet->getActiveSheet();
+            //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
+            $CAs = array(
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3'
+            );
 
-        $highestRow = $sheet->getHighestRow();                       // get the highest row earlier defined during upload;
-        $admission = $sheet->getCell('EE1')->getValue();
-        if ($admission == 'bece') {
-            // return $highestRow;
-            for ($row = 7; $row <= $highestRow; $row++) {
-                $applicant_id = $sheet->getCellByColumnAndRow(162, $row)->getValue();   //  get applicant is from hidden column FF;
+            $result_array = [];
+            $inputFileType = 'Xls';                                 //  specify the filetype of the file to be read
+            $reader = IOFactory::createReader($inputFileType);      //  read file type to make sure it corresponds to uploaded file type
+            $reader->setReadDataOnly(true);                         //  read cell data only and ignore any cell formatting
 
-                $cell_count = 0;
-                $status = [];
-                for ($cell = 0; $cell <= ($subject_count - 1); $cell++) {
-                    $ca_array = [];
-                    for ($i = $cell_count; $i < ($cell_count + 3); $i++) {
-                        $score = $sheet->getCellByColumnAndRow($columnNumber[$i], $row)->getValue();
-                        $ca_array['CA' . $CAs[$i]] = $score;
-                        if ($score === null) {
-                            array_push($status, 'empty');
-                        } else {
-                            array_push($status, 'filled');
+            //  read and decode uploaded file
+            $spreadsheet = IOFactory::load($request->file('file'));
+
+            //  get active sheed from the uploaded and read spreadsheet
+            $sheet = $spreadsheet->getActiveSheet();
+
+            $highestRow = $sheet->getHighestRow();                       // get the highest row earlier defined during upload;
+            $admission = $sheet->getCell('EE1')->getValue();
+            if ($admission == 'bece') {
+                // return $highestRow;
+                for ($row = 7; $row <= $highestRow; $row++) {
+                    $applicant_id = $sheet->getCellByColumnAndRow(162, $row)->getValue();   //  get applicant is from hidden column FF;
+
+                    $cell_count = 0;
+                    $status = [];
+                    for ($cell = 0; $cell <= ($subject_count - 1); $cell++) {
+                        $ca_array = [];
+                        for ($i = $cell_count; $i < ($cell_count + 3); $i++) {
+                            $score = $sheet->getCellByColumnAndRow($columnNumber[$i], $row)->getValue();
+                            $ca_array['CA' . $CAs[$i]] = $score;
+                            if ($score === null) {
+                                array_push($status, 'empty');
+                            } else {
+                                array_push($status, 'filled');
+                            }
+                        }
+                        array_push($result_array, [
+                            'subject_id' => $subjects[$cell]['id'],
+                            'subject_name' => $subjects[$cell]['subject_name'],
+                            'subject_code' => $subjects[$cell]['subject_code'],
+                            'result' => $ca_array
+                        ]);
+                        $cell_count += 3;
+                    }
+                    if (in_array('filled', $status, true)) {
+                        foreach ($result_array as $key => $value) {
+                            // dd($applicant_id,$admission_id,$value['subject_id'],$value['result']["CA1"],$value['result']["CA2"],$value['result']["CA3"]);
+                            $result = BeceExamResult::firstOrNew([
+                                'bece_id' => $applicant_id,
+                                'admission_id' => $admission_id,
+                                'subject_id' => $value['subject_id'],
+                            ]);
+                            $result->CA1 = $value['result']["CA1"];
+                            $result->CA2 = $value['result']["CA2"];
+                            $result->CA3 = $value['result']["CA3"];
+                            $result->ca_computed = $value['result']["CA1"] + $value['result']["CA2"] + $value['result']["CA3"];
+                            $result->save();
+                            $this->insert_old_total_score($applicant_id, $value['subject_id']);
                         }
                     }
-                    array_push($result_array, [
-                        'subject_id' => $subjects[$cell]['id'],
-                        'subject_name' => $subjects[$cell]['subject_name'],
-                        'subject_code' => $subjects[$cell]['subject_code'],
-                        'result' => $ca_array
-                    ]);
-                    $cell_count += 3;
-                }
-                if (in_array('filled', $status, true)) {
-                    foreach ($result_array as $key => $value) {
-                        // dd($applicant_id,$admission_id,$value['subject_id'],$value['result']["CA1"],$value['result']["CA2"],$value['result']["CA3"]);
-                        $result = BeceExamResult::firstOrNew([
-                            'bece_id' => $applicant_id,
-                            'admission_id' => $admission_id,
-                            'subject_id' => $value['subject_id'],
-                        ]);
-                        $result->CA1 = $value['result']["CA1"];
-                        $result->CA2 = $value['result']["CA2"];
-                        $result->CA3 = $value['result']["CA3"];
-                        $result->ca_computed = $value['result']["CA1"] + $value['result']["CA2"] + $value['result']["CA3"];
-                        $result->save();
-                        $this->insert_old_total_score($applicant_id, $value['subject_id']);
-                    }
-                }
 
-                // if (in_array('filled', $status, true)) {
-                //     $result->ca = json_encode($result_array);
-                //     $result->save();
-                // }
-                $result_array = [];
+                    // if (in_array('filled', $status, true)) {
+                    //     $result->ca = json_encode($result_array);
+                    //     $result->save();
+                    // }
+                    $result_array = [];
+                }
+                return response()->json(['response' => 'success'], 280);
+            } else {
+                $file_error = ['error' => 'This is not the same Excel file that was downloaded. Try downloading the correct file for upload'];
+                return response()->json($file_error, 250);
             }
-            return response()->json(['response' => 'success'], 280);
-        } else {
-            $file_error = ['error' => 'This is not the same Excel file that was downloaded. Try downloading the correct file for upload'];
-            return response()->json($file_error, 250);
+        } catch (\Throwable $th) {
+            return $th->getMessage();
         }
     }
 
