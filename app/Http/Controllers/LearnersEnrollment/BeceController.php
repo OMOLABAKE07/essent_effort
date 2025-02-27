@@ -446,7 +446,7 @@ class BeceController extends Controller
 
 
         // $junior_subjects = Subject::where('division_id', 4)->get()->toArray();
-        $junior_subjects = Subject::join('school_programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
+        $junior_subjects = Subject::join('programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
             'subjects.division_id' => 4,
             'spc.is_bece_subject' => 'yes',
             'spc.school_id' => $school_id,
@@ -1093,7 +1093,7 @@ class BeceController extends Controller
             $row_number = ($no_of_applicants + 7) - 1;                       //  calculate the max row number for the selected class to be uploaded
             // $subjects = Subject::where('division_id', 4)->get();
             // subject by curriculum
-            $subjects = Subject::join('school_programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
+            $subjects = Subject::join('programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
                 'subjects.division_id' => 4,
                 'spc.is_bece_subject' => 'yes',
             ])
@@ -1831,7 +1831,7 @@ class BeceController extends Controller
 
     public function school_curriculum_subject(Request $request, $school_id)
     {
-        $subjects = Subject::join('school_programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
+        $subjects = Subject::join('programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
             'subjects.division_id' => 4,
             'spc.is_bece_subject' => 'yes',
             'spc.school_id' => $school_id,
@@ -1864,7 +1864,7 @@ class BeceController extends Controller
             // $row_number = ($applicant_count + 7) - 1;
 
             // $subjects = Subject::where('division_id', 4)->get();
-            $subjects = Subject::join('school_programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
+            $subjects = Subject::join('programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
                 'subjects.division_id' => 4,
                 'spc.is_bece_subject' => 'yes',
             ])
