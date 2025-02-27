@@ -160,11 +160,11 @@
 		</section>
 		<section class="tables-section" id="approved-tsp-section">
 			<div class="container-fluid py-5 mx-5">
-				<h1 class="mb-4 approved" style="font-size: 45px; font-weight: 700">
+				<h1 class="mb-4 approved" style="font-size: 40px; font-weight: 700; padding-left: 55px;">
 					Approved Training Service Providers in the State
 				</h1>
 				<div class="d-flex align-items-center">
-					<div class="input-group col-md-7">
+					<div class="input-group col-md-7" style="padding-left: 55px;">
 						<div class="input-group-prepend">
 							<span class="input-group-text">Fetch by LGA</span>
 						</div>
