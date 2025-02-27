@@ -96,9 +96,6 @@
                       <th width="20%">Unit</th>
                       <th width="20%">Pass Mark</th>
                       <th>Status</th>
-                      <th>Is Bece Subject Status</th>
-                      <th>Delete</th>
-                      <th>Toggle IS Bece Subject</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -129,13 +126,7 @@
                           {{ subject.sps_status }}
                         </div>
                       </td>
-                      <td>
-                        <div class="mb-2 mr-2">
-                          <strong>
-                            {{ subject.is_bece_subject }}
-                          </strong>
-                        </div>
-                      </td>
+
                       <td class="text-center">
                         <i
                           class="text-danger fa fa-trash fa-1x"
@@ -147,21 +138,6 @@
                             )
                           "
                         ></i>
-                      </td>
-                      <td>
-                        <toggle-button
-                          :value="subject.is_bece_subject === 'yes'"
-                          @change="
-                            toggleIsBeceSubject(
-                              subject.is_bece_subject === 'yes' ? 'no' : 'yes',
-                              subject.school_prog_subj_id,
-                              subject
-                            )
-                          "
-                          :labels="{ checked: 'Yes', unchecked: 'No' }"
-                          :color="{ checked: '#7DCE94', unchecked: '#82C7EB' }"
-                          :width="80"
-                        />
                       </td>
                     </tr>
                   </tbody>
@@ -305,49 +281,6 @@ export default {
   }),
   props: {},
   methods: {
-    toggleIsBeceSubject(is_bece_subject, id, subject) {
-      const previousState = subject.is_bece_subject;
-
-      this.filters.is_bece_subject = is_bece_subject;
-      this.filters.id = id;
-
-      this.$swal({
-        icon: "info",
-        title: "Are You Sure?",
-        text: "Are you sure you want to perform this operation?",
-        showCancelButton: true,
-        confirmButtonText: "Yes, Continue!",
-        cancelButtonText: "No, Exit!",
-        cancelButtonColor: "#d92550",
-        showCloseButton: true,
-      }).then((result) => {
-        if (result.isConfirmed) {
-          this.loading = true;
-          axios
-            .post(
-              this.route(
-                "core.structure.programme_subject.set_is_bece_subject"
-              ),
-              this.filters
-            )
-            .then(() => {
-              toastr["success"]("Operation Successful", "Success");
-              this.getProgrammeSubject(this.progid);
-            })
-            .catch((err) => {
-              console.error("Error:", err);
-              subject.is_bece_subject = previousState;
-            })
-            .finally(() => {
-              this.loading = false;
-            });
-        } else {
-          this.$swal("Cancelled", "Operation Cancelled", "info");
-          subject.is_bece_subject = previousState;
-          this.getProgrammeSubject(this.progid);
-        }
-      });
-    },
     setCurrent(subject) {
       this.current = subject;
     },
