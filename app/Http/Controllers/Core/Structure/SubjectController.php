@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\DigitalContentUploadMapping;
 use App\Models\Programme;
+use App\Models\ProgrammeSubject;
 use App\Models\SchoolProgrammeSubject;
 use App\Models\Subject;
 use Illuminate\Support\Facades\Auth;
@@ -77,7 +78,7 @@ class SubjectController extends Controller
 
     public function set_is_bece_subject(Request $request)
     {
-        $update_bece_status = SchoolProgrammeSubject::where('id', $request->id)->update([
+        $update_bece_status = ProgrammeSubject::where('id', $request->id)->update([
             'is_bece_subject' => $request->is_bece_subject,
         ]);
         return response()->json(['message' => "BECE subject status updated Successfully"], 200);

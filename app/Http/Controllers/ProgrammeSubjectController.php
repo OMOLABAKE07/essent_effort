@@ -20,7 +20,9 @@ class ProgrammeSubjectController extends Controller
      */
     public function getProgrammeSubject($programme_id)
     {
-        $data = ProgrammeSubject::join('subjects', 'subjects.id', 'programme_subjects.subject_id')->where('programme_id', $programme_id)->get();
+        $data = ProgrammeSubject::join('subjects', 'subjects.id', 'programme_subjects.subject_id')
+            ->select('programme_subjects.*', 'subjects.*', 'programme_subjects.id as id', 'subjects.id as subject_id')
+            ->where('programme_id', $programme_id)->get();
         return response()->json(['status' => true, 'data' => $data]);
     }
 
