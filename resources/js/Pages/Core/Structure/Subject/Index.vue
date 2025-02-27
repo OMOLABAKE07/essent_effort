@@ -277,13 +277,13 @@
                       <th>Subject</th>
                       <th width="20%">Unit</th>
                       <th width="20%">Pass Mark</th>
-
                       <th>Status</th>
                       <th
                         v-if="has_permission('core.structure.subjects.delete')"
                       >
                         Delete
                       </th>
+                      <th v-else></th>
                       <th
                         v-if="
                           progid === 4 &&
