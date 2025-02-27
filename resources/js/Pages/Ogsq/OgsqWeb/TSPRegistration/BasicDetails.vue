@@ -94,7 +94,7 @@
               <i class="bi bi-info-circle-fill mr-2"></i>
               <h6 class="mb-0">
                 This account will be use to login to your organization and
-                default password: 12345678
+                default password: is your lastname
               </h6>
             </div>
 
@@ -257,6 +257,19 @@ export default {
   mounted() {
     window.scrollTo(0, 0);
     this.getAllLga();
+    const savedFormData = localStorage.getItem("t$pdvshs/#");
+
+    if (savedFormData) {
+      this.formData = JSON.parse(savedFormData);
+    }
+  },
+  watch: {
+    formData: {
+      deep: true,
+      handler(newVal) {
+        localStorage.setItem("t$pdvshs/#", JSON.stringify(newVal));
+      },
+    },
   },
 
   methods: {
@@ -559,7 +572,7 @@ export default {
 }
 
 h6 {
-	font-size: 15px;
+  font-size: 15px;
 }
 
 @media (max-width: 992px) {

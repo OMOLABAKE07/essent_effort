@@ -44,8 +44,17 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <template v-if="staffList.length > 0">
-                    <tr v-for="(staff, index) in staffList" :key="index">
+                  <template
+                    v-if="
+                      formData &&
+                      formData.staffList &&
+                      formData.staffList.length > 0
+                    "
+                  >
+                    <tr
+                      v-for="(staff, index) in formData.staffList"
+                      :key="index"
+                    >
                       <td>{{ index + 1 }}</td>
                       <td class="name-cell">
                         {{
@@ -158,11 +167,14 @@ export default {
       editingStaffIndex: null,
       isEditing: false,
       editingStaffData: null,
-      staffList: [],
+      formData: {
+        staffList: [],
+      },
       isSubmit: false,
       refreshKey: 0,
     };
   },
+
   methods: {
     showModal() {
       this.isModalOpen = true;
@@ -176,7 +188,7 @@ export default {
       this.isEditing = false;
       this.editingStaffIndex = null;
       this.editingStaffData = null;
-      this.formData = {};
+      // this.formData = {};
     },
 
     editStaff(staff, index) {
@@ -190,26 +202,47 @@ export default {
     },
 
     handleAddStaff(staffData) {
-      console.log(staffData, 64646);
+      if (!this.formData) {
+        this.formData = {};
+      }
+
+      if (!Array.isArray(this.formData.staffList)) {
+        this.formData.staffList = [];
+      }
 
       if (this.isEditing && this.editingStaffIndex !== null) {
-        this.$set(this.staffList, this.editingStaffIndex, { ...staffData });
+        this.$set(this.formData.staffList, this.editingStaffIndex, {
+          ...staffData,
+        });
       } else {
-        this.staffList.push({ ...staffData });
+        this.formData.staffList.push({ ...staffData });
       }
+      const storageKey = "t$pdvshs/#";
+      let existData = localStorage.getItem(storageKey);
+
+      let storedData = existData ? JSON.parse(existData) : {};
+
+      storedData.staffList = storedData.staffList || [];
+      storedData.staffList = [
+        ...storedData.staffList,
+        ...this.formData.staffList,
+      ];
+
+      localStorage.setItem(storageKey, JSON.stringify(storedData));
+
       this.hideModal();
-      if (this.staffList.length > 0) {
-        this.isSubmit = true;
-      }
+
+      this.isSubmit =
+        Array.isArray(this.formData.staffList) &&
+        this.formData.staffList.length > 0;
     },
+
     goBack() {
       this.$inertia.visit(route("requirements"));
     },
     submitForm() {
-      //   return console.log(this.staffList, 673636);
-
       let staffList = {
-        staffList: this.staffList,
+        staffList: this.formData?.staffList,
       };
 
       const storageKey = "t$pdvshs/#";
@@ -219,8 +252,6 @@ export default {
         let formData = JSON.parse(existData);
 
         let data = { ...formData, ...staffList };
-
-        localStorage.removeItem("t$pdvshs/#");
 
         this.$swal({
           icon: "info",
@@ -236,15 +267,12 @@ export default {
             this.loading = true;
 
             let form = new FormData();
-            // coordinator info
             form.append("adminEmail", data.adminEmail.trim());
             form.append("firstName", data.firstName.trim());
             form.append("lastName", data.lastName.trim());
             form.append("middleName", data.middleName);
             form.append("adminPhone", data.adminPhone);
             form.append("gender", data.gender);
-
-            // organization info
 
             form.append("organizationName", data.organizationName);
             form.append("classroomsAvailable", data.classroomsAvailable);
@@ -302,11 +330,12 @@ export default {
             axios
               .post("/ogsq/create_train_center", form)
               .then((res) => {
-                // return console.log(res.data.data);
-                toastr.success(res.data.message);
-                localStorage.removeItem("t$pdvshs/#");
+                if (res.status == 200) {
+                  toastr.success(res.data.message);
+                  localStorage.removeItem("t$pdvshs/#");
 
-                this.$inertia.visit(route("tsp"));
+                  this.$inertia.visit(route("tsp"));
+                }
               })
               .catch((err) => {
                 this.$swal("Error", err.response.data.message, "error");
@@ -331,6 +360,26 @@ export default {
       console.log("View staff:", staff);
       this.activeActionIndex = null;
     },
+  },
+  watch: {
+    formData: {
+      deep: true,
+      handler(newVal) {
+        localStorage.setItem("t$pdvshs/#", JSON.stringify(newVal));
+      },
+    },
+  },
+  mounted() {
+    const savedFormData = localStorage.getItem("t$pdvshs/#");
+
+    if (savedFormData) {
+      this.formData = JSON.parse(savedFormData);
+      this.isSubmit =
+        Array.isArray(this.formData.staffList) &&
+        this.formData.staffList.length > 0;
+    } else {
+      this.$inertia.visit(route("registration"));
+    }
   },
 };
 </script>

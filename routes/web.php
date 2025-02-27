@@ -245,10 +245,12 @@ Route::prefix('ogsq')->group(function () {
     Route::get('/reset-password', [SkillAquisitionController::class, 'resetPassword'])->name('password_reset');
     Route::get('/certification', [SkillAquisitionController::class, 'certification'])->name('certification');
 
-    // 
+    //
     Route::get('/fetch_skill_area_web', [SkillAquisitionController::class, 'fetch_skill_area_web'])->name('fetch_skill_area_web');
     Route::get('/skill_area_qualification/{skill_area_id}', [SkillAquisitionController::class, 'skill_area_qualification'])->name('skill_area_qualification');
     Route::post('/create_train_center', [TrainingCenterController::class, 'create_train_center'])->name('create_train_center');
+	Route::get('/get_train_center', [TrainingCenterController::class, 'get_train_center'])->name('get_train_center');
+    Route::post('/check_train_staff_exist', [TrainingCenterController::class, 'check_train_staff_exist'])->name('check_train_staff_exist');
 });
 
 Route::get('/states/lgas/{id}', [StatesController::class, 'state_lgas'])->name('lgas');
@@ -3170,8 +3172,14 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::prefix('training_center')->name('training_center.')->group(function () {
             Route::get('/', [TrainingCenterController::class, 'index'])->name('index');
             Route::post('/fetch_train_center', [TrainingCenterController::class, 'fetch_train_center'])->name('fetch_train_center');
+            Route::post('/fetch_train_center_analytic', [TrainingCenterController::class, 'fetch_train_center_analytic'])->name('fetch_train_center_analytic');
             Route::put('/update-train-center/{id}', [TrainingCenterController::class, 'update_train_center'])->name('update_train_center');
             Route::put('/process-application/{id}', [TrainingCenterController::class, 'process_application'])->name('process_application');
+
+            Route::prefix('client')->name('client.')->group(function () {
+                Route::get('/', [TrainingCenterController::class, 'clientIndex'])->name('clientIndex');
+                Route::get('/certificate', [TrainingCenterController::class, 'certificate'])->name('certificate');
+            });
         });
     });
 });

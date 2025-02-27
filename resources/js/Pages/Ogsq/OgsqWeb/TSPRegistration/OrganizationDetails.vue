@@ -74,7 +74,7 @@
                           <input
                             type="checkbox"
                             id="generator"
-                            v-model="selectedFacilities"
+                            v-model="formData.selectedFacilities"
                             value="generator"
                             class="custom-checkbox"
                           />
@@ -86,7 +86,7 @@
                           <input
                             type="checkbox"
                             id="reception"
-                            v-model="selectedFacilities"
+                            v-model="formData.selectedFacilities"
                             value="reception"
                             class="custom-checkbox"
                           />
@@ -99,7 +99,7 @@
                           <input
                             type="checkbox"
                             id="water"
-                            v-model="selectedFacilities"
+                            v-model="formData.selectedFacilities"
                             value="water"
                             class="custom-checkbox"
                           />
@@ -111,7 +111,7 @@
                           <input
                             type="checkbox"
                             id="library"
-                            v-model="selectedFacilities"
+                            v-model="formData.selectedFacilities"
                             value="library"
                             class="custom-checkbox"
                           />
@@ -127,7 +127,7 @@
                           <input
                             type="checkbox"
                             id="classroom"
-                            v-model="selectedFacilities"
+                            v-model="formData.selectedFacilities"
                             value="classroom"
                             class="custom-checkbox"
                           />
@@ -142,7 +142,7 @@
                           <input
                             type="checkbox"
                             id="whiteboard"
-                            v-model="selectedFacilities"
+                            v-model="formData.selectedFacilities"
                             value="whiteboard"
                             class="custom-checkbox"
                           />
@@ -159,7 +159,7 @@
                           <input
                             type="checkbox"
                             id="classroomCount"
-                            v-model="selectedFacilities"
+                            v-model="formData.selectedFacilities"
                             value="classroomCount"
                             class="custom-checkbox"
                           />
@@ -174,7 +174,7 @@
                           <input
                             type="checkbox"
                             id="ventilation"
-                            v-model="selectedFacilities"
+                            v-model="formData.selectedFacilities"
                             value="ventilation"
                             class="custom-checkbox"
                           />
@@ -191,7 +191,7 @@
                           <input
                             type="checkbox"
                             id="workshop"
-                            v-model="selectedFacilities"
+                            v-model="formData.selectedFacilities"
                             value="workshop"
                             class="custom-checkbox"
                           />
@@ -296,8 +296,8 @@ export default {
       formData: {
         trainingCenter: "",
         isLocationOwned: "",
+        selectedFacilities: [],
       },
-      selectedFacilities: [],
       errors: {},
       availableFacilities: [
         { id: "generator", label: "Generator / UPS" },
@@ -332,6 +332,24 @@ export default {
 
   mounted() {
     window.scrollTo(0, 0);
+    const savedFormData = localStorage.getItem("t$pdvshs/#");
+
+    if (savedFormData) {
+      const parsedData = JSON.parse(savedFormData);
+      this.formData = parsedData;
+
+      if (!Array.isArray(this.formData.selectedFacilities)) {
+        this.formData.selectedFacilities = [];
+      }
+    }
+  },
+  watch: {
+    formData: {
+      deep: true,
+      handler(newVal) {
+        localStorage.setItem("t$pdvshs/#", JSON.stringify(newVal));
+      },
+    },
   },
 
   methods: {
@@ -363,8 +381,8 @@ export default {
           break;
         case "facilities":
           if (
-            !this.selectedFacilities ||
-            this.selectedFacilities.length === 0
+            !this.formData.selectedFacilities ||
+            this.formData.selectedFacilities.length === 0
           ) {
             this.errors.facilities = "Select at least one facility";
           } else {
@@ -413,7 +431,7 @@ export default {
       if (Object.keys(this.errors).length === 0) {
         const formDataWithFacilities = {
           ...this.formData,
-          facilities: this.selectedFacilities,
+          facilities: this.formData.selectedFacilities,
         };
 
         // this.$emit("step-completed", formDataWithFacilities);
@@ -423,7 +441,6 @@ export default {
 
         if (existData) {
           let formData = JSON.parse(existData);
-          console.log(formData, 8363);
 
           formData = { ...formData, ...formDataWithFacilities };
 
