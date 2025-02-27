@@ -343,6 +343,7 @@
                           has_permission('core.structure.subjects.bece.toggle')
                         "
                       >
+                        <!--  -->
                         <toggle-button
                           :value="subject.is_bece_subject === 'yes'"
                           @change="

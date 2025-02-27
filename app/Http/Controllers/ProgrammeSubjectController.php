@@ -58,7 +58,7 @@ class ProgrammeSubjectController extends Controller
         $programe = Programme::find($request->progid);
         $programe->subjects()->detach();
         foreach ($request->qry as $value) {
-            $subjectid = Subject::find($value['id'])->id;
+            $subjectid = Subject::find($value['subject_id'])->id;
             $programe->subjects()->attach([$subjectid => ['status' => 'compulsory', 'unit' => $value['unit'], 'pass_mark' => $value['pass_mark']]]);
         }
 
