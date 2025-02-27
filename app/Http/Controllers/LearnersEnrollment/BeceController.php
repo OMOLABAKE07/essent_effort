@@ -1025,6 +1025,10 @@ class BeceController extends Controller
         // $applicant = $request->applicantData;
         // dd($request->admId, $request->school_id);
         //  get applicants from input data sent from the Vue end and hold in variable
+        // AND b.form_submit_status = 'completed'
+        // AND b.form_submit_status = 'completed'
+
+
         // dd($request->admId);
         try {
 
@@ -1039,6 +1043,9 @@ class BeceController extends Controller
 
                 // JOIN new_transactions nt ON b.user_id = nt.paid_for and nt.status ='approved'
                 // AND payment_schedule_id = $last_admission_payment
+                // AND b.applicant_number IS NOT NULL
+                // AND b.applicant_number IS NOT NULL
+
 
                 $applicant = DB::select("
                 SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,users.userid, COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
@@ -1048,8 +1055,6 @@ class BeceController extends Controller
                 WHERE b.admission_id = $admission_id
                 AND (ber.ca_computed IS NULL OR ber.ca_computed = 0)
                 AND b.prev_sch_id = $request->school_id
-                AND b.form_submit_status = 'completed'
-                AND b.applicant_number IS NOT NULL
                 GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
             ");
                 // $applicant = DB::select("
@@ -1073,10 +1078,9 @@ class BeceController extends Controller
                 WHERE b.admission_id = $admission_id
                 AND ber.ca_computed IS NULL
                 AND b.prev_sch_id = $request->school_id
-                AND b.form_submit_status = 'completed'
-                AND b.applicant_number IS NOT NULL
                 GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
             ");
+
 
                 // $applicant = DB::select("
                 //     SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,
