@@ -18,6 +18,7 @@ use App\Models\TrainingCenterOrganizationEquipment;
 use App\Models\TrainingCenterOrganizationStaff;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class TrainingCenterController extends Controller
@@ -378,4 +379,41 @@ class TrainingCenterController extends Controller
     {
         return Inertia::render('Ogsq/Client/TrainService/Certification');
     }
+
+	public function fetch_coordinator_qualifications(Request $request)
+	{
+		try {
+			$coordinator = Auth::user();
+			if (!$coordinator || !$coordinator->id) {
+				return response()->json(['status' => false, 'message' => 'User not authenticated'], 401);
+			}
+
+			$organization = OgsqTrainingCenterOrganization::where('coordinator_id', $coordinator->id)->first();
+			if (!$organization) {
+				return response()->json(['status' => false, 'message' => 'No organization found for this coordinator', 'coordinator_id' => $coordinator->id], 404);
+			}
+
+			$tradeSelections = OgsqTrainingCenterTradeSelection::where('organization_id', $organization->id)->get();
+			$qualificationIds = $tradeSelections->pluck('skill_area_qualifications')
+			->flatten()
+				->filter()
+				->unique()
+				->values()
+				->all();
+
+			$qualifications = SkillAreaQualification::whereIn('id', $qualificationIds)
+				->orderBy('qualification_name')
+				->get();
+
+			return response()->json([
+				'status' => true,
+				'data' => $qualifications,
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'status' => false,
+				'message' => $th->getMessage()
+			], 500);
+		}
+	}
 }
