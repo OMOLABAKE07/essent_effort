@@ -397,7 +397,7 @@ class BeceController extends Controller
             ];
             // $data['school_key'] = $payment_schedule['payment_gateway']['merchant_id'];
             $data['application_id'] = $request->id;
-            $data['callback_url'] = config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback";
+            $data['callback_url'] = config('bpms.url.ogmoest_callback') . "learners_enrollment/bece/payment/callback";
             $data['hash_type'] = 'sha256';
             $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
 
