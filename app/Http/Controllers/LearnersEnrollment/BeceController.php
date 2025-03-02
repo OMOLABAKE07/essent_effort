@@ -374,14 +374,20 @@ class BeceController extends Controller
             $data['pay_type'] = $payment_schedule['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
             // $data['public_key'] = $payment_schedule['payment_gateway']['public_key'];
             // $data['private_key'] = $private_key;
-            $data['public_key'] = config('skoolPay.keys.public');
-            $data['private_key'] = config('skoolPay.keys.private');
-            $data['merchant_id'] = config('skoolPay.keys.merchant_id');
+            // $data['public_key'] = config('skoolPay.keys.public');
+            // $data['private_key'] = config('skoolPay.keys.private');
+            // $data['merchant_id'] = config('skoolPay.keys.merchant_id');
+            $data['public_key'] = config('bpms.keys.public');
+            $data['private_key'] = config('bpms.keys.private');
+            $data['school_rev_code'] = config('bpms.keys.school_rev_code');
+            $data['hash_type'] = 'sha256';
+            $data['school_key'] = config('bpms.keys.school_key');
+
             $data['schedule'] = $payment_schedule;
-            // $data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
+            $data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
             $data['fee_bearer'] = 'client';
-            $data['school_rev_code'] = $payment_schedule['payment_revenue']['revenue_code'];
-            $data['school_key'] = config('skoolPay.keys.merchant_id');
+            // $data['school_rev_code'] = $payment_schedule['payment_revenue']['revenue_code'];
+            // $data['school_key'] = config('skoolPay.keys.merchant_id');
             // dd($payment_schedule['payment_revenue']['revenue_code']);
 
             $data['transaction_items'][] = [
