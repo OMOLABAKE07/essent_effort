@@ -111,61 +111,32 @@
 								</div>
 
 								<div class="card-body">
-									<div class="px-md-5 px-3">
+									<vue-element-loading :active="loading" spinner="bar-fade-scale"
+										color="var(--primary)" />
+									<div class="px-md-5 px-3 py-4">
 										<div class="row">
 											<div class="col-md-12">
 												<div class="row">
-													<div class="col-md-6 mb-2">
-														<div class="form-check">
-															<div class="custom-border d-flex align-items-center p-4">
-																<input type="checkbox"
-																	class="form-check-input custom-checkbox" id="check1"
-																	name="option1" value="something" checked />
-																<label class="form-check-label ml-4" for="check1">
-																	<h5 class="m-0">
-																		<strong>ICT & Related</strong>
-																	</h5>
-																</label>
-															</div>
-														</div>
+													<div v-if="qualifications.length === 0 && !loading"
+														class="col-md-12">
+														<p>No qualifications available.</p>
 													</div>
-													<div class="col-md-6 mb-2">
+													<div v-for="(qualification, index) in qualifications"
+														:key="qualification.id" class="col-md-6 mb-2 py-3"
+														:class="{ 'py-3': index % 2 === 0 }">
 														<div class="form-check">
-															<div class="custom-border d-flex align-items-center p-4">
+															<div
+																class="custom-border d-flex align-items-center py-3 px-5">
 																<input type="checkbox"
-																	class="form-check-input custom-checkbox" id="check1"
-																	name="option1" value="something" checked />
-																<label class="form-check-label ml-4" for="check1">
+																	class="form-check-input custom-checkbox"
+																	:id="`check_${index}`"
+																	:name="`qualification[${qualification.id}]`"
+																	:value="qualification.qualification_name" checked />
+																<label :for="`check_${index}`"
+																	class="form-check-label ml-4">
 																	<h5 class="m-0">
-																		<strong>Learning & Development</strong>
-																	</h5>
-																</label>
-															</div>
-														</div>
-													</div>
-													<div class="col-md-6 mb-2">
-														<div class="form-check">
-															<div class="custom-border d-flex align-items-center p-4">
-																<input type="checkbox"
-																	class="form-check-input custom-checkbox" id="check1"
-																	name="option1" value="something" checked />
-																<label class="form-check-label ml-4" for="check1">
-																	<h5 class="m-0">
-																		<strong>Commercial / Office Admin</strong>
-																	</h5>
-																</label>
-															</div>
-														</div>
-													</div>
-													<div class="col-md-6 mb-2">
-														<div class="form-check">
-															<div class="custom-border d-flex align-items-center p-4">
-																<input type="checkbox"
-																	class="form-check-input custom-checkbox" id="check1"
-																	name="option1" value="something" checked />
-																<label class="form-check-label ml-4" for="check1">
-																	<h5 class="m-0">
-																		<strong>Hospitality</strong>
+																		<strong>{{ qualification.qualification_name
+																			}}</strong>
 																	</h5>
 																</label>
 															</div>
@@ -219,7 +190,7 @@
 										<div class="row">
 											<div class="col-md-12 mb-2">
 												<div
-													class="btn-actions-pane-right text-capitalize actions-icon-btn float-right">
+													class="btn-actions-pane-right text-capitalize actions-icon-btn float-right py-3">
 													<button class="btn btn-success"
 														@click="$bvModal.show('create-skill_qua')"
 														style="background-color: #118e34 !important">
@@ -242,7 +213,19 @@
 																	<th>Action</th>
 																</tr>
 															</thead>
-															<tbody></tbody>
+															<tbody>
+																<tr v-for="(student, index) in students" :key="index">
+																	<td>{{ student.studentName }}</td>
+																	<td>{{ student.gender }}</td>
+																	<td>{{ student.dob }}</td>
+																	<td>
+																		<button class="btn btn-sm btn-danger"
+																			@click="deleteStudent(index)">
+																			Delete <i class="fa fa-trash ml-2"></i>
+																		</button>
+																	</td>
+																</tr>
+															</tbody>
 														</table>
 													</div>
 												</div>
@@ -269,136 +252,143 @@
 							</div>
 						</div>
 					</div>
+					<b-modal id="create-skill_qua" title="Add New Student" hide-footer>
+						<add-student-modal :selected-certifications="selectedCertifications"
+							@student-added="handleStudentAdded" />
+					</b-modal>
 				</div>
-				<div v-if="currentStep === 4">
-					<div class="row">
-						<div class="col-md-12">
-							<div class="card">
-								<div class="card-header" style="text-transform: none !important">
-									<div class="d-flex align-items-center px-md-5 px-md-2">
-										<!-- <div class="me-2">
+			</div>
+			<div v-if="currentStep === 4">
+				<div class="row">
+					<div class="col-md-12">
+						<div class="card">
+							<div class="card-header" style="text-transform: none !important">
+								<div class="d-flex align-items-center px-md-5 px-md-2">
+									<!-- <div class="me-2">
 											<i
 												class="fa fa-question step-number"
 												aria-hidden="true"
 											></i>
 										</div> -->
-										<div class="d-flex flex-column gap-1 ps-2 ml-2">
-											<h4 class="m-0"><b>Payment Details</b></h4>
-										</div>
+									<div class="d-flex flex-column gap-1 ps-2 ml-2">
+										<h4 class="m-0"><b>Payment Details</b></h4>
 									</div>
 								</div>
+							</div>
 
-								<div class="card-body">
-									<div class="px-md-5 px-3">
-										<div class="row">
-											<div class="col-md-12">
-												<div style="background-color: #f7f7f7; border-radius: 4px"
-													class="p-3 border">
-													<h3 class="text-dark text-sm summary">Summary</h3>
-													<div class="mt-2">
-														<div class="d-flex justify-content-between align-items-center">
-															<div>
-																<p class="text-dark text-sm detail-label">ICT & Related</p>
-																<p class="text-dark text-sm detail-label">Learning &
-																	Development</p>
-																<p class="text-dark text-sm detail-label">Hospitality</p>
-															</div>
-															<div class="amounts ml-auto text-right">
-																<p class="text-dark text-sm detail-value">₦10,000 x 2
-																	students</p>
-																<p class="text-dark text-sm detail-value">₦5,000 x 2
-																	students</p>
-																<p class="text-dark text-sm detail-value">₦5,000 x 2
-																	students</p>
-															</div>
+							<div class="card-body">
+								<div class="px-md-5 px-3">
+									<div class="row">
+										<div class="col-md-12">
+											<div style="background-color: #f7f7f7; border-radius: 4px"
+												class="p-3 border">
+												<h3 class="text-dark text-sm summary">Summary</h3>
+												<div class="mt-2">
+													<div class="d-flex justify-content-between align-items-center">
+														<div>
+															<p class="text-dark text-sm detail-label">ICT & Related
+															</p>
+															<p class="text-dark text-sm detail-label">Learning &
+																Development</p>
+															<p class="text-dark text-sm detail-label">Hospitality
+															</p>
 														</div>
-														<hr>
-														<div class="d-flex justify-content-between align-items-center">
-															<div class="total">
-																<h6 class="text-dark text-sm summary">Total Amount</h6>
-															</div>
-															<div class="amount-total ml-auto text-right">
-																<h6 class="text-dark text-sm summary">₦20,000</h6>
-															</div>
+														<div class="amounts ml-auto text-right">
+															<p class="text-dark text-sm detail-value">₦10,000 x 2
+																students</p>
+															<p class="text-dark text-sm detail-value">₦5,000 x 2
+																students</p>
+															<p class="text-dark text-sm detail-value">₦5,000 x 2
+																students</p>
+														</div>
+													</div>
+													<hr>
+													<div class="d-flex justify-content-between align-items-center">
+														<div class="total">
+															<h6 class="text-dark text-sm summary">Total Amount</h6>
+														</div>
+														<div class="amount-total ml-auto text-right">
+															<h6 class="text-dark text-sm summary">₦20,000</h6>
 														</div>
 													</div>
 												</div>
 											</div>
 										</div>
 									</div>
-									<div class="transaction-details px-3 mt-3">
-										<div class="card-details">
-											<h5>
-												<input class="card-det" type="text" v-model="cardNumber"
-													placeholder="Card Number" maxlength="16">
-											</h5>
+								</div>
+								<div class="transaction-details px-3 mt-3">
+									<div class="card-details">
+										<h5>
+											<input class="card-det" type="text" v-model="cardNumber"
+												placeholder="Card Number" maxlength="16">
+										</h5>
+									</div>
+									<hr>
+									<div class="card-expiry-date d-flex">
+										<div class="card-no mr-2">
+											<h5>Expiry Date</h5>
+											<input class="card-det" type="text" v-model="expiryDate" placeholder="MM/YY"
+												maxlength="5" @input="formatExpiryDate">
 										</div>
-										<hr>
-										<div class="card-expiry-date d-flex">
-											<div class="card-no mr-2">
-												<h5>Expiry Date</h5>
-												<input class="card-det" type="text" v-model="expiryDate"
-													placeholder="MM/YY" maxlength="5" @input="formatExpiryDate">
-											</div>
-											<div class="card-cvv ml-auto">
-												<h5>CVV</h5>
-												<input class="card-det" type="text" v-model="cvv" placeholder="CVV"
-													maxlength="3">
-											</div>
+										<div class="card-cvv ml-auto">
+											<h5>CVV</h5>
+											<input class="card-det" type="text" v-model="cvv" placeholder="CVV"
+												maxlength="3">
 										</div>
 									</div>
 								</div>
-								<div class="card-footer">
-									<div class="mt-3 d-flex justify-content-between w-100 align-items-center">
-										<div>
-											<button @click="previousStep" class="btn btn-outline-success">
-												<i class="fa fa-arrow-left mr-2"></i>
-												Back
-											</button>
-										</div>
-										<div>
-											<button @click="nextStep" class="btn btn-success mr-auto float-right"
-												style="background: #118e34 !important">
-												Make Payment <i class="fa fa-arrow-right ml-2"></i>
-											</button>
-										</div>
+							</div>
+							<div class="card-footer">
+								<div class="mt-3 d-flex justify-content-between w-100 align-items-center">
+									<div>
+										<button @click="previousStep" class="btn btn-outline-success">
+											<i class="fa fa-arrow-left mr-2"></i>
+											Back
+										</button>
+									</div>
+									<div>
+										<button @click="nextStep" class="btn btn-success mr-auto float-right"
+											style="background: #118e34 !important">
+											Make Payment <i class="fa fa-arrow-right ml-2"></i>
+										</button>
 									</div>
 								</div>
 							</div>
 						</div>
 					</div>
 				</div>
-				<div v-if="currentStep === 5">
-					<div class="card">
-						<div class="payment-success-container">
-							<div class="success-content">
-								<div class="success-icon">
-									<i class="fa fa-print" style="color: #28a745; font-size: 48px;"></i>
-								</div>
-								<h1 class="success-title">Payment Successful!</h1>
-								<p class="success-message">
-									Your certification application has been submitted successfully.
-								</p>
-								<div class="transaction-details">
-									<div class="detail-row">
-										<span class="detail-label">Transaction ID:</span>
-										<span class="detail-value">{{ transactionId }}</span>
-									</div>
-									<div class="detail-row">
-										<span class="detail-label">Amount Paid:</span>
-										<span class="detail-value">{{ amountPaid }}</span>
-									</div>
-								</div>
-								<button class="print-receipt-btn" @click="printReceipt">
-									<i class="fa fa-print"></i> Print Receipt
-								</button>
+			</div>
+			<div v-if="currentStep === 5">
+				<div class="card">
+					<div class="payment-success-container">
+						<div class="success-content">
+							<div class="success-icon">
+								<i class="fa fa-print" style="color: #28a745; font-size: 48px;"></i>
 							</div>
+							<h1 class="success-title">Payment Successful!</h1>
+							<p class="success-message">
+								Your certification application has been submitted successfully.
+							</p>
+							<div class="transaction-details">
+								<div class="detail-row">
+									<span class="detail-label">Transaction ID:</span>
+									<span class="detail-value">{{ transactionId }}</span>
+								</div>
+								<div class="detail-row">
+									<span class="detail-label">Amount Paid:</span>
+									<span class="detail-value">{{ amountPaid }}</span>
+								</div>
+							</div>
+							<button class="print-receipt-btn" @click="printReceipt">
+								<i class="fa fa-print"></i> Print Receipt
+							</button>
 						</div>
 					</div>
 				</div>
 			</div>
 		</div>
 	</div>
+
 </template>
 <script>
 
@@ -406,6 +396,7 @@ import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import Pagination from "@/Layout/Components/Pagination";
+import AddStudentModal from "./Partials/AddStudentModal.vue";
 
 import toastr from "toastr";
 
@@ -437,6 +428,7 @@ export default {
 		Pagination,
 		"font-awesome-icon": FontAwesomeIcon,
 		VueElementLoading,
+		AddStudentModal
 	},
 	data() {
 		return {
@@ -459,6 +451,10 @@ export default {
 			cardNumber: '',
 			transactionId: 'OGSQ-2025-001234',
 			amountPaid: '₦20,000',
+			qualifications: [],
+			students: [],
+			certificationName: "ICT & RELATED",
+			selectedCertifications: [],
 		};
 	},
 	methods: {
@@ -555,6 +551,56 @@ export default {
 		printReceipt() {
 			window.print();
 		},
+
+		fetchCoordinatorQualifications() {
+			this.loading = true;
+
+			axios
+				.get(this.route("ogsq.training_center.client.fetch_coordinator_qualifications"))
+				.then((res) => {
+					if (res.data.status) {
+						this.qualifications = res.data.data;
+						this.selectedCertifications = this.qualifications.map(q => q.qualification_name);
+						if (this.qualifications.length === 0) {
+							toastr.info("No qualifications found for your organization.");
+						}
+					} else {
+						console.log("API returned unsuccessful status:", res.data.message);
+						toastr.warning(res.data.message || "No qualifications found");
+					}
+				})
+				.catch((err) => {
+					console.error("Error fetching qualifications:", err.response?.data || err);
+					toastr.error("Failed to load qualifications: " + (err.response?.data?.message || "Unknown error"));
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+		handleStudentAdded(student) {
+			this.students.push(student);
+			toastr.success("Student added successfully!");
+			this.$bvModal.hide("create-skill_qua");
+		},
+
+		deleteStudent(index) {
+			this.students.splice(index, 1);
+			toastr.danger("Student removed.");
+		},
+
+	},
+	created() {
+		if (this.currentStep === 2 && this.qualifications.length === 0) {
+
+			this.fetchCoordinatorQualifications();
+		}
+	},
+	watch: {
+		currentStep(newStep) {
+			if (newStep === 2 && this.qualifications.length === 0) {
+				this.fetchCoordinatorQualifications();
+			}
+		},
 	},
 	computed: {},
 	mounted() {
@@ -562,6 +608,7 @@ export default {
 	},
 	layout: (h, page) => h(Main, [page]),
 };
+
 </script>
 
 <style scoped>
@@ -721,8 +768,9 @@ h6 {
 	margin-top: 5px;
 	box-sizing: border-box;
 }
-.card-det{
-		height: 35px;
+
+.card-det {
+	height: 35px;
 }
 
 .expiry-input {
