@@ -372,15 +372,17 @@ class BeceController extends Controller
                 $data['customer_fname'] = Auth::user()->fname;
                 $data['customer_lname'] = Auth::user()->lname;
                 $data['pay_type'] = $payment_schedule['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
-                $data['public_key'] = $payment_schedule['payment_gateway']['public_key'];
-                $data['private_key'] = $private_key;
+                // $data['public_key'] = $payment_schedule['payment_gateway']['public_key'];
+                // $data['private_key'] = $private_key;
                 $data['public_key'] = config('skoolPay.keys.public');
                 $data['private_key'] = config('skoolPay.keys.private');
                 $data['merchant_id'] = config('skoolPay.keys.merchant_id');
                 $data['schedule'] = $payment_schedule;
-                $data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
+                // $data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
                 $data['fee_bearer'] = 'client';
-                $data['status'] = $request->status;;
+                $data['school_rev_code'] = $payment_schedule['payment_revenue']['revenue_code'];
+                $data['school_key'] = config('skoolPay.keys.merchant_id');
+                // dd($payment_schedule['payment_revenue']['revenue_code']);
 
                 $data['transaction_items'][] = [
                     "item_description" => $payment_schedule['payment_name']['name'] . " for " . $payment_schedule['session']['session_name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'],
@@ -389,7 +391,7 @@ class BeceController extends Controller
                 ];
                 // $data['school_key'] = $payment_schedule['payment_gateway']['merchant_id'];
                 $data['application_id'] = $request->id;
-                $data['callback_url'] = config('bpms.url.ogmoest_callback') . "/learners_enrollment/bece/payment/callback";
+                $data['callback_url'] = config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback";
                 $data['hash_type'] = 'sha256';
                 $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
 
