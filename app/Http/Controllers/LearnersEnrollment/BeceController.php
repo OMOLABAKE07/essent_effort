@@ -382,6 +382,8 @@ class BeceController extends Controller
                 $data['fee_bearer'] = 'client';
                 $data['school_rev_code'] = $payment_schedule['payment_revenue']['revenue_code'];
                 $data['school_key'] = config('skoolPay.keys.merchant_id');
+                $data['status'] = $request->status;
+
                 // dd($payment_schedule['payment_revenue']['revenue_code']);
 
                 $data['transaction_items'][] = [
