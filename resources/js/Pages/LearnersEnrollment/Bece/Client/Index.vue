@@ -1166,15 +1166,15 @@ export default {
 
     makePayment(id, status = false) {
       if (this.selected.length) {
-        // if (status && this.approved_std_payment[0] < this.applicantsCount) {
-        //   this.$swal(
-        //     "Cancelled",
-        //     "Please Ensure you have completed the payment of platform fee for all your students",
-        //     "info"
-        //   );
-        //   this.loading = false;
-        //   return;
-        // }
+        if (status && this.approved_std_payment[0] < this.applicantsCount) {
+          this.$swal(
+            "Cancelled",
+            "Please Ensure you have completed the payment of platform fee for all your students",
+            "info"
+          );
+          this.loading = false;
+          return;
+        }
         this.$swal({
           icon: "warning",
           title:
