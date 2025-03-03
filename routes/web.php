@@ -3179,6 +3179,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::prefix('client')->name('client.')->group(function () {
                 Route::get('/', [TrainingCenterController::class, 'clientIndex'])->name('clientIndex');
                 Route::get('/certificate', [TrainingCenterController::class, 'certificate'])->name('certificate');
+				Route::get('/coordinator-qualifications', [TrainingCenterController::class, 'fetch_coordinator_qualifications'])->name('fetch_coordinator_qualifications');
             });
         });
     });

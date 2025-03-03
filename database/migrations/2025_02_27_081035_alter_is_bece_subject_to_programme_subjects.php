@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class AlterIsBeceSubjectToSchoolProgrammeSubjects extends Migration
+class AlterIsBeceSubjectToProgrammeSubjects extends Migration
 {
     /**
      * Run the migrations.
@@ -13,7 +13,7 @@ class AlterIsBeceSubjectToSchoolProgrammeSubjects extends Migration
      */
     public function up()
     {
-        Schema::table('school_programme_subjects', function (Blueprint $table) {
+        Schema::table('programme_subjects', function (Blueprint $table) {
             $table->enum('is_bece_subject', ['yes', 'no'])->default('no');
         });
     }
@@ -25,7 +25,7 @@ class AlterIsBeceSubjectToSchoolProgrammeSubjects extends Migration
      */
     public function down()
     {
-        Schema::table('school_programme_subjects', function (Blueprint $table) {
+        Schema::table('programme_subjects', function (Blueprint $table) {
             //
         });
     }

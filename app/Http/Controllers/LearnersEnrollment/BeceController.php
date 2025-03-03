@@ -439,59 +439,61 @@ class BeceController extends Controller
                 })
                 ->whereNull('new_beces.user_id')
                 ->get();
+
+
+
+            // $junior_subjects = Subject::where('division_id', 4)->get()->toArray();
+            $junior_subjects = Subject::join('programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
+                'subjects.division_id' => 4,
+                'spc.is_bece_subject' => 'yes',
+            ])
+                ->select(
+                    'subjects.id as id',
+                    'subjects.subject_code',
+                    'subjects.subject_name',
+                    'subjects.status',
+                    'subjects.division_id',
+                    'subjects.updated_at',
+                    'subjects.created_at',
+                    'subjects.category',
+                    'subjects.is_core'
+                )->get()->toArray();
+            // dd($junior_subjects);
+            $duplicate_records = [];
+            foreach ($registrations as $key => $reg) {
+                $duplicate = NewBece::where([
+                    'user_id' => $reg->user_id,
+                    'admission_id' => $request->admission['id']
+                ])->first();
+                if (!$duplicate) {
+                    $user = new NewBece;
+                    $user->user_id = $reg->user_id;
+                    $user->admission_id = $request->admission['id'];
+                    $user->prev_sch_id = $school_id;
+                    $user->is_paid = ($school->school_category == 'public') ? 'yes' : 'no';
+
+                    $user->save();
+
+                    $student_id = $user->id;
+                    foreach ($junior_subjects as $key => $value) {
+                        $insert_into_bece_exam_result = NewBeceExamResult::create([
+                            'bece_id' => $student_id,
+                            'admission_id' => $request->admission['id'],
+                            'subject_id' => $value["id"]
+                        ]);
+                    }
+                } else {
+                    $duplicate_records[] = $duplicate;
+                }
+            }
+            return response()->json(['status' => true, 'duplicate' => $duplicate_records, 'message' => "Student Imported"]);
         } catch (\Exception $e) {
             // Handle the exception
             return "Error: " . $e->getMessage();
         }
 
-
-        // $junior_subjects = Subject::where('division_id', 4)->get()->toArray();
-        $junior_subjects = Subject::join('school_programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
-            'subjects.division_id' => 4,
-            'spc.is_bece_subject' => 'yes',
-            'spc.school_id' => $school_id,
-        ])
-            ->select(
-                'subjects.id as id',
-                'subjects.subject_code',
-                'subjects.subject_name',
-                'subjects.status',
-                'subjects.division_id',
-                'subjects.updated_at',
-                'subjects.created_at',
-                'subjects.category',
-                'subjects.is_core'
-            )->get()->toArray();
-        // dd($junior_subjects);
-        $duplicate_records = [];
-        foreach ($registrations as $key => $reg) {
-            $duplicate = NewBece::where([
-                'user_id' => $reg->user_id,
-                'admission_id' => $request->admission['id']
-            ])->first();
-            if (!$duplicate) {
-                $user = new NewBece;
-                $user->user_id = $reg->user_id;
-                $user->admission_id = $request->admission['id'];
-                $user->prev_sch_id = $school_id;
-                $user->is_paid = ($school->school_category == 'public') ? 'yes' : 'no';
-
-                $user->save();
-
-                $student_id = $user->id;
-                foreach ($junior_subjects as $key => $value) {
-                    $insert_into_bece_exam_result = NewBeceExamResult::create([
-                        'bece_id' => $student_id,
-                        'admission_id' => $request->admission['id'],
-                        'subject_id' => $value["id"]
-                    ]);
-                }
-            } else {
-                $duplicate_records[] = $duplicate;
-            }
-        }
-        return response()->json(['status' => true, 'duplicate' => $duplicate_records, 'message' => "Student Imported"]);
         // return $reg;
+
     }
 
     public function get_applicant($admission_id, $school_id)
@@ -1023,6 +1025,10 @@ class BeceController extends Controller
         // $applicant = $request->applicantData;
         // dd($request->admId, $request->school_id);
         //  get applicants from input data sent from the Vue end and hold in variable
+        // AND b.form_submit_status = 'completed'
+        // AND b.form_submit_status = 'completed'
+
+
         // dd($request->admId);
         try {
 
@@ -1037,6 +1043,9 @@ class BeceController extends Controller
 
                 // JOIN new_transactions nt ON b.user_id = nt.paid_for and nt.status ='approved'
                 // AND payment_schedule_id = $last_admission_payment
+                // AND b.applicant_number IS NOT NULL
+                // AND b.applicant_number IS NOT NULL
+
 
                 $applicant = DB::select("
                 SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,users.userid, COUNT(IF(ber.ca_computed IS NULL, 1, 0)) as unUploaded
@@ -1046,8 +1055,6 @@ class BeceController extends Controller
                 WHERE b.admission_id = $admission_id
                 AND (ber.ca_computed IS NULL OR ber.ca_computed = 0)
                 AND b.prev_sch_id = $request->school_id
-                AND b.form_submit_status = 'completed'
-                AND b.applicant_number IS NOT NULL
                 GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
             ");
                 // $applicant = DB::select("
@@ -1071,10 +1078,9 @@ class BeceController extends Controller
                 WHERE b.admission_id = $admission_id
                 AND ber.ca_computed IS NULL
                 AND b.prev_sch_id = $request->school_id
-                AND b.form_submit_status = 'completed'
-                AND b.applicant_number IS NOT NULL
                 GROUP BY bece_id HAVING unUploaded > 4  ORDER BY users.lname ASC;
             ");
+
 
                 // $applicant = DB::select("
                 //     SELECT b.*,users.lname, users.fname, users.mname, users.sex, users.dob, ber.bece_id, ber.ca_computed,
@@ -1093,7 +1099,7 @@ class BeceController extends Controller
             $row_number = ($no_of_applicants + 7) - 1;                       //  calculate the max row number for the selected class to be uploaded
             // $subjects = Subject::where('division_id', 4)->get();
             // subject by curriculum
-            $subjects = Subject::join('school_programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
+            $subjects = Subject::join('programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
                 'subjects.division_id' => 4,
                 'spc.is_bece_subject' => 'yes',
             ])
@@ -1831,10 +1837,9 @@ class BeceController extends Controller
 
     public function school_curriculum_subject(Request $request, $school_id)
     {
-        $subjects = Subject::join('school_programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
+        $subjects = Subject::join('programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
             'subjects.division_id' => 4,
             'spc.is_bece_subject' => 'yes',
-            'spc.school_id' => $school_id,
         ])
             ->select(
                 'subjects.id as id',
@@ -1864,7 +1869,7 @@ class BeceController extends Controller
             // $row_number = ($applicant_count + 7) - 1;
 
             // $subjects = Subject::where('division_id', 4)->get();
-            $subjects = Subject::join('school_programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
+            $subjects = Subject::join('programme_subjects as spc', 'spc.subject_id', 'subjects.id')->where([
                 'subjects.division_id' => 4,
                 'spc.is_bece_subject' => 'yes',
             ])

@@ -436,11 +436,7 @@
                       </tr>
                       <tr v-for="(app, index) in applicants" :key="app.id">
                         <th>{{ index + 1 }}</th>
-                        <th
-                          v-if="
-                            curriculum_subject.length == app.bece_result.length
-                          "
-                        >
+                        <th v-if="app.bece_result.length >= 9">
                           <!-- {{ app.is_paid }} -->
                           <div
                             v-if="
