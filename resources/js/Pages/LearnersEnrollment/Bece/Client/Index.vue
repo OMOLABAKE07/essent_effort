@@ -294,13 +294,13 @@
                                     admissions.admission_payments.length - 1 &&
                                   approved_std_payment[1] < applicantsCount
                                 "
-                              >
-                                Make Payment
-                                <!-- :disabled="
+                                :disabled="
                                   i ==
                                     admissions.admission_payments.length - 1 &&
                                   approved_std_payment[0] < applicantsCount
-                                " -->
+                                "
+                              >
+                                Make Payment
                               </button>
                               <span
                                 class="btn btn-secondary btn-sm"
@@ -436,8 +436,8 @@
                       </tr>
                       <tr v-for="(app, index) in applicants" :key="app.id">
                         <th>{{ index + 1 }}</th>
-                        <!-- v-if="app.bece_result.length >= 9" -->
-                        <th>
+                        <!-- " -->
+                        <th v-if="app.bece_result.length >= 9">
                           <!-- {{ app.is_paid }} -->
                           <div
                             v-if="
@@ -460,11 +460,11 @@
                           </div>
                           <span class="badge badge-success" v-else>Paid</span>
                         </th>
-                        <!-- <th v-else>
+                        <th v-else>
                           <span class="text-danger"
                             >CASS Upload Not Complete</span
                           >
-                        </th> -->
+                        </th>
                         <th>
                           <div class="widget-content p-0">
                             <div class="widget-content-wrapper">
@@ -1204,8 +1204,6 @@ export default {
                 }
               )
               .then((res) => {
-                console.log(res?.data?.status, 8474);
-
                 if (res?.data?.status == false) {
                   this.makeSkoolPayPayment(res.data);
                 } else {
