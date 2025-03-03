@@ -294,13 +294,13 @@
                                     admissions.admission_payments.length - 1 &&
                                   approved_std_payment[1] < applicantsCount
                                 "
-                                :disabled="
+                              >
+                                Make Payment
+                                <!-- :disabled="
                                   i ==
                                     admissions.admission_payments.length - 1 &&
                                   approved_std_payment[0] < applicantsCount
-                                "
-                              >
-                                Make Payment
+                                " -->
                               </button>
                               <span
                                 class="btn btn-secondary btn-sm"
@@ -436,7 +436,8 @@
                       </tr>
                       <tr v-for="(app, index) in applicants" :key="app.id">
                         <th>{{ index + 1 }}</th>
-                        <th v-if="app.bece_result.length >= 9">
+                        <!-- v-if="app.bece_result.length >= 9" -->
+                        <th>
                           <!-- {{ app.is_paid }} -->
                           <div
                             v-if="
@@ -459,11 +460,11 @@
                           </div>
                           <span class="badge badge-success" v-else>Paid</span>
                         </th>
-                        <th v-else>
+                        <!-- <th v-else>
                           <span class="text-danger"
                             >CASS Upload Not Complete</span
                           >
-                        </th>
+                        </th> -->
                         <th>
                           <div class="widget-content p-0">
                             <div class="widget-content-wrapper">
@@ -1165,19 +1166,21 @@ export default {
 
     makePayment(id, status = false) {
       if (this.selected.length) {
-        if (status && this.approved_std_payment[0] < this.applicantsCount) {
-          this.$swal(
-            "Cancelled",
-            "Please Ensure you have completed the payment of platform fee for all your students",
-            "info"
-          );
-          this.loading = false;
-          return;
-        }
+        // if (status && this.approved_std_payment[0] < this.applicantsCount) {
+        //   this.$swal(
+        //     "Cancelled",
+        //     "Please Ensure you have completed the payment of platform fee for all your students",
+        //     "info"
+        //   );
+        //   this.loading = false;
+        //   return;
+        // }
         this.$swal({
           icon: "warning",
           title:
-            "Please, ensure that only the platform fee is paid to Globus account",
+            status == false
+              ? "Please, ensure that only the platform fee is paid to Globus account"
+              : "Pay for Bece Application fee",
           text: "Are you sure you want to perform this operation?",
           type: "warning",
           showCancelButton: true,
@@ -1197,11 +1200,31 @@ export default {
                 {
                   selectedApplicant: this.selected,
                   admission: this.admissions,
+                  status: status,
                 }
               )
               .then((res) => {
-                this.makeSkoolPayPayment(res.data);
+                console.log(res?.data?.status, 8474);
 
+                if (res?.data?.status == false) {
+                  this.makeSkoolPayPayment(res.data);
+                } else {
+                  this.$inertia
+                    .post("/learners_enrollment/bece/client/payment/" + id, {
+                      selectedApplicant: this.selected,
+                      admission: this.admissions,
+                      status: status,
+                    })
+                    .then((res) => {
+                      //  this.payWithAutocredit(res.data)
+                    })
+                    .catch((err) => {
+                      // this.$swal("Error", err.response.data.message, "error");
+                    })
+                    .finally(() => {
+                      this.loading = false;
+                    });
+                }
                 // this.applicants = res.data;
               })
               .catch((err) => {
