@@ -338,85 +338,161 @@ class BeceController extends Controller
     public function make_payment_bece(Request $request, $payment_schedule_id)
     {
         try {
+            if ($request->status == false) {
+                #create a record in the transaction table
+                $batch_id = Str::random(12) . time();
+                $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $payment_schedule_id)->first()->toArray();
+                $private_key = PaymentGateway::where('id', $payment_schedule['payment_gateway']['id'])->first()->private_key;
 
-            #create a record in the transaction table
-            $batch_id = Str::random(12) . time();
-            $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $payment_schedule_id)->first()->toArray();
-            $private_key = PaymentGateway::where('id', $payment_schedule['payment_gateway']['id'])->first()->private_key;
+                $data = [];
 
-            $data = [];
+                foreach ($request->selectedApplicant as $key => $value) {
 
-            foreach ($request->selectedApplicant as $key => $value) {
+                    $transaction_reference_id = Str::random(12) . time();
+                    $data[] = [
+                        'transaction_reference_id' => $transaction_reference_id,
+                        'user_id' => Auth::id(),
+                        'paid_for' => $value,
+                        'expected_amount' => $payment_schedule['amount'] * count($request->selectedApplicant),
+                        'transaction_date' => Carbon::now(),
+                        'batch_id' => $batch_id,
+                        'payment_schedule_id' => $payment_schedule_id
+                    ];
+                }
 
-                $transaction_reference_id = Str::random(12) . time();
-                $data[] = [
-                    'transaction_reference_id' => $transaction_reference_id,
-                    'user_id' => Auth::id(),
-                    'paid_for' => $value,
-                    'expected_amount' => $payment_schedule['amount'] * count($request->selectedApplicant),
-                    'transaction_date' => Carbon::now(),
-                    'batch_id' => $batch_id,
-                    'payment_schedule_id' => $payment_schedule_id
+                NewTransaction::insert($data);
+                $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
+
+                $data = [];
+                $data['request_id'] =  $batch_id;
+                $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
+                $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
+                $data['customer_id'] = Auth::user()->id;
+                $data['amount'] = $payment_schedule['amount'] * count($request->selectedApplicant);
+                $data['customer_fname'] = Auth::user()->fname;
+                $data['customer_lname'] = Auth::user()->lname;
+                $data['pay_type'] = $payment_schedule['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
+                // $data['public_key'] = $payment_schedule['payment_gateway']['public_key'];
+                // $data['private_key'] = $private_key;
+                $data['public_key'] = config('skoolPay.keys.public');
+                $data['private_key'] = config('skoolPay.keys.private');
+                $data['merchant_id'] = config('skoolPay.keys.merchant_id');
+                $data['schedule'] = $payment_schedule;
+                // $data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
+                $data['fee_bearer'] = 'client';
+                $data['school_rev_code'] = $payment_schedule['payment_revenue']['revenue_code'];
+                $data['school_key'] = config('skoolPay.keys.merchant_id');
+                $data['status'] = $request->status;
+
+                // dd($payment_schedule['payment_revenue']['revenue_code']);
+
+                $data['transaction_items'][] = [
+                    "item_description" => $payment_schedule['payment_name']['name'] . " for " . $payment_schedule['session']['session_name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'],
+                    "item_amount" => $payment_schedule['amount'] * count($request->selectedApplicant),
+                    "item_revenue_code" => $payment_schedule['payment_name']['revenue_code']
                 ];
+                // $data['school_key'] = $payment_schedule['payment_gateway']['merchant_id'];
+                $data['application_id'] = $request->id;
+                $data['callback_url'] = config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback";
+                $data['hash_type'] = 'sha256';
+                $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
+
+
+                // ksort($data);
+                // // dd($data);
+                // $hash_string = http_build_query($data);
+                // // dd($hash_string);
+                // $data['hash'] = hash_hmac($data['hash_type'], $hash_string, $private_key);
+
+                $data['hash_string'] = "request_id={$data['request_id']}"
+                    . "&callback_url={$data['callback_url']}"
+                    . "&customer_email={$data['customer_email']}"
+                    . "&customer_phone={$data['customer_email']}"
+                    . "&customer_first_name={$data['customer_fname']}"
+                    . "&customer_first_name={$data['customer_lname']}"
+                    . "&public-key={$data['public_key']}";
+                $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+
+                return $data;
+            } else {
+                #create a record in the transaction table
+                $batch_id = Str::random(12) . time();
+                $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $payment_schedule_id)->first()->toArray();
+                $private_key = PaymentGateway::where('id', $payment_schedule['payment_gateway']['id'])->first()->private_key;
+
+                $data = [];
+
+                foreach ($request->selectedApplicant as $key => $value) {
+
+                    $transaction_reference_id = Str::random(12) . time();
+                    $data[] = [
+                        'transaction_reference_id' => $transaction_reference_id,
+                        'user_id' => Auth::id(),
+                        'paid_for' => $value,
+                        'expected_amount' => $payment_schedule['amount'] * count($request->selectedApplicant),
+                        'transaction_date' => Carbon::now(),
+                        'batch_id' => $batch_id,
+                        'payment_schedule_id' => $payment_schedule_id
+                    ];
+                }
+
+                NewTransaction::insert($data);
+                $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
+
+                $data = [];
+                $data['request_id'] =  $batch_id;
+                $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
+                $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
+                $data['customer_id'] = Auth::user()->id;
+                $data['amount'] = $payment_schedule['amount'] * count($request->selectedApplicant);
+                $data['customer_fname'] = Auth::user()->fname;
+                $data['customer_lname'] = Auth::user()->lname;
+                $data['pay_type'] = $payment_schedule['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
+
+                $data['public_key'] = config('bpms.keys.public');
+                $data['private_key'] = config('bpms.keys.private');
+                $data['school_rev_code'] = config('bpms.keys.school_rev_code');
+                $data['hash_type'] = 'sha256';
+                $data['school_key'] = config('bpms.keys.school_key');
+
+                $data['schedule'] = $payment_schedule;
+                $data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
+                $data['fee_bearer'] = 'client';
+                $data['status'] = $request->status;
+
+
+                $data['transaction_items'][] = [
+                    "item_description" => $payment_schedule['payment_name']['name'] . " for " . $payment_schedule['session']['session_name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'],
+                    "item_amount" => $payment_schedule['amount'] * count($request->selectedApplicant),
+                    "item_revenue_code" => $payment_schedule['payment_name']['revenue_code']
+                ];
+                // $data['school_key'] = $payment_schedule['payment_gateway']['merchant_id'];
+                $data['application_id'] = $request->id;
+                $data['callback_url'] = config('bpms.url.ogmoest_callback') . "/learners_enrollment/bece/payment/callback";
+                $data['hash_type'] = 'sha256';
+                $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
+
+
+                // ksort($data);
+                // // dd($data);
+                // $hash_string = http_build_query($data);
+                // // dd($hash_string);
+                // $data['hash'] = hash_hmac($data['hash_type'], $hash_string, $private_key);
+
+                $data['hash_string'] = "request_id={$data['request_id']}"
+                    . "&callback_url={$data['callback_url']}"
+                    . "&customer_email={$data['customer_email']}"
+                    . "&customer_phone={$data['customer_email']}"
+                    . "&customer_first_name={$data['customer_fname']}"
+                    . "&customer_first_name={$data['customer_lname']}"
+                    . "&public-key={$data['public_key']}";
+                $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+
+                return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
             }
-
-            NewTransaction::insert($data);
-            $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
-
-            $data = [];
-            $data['request_id'] =  $batch_id;
-            $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
-            $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
-            $data['customer_id'] = Auth::user()->id;
-            $data['amount'] = $payment_schedule['amount'] * count($request->selectedApplicant);
-            $data['customer_fname'] = Auth::user()->fname;
-            $data['customer_lname'] = Auth::user()->lname;
-            $data['pay_type'] = $payment_schedule['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
-            // $data['public_key'] = $payment_schedule['payment_gateway']['public_key'];
-            // $data['private_key'] = $private_key;
-            $data['public_key'] = config('skoolPay.keys.public');
-            $data['private_key'] = config('skoolPay.keys.private');
-            $data['merchant_id'] = config('skoolPay.keys.merchant_id');
-            $data['schedule'] = $payment_schedule;
-            // $data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
-            $data['fee_bearer'] = 'client';
-            $data['school_rev_code'] = $payment_schedule['payment_revenue']['revenue_code'];
-            $data['school_key'] = config('skoolPay.keys.merchant_id');
-            // dd($payment_schedule['payment_revenue']['revenue_code']);
-
-            $data['transaction_items'][] = [
-                "item_description" => $payment_schedule['payment_name']['name'] . " for " . $payment_schedule['session']['session_name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'],
-                "item_amount" => $payment_schedule['amount'] * count($request->selectedApplicant),
-                "item_revenue_code" => $payment_schedule['payment_name']['revenue_code']
-            ];
-            // $data['school_key'] = $payment_schedule['payment_gateway']['merchant_id'];
-            $data['application_id'] = $request->id;
-            $data['callback_url'] = config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback";
-            $data['hash_type'] = 'sha256';
-            $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
-
-
-            // ksort($data);
-            // // dd($data);
-            // $hash_string = http_build_query($data);
-            // // dd($hash_string);
-            // $data['hash'] = hash_hmac($data['hash_type'], $hash_string, $private_key);
-
-            $data['hash_string'] = "request_id={$data['request_id']}"
-                . "&callback_url={$data['callback_url']}"
-                . "&customer_email={$data['customer_email']}"
-                . "&customer_phone={$data['customer_email']}"
-                . "&customer_first_name={$data['customer_fname']}"
-                . "&customer_first_name={$data['customer_lname']}"
-                . "&public-key={$data['public_key']}";
-            $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
-
-            return $data;
         } catch (\Throwable $th) {
             return $th->getMessage();
         }
-
-        // return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
     }
 
     public function import(Request $request, $school_id)

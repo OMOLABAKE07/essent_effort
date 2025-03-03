@@ -436,6 +436,7 @@
                       </tr>
                       <tr v-for="(app, index) in applicants" :key="app.id">
                         <th>{{ index + 1 }}</th>
+                        <!-- " -->
                         <th v-if="app.bece_result.length >= 9">
                           <!-- {{ app.is_paid }} -->
                           <div
@@ -1177,7 +1178,9 @@ export default {
         this.$swal({
           icon: "warning",
           title:
-            "Please, ensure that only the platform fee is paid to Globus account",
+            status == false
+              ? "Please, ensure that only the platform fee is paid to Globus account"
+              : "Pay for Bece Application fee",
           text: "Are you sure you want to perform this operation?",
           type: "warning",
           showCancelButton: true,
@@ -1197,11 +1200,29 @@ export default {
                 {
                   selectedApplicant: this.selected,
                   admission: this.admissions,
+                  status: status,
                 }
               )
               .then((res) => {
-                this.makeSkoolPayPayment(res.data);
-
+                if (res?.data?.status == false) {
+                  this.makeSkoolPayPayment(res.data);
+                } else {
+                  this.$inertia
+                    .post("/learners_enrollment/bece/client/payment/" + id, {
+                      selectedApplicant: this.selected,
+                      admission: this.admissions,
+                      status: status,
+                    })
+                    .then((res) => {
+                      //  this.payWithAutocredit(res.data)
+                    })
+                    .catch((err) => {
+                      // this.$swal("Error", err.response.data.message, "error");
+                    })
+                    .finally(() => {
+                      this.loading = false;
+                    });
+                }
                 // this.applicants = res.data;
               })
               .catch((err) => {
