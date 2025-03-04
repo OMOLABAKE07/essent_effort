@@ -41,71 +41,51 @@
                       >
                         <td>{{ index + 1 }}</td>
                         <td>
-                          {{ center?.org_name }}
-                        </td>
-                        <td>
-                          {{ center?.trade_selection_count }}
-                        </td>
-                        <td>
-                          {{ center?.total_qualifications }}
-                        </td>
-                        <td>
-                          {{ center?.lga?.lganame }}
+                          {{ center?.qualification?.[0]?.qualification_name }}
                         </td>
                         <td>
                           <span
-                            class="badge"
-                            :class="{
-                              'badge-danger': center.status == 'rejected',
-                              'badge-success': center.status == 'approved',
-                            }"
+                            style="cursor: pointer"
+                            class="text-primary"
+                            @click="
+                              getBatchList(center?.qualification_id, 'all');
+                              $bvModal.show('get_batch_list');
+                            "
                           >
-                            {{ center.status }}
+                            {{ center?.applied }}
                           </span>
                         </td>
                         <td>
-                          <div class="widget-content p-0">
-                            <div class="widget-content-wrapper">
-                              <!-- <div class="widget-content-left mr-3">
-                                  <img
-                                    :src="
-                                      center?.coordinator?.image +
-                                      '?timestamp=' +
-                                      Date.now()
-                                    "
-                                    width="42"
-                                    height="50"
-                                    :alt="`img-${index}`"
-                                    class="rounded"
-                                  />
-                                </div> -->
-                              <div class="widget-content-left">
-                                <div class="widget-heading">
-                                  {{
-                                    center?.coordinator?.lname +
-                                    " " +
-                                    center?.coordinator?.fname +
-                                    " " +
-                                    center?.coordinator?.mname
-                                  }}
-                                </div>
-                                <div class="widget-subheading">
-                                  <span class="text-success">
-                                    {{ center?.coordinator?.email }}
-                                  </span>
-                                  <br />
-                                  <span class="text-capitalize text-upperCase">
-                                    <span class="text-danger">
-                                      {{ center?.coordinator?.phone }}
-                                    </span>
-                                    {{ center?.coordinator?.sex }}
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
+                          <span
+                            @click="
+                              getBatchList(
+                                center?.qualification_id,
+                                'approved'
+                              );
+                              $bvModal.show('get_batch_list');
+                            "
+                            style="cursor: pointer"
+                            class="text-primary"
+                          >
+                            {{ center?.approved }}
+                          </span>
+                        </td>
+                        <td style="cursor: pointer" class="text-primary">
+                          <span
+                            @click="
+                              getBatchList(center?.qualification_id, 'pending');
+                              $bvModal.show('get_batch_list');
+                            "
+                            style="cursor: pointer"
+                          >
+                            {{ center?.outstanding }}
+                          </span>
                         </td>
                         <td>
+                          {{ center?.created_at | moment("D/M/YYYY") }}
+                        </td>
+
+                        <!-- <td>
                           <div class="btn-actions-pane-right actions-icon-btn">
                             <b-dropdown
                               toggle-class="btn-icon btn-icon-only"
@@ -142,7 +122,7 @@
                               </div>
                             </b-dropdown>
                           </div>
-                        </td>
+                        </td> -->
                       </tr>
                     </tbody>
                   </table>
@@ -162,6 +142,50 @@
         </div>
       </div>
     </transition>
+    <b-modal
+      id="get_batch_list"
+      :title="`Batch List for ${batch_list[0]?.batch_no}`"
+      hide-footer
+      size="lg"
+    >
+      <VueElementLoading
+        :active="loading"
+        spinner="line-scale"
+        color="var(--primary)"
+      />
+      <div class="table-responsive">
+        <table class="table table-striped table-bordered">
+          <thead>
+            <tr>
+              <th>S/N</th>
+              <th>Fullname</th>
+              <th>Ogsq Cert No</th>
+              <th>Email</th>
+              <th>Gender</th>
+              <th>D.O.B</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(bl, i) in batch_list" :key="i">
+              <td>{{ i + 1 }}</td>
+              <td>
+                {{
+                  bl?.user?.fname +
+                  " " +
+                  bl?.user?.lname +
+                  " " +
+                  bl?.user?.lname
+                }}
+              </td>
+              <td>{{ bl?.cert_reg_no }}</td>
+              <td>{{ bl?.user?.email }}</td>
+              <td>{{ bl?.user?.sex }}</td>
+              <td>{{ batch_list?.user?.dob }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </b-modal>
     <!-- <b-modal
       id="edit-train-center"
       size="xl"
@@ -239,77 +263,86 @@ export default {
       filters: {
         status: "approve",
       },
+      batch_list: [],
     };
   },
   methods: {
-    withDraw(d) {
-      this.$swal({
-        icon: "info",
-        title: "You Are About To Withdraw This Application",
-        text: "Are you sure you want to perform this operation?",
-        showCancelButton: true,
-        confirmButtonText: "Yes Withdraw!",
-        cancelButtonText: "No, Exit!",
-        cancelButtonColor: "#d92550",
-        showCloseButton: true,
-      }).then((result) => {
-        if (result.value) {
-          let data = {
-            process_status: "withdrawn",
-            id: d.id,
-          };
-          this.loading = true;
-          axios
-            .put("/ogsq/training_center/process-application/" + data.id, data)
-            .then((res) => {
-              this.loading = false;
-              toastr.success("Application Withdrawn successfully.");
-              eventBus.$emit("reload");
+    // withDraw(d) {
+    //   this.$swal({
+    //     icon: "info",
+    //     title: "You Are About To Withdraw This Application",
+    //     text: "Are you sure you want to perform this operation?",
+    //     showCancelButton: true,
+    //     confirmButtonText: "Yes Withdraw!",
+    //     cancelButtonText: "No, Exit!",
+    //     cancelButtonColor: "#d92550",
+    //     showCloseButton: true,
+    //   }).then((result) => {
+    //     if (result.value) {
+    //       let data = {
+    //         process_status: "withdrawn",
+    //         id: d.id,
+    //       };
+    //       this.loading = true;
+    //       axios
+    //         .put("/ogsq/training_center/process-application/" + data.id, data)
+    //         .then((res) => {
+    //           this.loading = false;
+    //           toastr.success("Application Withdrawn successfully.");
+    //           eventBus.$emit("reload");
 
-              this.getPaginateTrainCenter(this.filters);
-            })
-            .catch((err) => {
-              this.loading = false;
-              this.errors = err.response?.data?.errors || {};
-            })
-            .finally(() => {});
-        } else {
-          this.$swal("Cancelled", "Operation Cancelled", "info");
-        }
-      });
-    },
+    //           this.getPaginateTrainCenter(this.filters);
+    //         })
+    //         .catch((err) => {
+    //           this.loading = false;
+    //           this.errors = err.response?.data?.errors || {};
+    //         })
+    //         .finally(() => {});
+    //     } else {
+    //       this.$swal("Cancelled", "Operation Cancelled", "info");
+    //     }
+    //   });
+    // },
     getPaginateTrainCenter(filters = null, url = false) {
       this.loading = true;
       let uri = url
         ? url
-        : this.route("ogsq.training_center.fetch_train_center");
+        : this.route(
+            "ogsq.training_center.client.fetch_student_cert_request_by_qualification"
+          );
       axios
         .post(uri, { filters: this.filters })
         .then((res) => {
           this.trainCenter = res.data.data;
-          this.getAnalytics();
         })
         .catch((err) => {})
         .finally(() => {
           this.loading = false;
         });
+    },
+    getBatchList(qlf_id, type) {
+      this.loading = true;
+
+      axios
+        .get(
+          "/ogsq/training_center/client/get_qualification_list/" +
+            qlf_id +
+            "/" +
+            type
+        )
+        .then((res) => {
+          this.loading = false;
+          this.batch_list = res.data.data;
+          console.log(res.data, 34343);
+        })
+        .catch((err) => {
+          this.loading = false;
+          this.errors = err.response?.data?.errors || {};
+        })
+        .finally(() => {});
     },
     setCurrent(data) {
       this.current = data;
-    },
-    getAnalytics(filters = null) {
-      axios
-        .post(this.route("ogsq.skill_area.skill_analytic"), {
-          filters: filters,
-        })
-        .then((res) => {
-          this.trainCenterAnalytic = res.data.data;
-        })
-        .catch((err) => {})
-        .finally(() => {
-          this.loading = false;
-          this.analytics_loading = false;
-        });
     },
     getNextPage(k) {
       this.getPaginateTrainCenter(this.filters, k);

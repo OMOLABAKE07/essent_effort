@@ -1,157 +1,455 @@
 <template>
-	<div class="main-card card">
-		<vue-element-loading :active="loading" spinner="line-scale" color="var(--primary)" />
-		<form @submit.prevent="addStudent" enctype="multipart/form-data">
-			<div class="card-body">
-				<!-- Certification Names (Dynamic, not an input, in red) -->
-				<div class="form-group mb-3">
-					<select class="form-control" v-model="form.selectedCertification"
-						:disabled="selectedCertifications.length === 0">
-						<option value="" disabled>Select Certification</option>
-						<option v-for="cert in selectedCertifications" :key="cert" :value="cert">
-							{{ cert }}
-						</option>
-					</select>
-				</div>
+  <div class="main-card card">
+    <vue-element-loading
+      :active="loading"
+      spinner="line-scale"
+      color="var(--primary)"
+    />
+    <form enctype="multipart/form-data">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-12 mb-2">
+            <div class="form-group mb-3">
+              <select
+                class="form-control"
+                v-model="form.selectedCertification"
+                :disabled="selectedCertifications.length === 0"
+              >
+                <option value="" disabled>Select Certification</option>
+                <option
+                  v-for="cert in selectedCertifications"
+                  :key="cert.id"
+                  :value="cert.id"
+                >
+                  {{ cert.qualification_name }}
+                </option>
+              </select>
+              <small class="text-danger" v-if="errors?.selectedCertification">
+                {{ errors.selectedCertification }}
+              </small>
+            </div>
+          </div>
+          <div class="col-md-12 mb-2">
+            <div class="row">
+              <div class="col-6">
+                <p class="font-weight-bold">Are you an existing student?</p>
+              </div>
+              <div class="col-6 mb-3 d-flex align-items-center gap-3">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="student_type"
+                    id="yes"
+                    value="yes"
+                    v-model="form.student_type"
+                    @change="clearDetail()"
+                  />
+                  <label class="form-check-label" for="yes">Yes</label>
+                </div>
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="student_type"
+                    id="no"
+                    value="no"
+                    v-model="form.student_type"
+                    @change="clearDetail()"
+                  />
+                  <label class="form-check-label" for="no">No</label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-12 mb-2" v-if="form.student_type == 'no'">
+            <div class="row">
+              <div class="col-md-4 mb-2">
+                <div class="form-group mb-3">
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Student First Name"
+                    v-model="form.fname"
+                  />
+                  <small class="text-danger" v-if="errors?.fname">
+                    {{ errors.fname }}
+                  </small>
+                </div>
+              </div>
+              <div class="col-md-4 mb-2">
+                <div class="form-group mb-3">
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Student Last Name"
+                    v-model="form.lname"
+                  />
+                  <small class="text-danger" v-if="errors?.lname">
+                    {{ errors.lname }}
+                  </small>
+                </div>
+              </div>
+              <div class="col-md-4 mb-2">
+                <div class="form-group mb-3">
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Student Middle Name"
+                    v-model="form.mname"
+                  />
+                  <small class="text-danger" v-if="errors?.mname">
+                    {{ errors.mname }}
+                  </small>
+                </div>
+              </div>
+              <div class="col-md-12 mb-2">
+                <div class="form-group mb-3">
+                  <input
+                    type="email"
+                    class="form-control"
+                    placeholder="Student email addres"
+                    v-model="form.email"
+                  />
+                  <small class="text-danger" v-if="errors?.email">
+                    {{ errors.email }}
+                  </small>
+                </div>
+              </div>
+              <div class="col-md-6 mb-2">
+                <select class="form-control" v-model="form.gender">
+                  <option value="" disabled>Gender</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+                <small class="text-danger" v-if="errors?.gender">
+                  {{ errors.gender }}
+                </small>
+              </div>
+              <div class="col-md-6 position-relative mb-2">
+                <input type="date" class="form-control" v-model="form.dob" />
+                <i class="fa fa-calendar-alt calendar-icon"></i>
+                <small class="text-danger" v-if="errors?.email">
+                  {{ errors.email }}
+                </small>
+              </div>
+              <div
+                class="col-md-12 mb-2"
+                v-if="Object.keys(detail2).length > 0"
+              >
+                <div class="alert alert-info p-2">
+                  <p>{{ message2 }}, Verify and Re-submit again</p>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-striped table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Fullname</th>
+                        <th>Email</th>
+                        <th>Gender</th>
+                        <th>D.O.B</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>
+                          {{
+                            detail2.fname +
+                            " " +
+                            detail2.lname +
+                            " " +
+                            detail2.lname
+                          }}
+                        </td>
+                        <td>{{ detail2.email }}</td>
+                        <td>{{ detail2.sex }}</td>
+                        <td>{{ detail2.dob }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-12 mb-2" v-if="form.student_type == 'yes'">
+            <div class="row">
+              <div class="col-md-12 mb-2">
+                <div class="form-group mb-3">
+                  <div class="input-group">
+                    <input
+                      type="text"
+                      class="form-control"
+                      placeholder="Enter Registration Number"
+                      v-model="form.reg_no"
+                    />
 
-				<!-- Student Name -->
-				<div class="form-group mb-3">
-					<input type="text" class="form-control" placeholder="Student Name" v-model="form.studentName" />
-				</div>
-
-				<!-- Gender and DOB Row -->
-				<div class="row mb-3">
-					<!-- Gender -->
-					<div class="col-md-6">
-						<select class="form-control" v-model="form.gender">
-							<option value="" disabled>Gender</option>
-							<option value="Male">Male</option>
-							<option value="Female">Female</option>
-							<option value="Other">Other</option>
-						</select>
-					</div>
-					<!-- DOB -->
-					<div class="col-md-6 position-relative">
-						<input type="date" class="form-control" v-model="form.dob" />
-						<i class="fa fa-calendar-alt calendar-icon"></i>
-					</div>
-				</div>
-
-				<!-- Submit Button -->
-				<div class="text-right">
-					<button type="submit" class="btn btn-success"
-						style="background-color: #118e34 !important; border: none;">
-						Submit
-					</button>
-				</div>
-			</div>
-		</form>
-	</div>
+                    <div class="input-group-append">
+                      <button
+                        class="btn btn-primary"
+                        type="button"
+                        @click="handleSearch"
+                      >
+                        Search
+                      </button>
+                    </div>
+                  </div>
+                  <small class="text-danger" v-if="errors?.registration_number">
+                    {{ errors.registration_number[0] }}
+                  </small>
+                  <small class="text-danger" v-if="msg != ''">
+                    {{ msg }}
+                  </small>
+                </div>
+              </div>
+              <div class="col-md-12" v-if="Object.keys(detail).length > 0">
+                <div class="table-responsive">
+                  <table class="table table-striped table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Fullname</th>
+                        <th>Email</th>
+                        <th>Gender</th>
+                        <th>D.O.B</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="student in detail" :key="student.id">
+                        <td>
+                          {{
+                            student.fname +
+                            " " +
+                            student.lname +
+                            " " +
+                            student.lname
+                          }}
+                        </td>
+                        <td>{{ student.email }}</td>
+                        <td>{{ student.sex }}</td>
+                        <td>{{ student.dob }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Submit Button -->
+        <div class="text-right" v-if="!is_exist">
+          <button
+            type="button"
+            class="btn btn-sm btn-success"
+            style="background-color: #118e34 !important; border: none"
+            :disabled="!is_submitted"
+            @click.prevent="submit(false)"
+          >
+            Submit
+          </button>
+        </div>
+        <div class="text-right" v-else>
+          <button
+            type="button"
+            class="btn btn-sm btn-success"
+            style="background-color: #118e34 !important; border: none"
+            :disabled="!is_submitted"
+            @click.prevent="submit(true)"
+          >
+            Re Submit
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
 </template>
 
 <script>
 import VueElementLoading from "vue-element-loading";
 
 export default {
-	name: "AddStudentModal",
-	components: {
-		VueElementLoading,
-	},
-	props: {
-		selectedCertifications: {
-			type: Array,
-			required: true,
-			default: () => [],
-		},
-	},
-	data() {
-		return {
-			loading: false,
-			form: {
-				studentName: "",
-				gender: "",
-				dob: "",
-				selectedCertification: "",
-			},
-		};
-	},
-	methods: {
-		addStudent() {
-			// Validate form
-			if (!this.form.studentName || !this.form.gender || !this.form.dob) {
-				this.$bvToast.toast("Please fill in all fields", {
-					title: "Validation Error",
-					variant: "danger",
-					solid: true,
-				});
-				return;
-			}
+  name: "AddStudentModal",
+  components: {
+    VueElementLoading,
+  },
+  props: {
+    selectedCertifications: {
+      type: Array,
+      required: true,
+      default: () => [],
+    },
+  },
+  data() {
+    return {
+      loading: false,
+      form: {
+        student_type: "yes",
+      },
+      errors: {},
+      detail: {},
+      msg: "",
+      is_submitted: false,
+      detail2: {},
+      is_exist: false,
+      message2: "",
+    };
+  },
+  methods: {
+    handleSearch() {
+      axios
+        .post("/ogsq/training_center/client/check_existing_student", {
+          registration_number: this.form.reg_no,
+        })
+        .then((res) => {
+          this.detail = res.data.data;
+          this.is_submitted = true;
+        })
+        .catch((err) => {
+          if (err.response?.status == 422) {
+            this.errors = err.response?.data?.errors || {};
+            this.msg = "";
+          }
+          if (err.response?.status == 500) {
+            this.msg = err.response.data?.message || "An error occurred";
+            this.errors = {};
+          }
+        })
+        .finally(() => {});
+    },
+    submit(is_exist = false) {
+      this.errors = {};
 
-			this.loading = true;
+      let data = { ...this.form, ...this.detail };
 
-			// Emit event with student data
-			this.$emit("student-added", { ...this.form });
+      if (data.student_type === "yes") {
+        if (!data.reg_no) {
+          this.errors.reg_no = "Reg number cannot be empty";
+        }
+      } else {
+        if (!data.fname) {
+          this.errors.fname = "First Name cannot be empty";
+        }
+        if (!data.lname) {
+          this.errors.lname = "Last Name cannot be empty";
+        }
+        if (!data.mname) {
+          this.errors.mname = "Middle Name cannot be empty";
+        }
+        if (!data.email) {
+          this.errors.email = "Email cannot be empty";
+        }
+        if (!data.gender) {
+          this.errors.gender = "Gender is required";
+        }
+        if (!data.dob) {
+          this.errors.dob = "Date of Birth is required";
+        }
+      }
 
-			// Clear form
-			this.form.studentName = "";
-			this.form.gender = "";
-			this.form.dob = "";
-			this.form.selectedCertification = "";
+      if (!data.selectedCertification) {
+        this.errors.selectedCertification = "Select Qualification";
+      }
 
-			this.loading = false;
-		},
-	},
+      if (Object.keys(this.errors).length > 0) {
+        return;
+      }
+
+      if (is_exist == false) {
+        axios
+          .post(
+            "/ogsq/training_center/client/check_existing_student_with_mail",
+            {
+              email: this.form.email,
+            }
+          )
+          .then((res) => {
+            if (res.data.data) {
+              this.detail2 = res.data.data;
+              this.message2 = res.data.message;
+              this.is_exist = true;
+            } else {
+              this.detail2 = {};
+              this.message2 = "";
+              this.is_exist = false;
+              this.$emit("student-added", { ...this.form });
+
+              this.clearDetail();
+            }
+          })
+          .catch((err) => {})
+          .finally(() => {});
+      } else {
+        this.$emit("student-added", { ...this.form });
+
+        this.clearDetail();
+      }
+    },
+    clearDetail() {
+      this.detail = {};
+      this.msg = "";
+      this.errors = {};
+      this.form.lname = "";
+      this.form.mname = "";
+      this.form.email = "";
+      this.form.fname = "";
+      this.form.dob = "";
+      this.form.gender = "";
+      this.form.reg_no = "";
+      this.is_submitted = true;
+      if (this.form.student_type === "yes") {
+        this.is_submitted = false;
+      }
+    },
+  },
 };
 </script>
 
 <style scoped>
 .card-body {
-	padding: 20px;
+  padding: 20px;
 }
 
 .certification-title {
-	color: red;
-	font-weight: 500;
-	font-size: 16px;
+  color: red;
+  font-weight: 500;
+  font-size: 16px;
 }
 
 /* Style the ICT & RELATED readonly input */
 .form-control[readonly] {
-	background-color: #f0f8ff;
-	border: 1px solid #d1d3e2;
-	color: #6c757d;
-	font-weight: 500;
+  background-color: #f0f8ff;
+  border: 1px solid #d1d3e2;
+  color: #6c757d;
+  font-weight: 500;
 }
 
 /* Style form inputs */
 .form-control {
-	border: 1px solid #d1d3e2;
-	border-radius: 4px;
-	height: 40px;
-	font-size: 14px;
+  border: 1px solid #d1d3e2;
+  border-radius: 4px;
+  height: 40px;
+  font-size: 14px;
 }
 
 /* Calendar icon for DOB picker */
 .position-relative {
-	position: relative;
+  position: relative;
 }
 
 .calendar-icon {
-	position: absolute;
-	right: 10px;
-	top: 50%;
-	transform: translateY(-50%);
-	color: #6c757d;
-	font-size: 16px;
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6c757d;
+  font-size: 16px;
 }
 
 /* Submit button */
 .btn-success {
-	background-color: #118e34 !important;
-	border: none;
-	padding: 8px 20px;
-	font-size: 14px;
-	font-weight: 500;
-	text-transform: uppercase;
+  background-color: #118e34 !important;
+  border: none;
+  padding: 8px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: uppercase;
 }
 </style>
