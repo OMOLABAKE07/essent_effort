@@ -178,7 +178,7 @@
               <td>{{ bl?.cert_reg_no }}</td>
               <td>{{ bl?.user?.email }}</td>
               <td>{{ bl?.user?.sex }}</td>
-              <td>{{ batch_list?.user?.dob }}</td>
+              <td>{{ bl?.user?.dob }}</td>
             </tr>
           </tbody>
         </table>

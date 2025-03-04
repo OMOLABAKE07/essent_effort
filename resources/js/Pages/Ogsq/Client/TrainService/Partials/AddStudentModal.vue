@@ -10,22 +10,50 @@
         <div class="row">
           <div class="col-md-12 mb-2">
             <div class="form-group mb-3">
-              <select
-                class="form-control"
-                v-model="form.selectedCertification"
-                :disabled="selectedCertifications.length === 0"
-              >
-                <option value="" disabled>Select Certification</option>
-                <option
-                  v-for="cert in selectedCertifications"
-                  :key="cert.id"
-                  :value="cert.id"
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">Skill Area</span>
+                </div>
+                <select
+                  class="form-control"
+                  v-model="form.skill_area"
+                  :disabled="selectedSkillAreaFiltered.length === 0"
+                  @change="getSkillAreaQualification(form.skill_area)"
                 >
-                  {{ cert.qualification_name }}
-                </option>
-              </select>
-              <small class="text-danger" v-if="errors?.selectedCertification">
-                {{ errors.selectedCertification }}
+                  <option value="" disabled>Select Certification</option>
+                  <option
+                    v-for="cert in selectedSkillAreaFiltered"
+                    :key="cert.sector_id"
+                    :value="cert.sector_id"
+                  >
+                    {{ cert.skill_area_sector?.sector_name }}
+                  </option>
+                </select>
+              </div>
+              <small class="text-danger" v-if="errors?.skill_area">
+                {{ errors.skill_area }}
+              </small>
+            </div>
+          </div>
+          <div class="col-md-12 mb-2" v-if="form.skill_area">
+            <div class="form-group mb-3">
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">Skill Qualification</span>
+                </div>
+                <select class="form-control" v-model="form.skill_qualification">
+                  <option value="" disabled>Select Qualification</option>
+                  <option
+                    v-for="cert in skill_qualifications"
+                    :key="cert.id"
+                    :value="cert.id"
+                  >
+                    {{ cert.qualification_name }}
+                  </option>
+                </select>
+              </div>
+              <small class="text-danger" v-if="errors?.skill_qualification">
+                {{ errors.skill_qualification }}
               </small>
             </div>
           </div>
@@ -213,20 +241,18 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr v-for="student in detail" :key="student.id">
-                        <td>
-                          {{
-                            student.fname +
-                            " " +
-                            student.lname +
-                            " " +
-                            student.lname
-                          }}
-                        </td>
-                        <td>{{ student.email }}</td>
-                        <td>{{ student.sex }}</td>
-                        <td>{{ student.dob }}</td>
-                      </tr>
+                      <td>
+                        {{
+                          detail?.user?.fname +
+                          " " +
+                          detail?.user?.lname +
+                          " " +
+                          detail?.user?.lname
+                        }}
+                      </td>
+                      <td>{{ detail?.user?.email }}</td>
+                      <td>{{ detail?.user?.sex }}</td>
+                      <td>{{ detail?.user?.dob }}</td>
                     </tbody>
                   </table>
                 </div>
@@ -254,7 +280,13 @@
             :disabled="!is_submitted"
             @click.prevent="submit(true)"
           >
-            Re Submit
+            {{
+              form.reg_no && form.student_type == "yes"
+                ? "Create New Skill"
+                : form.student_type == "no" && is_exist
+                ? "Re Submit"
+                : "Submit"
+            }}
           </button>
         </div>
       </div>
@@ -271,7 +303,7 @@ export default {
     VueElementLoading,
   },
   props: {
-    selectedCertifications: {
+    selectedSkillAreaFiltered: {
       type: Array,
       required: true,
       default: () => [],
@@ -290,6 +322,7 @@ export default {
       detail2: {},
       is_exist: false,
       message2: "",
+      skill_qualifications: [],
     };
   },
   methods: {
@@ -301,6 +334,7 @@ export default {
         .then((res) => {
           this.detail = res.data.data;
           this.is_submitted = true;
+          this.is_exist = true;
         })
         .catch((err) => {
           if (err.response?.status == 422) {
@@ -317,7 +351,19 @@ export default {
     submit(is_exist = false) {
       this.errors = {};
 
-      let data = { ...this.form, ...this.detail };
+      let data = {
+        student_type: this.form.student_type,
+        fname: this.form.fname ?? this.detail?.user?.fname,
+        mname: this.form.mname ?? this.detail?.user?.mname,
+        lname: this.form.lname ?? this.detail?.user?.mname,
+        email: this.form.email ?? this.detail?.user?.email,
+        gender: this.form.gender ?? this.detail?.user?.sex,
+        skill_area: this.form.skill_area,
+        skill_qualification: this.form.skill_qualification,
+        dob: this.form.dob ?? this.detail?.user?.dob,
+        dob: this.form.dob ?? this.detail?.user?.dob,
+        reg_no: this.form.reg_no,
+      };
 
       if (data.student_type === "yes") {
         if (!data.reg_no) {
@@ -342,16 +388,24 @@ export default {
         if (!data.dob) {
           this.errors.dob = "Date of Birth is required";
         }
+        if (!data.skill_qualification) {
+          this.errors.skill_qualification = "Skill Qualification is required";
+        }
       }
 
-      if (!data.selectedCertification) {
-        this.errors.selectedCertification = "Select Qualification";
+      if (!data.skill_area) {
+        this.errors.skill_area = "Skill Area Reqiured";
       }
 
       if (Object.keys(this.errors).length > 0) {
         return;
       }
 
+      this.form.qualification = this.skill_qualifications.find(
+        (q) => q.id === data.skill_qualification
+      );
+
+      this.form = data;
       if (is_exist == false) {
         axios
           .post(
@@ -397,6 +451,33 @@ export default {
       if (this.form.student_type === "yes") {
         this.is_submitted = false;
       }
+    },
+    getSkillAreaQualification(skill_area_id) {
+      axios
+        .get(
+          this.route(
+            "ogsq.training_center.client.coordinator_organization_skill_area_qualification",
+            skill_area_id
+          )
+        )
+        .then((res) => {
+          //   return console.log(res.data, 938);
+
+          this.skill_qualifications = res.data.data;
+        })
+        .catch((err) => {
+          console.error(
+            "Error fetching qualifications:",
+            err.response?.data || err
+          );
+          toastr.error(
+            "Failed to load qualifications: " +
+              (err.response?.data?.message || "Unknown error")
+          );
+        })
+        .finally(() => {
+          this.loading = false;
+        });
     },
   },
 };

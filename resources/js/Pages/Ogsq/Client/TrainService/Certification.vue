@@ -134,7 +134,7 @@
                       <div class="col-md-12">
                         <div class="row">
                           <div
-                            v-if="qualifications.length === 0 && !loading"
+                            v-if="skill_areas.length === 0 && !loading"
                             class="col-md-12 mb-2"
                           >
                             <div class="alert alert-info">
@@ -142,8 +142,8 @@
                             </div>
                           </div>
                           <div
-                            v-for="(qualification, index) in qualifications"
-                            :key="qualification.id"
+                            v-for="(skill_area, index) in skill_areas"
+                            :key="skill_area.id"
                             class="col-md-6 mb-2 py-3"
                             :class="{ 'py-3': index % 2 === 0 }"
                           >
@@ -155,9 +155,10 @@
                                   type="checkbox"
                                   class="form-check-input custom-checkbox"
                                   :id="`check_${index}`"
-                                  :name="`qualification[${qualification.id}]`"
-                                  :value="qualification.qualification_name"
-                                  checked
+                                  :name="`sector[${skill_area.sector_id}]`"
+                                  :value="skill_area.sector_id"
+                                  v-model="selectedSkillArea"
+                                  @change="filterSelectedSkillAreas"
                                 />
                                 <label
                                   :for="`check_${index}`"
@@ -165,7 +166,7 @@
                                 >
                                   <h5 class="m-0">
                                     <strong>{{
-                                      qualification.qualification_name
+                                      skill_area.skill_area_sector?.sector_name
                                     }}</strong>
                                   </h5>
                                 </label>
@@ -275,10 +276,11 @@
                                       student.fname +
                                       " " +
                                       student.lname +
+                                      " " +
                                       student.mname
                                     }}
                                   </td>
-                                  <td>{{ student.qualification_name }}</td>
+                                  <td>{{ student.sector_name }}</td>
                                   <td>{{ student.gender }}</td>
                                   <td>{{ student.email }}</td>
                                   <td>{{ student.dob }}</td>
@@ -333,7 +335,7 @@
             size="lg"
           >
             <add-student-modal
-              :selected-certifications="selectedCertifications"
+              :selectedSkillAreaFiltered="selectedSkillAreaFiltered"
               @student-added="handleStudentAdded"
             />
           </b-modal>
@@ -571,13 +573,19 @@ export default {
       cardNumber: "",
       transactionId: "OGSQ-2025-001234",
       amountPaid: "₦20,000",
-      qualifications: [],
+      skill_areas: [],
       students: [],
       certificationName: "ICT & RELATED",
-      selectedCertifications: [],
+      selectedSkillArea: [],
+      selectedSkillAreaFiltered: [],
     };
   },
   methods: {
+    filterSelectedSkillAreas() {
+      this.selectedSkillAreaFiltered = this.skill_areas.filter((q) =>
+        this.selectedSkillArea.includes(q.sector_id)
+      );
+    },
     nextStep() {
       if (this.currentStep < 5) {
         if (this.currentStep === 3) {
@@ -646,24 +654,20 @@ export default {
       window.print();
     },
 
-    fetchCoordinatorQualifications() {
+    fetchCoordinatorSkillArea() {
       this.loading = true;
 
       axios
         .get(
           this.route(
-            "ogsq.training_center.client.fetch_coordinator_qualifications"
+            "ogsq.training_center.client.coordinator_organization_skill_area"
           )
         )
         .then((res) => {
           if (res.data.status) {
-            this.qualifications = res.data.data;
-            this.selectedCertifications = this.qualifications.map((q) => ({
-              qualification_name: q.qualification_name,
-              id: q.id,
-            }));
+            this.skill_areas = res.data.data;
 
-            if (this.qualifications.length === 0) {
+            if (this.skill_areas.length === 0) {
               toastr.info("No qualifications found for your organization.");
             }
           } else {
@@ -687,13 +691,13 @@ export default {
     handleStudentAdded(student) {
       const storageKey = "t32$pdvshs/#";
 
-      const selectedCert = this.selectedCertifications.find(
-        (cert) => cert.id === student.selectedCertification
+      const selectedCert = this.skill_areas.find(
+        (cert) => cert.skill_area_sector.id === student.skill_area
       );
 
       if (selectedCert) {
-        student.qualification_name = selectedCert.qualification_name;
-        student.qualification_id = selectedCert.id;
+        student.sector_name = selectedCert.skill_area_sector?.sector_name;
+        student.sector_id = selectedCert.skill_area_sector?.id;
       }
 
       let storedStudents = JSON.parse(localStorage.getItem(storageKey)) || [];
@@ -713,14 +717,14 @@ export default {
     },
   },
   created() {
-    if (this.currentStep === 2 && this.qualifications.length === 0) {
-      this.fetchCoordinatorQualifications();
+    if (this.currentStep === 2 && this.skill_areas.length === 0) {
+      this.fetchCoordinatorSkillArea();
     }
   },
   watch: {
     currentStep(newStep) {
-      if (newStep === 2 && this.qualifications.length === 0) {
-        this.fetchCoordinatorQualifications();
+      if (newStep === 2 && this.skill_areas.length === 0) {
+        this.fetchCoordinatorSkillArea();
       }
     },
   },

@@ -3179,14 +3179,15 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::prefix('client')->name('client.')->group(function () {
                 Route::get('/', [TrainingCenterController::class, 'clientIndex'])->name('clientIndex');
                 Route::get('/certificate', [TrainingCenterController::class, 'certificate'])->name('certificate');
-                Route::get('/coordinator-qualifications', [TrainingCenterController::class, 'fetch_coordinator_qualifications'])->name('fetch_coordinator_qualifications');
+                Route::get('/coordinator-qualifications', [TrainingCenterController::class, 'coordinator_organization_skill_area'])->name('coordinator_organization_skill_area');
+                Route::get('/skill_area_qualification/{skill_area_id}', [TrainingCenterController::class, 'coordinator_organization_skill_area_qualification'])->name('coordinator_organization_skill_area_qualification');
                 Route::post('/check_existing_student', [TrainingCenterController::class, 'check_existing_student'])->name('check_existing_student');
                 Route::post('/check_existing_student_with_mail', [TrainingCenterController::class, 'check_existing_student_with_mail'])->name('check_existing_student_with_mail');
                 Route::post('/register_student_for_cert', [TrainingCenterController::class, 'register_student_for_cert'])->name('register_student_for_cert');
                 Route::post('/fetch_student_cert_request_by_batch', [TrainingCenterController::class, 'fetch_student_cert_request_by_batch'])->name('fetch_student_cert_request_by_batch');
-                Route::post('/fetch_student_cert_request_by_qualification', [TrainingCenterController::class, 'fetch_student_cert_request_by_qualification'])->name('fetch_student_cert_request_by_qualification');
+                Route::post('/fetch_student_cert_request_by_skill_area', [TrainingCenterController::class, 'fetch_student_cert_request_by_skill_area'])->name('fetch_student_cert_request_by_skill_area');
                 Route::get('/get_batch_list/{batch_no}/{type}', [TrainingCenterController::class, 'get_batch_list'])->name('get_batch_list');
-                Route::get('/get_qualification_list/{qlf_id}/{type}', [TrainingCenterController::class, 'get_qualification_list'])->name('get_qualification_list');
+                Route::get('/get_qualification_list/{skill_area_id}/{type}', [TrainingCenterController::class, 'get_qualification_list'])->name('get_qualification_list');
                 Route::post('/analytic', [TrainingCenterController::class, 'analytic'])->name('analytic');
             });
         });

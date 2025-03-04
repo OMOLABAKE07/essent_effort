@@ -24,6 +24,10 @@ class OgsqStudentCerticationRegistration extends Model
 
     public function qualification()
     {
-        return $this->hasMany(SkillAreaQualification::class, 'id', 'qualification_id');
+        return $this->belongsTo(SkillAreaQualification::class, 'qualification_id', 'id');
+    }
+    public function skill_area()
+    {
+        return $this->belongsTo(SkillAreaSector::class, 'skill_area_id');
     }
 }

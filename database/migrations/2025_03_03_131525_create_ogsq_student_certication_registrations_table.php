@@ -18,11 +18,12 @@ class CreateOgsqStudentCerticationRegistrationsTable extends Migration
             $table->foreignId('organization_id')->references('id')->on('ogsq_training_center_organizations');
             $table->uuid('ogsq_student_id')->nullable();
             $table->foreign('ogsq_student_id')->references('id')->on('users');
-            $table->string('cert_reg_no')->unique()->nullable();
+            $table->string('cert_reg_no')->nullable();
+            // $table->string('cert_reg_no')->unique()->nullable();
             $table->string('batch_no')->nullable();
-            // $table->json('qualifications')->nullable();
             $table->foreignId('qualification_id')->references('id')->on('skill_area_qualifications');
-            $table->enum('status', ['pending', 'approved'])->default('pending');
+            $table->foreignId('skill_area_id')->references('id')->on('skill_area_sectors');
+            $table->enum('status', ['pending', 'approved', 'declined'])->default('pending');
             $table->timestamps();
         });
     }

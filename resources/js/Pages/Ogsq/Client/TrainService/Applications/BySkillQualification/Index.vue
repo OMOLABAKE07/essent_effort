@@ -41,14 +41,14 @@
                       >
                         <td>{{ index + 1 }}</td>
                         <td>
-                          {{ center?.qualification?.[0]?.qualification_name }}
+                          {{ center?.skill_area?.sector_name }}
                         </td>
                         <td>
                           <span
                             style="cursor: pointer"
                             class="text-primary"
                             @click="
-                              getBatchList(center?.qualification_id, 'all');
+                              getBatchList(center?.skill_area_id, 'all');
                               $bvModal.show('get_batch_list');
                             "
                           >
@@ -58,10 +58,7 @@
                         <td>
                           <span
                             @click="
-                              getBatchList(
-                                center?.qualification_id,
-                                'approved'
-                              );
+                              getBatchList(center?.skill_area_id, 'approved');
                               $bvModal.show('get_batch_list');
                             "
                             style="cursor: pointer"
@@ -73,7 +70,7 @@
                         <td style="cursor: pointer" class="text-primary">
                           <span
                             @click="
-                              getBatchList(center?.qualification_id, 'pending');
+                              getBatchList(center?.skill_area_id, 'pending');
                               $bvModal.show('get_batch_list');
                             "
                             style="cursor: pointer"
@@ -180,7 +177,7 @@
               <td>{{ bl?.cert_reg_no }}</td>
               <td>{{ bl?.user?.email }}</td>
               <td>{{ bl?.user?.sex }}</td>
-              <td>{{ batch_list?.user?.dob }}</td>
+              <td>{{ bl?.user?.dob }}</td>
             </tr>
           </tbody>
         </table>
@@ -308,7 +305,7 @@ export default {
       let uri = url
         ? url
         : this.route(
-            "ogsq.training_center.client.fetch_student_cert_request_by_qualification"
+            "ogsq.training_center.client.fetch_student_cert_request_by_skill_area"
           );
       axios
         .post(uri, { filters: this.filters })
@@ -320,20 +317,19 @@ export default {
           this.loading = false;
         });
     },
-    getBatchList(qlf_id, type) {
+    getBatchList(skill_area_id, type) {
       this.loading = true;
 
       axios
         .get(
           "/ogsq/training_center/client/get_qualification_list/" +
-            qlf_id +
+            skill_area_id +
             "/" +
             type
         )
         .then((res) => {
           this.loading = false;
           this.batch_list = res.data.data;
-          console.log(res.data, 34343);
         })
         .catch((err) => {
           this.loading = false;
