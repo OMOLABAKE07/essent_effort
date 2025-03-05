@@ -24,6 +24,7 @@ class CreateOgsqStudentCerticationRegistrationsTable extends Migration
             $table->foreignId('qualification_id')->references('id')->on('skill_area_qualifications');
             $table->foreignId('skill_area_id')->references('id')->on('skill_area_sectors');
             $table->enum('status', ['pending', 'approved', 'declined'])->default('pending');
+            $table->enum('is_generated', ['yes', 'no'])->default('no');
             $table->timestamps();
         });
     }

@@ -30,4 +30,9 @@ class OgsqStudentCerticationRegistration extends Model
     {
         return $this->belongsTo(SkillAreaSector::class, 'skill_area_id');
     }
+
+    public function organization()
+    {
+        return $this->belongsTo(OgsqTrainingCenterOrganization::class, 'organization_id', 'id');
+    }
 }

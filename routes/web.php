@@ -3190,6 +3190,17 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::get('/get_qualification_list/{skill_area_id}/{type}', [TrainingCenterController::class, 'get_qualification_list'])->name('get_qualification_list');
                 Route::post('/analytic', [TrainingCenterController::class, 'analytic'])->name('analytic');
             });
+
+            Route::prefix('admin')->name('admin.')->group(function () {
+                Route::prefix('certificate')->name('certificate.')->group(function () {
+                    Route::get('/', [TrainingCenterController::class, 'adminCertificateIndex'])->name('adminCertificateIndex');
+                    Route::post('/fetch_certificate_by_org', [TrainingCenterController::class, 'fetch_certificate_by_org'])->name('fetch_certificate_by_org');
+                    Route::post('/fetch_certificate_in_all_org_together', [TrainingCenterController::class, 'fetch_certificate_in_all_org_together'])->name('fetch_certificate_in_all_org_together');
+                    Route::post('/fetch_certificate_by_batch', [TrainingCenterController::class, 'fetch_certificate_by_batch'])->name('fetch_certificate_by_batch');
+                    Route::post('/treat_status', [TrainingCenterController::class, 'treat_status'])->name('treat_status');
+                    Route::post('/treat_all', [TrainingCenterController::class, 'treat_all'])->name('treat_all');
+                });
+            });
         });
     });
 });

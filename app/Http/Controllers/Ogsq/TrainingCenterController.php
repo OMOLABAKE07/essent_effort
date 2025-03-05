@@ -375,7 +375,6 @@ class TrainingCenterController extends Controller
     {
         return Inertia::render('Ogsq/Client/TrainService/Index');
     }
-
     public function certificate()
     {
         return Inertia::render('Ogsq/Client/TrainService/Certification');
@@ -768,6 +767,223 @@ class TrainingCenterController extends Controller
                 'message' => 'Analytics',
                 'data' => $data
             ], 200);
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+    }
+
+    public function adminCertificateIndex()
+    {
+        return Inertia::render('Ogsq/Admin/Certification/Index');
+    }
+
+
+
+
+    public function fetch_certificate_by_org(Request $request)
+    {
+        try {
+            $data = DB::table('ogsq_student_certication_registrations as r')
+                ->join('ogsq_training_center_organizations as o', 'r.organization_id', '=', 'o.id')
+                ->join('state_lgas as lga', 'lga.id', '=', 'o.lga_id')
+                ->select(
+                    'o.id as organization_id',
+                    'o.org_name as org_name',
+                    'r.status as batch_status',
+                    'lga.id as lga_id',
+                    'lga.lganame as lganame',
+                    DB::raw('COUNT(DISTINCT r.batch_no) as total_applications')
+                )
+                ->where('r.status', $request->filters['status'])
+                ->groupBy('o.id', 'o.org_name');
+
+            if ($request->has('filters')) {
+                if (!is_null($request->input('filters.lga'))) {
+                    $data->where(['o.lga_id' => $request->input('filters.lga')]);
+                }
+            }
+            $data = $data->paginate(20);
+
+            return response()->json(['data' => $data, 'message' => 'Record retrieved successfully', 'status' => true], 200);
+        } catch (\Throwable $th) {
+            return response()->json(['error' => $th->getMessage()], 500);
+        }
+    }
+
+    public function fetch_certificate_by_batch(Request $request)
+    {
+        try {
+            $organizationId = $request->input('organization_id');
+            $status = $request->filters['status'] ?? null;
+
+            $query = DB::table('ogsq_student_certication_registrations as r')
+                ->join('users as u', 'u.id', '=', 'r.ogsq_student_id')
+                ->leftJoin('skill_area_qualifications as q', 'q.id', '=', 'r.qualification_id')
+                ->leftJoin('skill_area_sectors as s', 's.id', '=', 'r.skill_area_id')
+                ->join('ogsq_training_center_organizations as o', 'r.organization_id', '=', 'o.id')
+                ->select(
+                    'r.batch_no',
+                    'r.status as batch_status',
+                    'u.fname',
+                    'u.lname',
+                    'u.mname',
+                    'r.cert_reg_no',
+                    'r.ogsq_student_id',
+                    'r.id as reg_id',
+                    'u.sex',
+                    'u.email',
+                    'u.dob',
+                    'q.qualification_name as qualification_name',
+                    's.sector_name as sector_name',
+                    'o.id as organization_id'
+
+                )
+                ->where('r.organization_id', $organizationId);
+
+            if ($status) {
+                $query->where('r.status', $status);
+            }
+
+            $records = $query->get();
+
+            $grouped = $records->groupBy('batch_no');
+
+            $formattedData = [];
+
+            foreach ($grouped as $batchNo => $students) {
+                $formattedData[] = [
+                    'batch_no' => $batchNo,
+                    'total_in_batch' => $students->count(),
+                    'organization_id' => $organizationId,
+                    'students' => $students->map(function ($student) {
+                        return [
+                            'full_name' => $student->fname . ' ' . $student->lname . ' ' . $student->mname,
+                            'ogsq_number' => $student->cert_reg_no,
+                            'gender' => $student->sex,
+                            'email' => $student->email,
+                            'ogsq_student_id' => $student->ogsq_student_id,
+                            'reg_id' => $student->reg_id,
+                            'batch_status' => $student->batch_status,
+                            'batch_no' => $student->batch_no,
+                            'dob' => $student->dob,
+                            'qualification' => $student->qualification_name ?? 'N/A',
+                            'sector_name' => $student->sector_name ?? 'N/A',
+                            'organization_id' => $student->organization_id
+                        ];
+                    })->values()->toArray(),
+                ];
+            }
+
+            return response()->json(['data' => $formattedData, 'message' => 'Record retrieved successfully'], 200);
+        } catch (\Throwable $th) {
+            return response()->json(['error' => $th->getMessage()], 500);
+        }
+    }
+
+    public function fetch_certificate_in_all_org_together(Request $request)
+    {
+        try {
+            $data = DB::table('ogsq_student_certication_registrations as r')
+                ->join('users as u', 'u.id', '=', 'r.ogsq_student_id')
+                ->join('ogsq_training_center_organizations as o', 'r.organization_id', '=', 'o.id')
+                ->join('state_lgas as lga', 'lga.id', '=', 'o.lga_id')
+                ->leftJoin('skill_area_qualifications as q', 'q.id', '=', 'r.qualification_id')
+                ->leftJoin('skill_area_sectors as s', 's.id', '=', 'r.skill_area_id')
+                ->select(
+                    'o.id as organization_id',
+                    'o.org_name as org_name',
+                    'r.status as batch_status',
+                    'lga.id as lga_id',
+                    'lga.lganame as lganame',
+                    'r.batch_no',
+                    'r.created_at as date_applied',
+                    'u.fname',
+                    'u.lname',
+                    'u.mname',
+                    'r.cert_reg_no',
+                    'u.sex',
+                    'u.email',
+                    'u.dob',
+                    'q.qualification_name as qualification_name',
+                    's.sector_name as sector_name'
+                )
+                ->where('r.status', $request->filters['status']);
+
+            if ($request->has('filters')) {
+                if (!is_null($request->input('filters.lga'))) {
+                    $data->where(['o.lga_id' => $request->input('filters.lga')]);
+                }
+
+                if (!is_null($request->input('filters.skill_area'))) {
+                    $data->where(['r.skill_area_id' => $request->input('filters.skill_area')]);
+                }
+
+                if (!is_null($request->input('filters.qualification_id'))) {
+                    $data->where(['r.qualification_id' => $request->input('filters.qualification_id')]);
+                }
+            }
+            $data = $data->paginate(20);
+
+            return response()->json(['data' => $data, 'message' => 'Record retrieved successfully', 'status' => true], 200);
+        } catch (\Throwable $th) {
+            return response()->json(['error' => $th->getMessage()], 500);
+        }
+    }
+
+    public function treat_status(Request $request)
+    {
+        try {
+            $ogsq_student_id = $request->data['ogsq_student_id'];
+            $batch_no = $request->data['batch_no'];
+            $organization_id = $request->data['organization_id'];
+            $batch_status = $request->data['batch_status'];
+            $reg_id = $request->data['reg_id'];
+
+            $data_check = OgsqStudentCerticationRegistration::where(
+                [
+                    'ogsq_student_id' => $ogsq_student_id,
+                    'batch_no' => $batch_no,
+                    'organization_id' => $organization_id,
+                    'id' => $reg_id
+                ]
+            )->first();
+            if (is_null($data_check)) {
+                return response()->json(['message' => 'No data found', 'error' => true], 500);
+            }
+
+            $data_check->update([
+                'status' => $batch_status
+            ]);
+            return response()->json(['message' => 'Treated Successfully', 'status' => true], 200);
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+    }
+
+    public function treat_all(Request $request)
+    {
+
+
+        try {
+            $batch_no = $request->data['batch'];
+            $organization_id = $request->data['organization_id'];
+            $batch_status = $request->data['status'];
+
+
+            $data_check = OgsqStudentCerticationRegistration::where(
+                [
+                    'batch_no' => $batch_no,
+                    'organization_id' => $organization_id,
+                ]
+            )->first();
+            if (is_null($data_check)) {
+                return response()->json(['message' => 'No data found', 'error' => true], 500);
+            }
+
+            $data_check->update([
+                'status' => $batch_status
+            ]);
+            return response()->json(['message' => 'Treated Successfully', 'status' => true], 200);
         } catch (\Throwable $th) {
             return $th->getMessage();
         }
