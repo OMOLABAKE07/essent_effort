@@ -15,9 +15,9 @@ class CreateOgsqTrainingCenterOrganizationStaffTable extends Migration
     {
         Schema::create('ogsq_training_center_organization_staff', function (Blueprint $table) {
             $table->id();
-            $table->uuid('staff_id');
-            $table->foreign('staff_id')->references('id')->on('users');
-            $table->foreignId('organization_id')->references('id')->on('training_center_organizations');
+            $table->uuid('user_id');
+            $table->foreign('user_id')->references('id')->on('users');
+            $table->foreignId('organization_id')->references('id')->on('ogsq_training_center_organizations');
             $table->string('position');
             $table->string('employment_type');
             $table->string('qualification');

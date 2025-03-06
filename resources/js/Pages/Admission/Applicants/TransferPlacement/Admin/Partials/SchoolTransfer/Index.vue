@@ -648,9 +648,11 @@
                                     type="button"
                                     tabindex="0"
                                     class="dropdown-item"
-                                    v-if="has_permission(
-                                      'core.admission.transfer_placement.admin.treat'
-                                    )"
+                                    v-if="
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.treat'
+                                      )
+                                    "
                                     @click="
                                       $bvModal.show('view_result');
                                       current = ap;
@@ -667,9 +669,10 @@
                                     v-if="
                                       admin_status &&
                                       ap.status == 'pending' &&
-  has_permission(
-    'core.admission.transfer_placement.admin.treat'
-  )"
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.treat'
+                                      )
+                                    "
                                     @click="
                                       $bvModal.show('add-to-school');
                                       current = ap;
@@ -684,9 +687,12 @@
                                     tabindex="0"
                                     class="dropdown-item"
                                     v-if="
-  admin_status && ap.status == 'approved' && has_permission(
-    'core.admission.transfer_placement.admin.treat'
-  )"
+                                      admin_status &&
+                                      ap.status == 'approved' &&
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.treat'
+                                      )
+                                    "
                                     @click="
                                       $bvModal.show('add-to-school');
                                       current = ap;
@@ -698,9 +704,9 @@
 
                                   <button
                                     v-if="
-  has_permission(
-    'core.admission.transfer_placement.admin.treat'
-  ) &&
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.login_as'
+                                      ) &&
                                       has_permission(
                                         'core.users.students.login_as'
                                       )
@@ -722,9 +728,9 @@
                                       ap.applicants &&
                                       ap.applicants.form_submit_status ==
                                         'completed' &&
-  has_permission(
-    'core.admission.transfer_placement.admin.treat'
-  ) &&
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.edit_form'
+                                      ) &&
                                       filters.school_category == 'public'
                                     "
                                     class="dropdown-item"
@@ -741,9 +747,9 @@
                                       ap.applicants &&
                                       ap.applicants.form_submit_status ==
                                         'completed' &&
-  has_permission(
-    'core.admission.transfer_placement.admin.treat'
-  ) &&
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.edit_form'
+                                      ) &&
                                       filters.school_category == 'private'
                                     "
                                     class="dropdown-item"
@@ -759,9 +765,10 @@
                                   <button
                                     v-if="
                                       admin_status &&
-  has_permission(
-    'core.admission.transfer_placement.admin.treat'
-  )"
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.treat'
+                                      )
+                                    "
                                     type="button"
                                     tabindex="0"
                                     class="dropdown-item"
@@ -775,10 +782,13 @@
                                     tabindex="0"
                                     class="dropdown-item"
                                     v-if="
-                                      (admin_status && ap.status === 'pending' || ap.status === 'declined') &&
+                                      ((admin_status &&
+                                        ap.status === 'pending') ||
+                                        ap.status === 'declined') &&
                                       has_permission(
                                         'core.admission.transfer_placement.admin.treat'
-                                      )"
+                                      )
+                                    "
                                     @click="changeStatus(ap.id, 'declined')"
                                   >
                                     <i class="dropdown-icon lnr-inbox"></i>
@@ -830,10 +840,14 @@
                                     type="button"
                                     v-if="
                                       !ap.registration &&
-                                      usertypeId !== 3 && $page.props.auth.user.user_type_id !== 3 &&
-  ap.school.school_category != 'private' && has_permission(
-    'core.admission.transfer_placement.admin.treat'
-  )"
+                                      usertypeId !== 3 &&
+                                      $page.props.auth.user.user_type_id !==
+                                        3 &&
+                                      ap.school.school_category != 'private' &&
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.change_admission'
+                                      )
+                                    "
                                     tabindex="0"
                                     class="dropdown-item"
                                     @click="
@@ -1121,9 +1135,9 @@
 
                                   <button
                                     v-if="
-                                    $page.props.auth.user.user_type_id == 1 &&
-                                    $page.props.auth.user.ministry_staff
-                                      .staff_type != 'zonal' &&
+                                      $page.props.auth.user.user_type_id == 1 &&
+                                      $page.props.auth.user.ministry_staff
+                                        .staff_type != 'zonal' &&
                                       has_permission(
                                         'core.users.students.login_as'
                                       )

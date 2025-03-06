@@ -1,11 +1,11 @@
 <template>
 	<footer class="footer mt-auto py-4">
-		<div class="container p-2">
-			<div class="row align-items-center">
+		<div class="container-fluid">
+			<div class="row align-items-center mx-auto">
 				<!-- Logo and Description -->
 				<div class="col-md-8">
 					<div class="d-flex align-items-center mb-3">
-						<img src="/assets/images/ogsqimages/ogsq_logo.png" alt="GSQ Logo" width="20" class="me-3">
+						<img src="/assets/images/ogsqimages/ogsq_logo.png" alt="GSQ Logo" class="me-3 footer-img">
 						<div class="mt-2">
 							<h5 class="mb-1 text-dark">Ogun State Skills Qualification</h5>
 							<p class="mb-0 text-dark">Equipping you with Skills for the Future</p>
@@ -14,18 +14,19 @@
 				</div>
 
 				<!-- Address and Contact -->
-				<div class="col-md-4 text-md-end text-center">
+				<div class="col-md-4 text-md-end text-left">
 					<div class="address-block">
 						<h5 class="fw-bold">Address</h5>
 						<p class="mb-1 fw-bold">Ministry of Education, Science and Technology,</p>
 						<p class="mb-2 fw-bold">Governor's Office, Oke Mosan, Abeokuta.</p>
-						<a class="text-success text-decoration-none">moest@ogunstate.gov.ng</a>
+						<a class="text-success text-decoration-none">
+							moest@ogunstate.gov.ng
+						</a>
 					</div>
-					<div
-						class="powered-by mt-3 d-flex align-items-center justify-content-md-end justify-content-center">
-						<span class="me-2 fw-bold text-dark" style="font-weight: 500;">Powered by</span>
-						<img src="/assets/images/ogsqimages/Ogun_1.png" alt="GSERA Logo" height="50" width="40">
-						<h1 class="fw-bold sera">GSERA</h1>
+					<div class="powered-by mt-3 d-flex align-items-center text-left">
+						<span class="fw-bold text-dark mr-2" style="font-weight: 500;">Powered by</span>
+						<!-- <img src="/assets/images/ogsqimages/Ogun_1.png" alt="GSERA Logo" height="40"> -->
+						<h1 class="ms-1 fw-bold sera">OGSERA</h1>
 					</div>
 				</div>
 			</div>
@@ -35,7 +36,7 @@
 
 <script>
 export default {
-	name: 'Footer'
+    name: 'Footer'
 }
 </script>
 
@@ -46,12 +47,13 @@ export default {
 
 .container {
 	height: 250px;
-	width: 90%;
-	margin: 0 auto;
+	width: 100%;
+	/* margin: 0 auto; */
+
 }
 
 .sera {
-	font-size: 50px;
+	font-size: 30px;
 	font-weight: 600;
 }
 
@@ -73,13 +75,17 @@ export default {
 	font-size: 18px;
 }
 
+.footer-img{
+	width: 200px !important;
+}
+
 @media (max-width: 767px) {
 	.footer {
 		padding: 20px 0 !important;
 	}
 
 	.container {
-		height: auto;
+		height: 400px;
 		width: 95%;
 		padding: 0 15px !important;
 	}
@@ -89,6 +95,7 @@ export default {
 		text-align: center;
 	}
 
+	/* Logo and Description Section */
 	.col-md-8 {
 		margin-bottom: 20px;
 	}
@@ -107,6 +114,7 @@ export default {
 		font-size: 0.875rem;
 	}
 
+	/* Address and Contact Section */
 	.col-md-4 {
 		text-align: center;
 	}
@@ -125,6 +133,7 @@ export default {
 		margin: 0 auto;
 		font-size: 0.875rem;
 		width: 60%;
+
 	}
 
 	.powered-by img {

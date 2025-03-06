@@ -600,7 +600,7 @@ class AdmissionController extends Controller
 
             ->where('admissions.status', 'active')
             // ->where('admissions.apply_status', 'active')
-            ->select('sessions.*', 'admissions.*')
+            ->select('sessions.*', 'admissions.*', 'admissions.id as id')
             ->groupBy('admissions.id')
             ->get();
         return  $admission;
@@ -611,7 +611,7 @@ class AdmissionController extends Controller
         $admission = Admission::join('sessions', 'sessions.id', 'admissions.session_id')
             ->join('apptypes', 'apptypes.id', 'admissions.apptype_id')
             ->where('apptypes.apptype_name', 'BECE')
-            ->select('sessions.*', 'admissions.*')
+            ->select('sessions.*', 'admissions.*', 'admissions.id as id')
             ->groupBy('admissions.id')
             ->orderBy('sessions.id', 'DESC')
             ->orderBy('admissions.status', 'asc')

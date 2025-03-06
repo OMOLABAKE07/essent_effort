@@ -90,11 +90,11 @@
 
           <div>
             <h2 class="info-title mb-2">Organization Coordinator</h2>
-            <div class="alert alert-info">
-              <i class="bi bi-info-circle-fill me-2"></i>
+            <div class="alert alert-info d-flex">
+              <i class="bi bi-info-circle-fill mr-2"></i>
               <h6 class="mb-0">
                 This account will be use to login to your organization and
-                default password: 12345678
+                default password: is your lastname
               </h6>
             </div>
 
@@ -257,6 +257,19 @@ export default {
   mounted() {
     window.scrollTo(0, 0);
     this.getAllLga();
+    const savedFormData = localStorage.getItem("t$pdvshs/#");
+
+    if (savedFormData) {
+      this.formData = JSON.parse(savedFormData);
+    }
+  },
+  watch: {
+    formData: {
+      deep: true,
+      handler(newVal) {
+        localStorage.setItem("t$pdvshs/#", JSON.stringify(newVal));
+      },
+    },
   },
 
   methods: {
@@ -265,7 +278,7 @@ export default {
     },
     getAllLga() {
       axios
-        .get("/api/state/lgas")
+        .get("/api/state/lgas2")
         .then((res) => {
           this.lgas = res.data;
         })
@@ -426,7 +439,13 @@ export default {
       }
 
       if (Object.keys(this.errors).length === 0) {
-        this.$emit("step-completed", this.formData);
+        // this.$emit("step-completed", this.formData);
+        const storageKey = "t$pdvshs/#";
+
+        if (!localStorage.getItem(storageKey)) {
+          localStorage.setItem(storageKey, JSON.stringify(this.formData));
+        }
+
         this.$inertia.visit(route("organization_details"));
       }
     },
@@ -550,6 +569,10 @@ export default {
 .arrow-icon {
   width: 20px;
   height: 20px;
+}
+
+h6 {
+  font-size: 15px;
 }
 
 @media (max-width: 992px) {

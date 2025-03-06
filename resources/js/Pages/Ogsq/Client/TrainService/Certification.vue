@@ -1,0 +1,859 @@
+<template>
+	<div>
+		<div class="row">
+			<div class="col-md-12 mb-3">
+				<div class="step-progress">
+					<div class="steps">
+						<div class="step" :class="{ active: currentStep >= 1 }">
+							<span class="step-number">1</span>
+							<span class="step-title">Instructions</span>
+						</div>
+						<div class="step" :class="{ active: currentStep >= 2 }">
+							<span class="step-number">2</span>
+							<span class="step-title">select trade sectors </span>
+						</div>
+						<div class="step" :class="{ active: currentStep >= 3 }">
+							<span class="step-number">3</span>
+							<span class="step-title">student registration </span>
+						</div>
+						<div class="step" :class="{ active: currentStep >= 4 }">
+							<span class="step-number">4</span>
+							<span class="step-title">payment </span>
+						</div>
+						<div class="step" :class="{ active: currentStep >= 5 }">
+							<span class="step-number">5</span>
+							<span class="step-title">Receipt </span>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-12 mb-3">
+				<div v-if="currentStep === 1">
+					<div class="row">
+						<div class="col-md-12">
+							<div class="card">
+								<div class="card-header" style="
+                    background: #f3f2e5 !important;
+                    text-transform: none !important;
+                  ">
+									<div class="d-flex align-items-center px-md-5 px-2">
+										<div class="me-2">
+											<i class="fa fa-question step-number" aria-hidden="true"></i>
+										</div>
+										<div class="d-flex flex-column gap-1 ps-2 ml-md-2 ml-1">
+											<h4 class="m-0"><b> Application Instructions </b></h4>
+											<small class="text-sm" style="color: #777777">Read the Instructions
+												Carefully before Applying</small>
+										</div>
+									</div>
+								</div>
+
+								<div class="card-body">
+									<div class="row">
+										<div class="col-md-12">
+											<div class="p-md-4 p-md-2 p-1">
+												<h5>
+													<strong>
+														Please read the following instructions carefully
+														before proceeding with your certification
+														application
+													</strong>
+												</h5>
+												<ul class="mt-4 mb-3">
+													<li class="mb-2">
+														Ensure all student information is accurate and
+														matches their official documents
+													</li>
+													<li class="mb-2">
+														You can apply for multiple trade sectors in a single
+														application
+													</li>
+													<li class="mb-2">
+														Payment must be completed before the certification
+														request can be processed
+													</li>
+													<li>Keep your receipt for future reference</li>
+												</ul>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="card-footer">
+									<button @click="nextStep" class="btn btn-success"
+										style="background: #118e34 !important">
+										Apply NOW <i class="fa fa-arrow-right ml-2"></i>
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div v-if="currentStep === 2">
+					<div class="row">
+						<div class="col-md-12">
+							<div class="card">
+								<div class="card-header" style="
+                    background-color: #fff5f5 !important;
+                    text-transform: none !important;
+                  ">
+									<div class="d-flex align-items-center px-md-5 px-md-2">
+										<!-- <div class="me-2">
+                      <i
+                        class="fa fa-question step-number"
+                        aria-hidden="true"
+                      ></i>
+                    </div> -->
+										<div class="d-flex flex-column gap-1 ps-2 ml-2">
+											<h4 class="m-0"><b> Select Trade Sectors </b></h4>
+										</div>
+									</div>
+								</div>
+
+								<div class="card-body">
+									<vue-element-loading :active="loading" spinner="bar-fade-scale"
+										color="var(--primary)" />
+									<div class="px-md-5 px-3 py-4">
+										<div class="row">
+											<div class="col-md-12">
+												<div class="row">
+													<div v-if="qualifications.length === 0 && !loading"
+														class="col-md-12">
+														<p>No qualifications available.</p>
+													</div>
+													<div v-for="(qualification, index) in qualifications"
+														:key="qualification.id" class="col-md-6 mb-2 py-3"
+														:class="{ 'py-3': index % 2 === 0 }">
+														<div class="form-check">
+															<div
+																class="custom-border d-flex align-items-center py-3 px-5">
+																<input type="checkbox"
+																	class="form-check-input custom-checkbox"
+																	:id="`check_${index}`"
+																	:name="`qualification[${qualification.id}]`"
+																	:value="qualification.qualification_name" checked />
+																<label :for="`check_${index}`"
+																	class="form-check-label ml-4">
+																	<h5 class="m-0">
+																		<strong>{{ qualification.qualification_name
+																			}}</strong>
+																	</h5>
+																</label>
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="card-footer">
+									<div class="mt-3 d-flex justify-content-between w-100 align-items-center">
+										<div>
+											<button @click="previousStep" class="btn btn-outline-success">
+												<i class="fa fa-arrow-left mr-2"></i>
+												Back
+											</button>
+										</div>
+										<div>
+											<button @click="nextStep" class="btn btn-success mr-auto float-right"
+												style="background: #118e34 !important">
+												Continue <i class="fa fa-arrow-right ml-2"></i>
+											</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div v-if="currentStep === 3">
+					<div class="row">
+						<div class="col-md-12">
+							<div class="card">
+								<div class="card-header" style="text-transform: none !important">
+									<div class="d-flex align-items-center px-md-5 px-md-2">
+										<!-- <div class="me-2">
+                      <i
+                        class="fa fa-question step-number"
+                        aria-hidden="true"
+                      ></i>
+                    </div> -->
+										<div class="d-flex flex-column gap-1 ps-2 ml-2">
+											<h4 class="m-0"><b> Student Registration</b></h4>
+										</div>
+									</div>
+								</div>
+
+								<div class="card-body">
+									<div class="px-md-5 px-3">
+										<div class="row">
+											<div class="col-md-12 mb-2">
+												<div
+													class="btn-actions-pane-right text-capitalize actions-icon-btn float-right py-3">
+													<button class="btn btn-success"
+														@click="$bvModal.show('create-skill_qua')"
+														style="background-color: #118e34 !important">
+														<i class="pe-7s-plus mr-2"></i>
+														Add Student
+													</button>
+												</div>
+											</div>
+											<div class="col-md-12">
+												<div style="background-color: #f7f7f7; border-radius: 4px"
+													class="p-3 border">
+													<div class="table-responsive">
+														<table id="studentTable"
+															class="table table-striped table-bordered">
+															<thead>
+																<tr>
+																	<th>Full Name</th>
+																	<th>Gender</th>
+																	<th>D.O.B</th>
+																	<th>Action</th>
+																</tr>
+															</thead>
+															<tbody>
+																<tr v-for="(student, index) in students" :key="index">
+																	<td>{{ student.studentName }}</td>
+																	<td>{{ student.gender }}</td>
+																	<td>{{ student.dob }}</td>
+																	<td>
+																		<button class="btn btn-sm btn-danger"
+																			@click="deleteStudent(index)">
+																			Delete <i class="fa fa-trash ml-2"></i>
+																		</button>
+																	</td>
+																</tr>
+															</tbody>
+														</table>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="card-footer">
+									<div class="mt-3 d-flex justify-content-between w-100 align-items-center">
+										<div>
+											<button @click="previousStep" class="btn btn-outline-success">
+												<i class="fa fa-arrow-left mr-2"></i>
+												Back
+											</button>
+										</div>
+										<div>
+											<button @click="nextStep" class="btn btn-success mr-auto float-right"
+												style="background: #118e34 !important">
+												Continue <i class="fa fa-arrow-right ml-2"></i>
+											</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<b-modal id="create-skill_qua" title="Add New Student" hide-footer>
+						<add-student-modal :selected-certifications="selectedCertifications"
+							@student-added="handleStudentAdded" />
+					</b-modal>
+				</div>
+			</div>
+			<div v-if="currentStep === 4">
+				<div class="row">
+					<div class="col-md-12">
+						<div class="card">
+							<div class="card-header" style="text-transform: none !important">
+								<div class="d-flex align-items-center px-md-5 px-md-2">
+									<!-- <div class="me-2">
+											<i
+												class="fa fa-question step-number"
+												aria-hidden="true"
+											></i>
+										</div> -->
+									<div class="d-flex flex-column gap-1 ps-2 ml-2">
+										<h4 class="m-0"><b>Payment Details</b></h4>
+									</div>
+								</div>
+							</div>
+
+							<div class="card-body">
+								<div class="px-md-5 px-3">
+									<div class="row">
+										<div class="col-md-12">
+											<div style="background-color: #f7f7f7; border-radius: 4px"
+												class="p-3 border">
+												<h3 class="text-dark text-sm summary">Summary</h3>
+												<div class="mt-2">
+													<div class="d-flex justify-content-between align-items-center">
+														<div>
+															<p class="text-dark text-sm detail-label">ICT & Related
+															</p>
+															<p class="text-dark text-sm detail-label">Learning &
+																Development</p>
+															<p class="text-dark text-sm detail-label">Hospitality
+															</p>
+														</div>
+														<div class="amounts ml-auto text-right">
+															<p class="text-dark text-sm detail-value">₦10,000 x 2
+																students</p>
+															<p class="text-dark text-sm detail-value">₦5,000 x 2
+																students</p>
+															<p class="text-dark text-sm detail-value">₦5,000 x 2
+																students</p>
+														</div>
+													</div>
+													<hr>
+													<div class="d-flex justify-content-between align-items-center">
+														<div class="total">
+															<h6 class="text-dark text-sm summary">Total Amount</h6>
+														</div>
+														<div class="amount-total ml-auto text-right">
+															<h6 class="text-dark text-sm summary">₦20,000</h6>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="transaction-details px-3 mt-3">
+									<div class="card-details">
+										<h5>
+											<input class="card-det" type="text" v-model="cardNumber"
+												placeholder="Card Number" maxlength="16">
+										</h5>
+									</div>
+									<hr>
+									<div class="card-expiry-date d-flex">
+										<div class="card-no mr-2">
+											<h5>Expiry Date</h5>
+											<input class="card-det" type="text" v-model="expiryDate" placeholder="MM/YY"
+												maxlength="5" @input="formatExpiryDate">
+										</div>
+										<div class="card-cvv ml-auto">
+											<h5>CVV</h5>
+											<input class="card-det" type="text" v-model="cvv" placeholder="CVV"
+												maxlength="3">
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="card-footer">
+								<div class="mt-3 d-flex justify-content-between w-100 align-items-center">
+									<div>
+										<button @click="previousStep" class="btn btn-outline-success">
+											<i class="fa fa-arrow-left mr-2"></i>
+											Back
+										</button>
+									</div>
+									<div>
+										<button @click="nextStep" class="btn btn-success mr-auto float-right"
+											style="background: #118e34 !important">
+											Make Payment <i class="fa fa-arrow-right ml-2"></i>
+										</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div v-if="currentStep === 5">
+				<div class="card">
+					<div class="payment-success-container">
+						<div class="success-content">
+							<div class="success-icon">
+								<i class="fa fa-print" style="color: #28a745; font-size: 48px;"></i>
+							</div>
+							<h1 class="success-title">Payment Successful!</h1>
+							<p class="success-message">
+								Your certification application has been submitted successfully.
+							</p>
+							<div class="transaction-details">
+								<div class="detail-row">
+									<span class="detail-label">Transaction ID:</span>
+									<span class="detail-value">{{ transactionId }}</span>
+								</div>
+								<div class="detail-row">
+									<span class="detail-label">Amount Paid:</span>
+									<span class="detail-value">{{ amountPaid }}</span>
+								</div>
+							</div>
+							<button class="print-receipt-btn" @click="printReceipt">
+								<i class="fa fa-print"></i> Print Receipt
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</template>
+<script>
+
+import Main from "@/Layout/Wrappers/baseLayout";
+import PageTitle from "@/Layout/Components/PageTitle";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import Pagination from "@/Layout/Components/Pagination";
+import AddStudentModal from "./Partials/AddStudentModal.vue";
+
+import toastr from "toastr";
+
+import VueElementLoading from "vue-element-loading";
+import {
+	faTrashAlt,
+	faCheck,
+	faCalendarAlt,
+	faAngleDown,
+	faAngleUp,
+	faTh,
+	faQrcode,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+
+library.add(
+	faTrashAlt,
+	faCheck,
+	faAngleDown,
+	faAngleUp,
+	faTh,
+	faCalendarAlt,
+	faQrcode
+);
+
+export default {
+	components: {
+		PageTitle,
+		Pagination,
+		"font-awesome-icon": FontAwesomeIcon,
+		VueElementLoading,
+		AddStudentModal
+	},
+	data() {
+		return {
+			heading: "Skills Qualification",
+			subheading: "Skills Qualification Overview",
+			icon: "pe-7s-user icon-gradient bg-tempting-azure",
+			current_users: null,
+			trainCenter: { data: [] },
+			current: {},
+			loading: false,
+			trainCenterAnalytic: {},
+			currentPg: false,
+			currentStep: 1,
+			filters: {
+				status: "approve",
+			},
+			selectedFile: false,
+			expiryDate: '',
+			cvv: '',
+			cardNumber: '',
+			transactionId: 'OGSQ-2025-001234',
+			amountPaid: '₦20,000',
+			qualifications: [],
+			students: [],
+			certificationName: "ICT & RELATED",
+			selectedCertifications: [],
+		};
+	},
+	methods: {
+		withDraw(d) {
+			this.$swal({
+				icon: "info",
+				title: "You Are About To Withdraw This Application",
+				text: "Are you sure you want to perform this operation?",
+				showCancelButton: true,
+				confirmButtonText: "Yes Withdraw!",
+				cancelButtonText: "No, Exit!",
+				cancelButtonColor: "#d92550",
+				showCloseButton: true,
+			}).then((result) => {
+				if (result.value) {
+					let data = {
+						process_status: "withdrawn",
+						id: d.id,
+					};
+					this.loading = true;
+					axios
+						.put("/ogsq/training_center/process-application/" + data.id, data)
+						.then((res) => {
+							this.loading = false;
+							toastr.success("Application Withdrawn successfully.");
+							eventBus.$emit("reload");
+
+							this.getPaginateTrainCenter(this.filters);
+						})
+						.catch((err) => {
+							this.loading = false;
+							this.errors = err.response?.data?.errors || {};
+						})
+						.finally(() => { });
+				} else {
+					this.$swal("Cancelled", "Operation Cancelled", "info");
+				}
+			});
+		},
+		getPaginateTrainCenter(filters = null, url = false) {
+			this.loading = true;
+			let uri = url
+				? url
+				: this.route("ogsq.training_center.fetch_train_center");
+			axios
+				.post(uri, { filters: this.filters })
+				.then((res) => {
+					this.trainCenter = res.data.data;
+					this.getAnalytics();
+				})
+				.catch((err) => { })
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+		setCurrent(data) {
+			this.current = data;
+		},
+		getAnalytics(filters = null) {
+			axios
+				.post(this.route("ogsq.skill_area.skill_analytic"), {
+					filters: filters,
+				})
+				.then((res) => {
+					this.trainCenterAnalytic = res.data.data;
+				})
+				.catch((err) => { })
+				.finally(() => {
+					this.loading = false;
+					this.analytics_loading = false;
+				});
+		},
+		getNextPage(k) {
+			this.getPaginateTrainCenter(this.filters, k);
+			this.currentPg = k;
+		},
+		nextStep() {
+			if (this.currentStep < 5) {
+				this.currentStep++;
+			}
+		},
+		previousStep() {
+			if (this.currentStep > 1) {
+				this.currentStep--;
+			}
+		},
+		formatExpiryDate() {
+			let value = this.expiryDate.replace(/\D/g, '').slice(0, 4);
+			if (value.length > 2) {
+				value = value.slice(0, 2) + '/' + value.slice(2);
+			}
+			this.expiryDate = value;
+		},
+		printReceipt() {
+			window.print();
+		},
+
+		fetchCoordinatorQualifications() {
+			this.loading = true;
+
+			axios
+				.get(this.route("ogsq.training_center.client.fetch_coordinator_qualifications"))
+				.then((res) => {
+					if (res.data.status) {
+						this.qualifications = res.data.data;
+						this.selectedCertifications = this.qualifications.map(q => q.qualification_name);
+						if (this.qualifications.length === 0) {
+							toastr.info("No qualifications found for your organization.");
+						}
+					} else {
+						console.log("API returned unsuccessful status:", res.data.message);
+						toastr.warning(res.data.message || "No qualifications found");
+					}
+				})
+				.catch((err) => {
+					console.error("Error fetching qualifications:", err.response?.data || err);
+					toastr.error("Failed to load qualifications: " + (err.response?.data?.message || "Unknown error"));
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+		handleStudentAdded(student) {
+			this.students.push(student);
+			toastr.success("Student added successfully!");
+			this.$bvModal.hide("create-skill_qua");
+		},
+
+		deleteStudent(index) {
+			this.students.splice(index, 1);
+			toastr.danger("Student removed.");
+		},
+
+	},
+	created() {
+		if (this.currentStep === 2 && this.qualifications.length === 0) {
+
+			this.fetchCoordinatorQualifications();
+		}
+	},
+	watch: {
+		currentStep(newStep) {
+			if (newStep === 2 && this.qualifications.length === 0) {
+				this.fetchCoordinatorQualifications();
+			}
+		},
+	},
+	computed: {},
+	mounted() {
+		this.getPaginateTrainCenter(this.filters);
+	},
+	layout: (h, page) => h(Main, [page]),
+};
+
+</script>
+
+<style scoped>
+/* .summary {
+	font-size: 1.15rem;
+	font-weight: 600;
+}
+
+h6 {
+	font-size: 0.5rem;
+	font-weight: 400;
+} */
+
+.summary {
+	font-size: 1.15rem;
+	font-weight: 600;
+}
+
+h6 {
+	font-size: 0.5rem;
+	font-weight: 400;
+}
+
+.amounts,
+.amount-total {
+	margin-left: auto;
+	text-align: right;
+}
+
+.amounts h6,
+.amount-total h6 {
+	margin-left: 0;
+	padding-left: 0;
+}
+
+.d-flex {
+	width: 100%;
+}
+
+.transaction-details,
+.card-details,
+.card-expiry-date {
+	padding: 0;
+}
+
+.card-body {
+	padding: 0;
+}
+
+.custom-checkbox {
+	width: 18px;
+	height: 18px;
+	border: 1px solid #000;
+	border-radius: 4px;
+	accent-color: #118e34;
+}
+
+.custom-border {
+	border: 0.85px solid #000000;
+	border-radius: 8.52px;
+	padding: 8px;
+	display: flex;
+	align-items: center;
+}
+
+.step-progress {
+	padding: 20px 0;
+}
+
+.steps {
+	display: flex;
+	justify-content: space-between;
+	position: relative;
+}
+
+.steps::before {
+	content: "";
+	position: absolute;
+	top: 20px;
+	left: 25%;
+	right: 25%;
+	height: 2px;
+	/* background: #e9ecef; */
+	z-index: 0;
+}
+
+.step {
+	position: relative;
+	z-index: 1;
+	/* background: white; */
+	padding: 0 20px;
+	text-align: center;
+	width: 200px;
+}
+
+.step-number {
+	width: 40px;
+	height: 40px;
+	background: #e9ecef;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0 auto 10px;
+	color: #6c757d;
+}
+
+.step.active .step-number {
+	background: #28a745;
+	color: white;
+}
+
+.step-title {
+	font-size: 14px;
+	color: #6c757d;
+}
+
+.step.active .step-title {
+	color: #28a745;
+}
+
+.upload-area {
+	background: #f8f9fa;
+}
+
+.custom-file-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.buttons {
+	display: flex;
+	justify-content: space-between;
+}
+
+.card-expiry-date {
+	display: flex;
+	justify-content: space-between;
+	width: 100%;
+}
+
+.card-no,
+.card-cvv ml-auto {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+}
+
+
+
+.expiry-input,
+.cvv-input {
+	width: 100%;
+	padding: 15px;
+	font-size: 16px;
+	margin-top: 5px;
+	box-sizing: border-box;
+}
+
+.card-det {
+	height: 35px;
+}
+
+.expiry-input {
+	text-align: center;
+}
+
+.payment-success-container {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	min-height: 100vh;
+	background-color: #f8f9fa;
+	padding: 20px;
+}
+
+.success-content {
+	background-color: #ffffff;
+	border-radius: 8px;
+	padding: 40px;
+	text-align: center;
+	box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+	max-width: 500px;
+	width: 100%;
+}
+
+.success-icon {
+	margin-bottom: 20px;
+}
+
+.success-title {
+	font-size: 24px;
+	font-weight: bold;
+	color: #333;
+	margin-bottom: 10px;
+}
+
+.success-message {
+	font-size: 16px;
+	color: #666;
+	margin-bottom: 20px;
+}
+
+.transaction-details {
+	margin-bottom: 20px;
+	text-align: left;
+}
+
+.detail-row {
+	display: flex;
+	justify-content: space-between;
+	padding: 10px 0;
+	border-bottom: 1px solid #eee;
+}
+
+.detail-label {
+	font-weight: bold;
+	color: #333;
+}
+
+.detail-value {
+	color: #666;
+}
+
+.print-receipt-btn {
+	background-color: #28a745;
+	color: white;
+	border: none;
+	padding: 10px 20px;
+	border-radius: 4px;
+	cursor: pointer;
+	font-size: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0 auto;
+	width: 150px;
+}
+
+.print-receipt-btn:hover {
+	background-color: #218838;
+}
+
+.print-receipt-btn i {
+	margin-right: 8px;
+}
+</style>

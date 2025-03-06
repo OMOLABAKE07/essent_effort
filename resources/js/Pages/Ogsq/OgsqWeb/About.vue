@@ -115,7 +115,7 @@
 			<h1 class="text-white why">Why OSQ Matters....</h1>
 			<div class="row gx-4">
 				<div class="col-md-3">
-					<div class="card bg-warning card-height">
+					<div class="card bg-warning card-height h-80">
 						<div class="card-body">
 							<h5 class="card-title">Industry-Driven Qualification</h5>
 							<ul class="employer">
@@ -127,7 +127,7 @@
 					</div>
 				</div>
 				<div class="col-md-3">
-					<div class="card bg-warning card-height">
+					<div class="card bg-warning card-height h-80">
 						<div class="card-body">
 							<h5 class="card-title">Pathways for Growth</h5>
 							<ul class="employer">
@@ -140,7 +140,7 @@
 					</div>
 				</div>
 				<div class="col-md-3">
-					<div class="card bg-warning card-height">
+					<div class="card bg-warning card-height h-80">
 						<div class="card-body">
 							<h5 class="card-title">Quality Assurance
 							</h5>
@@ -154,7 +154,7 @@
 					</div>
 				</div>
 				<div class="col-md-3">
-					<div class="card bg-warning card-height">
+					<div class="card bg-warning card-height h-80">
 						<div class="card-body">
 							<h5 class="card-title">Government Recorgnised Certification</h5>
 							<ul class="employer">
@@ -483,6 +483,7 @@ ul li {
 	.key-obj {
 		width: 95%;
 		font-size: 20px;
+		margin-top: -15px;
 	}
 
 	.box4,
@@ -533,10 +534,26 @@ ul li {
 	}
 
 	.details {
-		font-size: 14px !important;
+		font-size: 16px !important;
         line-height: 1.5;
 		text-align: left !important;
-		margin-top: auto;
+		margin-top: -50px;
+	}
+
+	.koo-OSQ {
+		font-weight: 700;
+		font-size: 23px;
+	}
+	.who-we-are h1 {
+		font-weight: 700;
+		padding: 23px;
+		text-align: center;
+		font-size: 23px;
+		margin:none !important;
+	}
+
+	.f-box {
+		margin-top: -20px;
 	}
 }
 

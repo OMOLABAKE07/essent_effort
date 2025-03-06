@@ -16,10 +16,10 @@
 						<inertia-link class="nav-link fw-bold" :href="route('about')">About</inertia-link>
 					</li>
 					<li class="nav-item">
-						<inertia-link class="nav-link fw-bold" :href="route('tsp')">NSQ Training Centre</inertia-link>
+						<inertia-link class="nav-link fw-bold" :href="route('tsp')">Training Centre</inertia-link>
 					</li>
 					<li class="nav-item">
-						<a class="nav-link" href="#">Awarding Bodies</a>
+						<a class="nav-link" href="#">Assessment Centers</a>
 					</li>
 					<li class="nav-item">
 						<inertia-link class="nav-link fw-bold"
@@ -78,13 +78,13 @@ export default {
 .nav-link {
 	color: #333;
 	font-weight: 500;
-	font-size: 20px;
+	font-size: 18px;
 	padding: 0.5rem 1rem;
 	transition: color 0.3s ease;
 }
 
 .custom-login-btn {
-	font-size: 20px;
+	font-size: 18px;
 	font-weight: 500;
 }
 
@@ -101,6 +101,10 @@ export default {
 .btn-success:hover {
 	background-color: #218838;
 }
+
+ .navbar-toggler-icon {
+ 	background-image: url("data:image/svg+xml;charset=utf8,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='rgba(40, 167, 69, 1)' stroke-width='2' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+ }
 
 @media (max-width: 991px) {
 	.navbar-nav {

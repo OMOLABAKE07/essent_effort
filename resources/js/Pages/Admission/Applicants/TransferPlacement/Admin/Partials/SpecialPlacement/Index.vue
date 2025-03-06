@@ -1,28 +1,44 @@
 <template>
   <div>
     <div class="row">
-      <VueElementLoading :active="load_analytics" spinner="line-scale" color="var(--primary)" />
+      <VueElementLoading
+        :active="load_analytics"
+        spinner="line-scale"
+        color="var(--primary)"
+      />
       <div class="col">
         <div class="card mb-3 px-3 widget-chart widget-chart2 text-left">
           <div class="widget-chart-content">
             <div class="widget-chart-flex">
               <div class="widget-title text-center">
                 <span class="text-primary">Total</span> <br />
-                <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">
+                <span
+                  class="ml-3 text-right text-danger"
+                  style="font-weight: 500; font-size: 12px"
+                >
                   {{ analytics.total.toLocaleString() }}
                 </span>
               </div>
-              <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
+              <div
+                class="widget-subtitle opacity-7 pl-3"
+                style="border-left: 1px solid black"
+              >
                 <span>
                   M. -
-                  <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">
+                  <span
+                    class="ml-3 text-right text-danger"
+                    style="font-weight: 500; font-size: 12px"
+                  >
                     {{ analytics.total_male.toLocaleString() }}
                   </span>
                 </span>
                 <br />
                 <span>
                   F. -
-                  <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">
+                  <span
+                    class="ml-3 text-right text-danger"
+                    style="font-weight: 500; font-size: 12px"
+                  >
                     {{ analytics.total_female.toLocaleString() }}
                   </span>
                 </span>
@@ -48,21 +64,30 @@
               <div class="widget-subtitle opacity-7">
                 <span class="text-danger">
                   Pending. -
-                  <span class="text-right text-danger" style="font-weight: 500; font-size: 12px">
+                  <span
+                    class="text-right text-danger"
+                    style="font-weight: 500; font-size: 12px"
+                  >
                     {{ analytics.pending.toLocaleString() }}
                   </span>
                 </span>
                 <br />
                 <span class="text-danger">
                   Approved. -
-                  <span class="text-right text-danger" style="font-weight: 500; font-size: 12px">
+                  <span
+                    class="text-right text-danger"
+                    style="font-weight: 500; font-size: 12px"
+                  >
                     {{ analytics.approved.toLocaleString() }}
                   </span>
                 </span>
                 <br />
                 <span class="text-danger">
                   Declined. -
-                  <span class="text-right text-danger" style="font-weight: 500; font-size: 12px">
+                  <span
+                    class="text-right text-danger"
+                    style="font-weight: 500; font-size: 12px"
+                  >
                     {{ analytics.declined.toLocaleString() }}
                   </span>
                 </span>
@@ -77,19 +102,27 @@
         <div class="col-sm-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+              <div
+                class="card-header-title font-size-lg text-capitalize font-weight-normal"
+              >
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"></i>
                 Special Placement
               </div>
             </div>
             <div class="card-body">
-              <div class="alert alert-info" v-if="$page.props.auth.user.user_type_id == 3">
+              <div
+                class="alert alert-info"
+                v-if="$page.props.auth.user.user_type_id == 3"
+              >
                 <h5>
                   This page allows you to view and place student into class
                   arms.
                 </h5>
               </div>
-              <div class="alert alert-info" v-if="$page.props.auth.user.user_type_id == 1">
+              <div
+                class="alert alert-info"
+                v-if="$page.props.auth.user.user_type_id == 1"
+              >
                 <h5>
                   This page allows you to view and approve all learners transfer
                   application .
@@ -101,12 +134,20 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Session</span>
                     </div>
-                    <select @change="
+                    <select
+                      @change="
                         getPaginatedSchoolTRansfer(filters);
                         fetchAdmission();
-                      " class="form-control custom-select" v-model="filters.ses_id">
+                      "
+                      class="form-control custom-select"
+                      v-model="filters.ses_id"
+                    >
                       <option value="">-- Select --</option>
-                      <option v-for="ses_term in session" :key="ses_term.id" :value="ses_term.id">
+                      <option
+                        v-for="ses_term in session"
+                        :key="ses_term.id"
+                        :value="ses_term.id"
+                      >
                         {{ ses_term.session_name }}
                       </option>
                     </select>
@@ -117,12 +158,20 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Admission</span>
                     </div>
-                    <select @change="
+                    <select
+                      @change="
                         getPaginatedSchoolTRansfer(filters);
                         getAnalytics(filters);
-                      " class="form-control custom-select" v-model="filters.admission_id">
+                      "
+                      class="form-control custom-select"
+                      v-model="filters.admission_id"
+                    >
                       <option value="">-- Select --</option>
-                      <option v-for="adm in admission" :key="adm.id" :value="adm.id">
+                      <option
+                        v-for="adm in admission"
+                        :key="adm.id"
+                        :value="adm.id"
+                      >
                         {{ adm.admission_name }}
                       </option>
                     </select>
@@ -133,13 +182,21 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">LGA</span>
                     </div>
-                    <select class="form-control custom-select" v-model="filters.lga" @change="
+                    <select
+                      class="form-control custom-select"
+                      v-model="filters.lga"
+                      @change="
                         getPaginatedSchoolTRansfer(filters);
                         getSchool(filters);
                         getAnalytics(filters);
-                      ">
+                      "
+                    >
                       <option value="">-- choose one --</option>
-                      <option v-for="(lg, index) in localGovt" :key="index" :value="lg.id">
+                      <option
+                        v-for="(lg, index) in localGovt"
+                        :key="index"
+                        :value="lg.id"
+                      >
                         {{ lg.lganame }}
                       </option>
                     </select>
@@ -150,13 +207,21 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">School Type</span>
                     </div>
-                    <select class="form-control custom-select" v-model="filters.school_type_id" @change="
+                    <select
+                      class="form-control custom-select"
+                      v-model="filters.school_type_id"
+                      @change="
                         getPaginatedSchoolTRansfer(filters);
                         getSchool(filters);
                         getAnalytics(filters);
-                      ">
+                      "
+                    >
                       <option value="">-- choose type --</option>
-                      <option v-for="(typ, index) in school_type" :key="index" :value="typ.id">
+                      <option
+                        v-for="(typ, index) in school_type"
+                        :key="index"
+                        :value="typ.id"
+                      >
                         {{ typ.type }}
                       </option>
                     </select>
@@ -167,11 +232,15 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">School Cat.</span>
                     </div>
-                    <select class="form-control custom-select" v-model="filters.school_category" @change="
+                    <select
+                      class="form-control custom-select"
+                      v-model="filters.school_category"
+                      @change="
                         getPaginatedSchoolTRansfer(filters);
                         getSchool(filters);
                         getAnalytics(filters);
-                      ">
+                      "
+                    >
                       <option value="">-- choose type --</option>
                       <option value="public">Public</option>
                       <option value="aprivate">A.Private</option>
@@ -180,19 +249,27 @@
                   </div>
                 </div>
                 <div class="col-md-3 mb-2" v-if="admin_status">
-                  <v-select label="school_name" v-model="filters.school_id" :options="schools"
-                    @input="showSchoolInfo(filters)"></v-select>
+                  <v-select
+                    label="school_name"
+                    v-model="filters.school_id"
+                    :options="schools"
+                    @input="showSchoolInfo(filters)"
+                  ></v-select>
                 </div>
                 <div class="col-md-3 mb-2">
                   <div class="input-group">
                     <div class="input-group-prepend">
                       <span class="input-group-text">Status Filter</span>
                     </div>
-                    <select class="form-control custom-select" v-model="filters.status" @change="
+                    <select
+                      class="form-control custom-select"
+                      v-model="filters.status"
+                      @change="
                         getPaginatedSchoolTRansfer(filters);
 
                         getAnalytics(filters);
-                      ">
+                      "
+                    >
                       <option value="">-- choose --</option>
                       <option value="pending">Pending</option>
                       <option value="approved">Approved</option>
@@ -205,10 +282,14 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">From</span>
                     </div>
-                    <select class="form-control custom-select" v-model="filters.from" @change="
+                    <select
+                      class="form-control custom-select"
+                      v-model="filters.from"
+                      @change="
                         getPaginatedSchoolTRansfer(filters);
                         getAnalytics(filters);
-                      ">
+                      "
+                    >
                       <option value="">-- choose --</option>
                       <option value="Inside">Within State</option>
                       <option value="outside">Outside State</option>
@@ -216,11 +297,19 @@
                   </div>
                 </div>
                 <div class="col-md-1 mb-2">
-                  <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
-                    <toggle-button v-model="page_cat" @change="getChatData(page_cat)" :labels="{
+                  <div
+                    class="btn-actions-pane-right text-capitalize actions-icon-btn"
+                  >
+                    <toggle-button
+                      v-model="page_cat"
+                      @change="getChatData(page_cat)"
+                      :labels="{
                         checked: 'Transferred',
                         unchecked: 'All Applicant',
-                      }" :color="{ checked: '#7DCE94', unchecked: '#82C7EB' }" :width="80" />
+                      }"
+                      :color="{ checked: '#7DCE94', unchecked: '#82C7EB' }"
+                      :width="80"
+                    />
                   </div>
                 </div>
                 <div class="col-md-3 mb-2">
@@ -228,20 +317,37 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Applicant Filter</span>
                     </div>
-                    <input type="text" v-model="filters.search" class="form-control" />
+                    <input
+                      type="text"
+                      v-model="filters.search"
+                      class="form-control"
+                    />
                   </div>
                 </div>
                 <div class="col-md-1 mb-2">
-                  <button type="button" class="btn btn-success" @click="getPaginatedSchoolTRansfer(filters)">
+                  <button
+                    type="button"
+                    class="btn btn-success"
+                    @click="getPaginatedSchoolTRansfer(filters)"
+                  >
                     Search
                   </button>
                 </div>
               </div>
 
-              <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+              <VueElementLoading
+                :active="loading"
+                spinner="line-scale"
+                color="var(--primary)"
+              />
               <div v-if="page_cat == 'Transferred'">
-                <div class="table-responsive" v-if="special_placement.data.length">
-                  <table class="table table-sm table-striped table-bordered table-hover">
+                <div
+                  class="table-responsive"
+                  v-if="special_placement.data.length"
+                >
+                  <table
+                    class="table table-sm table-striped table-bordered table-hover"
+                  >
                     <thead>
                       <tr>
                         <th>#</th>
@@ -262,34 +368,45 @@
                           <div class="widget-content p-0">
                             <div class="widget-content-wrapper">
                               <div class="widget-content-left mr-3">
-                                <img width="42" height="50" :src="ap.applicants && ap.applicants.image" alt=""
-                                  class="rounded" />
+                                <img
+                                  width="42"
+                                  height="50"
+                                  :src="ap.applicants && ap.applicants.image"
+                                  alt=""
+                                  class="rounded"
+                                />
                               </div>
                               <div class="widget-content-left">
                                 <div class="widget-heading">
                                   {{
-                                  ap.applicants &&
-                                  ap.applicants.main_user.lname +
-                                  " " +
-                                  ap.applicants.main_user.fname +
-                                  " " +
-                                  ap.applicants.main_user.mname
+                                    ap.applicants &&
+                                    ap.applicants.main_user.lname +
+                                      " " +
+                                      ap.applicants.main_user.fname +
+                                      " " +
+                                      ap.applicants.main_user.mname
                                   }}
                                 </div>
                                 <div class="widget-subheading">
                                   {{
-                                  ap.applicants &&
-                                  ap.applicants.main_user.gender
+                                    ap.applicants &&
+                                    ap.applicants.main_user.gender
                                   }}
                                 </div>
                               </div>
                               <div class="widget-content-right">
-                                <div class="badge badge-danger" v-if="ap.new_learner_id == null">
+                                <div
+                                  class="badge badge-danger"
+                                  v-if="ap.new_learner_id == null"
+                                >
                                   {{
-                                  ap.applicants && ap.applicants.learner_id
+                                    ap.applicants && ap.applicants.learner_id
                                   }}
                                 </div>
-                                <div class="badge badge-danger" v-if="ap.new_learner_id != null">
+                                <div
+                                  class="badge badge-danger"
+                                  v-if="ap.new_learner_id != null"
+                                >
                                   {{ ap.new_learner_id }}
                                 </div>
                               </div>
@@ -317,24 +434,32 @@
 
                         <td class="text-center" style="vertical-align: middle">
                           {{ ap.session && ap.session.session_name }}
-                          <div :class="{
+                          <div
+                            :class="{
                               'text-info': ap.status == 'pending',
                               'text-danger': ap.status == 'declined',
                               'text-success': ap.status == 'approved',
-                            }">
-                            <i class="fa fa-arrow-right fa-2x mt-2 mb-2" aria-hidden="true"></i>
+                            }"
+                          >
+                            <i
+                              class="fa fa-arrow-right fa-2x mt-2 mb-2"
+                              aria-hidden="true"
+                            ></i>
                             <!-- <i v-if="ap.status == 'declined'" class="fa fa-arrow-left fa-2x mt-2 mb-2" aria-hidden="true"></i> -->
                             <!-- <i v-if="ap.status == 'approved'" class="fa fa-arrow-left-right"></i> -->
                           </div>
-                          <span class="badge" :class="{
+                          <span
+                            class="badge"
+                            :class="{
                               'badge-info': ap.status == 'pending',
                               'badge-danger': ap.status == 'declined',
                               'badge-success': ap.status == 'approved',
-                            }">
+                            }"
+                          >
                             {{
-                            ap.status == "approved"
-                            ? "Ministry Approved"
-                            : ap.status
+                              ap.status == "approved"
+                                ? "Ministry Approved"
+                                : ap.status
                             }}
                           </span>
                           <br />
@@ -343,11 +468,11 @@
                             Approved :
                             <span>
                               {{
-                              ap?.approved_by
-                              ? JSON.parse(ap?.approved_by)?.fname +
-                              " " +
-                              JSON.parse(ap?.approved_by)?.lname
-                              : "Nill"
+                                ap?.approved_by
+                                  ? JSON.parse(ap?.approved_by)?.fname +
+                                    " " +
+                                    JSON.parse(ap?.approved_by)?.lname
+                                  : "Nill"
                               }}
                             </span>
                           </span>
@@ -367,14 +492,15 @@
                           </p>
                           <p v-if="ap.registration">
                             <b>Class name</b>
-                            <span v-if="ap.registration">{{
-                              ap.registration.class_school
-                              .class_description[0].class_programme[0]
-                              .classess[0].name
+                            <span v-if="ap.registration"
+                              >{{
+                                ap.registration.class_school
+                                  .class_description[0].class_programme[0]
+                                  .classess[0].name
                               }}
                               {{
-                              ap.registration.class_school
-                              .class_description[0].name
+                                ap.registration.class_school
+                                  .class_description[0].name
                               }}
                             </span>
                           </p>
@@ -384,17 +510,21 @@
                         </td>
                         <td>
                           <p>
-                            <span v-if="ap.registration">{{
-                              ap.registration.class_school
-                              .class_description[0].class_programme[0]
-                              .classess[0].name
+                            <span v-if="ap.registration"
+                              >{{
+                                ap.registration.class_school
+                                  .class_description[0].class_programme[0]
+                                  .classess[0].name
                               }}
                               {{
-                              ap.registration.class_school
-                              .class_description[0].name
+                                ap.registration.class_school
+                                  .class_description[0].name
                               }}
                             </span>
-                            <span class="text-danger font-weight-bold" v-if="!ap.registration">
+                            <span
+                              class="text-danger font-weight-bold"
+                              v-if="!ap.registration"
+                            >
                               Not Placed to Class
                             </span>
                           </p>
@@ -402,38 +532,64 @@
 
                         <td>
                           <div class="btn-actions-pane-right actions-icon-btn">
-                            <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
+                            <b-dropdown
+                              toggle-class="btn-icon btn-icon-only"
+                              variant="link"
+                              right
+                            >
                               <span slot="button-content">
                                 <font-awesome-icon icon="th" />
                               </span>
 
                               <div>
-                                <button type="button" tabindex="0" class="dropdown-item" @click="$bvModal.show('view_result');
-                                    current = ap;" v-if="has_permission(
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="
+                                    $bvModal.show('view_result');
+                                    current = ap;
+                                  "
+                                  v-if="
+                                    has_permission(
                                       'core.admission.transfer_placement.admin.treat'
-                                    )">
+                                    )
+                                  "
+                                >
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>View applicant result</span>
                                 </button>
-                                <button type="button" tabindex="0" class="dropdown-item" v-if="
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  v-if="
                                     (admin_status && ap.status == 'pending') ||
                                     (ap.status == 'declined' &&
                                       has_permission(
                                         'core.admission.transfer_placement.admin.treat'
                                       ))
-                                  " @click="
+                                  "
+                                  @click="
                                     $bvModal.show('add-to-school');
                                     current = ap;
-                                  ">
+                                  "
+                                >
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Admit student</span>
                                 </button>
-                                <button type="button" tabindex="0" class="dropdown-item"
-                                  @click="reverseApplicantAdmission(ap.id)" v-if="
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="reverseApplicantAdmission(ap.id)"
+                                  v-if="
                                     admin_status &&
-  has_permission(
-    'core.admission.transfer_placement.admin.treat'
-  )">
+                                    has_permission(
+                                      'core.admission.transfer_placement.admin.treat'
+                                    )
+                                  "
+                                >
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Reverse Admission</span>
                                 </button>
@@ -450,9 +606,20 @@
                                          <i class="dropdown-icon lnr-inbox"></i>
                                          <span>Approve</span>
                                        </button> -->
-                                <button type="button" tabindex="0" class="dropdown-item" v-if="admin_status && ap.status == 'pending' && $page.props.auth.user.user_type_id != 3 && has_permission(
-                                    'core.admission.transfer_placement.admin.treat'
-                                  )" @click="changeStatus(ap.id, 'declined')">
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  v-if="
+                                    admin_status &&
+                                    ap.status == 'pending' &&
+                                    $page.props.auth.user.user_type_id != 3 &&
+                                    has_permission(
+                                      'core.admission.transfer_placement.admin.treat'
+                                    )
+                                  "
+                                  @click="changeStatus(ap.id, 'declined')"
+                                >
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Decline</span>
                                 </button>
@@ -470,15 +637,23 @@
                                        </button> -->
                               </div>
                               <div>
-                                <button type="button" v-if="
+                                <button
+                                  type="button"
+                                  v-if="
                                     !admin_status &&
                                     ap.registration == null &&
-  ap.status == 'approved' && has_permission(
-    'core.admission.transfer_placement.admin.treat'
-  )" tabindex="0" class="dropdown-item" @click="
+                                    ap.status == 'approved' &&
+                                    has_permission(
+                                      'core.admission.transfer_placement.admin.add_to_class'
+                                    )
+                                  "
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="
                                     current = ap;
                                     $bvModal.show('add-to-class');
-                                  ">
+                                  "
+                                >
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Add to class arm</span>
                                 </button>
@@ -494,46 +669,70 @@
                                 tabindex="0" class="dropdown-item" @click="
                                     current = ap;
                                     $bvModal.show('add-to-class');
-                                  ">
+                                  "
+                                >
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Re Add to class arm</span>
                                 </button>
                               </div>
                               <div>
-                                <button type="button"
-                                  v-if="!ap.registration && $page.props.auth.user.user_type_id == 1 && $page.props.auth.user.ministry_staff.staff_type != 'zonal'"
-                                  tabindex="0" class="dropdown-item" @click="
+                                <button
+                                  type="button"
+                                  v-if="
+                                    !ap.registration &&
+                                    $page.props.auth.user.user_type_id == 1 &&
+                                    $page.props.auth.user.ministry_staff
+                                      .staff_type != 'zonal'
+                                  "
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="
                                     setCurrentStudent(ap);
                                     $bvModal.show('change-addmission');
-                                  ">
+                                  "
+                                >
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Change Addmission</span>
                                 </button>
                               </div>
                               <div>
-                                <button v-if="
+                                <button
+                                  v-if="
                                     $page.props.auth.user.user_type_id == 1 &&
-                                    has_permission(
+                                    (has_permission(
                                       'core.users.students.login_as'
-                                    )
-                                  " type="button" tabindex="0" class="dropdown-item" @click="
+                                    ) ||
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.login_as'
+                                      ))
+                                  "
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="
                                     doLoginAs(
                                       ap.applicants && ap.applicants.agent
                                     )
-                                  ">
+                                  "
+                                >
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Login As</span>
                                 </button>
-                                <inertia-link v-if="
+                                <inertia-link
+                                  v-if="
                                     ap.applicants &&
                                     ap.applicants.form_submit_status ==
                                       'completed' &&
-  has_permission(
-    'core.admission.transfer_placement.admin.treat'
-  )" class="dropdown-item" :href="
+                                    has_permission(
+                                      'core.admission.transfer_placement.admin.edit_form'
+                                    )
+                                  "
+                                  class="dropdown-item"
+                                  :href="
                                     '/admission/transfer_placement/special_placement/form/' +
                                     ap.applicants.id
-                                  ">
+                                  "
+                                >
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span> Edit Form</span>
                                 </inertia-link>
@@ -549,16 +748,28 @@
                   <h4>No records found</h4>
                 </div>
                 <div class="card-footer">
-                  <pagination :links="special_placement.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
+                  <pagination
+                    :links="special_placement.links"
+                    v-on:fetchDataFrom="getNextPage($event)"
+                  ></pagination>
                 </div>
               </div>
             </div>
             <div v-if="page_cat == 'All Applicant'">
               <div class="row" v-if="page_cat == 'All Applicant'">
                 <div class="col-md-12">
-                  <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-                  <div class="table-responsive" v-if="all_applicant.data.length">
-                    <table class="table table-sm table-striped table-bordered table-hover">
+                  <VueElementLoading
+                    :active="loading"
+                    spinner="line-scale"
+                    color="var(--primary)"
+                  />
+                  <div
+                    class="table-responsive"
+                    v-if="all_applicant.data.length"
+                  >
+                    <table
+                      class="table table-sm table-striped table-bordered table-hover"
+                    >
                       <thead>
                         <tr>
                           <th>#</th>
@@ -578,17 +789,23 @@
                             <div class="widget-content p-0">
                               <div class="widget-content-wrapper">
                                 <div class="widget-content-left mr-3">
-                                  <img width="42" height="50" :src="ap.user && ap.user.image" alt="" class="rounded" />
+                                  <img
+                                    width="42"
+                                    height="50"
+                                    :src="ap.user && ap.user.image"
+                                    alt=""
+                                    class="rounded"
+                                  />
                                 </div>
                                 <div class="widget-content-left">
                                   <div class="widget-heading">
                                     {{
-                                    ap.user &&
-                                    ap.user.lname +
-                                    " " +
-                                    ap.user.fname +
-                                    " " +
-                                    ap.user.mname
+                                      ap.user &&
+                                      ap.user.lname +
+                                        " " +
+                                        ap.user.fname +
+                                        " " +
+                                        ap.user.mname
                                     }}
                                   </div>
                                   <div class="widget-subheading">
@@ -596,10 +813,16 @@
                                   </div>
                                 </div>
                                 <div class="widget-content-right">
-                                  <div class="badge badge-danger" v-if="ap.new_learner_id == null">
+                                  <div
+                                    class="badge badge-danger"
+                                    v-if="ap.new_learner_id == null"
+                                  >
                                     {{ ap.learner_id }}
                                   </div>
-                                  <div class="badge badge-danger" v-if="ap.new_learner_id != null">
+                                  <div
+                                    class="badge badge-danger"
+                                    v-if="ap.new_learner_id != null"
+                                  >
                                     {{ ap.new_learner_id }}
                                   </div>
                                 </div>
@@ -625,32 +848,43 @@
                             </p>
                           </td>
 
-                          <td class="text-center" style="vertical-align: middle">
+                          <td
+                            class="text-center"
+                            style="vertical-align: middle"
+                          >
                             {{ ap.session && ap.session.session_name }}
-                            <div :class="{
+                            <div
+                              :class="{
                                 'text-info':
                                   ap.transfer_placement.status == 'pending',
                                 'text-danger':
                                   ap.transfer_placement.status == 'declined',
                                 'text-success':
                                   ap.transfer_placement.status == 'approved',
-                              }">
-                              <i class="fa fa-arrow-right fa-2x mt-2 mb-2" aria-hidden="true"></i>
+                              }"
+                            >
+                              <i
+                                class="fa fa-arrow-right fa-2x mt-2 mb-2"
+                                aria-hidden="true"
+                              ></i>
                               <!-- <i v-if="ap.status == 'declined'" class="fa fa-arrow-left fa-2x mt-2 mb-2" aria-hidden="true"></i> -->
                               <!-- <i v-if="ap.status == 'approved'" class="fa fa-arrow-left-right"></i> -->
                             </div>
-                            <span class="badge" :class="{
+                            <span
+                              class="badge"
+                              :class="{
                                 'badge-info':
                                   ap.transfer_placement.status == 'pending',
                                 'badge-danger':
                                   ap.transfer_placement.status == 'declined',
                                 'badge-success':
                                   ap.transfer_placement.status == 'approved',
-                              }">
+                              }"
+                            >
                               {{
-                              ap.transfer_placement.status == "approved"
-                              ? "Ministry Approved"
-                              : ap.transfer_placement.status
+                                ap.transfer_placement.status == "approved"
+                                  ? "Ministry Approved"
+                                  : ap.transfer_placement.status
                               }}
                             </span>
                             <br />
@@ -659,11 +893,11 @@
                               Approved :
                               <span>
                                 {{
-                                ap?.approved_by
-                                ? JSON.parse(ap?.approved_by)?.fname +
-                                " " +
-                                JSON.parse(ap?.approved_by)?.lname
-                                : "Nill"
+                                  ap?.approved_by
+                                    ? JSON.parse(ap?.approved_by)?.fname +
+                                      " " +
+                                      JSON.parse(ap?.approved_by)?.lname
+                                    : "Nill"
                                 }}
                               </span>
                             </span>
@@ -692,24 +926,34 @@
                           </td>
                           <td>
                             <p>
-                              <span v-if="ap.transfer_placement.registration">{{
-                                ap.transfer_placement.registration
-                                .class_school.class_description[0]
-                                .class_programme[0].classess[0].name
+                              <span v-if="ap.transfer_placement.registration"
+                                >{{
+                                  ap.transfer_placement.registration
+                                    .class_school.class_description[0]
+                                    .class_programme[0].classess[0].name
                                 }}
                                 {{
-                                ap.transfer_placement.registration
-                                .class_school.class_description[0].name
+                                  ap.transfer_placement.registration
+                                    .class_school.class_description[0].name
                                 }}
                               </span>
-                              <span class="text-danger font-weight-bold" v-if="!ap.transfer_placement.registration">
+                              <span
+                                class="text-danger font-weight-bold"
+                                v-if="!ap.transfer_placement.registration"
+                              >
                                 Not Placed to Class
                               </span>
                             </p>
                           </td>
                           <td>
-                            <div class="btn-actions-pane-right actions-icon-btn">
-                              <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
+                            <div
+                              class="btn-actions-pane-right actions-icon-btn"
+                            >
+                              <b-dropdown
+                                toggle-class="btn-icon btn-icon-only"
+                                variant="link"
+                                right
+                              >
                                 <span slot="button-content">
                                   <font-awesome-icon icon="th" />
                                 </span>
@@ -764,12 +1008,18 @@
                                     <span>Re Admit student</span>
                                   </button> -->
 
-                                  <button v-if="
+                                  <button
+                                    v-if="
                                       $page.props.auth.user.user_type_id == 1 &&
                                       has_permission(
                                         'core.users.students.login_as'
                                       )
-                                    " type="button" tabindex="0" class="dropdown-item" @click="doLoginAs(ap.agent)">
+                                    "
+                                    type="button"
+                                    tabindex="0"
+                                    class="dropdown-item"
+                                    @click="doLoginAs(ap.agent)"
+                                  >
                                     <i class="dropdown-icon lnr-inbox"></i>
                                     <span>Login As</span>
                                   </button>
@@ -891,24 +1141,56 @@
           </div>
         </div>
         <!-- Modals -->
-        <b-modal size="lg" id="view_result" title="View Result upload  " hide-footer>
+        <b-modal
+          size="lg"
+          id="view_result"
+          title="View Result upload  "
+          hide-footer
+        >
           <div class="card">
             <div class="card-body">
               <embed style="width: 100%" :src="current.result_uploaded" />
             </div>
           </div>
         </b-modal>
-        <b-modal size="lg" id="add-to-school" title="Manage applicant transfer request" hide-footer>
-          <Create :my_modal="$bvModal" @created="getPaginatedSchoolTRansfer(filters, currentLink)" :current="current" />
+        <b-modal
+          size="lg"
+          id="add-to-school"
+          title="Manage applicant transfer request"
+          hide-footer
+        >
+          <Create
+            :my_modal="$bvModal"
+            @created="getPaginatedSchoolTRansfer(filters, currentLink)"
+            :current="current"
+          />
         </b-modal>
-        <b-modal size="lg" id="add-to-class" title="Manage applicant transfer request" hide-footer>
-          <AddtoClass :apptypeId="3" :my_modal="$bvModal" @created="getPaginatedSchoolTRansfer(filters, currentLink)"
-            :current="current" />
+        <b-modal
+          size="lg"
+          id="add-to-class"
+          title="Manage applicant transfer request"
+          hide-footer
+        >
+          <AddtoClass
+            :apptypeId="3"
+            :my_modal="$bvModal"
+            @created="getPaginatedSchoolTRansfer(filters, currentLink)"
+            :current="current"
+          />
         </b-modal>
-        <b-modal size="lg" id="change-addmission" title="Manage applicant transfer request" hide-footer>
-          <ChangeAddmission :my_modal="$bvModal" :payload="payload" @admission-changed="
+        <b-modal
+          size="lg"
+          id="change-addmission"
+          title="Manage applicant transfer request"
+          hide-footer
+        >
+          <ChangeAddmission
+            :my_modal="$bvModal"
+            :payload="payload"
+            @admission-changed="
               getPaginatedSchoolTRansfer(filters, currentLink)
-            " />
+            "
+          />
         </b-modal>
       </div>
     </transition>

@@ -41,12 +41,14 @@
               </div>
             </div>
           </div>
+          <!-- &&
+              countIsPaid.length > 0 -->
           <div
             class="card bg-secondary widget-chart"
             v-if="
-              $page.props.auth.school.school_category == 'aprivate' &&
-              applicantsCount &&
-              countIsPaid.length > 0
+              ($page.props.auth.school.school_category == 'aprivate' ||
+                $page.props.auth.school.school_category == 'uprivate') &&
+              applicantsCount
             "
           >
             <button
@@ -71,7 +73,10 @@
 
           <div
             class="card bg-secondary widget-chart"
-            v-if="$page.props.auth.school.school_category != 'aprivate'"
+            v-if="
+              $page.props.auth.school.school_category != 'aprivate' &&
+              $page.props.auth.school.school_category != 'uprivate'
+            "
           >
             <button
               class="btn btn-success px-0 btn-block"
@@ -97,7 +102,8 @@
           <div
             class="card bg-secondary widget-chart"
             v-if="
-              $page.props.auth.school.school_category == 'aprivate' &&
+              ($page.props.auth.school.school_category == 'uprivate' ||
+                $page.props.auth.school.school_category == 'aprivate') &&
               applicantsCount &&
               countIsPaid.length > 0
             "
@@ -116,7 +122,10 @@
 
           <div
             class="card bg-secondary widget-chart"
-            v-if="$page.props.auth.school.school_category != 'aprivate'"
+            v-if="
+              $page.props.auth.school.school_category != 'aprivate' &&
+              $page.props.auth.school.school_category != 'uprivate'
+            "
           >
             <button
               class="btn btn-success px-0 btn-block"
@@ -184,7 +193,10 @@
                 <div class="col-12">
                   <div
                     class="row"
-                    v-if="$page.props.auth.school.school_category == 'aprivate'"
+                    v-if="
+                      $page.props.auth.school.school_category == 'aprivate' ||
+                      $page.props.auth.school.school_category == 'uprivate'
+                    "
                   >
                     <div class="col-6">
                       <div class="alert alert-danger">
@@ -371,7 +383,10 @@
                 <div class="col-12">
                   <div
                     class="row"
-                    v-if="$page.props.auth.school.school_category == 'aprivate'"
+                    v-if="
+                      $page.props.auth.school.school_category == 'aprivate' ||
+                      $page.props.auth.school.school_category == 'uprivate'
+                    "
                   >
                     <div class="col-md-9">
                       <div class="alert alert-info">
@@ -421,12 +436,15 @@
                       </tr>
                       <tr v-for="(app, index) in applicants" :key="app.id">
                         <th>{{ index + 1 }}</th>
-                        <th>
+                        <!-- " -->
+                        <th v-if="app.bece_result.length >= 9">
                           <!-- {{ app.is_paid }} -->
                           <div
                             v-if="
                               $page.props.auth.school.school_category ==
-                              'aprivate'
+                                'aprivate' ||
+                              $page.props.auth.school.school_category ==
+                                'uprivate'
                             "
                           >
                             <input
@@ -441,6 +459,11 @@
                             <!-- <span class="badge badge-success" v-else>Paid</span> -->
                           </div>
                           <span class="badge badge-success" v-else>Paid</span>
+                        </th>
+                        <th v-else>
+                          <span class="text-danger"
+                            >CASS Upload Not Complete</span
+                          >
                         </th>
                         <th>
                           <div class="widget-content p-0">
@@ -616,8 +639,11 @@
 
                               <div
                                 v-if="
-                                  $page.props.auth.school.school_category ==
-                                    'aprivate' && !app.is_paid
+                                  ($page.props.auth.school.school_category ==
+                                    'aprivate' ||
+                                    $page.props.auth.school.school_category ==
+                                      'uprivate') &&
+                                  !app.is_paid
                                 "
                               >
                                 <button
@@ -871,11 +897,13 @@ export default {
     jss3StudCount: 0,
     selected: [],
     existing_paid_student_data: [],
+    curriculum_subject: [],
   }),
   layout: (h, page) => h(Main, [page]),
   mounted() {
     this.getAllJss3StudentsCount();
     this.getActiveAdmissions();
+    this.getSchoolCurriculumSubject();
   },
   methods: {
     fetchParentApplicants(id = null) {
@@ -941,6 +969,8 @@ export default {
     },
     getSelected() {},
     downloadExcel() {
+      // return console.log(this.admission, this.admissions, 999);
+
       this.$swal({
         icon: "info",
         title: "Download Student Excel template",
@@ -1065,6 +1095,20 @@ export default {
         });
     },
 
+    getSchoolCurriculumSubject() {
+      axios
+        .get(
+          route("learners_enrollment.bece.client.school_curriculum_subject", {
+            school_id: this.$page.props.auth.school.id,
+          })
+        )
+        .then((res) => {
+          this.curriculum_subject = res.data.data;
+        })
+        .catch((err) => {})
+        .finally(() => {});
+    },
+
     generateBeceCode() {
       this.loading = true;
       axios
@@ -1134,7 +1178,9 @@ export default {
         this.$swal({
           icon: "warning",
           title:
-            "Please, ensure that only the platform fee is paid to Globus account",
+            status == false
+              ? "Please, ensure that only the platform fee is paid to Globus account"
+              : "Pay for Bece Application fee",
           text: "Are you sure you want to perform this operation?",
           type: "warning",
           showCancelButton: true,
@@ -1154,11 +1200,29 @@ export default {
                 {
                   selectedApplicant: this.selected,
                   admission: this.admissions,
+                  status: status,
                 }
               )
               .then((res) => {
-                this.makeSkoolPayPayment(res.data);
-
+                if (res?.data?.status == false) {
+                  this.makeSkoolPayPayment(res.data);
+                } else {
+                  this.$inertia
+                    .post("/learners_enrollment/bece/client/payment/" + id, {
+                      selectedApplicant: this.selected,
+                      admission: this.admissions,
+                      status: status,
+                    })
+                    .then((res) => {
+                      //  this.payWithAutocredit(res.data)
+                    })
+                    .catch((err) => {
+                      // this.$swal("Error", err.response.data.message, "error");
+                    })
+                    .finally(() => {
+                      this.loading = false;
+                    });
+                }
                 // this.applicants = res.data;
               })
               .catch((err) => {
@@ -1209,7 +1273,8 @@ export default {
       });
 
       if (
-        this.$page.props.auth.school.school_category == "aprivate" &&
+        (this.$page.props.auth.school.school_category == "uprivate" ||
+          this.$page.props.auth.school.school_category == "aprivate") &&
         findStudent
       ) {
         try {
