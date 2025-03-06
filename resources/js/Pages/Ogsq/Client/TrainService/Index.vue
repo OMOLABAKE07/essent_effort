@@ -1,10 +1,10 @@
 <template>
   <div>
-    <page-title
+    <!-- <page-title
       :heading="heading"
       :subheading="subheading"
       :icon="icon"
-    ></page-title>
+    ></page-title> -->
     <div class="row">
       <div class="col-md-4">
         <div class="card mb-3 widget-chart widget-chart2 text-left">
@@ -300,7 +300,7 @@ export default {
 
     this.getAnalytics();
   },
-  layout: (h, page) => h(Main, [page]),
+  // layout: (h, page) => h(Main, [page]),
 };
 </script>
       
