@@ -254,14 +254,14 @@ class BeceController extends Controller
      * @param [type] $admission_id
      * @return void
      */
-    public function     getAllApplicableSchools(Request $request, $admission_id)
+    public function getAllApplicableSchools(Request $request, $admission_id)
     {
 
         $schools = School::leftjoin('admission_school_cut_offs', function ($join) use ($admission_id) {
             $join->on('schools.id', '=', 'admission_school_cut_offs.school_id')
                 ->where('admission_id', '=', $admission_id);
         })
-            ->whereIn('school_type_id', [2, 4])
+            ->whereIn('school_type_id', [2, 4, 5])
             ->select('schools.*', 'admission_school_cut_offs.id as asco_id', 'admission_school_cut_offs.cutoff')
             ->orderBy('schools.school_name', 'asc');
         if (request()->has('filter')) {
