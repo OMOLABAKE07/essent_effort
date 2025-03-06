@@ -124,6 +124,7 @@ use App\Http\Controllers\Placements\ClientController as PlacementsClientControll
 use App\Http\Controllers\ScriptDistribution\SpreadAdmissionBeceResultScriptController;
 use App\Http\Controllers\LearnersEnrollment\PlacementController as LearnersEnrollmentPlacementController;
 use App\Http\Controllers\Admissions\TransferPlacement\AdminController as TransferPlacementAdminController;
+use App\Http\Controllers\Ame\AgencyForMassEducationController;
 use App\Http\Controllers\EResourcesController;
 use App\Http\Controllers\DigitalClass\ForumChatController;
 use App\Http\Controllers\BeceApplicantPlacementController;
@@ -3204,6 +3205,14 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             });
         });
     });
+
+	Route::prefix('ame')->name('ame.')->group(function () {
+		Route::get('/', [AgencyForMassEducationController::class, 'index'])->name('index');
+		Route::get('/programme', [AgencyForMassEducationController::class, 'programme'])->name('programme');
+		Route::get('/curriculum', [AgencyForMassEducationController::class, 'curriculum'])->name('curriculum');
+		Route::get('/center', [AgencyForMassEducationController::class, 'center'])->name('center');
+		Route::get('/profile', [AgencyForMassEducationController::class, 'profile'])->name('profile');
+	});
 });
 
 Route::prefix('ogun_teach')->name('ogun_teach.')->group(function () {
