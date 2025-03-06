@@ -1261,8 +1261,7 @@ class LinManagerController extends Controller
 	{
 		try {
 			// $userId = '2021T215400045';
-			$ses = 7;
-			// $ses = getActiveSessionTerm()->session_id;
+			$ses = getActiveSessionTerm()->session_id;
 			$userId = $request->query('userid');
 
 			if (!$userId) {
@@ -1278,6 +1277,7 @@ class LinManagerController extends Controller
 				$query->where('session_id', $ses);
 			})
 			->get();
+
 
 			if (!$registration) {
 				return response()->json(['status' => false, 'message' => 'User not found'], 404);
