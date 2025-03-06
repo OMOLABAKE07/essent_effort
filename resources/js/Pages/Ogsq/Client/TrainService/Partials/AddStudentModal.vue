@@ -1,51 +1,36 @@
 <template>
 	<div class="main-card card">
-		<vue-element-loading :active="loading" spinner="line-scale" color="var(--primary)" />
-		<form @submit.prevent="addStudent" enctype="multipart/form-data">
-			<div class="card-body">
-				<!-- Certification Names (Dynamic, not an input, in red) -->
-				<div class="form-group mb-3">
-					<select class="form-control" v-model="form.selectedCertification"
-						:disabled="selectedCertifications.length === 0">
-						<option value="" disabled>Select Certification</option>
-						<option v-for="cert in selectedCertifications" :key="cert" :value="cert">
-							{{ cert }}
-						</option>
-					</select>
+		<div class="card-header">
+			<h5 class="card-title mb-0">Add New Session</h5>
+		</div>
+		<div class="card-body">
+			<form @submit.prevent="addSession" enctype="multipart/form-data">
+				<label for="formGroupExampleInput" class="form-label">Input Programme Name</label>
+				<div class="input-group mb-3">
+					<span class="input-group-text" id="inputGroup-sizing-default">Programme Name</span>
+					<input type="text" class="form-control" aria-label="Sizing example input"
+						aria-describedby="inputGroup-sizing-default" v-model="form.programmeName">
 				</div>
-
-				<!-- Student Name -->
-				<div class="form-group mb-3">
-					<input type="text" class="form-control" placeholder="Student Name" v-model="form.studentName" />
-				</div>
-
-				<!-- Gender and DOB Row -->
-				<div class="row mb-3">
-					<!-- Gender -->
-					<div class="col-md-6">
-						<select class="form-control" v-model="form.gender">
-							<option value="" disabled>Gender</option>
-							<option value="Male">Male</option>
-							<option value="Female">Female</option>
-							<option value="Other">Other</option>
-						</select>
-					</div>
-					<!-- DOB -->
-					<div class="col-md-6 position-relative">
-						<input type="date" class="form-control" v-model="form.dob" />
-						<i class="fa fa-calendar-alt calendar-icon"></i>
+				<div v-for="(level, index) in levels" :key="index">
+					<label for="formGroupExampleInput" class="form-label">Input Level {{ index + 1 }} Name</label>
+					<div class="input-group mb-3" :class="{ 'delete-enabled': index > 0 }">
+						<span class="input-group-text" id="inputGroup-sizing-default">Level {{ index + 1 }} Name</span>
+						<input type="text" class="form-control" aria-label="Sizing example input"
+							aria-describedby="inputGroup-sizing-default" v-model="levels[index]">
+						<button v-if="index > 0" type="button" class="btn btn-danger" @click="removeLevel(index)">
+							<i class="fa fa-trash"></i>
+						</button>
 					</div>
 				</div>
-
-				<!-- Submit Button -->
 				<div class="text-right">
+					<button type="button" class="btn btn-primary" @click="addLevel">Add More</button>
 					<button type="submit" class="btn btn-success"
-						style="background-color: #118e34 !important; border: none;">
+						style="background-color: #118e134 !important; border: none;">
 						Submit
 					</button>
 				</div>
-			</div>
-		</form>
+			</form>
+		</div>
 	</div>
 </template>
 
@@ -57,28 +42,20 @@ export default {
 	components: {
 		VueElementLoading,
 	},
-	props: {
-		selectedCertifications: {
-			type: Array,
-			required: true,
-			default: () => [],
-		},
-	},
+	props: {},
 	data() {
 		return {
 			loading: false,
 			form: {
-				studentName: "",
-				gender: "",
-				dob: "",
-				selectedCertification: "",
+				programmeName: "",
 			},
+			levels: ["",],
 		};
 	},
 	methods: {
-		addStudent() {
+		addSession() {
 			// Validate form
-			if (!this.form.studentName || !this.form.gender || !this.form.dob) {
+			if (!this.form.programmeName || this.levels.includes("")) {
 				this.$bvToast.toast("Please fill in all fields", {
 					title: "Validation Error",
 					variant: "danger",
@@ -90,15 +67,18 @@ export default {
 			this.loading = true;
 
 			// Emit event with student data
-			this.$emit("student-added", { ...this.form });
-
-			// Clear form
-			this.form.studentName = "";
-			this.form.gender = "";
-			this.form.dob = "";
-			this.form.selectedCertification = "";
+			this.$emit("student-added", {
+				programmeName: this.form.programmeName,
+				levels: this.levels.filter(level => level !== ""),
+			});
 
 			this.loading = false;
+		},
+		addLevel() {
+			this.levels.push("");
+		},
+		removeLevel(index) {
+			this.levels.splice(index, 1);
 		},
 	},
 };
@@ -109,49 +89,17 @@ export default {
 	padding: 20px;
 }
 
-.certification-title {
-	color: red;
-	font-weight: 500;
-	font-size: 16px;
+.input-group.delete-enabled {
+	width: 100%;
 }
 
-/* Style the ICT & RELATED readonly input */
-.form-control[readonly] {
-	background-color: #f0f8ff;
-	border: 1px solid #d1d3e2;
-	color: #6c757d;
-	font-weight: 500;
+.input-group.delete-enabled .btn {
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
 }
 
-/* Style form inputs */
-.form-control {
-	border: 1px solid #d1d3e2;
-	border-radius: 4px;
-	height: 40px;
-	font-size: 14px;
-}
-
-/* Calendar icon for DOB picker */
-.position-relative {
-	position: relative;
-}
-
-.calendar-icon {
-	position: absolute;
-	right: 10px;
-	top: 50%;
-	transform: translateY(-50%);
-	color: #6c757d;
-	font-size: 16px;
-}
-
-/* Submit button */
-.btn-success {
-	background-color: #118e34 !important;
-	border: none;
-	padding: 8px 20px;
-	font-size: 14px;
-	font-weight: 500;
-	text-transform: uppercase;
+.input-group.delete-enabled .form-control {
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
 }
 </style>
