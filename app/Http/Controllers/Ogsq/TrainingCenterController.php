@@ -21,6 +21,8 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role as ModelsRole;
+
 
 class TrainingCenterController extends Controller
 {
@@ -85,6 +87,8 @@ class TrainingCenterController extends Controller
                 ]);
                 $organization->coordinator_id  = $coordinator->id;
                 $organization->save();
+                $roles = ModelsRole::where('name', 'ogsq_coordinator')->first();
+                $coordinator->roles()->attach($roles);
             }
 
 
@@ -107,6 +111,8 @@ class TrainingCenterController extends Controller
                             'password' => Hash::make(strtolower($staff["lname"]))
 
                         ]);
+                        $roles = ModelsRole::where('name', 'ogsq_staff')->first();
+                        $user->roles()->attach($roles);
                     }
 
                     $cvPath = $request->hasFile("staffList.$index.cv") ? fileConvertToUrl($request->file("staffList.$index.cv"), 'ogsq/uploads/cvs') : null;
@@ -527,7 +533,11 @@ class TrainingCenterController extends Controller
                             'password' => Hash::make(strtolower($student['lname'])),
                             'dob' => $student['dob'],
                             'sex' => $student['gender'],
+                            'user_type_id' => 11,
+
                         ]);
+                        $roles = ModelsRole::where('name', 'ogsq_student')->first();
+                        $check_user->roles()->attach($roles);
                     }
 
                     OgsqStudentCerticationRegistration::create([
@@ -1024,6 +1034,110 @@ class TrainingCenterController extends Controller
                 'message' => 'Error fetching certificate analytics',
                 'status' => false,
                 'error' => $th->getMessage()
+            ], 500);
+        }
+    }
+    // dashboard
+    public function dashboard()
+    {
+        return Inertia::render('Ogsq/Admin/Dashboard/Index');
+    }
+
+    public function top_train_center_by_certification_obtained()
+    {
+        try {
+            $query = DB::table('ogsq_student_certication_registrations as r')
+                ->join('ogsq_training_center_organizations as o', 'r.organization_id', '=', 'o.id')
+                ->join('state_lgas as lga', 'lga.id', '=', 'o.lga_id')
+                ->leftJoin('ogsq_training_center_trade_selection as offered_sectors', 'offered_sectors.organization_id', '=', 'o.id')
+                ->selectRaw("
+                    o.id as organization_id,
+                    o.org_name as org_name,
+                    lga.lganame as lganame,
+                    COUNT(DISTINCT offered_sectors.sector_id) as total_sectors_offered,
+                    COUNT(CASE WHEN r.is_generated = 'yes' THEN 1 ELSE NULL END) as total_certifications_obtained
+                ")
+                ->groupBy('o.id', 'o.org_name', 'lga.lganame')
+                ->orderByDesc('total_certifications_obtained')
+                ->get();
+
+            return response()->json([
+                'message' => 'Top training centers by certifications obtained',
+                'status' => true,
+                'data' => $query
+            ], 200);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'message' => $th->getMessage(),
+                'status' => true
+            ], 500);
+        }
+    }
+
+    public function top_Qualification_by_certification_obtained()
+    {
+        try {
+            $query = DB::table('ogsq_student_certication_registrations as r')
+                ->join('skill_area_qualifications as q', 'q.id', '=', 'r.qualification_id')
+                ->join('skill_area_sectors as s', 's.id', '=', 'r.skill_area_id')
+                ->selectRaw("
+                    r.qualification_id,
+                    s.sector_name,
+                    q.qualification_name as qualification_name,
+                    COUNT(CASE WHEN r.is_generated = 'yes' THEN 1 ELSE NULL END) as total_certifications_obtained
+                ")
+                ->groupBy('r.qualification_id', 'q.qualification_name')
+                ->orderByDesc('total_certifications_obtained')
+                ->get();
+
+            return response()->json([
+                'message' => 'Top Qualification by certifications obtained',
+                'status' => true,
+                'data' => $query
+            ], 200);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'message' => $th->getMessage(),
+                'status' => false
+            ], 500);
+        }
+    }
+    public function admin_dashboard_analytic_overview()
+    {
+        try {
+            $totalTrainingCenters = DB::table('ogsq_training_center_organizations')->count();
+
+            $totalSkillAreas = DB::table('ogsq_training_center_trade_selection')
+                ->distinct('sector_id')
+                ->count('sector_id');
+
+            $qualifications = DB::table('ogsq_training_center_trade_selection')
+                ->pluck('skill_area_qualifications')
+                ->filter()
+                ->flatMap(function ($json) {
+                    return json_decode($json, true);
+                })
+                ->unique()
+                ->count();
+
+            $totalCertificationsIssued = DB::table('ogsq_student_certication_registrations')
+                ->where('is_generated', 'yes')
+                ->count();
+
+            return response()->json([
+                'message' => 'Admin Dashboard Analytic Overview',
+                'status' => true,
+                'data' => [
+                    'total_training_centers' => $totalTrainingCenters,
+                    'total_skill_areas' => $totalSkillAreas,
+                    'total_qualifications' => $qualifications,
+                    'total_certifications_issued' => $totalCertificationsIssued,
+                ]
+            ], 200);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'message' => $th->getMessage(),
+                'status' => false
             ], 500);
         }
     }

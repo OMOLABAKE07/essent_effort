@@ -124,6 +124,7 @@ use App\Http\Controllers\Placements\ClientController as PlacementsClientControll
 use App\Http\Controllers\ScriptDistribution\SpreadAdmissionBeceResultScriptController;
 use App\Http\Controllers\LearnersEnrollment\PlacementController as LearnersEnrollmentPlacementController;
 use App\Http\Controllers\Admissions\TransferPlacement\AdminController as TransferPlacementAdminController;
+use App\Http\Controllers\Ame\AgencyForMassEducationController;
 use App\Http\Controllers\EResourcesController;
 use App\Http\Controllers\DigitalClass\ForumChatController;
 use App\Http\Controllers\BeceApplicantPlacementController;
@@ -3201,8 +3202,23 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                     Route::post('/treat_all', [TrainingCenterController::class, 'treat_all'])->name('treat_all');
                     Route::post('/admin_cert_analytic', [TrainingCenterController::class, 'admin_cert_analytic'])->name('admin_cert_analytic');
                 });
+
+                Route::prefix('dashboard')->name('dashboard.')->group(function () {
+                    Route::get('/', [TrainingCenterController::class, 'dashboard'])->name('dashboard');
+                    Route::post('/top_train_center_by_certification_obtained', [TrainingCenterController::class, 'top_train_center_by_certification_obtained'])->name('top_train_center_by_certification_obtained');
+                    Route::post('/top_Qualification_by_certification_obtained', [TrainingCenterController::class, 'top_Qualification_by_certification_obtained'])->name('top_Qualification_by_certification_obtained');
+                    Route::post('/admin_dashboard_analytic_overview', [TrainingCenterController::class, 'admin_dashboard_analytic_overview'])->name('admin_dashboard_analytic_overview');
+                });
             });
         });
+    });
+
+    Route::prefix('ame')->name('ame.')->group(function () {
+        Route::get('/', [AgencyForMassEducationController::class, 'index'])->name('index');
+        Route::get('/programme', [AgencyForMassEducationController::class, 'programme'])->name('programme');
+        Route::get('/curriculum', [AgencyForMassEducationController::class, 'curriculum'])->name('curriculum');
+        Route::get('/center', [AgencyForMassEducationController::class, 'center'])->name('center');
+        Route::get('/profile', [AgencyForMassEducationController::class, 'profile'])->name('profile');
     });
 });
 
