@@ -18,6 +18,7 @@ use App\Models\ClassTeacher;
 use App\Models\ClassProgramme;
 use App\Models\SubjectTeacher;
 use App\Models\BeceResultGrade;
+use App\Models\OgsqStudentCerticationRegistration;
 use App\Models\ResultMarksConfiguration;
 use App\Models\SessionTermWeek;
 use App\Models\SchoolCodeManager;
@@ -829,4 +830,31 @@ function generateOgunTeachNumber($maxRegenerateCount = 10)
     }
 
     return $newCode;
+}
+
+function generateOgsqNumber($maxRegenerateCount = 8)
+{
+    $cuid = $randomNumber = random_int(10000000, 99999999);
+    $newCode = 'OGSQ' . $randomNumber . 'N';
+    $existingKey = OgsqStudentCerticationRegistration::where('cert_reg_no', $newCode)->first();
+
+    if ($existingKey != null) {
+        $maxRegenerateCount -= 1;
+        if ($maxRegenerateCount >= 0) {
+            return generateOgunTeachNumber($maxRegenerateCount);
+        }
+
+        return null;
+    }
+
+    return $newCode;
+}
+
+if (!function_exists('generateBatchId')) {
+    function generateBatchId(): string
+    {
+        $year = date('Y');
+        $randomNumber = str_pad(mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
+        return $year . $randomNumber;
+    }
 }
