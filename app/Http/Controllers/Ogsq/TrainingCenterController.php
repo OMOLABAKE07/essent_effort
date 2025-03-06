@@ -533,6 +533,8 @@ class TrainingCenterController extends Controller
                             'password' => Hash::make(strtolower($student['lname'])),
                             'dob' => $student['dob'],
                             'sex' => $student['gender'],
+                            'user_type_id' => 11,
+
                         ]);
                         $roles = ModelsRole::where('name', 'ogsq_student')->first();
                         $check_user->roles()->attach($roles);
