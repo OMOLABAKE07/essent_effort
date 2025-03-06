@@ -517,7 +517,8 @@ export default {
               this.loading = false;
               toastr.success("Application Treated successfully.");
               eventBus.$emit("reload");
-              this.closeMe();
+              this.getBatchList(organization_id);
+              //   this.closeMe();
             })
             .catch((err) => {
               this.loading = false;

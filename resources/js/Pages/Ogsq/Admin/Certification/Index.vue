@@ -6,14 +6,14 @@
       :icon="icon"
     ></page-title>
     <div class="row">
-      <div class="col-md-4">
+      <div class="col-md-3">
         <div class="card mb-3 widget-chart widget-chart2 text-left">
           <div class="widget-chart-content">
             <div class="widget-chart-flex">
               <div class="widget-title text-center">
                 <span class="text-primary">Total Applications</span>
                 <span class="widget-numbers text-dark">{{
-                  trainCenterAnalytic.total_applied
+                  trainCenterAnalytic?.total_applications
                 }}</span>
               </div>
               <div
@@ -25,7 +25,7 @@
                   <span
                     class="ml-3 text-right text-danger"
                     style="font-weight: 500; font-size: 12px"
-                    >{{ trainCenterAnalytic.male_applied }}</span
+                    >{{ trainCenterAnalytic.total_male_applied }}</span
                   ></span
                 ><br />
                 <span
@@ -33,7 +33,7 @@
                   <span
                     class="ml-3 text-right text-danger"
                     style="font-weight: 500; font-size: 12px"
-                    >{{ trainCenterAnalytic.female_applied }}</span
+                    >{{ trainCenterAnalytic.total_female_applied }}</span
                   ></span
                 >
               </div>
@@ -41,14 +41,14 @@
           </div>
         </div>
       </div>
-      <div class="col-md-4">
+      <div class="col-md-3">
         <div class="card mb-3 widget-chart widget-chart2 text-left">
           <div class="widget-chart-content">
             <div class="widget-chart-flex">
               <div class="widget-title text-center">
                 <span class="text-primary">Approved</span>
                 <span class="widget-numbers text-dark">{{
-                  trainCenterAnalytic.total_approved
+                  trainCenterAnalytic?.total_approved
                 }}</span>
               </div>
               <div
@@ -60,7 +60,7 @@
                   <span
                     class="ml-3 text-right text-danger"
                     style="font-weight: 500; font-size: 12px"
-                    >{{ trainCenterAnalytic.male_approved }}</span
+                    >{{ trainCenterAnalytic?.total_approved_male }}</span
                   ></span
                 ><br />
                 <span
@@ -68,7 +68,7 @@
                   <span
                     class="ml-3 text-right text-danger"
                     style="font-weight: 500; font-size: 12px"
-                    >{{ trainCenterAnalytic.female_approved }}</span
+                    >{{ trainCenterAnalytic?.total_approved_female }}</span
                   ></span
                 >
               </div>
@@ -76,14 +76,14 @@
           </div>
         </div>
       </div>
-      <div class="col-md-4">
+      <div class="col-md-3">
         <div class="card mb-3 widget-chart widget-chart2 text-left">
           <div class="widget-chart-content">
             <div class="widget-chart-flex">
               <div class="widget-title text-center">
                 <span class="text-primary">Pending</span>
                 <span class="widget-numbers text-dark">{{
-                  trainCenterAnalytic.total_zonal
+                  trainCenterAnalytic?.total_pending
                 }}</span>
               </div>
               <div
@@ -95,7 +95,7 @@
                   <span
                     class="ml-3 text-right text-danger"
                     style="font-weight: 500; font-size: 12px"
-                    >{{ trainCenterAnalytic.male_pending }}</span
+                    >{{ trainCenterAnalytic?.total_pending_male }}</span
                   ></span
                 ><br />
                 <span
@@ -103,7 +103,42 @@
                   <span
                     class="ml-3 text-right text-danger"
                     style="font-weight: 500; font-size: 12px"
-                    >{{ trainCenterAnalytic.female_pending }}</span
+                    >{{ trainCenterAnalytic?.total_pending_female }}</span
+                  ></span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card mb-3 widget-chart widget-chart2 text-left">
+          <div class="widget-chart-content">
+            <div class="widget-chart-flex">
+              <div class="widget-title text-center">
+                <span class="text-primary">Declined</span>
+                <span class="widget-numbers text-dark">{{
+                  trainCenterAnalytic?.total_declined
+                }}</span>
+              </div>
+              <div
+                class="widget-subtitle opacity-7 pl-3"
+                style="border-left: 1px solid black"
+              >
+                <span
+                  >Male
+                  <span
+                    class="ml-3 text-right text-danger"
+                    style="font-weight: 500; font-size: 12px"
+                    >{{ trainCenterAnalytic?.total_declined_male }}</span
+                  ></span
+                ><br />
+                <span
+                  >Female
+                  <span
+                    class="ml-3 text-right text-danger"
+                    style="font-weight: 500; font-size: 12px"
+                    >{{ trainCenterAnalytic?.total_declined_female }}</span
                   ></span
                 >
               </div>
@@ -298,8 +333,14 @@ export default {
     },
     getAnalytics(filters = null) {
       axios
-        .post(this.route("ogsq.training_center.client.analytic"))
+        .post(
+          this.route(
+            "ogsq.training_center.admin.certificate.admin_cert_analytic"
+          )
+        )
         .then((res) => {
+          // return console.log(res.data.data, 887666);
+
           this.trainCenterAnalytic = res.data.data;
         })
         .catch((err) => {})

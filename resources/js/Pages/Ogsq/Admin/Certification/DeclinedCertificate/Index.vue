@@ -244,7 +244,7 @@
                           {{ center?.date_applied | moment("D/M/YYYY") }}
                         </td>
                         <td>
-                          <span class="badge badge-success badge-pill">
+                          <span class="badge badge-danger badge-pill">
                             {{ center.batch_status }}
                           </span>
                         </td>

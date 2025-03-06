@@ -988,4 +988,43 @@ class TrainingCenterController extends Controller
             return $th->getMessage();
         }
     }
+
+    public function admin_cert_analytic(Request $request)
+    {
+        try {
+            $data = OgsqStudentCerticationRegistration::query()
+                ->join('users', 'users.id', '=', 'ogsq_student_certication_registrations.ogsq_student_id')
+                ->selectRaw("
+                    COUNT(ogsq_student_certication_registrations.id) as total_applications,
+                    
+                    SUM(CASE WHEN users.sex = 'male' THEN 1 ELSE 0 END) as total_male_applied,
+                    SUM(CASE WHEN users.sex = 'female' THEN 1 ELSE 0 END) as total_female_applied,
+    
+                    SUM(CASE WHEN ogsq_student_certication_registrations.status = 'approved' THEN 1 ELSE 0 END) as total_approved,
+                    SUM(CASE WHEN ogsq_student_certication_registrations.status = 'approved' AND users.sex = 'male' THEN 1 ELSE 0 END) as total_approved_male,
+                    SUM(CASE WHEN ogsq_student_certication_registrations.status = 'approved' AND users.sex = 'female' THEN 1 ELSE 0 END) as total_approved_female,
+    
+                    SUM(CASE WHEN ogsq_student_certication_registrations.status = 'pending' THEN 1 ELSE 0 END) as total_pending,
+                    SUM(CASE WHEN ogsq_student_certication_registrations.status = 'pending' AND users.sex = 'male' THEN 1 ELSE 0 END) as total_pending_male,
+                    SUM(CASE WHEN ogsq_student_certication_registrations.status = 'pending' AND users.sex = 'female' THEN 1 ELSE 0 END) as total_pending_female,
+    
+                    SUM(CASE WHEN ogsq_student_certication_registrations.status = 'declined' THEN 1 ELSE 0 END) as total_declined,
+                    SUM(CASE WHEN ogsq_student_certication_registrations.status = 'declined' AND users.sex = 'male' THEN 1 ELSE 0 END) as total_declined_male,
+                    SUM(CASE WHEN ogsq_student_certication_registrations.status = 'declined' AND users.sex = 'female' THEN 1 ELSE 0 END) as total_declined_female
+                ")
+                ->first();
+
+            return response()->json([
+                'message' => 'certificate analytics',
+                'status' => true,
+                'data' => $data
+            ], 200);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'message' => 'Error fetching certificate analytics',
+                'status' => false,
+                'error' => $th->getMessage()
+            ], 500);
+        }
+    }
 }

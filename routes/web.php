@@ -3199,6 +3199,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                     Route::post('/fetch_certificate_by_batch', [TrainingCenterController::class, 'fetch_certificate_by_batch'])->name('fetch_certificate_by_batch');
                     Route::post('/treat_status', [TrainingCenterController::class, 'treat_status'])->name('treat_status');
                     Route::post('/treat_all', [TrainingCenterController::class, 'treat_all'])->name('treat_all');
+                    Route::post('/admin_cert_analytic', [TrainingCenterController::class, 'admin_cert_analytic'])->name('admin_cert_analytic');
                 });
             });
         });
