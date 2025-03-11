@@ -2985,7 +2985,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             });
         });
 
-        Route::get('/get_schedule/{session_id}', [PaymentScheduleController::class, 'get_schedule'])->name('get_schedule');
+        Route::get('/get_schedule/{session_id?}', [PaymentScheduleController::class, 'get_schedule'])->name('get_schedule');
     });
 
     //Reword of the CTO please DO NOT ALTER IT
@@ -3168,6 +3168,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/fetch_skill_area', [SkillAquisitionController::class, 'fetch_skill_area'])->name('fetch_skill_area');
             Route::post('/update_skill_area', [SkillAquisitionController::class, 'update_skill_area'])->name('update_skill_area');
             Route::post('/skill_analytic', [SkillAquisitionController::class, 'skill_analytic'])->name('skill_analytic');
+
+            Route::prefix('payment')->name('payment.')->group(function () {
+                Route::put('/set_payment/{skill_area_id}', [SkillAquisitionController::class, 'set_payment'])->name('set_payment');
+            });
         });
 
         Route::prefix('training_center')->name('training_center.')->group(function () {
@@ -3204,7 +3208,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 });
 
                 Route::prefix('dashboard')->name('dashboard.')->group(function () {
-                    Route::get('/', [TrainingCenterController::class, 'dashboard'])->name('dashboard');
+                    Route::get('/', [TrainingCenterController::class, 'dashboard'])->name('index');
                     Route::post('/top_train_center_by_certification_obtained', [TrainingCenterController::class, 'top_train_center_by_certification_obtained'])->name('top_train_center_by_certification_obtained');
                     Route::post('/top_Qualification_by_certification_obtained', [TrainingCenterController::class, 'top_Qualification_by_certification_obtained'])->name('top_Qualification_by_certification_obtained');
                     Route::post('/admin_dashboard_analytic_overview', [TrainingCenterController::class, 'admin_dashboard_analytic_overview'])->name('admin_dashboard_analytic_overview');
