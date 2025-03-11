@@ -49,6 +49,7 @@ class PaymentScheduleController extends Controller
             'revenue_id' => 'required',
             'payment_name_id' => 'required',
             'payment_gateway_id' => 'required',
+            'platform_type' => 'required',
             'session_id' => 'required',
             'amount' => 'required',
         ]);
@@ -57,6 +58,7 @@ class PaymentScheduleController extends Controller
             "payment_name_id" => $request->payment_name_id,
             "payment_gateway_id" => $request->payment_gateway_id,
             "session_id" => $request->session_id,
+            "platform_type" => $request->platform_type,
             'amount' => $request->amount,
         ]);
         return response()->json(['status' => true, 'data' => $payment_gateway]);
@@ -68,6 +70,7 @@ class PaymentScheduleController extends Controller
             'revenue_id' => 'required',
             'payment_name_id' => 'required',
             'payment_gateway_id' => 'required',
+            'platform_type' => 'required',
             'session_id' => 'required',
             'amount' => 'required',
         ]);
@@ -78,6 +81,8 @@ class PaymentScheduleController extends Controller
             "payment_gateway_id" => $request->payment_gateway_id,
             "session_id" => $request->session_id,
             'amount' => $request->amount,
+            "platform_type" => $request->platform_type,
+
         ]);
         return response()->json(['status' => true, 'data' => $payment_revenue]);
     }
