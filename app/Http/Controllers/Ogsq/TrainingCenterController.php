@@ -399,7 +399,7 @@ class TrainingCenterController extends Controller
                 return response()->json(['status' => false, 'message' => 'No organization found for this coordinator', 'coordinator_id' => $coordinator->id], 404);
             }
 
-            $tradeSelections = OgsqTrainingCenterTradeSelection::with('skill_area_sector')->where('organization_id', $organization->id)->get();
+            $tradeSelections = OgsqTrainingCenterTradeSelection::with(['skill_area_sector', 'skill_area_sector.skill_area_payments'])->where('organization_id', $organization->id)->get();
 
             return response()->json([
                 'status' => true,
@@ -1140,5 +1140,50 @@ class TrainingCenterController extends Controller
                 'status' => false
             ], 500);
         }
+    }
+
+
+    //  make payment
+
+
+    public function result_service_charge_payment(Request $request)
+    {
+        // return $request->all();
+        $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
+        $batch_id = Str::random(12) . time();
+        $amount = env("BECE_RESULT_PAY_AMOUNT");
+        $userInfo = Auth::user();
+
+        foreach ($request->all() as $key => $value) {
+            $transaction_reference_id = Str::random(12) . time();
+            $data[] = [
+                'transaction_reference_id' => $transaction_reference_id,
+                'user_id' => $value['uuid'],
+                'amount' => $amount,
+                'transaction_date' => Carbon::now(),
+                'batch_id' => $batch_id,
+                'transactionable_id' => $value['id'],
+                'transactionable_type' => NewBece::class,
+                'gateway_type' => 'creditpay',
+                'transaction_description' => 'bece_result_service_fee',
+            ];
+        }
+
+        Transaction::insert($data);
+
+        $data = [];
+        // $data['application_id'] = $request['id'];
+        $data['request_id'] =  $batch_id;
+        $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
+        $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
+        $data['customer_id'] = Auth::user()->id;
+        $data['amount'] = $amount * count($request->all());
+        $data['customer_fname'] = $userInfo->fname;
+        $data['customer_lname'] = $userInfo->lname;
+        $data['pay_type'] = 'bece_dossier_fee' . $userInfo->lname . "|" . $userInfo->fname . "|" . $amount;
+        $data['public_key'] = config('autocredit.keys.public');
+        $data['private_key'] = config('autocredit.keys.private');
+
+        return  $data;
     }
 }

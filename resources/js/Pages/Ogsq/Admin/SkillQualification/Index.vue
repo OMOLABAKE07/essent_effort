@@ -122,6 +122,8 @@
                         <th width="10%">Qualification</th>
                         <th width="10%">Date Created</th>
                         <th width="10%">Date Modified</th>
+                        <th>Payments</th>
+
                         <th width="5%">Action</th>
                       </tr>
                     </thead>
@@ -142,6 +144,37 @@
                         </td>
                         <td>
                           {{ ska.updated_at | moment("D/M/YYYY") }}
+                        </td>
+                        <td>
+                          <table
+                            class="table table-boderless"
+                            v-if="
+                              ska.skill_area_payments &&
+                              ska.skill_area_payments.length
+                            "
+                          >
+                            <tbody>
+                              <tr
+                                v-for="(sch, i) in ska.skill_area_payments"
+                                :key="i"
+                              >
+                                <td>
+                                  {{
+                                    sch.payment_schedule.payment_name.name +
+                                    "/" +
+                                    sch.payment_schedule.payment_revenue
+                                      .revenue_name +
+                                    "/" +
+                                    sch.payment_schedule.payment_gateway.name
+                                  }}
+                                </td>
+                                <td>{{ sch.payment_schedule.amount }}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                          <div class="alert alert-danger" v-else>
+                            Payment Not Set
+                          </div>
                         </td>
                         <td>
                           <div class="btn-actions-pane-right actions-icon-btn">
@@ -165,6 +198,20 @@
                                 >
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Edit/View Qua.</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="
+                                    setCurrent(ska);
+                                    $bvModal.show('manage-payments');
+                                  "
+                                >
+                                  <i
+                                    class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
+                                  ></i>
+                                  <span>Manage Payments</span>
                                 </button>
                               </div>
                             </b-dropdown>
@@ -209,6 +256,18 @@
         @dcreate="getPaginatedSkillArea()"
       />
     </b-modal>
+    <b-modal
+      id="manage-payments"
+      size="md"
+      hide-footer
+      title="Manage Admission payments"
+    >
+      <Payment
+        :skill_area="current"
+        @admission-updated="getPaginatedSkillArea()"
+        :my_modal="this.$bvModal"
+      />
+    </b-modal>
   </div>
 </template>
   
@@ -219,6 +278,7 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import Pagination from "@/Layout/Components/Pagination";
 import Create from "./Partials/Create";
 import Edit from "./Partials/Edit";
+import Payment from "./Partials/Payments.vue";
 
 import VueElementLoading from "vue-element-loading";
 import {
@@ -250,6 +310,7 @@ export default {
     Create,
     VueElementLoading,
     Edit,
+    Payment,
   },
   data() {
     return {
@@ -261,9 +322,7 @@ export default {
       filters: {},
       current: {},
       loading: false,
-
       skillQualificationAnalytic: {},
-
       currentPg: false,
     };
   },

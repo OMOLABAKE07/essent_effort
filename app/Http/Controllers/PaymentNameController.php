@@ -9,28 +9,40 @@ use Illuminate\Support\Facades\DB;
 
 class PaymentNameController extends Controller
 {
-    public function index (){
+    public function index()
+    {
         return Inertia::render('PaymentName/Index');
     }
 
-    public function all_payment_name(){
-       return  PaymentName::all();
+    public function all_payment_name()
+    {
+        $data = PaymentName::query();
+
+        if (auth()->user()->user_type_id == 12) {
+            $data->where('platform_type', 'ogsq');
+        } else {
+            $data->where('platform_type', 'ogsera');
+        }
+        return $data = $data->get();
     }
 
-    public function create_payment_name(Request $request){
+    public function create_payment_name(Request $request)
+    {
         $request->validate([
             'name' => 'required',
             'code' => 'required',
+            // 'platform_type' => 'required',
         ]);
 
-       $payment_gateway =  PaymentName::create([
+        $payment_gateway =  PaymentName::create([
             'name' => $request->name,
             'code' => $request->code,
             'status' => $request->status,
+            'platform_type' => auth()->user()->user_type_id = 9 ? 'ogsq' : 'ogsera',
+
 
         ]);
-        return response()->json(['status' => true, 'data'=> $payment_gateway]);
-
+        return response()->json(['status' => true, 'data' => $payment_gateway]);
     }
 
     public function analytics()
@@ -40,20 +52,22 @@ class PaymentNameController extends Controller
                     COUNT(IF(status = 'inactive', 1, null)) AS inactive_payment_name
                     FROM payment_names
         ");
-        return response()->json(['data'=> $analytics]);
+        return response()->json(['data' => $analytics]);
     }
-    public function update_payment_name(Request $request, $payment_name_id){
+    public function update_payment_name(Request $request, $payment_name_id)
+    {
         $request->validate([
             'name' => 'required',
             'code' => 'required',
+            'platform_type' => 'required',
         ]);
 
-       $payment_name =  PaymentName::where('id', $payment_name_id)->update([
-                        'name' => $request->name,
-                        'code' => $request->code,
-                        'status' => $request->status,
+        $payment_name =  PaymentName::where('id', $payment_name_id)->update([
+            'name' => $request->name,
+            'code' => $request->code,
+            'status' => $request->status,
+            'platform_type' => auth()->user()->user_type_id = 12 ? 'ogsq' : 'ogsera',
         ]);
-        return response()->json(['status' => true, 'data'=> $payment_name]);
-
+        return response()->json(['status' => true, 'data' => $payment_name]);
     }
 }

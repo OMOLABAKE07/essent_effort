@@ -8,6 +8,7 @@ use Inertia\Inertia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Models\SkillAreaPayment;
 use App\Models\SkillAreaQualification;
 use App\Models\SkillAreaSector;
 
@@ -121,12 +122,12 @@ class SkillAquisitionController extends Controller
     public function fetch_skill_area(Request $request)
     {
         try {
-            $skill_area = SkillAreaSector::with(['skill_area_qualification' => function ($query) {
+            $skill_area = SkillAreaSector::with(['skill_area_payments', 'skill_area_qualification' => function ($query) {
                 $query->orderBy('qualification_name');
             }])->paginate(40);
             return response()->json(['status' => true, 'data' => $skill_area], 200);
         } catch (\Throwable $th) {
-            throw $th->getMessage();
+            return $th->getMessage();
         }
     }
 
@@ -221,5 +222,26 @@ class SkillAquisitionController extends Controller
 
 
         return response()->json(['data' => $data, 'message' => 'skill area analytic'], 200);
+    }
+
+    // payment setup
+
+    public function set_payment(Request $request, $skill_area_id)
+    {
+        if ($skill_area_id) {
+            SkillAreaPayment::where('skill_area_id', $skill_area_id)->delete();
+            foreach ($request->input('skill_area_payment') as $key => $value) {
+                SkillAreaPayment::create([
+                    'payment_schedule_id' => $value['id'],
+                    'skill_area_id' => $skill_area_id,
+                    'order' => $key + 1,
+                    'status' => 'active'
+                ]);
+            }
+
+            return response()->json(['message' => 'Skill Area Payment updated successfully']);
+        }
+
+        return response()->json(['error' => 'Error Creating Session']);
     }
 }
