@@ -340,172 +340,171 @@
             />
           </b-modal>
         </div>
-      </div>
-      <div v-if="currentStep === 4">
-        <div class="row">
-          <div class="col-md-12">
-            <div class="card">
-              <div class="card-header" style="text-transform: none !important">
-                <div class="d-flex align-items-center px-md-5 px-md-2">
-                  <!-- <div class="me-2">
+
+        <!--  -->
+        <div v-if="currentStep === 4">
+          <div class="row">
+            <div class="col-md-12">
+              <div class="card">
+                <div
+                  class="card-header"
+                  style="text-transform: none !important"
+                >
+                  <div class="d-flex align-items-center px-md-5 px-md-2">
+                    <!-- <div class="me-2">
 											<i
 												class="fa fa-question step-number"
 												aria-hidden="true"
 											></i>
 										</div> -->
-                  <div class="d-flex flex-column gap-1 ps-2 ml-2">
-                    <h4 class="m-0"><b>Payment Details</b></h4>
+                    <div class="d-flex flex-column gap-1 ps-2 ml-2">
+                      <h4 class="m-0"><b>Payment Details</b></h4>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div class="card-body">
-                <div class="px-md-5 px-3">
-                  <div class="row">
-                    <div class="col-md-12">
-                      <div
-                        style="background-color: #f7f7f7; border-radius: 4px"
-                        class="p-3 border"
-                      >
-                        <h3 class="text-dark text-sm summary">Summary</h3>
-                        <div class="mt-2">
+                <div class="card-body">
+                  <div class="px-md-5 px-3">
+                    <div class="row">
+                      <div class="col-md-12">
+                        <div
+                          style="background-color: #f7f7f7; border-radius: 4px"
+                          class="p-3 border"
+                        >
+                          <h3 class="text-dark text-sm summary">Summary</h3>
                           <div
-                            class="d-flex justify-content-between align-items-center"
+                            class="mt-2"
+                            v-if="paymentList?.summary.length > 0"
                           >
-                            <div>
-                              <p class="text-dark text-sm detail-label">
-                                ICT & Related
-                              </p>
-                              <p class="text-dark text-sm detail-label">
-                                Learning & Development
-                              </p>
-                              <p class="text-dark text-sm detail-label">
-                                Hospitality
-                              </p>
+                            <div
+                              class="d-flex justify-content-between align-items-center"
+                              v-for="(pl, idx) in paymentList?.summary"
+                              :key="idx"
+                            >
+                              <div>
+                                <p class="text-dark text-sm detail-label">
+                                  {{ pl.skillName }}
+                                </p>
+                              </div>
+                              <div class="amounts ml-auto text-right">
+                                <p class="text-dark text-sm detail-value">
+                                  ₦
+                                  {{
+                                    pl.paymentPerStudent +
+                                    " x " +
+                                    pl.numStudents
+                                  }}
+                                  students
+                                </p>
+                              </div>
                             </div>
-                            <div class="amounts ml-auto text-right">
-                              <p class="text-dark text-sm detail-value">
-                                ₦10,000 x 2 students
-                              </p>
-                              <p class="text-dark text-sm detail-value">
-                                ₦5,000 x 2 students
-                              </p>
-                              <p class="text-dark text-sm detail-value">
-                                ₦5,000 x 2 students
-                              </p>
+                            <!-- <div
+                              class="d-flex justify-content-between align-items-center"
+                            >
+                              <div>
+                                <p class="text-dark text-sm detail-label">
+                                  ICT & Related
+                                </p>
+                                <p class="text-dark text-sm detail-label">
+                                  Learning & Development
+                                </p>
+                                <p class="text-dark text-sm detail-label">
+                                  Hospitality
+                                </p>
+                              </div>
+                              <div class="amounts ml-auto text-right">
+                                <p class="text-dark text-sm detail-value">
+                                  ₦10,000 x 2 students
+                                </p>
+                                <p class="text-dark text-sm detail-value">
+                                  ₦5,000 x 2 students
+                                </p>
+                                <p class="text-dark text-sm detail-value">
+                                  ₦5,000 x 2 students
+                                </p>
+                              </div>
+                            </div> -->
+                            <hr />
+                            <div
+                              class="d-flex justify-content-between align-items-center"
+                            >
+                              <div class="total">
+                                <h6 class="text-dark text-sm summary">
+                                  Total Amount
+                                </h6>
+                              </div>
+                              <div class="amount-total ml-auto text-right">
+                                <h6 class="text-dark text-sm summary">
+                                  ₦ {{ paymentList?.totalAmount }}
+                                </h6>
+                              </div>
                             </div>
                           </div>
-                          <hr />
-                          <div
-                            class="d-flex justify-content-between align-items-center"
-                          >
-                            <div class="total">
-                              <h6 class="text-dark text-sm summary">
-                                Total Amount
-                              </h6>
-                            </div>
-                            <div class="amount-total ml-auto text-right">
-                              <h6 class="text-dark text-sm summary">₦20,000</h6>
-                            </div>
+                          <div class="alert alert-info text-center" v-else>
+                            <h4>No Payment Available....</h4>
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
-                <div class="transaction-details px-3 mt-3">
-                  <div class="card-details">
-                    <h5>
-                      <input
-                        class="card-det"
-                        type="text"
-                        v-model="cardNumber"
-                        placeholder="Card Number"
-                        maxlength="16"
-                      />
-                    </h5>
-                  </div>
-                  <hr />
-                  <div class="card-expiry-date d-flex">
-                    <div class="card-no mr-2">
-                      <h5>Expiry Date</h5>
-                      <input
-                        class="card-det"
-                        type="text"
-                        v-model="expiryDate"
-                        placeholder="MM/YY"
-                        maxlength="5"
-                        @input="formatExpiryDate"
-                      />
+                <div class="card-footer">
+                  <div
+                    class="mt-3 d-flex justify-content-between w-100 align-items-center"
+                  >
+                    <div>
+                      <button
+                        @click="previousStep"
+                        class="btn btn-outline-success"
+                      >
+                        <i class="fa fa-arrow-left mr-2"></i>
+                        Back
+                      </button>
                     </div>
-                    <div class="card-cvv ml-auto">
-                      <h5>CVV</h5>
-                      <input
-                        class="card-det"
-                        type="text"
-                        v-model="cvv"
-                        placeholder="CVV"
-                        maxlength="3"
-                      />
+                    <div>
+                      <button
+                        @click="nextStep"
+                        class="btn btn-success mr-auto float-right"
+                        style="background: #118e34 !important"
+                      >
+                        Make Payment <i class="fa fa-arrow-right ml-2"></i>
+                      </button>
                     </div>
-                  </div>
-                </div>
-              </div>
-              <div class="card-footer">
-                <div
-                  class="mt-3 d-flex justify-content-between w-100 align-items-center"
-                >
-                  <div>
-                    <button
-                      @click="previousStep"
-                      class="btn btn-outline-success"
-                    >
-                      <i class="fa fa-arrow-left mr-2"></i>
-                      Back
-                    </button>
-                  </div>
-                  <div>
-                    <button
-                      @click="nextStep"
-                      class="btn btn-success mr-auto float-right"
-                      style="background: #118e34 !important"
-                    >
-                      Make Payment <i class="fa fa-arrow-right ml-2"></i>
-                    </button>
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-      <div v-if="currentStep === 5">
-        <div class="card">
-          <div class="payment-success-container">
-            <div class="success-content">
-              <div class="success-icon">
-                <i
-                  class="fa fa-print"
-                  style="color: #28a745; font-size: 48px"
-                ></i>
-              </div>
-              <h1 class="success-title">Payment Successful!</h1>
-              <p class="success-message">
-                Your certification application has been submitted successfully.
-              </p>
-              <div class="transaction-details">
-                <div class="detail-row">
-                  <span class="detail-label">Transaction ID:</span>
-                  <span class="detail-value">{{ transactionId }}</span>
+        <div v-if="currentStep === 5">
+          <div class="card">
+            <div class="payment-success-container">
+              <div class="success-content">
+                <div class="success-icon">
+                  <i
+                    class="fa fa-print"
+                    style="color: #28a745; font-size: 48px"
+                  ></i>
                 </div>
-                <div class="detail-row">
-                  <span class="detail-label">Amount Paid:</span>
-                  <span class="detail-value">{{ amountPaid }}</span>
+                <h1 class="success-title">Payment Successful!</h1>
+                <p class="success-message">
+                  Your certification application has been submitted
+                  successfully.
+                </p>
+                <div class="transaction-details">
+                  <div class="detail-row">
+                    <span class="detail-label">Transaction ID:</span>
+                    <span class="detail-value">{{ transactionId }}</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="detail-label">Amount Paid:</span>
+                    <span class="detail-value">{{ amountPaid }}</span>
+                  </div>
                 </div>
+                <button class="print-receipt-btn" @click="printReceipt">
+                  <i class="fa fa-print"></i> Print Receipt
+                </button>
               </div>
-              <button class="print-receipt-btn" @click="printReceipt">
-                <i class="fa fa-print"></i> Print Receipt
-              </button>
             </div>
           </div>
         </div>
@@ -578,6 +577,7 @@ export default {
       certificationName: "ICT & RELATED",
       selectedSkillArea: [],
       selectedSkillAreaFiltered: [],
+      paymentList: {},
     };
   },
   methods: {
@@ -589,53 +589,79 @@ export default {
     nextStep() {
       if (this.currentStep < 5) {
         if (this.currentStep === 3) {
-          this.$swal({
-            icon: "info",
-            title:
-              "You Are About To Submit This Application, And Continue To Payment",
-            text: "Are you sure you want to perform this operation?",
-            showCancelButton: true,
-            confirmButtonText: "Yes Submit!",
-            cancelButtonText: "No, Exit!",
-            cancelButtonColor: "#d92550",
-            showCloseButton: true,
-          }).then((result) => {
-            if (result.value) {
-              this.loading = true;
-
-              axios
-                .post(
-                  "/ogsq/training_center/client/register_student_for_cert",
-                  { students: this.students }
-                )
-                .then((res) => {
-                  console.log(res.data, 3333);
-
-                  if (res.status === 200 && res.data.status == true) {
-                    toastr.success(res.data.message);
-                    localStorage.removeItem("t32$pdvshs/#");
-
-                    this.currentStep++;
-                  }
-                })
-                .catch((err) => {
-                  this.$swal(
-                    "Error",
-                    err.response?.data?.message || "Something went wrong",
-                    "error"
-                  );
-                })
-                .finally(() => {
-                  this.loading = false;
-                });
-            } else {
-              this.$swal("Cancelled", "Operation Cancelled", "info");
-            }
-          });
+          this.paymentList = this.calculateTotalPayments(
+            this.students,
+            this.skill_areas
+          );
+          // console.log(this.paymentList, 3222);
+        }
+        if (this.currentStep === 4) {
+          this.makePayment();
         } else {
           this.currentStep++;
         }
       }
+    },
+    makePayment() {
+      this.$swal({
+        icon: "info",
+        title:
+          "You Are About To Submit This Application, And Continue To Payment",
+        text: "Are you sure you want to perform this operation?",
+        showCancelButton: true,
+        confirmButtonText: "Yes Submit!",
+        cancelButtonText: "No, Exit!",
+        cancelButtonColor: "#d92550",
+        showCloseButton: true,
+      }).then((result) => {
+        if (result.value) {
+          this.loading = true;
+          axios
+            .post("/ogsq/training_center/client/create_transaction", {
+              paymentList: this.paymentList,
+            })
+            .then((res) => {
+              // this.createApplication();
+              this.makeSkoolPayPayment(res.data);
+            })
+            .catch((err) => {
+              this.$swal(
+                "Error",
+                err.response?.data?.message || "Something went wrong",
+                "error"
+              );
+            })
+            .finally(() => {
+              this.loading = false;
+            });
+        } else {
+          this.$swal("Cancelled", "Operation Cancelled", "info");
+        }
+      });
+    },
+    createApplication() {
+      axios
+        .post("/ogsq/training_center/client/register_student_for_cert", {
+          students: this.students,
+        })
+        .then((res) => {
+          if (res.status === 200 && res.data.status == true) {
+            toastr.success(res.data.message);
+            localStorage.removeItem("t32$pdvshs/#");
+
+            this.currentStep++;
+          }
+        })
+        .catch((err) => {
+          this.$swal(
+            "Error",
+            err.response?.data?.message || "Something went wrong",
+            "error"
+          );
+        })
+        .finally(() => {
+          this.loading = false;
+        });
     },
 
     previousStep() {
@@ -715,6 +741,35 @@ export default {
       this.students.splice(index, 1);
       toastr.danger("Student removed.");
     },
+    calculateTotalPayments(students, skill_areas) {
+      let studentCountBySkill = students.reduce((acc, { skill_area }) => {
+        acc[skill_area] = (acc[skill_area] || 0) + 1;
+        return acc;
+      }, {});
+
+      let totalAmount = 0;
+      let summary = skill_areas
+        .map(({ sector_id, skill_area_sector }) => {
+          let numStudents = studentCountBySkill[sector_id] || 0;
+          let paymentPerStudent =
+            skill_area_sector.skill_area_payments?.[0]?.payment_schedule
+              ?.amount || 0;
+          let total = numStudents * paymentPerStudent;
+
+          if (numStudents > 0) {
+            totalAmount += total;
+            return {
+              skillName: skill_area_sector.sector_name,
+              paymentPerStudent,
+              numStudents,
+              total,
+            };
+          }
+        })
+        .filter(Boolean);
+
+      return { summary, totalAmount };
+    },
   },
   created() {
     if (this.currentStep === 2 && this.skill_areas.length === 0) {
@@ -771,9 +826,9 @@ h6 {
   padding-left: 0;
 }
 
-.d-flex {
+/* .d-flex {
   width: 100%;
-}
+} */
 
 .transaction-details,
 .card-details,
@@ -781,9 +836,9 @@ h6 {
   padding: 0;
 }
 
-.card-body {
+/* .card-body {
   padding: 0;
-}
+} */
 
 .custom-checkbox {
   width: 18px;
