@@ -44,7 +44,7 @@
                   <th>Revenue Name</th>
                   <th>Revenue Code</th>
                   <th>Payment Gateway</th>
-                  <th>Platform Type</th>
+                  <!-- <th>Platform Type</th> -->
                   <th>Action</th>
                 </thead>
                 <tbody>
@@ -53,7 +53,7 @@
                     <td>{{ revenue.revenue_name }}</td>
                     <td>{{ revenue.revenue_code }}</td>
                     <td>{{ revenue.gateway && revenue.gateway.name }}</td>
-                    <td>{{ revenue.platform_type }}</td>
+                    <!-- <td>{{ revenue.platform_type }}</td> -->
 
                     <td>
                       <div class="btn-actions-pane-right actions-icon-btn">

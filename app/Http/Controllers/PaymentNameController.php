@@ -16,7 +16,14 @@ class PaymentNameController extends Controller
 
     public function all_payment_name()
     {
-        return  PaymentName::all();
+        $data = PaymentName::query();
+
+        if (auth()->user()->user_type_id == 12) {
+            $data->where('platform_type', 'ogsq');
+        } else {
+            $data->where('platform_type', 'ogsera');
+        }
+        return $data = $data->get();
     }
 
     public function create_payment_name(Request $request)
@@ -24,14 +31,14 @@ class PaymentNameController extends Controller
         $request->validate([
             'name' => 'required',
             'code' => 'required',
-            'platform_type' => 'required',
+            // 'platform_type' => 'required',
         ]);
 
         $payment_gateway =  PaymentName::create([
             'name' => $request->name,
             'code' => $request->code,
             'status' => $request->status,
-            'platform_type' => $request->platform_type,
+            'platform_type' => auth()->user()->user_type_id = 9 ? 'ogsq' : 'ogsera',
 
 
         ]);
@@ -59,7 +66,7 @@ class PaymentNameController extends Controller
             'name' => $request->name,
             'code' => $request->code,
             'status' => $request->status,
-            'platform_type' => $request->platform_type,
+            'platform_type' => auth()->user()->user_type_id = 12 ? 'ogsq' : 'ogsera',
         ]);
         return response()->json(['status' => true, 'data' => $payment_name]);
     }

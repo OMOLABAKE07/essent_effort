@@ -85,7 +85,7 @@
                   <th>Name</th>
                   <th>Code</th>
                   <th>Status</th>
-                  <th>Platform Type</th>
+                  <!-- <th>Platform Type</th> -->
                   <th width="10%">Action</th>
                 </thead>
                 <tbody>
@@ -102,7 +102,7 @@
                     >
                       {{ pname.status }}
                     </td>
-                    <td>{{ pname.platform_type }}</td>
+                    <!-- <td>{{ pname.platform_type }}</td> -->
 
                     <td>
                       <div class="btn-actions-pane-right actions-icon-btn">

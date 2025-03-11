@@ -15,7 +15,17 @@ class PaymentScheduleController extends Controller
 
     public function all_payment_schedule()
     {
-        return  PaymentSchedule::all();
+        $data =  PaymentSchedule::query()
+
+            ->join('payment_revenues as pr', 'pr.id', 'payment_schedules.revenue_id');
+
+        if (auth()->user()->user_type_id == 12) {
+            $data->where('pr.platform_type', 'ogsq');
+        } else {
+            $data->where('pr.platform_type', 'ogsera');
+        }
+
+        return $data = $data->select('payment_schedules.*', 'payment_schedules.id as id')->get();
     }
 
     public function toggleStatus($id, Request $request)
@@ -49,7 +59,6 @@ class PaymentScheduleController extends Controller
             'revenue_id' => 'required',
             'payment_name_id' => 'required',
             'payment_gateway_id' => 'required',
-            'platform_type' => 'required',
             'session_id' => 'required',
             'amount' => 'required',
         ]);
@@ -58,7 +67,6 @@ class PaymentScheduleController extends Controller
             "payment_name_id" => $request->payment_name_id,
             "payment_gateway_id" => $request->payment_gateway_id,
             "session_id" => $request->session_id,
-            "platform_type" => $request->platform_type,
             'amount' => $request->amount,
         ]);
         return response()->json(['status' => true, 'data' => $payment_gateway]);
@@ -70,7 +78,6 @@ class PaymentScheduleController extends Controller
             'revenue_id' => 'required',
             'payment_name_id' => 'required',
             'payment_gateway_id' => 'required',
-            'platform_type' => 'required',
             'session_id' => 'required',
             'amount' => 'required',
         ]);
@@ -81,15 +88,24 @@ class PaymentScheduleController extends Controller
             "payment_gateway_id" => $request->payment_gateway_id,
             "session_id" => $request->session_id,
             'amount' => $request->amount,
-            "platform_type" => $request->platform_type,
+
 
         ]);
         return response()->json(['status' => true, 'data' => $payment_revenue]);
     }
 
-    public function get_schedule($session_id)
+    public function get_schedule($session_id = null)
     {
-        $payment_revenue = PaymentSchedule::where('session_id', $session_id)->get();
+        $payment_revenue = PaymentSchedule::join('payment_revenues as pr', 'pr.id', 'payment_schedules.revenue_id');
+
+        if (auth()->user()->user_type_id == 12) {
+            $payment_revenue->where('pr.platform_type', 'ogsq');
+        } else {
+            $payment_revenue->where('pr.platform_type', 'ogsera')
+                ->where('session_id', $session_id);
+        }
+
+        $payment_revenue = $payment_revenue->select('payment_schedules.*', 'payment_schedules.id as id')->get();
 
         return response()->json(['data' => $payment_revenue], 200);
     }

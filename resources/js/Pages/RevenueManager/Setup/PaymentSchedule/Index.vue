@@ -48,7 +48,7 @@
                   <th>Payment Gateway</th>
                   <th>Amount</th>
                   <th>Status</th>
-                  <th>Platform Type</th>
+                  <!-- <th>Platform Type</th> -->
                   <th>Action</th>
                 </thead>
                 <tbody>
@@ -69,7 +69,7 @@
                     >
                       {{ schedule.status }}
                     </td>
-                    <td>{{ schedule.platform_type }}</td>
+                    <!-- <td>{{ schedule.platform_type }}</td> -->
 
                     <!-- <td>{{revenue.gateway && revenue.gateway.name}}</td> -->
                     <td>

@@ -45,7 +45,7 @@
                 </select>
               </div>
             </div>
-            <div class="col-md-12 mt-3">
+            <!-- <div class="col-md-12 mt-3">
               <div class="input-group">
                 <div class="input-group-prepend">
                   <span class="input-group-text">Platform Type</span>
@@ -61,7 +61,7 @@
                   <option value="ogsq">OGSQ</option>
                 </select>
               </div>
-            </div>
+            </div> -->
           </div>
         </div>
       </div>
