@@ -124,6 +124,7 @@ use App\Http\Controllers\Placements\ClientController as PlacementsClientControll
 use App\Http\Controllers\ScriptDistribution\SpreadAdmissionBeceResultScriptController;
 use App\Http\Controllers\LearnersEnrollment\PlacementController as LearnersEnrollmentPlacementController;
 use App\Http\Controllers\Admissions\TransferPlacement\AdminController as TransferPlacementAdminController;
+use App\Http\Controllers\Ame\AgencyForMassEducationController;
 use App\Http\Controllers\EResourcesController;
 use App\Http\Controllers\DigitalClass\ForumChatController;
 use App\Http\Controllers\BeceApplicantPlacementController;
@@ -249,7 +250,7 @@ Route::prefix('ogsq')->group(function () {
     Route::get('/fetch_skill_area_web', [SkillAquisitionController::class, 'fetch_skill_area_web'])->name('fetch_skill_area_web');
     Route::get('/skill_area_qualification/{skill_area_id}', [SkillAquisitionController::class, 'skill_area_qualification'])->name('skill_area_qualification');
     Route::post('/create_train_center', [TrainingCenterController::class, 'create_train_center'])->name('create_train_center');
-	Route::get('/get_train_center', [TrainingCenterController::class, 'get_train_center'])->name('get_train_center');
+    Route::get('/get_train_center', [TrainingCenterController::class, 'get_train_center'])->name('get_train_center');
     Route::post('/check_train_staff_exist', [TrainingCenterController::class, 'check_train_staff_exist'])->name('check_train_staff_exist');
 });
 
@@ -2984,7 +2985,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             });
         });
 
-        Route::get('/get_schedule/{session_id}', [PaymentScheduleController::class, 'get_schedule'])->name('get_schedule');
+        Route::get('/get_schedule/{session_id?}', [PaymentScheduleController::class, 'get_schedule'])->name('get_schedule');
     });
 
     //Reword of the CTO please DO NOT ALTER IT
@@ -3167,6 +3168,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/fetch_skill_area', [SkillAquisitionController::class, 'fetch_skill_area'])->name('fetch_skill_area');
             Route::post('/update_skill_area', [SkillAquisitionController::class, 'update_skill_area'])->name('update_skill_area');
             Route::post('/skill_analytic', [SkillAquisitionController::class, 'skill_analytic'])->name('skill_analytic');
+
+            Route::prefix('payment')->name('payment.')->group(function () {
+                Route::put('/set_payment/{skill_area_id}', [SkillAquisitionController::class, 'set_payment'])->name('set_payment');
+            });
         });
 
         Route::prefix('training_center')->name('training_center.')->group(function () {
@@ -3179,9 +3184,45 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::prefix('client')->name('client.')->group(function () {
                 Route::get('/', [TrainingCenterController::class, 'clientIndex'])->name('clientIndex');
                 Route::get('/certificate', [TrainingCenterController::class, 'certificate'])->name('certificate');
-				Route::get('/coordinator-qualifications', [TrainingCenterController::class, 'fetch_coordinator_qualifications'])->name('fetch_coordinator_qualifications');
+                Route::get('/coordinator-qualifications', [TrainingCenterController::class, 'coordinator_organization_skill_area'])->name('coordinator_organization_skill_area');
+                Route::get('/skill_area_qualification/{skill_area_id}', [TrainingCenterController::class, 'coordinator_organization_skill_area_qualification'])->name('coordinator_organization_skill_area_qualification');
+                Route::post('/check_existing_student', [TrainingCenterController::class, 'check_existing_student'])->name('check_existing_student');
+                Route::post('/check_existing_student_with_mail', [TrainingCenterController::class, 'check_existing_student_with_mail'])->name('check_existing_student_with_mail');
+                Route::post('/register_student_for_cert', [TrainingCenterController::class, 'register_student_for_cert'])->name('register_student_for_cert');
+                Route::post('/fetch_student_cert_request_by_batch', [TrainingCenterController::class, 'fetch_student_cert_request_by_batch'])->name('fetch_student_cert_request_by_batch');
+                Route::post('/fetch_student_cert_request_by_skill_area', [TrainingCenterController::class, 'fetch_student_cert_request_by_skill_area'])->name('fetch_student_cert_request_by_skill_area');
+                Route::get('/get_batch_list/{batch_no}/{type}', [TrainingCenterController::class, 'get_batch_list'])->name('get_batch_list');
+                Route::get('/get_qualification_list/{skill_area_id}/{type}', [TrainingCenterController::class, 'get_qualification_list'])->name('get_qualification_list');
+                Route::post('/analytic', [TrainingCenterController::class, 'analytic'])->name('analytic');
+            });
+
+            Route::prefix('admin')->name('admin.')->group(function () {
+                Route::prefix('certificate')->name('certificate.')->group(function () {
+                    Route::get('/', [TrainingCenterController::class, 'adminCertificateIndex'])->name('adminCertificateIndex');
+                    Route::post('/fetch_certificate_by_org', [TrainingCenterController::class, 'fetch_certificate_by_org'])->name('fetch_certificate_by_org');
+                    Route::post('/fetch_certificate_in_all_org_together', [TrainingCenterController::class, 'fetch_certificate_in_all_org_together'])->name('fetch_certificate_in_all_org_together');
+                    Route::post('/fetch_certificate_by_batch', [TrainingCenterController::class, 'fetch_certificate_by_batch'])->name('fetch_certificate_by_batch');
+                    Route::post('/treat_status', [TrainingCenterController::class, 'treat_status'])->name('treat_status');
+                    Route::post('/treat_all', [TrainingCenterController::class, 'treat_all'])->name('treat_all');
+                    Route::post('/admin_cert_analytic', [TrainingCenterController::class, 'admin_cert_analytic'])->name('admin_cert_analytic');
+                });
+
+                Route::prefix('dashboard')->name('dashboard.')->group(function () {
+                    Route::get('/', [TrainingCenterController::class, 'dashboard'])->name('index');
+                    Route::post('/top_train_center_by_certification_obtained', [TrainingCenterController::class, 'top_train_center_by_certification_obtained'])->name('top_train_center_by_certification_obtained');
+                    Route::post('/top_Qualification_by_certification_obtained', [TrainingCenterController::class, 'top_Qualification_by_certification_obtained'])->name('top_Qualification_by_certification_obtained');
+                    Route::post('/admin_dashboard_analytic_overview', [TrainingCenterController::class, 'admin_dashboard_analytic_overview'])->name('admin_dashboard_analytic_overview');
+                });
             });
         });
+    });
+
+    Route::prefix('ame')->name('ame.')->group(function () {
+        Route::get('/', [AgencyForMassEducationController::class, 'index'])->name('index');
+        Route::get('/programme', [AgencyForMassEducationController::class, 'programme'])->name('programme');
+        Route::get('/curriculum', [AgencyForMassEducationController::class, 'curriculum'])->name('curriculum');
+        Route::get('/center', [AgencyForMassEducationController::class, 'center'])->name('center');
+        Route::get('/profile', [AgencyForMassEducationController::class, 'profile'])->name('profile');
     });
 });
 

@@ -1,10 +1,10 @@
 <template>
   <div>
-    <page-title
+    <!-- <page-title
       :heading="heading"
       :subheading="subheading"
       :icon="icon"
-    ></page-title>
+    ></page-title> -->
     <div class="row">
       <div class="col-md-4">
         <div class="card mb-3 widget-chart widget-chart2 text-left">
@@ -13,7 +13,7 @@
               <div class="widget-title text-center">
                 <span class="text-primary">Total Applications</span>
                 <span class="widget-numbers text-dark">{{
-                  min_analytics_staff.total
+                  trainCenterAnalytic.total_applied
                 }}</span>
               </div>
               <div
@@ -25,7 +25,7 @@
                   <span
                     class="ml-3 text-right text-danger"
                     style="font-weight: 500; font-size: 12px"
-                    >{{ min_analytics_staff.total_male }}</span
+                    >{{ trainCenterAnalytic.male_applied }}</span
                   ></span
                 ><br />
                 <span
@@ -33,7 +33,7 @@
                   <span
                     class="ml-3 text-right text-danger"
                     style="font-weight: 500; font-size: 12px"
-                    >{{ min_analytics_staff.total_female }}</span
+                    >{{ trainCenterAnalytic.female_applied }}</span
                   ></span
                 >
               </div>
@@ -48,7 +48,7 @@
               <div class="widget-title text-center">
                 <span class="text-primary">Approved</span>
                 <span class="widget-numbers text-dark">{{
-                  min_analytics_staff.total_admin
+                  trainCenterAnalytic.total_approved
                 }}</span>
               </div>
               <div
@@ -60,15 +60,15 @@
                   <span
                     class="ml-3 text-right text-danger"
                     style="font-weight: 500; font-size: 12px"
-                    >{{ min_analytics_staff.total_admin_male }}</span
+                    >{{ trainCenterAnalytic.male_approved }}</span
                   ></span
                 ><br />
                 <span
                   >Female
                   <span
                     class="ml-3 text-right text-danger"
-                    style="font-weight: 500; font-size: 16px"
-                    >{{ min_analytics_staff.total_admin_female }}</span
+                    style="font-weight: 500; font-size: 12px"
+                    >{{ trainCenterAnalytic.female_approved }}</span
                   ></span
                 >
               </div>
@@ -83,7 +83,7 @@
               <div class="widget-title text-center">
                 <span class="text-primary">Pending</span>
                 <span class="widget-numbers text-dark">{{
-                  min_analytics_staff.total_zonal
+                  trainCenterAnalytic.total_zonal
                 }}</span>
               </div>
               <div
@@ -95,15 +95,15 @@
                   <span
                     class="ml-3 text-right text-danger"
                     style="font-weight: 500; font-size: 12px"
-                    >{{ min_analytics_staff.total_zonal_male }}</span
+                    >{{ trainCenterAnalytic.male_pending }}</span
                   ></span
                 ><br />
                 <span
                   >Female
                   <span
                     class="ml-3 text-right text-danger"
-                    style="font-weight: 500; font-size: 16px"
-                    >{{ min_analytics_staff.total_zonal_female }}</span
+                    style="font-weight: 500; font-size: 12px"
+                    >{{ trainCenterAnalytic.female_pending }}</span
                   ></span
                 >
               </div>
@@ -115,14 +115,14 @@
       <div
         class="btn-actions-pane-right text-capitalize actions-icon-btn ml-auto"
       >
-        <button
+        <inertia-link
           class="btn btn-success mr-3"
-          @click="$bvModal.show('create-skill_qua')"
           style="background-color: #118e34 !important"
+          href="/ogsq/training_center/client/certificate"
         >
           <i class="pe-7s-plus mr-2"></i>
           Apply for Certification
-        </button>
+        </inertia-link>
       </div>
       <!-- </div> -->
       <div class="col-md-12">
@@ -251,7 +251,7 @@ export default {
   props: ["skillQualificationAnalytic"],
   data() {
     return {
-      heading: "Darimax  Training Innstitute Dashboard",
+      heading: null,
       subheading: "dashboard",
       icon: "pe-7s-user icon-gradient bg-tempting-azure",
       current_users: null,
@@ -277,7 +277,7 @@ export default {
     },
     getAnalytics(filters = null) {
       axios
-        .post(this.route("ogsq.training_center.fetch_train_center_analytic"))
+        .post(this.route("ogsq.training_center.client.analytic"))
         .then((res) => {
           this.trainCenterAnalytic = res.data.data;
         })
@@ -296,9 +296,11 @@ export default {
     });
   },
   mounted() {
+    this.heading = this.$page.props.auth.ogsq_org_info?.org_name;
+
     this.getAnalytics();
   },
-  layout: (h, page) => h(Main, [page]),
+  // layout: (h, page) => h(Main, [page]),
 };
 </script>
       

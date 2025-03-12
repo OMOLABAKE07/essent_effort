@@ -1128,9 +1128,9 @@ class HomeController extends Controller
         // if ($request->user()->user_type == 'parent') {
         //     return redirect()->route('ce.index');
         // }
-        // if ($request->user()->user_type == 'school_admin') {
-        //     return redirect()->route('bece.index');
-        // }
+        if ($request->user()->hasRole('ogsq_admin')) {
+            return redirect()->route('ogsq.training_center.admin.dashboard.index');
+        }
         return inertia('Dashboard/Index');
     }
 
