@@ -1419,7 +1419,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
     Route::prefix('payment')->name('payment.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
-        
+
         Route::get('verify/skool_pay/{transRef}', [PaymentController::class, 'verifySkoolPayPayment'])->name('verify_skoolpay');
         Route::post('/', [PaymentController::class, 'make_payment_ce'])->name('pay');
         Route::post('/make_payment_transfer', [PaymentController::class, 'make_payment_transfer'])->name('pay_transfer');
@@ -1744,7 +1744,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             });
 
 
-            /*
+            /*core
             |--------------------------------------------------------------------------
             | Route Group for School
             |--------------------------------------------------------------------------
@@ -2152,7 +2152,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::get('/result/{registration_id}/ss', [ReportSheetController::class, 'getStudentResultForSs'])->name('student_result_for_ss');
                 Route::post('/registration/all_class_students', [ReportSheetController::class, 'getAllClassStudentRegistration'])->name('all_class_student_reg');
 
-                //    result payment 
+                //    result payment
                 Route::get('/check_result_payment_status/{user_id}/{session_term_id}', [ReportSheetController::class, 'check_result_payment_status'])->name('check_result_payment_status');
                 Route::get('/check_result_payment_status_bulk/{session_term_id}', [ReportSheetController::class, 'check_result_payment_status_bulk'])->name('check_result_payment_status_bulk');
                 Route::post('/create_transaction', [ReportSheetController::class, 'create_transaction'])->name('create_transaction');
