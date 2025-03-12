@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Attendance\Attendance;
+use App\Models\ClassSchool;
+use App\Models\ClassTeacher;
 use App\Models\QuickTransfer;
 use App\Models\Registration;
 use Illuminate\Http\Request;
@@ -10,6 +12,7 @@ use App\Models\User;
 use App\Models\CourseRegistration;
 use App\Models\SessionTermWeek;
 use App\Models\Student;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
@@ -196,4 +199,6 @@ class QuickTransferController extends Controller
     {
         //
     }
+
+   
 }

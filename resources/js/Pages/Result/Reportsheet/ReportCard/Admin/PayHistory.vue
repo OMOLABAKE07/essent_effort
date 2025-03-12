@@ -55,10 +55,11 @@
                   <thead>
                     <tr>
                       <th width="2%">#</th>
+                      <th width="20%">Batch ID</th>
                       <th width="20%">Transaction ID</th>
                       <th width="15%">Amount (₦)</th>
                       <th width="15%">Price (₦)</th>
-                      <th width="20%">Transaction Date</th>
+                      <th width="15%">Transaction Date</th>
                       <th width="5%">Status</th>
                       <th width="3%">Action</th>
                     </tr>
@@ -66,6 +67,7 @@
                   <tbody>
                     <tr v-for="(his, index) in history" :key="his.id">
                       <td>{{ index + 1 }}</td>
+                      <td>{{ his.batch_id }}</td>
                       <td>{{ his.transaction_reference_id }}</td>
                       <td>₦{{ his.amount }}</td>
                       <td>₦{{ his.calculated_amount }}</td>
@@ -100,9 +102,7 @@
                                 v-if="his.status != 'approved'"
                                 tabindex="0"
                                 class="dropdown-item"
-                                @click="
-                                  checkStatus(his.transaction_reference_id)
-                                "
+                                @click="checkStatus(his.batch_id)"
                               >
                                 <i
                                   class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
@@ -206,8 +206,8 @@ export default {
     checkStatus(trans_request_id) {
       this.loading = true;
       axios
-        .post(this.route("revenue_manager.client.callback"), {
-          transaction_id: trans_request_id,
+        .post(this.route("revenue_manager.client.call_back_for_bulk_payment"), {
+          request_id: trans_request_id,
         })
         .then((res) => {
           console.log(res);

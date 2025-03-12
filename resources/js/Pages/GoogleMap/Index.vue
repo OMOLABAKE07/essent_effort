@@ -125,7 +125,8 @@
           >
             <option value="">-- choose type --</option>
             <option value="public">Public</option>
-            <option value="private">Private</option>
+            <option value="aprivate">A.Private</option>
+            <option value="uprivate">U.Private</option>
           </select>
         </div>
       </div>
@@ -156,12 +157,7 @@
                 color="var(--primary)"
               />
               <table
-                class="
-                  align-middle
-                  my-3
-                  table table-borderless table-striped table-hover
-                  m-2
-                "
+                class="align-middle my-3 table table-borderless table-striped table-hover m-2"
               >
                 <thead>
                   <tr>

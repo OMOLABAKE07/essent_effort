@@ -5,7 +5,10 @@
       v-if="
         js_result.spa_publish == 'yes' &&
         js_result.head_of_school_publish == 'yes' &&
-        (result_payment != null || multiple_result_payment.length > 0)
+        (userHasPermission('result.super_admin.view') ||
+          result_payment != null ||
+          (multiple_result_payment &&
+            multiple_result_payment.includes(js_result?.user_id)))
       "
     >
       <!--<div class="card">-->
@@ -2201,15 +2204,22 @@
       class="row"
       v-if="
         type != 'no-header' &&
+        !userHasPermission('result.super_admin.view') &&
         (js_result.spa_publish != 'yes' ||
           js_result.head_of_school_publish != 'yes' ||
           result_payment == null)
       "
     >
-      <div class="col-sm-12" v-if="result_payment == null">
+      <div
+        class="col-sm-12"
+        v-if="
+          result_payment == null &&
+          !userHasPermission('result.super_admin.view')
+        "
+      >
         <div class="alert alert-info">
           <h3>Result Payment Notification</h3>
-          <div>The student must pay the result payment fee</div>
+          <div>This action requires platform fee</div>
           <div class="d-flex text-right justify-content-end">
             <div class="mr-auto">
               <button
@@ -2369,10 +2379,12 @@ export default {
             this.marks_config = res.data.mark_config;
             this.school_head_signature = res.data.school_head_signature;
             this.class_teacher_signature = res.data.class_teacher_signature;
-            this.getnextclass(
-              this.js_result.class_name,
-              this.js_result.division_id
-            );
+            if (this.js_result.session_term.term_id == 3) {
+              this.getnextclass(
+                this.js_result.class_name,
+                this.js_result.division_id
+              );
+            }
           }
         })
         .catch((err) => {
@@ -2432,7 +2444,7 @@ export default {
           session_term_id: this.session_term_id,
         })
         .then((res) => {
-          this.payWithAutocredit(res.data, this);
+          this.makeSkoolPayPayment(res.data);
         })
         .catch((err) => {
           // this.$swal("Error", err.response.data.message, "error");

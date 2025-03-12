@@ -44,12 +44,13 @@ class AdmissionController extends Controller
 
         $admission = Admission::without(['admissionSchoolCutoff'])
             ->with([
-                'payment_schedule', 'admission_payments.Payment_schedule.Payment_name',
+                'payment_schedule',
+                'admission_payments.Payment_schedule.Payment_name',
                 'admission_payments.Payment_schedule.Payment_revenue',
                 'admission_payments.Payment_schedule.Payment_gateway'
             ])
             ->withCount('admissionSchoolCutoff')
-            ->whereIn('apptype_id', [3, 4, 6])
+            ->whereIn('apptype_id', [3, 4, 6, 8])
             ->orderBy('admissions.created_at', 'desc');
         // return $admission->paginate(20)
         return Inertia::render('Admission/Admin/Index', ['data' => $admission->get()]);
@@ -63,7 +64,8 @@ class AdmissionController extends Controller
     public function getAllPaginatedAdmissions(Request $request, $fetch_type = 'paginated')
     {
         $admission = Admission::with([
-            'payment_schedule', 'admission_payments.payment_schedule.payment_name',
+            'payment_schedule',
+            'admission_payments.payment_schedule.payment_name',
             'admission_payments.payment_schedule.payment_revenue',
             'admission_payments.payment_schedule.payment_gateway'
         ])
@@ -536,7 +538,8 @@ class AdmissionController extends Controller
                 'payment_revenue_head_id' => 1
             ])
                 ->update([
-                    'trans_status' => 'approved', 'trans_response' => $response
+                    'trans_status' => 'approved',
+                    'trans_response' => $response
                 ]);
             $data = PaymentTransaction::where([
                 'bulk_transaction_id' => $transref,
@@ -555,7 +558,8 @@ class AdmissionController extends Controller
                 'payment_revenue_head_id' => 1
             ])
                 ->update([
-                    'trans_status' => 'failed', 'trans_response' => $response
+                    'trans_status' => 'failed',
+                    'trans_response' => $response
                 ]);
 
             return response('Action not successful', 500);
@@ -563,7 +567,8 @@ class AdmissionController extends Controller
 
             return DataUpdateTransaction::where('bulk_transaction_id', $transref)
                 ->update([
-                    'trans_status' => 'pending', 'trans_response' => $response
+                    'trans_status' => 'pending',
+                    'trans_response' => $response
                 ]);
         }
         curl_close($curl);
@@ -595,7 +600,7 @@ class AdmissionController extends Controller
 
             ->where('admissions.status', 'active')
             // ->where('admissions.apply_status', 'active')
-            ->select('sessions.*', 'admissions.*')
+            ->select('sessions.*', 'admissions.*', 'admissions.id as id')
             ->groupBy('admissions.id')
             ->get();
         return  $admission;
@@ -606,7 +611,7 @@ class AdmissionController extends Controller
         $admission = Admission::join('sessions', 'sessions.id', 'admissions.session_id')
             ->join('apptypes', 'apptypes.id', 'admissions.apptype_id')
             ->where('apptypes.apptype_name', 'BECE')
-            ->select('sessions.*', 'admissions.*')
+            ->select('sessions.*', 'admissions.*', 'admissions.id as id')
             ->groupBy('admissions.id')
             ->orderBy('sessions.id', 'DESC')
             ->orderBy('admissions.status', 'asc')
@@ -973,7 +978,8 @@ class AdmissionController extends Controller
             'apply_status' => 'required',
             'amount' => 'required',
             'exam_date_and_time' => 'required',
-            'resumption_date_and_time' => 'sometimes'
+            'resumption_date_and_time' => 'sometimes',
+            'school_type' => 'required'
         ]);
 
         $admission = Admission::create([
@@ -985,7 +991,8 @@ class AdmissionController extends Controller
             'amount' => $request->input('amount'),
             'cut_off' => $request->input('cut_off'),
             'exam_date_and_time' => $request->input('exam_date_and_time'),
-            'resumption_date_and_time' => $request->input('resumption_date_and_time')
+            'resumption_date_and_time' => $request->input('resumption_date_and_time'),
+            'school_type' => $request->input('school_type')
         ]);
         if ($admission) {
             return response()->json(['message' => 'Admission Created successfully']);
@@ -1236,7 +1243,7 @@ class AdmissionController extends Controller
         }
         return  response()->json(['admissions' => $admission, 'stdCount' => $countStd], 200);
     }
-    public function getParticularAdmission($session_id = null, $apptype_id)
+    public function getParticularAdmission($session_id = null, Request $request)
     {
         if ($session_id > 0) {
             $adm_session_id = $session_id;
@@ -1250,7 +1257,8 @@ class AdmissionController extends Controller
             ->where('admissions.status', "active")
 
             ->select('admissions.*', 'ap.apptype_name')
-            ->where(['session_id' => $adm_session_id, 'apptype_id' => $apptype_id])
+            ->where(['session_id' => $adm_session_id])
+            ->whereIn('apptype_id', $request->apptype_id)
             ->orderBy('apptype_name', 'asc')->get();
         $countStd = [];
         foreach ($admission as $key => $adm) {

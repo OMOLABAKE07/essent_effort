@@ -14,6 +14,7 @@ use App\Models\PlacementQuota;
 use App\Models\Quota;
 use App\Models\ResultGrade;
 use App\Models\School;
+use App\Models\SchoolOwner;
 use App\Models\SessionTerm;
 use App\Models\StateLga;
 use App\Models\Student;
@@ -1418,6 +1419,13 @@ class DataCollectionController extends Controller
         $appointment = Appointment::with(['user'])->where(['school_id' => $sch_id, 'session_term_id' => $session_term->id])->first();
         return response()->json(['status' => true, 'data' => $appointment]);
     }
+    public function getSchoolOwner($sch_id)
+    {
+        $session_term  = getActiveSessionTerm();
+        $owner = SchoolOwner::with(['user'])->where(['school_id' => $sch_id])->first();
+        return response()->json(['status' => true, 'data' => $owner]);
+    }
+
 
     public function getSchoolDetails($sch_id)
     {
@@ -1944,8 +1952,11 @@ class DataCollectionController extends Controller
             ->where(['admissions.session_id' => $sess_id, 'u.sex' => 'female'])->count();
 
         return response()->json([
-            'status' => true, 'data' => $data, 'total_reg' => $total_registered,
-            'total_reg_male' => $total_male, 'total_reg_female' => $total_female
+            'status' => true,
+            'data' => $data,
+            'total_reg' => $total_registered,
+            'total_reg_male' => $total_male,
+            'total_reg_female' => $total_female
         ]);
     }
 
@@ -2577,8 +2588,10 @@ class DataCollectionController extends Controller
             ->leftJoin('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
             ->leftJoin('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
             ->where([
-                'schools.state_lga_id' => $lga_id, 'cr.subject_id' => $subject_id,
-                'cp.classes_id' => $class_id, 'res.session_term_id' => $sess_term_id
+                'schools.state_lga_id' => $lga_id,
+                'cr.subject_id' => $subject_id,
+                'cp.classes_id' => $class_id,
+                'res.session_term_id' => $sess_term_id
             ])
             ->groupBy('schools.school_name')
             ->orderBy('schools.school_name', 'ASC');
@@ -2638,7 +2651,8 @@ class DataCollectionController extends Controller
             ->leftJoin('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
             ->leftJoin('users as u', 'u.id', 'reg.user_id')
             ->where([
-                'cr.subject_id' => $subject_id, 'cp.classes_id' => $class_id,
+                'cr.subject_id' => $subject_id,
+                'cp.classes_id' => $class_id,
                 'res.session_term_id' => $sess_term_id,
                 'schools.id' => $school_id
             ])
@@ -2703,7 +2717,8 @@ class DataCollectionController extends Controller
             ->leftJoin('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
             ->leftJoin('users as u', 'u.id', 'reg.user_id')
             ->where([
-                'cr.subject_id' => $subject_id, 'cp.classes_id' => $class_id,
+                'cr.subject_id' => $subject_id,
+                'cp.classes_id' => $class_id,
                 'res.session_term_id' => $sess_term_id
             ])
             ->where($query_param, '>', 39.9)

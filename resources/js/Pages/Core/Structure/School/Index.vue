@@ -37,22 +37,42 @@
                   </span>
                   <br />
                   <span>
-                    Priv. -
+                    A.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_private }}
+                      {{ school_analytics.total_aprivate }}
                     </span>
                   </span>
                   <br />
                   <span>
-                    Actv. -
+                    U.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_active_private }}
+                      {{ school_analytics.total_uprivate }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    A.Priv.Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_active_aprivate }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    U.Priv.Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_active_uprivate }}
                     </span>
                   </span>
                 </div>
@@ -86,22 +106,42 @@
                   </span>
                   <br />
                   <span>
-                    Priv. -
+                    A.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_primary_private }}
+                      {{ school_analytics.total_primary_aprivate }}
                     </span>
                   </span>
                   <br />
                   <span>
-                    Actv. -
+                    U.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_primary_private_active }}
+                      {{ school_analytics.total_primary_uprivate }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    A.Priv.Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_primary_aprivate_active }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    U.Priv.Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_primary_uprivate_active }}
                     </span>
                   </span>
                 </div>
@@ -135,22 +175,42 @@
                   </span>
                   <br />
                   <span>
-                    Priv. -
+                    A.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_junior_private }}
+                      {{ school_analytics.total_junior_aprivate }}
                     </span>
                   </span>
                   <br />
                   <span>
-                    Actv. -
+                    U.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_junior_private_active }}
+                      {{ school_analytics.total_junior_uprivate }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    A.Priv.Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_junior_aprivate_active }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    U.Priv.Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_junior_uprivate_active }}
                     </span>
                   </span>
                 </div>
@@ -184,22 +244,42 @@
                   </span>
                   <br />
                   <span>
-                    Priv. -
+                    A.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_senior_private }}
+                      {{ school_analytics.total_senior_aprivate }}
                     </span>
                   </span>
                   <br />
                   <span>
-                    Actv. -
+                    U.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_senior_private_active }}
+                      {{ school_analytics.total_senior_uprivate }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    A.Priv. Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_senior_aprivate_active }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    U.Priv. Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_senior_uprivate_active }}
                     </span>
                   </span>
                 </div>
@@ -233,22 +313,42 @@
                   </span>
                   <br />
                   <span>
-                    Priv. -
+                    A.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_combine_private }}
+                      {{ school_analytics.total_combine_aprivate }}
                     </span>
                   </span>
                   <br />
                   <span>
-                    Actv. -
+                    U.Priv. -
                     <span
                       class="ml-3 text-right text-danger"
                       style="font-weight: 500; font-size: 12px"
                     >
-                      {{ school_analytics.total_combine_private_active }}
+                      {{ school_analytics.total_combine_uprivate }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    A.Priv. Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_combine_aprivate_active }}
+                    </span>
+                  </span>
+                  <br />
+                  <span>
+                    U.Priv.Actv. -
+                    <span
+                      class="ml-3 text-right text-danger"
+                      style="font-weight: 500; font-size: 12px"
+                    >
+                      {{ school_analytics.total_combine_uprivate_active }}
                     </span>
                   </span>
                 </div>
@@ -399,7 +499,8 @@
                     >
                       <option value="">-- choose type --</option>
                       <option value="public">Public</option>
-                      <option value="private">Private</option>
+                      <option value="aprivate">A.Private</option>
+                      <option value="uprivate">U.Private</option>
                     </select>
                   </div>
                 </div>
@@ -448,8 +549,10 @@
                   <thead>
                     <tr>
                       <th width="5%">#</th>
-                      <th width="40%">School Details</th>
-                      <th width="35%">School Admin Info</th>
+                      <th width="25%">School Details</th>
+                      <!-- <th width="15%">School Admin Info</th> -->
+                      <th width="15%">School Owner Info</th>
+                      <th width="15%">School Head Info</th>
                       <th width="5%">Status</th>
                       <th width="5%">Action</th>
                     </tr>
@@ -477,7 +580,36 @@
                               </div>
                               <div class="widget-subheading">
                                 {{ dt.type }} ({{ dt.school_category }})
+                                <br />
+
+                                <div
+                                  class="badge badge-danger"
+                                  v-if="dt.school_code"
+                                >
+                                  {{ dt.school_code }}
+                                </div>
+                                <br />
+                                <div
+                                  v-if="
+                                    dt.school_category == 'private' &&
+                                    dt.school_type_id == 1
+                                  "
+                                  class="mt-2 badge"
+                                  :class="{
+                                    'badge-warning':
+                                      dt.approval_status == 'ineligible',
+                                    'badge-success':
+                                      dt.approval_status == 'eligible',
+                                  }"
+                                >
+                                  {{
+                                    dt.approval_status == "eligible"
+                                      ? "Eligible for placement"
+                                      : "Not eligible for placement"
+                                  }}
+                                </div>
                               </div>
+
                               <!-- <div
                                 class="widget-subheading"
                                 v-if="dt.school_category == 'private'"
@@ -505,32 +637,6 @@
                               </div> -->
                             </div>
                             <div class="widget-content-right">
-                              <div
-                                class="badge badge-danger"
-                                v-if="dt.school_code"
-                              >
-                                {{ dt.school_code }}
-                              </div>
-                              <br />
-                              <div
-                                v-if="
-                                  dt.school_category == 'private' &&
-                                  dt.school_type_id == 1
-                                "
-                                class="mt-2 badge"
-                                :class="{
-                                  'badge-warning':
-                                    dt.approval_status == 'ineligible',
-                                  'badge-success':
-                                    dt.approval_status == 'eligible',
-                                }"
-                              >
-                                {{
-                                  dt.approval_status == "eligible"
-                                    ? "Eligible for placement"
-                                    : "Not eligible for placement"
-                                }}
-                              </div>
                               <div
                                 class="widget-content-left"
                                 v-if="dt.longitude && dt.latitude"
@@ -571,7 +677,7 @@
                         </div>
                       </td>
 
-                      <td>
+                      <!-- <td>
                         <div class="widget-content p-0" v-if="dt.userid">
                           <div class="widget-content-wrapper">
                             <div class="widget-content-left mr-3">
@@ -592,17 +698,111 @@
                               </div>
                               <div class="widget-subheading">
                                 {{ dt.phone }}
-                              </div>
-                            </div>
-                            <div class="widget-content-right">
-                              <div class="badge badge-danger">
-                                {{ dt.userid }}
+                                <div class="badge badge-danger">
+                                  {{ dt.userid }}
+                                </div>
                               </div>
                             </div>
                           </div>
                         </div>
                         <div class="alert alert-danger" v-else>
                           <p>School Admin not set</p>
+                        </div>
+                      </td> -->
+                      <td>
+                        <div
+                          class="widget-content p-0"
+                          v-if="
+                            dt.sch_owner_info_fname && dt.sch_owner_info_lname
+                          "
+                        >
+                          <div class="widget-content-wrapper">
+                            <div class="widget-content-left mr-3">
+                              <img
+                                width="42"
+                                height="50"
+                                :src="
+                                  dt?.sch_owner_info_image +
+                                  '?timestamp=' +
+                                  Date.now()
+                                "
+                                alt=""
+                                class="rounded"
+                              />
+                            </div>
+                            <div class="widget-content-left">
+                              <div class="widget-heading">
+                                {{
+                                  dt?.sch_owner_info_lname +
+                                  " " +
+                                  dt?.sch_owner_info_fname +
+                                  " " +
+                                  dt?.sch_owner_info_mname
+                                }}
+                              </div>
+                              <div class="widget-subheading">
+                                {{ dt?.sch_owner_info_email }}
+                              </div>
+                              <div class="widget-subheading">
+                                {{ dt?.sch_owner_info_phone }}
+                                <div class="badge badge-danger">
+                                  {{ dt?.sch_owner_info_userid || "Nill" }}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="alert alert-danger" v-else>
+                          <p>Set School Owner Info</p>
+                        </div>
+                      </td>
+                      <td>
+                        <div
+                          class="widget-content p-0"
+                          v-if="
+                            dt.school_head_info_fname &&
+                            dt.school_head_info_lname
+                          "
+                        >
+                          <div class="widget-content-wrapper">
+                            <div class="widget-content-left mr-3">
+                              <img
+                                width="42"
+                                height="50"
+                                :src="
+                                  dt?.school_head_info_image +
+                                  '?timestamp=' +
+                                  Date.now()
+                                "
+                                alt=""
+                                class="rounded"
+                              />
+                            </div>
+                            <div class="widget-content-left">
+                              <div class="widget-heading">
+                                {{
+                                  dt?.school_head_info_lname +
+                                  " " +
+                                  dt?.school_head_info_fname +
+                                  " " +
+                                  dt?.school_head_info_mname
+                                }}
+                              </div>
+                              <div class="widget-subheading">
+                                {{ dt?.school_head_info_email }}
+                              </div>
+                              <div class="widget-subheading">
+                                {{ dt?.school_head_info_phone }}
+                                <br />
+                                <div class="badge badge-danger">
+                                  {{ dt?.school_head_info_userid || "Nill" }}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="alert alert-danger" v-else>
+                          <p>School Head not set</p>
                         </div>
                       </td>
 
@@ -909,6 +1109,27 @@
                                 >
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>View certificate</span>
+                                </a>
+                              </button>
+                            </div>
+                            <div
+                              v-if="
+                                dt?.school_type_id == 3 ||
+                                dt?.school_type_id == 4
+                              "
+                            >
+                              <button
+                                type="button"
+                                tabindex="0"
+                                class="dropdown-item"
+                              >
+                                <a
+                                  target="_blank"
+                                  :href="`/wassce-list-certificate/${dt.state_lga_id}/${dt.school_category}/${dt.school_type_id}/${dt.schid}/${$page?.props?.active_session?.id}`"
+                                  class="text-decoration-none"
+                                >
+                                  <i class="dropdown-icon lnr-inbox"></i>
+                                  <span>View Wassce certificate</span>
                                 </a>
                               </button>
                             </div>
@@ -1578,6 +1799,7 @@ export default {
     this.getPaginatedSchools();
     this.getSchoolType();
     this.getSchoolAdmissionCategory();
+    console.log(this.$page?.props?.active_session?.id);
   },
 };
 </script>

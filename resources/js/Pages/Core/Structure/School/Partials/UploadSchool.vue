@@ -62,7 +62,8 @@
                   >
                     <option value="">-- choose --</option>
                     <option value="public">Public</option>
-                    <option value="private">Private</option>
+                    <option value="aprivate">A.Private</option>
+                    <option value="uprivate">U.Private</option>
                   </select>
                 </div>
               </div>
@@ -273,6 +274,7 @@ export default {
                 break;
               default:
                 this.$emit("multiple-teacher-created");
+                this.$emit("school_uploaded");
                 toastr.success("School uploaded Successfully");
                 this.closeMe();
                 break;
@@ -286,7 +288,7 @@ export default {
           if (err.response.data.message) {
             swal("Error", err.response.data.message, "error");
           } else {
-            this.$swal("Error", err.response.data.error, "error");
+            this.$swal("Error", err.response.data[0]["error"], "error");
           }
         });
     },

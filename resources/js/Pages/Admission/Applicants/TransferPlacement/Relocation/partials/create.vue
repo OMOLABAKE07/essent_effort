@@ -164,7 +164,8 @@
                 >
                   <option value="">-- choose type --</option>
                   <option value="public">Public</option>
-                  <option value="private">Private</option>
+                  <option value="aprivate">A.Private</option>
+                  <option value="uprivate">U.Private</option>
                 </select>
               </div>
             </div>
@@ -234,7 +235,11 @@
             >
               Cancel
             </button>
-            <button type="submit" class="btn btn-primary btn-sm"  v-if="confirm && classStatus">
+            <button
+              type="submit"
+              class="btn btn-primary btn-sm"
+              v-if="confirm && classStatus"
+            >
               Create Account
             </button>
           </div>
@@ -282,15 +287,15 @@ export default {
         admYear: "",
       },
       ogunLgas: {},
-      message:"",
+      message: "",
       school_type: {},
       errorMsg: "",
       details: false,
       status: false,
       dataVal: {},
       getSchoolLoading: false,
-      filters:{},
-      schoolOne:{},
+      filters: {},
+      schoolOne: {},
       schoolClasses: [],
       classStatus: false,
     };
@@ -316,12 +321,14 @@ export default {
       axios
         .get(url)
         .then((res) => {
-          this.school_type = res.data.data.filter(el => el.id == 2 || el.id == 4 || el.id == 5) ;
+          this.school_type = res.data.data.filter(
+            (el) => el.id == 2 || el.id == 4 || el.id == 5
+          );
           // .filter(el => el.id != 1 && el.id != 3) ;
         })
         .catch((err) => {});
     },
-    getSchoolChoiceOne() {  
+    getSchoolChoiceOne() {
       if (
         this.filters.lga &&
         this.filters.school_type_id &&
@@ -353,7 +360,9 @@ export default {
           })
         )
         .then((res) => {
-          this.schoolClasses =  res.data.data.filter( schclass => schclass.name == 'JSS 1' )
+          this.schoolClasses = res.data.data.filter(
+            (schclass) => schclass.name == "JSS 1"
+          );
           if (this.form.transfer_placement)
             this.form.proposed_class =
               this.form.transfer_placement.proposed_class_id;
@@ -636,7 +645,7 @@ export default {
     }
     this.form.admission = this.admission;
     this.fetchMoestLgas();
-    this.fetchOgunLga()
+    this.fetchOgunLga();
     this.getSchoolType();
   },
 };

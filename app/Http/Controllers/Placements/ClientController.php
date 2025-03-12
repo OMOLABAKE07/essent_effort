@@ -465,7 +465,8 @@ class ClientController extends Controller
             ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
             ->join('classes as c', 'c.id', 'cp.classes_id')
             ->select('c.name', 'cd.name as armname', 'class_schools.id as id')
-            ->where('c.id', '=', 11)
+            // ->where('c.id', '=', 11, )
+            ->whereIn('c.id', [11, 17, 18, 19])
             ->where('class_schools.school_id', $school_id);
 
         return response()->json(['status' => true, 'data' => $data->get()]);

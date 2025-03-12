@@ -22,7 +22,12 @@ class UserTypeSeeder extends Seeder
             ['id' => 4, 'user_type_name' => "Student", 'created_at' => now()],
             ['id' => 5, 'user_type_name' => "Parent", 'created_at' => now()],
             ['id' => 6, 'user_type_name' => "Agent", 'created_at' => now()],
-            ['id' => 7, 'user_type_name' => "Prospective", 'created_at' => now()]
+            ['id' => 7, 'user_type_name' => "Prospective", 'created_at' => now()],
+            ['id' => 8, 'user_type_name' => "School Owner", 'created_at' => now()],
+            ['id' => 9, 'user_type_name' => "Training Center Coordinator", 'created_at' => now()],
+            ['id' => 10, 'user_type_name' => "Training Center Organization Staff", 'created_at' => now()],
+            ['id' => 11, 'user_type_name' => "Training Center Student", 'created_at' => now()],
+            ['id' => 12, 'user_type_name' => "Ogsq Admin", 'created_at' => now()],
         );
 
         DB::table('user_types')->insert($user_type_names);

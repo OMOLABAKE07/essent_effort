@@ -8,15 +8,15 @@
     <div
       v-if="
         registrations &&
-        registrations[0].spa_publish == 'yes' &&
-        registrations[0].head_of_school_publish == 'yes'
+        registrations[0]?.spa_publish == 'yes' &&
+        registrations[0]?.head_of_school_publish == 'yes'
       "
     >
       <div class="card-header">
         <div class="card-title pt-3" style="font-size: 18px !important">
           <span v-if="registrations"
-            >{{ registrations[0].class_name }}
-            {{ registrations[0].arm_name }}</span
+            >{{ registrations[0]?.class_name }}
+            {{ registrations[0]?.arm_name }}</span
           >
           Result Dossier
         </div>
@@ -30,21 +30,29 @@
       <vue-easy-print tableShow ref="bulkPrint">
         <div>
           <div class="row mt-md-3" v-if="registrations">
-            <div class="col-md-12" v-if="registrations[0].result_sample">
+            <div class="col-md-12" v-if="registrations[0]?.result_sample">
               <div v-for="reg in registrations" :key="reg.id">
-                <div class="col-md-12" v-if="reg.result_sample == 'Sample 2'">
-                  <PryTemplate :registration_id="reg.id" :type="'no-header'" />
+                <div class="col-md-12" v-if="reg?.result_sample == 'Sample 2'">
+                  <PryTemplate
+                    :registration_id="reg?.id"
+                    :type="'no-header'"
+                    :multiple_result_payment="multiple_result_payment"
+                  />
                   <br /><br />
                   <div style="break-after: page"></div>
                 </div>
-                <div class="col-md-12" v-if="reg.result_sample == 'Sample 3'">
-                  <JSTemplate :registration_id="reg.id" :type="'no-header'" />
+                <div class="col-md-12" v-if="reg?.result_sample == 'Sample 3'">
+                  <JSTemplate
+                    :registration_id="reg?.id"
+                    :type="'no-header'"
+                    :multiple_result_payment="multiple_result_payment"
+                  />
                   <br /><br />
                   <div style="break-after: page"></div>
                 </div>
-                <div class="col-md-12" v-if="reg.result_sample == 'Sample 4'">
+                <div class="col-md-12" v-if="reg?.result_sample == 'Sample 4'">
                   <SSTemplate
-                    :registration_id="reg.id"
+                    :registration_id="reg?.id"
                     :type="'no-header'"
                     :multiple_result_payment="multiple_result_payment"
                   />
@@ -70,11 +78,11 @@
         <div
           class="row"
           v-if="
-            registrations[0].spa_publish != 'yes' ||
-            registrations[0].head_of_school_publish != 'yes'
+            registrations[0]?.spa_publish != 'yes' ||
+            registrations[0]?.head_of_school_publish != 'yes'
           "
         >
-          <div class="col-sm-12" v-if="registrations[0].spa_publish != 'yes'">
+          <div class="col-sm-12" v-if="registrations[0]?.spa_publish != 'yes'">
             <div class="alert alert-warning">
               <h3>SPA Approval Notification</h3>
               <p>
@@ -85,7 +93,7 @@
           </div>
           <div
             class="col-sm-12"
-            v-if="registrations[0].head_of_school_publish != 'yes'"
+            v-if="registrations[0]?.head_of_school_publish != 'yes'"
           >
             <div class="alert alert-warning">
               <h3>HoS Approval Notification</h3>
@@ -131,6 +139,7 @@ export default {
       filters: {
         registration: false,
       },
+      multiple_result_payment: [],
     };
   },
   methods: {
@@ -144,6 +153,7 @@ export default {
         })
         .then((res) => {
           this.registrations = res.data;
+          this.getResultPayment();
         })
         .catch((err) => {
           // swal("Error", this.getMessage("failedMessage"), "error");
@@ -162,6 +172,7 @@ export default {
         const res = await axios.get(
           route("result.client.dossier.check_result_payment_status_bulk", {
             session_term_id: this.session_term_id,
+            class_school_id: this.registrations[0]?.class_school_id,
           })
         );
 
@@ -173,7 +184,9 @@ export default {
   },
   mounted() {
     this.getClassStudentsRegistration();
-    this.getResultPayment();
+    eventBus.$on("PaymentSuccessful", () => {
+      this.getResultPayment();
+    });
   },
   layout: (h, page) => h(Main, [page]),
 };

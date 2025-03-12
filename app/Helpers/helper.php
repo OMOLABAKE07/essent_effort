@@ -18,6 +18,7 @@ use App\Models\ClassTeacher;
 use App\Models\ClassProgramme;
 use App\Models\SubjectTeacher;
 use App\Models\BeceResultGrade;
+use App\Models\OgsqStudentCerticationRegistration;
 use App\Models\ResultMarksConfiguration;
 use App\Models\SessionTermWeek;
 use App\Models\SchoolCodeManager;
@@ -176,6 +177,26 @@ function uploadAvater($originalImage, $path, $name, $custum_resize = null)
     return  asset('storage/' . $path . $thumbnailImage->basename);
 }
 
+function fileConvertToUrl($file, $path)
+{
+    if (!$file->isValid()) {
+        return null;
+    }
+
+    $allowedExtensions = ['docx', 'pdf'];
+    $extension = $file->getClientOriginalExtension();
+
+    if (!in_array(strtolower($extension), $allowedExtensions)) {
+        return null;
+    }
+
+    $filePath = $file->store($path, 'public');
+    return  asset($filePath);
+
+
+    // return base_path() . Storage::url($filePath);
+}
+
 function getSchoolCode()
 {
     $schools = School::where(['school_code' => null])
@@ -288,33 +309,43 @@ function generate_student_number($school_id)
 
 function generate_number($student)
 {
-    $year = $student->session_name;
-    $school_code = $student->school->school_code;
+    try {
 
-    if (strlen($school_code) > 0) {
-        $last_code = StudentNumberManager::where(['school_id' => $student->school_id, 'entry_session_id' => $student->entry_session_id])->first();
-        if (!$last_code) {
-            $last_code =  StudentNumberManager::create([
-                'school_id' => $student->school_id,
-                'entry_session_id' => $student->entry_session_id,
-                'last_generated_code' => 0,
-                'created_at' => Carbon::now(),
-                'updated_at' => Carbon::now()
-            ]);
+        $year = $student->session_name;
+        $school_code = $student->school->school_code;
+
+        if (strlen($school_code) > 0) {
+            $last_code = StudentNumberManager::where(['school_id' => $student->school_id, 'entry_session_id' => $student->entry_session_id])->first();
+            if (!$last_code) {
+                $last_code =  StudentNumberManager::create([
+                    'school_id' => $student->school_id,
+                    'entry_session_id' => $student->entry_session_id,
+                    'last_generated_code' => 0,
+                    'created_at' => Carbon::now(),
+                    'updated_at' => Carbon::now()
+                ]);
+            }
+
+            $new_code = intVal($last_code->last_generated_code) + 1;
+            $new_code = sprintf('%04d', $new_code);
+            $year = explode('/', $year)[0];
+
+
+            if ($student->user->userid == null) {
+                if ($student->school->school_category == 'uprivate') {
+                    $student->user->userid = $year . $school_code . $new_code . 'U';
+                } else {
+                    $student->user->userid = $year . $school_code . $new_code;
+                }
+
+                $student->user->save();
+
+                $last_code->last_generated_code = $new_code;
+                $last_code->save();
+            }
         }
-
-        $new_code = intVal($last_code->last_generated_code) + 1;
-        $new_code = sprintf('%04d', $new_code);
-        $year = explode('/', $year)[0];
-
-
-        if ($student->user->userid == null) {
-            $student->user->userid = $year . $school_code . $new_code;
-            $student->user->save();
-
-            $last_code->last_generated_code = $new_code;
-            $last_code->save();
-        }
+    } catch (\Throwable $th) {
+        return $th->getMessage();
     }
 }
 
@@ -462,6 +493,9 @@ function getSchoolClases($school_id)
         $code = ['S_SEC'];
     if ($school->school_type_id == 4)
         $code = ['J_SEC', 'S_SEC'];
+    if ($school->school_type_id == 5)
+        $code = ['TECH'];
+
 
     return ClassProgramme::join('classes as cl', 'cl.id', 'class_programmes.classes_id')
         ->join('programmes as p', 'p.id', 'class_programmes.programme_id')
@@ -796,4 +830,31 @@ function generateOgunTeachNumber($maxRegenerateCount = 10)
     }
 
     return $newCode;
+}
+
+function generateOgsqNumber($maxRegenerateCount = 8)
+{
+    $cuid = $randomNumber = random_int(10000000, 99999999);
+    $newCode = 'OGSQ' . $randomNumber . 'N';
+    $existingKey = OgsqStudentCerticationRegistration::where('cert_reg_no', $newCode)->first();
+
+    if ($existingKey != null) {
+        $maxRegenerateCount -= 1;
+        if ($maxRegenerateCount >= 0) {
+            return generateOgunTeachNumber($maxRegenerateCount);
+        }
+
+        return null;
+    }
+
+    return $newCode;
+}
+
+if (!function_exists('generateBatchId')) {
+    function generateBatchId(): string
+    {
+        $year = date('Y');
+        $randomNumber = str_pad(mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
+        return $year . $randomNumber;
+    }
 }

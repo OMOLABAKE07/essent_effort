@@ -240,7 +240,7 @@ export default {
     fetchLgas() {
       this.loading = true;
       axios
-        .get("/api/state/lgas/27")
+        .get("/states/lgas/27")
         .then((res) => {
           this.lgas = res.data;
         })

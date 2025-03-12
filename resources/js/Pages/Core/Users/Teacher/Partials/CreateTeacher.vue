@@ -172,6 +172,23 @@
                   errors.type
                 }}</small>
               </div>
+              <!-- Conditionally render the input for Current role -->
+              <div class="col-md-6 mt-3" v-if="form.type === 'non_teaching'">
+                <div class="input-group">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text">Current Position</span>
+                  </div>
+                  <input
+                    type="text"
+                    class="form-control"
+                    v-model="form.current_position"
+                    placeholder="Enter Current Position"
+                  />
+                </div>
+                <small class="text-danger" v-if="errors.current_position">{{
+                  errors.current_position
+                }}</small>
+              </div>
               <div class="col-md-6 mb-3">
                 <div class="input-group">
                   <div class="input-group-prepend">
@@ -490,7 +507,8 @@
                     >
                       <option value="">--Choose --</option>
                       <option value="public">Public</option>
-                      <option value="private">Private</option>
+                      <option value="aprivate">A.Private</option>
+                      <option value="uprivate">U.Private</option>
                     </select>
                   </div>
                 </div>
@@ -614,6 +632,7 @@ export default {
       form_data.append("lname", this.form.lname);
       form_data.append("fname", this.form.fname);
       form_data.append("mname", this.form.mname);
+      form_data.append("current_position", this.form.current_position);
       form_data.append("date_of_birth", this.form.date_of_birth);
       form_data.append("email", this.form.email);
       form_data.append("sex", this.form.sex);

@@ -449,7 +449,8 @@
                             >
                               <option value="">-- choose --</option>
                               <option value="public">Public</option>
-                              <option value="private">Private</option>
+                              <option value="aprivate">A.Private</option>
+                              <option value="uprivate">U.Private</option>
                             </select>
                           </div>
                         </div>
@@ -886,7 +887,8 @@
                               >
                                 <option value="">-- choose type --</option>
                                 <option value="public">Public</option>
-                                <option value="private">Private</option>
+                                <option value="aprivate">A.Private</option>
+                                <option value="uprivate">U.Private</option>
                               </select>
                             </div>
                           </div>
@@ -951,7 +953,11 @@
                       </div>
                       <div class="col-sm-4"></div>
                       <div class="col-sm-4">
-                        <button class="btn btn-block btn-primary" type="submit"  v-if="classStatus">
+                        <button
+                          class="btn btn-block btn-primary"
+                          type="submit"
+                          v-if="classStatus"
+                        >
                           Submit my Form
                         </button>
                       </div>
@@ -1060,7 +1066,7 @@ export default {
     ],
     errorMessage: "",
     src: "",
-    message:"",
+    message: "",
     school_type: {},
     filters: {
       school_category: "",
@@ -1334,11 +1340,7 @@ export default {
             })
             .catch((err) => {
               if (err.response.status == 500)
-                return this.$swal(
-                  "Error",
-                  err.response.message,
-                  "error"
-                );
+                return this.$swal("Error", err.response.message, "error");
               if (err.response.status == 419)
                 return this.$swal("Error", "Admission is not open", "error");
               if (err.response.status == 405)
@@ -1360,7 +1362,9 @@ export default {
       axios
         .get(url)
         .then((res) => {
-          this.school_type = res.data.data.filter((el) => el.id == 2 || el.id == 4 || el.id == 5);
+          this.school_type = res.data.data.filter(
+            (el) => el.id == 2 || el.id == 4 || el.id == 5
+          );
         })
         .catch((err) => {});
     },

@@ -78,6 +78,7 @@ export default {
       },
       result_payment: null,
       check_amount: {},
+      multiple_result_payment:{}
     };
   },
   methods: {
@@ -112,7 +113,6 @@ export default {
           this.result_payment = res.data.data;
           this.check_amount = res.data.get_amount;
           this.multiple_result_payment = res.data.multiple_result_payment;
-          console.log(res.data.multiple_result_payment, 4555);
         } catch (err) {
           console.error(err);
         }
@@ -128,6 +128,9 @@ export default {
   mounted() {
     // console.log(this.user_id);
     this.getUserRegistration();
+    eventBus.$on('PaymentSuccessful', () => {
+      this.getResultPayment()
+    })
   },
   layout: (h, page) => h(Main, [page]),
 };

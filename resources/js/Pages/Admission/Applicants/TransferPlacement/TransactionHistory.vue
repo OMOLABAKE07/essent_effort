@@ -51,7 +51,7 @@
                 @change="fetchPayHistory()"
               >
                 <option value="">--Select--</option>
-                <option value="creditpay">Credit Pay</option>
+                <option value="skoolpay">SkoolPay</option>
                 <option value="bpms">BPMS</option>
               </select>
             </div>
@@ -167,7 +167,7 @@
                       v-if="
                         his.status != 'approved' &&
                         his.payment_schedule.payment_gateway.gateway_slug ==
-                          'creditpay'
+                          'skoolpay'
                       "
                       tabindex="0"
                       class="dropdown-item"

@@ -1187,52 +1187,60 @@ class BECEController extends Controller
 
     public function make_payment_bece(Request $request)
     {
-        #create a record in the transaction table
-        $batch_id = Str::random(12) . time();
-        $data = [];
-        foreach ($request->selectedApplicant as $key => $value) {
-            $transaction_reference_id = Str::random(12) . time();
-            $data[] = [
-                'transaction_reference_id' => $transaction_reference_id,
-                'user_id' => Auth::id(),
-                'amount' => $request->admission['amount'],
-                'transaction_date' => Carbon::now(),
-                'batch_id' => $batch_id,
-                'transactionable_id' => $value,
-                'transactionable_type' => NewBece::class
-            ];
+        try {
+
+
+            #create a record in the transaction table
+            $batch_id = Str::random(12) . time();
+            $data = [];
+            foreach ($request->selectedApplicant as $key => $value) {
+                $transaction_reference_id = Str::random(12) . time();
+                $data[] = [
+                    'transaction_reference_id' => $transaction_reference_id,
+                    'user_id' => Auth::id(),
+                    'amount' => $request->admission['amount'],
+                    'transaction_date' => Carbon::now(),
+                    'batch_id' => $batch_id,
+                    'transactionable_id' => $value,
+                    'transactionable_type' => NewBece::class
+                ];
+            }
+
+            Transaction::insert($data);
+
+            $data = [];
+            $data['application_id'] = $request->id;
+            $data['request_id'] =  $batch_id;
+            $data['callback_url'] = config('bpms.url.ogmoest_callback') . "/bece/payment/callback";
+            $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
+            $data['customer_phone'] = Auth::user()->phone;
+            $data['customer_id'] = Auth::user()->id;
+            $data['amount'] = $request->admission['amount'] * count($request->selectedApplicant);
+            $data['pay_type'] = "Bece Application Fee";
+            $data['customer_fname'] = Auth::user()->fname;
+            $data['customer_lname'] = Auth::user()->lname;
+            $data['public_key'] = config('skoolPay.keys.public');
+            $data['private_key'] = config('skoolPay.keys.private');
+            $data['merchant_id'] = config('skoolPay.keys.merchant_id');
+            $data['school_key'] = config('bpms.keys.school_key');
+            $data['school_rev_code'] = config('bpms.keys.school_rev_code');
+            $data['hash_type'] = 'sha256';
+            $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
+
+            $data['hash_string'] = "request_id={$data['request_id']}"
+                . "&callback_url={$data['callback_url']}"
+                . "&customer_email={$data['customer_email']}"
+                . "&customer_phone={$data['customer_email']}"
+                . "&customer_first_name={$data['customer_email']}"
+                . "&customer_first_name={$data['customer_email']}"
+                . "&public-key={$data['public_key']}";
+            $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+            return  $data;
+        } catch (\Throwable $th) {
+            return $th->getMessage();
         }
 
-        Transaction::insert($data);
-
-        $data = [];
-        $data['application_id'] = $request->id;
-        $data['request_id'] =  $batch_id;
-        $data['callback_url'] = config('bpms.url.ogmoest_callback') . "/bece/payment/callback";
-        $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
-        $data['customer_phone'] = Auth::user()->phone;
-        $data['customer_id'] = Auth::user()->id;
-        $data['amount'] = $request->admission['amount'] * count($request->selectedApplicant);
-        $data['pay_type'] = "Bece Application Fee";
-        $data['customer_fname'] = Auth::user()->fname;
-        $data['customer_lname'] = Auth::user()->lname;
-        $data['public_key'] = config('bpms.keys.public');
-        $data['private_key'] = config('bpms.keys.private');
-        $data['school_key'] = config('bpms.keys.school_key');
-        $data['school_rev_code'] = config('bpms.keys.school_rev_code');
-        $data['hash_type'] = 'sha256';
-        $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
-
-        $data['hash_string'] = "request_id={$data['request_id']}"
-            . "&callback_url={$data['callback_url']}"
-            . "&customer_email={$data['customer_email']}"
-            . "&customer_phone={$data['customer_email']}"
-            . "&customer_first_name={$data['customer_email']}"
-            . "&customer_first_name={$data['customer_email']}"
-            . "&public-key={$data['public_key']}";
-        $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
-
-        return Inertia::render('Admission/Applicants/Pay', ['data' => $data]);
+        // return Inertia::render('Admission/Applicants/Pay', ['data' => $data]);
         // return view('test',['data'=> $data]);
     }
 
@@ -1710,8 +1718,53 @@ class BECEController extends Controller
 
         //  array to convert each Subject to appropriate excel header columns starting from D
         $columnNumber = array(
-            4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34,
-            35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50
         );
 
         //  get the file type from the base64 encoded format and store in a variable
@@ -1850,17 +1903,161 @@ class BECEController extends Controller
 
         //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
         $alphabet = array(
-            'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
-            'AA', 'AB', 'AC', 'AD', 'AE', 'AF', 'AG', 'AH', 'AI', 'AJ', 'AK', 'AL', 'AM', 'AN', 'AO', 'AP',
-            'AQ', 'AR', 'AS', 'AT', 'AU', 'AV', 'AW', 'AX', 'AY', 'AZ', 'BA', 'BB', 'BC', 'BD', 'BE', 'BF'
+            'D',
+            'E',
+            'F',
+            'G',
+            'H',
+            'I',
+            'J',
+            'K',
+            'L',
+            'M',
+            'N',
+            'O',
+            'P',
+            'Q',
+            'R',
+            'S',
+            'T',
+            'U',
+            'V',
+            'W',
+            'X',
+            'Y',
+            'Z',
+            'AA',
+            'AB',
+            'AC',
+            'AD',
+            'AE',
+            'AF',
+            'AG',
+            'AH',
+            'AI',
+            'AJ',
+            'AK',
+            'AL',
+            'AM',
+            'AN',
+            'AO',
+            'AP',
+            'AQ',
+            'AR',
+            'AS',
+            'AT',
+            'AU',
+            'AV',
+            'AW',
+            'AX',
+            'AY',
+            'AZ',
+            'BA',
+            'BB',
+            'BC',
+            'BD',
+            'BE',
+            'BF'
         );
 
         //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
         $CAs = array(
-            '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3',
-            '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3',
-            '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3',
-            '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
         );
 
         //  declare a new spreadsheet class
@@ -2192,17 +2389,161 @@ class BECEController extends Controller
 
         //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
         $alphabet = array(
-            'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
-            'AA', 'AB', 'AC', 'AD', 'AE', 'AF', 'AG', 'AH', 'AI', 'AJ', 'AK', 'AL', 'AM', 'AN', 'AO', 'AP',
-            'AQ', 'AR', 'AS', 'AT', 'AU', 'AV', 'AW', 'AX', 'AY', 'AZ', 'BA', 'BB', 'BC', 'BD', 'BE', 'BF'
+            'D',
+            'E',
+            'F',
+            'G',
+            'H',
+            'I',
+            'J',
+            'K',
+            'L',
+            'M',
+            'N',
+            'O',
+            'P',
+            'Q',
+            'R',
+            'S',
+            'T',
+            'U',
+            'V',
+            'W',
+            'X',
+            'Y',
+            'Z',
+            'AA',
+            'AB',
+            'AC',
+            'AD',
+            'AE',
+            'AF',
+            'AG',
+            'AH',
+            'AI',
+            'AJ',
+            'AK',
+            'AL',
+            'AM',
+            'AN',
+            'AO',
+            'AP',
+            'AQ',
+            'AR',
+            'AS',
+            'AT',
+            'AU',
+            'AV',
+            'AW',
+            'AX',
+            'AY',
+            'AZ',
+            'BA',
+            'BB',
+            'BC',
+            'BD',
+            'BE',
+            'BF'
         );
 
         //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
         $CAs = array(
-            '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3',
-            '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3',
-            '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3',
-            '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
         );
 
         //  declare a new spreadsheet class
@@ -2567,16 +2908,153 @@ class BECEController extends Controller
 
         //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
         $columnNumber = array(
-            4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34,
-            35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50
         );
 
         //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
         $CAs = array(
-            '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3',
-            '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3',
-            '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3',
-            '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3'
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3',
+            '1',
+            '2',
+            '3'
         );
 
         $result_array = [];
@@ -2650,93 +3128,236 @@ class BECEController extends Controller
 
     public function upload_old_bece_result(Request $request)
     {
-        $admission_id = $request->input('admissionId');
-        // $applicants = Applicant::where(['admission_id' => $admission_id, 'parent_id' => Auth::user()->id])->get();
-        // $applicant_count = count($applicants);
-        // $row_number = ($applicant_count + 7) - 1;
-        $subjects = Subject::where('division_id', 4)->get();
-        $subject_count = count($subjects);
+        try {
 
-        //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
-        $columnNumber = array(
-            4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34,
-            35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50
-        );
 
-        //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
-        $CAs = array(
-            '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3',
-            '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3',
-            '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3',
-            '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3', '1', '2', '3'
-        );
+            $admission_id = $request->input('admissionId');
+            // $applicants = Applicant::where(['admission_id' => $admission_id, 'parent_id' => Auth::user()->id])->get();
+            // $applicant_count = count($applicants);
+            // $row_number = ($applicant_count + 7) - 1;
+            $subjects = Subject::where('division_id', 4)->get();
 
-        $result_array = [];
-        $inputFileType = 'Xls';                                 //  specify the filetype of the file to be read
-        $reader = IOFactory::createReader($inputFileType);      //  read file type to make sure it corresponds to uploaded file type
-        $reader->setReadDataOnly(true);                         //  read cell data only and ignore any cell formatting
 
-        //  read and decode uploaded file
-        $spreadsheet = IOFactory::load($request->file('file'));
+            //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
+            $columnNumber = array(
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50
+            );
 
-        //  get active sheed from the uploaded and read spreadsheet
-        $sheet = $spreadsheet->getActiveSheet();
+            //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
+            $CAs = array(
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3',
+                '1',
+                '2',
+                '3'
+            );
 
-        $highestRow = $sheet->getHighestRow();                       // get the highest row earlier defined during upload;
-        $admission = $sheet->getCell('EE1')->getValue();
-        if ($admission == 'bece') {
-            // return $highestRow;
-            for ($row = 7; $row <= $highestRow; $row++) {
-                $applicant_id = $sheet->getCellByColumnAndRow(162, $row)->getValue();   //  get applicant is from hidden column FF;
+            $result_array = [];
+            $inputFileType = 'Xls';                                 //  specify the filetype of the file to be read
+            $reader = IOFactory::createReader($inputFileType);      //  read file type to make sure it corresponds to uploaded file type
+            $reader->setReadDataOnly(true);                         //  read cell data only and ignore any cell formatting
 
-                $cell_count = 0;
-                $status = [];
-                for ($cell = 0; $cell <= ($subject_count - 1); $cell++) {
-                    $ca_array = [];
-                    for ($i = $cell_count; $i < ($cell_count + 3); $i++) {
-                        $score = $sheet->getCellByColumnAndRow($columnNumber[$i], $row)->getValue();
-                        $ca_array['CA' . $CAs[$i]] = $score;
-                        if ($score === null) {
-                            array_push($status, 'empty');
-                        } else {
-                            array_push($status, 'filled');
+            //  read and decode uploaded file
+            $spreadsheet = IOFactory::load($request->file('file'));
+
+            //  get active sheed from the uploaded and read spreadsheet
+            $sheet = $spreadsheet->getActiveSheet();
+
+            $highestRow = $sheet->getHighestRow();                       // get the highest row earlier defined during upload;
+            $admission = $sheet->getCell('EE1')->getValue();
+            if ($admission == 'bece') {
+                // return $highestRow;
+                for ($row = 7; $row <= $highestRow; $row++) {
+                    $applicant_id = $sheet->getCellByColumnAndRow(162, $row)->getValue();   //  get applicant is from hidden column FF;
+
+                    $cell_count = 0;
+                    $status = [];
+                    for ($cell = 0; $cell <= ($subject_count - 1); $cell++) {
+                        $ca_array = [];
+                        for ($i = $cell_count; $i < ($cell_count + 3); $i++) {
+                            $score = $sheet->getCellByColumnAndRow($columnNumber[$i], $row)->getValue();
+                            $ca_array['CA' . $CAs[$i]] = $score;
+                            if ($score === null) {
+                                array_push($status, 'empty');
+                            } else {
+                                array_push($status, 'filled');
+                            }
+                        }
+                        array_push($result_array, [
+                            'subject_id' => $subjects[$cell]['id'],
+                            'subject_name' => $subjects[$cell]['subject_name'],
+                            'subject_code' => $subjects[$cell]['subject_code'],
+                            'result' => $ca_array
+                        ]);
+                        $cell_count += 3;
+                    }
+                    if (in_array('filled', $status, true)) {
+                        foreach ($result_array as $key => $value) {
+                            // dd($applicant_id,$admission_id,$value['subject_id'],$value['result']["CA1"],$value['result']["CA2"],$value['result']["CA3"]);
+                            $result = BeceExamResult::firstOrNew([
+                                'bece_id' => $applicant_id,
+                                'admission_id' => $admission_id,
+                                'subject_id' => $value['subject_id'],
+                            ]);
+                            $result->CA1 = $value['result']["CA1"];
+                            $result->CA2 = $value['result']["CA2"];
+                            $result->CA3 = $value['result']["CA3"];
+                            $result->ca_computed = $value['result']["CA1"] + $value['result']["CA2"] + $value['result']["CA3"];
+                            $result->save();
+                            $this->insert_old_total_score($applicant_id, $value['subject_id']);
                         }
                     }
-                    array_push($result_array, [
-                        'subject_id' => $subjects[$cell]['id'],
-                        'subject_name' => $subjects[$cell]['subject_name'],
-                        'subject_code' => $subjects[$cell]['subject_code'],
-                        'result' => $ca_array
-                    ]);
-                    $cell_count += 3;
-                }
-                if (in_array('filled', $status, true)) {
-                    foreach ($result_array as $key => $value) {
-                        // dd($applicant_id,$admission_id,$value['subject_id'],$value['result']["CA1"],$value['result']["CA2"],$value['result']["CA3"]);
-                        $result = BeceExamResult::firstOrNew([
-                            'bece_id' => $applicant_id,
-                            'admission_id' => $admission_id,
-                            'subject_id' => $value['subject_id'],
-                        ]);
-                        $result->CA1 = $value['result']["CA1"];
-                        $result->CA2 = $value['result']["CA2"];
-                        $result->CA3 = $value['result']["CA3"];
-                        $result->ca_computed = $value['result']["CA1"] + $value['result']["CA2"] + $value['result']["CA3"];
-                        $result->save();
-                        $this->insert_old_total_score($applicant_id, $value['subject_id']);
-                    }
-                }
 
-                // if (in_array('filled', $status, true)) {
-                //     $result->ca = json_encode($result_array);
-                //     $result->save();
-                // }
-                $result_array = [];
+                    // if (in_array('filled', $status, true)) {
+                    //     $result->ca = json_encode($result_array);
+                    //     $result->save();
+                    // }
+                    $result_array = [];
+                }
+                return response()->json(['response' => 'success'], 280);
+            } else {
+                $file_error = ['error' => 'This is not the same Excel file that was downloaded. Try downloading the correct file for upload'];
+                return response()->json($file_error, 250);
             }
-            return response()->json(['response' => 'success'], 280);
-        } else {
-            $file_error = ['error' => 'This is not the same Excel file that was downloaded. Try downloading the correct file for upload'];
-            return response()->json($file_error, 250);
+        } catch (\Throwable $th) {
+            return $th->getMessage();
         }
     }
 
@@ -2950,7 +3571,7 @@ class BECEController extends Controller
 
         if (
             $request->user()->teacher && $request->user()->teacher->is_school_admin == 'yes'
-            && $request->user()->teacher->school->school_category == 'private'
+            && ($request->user()->teacher->school->school_category == 'aprivate' || $request->user()->teacher->school->school_category == 'uprivate')
         ) {
             // $no_lin =  NewBece::without(['lgas', 'prev_school'])
             //     ->join('users', 'users.id', 'new_beces.user_id')
@@ -3157,15 +3778,237 @@ class BECEController extends Controller
 
         //  array to convert each Subject/respective CA to appropriate excel header columns starting from D
         $alphabet = array(
-            'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
-            'AA', 'AB', 'AC', 'AD', 'AE', 'AF', 'AG', 'AH', 'AI', 'AJ', 'AK', 'AL', 'AM', 'AN', 'AO', 'AP', 'AQ', 'AR', 'AS', 'AT', 'AU', 'AV', 'AW', 'AX', 'AY', 'AZ',
-            'BA', 'BB', 'BC', 'BD', 'BE', 'BF', 'BG', 'BH', 'BI', 'BJ', 'BK', 'BL', 'BM', 'BN', 'BO', 'BP', 'BQ', 'BR', 'BS', 'BT', 'BU', 'BV', 'BW', 'BX', 'BY', 'BZ',
-            'CA', 'CB', 'CC', 'CD', 'CE', 'CF', 'CG', 'CH', 'CI', 'CJ', 'CK', 'CL', 'CM', 'CN', 'CO', 'CP', 'CQ', 'CR', 'CS', 'CT', 'CU', 'CV', 'CW', 'CX', 'CY', 'CZ',
-            'DA', 'DB', 'DC', 'DD', 'DE', 'DF', 'DG', 'DH', 'DI', 'DJ', 'DK', 'DL', 'DM', 'DN', 'DO', 'DP', 'DQ', 'DR', 'DS', 'DT', 'DU', 'DV', 'DW', 'DX', 'DY', 'DZ',
-            'EA', 'EB', 'EC', 'ED', 'EE', 'EF', 'EG', 'EH', 'EI', 'EJ', 'EK', 'EL', 'EM', 'EN', 'EO', 'EP', 'EQ', 'ER', 'ES', 'ET', 'EU', 'EV', 'EW', 'EX', 'EY', 'EZ',
-            'FA', 'FB', 'FC', 'FD', 'FE', 'FF', 'FG', 'FH', 'FI', 'FJ', 'FK', 'FL', 'FM', 'FN', 'FO', 'FP', 'FQ', 'FR', 'FS', 'FT', 'FU', 'FV', 'FW', 'FX', 'FY', 'FZ',
-            'GA', 'GB', 'GC', 'GD', 'GE', 'GF', 'GG', 'GH', 'GI', 'GJ', 'GK', 'GL', 'GM', 'GN', 'GO', 'GP', 'GQ', 'GR', 'GS', 'GT', 'GU', 'GV', 'GW', 'GX', 'GY', 'GZ',
-            'HA', 'HB', 'HC', 'HD', 'HE', 'HF', 'HG', 'HH', 'HI', 'HJ', 'HK', 'HL', 'HM', 'HN', 'HO', 'HP', 'HQ', 'HR', 'HS', 'HT', 'HU', 'HV', 'HW', 'HX', 'HY', 'HZ'
+            'D',
+            'E',
+            'F',
+            'G',
+            'H',
+            'I',
+            'J',
+            'K',
+            'L',
+            'M',
+            'N',
+            'O',
+            'P',
+            'Q',
+            'R',
+            'S',
+            'T',
+            'U',
+            'V',
+            'W',
+            'X',
+            'Y',
+            'Z',
+            'AA',
+            'AB',
+            'AC',
+            'AD',
+            'AE',
+            'AF',
+            'AG',
+            'AH',
+            'AI',
+            'AJ',
+            'AK',
+            'AL',
+            'AM',
+            'AN',
+            'AO',
+            'AP',
+            'AQ',
+            'AR',
+            'AS',
+            'AT',
+            'AU',
+            'AV',
+            'AW',
+            'AX',
+            'AY',
+            'AZ',
+            'BA',
+            'BB',
+            'BC',
+            'BD',
+            'BE',
+            'BF',
+            'BG',
+            'BH',
+            'BI',
+            'BJ',
+            'BK',
+            'BL',
+            'BM',
+            'BN',
+            'BO',
+            'BP',
+            'BQ',
+            'BR',
+            'BS',
+            'BT',
+            'BU',
+            'BV',
+            'BW',
+            'BX',
+            'BY',
+            'BZ',
+            'CA',
+            'CB',
+            'CC',
+            'CD',
+            'CE',
+            'CF',
+            'CG',
+            'CH',
+            'CI',
+            'CJ',
+            'CK',
+            'CL',
+            'CM',
+            'CN',
+            'CO',
+            'CP',
+            'CQ',
+            'CR',
+            'CS',
+            'CT',
+            'CU',
+            'CV',
+            'CW',
+            'CX',
+            'CY',
+            'CZ',
+            'DA',
+            'DB',
+            'DC',
+            'DD',
+            'DE',
+            'DF',
+            'DG',
+            'DH',
+            'DI',
+            'DJ',
+            'DK',
+            'DL',
+            'DM',
+            'DN',
+            'DO',
+            'DP',
+            'DQ',
+            'DR',
+            'DS',
+            'DT',
+            'DU',
+            'DV',
+            'DW',
+            'DX',
+            'DY',
+            'DZ',
+            'EA',
+            'EB',
+            'EC',
+            'ED',
+            'EE',
+            'EF',
+            'EG',
+            'EH',
+            'EI',
+            'EJ',
+            'EK',
+            'EL',
+            'EM',
+            'EN',
+            'EO',
+            'EP',
+            'EQ',
+            'ER',
+            'ES',
+            'ET',
+            'EU',
+            'EV',
+            'EW',
+            'EX',
+            'EY',
+            'EZ',
+            'FA',
+            'FB',
+            'FC',
+            'FD',
+            'FE',
+            'FF',
+            'FG',
+            'FH',
+            'FI',
+            'FJ',
+            'FK',
+            'FL',
+            'FM',
+            'FN',
+            'FO',
+            'FP',
+            'FQ',
+            'FR',
+            'FS',
+            'FT',
+            'FU',
+            'FV',
+            'FW',
+            'FX',
+            'FY',
+            'FZ',
+            'GA',
+            'GB',
+            'GC',
+            'GD',
+            'GE',
+            'GF',
+            'GG',
+            'GH',
+            'GI',
+            'GJ',
+            'GK',
+            'GL',
+            'GM',
+            'GN',
+            'GO',
+            'GP',
+            'GQ',
+            'GR',
+            'GS',
+            'GT',
+            'GU',
+            'GV',
+            'GW',
+            'GX',
+            'GY',
+            'GZ',
+            'HA',
+            'HB',
+            'HC',
+            'HD',
+            'HE',
+            'HF',
+            'HG',
+            'HH',
+            'HI',
+            'HJ',
+            'HK',
+            'HL',
+            'HM',
+            'HN',
+            'HO',
+            'HP',
+            'HQ',
+            'HR',
+            'HS',
+            'HT',
+            'HU',
+            'HV',
+            'HW',
+            'HX',
+            'HY',
+            'HZ'
         );
 
         //  declare a new spreadsheet class
@@ -3918,7 +4761,7 @@ class BECEController extends Controller
             $school_category = auth()->user()->teacher->school->school_category;
         }
 
-        if ((in_array($school_category, ['public', 'private']))) {
+        if ((in_array($school_category, ['public', 'aprivate', 'uprivate']))) {
             // dd($student_id);
             $school_id = $student_details->prev_sch_id;
             $admission_id = $student_details->admission_id;
@@ -4025,7 +4868,7 @@ class BECEController extends Controller
             ->select('schools.school_category')
             ->where('applicant_number', $applicant_no)->get();
         // dd($payment_status_publics);
-        if (in_array($payment_status_publics[0]['school_category'], ['public', 'private'])) {
+        if (in_array($payment_status_publics[0]['school_category'], ['public', 'aprivate', 'uprivate'])) {
             $student_details = NewBece::where('applicant_number', $applicant_no)->first();
             $student_id = $student_details->id;
             // return $student_id;

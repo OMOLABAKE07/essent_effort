@@ -626,7 +626,8 @@ class AdminController extends Controller
     {
         return response(
             School::whereIn('school_type_id', [2, 4, 5])
-                ->where(['school_category' => 'public', 'state_lga_id' => $request->lgaid])
+                ->where(['state_lga_id' => $request->lgaid])
+                // ->where(['school_category' => 'public', 'state_lga_id' => $request->lgaid])
                 // ->where('is_model', '!=', 'yes')
                 ->get(),
             200

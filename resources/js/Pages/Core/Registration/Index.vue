@@ -105,6 +105,9 @@
                   </span>
                   <div>
                     <button
+                    v-if="(has_permission(
+                      'core.structure.school.manage.add_student_to_class'
+                    ))"
                       type="button"
                       tabindex="0"
                       class="dropdown-item"
@@ -119,16 +122,31 @@
                 </b-dropdown>
               </div>
             </div>
-            <div
-              class="col-md-4 mt-2"
-              v-if="
+            <div class="col-md-4 mt-2">
+              <!-- v-if="
                 migrate &&
                 this.$page.props.auth.school.school_category == 'public'
-              "
-            >
-              <button @click="migrateStudent()" class="btn btn-success">
+              " -->
+              <!-- <button @click="migrateStudent()" class="btn btn-success">
                 Register All Student to Current Term
-              </button>
+              </button> -->
+              <!-- -->
+              <a
+                v-if="
+                  (userHasPermission(
+                    'core.structure.registration.admin.view_wassce_list'
+                  ) &&
+                    $page?.props?.auth?.school?.school_type_id == 3) ||
+                  $page?.props?.auth?.school?.school_type_id == 4 ||
+                  $page?.props?.auth?.school?.school_type_id == 5
+                "
+                :href="`/wassce-list/${$page?.props?.auth?.school?.state_lga_id}/${$page?.props?.auth?.school?.school_category}/${$page?.props?.auth?.school?.school_type_id}/${$page?.props?.auth?.school?.id}/${filters.session_term_id}`"
+                target="_blank"
+                class="btn btn-primary"
+                rel="noopener noreferrer"
+              >
+                View WASSCE List
+              </a>
             </div>
             <div class="card-body">
               <div class="row mb-3">
@@ -242,7 +260,10 @@
                       class="alert alert-info float-left p-4"
                       v-if="
                         check_term[0].term.id == 3 &&
-                        $page.props.auth.school.school_category == 'private' &&
+                        ($page.props.auth.school.school_category ==
+                          'aprivate' ||
+                          $page.props.auth.school.school_category ==
+                            'uprivate') &&
                         filters.class_school_id
                       "
                     >
@@ -299,7 +320,10 @@
                       class="alert alert-secondary float-left"
                       v-if="
                         check_term[0].term.id == 3 &&
-                        $page.props.auth.school.school_category == 'private' &&
+                        ($page.props.auth.school.school_category ==
+                          'aprivate' ||
+                          $page.props.auth.school.school_category ==
+                            'uprivate') &&
                         filters.class_school_id
                       "
                     >
@@ -340,8 +364,10 @@
                               @click="promote()"
                               v-if="
                                 check_term[0].term.id == 3 &&
-                                $page.props.auth.school.school_category ==
-                                  'private' &&
+                                ($page.props.auth.school.school_category ==
+                                  'aprivate' ||
+                                  $page.props.auth.school.school_category ==
+                                    'uprivate') &&
                                 filters.class_school_id
                               "
                             >
@@ -400,8 +426,10 @@
                               @click="promote()"
                               v-if="
                                 check_term[0].term.id == 3 &&
-                                $page.props.auth.school.school_category ==
-                                  'private' &&
+                                ($page.props.auth.school.school_category ==
+                                  'aprivate' ||
+                                  $page.props.auth.school.school_category ==
+                                    'uprivate') &&
                                 filters.class_school_id
                               "
                               :disabled="
@@ -448,8 +476,10 @@
                           width="10%"
                           v-if="
                             check_term[0].term.id == 3 &&
-                            $page.props.auth.school.school_category ==
-                              'private' &&
+                            ($page.props.auth.school.school_category ==
+                              'aprivate' ||
+                              $page.props.auth.school.school_category ==
+                                'uprivate') &&
                             filters.class_school_id
                           "
                         >
@@ -550,8 +580,10 @@
                         <td
                           v-if="
                             check_term[0].term.id == 3 &&
-                            $page.props.auth.school.school_category ==
-                              'private' &&
+                            ($page.props.auth.school.school_category ==
+                              'aprivate' ||
+                              $page.props.auth.school.school_category ==
+                                'uprivate') &&
                             filters.class_school_id
                           "
                         >
@@ -559,8 +591,10 @@
                             <div
                               v-if="
                                 check_term[0].term.id == 3 &&
-                                $page.props.auth.school.school_category ==
-                                  'private' &&
+                                ($page.props.auth.school.school_category ==
+                                  'aprivate' ||
+                                  $page.props.auth.school.school_category ==
+                                    'uprivate') &&
                                 filters.class_school_id
                               "
                             >
@@ -595,8 +629,10 @@
                             <div
                               v-if="
                                 check_term[0].term.id == 3 &&
-                                $page.props.auth.school.school_category ==
-                                  'private' &&
+                                ($page.props.auth.school.school_category ==
+                                  'aprivate' ||
+                                  $page.props.auth.school.school_category ==
+                                    'uprivate') &&
                                 filters.class_school_id
                               "
                             >
@@ -960,7 +996,8 @@ export default {
       if (
         term.length &&
         term[0].term_id == 3 &&
-        this.$page.props.auth.school.school_category == "private"
+        (this.$page.props.auth.school.school_category == "aprivate" ||
+          this.$page.props.auth.school.school_category == "uprivate")
       ) {
         this.showStatus = true;
       }

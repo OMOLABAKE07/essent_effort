@@ -1,11 +1,15 @@
 <template>
   <div>
+    <!--  -->
     <div
       class="card"
       v-if="
-        js_result.spa_publish == 'yes' &&
-        js_result.head_of_school_publish == 'yes' &&
-        (result_payment != null || multiple_result_payment.length > 0)
+        js_result?.spa_publish == 'yes' &&
+        js_result?.head_of_school_publish == 'yes' &&
+        (userHasPermission('result.super_admin.view') ||
+          result_payment != null ||
+          (multiple_result_payment.length > 0 &&
+            multiple_result_payment.includes(js_result?.user_id)))
       "
     >
       <!-- <div class="card"> -->
@@ -684,15 +688,22 @@
       class="row"
       v-if="
         type != 'no-header' &&
+        !userHasPermission('result.super_admin.view') &&
         (js_result.spa_publish != 'yes' ||
           js_result.head_of_school_publish != 'yes' ||
           result_payment == null)
       "
     >
-      <div class="col-sm-12" v-if="result_payment == null">
+      <div
+        class="col-sm-12"
+        v-if="
+          result_payment == null &&
+          !userHasPermission('result.super_admin.view')
+        "
+      >
         <div class="alert alert-info">
           <h3>Result Payment Notification</h3>
-          <div>The student must pay the result payment fee</div>
+          <div>This action requires platform fee</div>
           <div class="d-flex text-right justify-content-end">
             <div class="mr-auto">
               <button
@@ -738,6 +749,19 @@
       hide-footer
       title="Result Payment Fee"
     >
+      <PayNow
+        :my_modal="this.$bvModal"
+        :check_amount="check_amount"
+        :user_id="user_id"
+        :session_term_id="session_term_id"
+      />
+    </b-modal>
+    <!-- <b-modal
+      id="print-bece-dossier2"
+      size="md"
+      hide-footer
+      title="Result Payment Fee"
+    >
       <form @submit.prevent="makePayment">
         <div class="card">
           <div class="card-body">
@@ -767,7 +791,7 @@
           </div>
         </div>
       </form>
-    </b-modal>
+    </b-modal> -->
     <b-modal
       id="transaction-history"
       size="xl"
@@ -787,6 +811,7 @@
 import PrintHeader from "@/Pages/Result/Reportsheet/ResultTemplates/Partials/PrintHeaderInfo";
 import vueEasyPrint from "vue-easy-print";
 import PayHistory from "./PayHistory";
+import PayNow from "./PayNow";
 
 export default {
   metaInfo() {
@@ -823,6 +848,7 @@ export default {
     PrintHeader,
     "vue-easy-print": vueEasyPrint,
     PayHistory,
+    PayNow,
   },
   methods: {
     printDemo() {
@@ -843,16 +869,20 @@ export default {
           var subj_category = [];
           if (res.data.status) {
             this.js_result = res.data.data;
+            console.log(this.js_result, 33);
+
             this.grouped_subject = res.data.grouped_subject_result;
             this.domains = res.data.domain;
             this.days_present = res.data.days_present;
             this.marks_config = res.data.mark_config;
             this.school_head_signature = res.data.school_head_signature;
             this.class_teacher_signature = res.data.class_teacher_signature;
-            this.getnextclass(
-              this.js_result.class_name,
-              this.js_result.division_id
-            );
+            if (this.js_result.session_term.term_id == 3) {
+              this.getnextclass(
+                this.js_result.class_name,
+                this.js_result.division_id
+              );
+            }
           }
         })
         .catch((err) => {
@@ -900,22 +930,22 @@ export default {
           this.loading = false;
         });
     },
-    makePayment() {
-      axios
-        .post(route("result.client.dossier.create_transaction"), {
-          user_id: this.user_id,
-          session_term_id: this.session_term_id,
-        })
-        .then((res) => {
-          this.payWithAutocredit(res.data, this);
-        })
-        .catch((err) => {
-          // this.$swal("Error", err.response.data.message, "error");
-        })
-        .finally(() => {
-          this.loading = false;
-        });
-    },
+    // makePayment() {
+    //   axios
+    //     .post(route("result.client.dossier.create_transaction"), {
+    //       user_id: this.user_id,
+    //       session_term_id: this.session_term_id,
+    //     })
+    //     .then((res) => {
+    //       this.makeSkoolPayPayment(res.data);
+    //     })
+    //     .catch((err) => {
+    //       // this.$swal("Error", err.response.data.message, "error");
+    //     })
+    //     .finally(() => {
+    //       this.loading = false;
+    //     });
+    // },
     payWithAutocredit($data, $this) {
       let request_id = $data.request_id;
 

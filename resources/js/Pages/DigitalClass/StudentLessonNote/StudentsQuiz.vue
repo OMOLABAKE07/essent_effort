@@ -159,7 +159,7 @@
                                   v-if="sub.qz_scheme_of_work_id != null"
                                 >
                                   <span
-                                    v-if="quizVisitCount >= 1"
+                                    v-if="quizVisitCount && quizVisitCount.includes(sub.qz_scheme_of_work_id)"
                                     class="btn btn-secondary"
                                     style="
                                       cursor: not-allowed;
@@ -178,8 +178,7 @@
                                     class="btn btn-primary"
                                     style="text-decoration: none"
                                     :href="
-                                      '/digital_class/student_lesson_note/student_assessment/' +
-                                      sub.scheme_of_work_id
+                                      '/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id
                                     "
                                   >
                                     <span
@@ -499,7 +498,7 @@
                                   v-if="sub.qz_scheme_of_work_id != null"
                                 >
                                   <span
-                                    v-if="quizVisitCount >= 1"
+                                    v-if="quizVisitCount && quizVisitCount.includes(sub.qz_scheme_of_work_id)"
                                     class="btn btn-secondary"
                                     style="
                                       cursor: not-allowed;
@@ -517,8 +516,7 @@
                                     class="btn btn-primary"
                                     style="text-decoration: none"
                                     :href="
-                                      '/digital_class/student_lesson_note/student_assessment/' +
-                                      sub.scheme_of_work_id
+                                      '/digital_class/student_lesson_note/student_assessment/' + sub.scheme_of_work_id + '/' + sub.week_id
                                     "
                                   >
                                     <span
@@ -707,6 +705,7 @@ export default {
       schemeOfWorkId: "",
       currentQuestionIndex: 1,
       quizVisitCount: 0,
+      claim_badge_points:"",
     };
   },
   metaInfo() {
@@ -774,7 +773,7 @@ export default {
         )
         .then((response) => {
           this.subjectLesson = response.data[0];
-          this.quizVisitCount = response.data[1].count;
+          this.quizVisitCount = response.data[1];
         })
         .catch((error) => {
           this.loading = false;
@@ -847,6 +846,16 @@ export default {
       this.endExam();
     },
 
+    createBadgePointForquiz() {
+      var formData = new Form({
+        week_id: this.weekId
+      });
+      formData.post('/digital_class/student_lesson_note/create-badge-point-quiz')
+        .then((res) => {
+          this.claim_badge_points = res.data;
+        })
+    },
+
     endExam() {
       this.saveTime();
 
@@ -863,6 +872,9 @@ export default {
           toastr.success("Success", "Success");
           eventBus.$emit("exam-ended", res.data);
           this.removeBlurEventListener();
+          this.createBadgePointForquiz()
+
+
           this.$inertia.visit(
             `/digital_class/student_lesson_note/completed/${this.quiz.id}/${this.$page.props.auth.user.id}/${this.weekId}`
           );
@@ -871,13 +883,13 @@ export default {
           // Handle the error appropriately
           console.error("Error:", err);
           // this.$swal("Error", "Errorrrrr", "error");
+
         });
     },
     removeBlurEventListener() {
       window.onblur = null;
     },
     saveAnswer(event) {
-      console.log(event, 333);
       var formData = new Form({
         question: event.question,
         chosen: event.selectedAnswer,
@@ -1004,6 +1016,25 @@ export default {
           scheme_of_work_id: this.quizProp.scheme_of_work_id,
           user_id: this.user_id,
           quiz_id: this.quizProp.id,
+        })
+        .then((response) => {
+          // Handle success if needed
+          // console.log(response.data);
+        })
+        .catch((error) => {
+          // Handle error if needed
+          console.error("Error:", error);
+        });
+    },
+
+    recordQuizVisit() {
+      axios
+        .post("/digital_class/student_lesson_note/record-quiz-visit", {
+          lesson_note_id: this.quizProp.lesson_id,
+          scheme_of_work_id: this.quizProp.scheme_of_work_id,
+          user_id: this.user_id,
+          quiz_id: this.quizProp.id,
+          week_id: this.weekId,
         })
         .then((response) => {
           // Handle success if needed
@@ -1158,6 +1189,7 @@ export default {
       this.endExam();
     });
   },
+  
 
   watch: {},
 };

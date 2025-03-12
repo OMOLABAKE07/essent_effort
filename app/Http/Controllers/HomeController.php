@@ -35,6 +35,13 @@ class HomeController extends Controller
     {
         return inertia('DownloadList/Index');
     }
+
+    public function inactiveSchool(Request $request)
+    {
+        return inertia('InactiveSchool');
+    }
+
+
     public function excelDownloadSpa(Request $request)
     {
         try {
@@ -665,17 +672,109 @@ class HomeController extends Controller
 
 
             $columns = [
-                'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
-                'AA', 'AB', 'AC', 'AD', 'AE', 'AF', 'AG', 'AH', 'AI', 'AJ', 'AK', 'AL', 'AM', 'AN', 'AO', 'AP', 'AQ', 'AR', 'AS', 'AT', 'AU', 'AV', 'AW', 'AX', 'AY'
+                'B',
+                'C',
+                'D',
+                'E',
+                'F',
+                'G',
+                'H',
+                'I',
+                'J',
+                'K',
+                'L',
+                'M',
+                'N',
+                'O',
+                'P',
+                'Q',
+                'R',
+                'S',
+                'T',
+                'U',
+                'V',
+                'W',
+                'X',
+                'Y',
+                'Z',
+                'AA',
+                'AB',
+                'AC',
+                'AD',
+                'AE',
+                'AF',
+                'AG',
+                'AH',
+                'AI',
+                'AJ',
+                'AK',
+                'AL',
+                'AM',
+                'AN',
+                'AO',
+                'AP',
+                'AQ',
+                'AR',
+                'AS',
+                'AT',
+                'AU',
+                'AV',
+                'AW',
+                'AX',
+                'AY'
             ];
 
             $fields = [
-                'school_name', 'school_code', 'lganame', 'school_type', 'school_category', 'tot_kg1', 'tot_male_kg1', 'tot_female_kg1', 'tot_nur1', 'tot_male_nur1', 'tot_female_nur1',
-                'tot_nur2', 'tot_male_nur2', 'tot_female_nur2', 'tot_pry1', 'tot_male_pry1', 'tot_female_pry1', 'tot_pry2', 'tot_male_pry2', 'tot_female_pry2',
-                'tot_pry3', 'tot_male_pry3', 'tot_female_pry3', 'tot_pry4', 'tot_male_pry4', 'tot_female_pry4', 'tot_pry5', 'tot_male_pry5', 'tot_female_pry5',
-                'tot_pry6', 'tot_male_pry6', 'tot_female_pry6', 'tot_jss1', 'tot_male_jss1', 'tot_female_jss1', 'tot_jss2', 'tot_male_jss2', 'tot_female_jss2',
-                'tot_jss3', 'tot_male_jss3', 'tot_female_jss3', 'tot_sss1', 'tot_male_sss1', 'tot_female_sss1', 'tot_sss2', 'tot_male_sss2', 'tot_female_sss2',
-                'tot_sss3', 'tot_male_sss3', 'tot_female_sss3'
+                'school_name',
+                'school_code',
+                'lganame',
+                'school_type',
+                'school_category',
+                'tot_kg1',
+                'tot_male_kg1',
+                'tot_female_kg1',
+                'tot_nur1',
+                'tot_male_nur1',
+                'tot_female_nur1',
+                'tot_nur2',
+                'tot_male_nur2',
+                'tot_female_nur2',
+                'tot_pry1',
+                'tot_male_pry1',
+                'tot_female_pry1',
+                'tot_pry2',
+                'tot_male_pry2',
+                'tot_female_pry2',
+                'tot_pry3',
+                'tot_male_pry3',
+                'tot_female_pry3',
+                'tot_pry4',
+                'tot_male_pry4',
+                'tot_female_pry4',
+                'tot_pry5',
+                'tot_male_pry5',
+                'tot_female_pry5',
+                'tot_pry6',
+                'tot_male_pry6',
+                'tot_female_pry6',
+                'tot_jss1',
+                'tot_male_jss1',
+                'tot_female_jss1',
+                'tot_jss2',
+                'tot_male_jss2',
+                'tot_female_jss2',
+                'tot_jss3',
+                'tot_male_jss3',
+                'tot_female_jss3',
+                'tot_sss1',
+                'tot_male_sss1',
+                'tot_female_sss1',
+                'tot_sss2',
+                'tot_male_sss2',
+                'tot_female_sss2',
+                'tot_sss3',
+                'tot_male_sss3',
+                'tot_female_sss3'
             ];
 
             for ($cell = 0; $cell <= ($no_of_enrollment_lists - 1); $cell++) {
@@ -881,7 +980,7 @@ class HomeController extends Controller
             // Fetch results and calculate totals
             $results = $query->groupBy('s.id')->get()->map(function ($result) {
                 $resultArray = (array)$result;
-                $resultArray['total'] = array_sum(array_values(array_filter($resultArray, fn ($key) => strpos($key, 'score_') === 0, ARRAY_FILTER_USE_KEY)));
+                $resultArray['total'] = array_sum(array_values(array_filter($resultArray, fn($key) => strpos($key, 'score_') === 0, ARRAY_FILTER_USE_KEY)));
                 return $resultArray;
             });
             // Calculate the total number of learners
@@ -1029,9 +1128,9 @@ class HomeController extends Controller
         // if ($request->user()->user_type == 'parent') {
         //     return redirect()->route('ce.index');
         // }
-        // if ($request->user()->user_type == 'school_admin') {
-        //     return redirect()->route('bece.index');
-        // }
+        if ($request->user()->hasRole('ogsq_admin')) {
+            return redirect()->route('ogsq.training_center.admin.dashboard.index');
+        }
         return inertia('Dashboard/Index');
     }
 

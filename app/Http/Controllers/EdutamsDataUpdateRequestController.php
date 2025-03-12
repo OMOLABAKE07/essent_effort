@@ -7,6 +7,8 @@ use App\Models\Bece;
 use App\Models\User;
 use Inertia\Inertia;
 use App\Models\Applicant;
+use App\Models\Classes;
+use App\Models\ClassProgramme;
 use App\Models\ClassSchool;
 use App\Models\PaymentName;
 use Illuminate\Support\Str;
@@ -129,14 +131,33 @@ class EdutamsDataUpdateRequestController extends Controller
 				}
 			}
 			$updateUserRecord = User::with('student')->where('userid', $post_data->userid)->first();
-			$updateUserRecord->fname = $post_data->fname;
-			$updateUserRecord->lname = $post_data->lname;
-			$updateUserRecord->mname = $post_data->mname;
-			$updateUserRecord->sex = $post_data->sex;
-			$updateUserRecord->address = $post_data->address;
-			$updateUserRecord->dob = $post_data->dob;
-			$updateUserRecord->lga_id = $post_data->lga_id;
-			$updateUserRecord->religion = $post_data->religion;
+
+			if (!empty($post_data->fname)) {
+				$updateUserRecord->fname = $post_data->fname;
+			}
+
+			if (!empty($post_data->lname)) {
+				$updateUserRecord->lname = $post_data->lname;
+			}
+
+			if (!is_null($post_data->mname)) {
+				$updateUserRecord->mname = $post_data->mname;
+			}
+			if (!is_null($post_data->sex)) {
+				$updateUserRecord->sex = $post_data->sex;
+			}
+			if (!is_null($post_data->address)) {
+				$updateUserRecord->address = $post_data->address;
+			}
+			if (!is_null($post_data->dob)) {
+				$updateUserRecord->dob = $post_data->dob;
+			}
+			if (!is_null($post_data->lga_id)) {
+				$updateUserRecord->lga_id = $post_data->lga_id;
+			}
+			if (!is_null($post_data->religion)) {
+				$updateUserRecord->religion = $post_data->religion;
+			}
 
 			// dd($updateUserRecord);
 			if (!empty($post_data->image)) {
@@ -146,13 +167,29 @@ class EdutamsDataUpdateRequestController extends Controller
 			$updateUserRecord->fresh();
 			$applicant = Applicant::where('learner_id', $updateUserRecord->userid)->first();
 			if (!is_null($applicant)) {
-				$applicant->fname = $updateUserRecord->fname;
-				$applicant->lname = $updateUserRecord->lname;
-				$applicant->mname = $updateUserRecord->mname;
-				$applicant->gender = $updateUserRecord->gender;
-				$applicant->dob = $updateUserRecord->dob;
-				$applicant->address = $updateUserRecord->address;
-				$applicant->lga_id = $updateUserRecord->lga_id;
+				if (!is_null($updateUserRecord->fname)) {
+					$applicant->fname = $updateUserRecord->fname;
+				}
+				if (!is_null($updateUserRecord->lname)) {
+					$applicant->lname = $updateUserRecord->lname;
+				}
+				if (!is_null($updateUserRecord->mname)) {
+					$applicant->mname = $updateUserRecord->mname;
+				}
+				if (!is_null($updateUserRecord->gender)) {
+					$applicant->gender = $updateUserRecord->gender;
+				}
+				if (!is_null($updateUserRecord->dob)) {
+					$applicant->dob = $updateUserRecord->dob;
+				}
+				if (!is_null($updateUserRecord->address)) {
+					$applicant->address = $updateUserRecord->address;
+				}
+				if (!is_null($updateUserRecord->lga_id)) {
+					$applicant->lga_id = $updateUserRecord->lga_id;
+				}
+
+
 				if (!empty($post_data->image)) {
 					$applicant->image = $updateUserRecord->image;
 				}
@@ -262,31 +299,109 @@ class EdutamsDataUpdateRequestController extends Controller
 		return response()->json(['status' => true, 'data' =>  $payment_schedule], 200);
 	}
 
-	public function getClasses($school_id)
+	public function getClasses(Request $request, $school_id)
 	{
-
-		// $data =  ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
-		// 	->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-		// 	->join('programmes', 'cp.programme_id', 'programmes.id')
-		// 	->join('classes as c', 'c.id', 'cp.classes_id')
-		// 	->select('c.name', 'cd.name as armname', 'class_schools.id as id', 'programmes.name as prog_name', 'cp.id as class_programme_id')
-		// 	->where(['class_schools.school_id' => $school_id, 'cd.name' => 'A'])->orderBy('class_schools.id')->get();
+		try {
+			$session_term_id = getActiveSessionTerm()->id;
+			$current_user_class_programme_id = $request->current_user_class_programme_id;
+			$userid = $request->userid;
 
 
-		// replaced the filtering of the classes which is done by using cd.name to orderby the cd.class_programme_id
+			$class_prog = ClassProgramme::join('class_descriptions as cd', 'class_programmes.id', 'cd.class_programme_id')
+				->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
+				->select('class_programmes.*')->where('cs.school_id', $school_id)
+				->where('class_programmes.id', $current_user_class_programme_id)->first();
 
-		$data =  ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
-			->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-			->join('programmes', 'cp.programme_id', 'programmes.id')
-			->join('classes as c', 'c.id', 'cp.classes_id')
-			->select('c.name', 'cd.name as armname', 'class_schools.id as id', 'programmes.name as prog_name', 'cp.id as class_programme_id')
-			->where(['class_schools.school_id' => $school_id])->orderBy('class_schools.id')->groupBy('cd.class_programme_id')->get();
 
-		return $data;
+			$reg_query = Registration::without(['school', 'session_term', 'subjects', 'attendanceAffectivePsychomotor'])
+				->join('users as u', 'u.id', 'registrations.user_id')
+				->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+				->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+				->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+				->where('registrations.school_id',  $school_id)
+				->where('cp.programme_id', $class_prog->programme_id)
+				->where('u.id', $userid)
+				->where('registrations.session_term_id', $session_term_id)
+				->first();
+
+
+			$class_school_id = $reg_query->class_school_id;
+
+			$currentclass  = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
+				->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+				->join('programmes', 'cp.programme_id', 'programmes.id')
+				->join('classes as cls', 'cls.id', 'cp.classes_id')
+				->select('cls.name', 'cd.name as armname', 'cls.id as id', 'class_schools.school_id', 'programmes.name as prog_name', 'cp.id as class_programme_id', 'cls.division_id')
+				->where('class_schools.id',  $class_school_id)
+				->first();
+
+
+			if ($currentclass) {
+				$nextclassId = $currentclass->id + 1;
+
+
+				$next_class = Classes::find($nextclassId);
+				if (!$next_class) {
+					return  $class_school_id;
+				}
+
+				$nextclassorder = $next_class->status == 'inactive' ? $currentclass->id + 2 : $currentclass->id + 1;
+
+				$next_class_school = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
+					->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+					->join('programmes', 'cp.programme_id', 'programmes.id')
+					->join('classes as cls', 'cls.id', 'cp.classes_id')
+					->select('cls.name', 'cd.name as armname', 'class_schools.id as id', 'programmes.name as prog_name', 'cp.id as class_programme_id')
+					->where([
+						'cls.id' => $nextclassorder,
+						'class_schools.school_id' => $currentclass->school_id,
+						'cd.name' => $currentclass->armname
+					]);
+
+				return $next_class_school->get();
+			}
+		} catch (\Throwable $th) {
+			return $th->getMessage();
+		}
 	}
+
+
+	public function check_payment(Request $request)
+	{
+		$lin = $request->lin;
+		$record = NewTransaction::join('users as u', 'u.id', '=', 'new_transactions.paid_for')
+			->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+			->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+			->join('data_update_requests as durs', 'durs.userid', 'u.userid')
+			->where('u.userid', $lin)
+			->where('pn.code', "change_of_data_fee")
+			->where('new_transactions.status', "approved")
+			->where('durs.status', "processing")
+			->first();
+
+		if (empty($record)) {
+			return response()->json(['message' => 'No Processing data Request yet', 'status' => false], 200);
+		}
+		return response()->json(['message' => 'fetched', 'status' => true, 'data' => $record], 200);
+	}
+
 
 	public function change_request_edit(Request $request)
 	{
+		$lin = $request->data['lin'];
+		$check = NewTransaction::join('users as u', 'u.id', '=', 'new_transactions.paid_for')
+			->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+			->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+			->join('data_update_requests as durs', 'durs.userid', 'u.userid')
+			->where('u.userid', $lin)
+			->where('pn.code', "change_of_data_fee")
+			->where('new_transactions.status', "approved")
+			->where('durs.status', "processing")
+			->first();
+
+		if (is_null($check)) {
+			return response()->json(['message' => 'Thief,Go and payment your payment!!!', 'status' => false], 200);
+		}
 		$school_id = $request->user()->teacher->school->id;
 		$path = 'avatars/dataupdate/';
 		$data = DataUpdaterequest::with('school')->where([
@@ -297,21 +412,31 @@ class EdutamsDataUpdateRequestController extends Controller
 		if (!check_base64_image($base64_image)) {
 			return response()->json(['status' => false, 'message' => "Image should be in base 64 format"], 500);
 		}
+
+		if ($check->data_update_field == 'surname') {
+			$data->lname = $request->data["lname"];
+		} elseif ($check->data_update_field == 'first_name') {
+			$data->fname = $request->data["fname"];
+		} elseif ($check->data_update_field == 'middle_name') {
+			$data->mname = $request->data["mname"];
+		} elseif ($check->data_update_field == 'date_of_birth') {
+			$data->dob = $request->data["dob"];
+		} elseif ($check->data_update_field == 'address') {
+			$data->address = $request->data["address"];
+		} elseif ($check->data_update_field == 'religion') {
+			$data->religion = $request->data["religion"];
+		} elseif ($check->data_update_field == 'state_of_origin' || $check->data_update_field == 'lga_of_origin') {
+			$data->lga_id = $request->data["lga_id"];
+		} elseif ($check->data_update_field == 'class_with_document_upload') {
+			$data->class_programme_id = $request->data["class_programme_id"];
+			$data->class_name = $request->data["class_name"];
+			$data->change_of_data_prove = $this->fileUpload($request->data["file"], $path);
+		} elseif ($check->data_update_field == 'sex') {
+			$data->sex = $request->data["sex"];
+		}
 		// $messg = auth()->user()->fname . auth()->user()->lname . " Changed Data update request status of " . $data->school->school_name . " to " . $request->status;
-		$data->update([
-			'fname' =>  $request->data["fname"],
-			'mname' =>  $request->data["mname"],
-			'lname' => $request->data["lname"],
-			'sex' =>  $request->data["sex"],
-			'dob' =>  $request->data["dob"],
-			'address' =>  $request->data["address"],
-			'lga_id' =>  $request->data["lga_id"],
-			'religion' =>  $request->data["religion"],
-			'class_programme_id' =>  $request->data["class_programme_id"],
-			'class_name' =>  $request->data["class_name"],
-			'change_of_data_prove' => $this->fileUpload($request->data["file"], $path),
-			'image' => (!$base64_image) ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($base64_image, $path, $data->reference_id ?? uniqid())
-		]);
+		$data->image = (!$base64_image) ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($base64_image, $path, $data->reference_id ?? uniqid());
+		$data->save();
 
 		if ($data) {
 			return response()->json(['status' => true, 'message' => "Change Of Data Requested Successfully"], 200);
@@ -348,12 +473,15 @@ class EdutamsDataUpdateRequestController extends Controller
 	public function get_learner_with_lin(Request $request)
 	{
 		$school_id = $request->user()->teacher->school->id;
+		$activeSesId = getActiveSessionTerm()->id;
 		$student = User::with('userGuardian')
 			->join('students as s', 's.user_id', 'users.id')
 			->join('schools as sch', 'sch.id', 's.school_id')
-			->leftJoin('registrations as r', function ($join) {
-				$join->on('r.user_id', '=', 's.user_id')
-					->orderBy('r.registration_date', 'desc')->limit(1);
+			->leftJoin('registrations as r', function ($join) use ($activeSesId) {
+				$join->on('r.user_id', '=', 'users.id')
+					->where('r.session_term_id', $activeSesId);
+
+				// ->orderBy('r.registration_date', 'desc')->limit(1);
 			})
 			->leftJoin('class_schools', 'class_schools.id', 'r.class_school_id')
 			->leftJoin('class_descriptions', 'class_schools.class_description_id', 'class_descriptions.id')
@@ -361,7 +489,7 @@ class EdutamsDataUpdateRequestController extends Controller
 			->leftJoin('classes', 'classes.id', 'class_programmes.classes_id')
 			->where('users.userid', $request->lin)
 			->where('sch.id', $school_id)
-			->select('sch.address as school_address', 'sch.*', 'users.*', 'users.id as user_id', 's.*', 'r.*', 'classes.name as class_name', 'class_descriptions.name as class_desc')
+			->select('users.id as user_id', 'classes.id as class_id', 'sch.address as school_address', 'sch.*', 'users.*', 's.*', 'r.*', 'classes.name as class_name', 'class_descriptions.name as class_desc')
 			->first();
 
 		if (is_null($student)) {
@@ -383,10 +511,12 @@ class EdutamsDataUpdateRequestController extends Controller
 		try {
 			// 3f4a8909-0e16-4e7b-b56d-fccb3eaae73e
 			$activeSesId = getActiveSessionTerm()->session_id;
+			$randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
 			$payment_schedule = PaymentName::join('payment_schedules', 'payment_names.id', '=', 'payment_schedules.payment_name_id')
 				->where('code', 'change_of_data_fee')
 				->where('payment_schedules.session_id', $activeSesId)->select('payment_schedules.*', 'payment_names.*', 'payment_schedules.id as schedule_id', 'payment_names.id as pay_name_id')
 				->first();
+
 			if (!is_null($payment_schedule)) {
 				$userInfo = Auth::user();
 				$transaction_reference_id = Str::random(12) . time();
@@ -401,14 +531,36 @@ class EdutamsDataUpdateRequestController extends Controller
 					'amount_paid' => $request->payment_schedule['amount'],
 					'batch_id' => $batch_id,
 					'payment_schedule_id' =>  $payment_schedule->schedule_id,
-					'transaction_date' => Carbon::now()
+					'transaction_date' => Carbon::now(),
+					'data_update_field' => $request->paylist,
+
 				]);
 				$data = [];
-				$data['pay_type'] = 'change_of_data_fee' . $userInfo->lname . "|" . $userInfo->fname . "|" .  $request->payment_schedule['amount'];
-				$data['public_key'] = config('autocredit.keys.public');
-				$data['private_key'] = config('autocredit.keys.private');
-				$data['customer'] = Auth::user();
-				$data['tranaction'] = $transaction;
+				// $data['pay_type'] = 'change_of_data_fee' . $userInfo->lname . "|" . $userInfo->fname . "|" .  $request->payment_schedule['amount'];
+				// $data['public_key'] = config('autocredit.keys.public');
+				// $data['private_key'] = config('autocredit.keys.private');
+				// $data['customer'] = Auth::user();
+				// $data['tranaction'] = $transaction;
+
+
+				$data['request_id'] =  $transaction_reference_id;
+				$data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
+				$data['customer_phone'] = Auth::user()->phone ?? $randNumber;
+				$data['customer_id'] = $request['id'];
+				$data['amount'] = $request->payment_schedule['amount'];
+				$data['customer_fname'] = $userInfo->fname;
+				$data['customer_lname'] = $userInfo->lname;
+				$data['customer_mname'] = $userInfo->mname;
+				$data['pay_type'] = 'change_of_data_fee for ' . $userInfo->lname . "|" . $userInfo->fname;
+				$data['public_key'] = config('skoolPay.keys.public');
+				$data['private_key'] = config('skoolPay.keys.private');
+				$data['merchant_id'] = config('skoolPay.keys.merchant_id');
+				$data['transaction_items'][] = [
+					"item_description" => 'change_of_data_fee for ' . $userInfo->lname . "|" . $userInfo->fname,
+					"item_amount" => $request->payment_schedule['amount'],
+					"item_revenue_code" => $transaction['payment_schedule']['payment_name']['revenue_code'],
+					'data_update_field' => $request->paylist
+				];
 				return response()->json(['status' => true, 'data' =>   $data], 200);
 			} else {
 				return response()->json(['message' => 'Payment Schedule Not Set For Data Update,Contact Ministry', 'status' => false], 500);
@@ -451,16 +603,10 @@ class EdutamsDataUpdateRequestController extends Controller
 		if (empty($user)) {
 			return response()->json(['message' => 'User does not exist', 'status' => false], 500);
 		}
-		$payment = verifyAutocreditPayment($record);
+		$payment = verifySkoolPayment($record->transaction_reference_id, $record->user_id);
 		$status = ($payment && $payment['status']) ?? false;
-		if ($status == false) {
-			NewTransaction::where('transaction_reference_id', $request->request_id)->update([
-				'status' => 'declined',
-				'raw_response' => $payment
-			]);
-			return response()->json(['message' => 'Payment failed', 'status' => false], 500);
-		} else {
-			if ($payment['data']['amount'] < $record->expected_amount) {
+		if ($payment['status'] == 'approved') {
+			if ($payment['amount'] < $record->expected_amount) {
 				NewTransaction::where('transaction_reference_id', $request->request_id)->update([
 					'status' => 'declined',
 				]);
@@ -484,6 +630,12 @@ class EdutamsDataUpdateRequestController extends Controller
 				]
 			);
 			$data->fresh();
+		} else {
+			NewTransaction::where('transaction_reference_id', $request->request_id)->update([
+				'status' => 'declined',
+				'raw_response' => $payment
+			]);
+			return response()->json(['message' => 'Payment failed', 'status' => false], 500);
 		}
 
 

@@ -106,6 +106,68 @@ class AdminController extends Controller
         }
     }
 
+    public function make_payment_transfer_private(Request $request)
+    {
+        try {
+            #create a record in the transaction table
+            $transaction_reference_id = Str::random(12) . time();
+            $batch_id =  $batch_id = Str::random(12) . time();
+            $app = Applicant::where('id', $request->id)->first();
+            $getAdmType = Admission::with(['apptype', 'admission_payments'])->where('id', $request->admission_id)->orderBy('id', 'desc')->first();
+            if (!isset($getAdmType->admission_payments[0])) {
+                return response()->json(['message' => "Payment not set"], 500);
+            }
+            $amount = $getAdmType->admission_payments[0]->payment_schedule->amount;
+            $userInfo = Auth::user();
+            $adname = $getAdmType->session->session_name . "|" . $getAdmType->admission_name . "|" . $userInfo->fname . $userInfo->lname . "|" . $getAdmType->amount;
+
+            $transaction = new NewTransaction([
+                'transaction_reference_id' => $transaction_reference_id,
+                'user_id' => $userInfo->id,
+                'paid_for' => $app->user_id,
+                'transaction_description' => $adname,
+                'expected_amount' => $amount,
+                'batch_id' => $batch_id,
+                'payment_schedule_id' => $getAdmType->admission_payments[0]->payment_schedule->id,
+                'transaction_date' => Carbon::now()
+            ]);
+            $transaction->save();
+
+            $data = [];
+            $data['application_id'] = $request->id;
+            $data['request_id'] =  $transaction_reference_id;
+            $data['callback_url'] = config('bpms.url.ogmoest_callback') . "/admission/transfer_placement/transactions/callback_home";
+            $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
+            $data['customer_phone'] = Auth::user()->phone ?? "08102115556";
+            $data['customer_id'] = $request->id;
+            $data['amount'] = $amount;
+            $data['customer_fname'] = $request->fname;
+            $data['customer_lname'] = $request->lname;
+            $data['pay_type'] = $adname;
+            $data['public_key'] = config('bpms.keys.public');
+            $data['private_key'] = config('bpms.keys.private');
+            $data['school_key'] = config('bpms.keys.school_key');
+            $data['school_rev_code'] = config('bpms.keys.school_rev_code');
+            $data['hash_type'] = 'sha256';
+            $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
+
+            $data['hash_string'] = "request_id={$data['request_id']}"
+                . "&callback_url={$data['callback_url']}"
+                . "&customer_email={$data['customer_email']}"
+                . "&customer_phone={$data['customer_email']}"
+                . "&customer_first_name={$data['customer_email']}"
+                . "&customer_first_name={$data['customer_email']}"
+                . "&public-key={$data['public_key']}";
+            $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+
+            return Inertia::render('Admission/Applicants/Pay', ['data' => $data]);
+            // return view('test',['data'=> $data]);
+        } catch (\Exception $e) {
+            return $e->getMessage();
+        }
+    }
+
+
     public function admit_student(Request $request)
     {
         // dd($request);
@@ -168,15 +230,25 @@ class AdminController extends Controller
 
             $userRecords = $student->user;
         }
+        $approve_by = json_encode([
+            'approver_id' => auth()->user()->id,
+            'fname' => auth()->user()->fname,
+            'lname' => auth()->user()->lname
+        ]);
 
         if ($userRecords != "") {
             $setToActive = TransferPlacement::where('id', $request->id)->update([
-                'status' => 'approved'
+                'status' => 'approved',
+                'approved_by' => $approve_by
             ]);
             $admitted = Applicant::where('id', $request->applicants['id'])->update([
                 'admitted_school_id' => $request->school_id,
                 'learner_id' => $userRecords->userid
             ]);
+            // $messg = auth()->user()->fname . " " . auth()->user()->lname . "approved" .
+            //     $userRecords->lname . $userRecords->fname . 'school transfer initiation';
+            // activity()->log($messg);
+
             return response('Action succesful');
         };
         return response('Action not  succesful', 405);
@@ -247,7 +319,7 @@ class AdminController extends Controller
         });
         $data->whereHas('applicants.admission', function ($q) use ($request) {
             if ($request->has("school_transfer") && $request->school_transfer == true) {
-                $q->where('apptype_id', 6);
+                $q->whereIn('apptype_id', [6, 8]);
             }
             if ($request->has("special_placement") && $request->has("special_placement") == true) {
                 $q->where('apptype_id', 3);
@@ -785,6 +857,11 @@ class AdminController extends Controller
             // $userRecords->save();
         }
 
+        $messg = auth()->user()->fname . " " . auth()->user()->mname . " " . auth()->user()->lname .
+            " added  " .  $userRecords['fname'] . ' ' . $userRecords['lname'] . $userRecords['mname'] . " to Class";
+
+        // dd($messg);
+        activity()->log($messg);
 
         if ($userRecords != "")  return response('Action succesful');
         return response('Action not  succesful', 405);
@@ -812,7 +889,7 @@ class AdminController extends Controller
             ->select('c.name', 'cd.name as armname', 'class_schools.id as id', 'p.name as p_name')
 
             ->where('class_schools.school_id', $school_id)
-            ->whereNotIn('c.id', [1, 2, 3, 4, 5, 11, 16])
+            ->whereNotIn('c.id', [1, 2, 3, 4, 5, 16])
             ->orderBy('cd.id');
         // dd($data);
         return response()->json(['status' => true, 'data' => $data->get()]);
@@ -960,6 +1037,136 @@ class AdminController extends Controller
         }
     }
 
+    public function make_payment_private(Request $request)
+    {
+        $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
+        $userInfo = Auth::user();
+        $batch_id =  $batch_id = Str::random(12) . time();
+
+        #create a record in the transaction table
+        $transaction_reference_id = Str::random(12) . time();
+        $getAdmType = Admission::with(['apptype', 'admission_payments'])->where('id', $request->admission_id)->first();
+        $amount = $getAdmType->admission_payments[0]->payment_schedule->amount;
+        $adname = $getAdmType->session->session_name . "|" . $getAdmType->admission_name . "|" . $userInfo->fname . $userInfo->lname . "|" . $amount;
+        $refId = "REF" . Str::random(5) . time();
+        if ($getAdmType->admission_payments[0]->payment_schedule->status != 'inactive') {
+
+            $transaction = new NewTransaction([
+                'transaction_reference_id' => $transaction_reference_id,
+                'user_id' => $userInfo->id,
+                'paid_for' => $userInfo->id,
+                'transaction_description' => $adname,
+                'expected_amount' => $amount,
+                'batch_id' => $batch_id,
+                'payment_schedule_id' => $getAdmType->admission_payments[0]->payment_schedule->id,
+                'transaction_date' => Carbon::now()
+            ]);
+            // $app_id='';
+
+            if ($userInfo->user_type_id == 4) {
+
+                // return $request->admission["id"];
+                $adm = Admission::where('id', $request->admission_id)->first();
+                $app_num = $adm->app_counter + 1;
+                $adm->app_counter = $app_num;
+                $adm->save();
+
+                // dd($adm);
+                $no = 'ST_' . explode('/', $adm->session->session_name)[1] . '_' . $adm->id . '_' . str_pad($app_num, 7, '0', STR_PAD_LEFT);
+                // dd($no);
+
+                $getPrevSchHeadTeacher = Appointment::with('user')->where('school_id', $request->user()->student->school->id)->first();
+                $getName = $getPrevSchHeadTeacher && $getPrevSchHeadTeacher->user != null ? $getPrevSchHeadTeacher->user->fname . ' ' .  $getPrevSchHeadTeacher->user->lname : '';
+                // dd($getPrevSchHeadTeacher->user);
+
+                $parentFullname = $userInfo->userGuardian != null ? $userInfo->userGuardian->guardianInfo->fname . ' ' . $userInfo->userGuardian->guardianInfo->lname   : null;
+                $parentPhone = $userInfo->userGuardian != null ? $userInfo->userGuardian->guardianInfo->phone : null;
+                $parentAddress = $userInfo->userGuardian != null ? $userInfo->userGuardian->guardianInfo->address : null;
+
+                $createApplicant = new Applicant;
+
+                $createApplicant->form_number = $no;
+                $createApplicant->fname = $userInfo->fname;
+                $createApplicant->lname = $userInfo->lname;
+                $createApplicant->mname = $userInfo->mname;
+                $createApplicant->gender = $userInfo->sex;
+                $createApplicant->image = $userInfo->image;
+                $createApplicant->agent_user_id = $userInfo->id;
+                $createApplicant->learner_id = $userInfo->userid;
+                $createApplicant->address = $userInfo->address;
+                $createApplicant->p_full_name = $parentFullname;
+                $createApplicant->p_phone = $parentPhone;
+                $createApplicant->p_address = $parentAddress;
+                $createApplicant->prev_sch_id = $request->user()->student->school->id;
+                $createApplicant->prev_sch_lga_id = $request->user()->student->school->state_lga_id;
+                $createApplicant->prev_sch_name = $request->user()->student->school->school_name;
+                $createApplicant->prev_sch_address = $request->user()->student->school->address;
+                $createApplicant->prev_sch_category = $request->user()->student->school->school_category;
+                $createApplicant->prev_sch_email = $request->user()->student->school->school_email;
+                $createApplicant->prev_sch_phone = $request->user()->student->school->school_phone;
+                $createApplicant->prev_sch_head_teacher = $getName;
+                $createApplicant->admission_id = $request->admission_id;
+                $createApplicant->user_id = $userInfo->id;
+                $createApplicant->save();
+
+
+
+
+
+                $paymentSlot =  PaymentSlot::create([
+                    'status' => 'pending',
+                    'reference_id' => $transaction_reference_id,
+                    'agent_user_id' => $userInfo->id,
+                    'applicant_id' => $createApplicant->id,
+                    'admission_id' => $request->admission_id
+
+                ]);
+
+                $paymentSlot = PaymentSlot::where(['status' => 'pending', 'reference_id' => $transaction_reference_id])->first();
+
+                // global $app_id;
+                // $app_id = $createApplicant->id;
+
+            } else {
+
+                $paymentSlot =  PaymentSlot::create([
+                    'status' => 'pending',
+                    'reference_id' => $transaction_reference_id,
+                    'agent_user_id' => $userInfo->id,
+                    'admission_id' => $request->admission_id
+
+                ]);
+
+                $paymentSlot = PaymentSlot::where(['status' => 'pending', 'reference_id' => $transaction_reference_id])->first();
+            }
+            $transaction->save();
+
+            $data = [];
+            // $data['application_id'] = $request['id'];
+            $data['request_id'] =  $transaction_reference_id;
+            $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
+            $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
+            $data['customer_id'] = $request['id'];
+            $data['amount'] = $amount;
+            $data['customer_fname'] = $userInfo->fname;
+            $data['customer_lname'] = $userInfo->lname;
+            $data['customer_mname'] = $userInfo->mname;
+            $data['pay_type'] = $adname;
+            $data['public_key'] = config('skoolPay.keys.public');
+            $data['private_key'] = config('skoolPay.keys.private');
+            $data['merchant_id'] = config('skoolPay.keys.merchant_id');
+            $data['transaction_items'][] = [
+                "item_description" => "Platform fee payment for " . $adname,
+                "item_amount" => $amount,
+                "item_revenue_code" => $transaction['payment_schedule']['payment_name']['revenue_code']
+            ];
+
+            return  $data;
+        } else {
+            return  response()->json(['status' => false, 'message' => "Payment Schedule is not set for this admission"], 500);
+        }
+    }
+
 
 
 
@@ -1022,7 +1229,6 @@ class AdminController extends Controller
 
     public function fetch_all_payment_history(Request $request)
     {
-        // dd(auth()->user()->id);
         $list_of_paymentSlots = array_column(PaymentSlot::where([
             'agent_user_id' => auth()->user()->id,
             'admission_id' => $request->admission_id
@@ -1067,6 +1273,75 @@ class AdminController extends Controller
             $history->where([
                 'new_transactions.user_id' => auth()->user()->id
             ])->whereIn('payment_schedule_id', [$getAdmType->admission_payments[0]->payment_schedule_id, $getAdmType->admission_payments[1]->payment_schedule_id]);
+        }
+
+        if ($request->has("filters")) {
+            // if (!is_null($request->input("filters.gateway_type"))) {
+            //     $history->where('gateway_type', $request->input("filters.gateway_type"));
+            // }
+            if (!is_null($request->input("filters.status"))) {
+                $history->where('status', $request->input("filters.status"));
+            }
+            if (!is_null($request->input("filters.transaction_reference_id"))) {
+                $history->where('transaction_reference_id', $request->input("filters.transaction_reference_id"));
+            }
+        }
+
+        $history = $history->orderBy('new_transactions.created_at', 'desc')->paginate(10);
+
+        foreach ($history as $value) {
+
+            $value['raw_response'] = json_decode($value['raw_response'], true);
+        }
+
+        return  response()->json(['history' => $history]);
+    }
+    public function fetch_all_payment_private_history(Request $request)
+    {
+        $list_of_paymentSlots = array_column(PaymentSlot::where([
+            'agent_user_id' => auth()->user()->id,
+            'admission_id' => $request->admission_id
+        ])->select('id')->get()->toArray(), "id");
+
+        $list_of_applicants = array_column(Applicant::where([
+            'agent_user_id' => auth()->user()->id,
+            'admission_id' => $request->admission_id
+        ])->select('id')->get()->toArray(), "id");
+
+        $transactionablesId = array_merge($list_of_paymentSlots, $list_of_applicants);
+
+
+        $getAdmType = Admission::with(['apptype', 'admission_payments'])->where('id', $request->admission_id)->first();
+
+        if ($request->singleTransaction) {
+            $history = NewTransaction::select('new_transactions.id');
+            $history->join('payment_slots', function ($on) use ($request) {
+                $on->on('payment_slots.reference_id', 'new_transactions.transaction_reference_id');
+                $on->where('payment_slots.applicant_id', $request->transactionable_id);
+            });
+            $history = $history->pluck('id')->toArray();
+
+            $history2 = [0];
+            $userSlot = Applicant::where('id', $request->transactionable_id)->first();
+            if (!empty($userSlot)) {
+                $history2 = NewTransaction::select('new_transactions.id');
+                $history2->where(function ($where) use ($userSlot, $getAdmType) {
+                    $where->where('new_transactions.paid_for', $userSlot->user_id);
+                    $where->where('new_transactions.payment_schedule_id', $getAdmType->admission_payments[0]->payment_schedule_id);
+                });
+                $history2 = $history2->pluck('id')->toArray() ?? [0];
+            }
+
+            $historyArray = [...$history, ...$history2];
+
+            $allHistory = NewTransaction::whereIn('id', $historyArray);
+
+            $history = $allHistory;
+        } else {
+            $history = NewTransaction::query();
+            $history->where([
+                'new_transactions.user_id' => auth()->user()->id
+            ])->whereIn('payment_schedule_id', [$getAdmType->admission_payments[0]->payment_schedule_id, $getAdmType->admission_payments[0]->payment_schedule_id]);
         }
 
         if ($request->has("filters")) {

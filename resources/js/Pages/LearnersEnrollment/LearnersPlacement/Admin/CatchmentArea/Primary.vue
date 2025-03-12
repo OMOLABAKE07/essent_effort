@@ -293,7 +293,8 @@
                     >
                       <option value="">--Choose--</option>
                       <option value="public">Public</option>
-                      <option value="private">Private</option>
+                      <option value="aprivate">A.Private</option>
+                      <option value="uprivate">U.Private</option>
                     </select>
                   </div>
                 </div>
@@ -474,7 +475,7 @@
       </div>
     </transition>
     <!-- MODAL -->
-    <b-modal id="add" size="lg" hide-footer title="Add Secondary School">
+    <b-modal id="add" size="xl" hide-footer title="Add Secondary School">
       <Create
         :my_modal="this.$bvModal"
         :current="current"

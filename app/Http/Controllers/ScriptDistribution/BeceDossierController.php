@@ -36,7 +36,7 @@ class BeceDossierController extends Controller
         $learner_id = null;
         if ($applicant_number) {
             // check if the school of admin is private and if the student is in his school
-            if (request()->user()->teacher->school->school_category == 'private') {
+            if (request()->user()->teacher->school->school_category == 'aprivate' || request()->user()->teacher->school->school_category == 'uprivate') {
                 $newBece = NewBece::where('applicant_number', $applicant_number)
                     ->where('new_beces.prev_sch_id', request()->user()->teacher->school->id)
                     ->join('users', 'new_beces.user_id', 'users.id')->first();
@@ -46,18 +46,18 @@ class BeceDossierController extends Controller
 
         return Inertia::render('Admission/Admin/Bece/Dossier/MyBeceResult', ['learner_id' => $learner_id]);
     }
-	public function admin_bece_result($applicant_number = null)
+    public function admin_bece_result($applicant_number = null)
     {
         $learner_id = null;
         if ($applicant_number) {
             // check if the school of admin is private and if the student is in his school
-            if (request()->user()->teacher->school->school_category == 'private') {
+            if (request()->user()->teacher->school->school_category == 'aprivate' || request()->user()->teacher->school->school_category == 'uprivate') {
                 $newBece = NewBece::where('applicant_number', $applicant_number)
                     ->where('new_beces.prev_sch_id', request()->user()->teacher->school->id)
                     ->join('users', 'new_beces.user_id', 'users.id')->first();
-					if(empty($newBece)){
-						dd('Wrong BECE ID Passed');
-					}
+                if (empty($newBece)) {
+                    dd('Wrong BECE ID Passed');
+                }
                 $learner_id = $newBece->userid;
             }
         }
@@ -768,7 +768,7 @@ class BeceDossierController extends Controller
         if (auth()->user()->student == null) {
             $school_category = auth()->user()->teacher->school->school_category;
         }
-        if ((in_array($school_category, ['public', 'private']))) {
+        if ((in_array($school_category, ['public', 'aprivate', 'uprivate']))) {
             // dd($student_id);
             $school_id = $student_details->prev_sch_id;
             $admission_id = $student_details->admission_id;
@@ -950,16 +950,23 @@ class BeceDossierController extends Controller
             ]
         );
 
-        $data['request_id'] =  $transaction_reference_id;
+        $data['request_id'] =  $batch_id;
         $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
         $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
         $data['customer_id'] = $bece_id->applicant_number;
         $data['amount'] = $amount;
         $data['customer_fname'] = preg_replace('/[^A-Za-z]+/u', '', $userInfo->fname);
         $data['customer_lname'] = preg_replace('/[^A-Za-z]+/u', '', $userInfo->lname);
+        $data['customer_mname'] = preg_replace('/[^A-Za-z]+/u', '', $userInfo->mname);
         $data['pay_type'] = 'bece_dossier_fee' . preg_replace('/[^A-Za-z]+/u', '', $userInfo->lname) . "|" . preg_replace('/[^A-Za-z]+/', '', $userInfo->fname) . "|" . $amount;
-        $data['public_key'] = config('autocredit.keys.public');
-        $data['private_key'] = config('autocredit.keys.private');
+        $data['public_key'] = config('skoolPay.keys.public');
+        $data['private_key'] = config('skoolPay.keys.private');
+        $data['merchant_id'] = config('skoolPay.keys.merchant_id');
+        $data['transaction_items'][] = [
+            "item_description" => $transaction['payment_schedule']['payment_name']['name'] . " for " . $transaction['payment_schedule']['session']['session_name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'],
+            "item_amount" => $amount,
+            "item_revenue_code" => $transaction['payment_schedule']['payment_name']['revenue_code']
+        ];
 
         return  $data;
     }

@@ -124,6 +124,7 @@ use App\Http\Controllers\Placements\ClientController as PlacementsClientControll
 use App\Http\Controllers\ScriptDistribution\SpreadAdmissionBeceResultScriptController;
 use App\Http\Controllers\LearnersEnrollment\PlacementController as LearnersEnrollmentPlacementController;
 use App\Http\Controllers\Admissions\TransferPlacement\AdminController as TransferPlacementAdminController;
+use App\Http\Controllers\Ame\AgencyForMassEducationController;
 use App\Http\Controllers\EResourcesController;
 use App\Http\Controllers\DigitalClass\ForumChatController;
 use App\Http\Controllers\BeceApplicantPlacementController;
@@ -135,6 +136,7 @@ use App\Http\Controllers\DigitalContent\DigitalContentController;
 use App\Http\Controllers\DigitalContent\DigitalContentCreatorController;
 use App\Http\Controllers\DigitalContent\DigitalCoordinatorReviewerController;
 use App\Http\Controllers\DigitalContent\UploadReportController;
+use App\Http\Controllers\FlagShip\FlagShipController;
 use App\Http\Controllers\LinManager\LinManagerController;
 use App\Http\Controllers\NewTransferController;
 use App\Http\Controllers\OgunTeachController;
@@ -148,7 +150,8 @@ use App\Http\Controllers\WebController;
 use App\Models\SchoolClassQuota;
 use PhpParser\Node\Expr\List_;
 use App\Http\Controllers\LearnersEnrollment\TechnicalScreeningTestController;
-
+use App\Http\Controllers\Ogsq\SkillAquisitionController;
+use App\Http\Controllers\Ogsq\TrainingCenterController;
 
 // use App\Http\Controllers\GeneralReport\StudentReportController;
 /*
@@ -161,6 +164,9 @@ use App\Http\Controllers\LearnersEnrollment\TechnicalScreeningTestController;
 | contains the "web" middleware g artisan roup. Now create something great!
 |
 */
+
+Route::get('/data-update-empty-name-record', [ScriptController::class, 'updateDataUpdateEmptyName'])->name('dataupdateemptyname');
+
 
 // Route::get('/neco_test', [HomeController::class, 'fetch_neco_test'])->name('neco_test');
 Route::get('/update-teacher-school-migration', [ScriptController::class, 'updateTeacherMigrationSchool'])->name('update.teacher.school.migration');
@@ -183,6 +189,23 @@ Route::get('/get-teacher-subjects', [TeacherController::class, 'teachers_subject
 Route::get('/approved-schools', [TeacherController::class, 'teachers_subjects'])->name('teachers_subjects');
 Route::get('/search-student/{leaners_id}', [HomeController::class, 'getApplicantDetails'])->name('getApplicantDetails');
 
+Route::get('/wassce-list/{lga}/{school_category}/{school_type}/{school_id}/{session_term_id}', [RegistrationController::class, 'admin_student_registration_wassce_list'])
+    ->name('admin_student_registration_wassce_list');
+
+Route::get('/wassce-list-certificate/{lga}/{school_category}/{school_type}/{school_id}/{session_term_id}', [RegistrationController::class, 'wassce_list_cert'])
+    ->name('admin_student_registration_wassce_list_cert');
+
+
+Route::prefix('flagship')->name('flagship.')->group(function () {
+    Route::get('/', [FlagShipController::class, 'flagship'])->name('flagship');
+    Route::get('/about-us', [FlagShipController::class, 'aboutUs'])->name('about_us');
+    Route::get('/school/{school_id}', [FlagShipController::class, 'school'])->name('school');
+    Route::get('/contact-us', [FlagShipController::class, 'contactUs'])->name('contact_us');
+    Route::get('/flagship_analytic', [FlagShipController::class, 'getFlagShipSchoolAnalytics'])->name('flagship_analytic');
+    Route::post('/get_flagship_schools', [FlagShipController::class, 'getFlagShipSchool']);
+    Route::post('/flagship_school_enquiry', [FlagShipController::class, 'flagShipSchoolEnquiry'])->name('flagship_school_enquiry');
+});
+
 
 Route::prefix('edu-analytics')->name('edu_analytics.')->group(function () {
     Route::get('/', [HomeController::class, 'eduAnaytics'])->name('eduAnaytics');
@@ -201,6 +224,38 @@ Route::prefix('edu-analytics')->name('edu_analytics.')->group(function () {
 });
 Route::post('/analytics', [HomeController::class, 'get_school_analytics'])->name('analytics');
 
+Route::get('/non_teaching_staff_posting_letter', function () {
+    $pdf = PDF::LoadView('non_teaching_staff_posting_letter');
+    return $pdf->stream('document.pdf');
+    // return view('commission');
+});
+
+Route::prefix('ogsq')->group(function () {
+
+    Route::get('/', [SkillAquisitionController::class, 'home'])->name('home');
+    Route::get('/login', [SkillAquisitionController::class, 'login'])->name('log_in');
+    Route::get('/about', [SkillAquisitionController::class, 'about'])->name('about');
+    Route::get('/tsp', [SkillAquisitionController::class, 'tsp'])->name('tsp');
+    // Route::get('/register-tsp', [SkillAquisitionController::class, 'registerTsp'])->name('register_tsp');
+
+    Route::get('/registration', [SkillAquisitionController::class, 'registration'])->name('registration');
+    Route::get('/organization-details', [SkillAquisitionController::class, 'organizationDetails'])->name('organization_details');
+    Route::get('/requirements', [SkillAquisitionController::class, 'requirements'])->name('requirements');
+    Route::get('/staffing', [SkillAquisitionController::class, 'staffing'])->name('staffing');
+    Route::get('/add-staff-modal', [SkillAquisitionController::class, 'addStaff'])->name('add_staff_modal');
+    Route::get('/reset-password', [SkillAquisitionController::class, 'resetPassword'])->name('password_reset');
+    Route::get('/certification', [SkillAquisitionController::class, 'certification'])->name('certification');
+
+    //
+    Route::get('/fetch_skill_area_web', [SkillAquisitionController::class, 'fetch_skill_area_web'])->name('fetch_skill_area_web');
+    Route::get('/skill_area_qualification/{skill_area_id}', [SkillAquisitionController::class, 'skill_area_qualification'])->name('skill_area_qualification');
+    Route::post('/create_train_center', [TrainingCenterController::class, 'create_train_center'])->name('create_train_center');
+    Route::get('/get_train_center', [TrainingCenterController::class, 'get_train_center'])->name('get_train_center');
+    Route::post('/check_train_staff_exist', [TrainingCenterController::class, 'check_train_staff_exist'])->name('check_train_staff_exist');
+});
+
+Route::get('/states/lgas/{id}', [StatesController::class, 'state_lgas'])->name('lgas');
+Route::get('/api/state/lgas2', [StatesController::class, 'getMyLga'])->name('get_my_lga2');
 
 
 Route::get('/process_promotion', [HomeController::class, 'process_promotion']);
@@ -329,7 +384,11 @@ Route::get('/admission-info', [AdmissionController::class, 'admission_info'])->n
 Route::get('/admission-cutt-off-info/{admission_id}', [AdmissionController::class, 'admission_cutt_off_info'])->name('admission_cutt_off_info');
 Route::get('/list_result/{admission_id}/{school_id}', [AdmissionController::class, 'admission_result'])->name('admission_result');
 
-Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active'])->group(function () {
+Route::get('/ogun_teach/get-batch-status', [OgunTeachController::class, 'batchStatus'])->name('ogun_teach.get-batch-status');
+Route::get('/not-active', [HomeController::class, 'inactiveSchool'])->name('not-active');
+
+
+Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->group(function () {
     // DOWNLOAD List
 
     Route::get('/download-list', [HomeController::class, 'DownloadList'])->name('DownloadList');
@@ -339,6 +398,24 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
     Route::post('/excel-download-moest-list', [HomeController::class, 'downloadExcelMoestList'])->name('downloadExcelMoestList');
     Route::post('/excel-download-bece-list', [HomeController::class, 'becedownloadExcelList'])->name('becedownloadExcelList');
     Route::get('/get-bece-list', [HomeController::class, 'getBeceDownloadAdmission'])->name('getBeceDownloadAdmission');
+
+
+    /*
+    |----------------------------------------------------
+    |   FLAGSHIP ROUTE
+    |----------------------------------------------------
+    */
+    Route::prefix('/flagship')->name('flagship.')->group(function () {
+
+        Route::prefix('/admin')->name('admin.')->group(function () {
+            Route::get('/', [FlagShipController::class, 'Index'])->name('index');
+            Route::post('/get_flagship_schools', [FlagShipController::class, 'getFlagShipSchool'])->name('get_flagship_schools');
+            Route::post('/submit_data', [FlagShipController::class, 'submitData'])->name('submit_data');
+            Route::post('/change_file', [FlagShipController::class, 'changeFile'])->name('change_file');
+            Route::post('/make_enquiry', [FlagShipController::class, 'make_enquiry'])->name('make_enquiry');
+            Route::post('/removeFile', [FlagShipController::class, 'removeFile'])->name('removeFile');
+        });
+    });
 
 
     /*
@@ -482,6 +559,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 // Route::get('/studentClassSchAnalytics/{school_id}', [DataCollectionController::class, 'studentClassSchAnalytics'])->name('studentClassSchAnalytics');
                 Route::get('/getSchoolDetails/{school_id}', [DataCollectionController::class, 'getSchoolDetails'])->name('getSchoolDetails');
                 Route::get('/getAppointment/{school_id}', [DataCollectionController::class, 'getAppointment'])->name('getAppointment');
+                Route::get('/getSchoolOwner/{school_id}', [DataCollectionController::class, 'getSchoolOwner'])->name('getSchoolOwner');
                 Route::get('/getTeachersTypes/{school_id}', [DataCollectionController::class, 'getTeachingStaffsCount'])->name('getTeachingStaffsCount');
                 Route::post('/getTeachersTypes', [DataCollectionController::class, 'getTeachingStaffs'])->name('getTeachersTypes');
                 Route::get('/getNonTeachersTypes/{school_id}', [DataCollectionController::class, 'getNonTeachingStaffsCount'])->name('getNonTeachingStaffsCount');
@@ -704,6 +782,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/callback-autocredit', [EdutamsDataUpdateRequestController::class, 'callback_autocredit'])->name('callback-autocredit');
             Route::post('/pay_history', [EdutamsDataUpdateRequestController::class, 'pay_history'])->name('pay_history');
             Route::post('/change_request_edit', [EdutamsDataUpdateRequestController::class, 'change_request_edit'])->name('change_request_edit');
+            Route::post('/check_payment', [EdutamsDataUpdateRequestController::class, 'check_payment'])->name('check_payment');
         });
         Route::get('/print_receipt/{transaction_reference_id}', [EdutamsDataUpdateRequestController::class, 'payment_receipt'])->name('print_receipt');
     });
@@ -922,7 +1001,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/save-reading-mode', [StudentLessonNoteController::class, 'saveReadingMode'])->name('quiz.save-reading-mode');
             Route::post('/record-visit', [StudentLessonNoteController::class, 'recordVisit'])->name('quiz.record-visit');
             Route::post('/record-quiz-visit', [StudentLessonNoteController::class, 'recordQuizVisit'])->name('quiz.record-quiz-visit');
+            Route::post('/record-quiz-visit-weekly-assessment', [StudentLessonNoteController::class, 'recordQuizVisitForWeeklyAssessment'])->name('quiz.record-quiz-visit-weekly-assessment');
+
             Route::post('/saveTIme', [StudentLessonNoteController::class, 'saveTIme'])->name('quiz.student.saveTIme');
+            Route::post('/saveTImeForWeeklyAssessment', [StudentLessonNoteController::class, 'saveTImeForWeeklyAssessment'])->name('quiz.student.saveTImeForWeeklyAssessment');
 
             Route::get('/lesson-analytic', [StudentLessonNoteController::class, 'lessonAnalytic'])->name('lesson-analytic');
             Route::post('/fetch-analytic', [StudentLessonNoteController::class, 'fetchAnalytic'])->name('fetch-analytic');
@@ -931,6 +1013,24 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/save-rating', [StudentLessonNoteController::class, 'saveRating'])->name('save-rating');
             Route::post('/get-rating', [StudentLessonNoteController::class, 'getRating'])->name('get-rating');
             Route::post('/get-intereaction', [StudentLessonNoteController::class, 'getIntereaction'])->name('get-intereaction');
+
+            // student Analytics
+            Route::get('/student-analytics', [StudentLessonNoteController::class, 'studentAnalytics'])->name('student-analytics');
+            Route::get('/student-analytics/leaderboard', [StudentLessonNoteController::class, 'showLeaderboard'])->name('student-analytics-leaderboard');
+            Route::get('/get-student-analytics', [StudentLessonNoteController::class, 'getStudentAnalytics'])->name('get-student-analytics');
+            Route::get('/get_time_studied', [StudentLessonNoteController::class, 'TimeSpentStudying'])->name('get_time_studied');
+            Route::post('/create-point-weekly', [StudentLessonNoteController::class, 'createPointForWeekly'])->name('create-point-weekly');
+            Route::post('/create-badge-point-quiz', [StudentLessonNoteController::class, 'createBadgePointForQuiz'])->name('create-badge-point-quiz');
+            Route::get('/get-badge-point', [StudentLessonNoteController::class, 'getBadgePoint'])->name('get-badge-point');
+            Route::get('/get-badge-point-quiz-main', [StudentLessonNoteController::class, 'getBadgePointForMain'])->name('get-badge-point-quiz-main');
+            Route::get('/get-all-badge-point', [StudentLessonNoteController::class, 'getAllBadgePoint'])->name('get-all-badge-point');
+            Route::post('/claim-badge-point', [StudentLessonNoteController::class, 'claimBadgePoint'])->name('claim-badge-point');
+            Route::post('/claim-badge-point-quiz-main', [StudentLessonNoteController::class, 'claimBadgePointForMainQuiz'])->name('claim-badge-point-quiz-main');
+            Route::get('/get_subjects', [StudentLessonNoteController::class, 'getSubjects'])->name('get_subjects');
+            Route::get('/get_months_by_session_term', [StudentLessonNoteController::class, 'getMonthsBySessionTerm'])->name('get_months_by_session_term');
+            Route::post('/get_all_learners_points', [StudentLessonNoteController::class, 'getAllLernersPoint'])->name('get_all_learners_points');
+            Route::get('/get_top_learners', [StudentLessonNoteController::class, 'getTopLearners'])->name('get_top_learners');
+            Route::get('/get_top_five_learners', [StudentLessonNoteController::class, 'getTopFiveLearners'])->name('get_top_five_learners');
         });
         // End of Student Lesson Note route
 
@@ -1076,9 +1176,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
 
-    Route::get('/menu', [MenuContoller::class, 'menu'])->withoutMiddleware(['restrict_private_school_admin', 'ensure_teacher_status_is_active'])->name('menu');
+    Route::get('/menu', [MenuContoller::class, 'menu'])->withoutMiddleware(['restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set'])->name('menu');
 
-    Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard')->middleware(['student_has_uncompleted_form'])->withoutMiddleware('restrict_private_school_admin');
+    Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard')->middleware(['student_has_uncompleted_form'])->withoutMiddleware(['restrict_private_school_admin']);
 
     Route::get('/profile/{user_id?}', [ProfileController::class, 'index'])->name('profile');
     Route::post('/profile/update', [ProfileController::class, 'updateUser'])->name('updateUser');
@@ -1090,8 +1190,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
     Route::post('/dologin', [UserController::class, 'doLoginAs'])->name('dologin')->middleware('permission:core.users.teachers.login_as');
-    Route::post('/dologinback', [UserController::class, 'dologinback'])->name('dologinback');
-    Route::get('/previousLoggedUser', [UserController::class, 'previousLoggedUser'])->name('previousLoggedUser');
+    Route::post('/dologinback', [UserController::class, 'dologinback'])->name('dologinback')->withoutMiddleware('ensure_school_allocation_is_set');
+    Route::get('/previousLoggedUser', [UserController::class, 'previousLoggedUser'])->withoutMiddleware('ensure_school_allocation_is_set')->name('previousLoggedUser');
 
     Route::prefix('info')->name('info.')->group(function () {
         Route::get('/class-teacher', [DashboardController::class, 'classTeacher'])->name('classTeacher');
@@ -1305,16 +1405,25 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::prefix('school_transfer')->name('school_transfer.')->group(function () {
 
                 Route::get('/all_transfer', [SchoolTransferController::class, 'allTransfer'])->name('all_transfer');
+                Route::get('/private_all_transfer', [SchoolTransferController::class, 'privateAllTransfer'])->name('privateAllTransfer');
+
                 Route::get('/all_transferred_student/{transfer_id}', [SchoolTransferController::class, 'allTransferredStudent'])->name('all_transferred_student');
                 Route::get('/', [SchoolTransferController::class, 'index'])->name('index');
+                Route::get('/private', [SchoolTransferController::class, 'privateIndex'])->name('privateIndex')->middleware('ensure_private_school_spa_and_ministry_access_private_transfer_only');
                 Route::post('/getApplicants', [SchoolTransferController::class, 'get_applicant'])->name('get_applicant');
                 // Route::post('/getApplicants/{admission_id}', [SchoolTransferController::class, 'get_applicant'])->name('get_applicant');
                 Route::get('/form/{applicant_id}', [SchoolTransferController::class, 'form'])->name('form_index');
+                Route::get('/form-private/{applicant_id}', [SchoolTransferController::class, 'formPrivate'])->name('form_private_index');
                 Route::get('/printform', [SchoolTransferController::class, 'printform'])->name('printform');
+                Route::get('/print-private-form', [SchoolTransferController::class, 'printPrivateform'])->name('printPrivateform');
                 Route::post('/create_applicants', [SchoolTransferController::class, 'create_application'])->name('create_application');
+                Route::post('/create_applicants_private', [SchoolTransferController::class, 'create_application_private'])->name('create_application_private');
                 Route::post('/form/applicant_details', [SchoolTransferController::class, 'get_form_applicant_details'])->name('get_form_applicant_details');
+                Route::post('/form/get_form_applicant_private_details', [SchoolTransferController::class, 'get_form_applicant_private_details'])->name('get_form_applicant_private_details');
+
                 Route::post('/', [SchoolTransferController::class, 'get_flagship_schools_for_ce'])->name('get_flagship_schools');
                 Route::post('/form/complete', [SchoolTransferController::class, 'complete'])->name('form.complete');
+                Route::get('/unauthorized', [SchoolTransferController::class, 'unauthorized'])->name('unauthorized');
             });
             Route::prefix('relocation')->name('relocation.')->group(function () {
 
@@ -1377,14 +1486,19 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
             });
             Route::prefix('transactions')->name('transactions.')->group(function () {
+
+                Route::post('/create_transaction_private', [TransferPlacementAdminController::class, 'make_payment_private'])->name('create_transaction_private');
                 Route::post('/create_transaction', [TransferPlacementAdminController::class, 'make_payment'])->name('create_transaction');
                 Route::delete('/remove_entry', [TransferPlacementAdminController::class, 'remove_entry'])->name('remove_entry');
                 Route::post('/pay/callback-autocredit', [TransferPlacementAdminController::class, 'callback_autocredit'])->name('callback_autocredit');
                 Route::post('/history/fetch/{user_id}', [TransferPlacementAdminController::class, 'fetch_payment_history'])->name('fetch_payment_history');
                 Route::post('/history/all/fetch', [TransferPlacementAdminController::class, 'fetch_all_payment_history'])->name('fetch_all_payment_history');
+                Route::post('/history/all/fetch_all_payment_private_history', [TransferPlacementAdminController::class, 'fetch_all_payment_private_history'])->name('fetch_all_payment_private_history');
+
                 Route::match(['post', 'get'], '/callback_home', [TransferPlacementAdminController::class, 'callback_home'])->name('callback_home');
                 Route::get('/payment-history/{user_id}', [TransferPlacementAdminController::class, 'paymentHistory'])->name('paymentHistory');
                 Route::post('/make_payment_transfer', [TransferPlacementAdminController::class, 'make_payment_transfer'])->name('pay_transfer');
+                Route::post('/make_payment_transfer_private', [TransferPlacementAdminController::class, 'make_payment_transfer_private'])->name('make_payment_transfer_private');
             });
 
             Route::get('/reconcile_learner/{fname}/{lname}/{mname}/{sex}', [TransferPlacementAdminController::class, 'reconcile_learner'])->name('reconcile_learner');
@@ -1393,7 +1507,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
         Route::get('/set-quota', [AdmissionController::class, 'setQuota'])->name('setQuota'); //->middleware('permission:admission.admin.setup.school.quota');
         Route::get('/all-admission/{session_id?}', [AdmissionController::class, 'getAdmissions'])->name('all-admission');
-        Route::get('/all-schtransfer/{session_id?}/{apptype_id?}', [AdmissionController::class, 'getParticularAdmission'])->name('particular-admission');
+        Route::post('/all-schtransfer/{session_id?}', [AdmissionController::class, 'getParticularAdmission'])->name('particular-admission');
         Route::post('/all-applicable-schools/{admission_id}', [AdmissionController::class, 'getApplicableSchools'])->name('applicable_schools');
         Route::post('/get-applicable-schools/{session_id}', [AdmissionController::class, 'getAllApplicableSchools'])->name('get_applicable_schools');
         Route::get('/all-admission-student', [AdmissionController::class, 'getAdmissionsStudent'])->name('all-admission-student');
@@ -1451,18 +1565,20 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::get('/moest/lgas', [StatesController::class, 'moest_lgas'])->name('get_moest_lga');
         Route::get('/all-programme', [ProgrammeController::class, 'getAllProgrammes'])->name('getAllProgrammes');
         Route::get('/school-programme/{school_id}', [ProgrammeController::class, 'getSchoolProgrammes'])->name('school_programme');
-        Route::get('/get-school-classes/{programme_id}', [ProgrammeController::class, 'getSchoolClasses'])->name('get_school_classes');
+        Route::get('/get-school-classes/{programme_id}/{school_id?}', [ProgrammeController::class, 'getSchoolClasses'])->name('get_school_classes');
+        Route::get('/get-school-class/{programme_id}/{class_id}', [ProgrammeController::class, 'getSchoolClass'])->name('get_school_class');
+
         Route::get('/get-higher-classes', [ProgrammeController::class, 'getHigherClass'])->name('get_high_class');
         Route::get('/school-classes/{programme_id}', [ProgrammeController::class, 'getSchoolClasses'])->name('school_classes');
         Route::get('/all-school-classes/{school_id}', [ProgrammeController::class, 'getAllSchoolClasses'])->name('all_school_classes');
         Route::get('/programme-subject/{programme_id}', [ProgrammeSubjectController::class, 'getProgrammeSubject'])->name('getProgrammeSubject');
         Route::get('/school-programme-subject/{programme_id}', [ProgrammeSubjectController::class, 'getSchoolProgrammeSubject'])->name('getSchoolProgrammeSubject');
-        Route::get('/session-term', [SessionTermController::class, 'get_session_term'])->name('get_session_term');
+        Route::get('/session-term', [SessionTermController::class, 'get_session_term'])->name('get_session_term')->withoutMiddleware(['ensure_school_allocation_is_set']);
         Route::get('/term', [SessionTermController::class, 'get_all_term'])->name('get_term');
         Route::get('/sessions', [SessionTermController::class, 'get_sessions'])->name('sessions');
         Route::get('/all-sessions', [SessionTermController::class, 'get_all_sessions'])->name('all_sessions');
         Route::get('/prev_session/{cur_ses_id}', [SessionTermController::class, 'prev_session'])->name('prev_session');
-        Route::get('/active-session-term', [SessionTermController::class, 'getActiveSessionTerm'])->name('get_active_term');
+        Route::get('/active-session-term', [SessionTermController::class, 'getActiveSessionTerm'])->name('get_active_term')->withoutMiddleware(['ensure_school_allocation_is_set']);
         Route::get('/divisions', [ResultSettingsController::class, 'get_all_divisions'])->name('divisions');
         Route::get('/get-analytics/{school_type_id?}', [SchoolController::class, 'get_analytics'])->name('get_analytics');
         Route::get('/get-teacher-analytics/{school_type_id?}', [SchoolController::class, 'get_teacher_analytics'])->name('get_teacher_analytics');
@@ -1543,7 +1659,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             |  Pls I DO NOT want to see any route related to teachers outside of this route group
             | and follow the route naming pattern
             */
-            Route::prefix('teachers')->name('teachers.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
+            Route::prefix('teachers')->name('teachers.')->withoutMiddleware(['restrict_private_school_admin', 'ensure_school_allocation_is_set'])->group(function () {
                 Route::get('/', [TeacherController::class, 'index'])->name('index')->middleware('ensure_user_has_permission:core.users.teachers.index');
                 Route::get('/inactive_teacher', [TeacherController::class, 'inactiveTeacher'])->name('inactive_teacher')->withoutMiddleware('ensure_teacher_status_is_active');
                 Route::get('/get_excel', [TeacherController::class, 'exportToExcel'])->name('export_to_excel');
@@ -1767,6 +1883,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::post('/admin/lga/registration-analytics', [EdutamsRegistrationController::class, 'registration_per_lga_report'])->name('admin.registration.lga.report');
                 Route::get('/admin-result-analytics', [SchoolController::class, 'adminResult'])->name('adminResult');
                 Route::post('/', [SchoolController::class, 'create_school'])->name('create');
+                Route::post('/get_all_classes_for_school_type', [SchoolController::class, 'get_all_classes_for_school_type'])->name('get_all_classes_for_school_type');
                 Route::get('/get_excel', [SchoolController::class, 'export_to_excel'])->name('export_to_excel');
                 Route::get('/certificate/create_entry/{code?}', [SchoolController::class, 'create_certificate'])->name('create_certificate')->withoutMiddleware('restrict_private_school_admin');
                 // Route::post('/create/abbreviation', [SchoolController::class, 'create_abbreviation'])->name('create-abbreviation');
@@ -1856,7 +1973,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::get('/get-school-classes/{class_id}/{school_id}', [RegistrationController::class, 'getClassesArm'])->name('get_classes_arms');
                 Route::post('/change-arm', [RegistrationController::class, 'ChangeClassArm'])->name('change_class_arm');
                 Route::post('/migrate_students', [RegistrationController::class, 'migrate_students'])->name('migrate_students');
+
                 Route::get('/admin', [RegistrationController::class, 'admin_student_registration_index'])->name('admin_student_registration_index')->middleware('ensure_user_has_permission:core.structure.registration.admin_student_registration_index');
+
+                //->middleware('ensure_user_has_permission:core.structure.registration.admin_student_registration_index');
                 Route::get('/export_excel', [RegistrationController::class, 'exportToExcel'])->name('export_to_excel');
                 Route::post('/all', [RegistrationController::class, 'admin_student_registration_paginated'])->name('paginated');
                 Route::post('/deleteSubjectForStudent/subjId/regId/UserId/className', [RegistrationController::class, 'updateSubjectForStudent'])->name('updateSubjectForStudent');
@@ -1984,19 +2104,20 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::post('/category', [ProgrammeSubjectController::class, 'category'])->name('category');
                 Route::match(['get', 'post'], '/paginate', [SubjectController::class, 'get_paginated_subject'])->name('paginated');
                 Route::post('/search_subject', [SubjectController::class, 'search_subjects'])->name('searchsubject');
+                Route::post('/set_is_bece_subject', [SubjectController::class, 'set_is_bece_subject'])->name('set_is_bece_subject');
             });
         });
     });
 
-    Route::prefix('position')->name('position.')->group(function () {
-        Route::get('/', [PositionController::class, 'index'])->withoutMiddleware('restrict_private_school_admin')->name('index');
+    Route::prefix('position')->name('position.')->withoutMiddleware(['ensure_school_allocation_is_set'])->group(function () {
+        Route::get('/', [PositionController::class, 'index'])->withoutMiddleware(['restrict_private_school_admin'])->name('index');
         Route::get('/manage', [PositionController::class, 'managePosition'])->name('managePosition');
         Route::get('/get-position', [PositionController::class, 'getPositions'])->name('getPositions');
         Route::post('/add-position', [PositionController::class, 'addPosition'])->name('addPosition');
         Route::post('/edit-position', [PositionController::class, 'updatePosition'])->name('updatePosition');
         Route::delete('/delete-position/{position_id}', [PositionController::class, 'deletePosition'])->name('deletePosition');
         Route::post('/{school_id}', [PositionController::class, 'getTeacherAndPosition'])->name('getTeacherAndPosition');
-        Route::post('allocation/{school_id}', [PositionController::class, 'saveTeacherAndPosition'])->name('saveTeacherAndPosition');
+        Route::post('allocation/{school_id}', [PositionController::class, 'saveTeacherAndPosition'])->name('saveTeacherAndPosition')->withoutMiddleware(['ensure_school_allocation_is_set']);
         Route::post('remove-teacher/{school_id}', [PositionController::class, 'removeTeacher'])->name('removeTeacher');
     });
 
@@ -2082,7 +2203,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::match(['get', 'post'], '/get_schools', [StaffTransferController::class, 'get_schools'])->name('get');
         Route::get('/check_staff_transfer', [StaffTransferController::class, 'checkStaffTransfer'])->name('check_staff_transfer');
         Route::get('/print_posting_letter', [StaffTransferController::class, 'printPostingLetter'])->name('print_posting_letter');
-
+        Route::get('/print_non_teaching_posting_letter', [StaffTransferController::class, 'printNonTeachingPostingLetter'])->name('print_non_teaching_posting_letter');
     });
 
     // Route::prefix('general_report')->name('general_report.')->group(function () {
@@ -2154,7 +2275,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
                 //    result payment
                 Route::get('/check_result_payment_status/{user_id}/{session_term_id}', [ReportSheetController::class, 'check_result_payment_status'])->name('check_result_payment_status');
-                Route::get('/check_result_payment_status_bulk/{session_term_id}', [ReportSheetController::class, 'check_result_payment_status_bulk'])->name('check_result_payment_status_bulk');
+                Route::get('/check_result_payment_status_bulk/{session_term_id}/{class_school_id}', [ReportSheetController::class, 'check_result_payment_status_bulk'])->name('check_result_payment_status_bulk');
                 Route::post('/create_transaction', [ReportSheetController::class, 'create_transaction'])->name('create_transaction');
                 Route::match(['get', 'post'], '/callback-autocredit', [ReportSheetController::class, 'callback_autocredit'])->name('callback_autocredit');
                 Route::post('/make_report_payment_bulk', [ReportSheetController::class, 'make_report_payment_bulk'])->name('make_report_payment_bulk');
@@ -2380,7 +2501,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
                 Route::prefix('catchment_area')->name('catchment_area.')->group(function () {
                     Route::get('/', [LearnersEnrollmentPlacementController::class, 'manageCatchmentArea'])->name('index'); //->middleware('permission:learners_enrollment.learner_placement.admin.catchment_area.index');
-                    Route::post('/create', [LearnersEnrollmentPlacementController::class, 'setCatchmentAreaForSchool'])->name('create')->middleware('permission:learners_enrollment.learner_placement.admin.catchment_area.set_catchment_area');
+                    Route::post('/create', [LearnersEnrollmentPlacementController::class, 'setCatchmentAreaForSchool'])->name('create'); //->middleware('permission:learners_enrollment.learner_placement.admin.catchment_area.set_catchment_area');
                     Route::post('/set_quota', [LearnersEnrollmentPlacementController::class, 'setPlacementQuota'])->name('set_quota'); //->middleware('permission:learners_enrollment.learner_placement.admin.catchment_area.set_quota');
                     Route::match(['get', 'post'], '/get_all_school', [LearnersEnrollmentPlacementController::class, 'GetPrimarySchoolsWithCatchmentArea'])->name('get_all_paginated_schools');
                     Route::match(['get', 'post'], '/get_all_secondary_school', [LearnersEnrollmentPlacementController::class, 'GetSecondarySchoolsWithCatchmentArea'])->name('get_all_paginated_sec_schools');
@@ -2453,6 +2574,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                     Route::post('/download_csv', [ScreeningTestController::class, 'downloadCSV'])->name('downloadCSV');
                     Route::post('/download_csv_admitted_by_change', [ScreeningTestController::class, 'downloadCSVOfChage'])->name('downloadCSVOfChage');
                     Route::get('/admit_applicant/{admission_school_cut_off_id}', [ScreeningTestController::class, 'admitApplicant'])->name('admit_applicant');
+
+                    //   ce_score_upload
+                    Route::post('/download_ce_score_upload', [ScreeningTestController::class, 'download_ce_score_upload'])->name('download_ce_score_upload');
+                    Route::post('/upload_ce_score_upload', [ScreeningTestController::class, 'upload_ce_score'])->name('upload_ce_score_upload');
                 });
 
                 Route::prefix('report')->name('report.')->group(function () {
@@ -2498,6 +2623,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         });
         // technicalscreeningtest
         Route::prefix('technical_screening_test')->name('technical_screening_test.')->group(function () {
+            Route::match(['GET', 'POST'], '/get_duplicate_applicants_screenint_test', [TechnicalScreeningTestController::class, 'getDuplicateApplicantsforScreeningTest'])->name('get_duplicate_applicants_screenint_test');
+
             Route::prefix('admin')->name('admin.')->group(function () {
                 Route::prefix('setup')->name('setup.')->group(function () {
                     Route::get('/', [TechnicalScreeningTestController::class, 'setup'])->name('index')->middleware('permission:learners_enrollment.technical_screening_test.admin.setup.index');
@@ -2527,6 +2654,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                     Route::post('/download_csv', [TechnicalScreeningTestController::class, 'downloadCSV'])->name('downloadCSV');
                     Route::post('/download_csv_admitted_by_change', [TechnicalScreeningTestController::class, 'downloadCSVOfChage'])->name('downloadCSVOfChage');
                     Route::get('/admit_applicant/{admission_school_cut_off_id}', [TechnicalScreeningTestController::class, 'admitApplicant'])->name('admit_applicant');
+                    //   ce_score_upload
+                    Route::post('/download_ce_score_upload', [TechnicalScreeningTestController::class, 'download_ce_score_upload'])->name('download_ce_score_upload');
+                    Route::post('/upload_ce_score_upload', [TechnicalScreeningTestController::class, 'upload_ce_score'])->name('upload_ce_score_upload');
                 });
 
                 Route::prefix('report')->name('report.')->group(function () {
@@ -2821,6 +2951,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::post('/downloadAttendanceTemplate', [NewBeceController::class, 'download_bece_attendance_template'])->name('downloadAttendanceTemplate');
                 Route::post('/uploadStudent', [BECEController::class, 'upload_multiple_student'])->name('upload-multiple-student');
                 Route::post('/uploadTemplate', [NewBeceController::class, 'upload_bece_result'])->name('uploadTemplate');
+                Route::get('/school_curriculum_subject/{school_id}', [NewBeceController::class, 'school_curriculum_subject'])->name('school_curriculum_subject');
                 Route::get('/generateBeceCode/{admission_id}/{school_id}', [NewBeceController::class, 'generateBeceCode'])->name('generate_bece_code');
                 Route::get('/printform', [BECEController::class, 'printform'])->name('printform');
                 Route::get('/form/{applicant_id}', [BECEController::class, 'form'])->name('form_index');
@@ -2854,7 +2985,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             });
         });
 
-        Route::get('/get_schedule/{session_id}', [PaymentScheduleController::class, 'get_schedule'])->name('get_schedule');
+        Route::get('/get_schedule/{session_id?}', [PaymentScheduleController::class, 'get_schedule'])->name('get_schedule');
     });
 
     //Reword of the CTO please DO NOT ALTER IT
@@ -2938,6 +3069,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::prefix('client')->name('client.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
             Route::match(['get', 'post'], '/', [MakePaymentController::class, 'initiate'])->name('initiate');
             Route::match(['get', 'post'], '/call_back', [MakePaymentController::class, 'callbackResponse'])->name('callback');
+            Route::match(['get', 'post'], '/call_back_for_bulk_payment', [MakePaymentController::class, 'callbackForBulkPayment'])->name('call_back_for_bulk_payment');
         });
     });
     Route::prefix('lin_manager')->name('lin_manager.')->group(function () {
@@ -2950,6 +3082,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/approve/{school_code}', [LinManagerController::class, 'approve'])->name('approve');
             Route::post('/reject_all/{school_code}', [LinManagerController::class, 'rejectAll'])->name('reject_all');
             Route::get('/get_name_resemblance/{student_id}', [LinManagerController::class, 'getNameResemblanceStudent'])->name('get_name_resemblance');
+            Route::post('/get_name_resemblance_request', [LinManagerController::class, 'getNameResemblanceStudentRequest'])->name('getNameResemblanceStudentRequest');
+
             Route::post('/verify/{student_id}', [LinManagerController::class, 'verify'])->name('verify');
             Route::post('/approve_duplicate/{student_id}', [LinManagerController::class, 'approveduplicate'])->name('approve_duplicate');
             Route::post('/reject/{id}', [LinManagerController::class, 'reject'])->name('reject_lin');
@@ -2964,7 +3098,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         });
         // ->withoutMiddleware('restrict_private_school_admin')
         Route::prefix('client')->withoutMiddleware('restrict_private_school_admin')->name('client.')->group(function () {
-            Route::get('/', [LinManagerController::class, 'client'])->name('index')->middleware('permission:lin_manager.client.request_lin');
+            Route::get('/', [LinManagerController::class, 'client'])->name('index'); //->middleware('permission:lin_manager.client.request_lin');
             Route::get('/get_sch_class/{sch_code}', [LinManagerController::class, 'get_sch_class'])->name('get_sch_class');
             Route::post('/create_student', [LinManagerController::class, 'create_student'])->name('create_student');
             Route::post('/edit_student', [LinManagerController::class, 'edit_student'])->name('edit_student');
@@ -2975,6 +3109,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         });
     });
     Route::prefix('ogun_teach')->name('ogun_teach.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
+        Route::get('/get-batch', [OgunTeachController::class, 'getBatch'])->name('get-batch');
         Route::get('/teach', [OgunTeachController::class, 'teach'])->name('teach');
         Route::post('/school_get', [OgunTeachController::class, 'school_get'])->name('school_get');
         Route::post('/teacher_apply', [OgunTeachController::class, 'teach'])->name('teacher_apply');
@@ -2991,6 +3126,14 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::get('/get-score-info', [OgunTeachController::class, 'getScoreInfo'])->name('getScoreInfo');
         Route::post('/get_form_user_details', [OgunTeachController::class, 'get_form_user_details'])->name('get_form_user_details');
         Route::prefix('admin')->name('admin.')->group(function () {
+            Route::prefix('setup')->name('setup.')->group(function () {
+                Route::get('/', [OgunTeachController::class, 'Setup'])->name('index');
+                Route::post('/create-setup', [OgunTeachController::class, 'CreateBatch'])->name('create-setup');
+                Route::post('/edit-setup/{id}', [OgunTeachController::class, 'UpdateBatch'])->name('edit-setup');
+                Route::post('/get-setup', [OgunTeachController::class, 'GetSetup'])->name('get-setup');
+            });
+
+
             Route::post('/update-data', [OgunTeachController::class, 'adminPpdateData'])->name('update_data');
             Route::post('/get-qualification', [OgunTeachController::class, 'getQualificationForUser'])->name('get-qualification');
             Route::post('/add-qualification', [OgunTeachController::class, 'AdminAddQualification'])->name('add-qualification');
@@ -3017,12 +3160,76 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/check-quota/{centre_id}', [OgunTeachController::class, 'checkQuota'])->name('check_quota');
         });
     });
+
+    Route::prefix('ogsq')->name('ogsq.')->group(function () {
+        Route::prefix('skill_area')->name('skill_area.')->group(function () {
+            Route::get('/', [SkillAquisitionController::class, 'index'])->name('index');
+            Route::post('/create_skill_area', [SkillAquisitionController::class, 'create_skill_area'])->name('create_skill_area');
+            Route::post('/fetch_skill_area', [SkillAquisitionController::class, 'fetch_skill_area'])->name('fetch_skill_area');
+            Route::post('/update_skill_area', [SkillAquisitionController::class, 'update_skill_area'])->name('update_skill_area');
+            Route::post('/skill_analytic', [SkillAquisitionController::class, 'skill_analytic'])->name('skill_analytic');
+
+            Route::prefix('payment')->name('payment.')->group(function () {
+                Route::put('/set_payment/{skill_area_id}', [SkillAquisitionController::class, 'set_payment'])->name('set_payment');
+            });
+        });
+
+        Route::prefix('training_center')->name('training_center.')->group(function () {
+            Route::get('/', [TrainingCenterController::class, 'index'])->name('index');
+            Route::post('/fetch_train_center', [TrainingCenterController::class, 'fetch_train_center'])->name('fetch_train_center');
+            Route::post('/fetch_train_center_analytic', [TrainingCenterController::class, 'fetch_train_center_analytic'])->name('fetch_train_center_analytic');
+            Route::put('/update-train-center/{id}', [TrainingCenterController::class, 'update_train_center'])->name('update_train_center');
+            Route::put('/process-application/{id}', [TrainingCenterController::class, 'process_application'])->name('process_application');
+
+            Route::prefix('client')->name('client.')->group(function () {
+                Route::get('/', [TrainingCenterController::class, 'clientIndex'])->name('clientIndex');
+                Route::get('/certificate', [TrainingCenterController::class, 'certificate'])->name('certificate');
+                Route::get('/coordinator-qualifications', [TrainingCenterController::class, 'coordinator_organization_skill_area'])->name('coordinator_organization_skill_area');
+                Route::get('/skill_area_qualification/{skill_area_id}', [TrainingCenterController::class, 'coordinator_organization_skill_area_qualification'])->name('coordinator_organization_skill_area_qualification');
+                Route::post('/check_existing_student', [TrainingCenterController::class, 'check_existing_student'])->name('check_existing_student');
+                Route::post('/check_existing_student_with_mail', [TrainingCenterController::class, 'check_existing_student_with_mail'])->name('check_existing_student_with_mail');
+                Route::post('/register_student_for_cert', [TrainingCenterController::class, 'register_student_for_cert'])->name('register_student_for_cert');
+                Route::post('/fetch_student_cert_request_by_batch', [TrainingCenterController::class, 'fetch_student_cert_request_by_batch'])->name('fetch_student_cert_request_by_batch');
+                Route::post('/fetch_student_cert_request_by_skill_area', [TrainingCenterController::class, 'fetch_student_cert_request_by_skill_area'])->name('fetch_student_cert_request_by_skill_area');
+                Route::get('/get_batch_list/{batch_no}/{type}', [TrainingCenterController::class, 'get_batch_list'])->name('get_batch_list');
+                Route::get('/get_qualification_list/{skill_area_id}/{type}', [TrainingCenterController::class, 'get_qualification_list'])->name('get_qualification_list');
+                Route::post('/analytic', [TrainingCenterController::class, 'analytic'])->name('analytic');
+            });
+
+            Route::prefix('admin')->name('admin.')->group(function () {
+                Route::prefix('certificate')->name('certificate.')->group(function () {
+                    Route::get('/', [TrainingCenterController::class, 'adminCertificateIndex'])->name('adminCertificateIndex');
+                    Route::post('/fetch_certificate_by_org', [TrainingCenterController::class, 'fetch_certificate_by_org'])->name('fetch_certificate_by_org');
+                    Route::post('/fetch_certificate_in_all_org_together', [TrainingCenterController::class, 'fetch_certificate_in_all_org_together'])->name('fetch_certificate_in_all_org_together');
+                    Route::post('/fetch_certificate_by_batch', [TrainingCenterController::class, 'fetch_certificate_by_batch'])->name('fetch_certificate_by_batch');
+                    Route::post('/treat_status', [TrainingCenterController::class, 'treat_status'])->name('treat_status');
+                    Route::post('/treat_all', [TrainingCenterController::class, 'treat_all'])->name('treat_all');
+                    Route::post('/admin_cert_analytic', [TrainingCenterController::class, 'admin_cert_analytic'])->name('admin_cert_analytic');
+                });
+
+                Route::prefix('dashboard')->name('dashboard.')->group(function () {
+                    Route::get('/', [TrainingCenterController::class, 'dashboard'])->name('index');
+                    Route::post('/top_train_center_by_certification_obtained', [TrainingCenterController::class, 'top_train_center_by_certification_obtained'])->name('top_train_center_by_certification_obtained');
+                    Route::post('/top_Qualification_by_certification_obtained', [TrainingCenterController::class, 'top_Qualification_by_certification_obtained'])->name('top_Qualification_by_certification_obtained');
+                    Route::post('/admin_dashboard_analytic_overview', [TrainingCenterController::class, 'admin_dashboard_analytic_overview'])->name('admin_dashboard_analytic_overview');
+                });
+            });
+        });
+    });
+
+    Route::prefix('ame')->name('ame.')->group(function () {
+        Route::get('/', [AgencyForMassEducationController::class, 'index'])->name('index');
+        Route::get('/programme', [AgencyForMassEducationController::class, 'programme'])->name('programme');
+        Route::get('/curriculum', [AgencyForMassEducationController::class, 'curriculum'])->name('curriculum');
+        Route::get('/center', [AgencyForMassEducationController::class, 'center'])->name('center');
+        Route::get('/profile', [AgencyForMassEducationController::class, 'profile'])->name('profile');
+    });
 });
 
 Route::prefix('ogun_teach')->name('ogun_teach.')->group(function () {
     Route::get('/', [OgunTeachController::class, 'login'])->name('login');
     Route::get('/forgot-password', [OgunTeachController::class, 'forgot_password'])->name('forgot_password');
-    // Route::get('/register', [OgunTeachController::class, 'index'])->name('index');
+    Route::get('/register', [OgunTeachController::class, 'index'])->name('index');
     Route::post('/register-user', [OgunTeachController::class, 'RegisterProspectiveTeacher'])->name('register-prospective-teacher');
     Route::get('/forgot-ognumber', [OgunTeachController::class, 'forgotOgNumber'])->name('forgot_ognumber');
     Route::post('/get-ognumber', [OgunTeachController::class, 'getOgNumber'])->name('get_ognumber');

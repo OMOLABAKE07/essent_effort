@@ -27,7 +27,10 @@
                 <div class="widget-chart-content">
                   <div class="widget-chart-flex">
                     <div class="widget-title">
-                      <span class="text-center" style="color: #89ae3b; font-size: 14px;">
+                      <span
+                        class="text-center"
+                        style="color: #89ae3b; font-size: 14px"
+                      >
                         Transfer Initiated
                       </span>
                       <span
@@ -105,7 +108,10 @@
                 <div class="widget-chart-content">
                   <div class="widget-chart-flex">
                     <div class="widget-title">
-                      <span class="text-center" style="color: #89ae3b; font-size: 14px;">
+                      <span
+                        class="text-center"
+                        style="color: #89ae3b; font-size: 14px"
+                      >
                         Pending
                       </span>
                       <span
@@ -194,6 +200,22 @@
                 </select>
               </div>
             </div>
+            <div class="col-md-3 mb-2">
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">Staff Type Filter</span>
+                </div>
+                <select
+                  class="form-control custom-select"
+                  v-model="filters.user_type"
+                  @change="getTransferList(filters)"
+                >
+                  <option value="">--select--</option>
+                  <option value="non_teaching">Non teaching</option>
+                  <option value="teaching">Teaching</option>
+                </select>
+              </div>
+            </div>
             <div class="col-md-3">
               <div class="input-group">
                 <div class="input-group-prepend">
@@ -228,7 +250,8 @@
                 >
                   <option value="">-- choose type --</option>
                   <option value="public">Public</option>
-                  <option value="private">Private</option>
+                  <option value="aprivate">A.Private</option>
+                  <option value="uprivate">U.Private</option>
                 </select>
               </div>
             </div>
@@ -258,7 +281,11 @@
               />
               <div
                 class="table-responsive"
-                v-if="transfer_list && transfer_list.data && transfer_list.data.length > 0"
+                v-if="
+                  transfer_list &&
+                  transfer_list.data &&
+                  transfer_list.data.length > 0
+                "
               >
                 <table class="table table-hover table-bordered">
                   <thead>

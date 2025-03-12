@@ -243,7 +243,8 @@
                     >
                       <option value="">-- choose type --</option>
                       <option value="public">Public</option>
-                      <option value="private">Private</option>
+                      <option value="aprivate">A.Private</option>
+                      <option value="uprivate">U.Private</option>
                     </select>
                   </div>
                 </div>
@@ -461,6 +462,20 @@
                                 : ap.status
                             }}
                           </span>
+                          <br />
+                          <br />
+                          <span class="text-dark d-block">
+                            Approved :
+                            <span>
+                              {{
+                                ap?.approved_by
+                                  ? JSON.parse(ap?.approved_by)?.fname +
+                                    " " +
+                                    JSON.parse(ap?.approved_by)?.lname
+                                  : "Nill"
+                              }}
+                            </span>
+                          </span>
                         </td>
                         <td>
                           <p>
@@ -535,6 +550,11 @@
                                     $bvModal.show('view_result');
                                     current = ap;
                                   "
+                                  v-if="
+                                    has_permission(
+                                      'core.admission.transfer_placement.admin.treat'
+                                    )
+                                  "
                                 >
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>View applicant result</span>
@@ -546,9 +566,9 @@
                                   v-if="
                                     (admin_status && ap.status == 'pending') ||
                                     (ap.status == 'declined' &&
-                                      $page.props.auth.user.user_type_id == 1 &&
-                                      $page.props.auth.user.ministry_staff
-                                        .staff_type != 'zonal')
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.treat'
+                                      ))
                                   "
                                   @click="
                                     $bvModal.show('add-to-school');
@@ -565,9 +585,9 @@
                                   @click="reverseApplicantAdmission(ap.id)"
                                   v-if="
                                     admin_status &&
-                                    $page.props.auth.user.user_type_id == 1 &&
-                                    $page.props.auth.user.ministry_staff
-                                      .staff_type != 'zonal'
+                                    has_permission(
+                                      'core.admission.transfer_placement.admin.treat'
+                                    )
                                   "
                                 >
                                   <i class="dropdown-icon lnr-inbox"></i>
@@ -590,7 +610,14 @@
                                   type="button"
                                   tabindex="0"
                                   class="dropdown-item"
-                                  v-if="admin_status && ap.status == 'pending'"
+                                  v-if="
+                                    admin_status &&
+                                    ap.status == 'pending' &&
+                                    $page.props.auth.user.user_type_id != 3 &&
+                                    has_permission(
+                                      'core.admission.transfer_placement.admin.treat'
+                                    )
+                                  "
                                   @click="changeStatus(ap.id, 'declined')"
                                 >
                                   <i class="dropdown-icon lnr-inbox"></i>
@@ -615,7 +642,10 @@
                                   v-if="
                                     !admin_status &&
                                     ap.registration == null &&
-                                    ap.status == 'approved'
+                                    ap.status == 'approved' &&
+                                    has_permission(
+                                      'core.admission.transfer_placement.admin.add_to_class'
+                                    )
                                   "
                                   tabindex="0"
                                   class="dropdown-item"
@@ -629,18 +659,13 @@
                                 </button>
                               </div>
                               <div>
-                                <button
-                                  type="button"
-                                  v-if="
-                                    !(
-                                      !admin_status &&
-                                      ap.registration == null &&
-                                      ap.status == 'approved'
-                                    )
-                                  "
-                                  tabindex="0"
-                                  class="dropdown-item"
-                                  @click="
+                                <button type="button" 
+                                v-if="
+                                  !admin_status &&
+                                  ap.registration == null && has_permission(
+                                    'core.admission.transfer_placement.admin.treat'
+                                  )"
+                                tabindex="0" class="dropdown-item" @click="
                                     current = ap;
                                     $bvModal.show('add-to-class');
                                   "
@@ -652,7 +677,12 @@
                               <div>
                                 <button
                                   type="button"
-                                  v-if="!ap.registration"
+                                  v-if="
+                                    !ap.registration &&
+                                    $page.props.auth.user.user_type_id == 1 &&
+                                    $page.props.auth.user.ministry_staff
+                                      .staff_type != 'zonal'
+                                  "
                                   tabindex="0"
                                   class="dropdown-item"
                                   @click="
@@ -668,9 +698,12 @@
                                 <button
                                   v-if="
                                     $page.props.auth.user.user_type_id == 1 &&
-                                    has_permission(
+                                    (has_permission(
                                       'core.users.students.login_as'
-                                    )
+                                    ) ||
+                                      has_permission(
+                                        'core.admission.transfer_placement.admin.login_as'
+                                      ))
                                   "
                                   type="button"
                                   tabindex="0"
@@ -689,7 +722,9 @@
                                     ap.applicants &&
                                     ap.applicants.form_submit_status ==
                                       'completed' &&
-                                    $page.props.auth.user.user_type_id == 1
+                                    has_permission(
+                                      'core.admission.transfer_placement.admin.edit_form'
+                                    )
                                   "
                                   class="dropdown-item"
                                   :href="
@@ -850,6 +885,20 @@
                                   ? "Ministry Approved"
                                   : ap.transfer_placement.status
                               }}
+                            </span>
+                            <br />
+                            <br />
+                            <span class="text-dark d-block">
+                              Approved :
+                              <span>
+                                {{
+                                  ap?.approved_by
+                                    ? JSON.parse(ap?.approved_by)?.fname +
+                                      " " +
+                                      JSON.parse(ap?.approved_by)?.lname
+                                    : "Nill"
+                                }}
+                              </span>
                             </span>
                           </td>
                           <td>
@@ -1244,14 +1293,17 @@ export default {
     },
     fetchAdmission() {
       axios
-        .get(
+        .post(
           route("admission.particular-admission", {
             session_id: this.filters.ses_id,
-            apptype_id: 3,
+            apptype_id: [3],
           })
         )
         .then((res) => {
           this.admission = res.data.admissions;
+        })
+        .catch((error) => {
+          console.error("Error fetching admissions:", error);
         });
     },
     getClassname(d) {

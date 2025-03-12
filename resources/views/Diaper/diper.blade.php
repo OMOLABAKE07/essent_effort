@@ -26,21 +26,21 @@
                                 <span class="navbar-toggler-icon"></span>
                             </button>
                             <a class="navbar-brand ml-4" href="#">
-                                <img src="https://res.cloudinary.com/crownbirthltd/image/upload/v1685367252/dqmlgli2sh9r1qypqoxs.png" alt="Logo" class="navbar-brand h-100 w-75">
+                                <img src="{{asset('assets/web_assets/img/diaper_img/Logo01.png')}}" alt="Logo" class="navbar-brand h-100 w-75">
                             </a>
                         </div>
                         <div class="collapse navbar-collapse mb-3" id="collapsibleNavbar">
                             <ul class="navbar-nav mx-auto mt-3">
-                                <li class="nav-item mb-4">
+                                <li class="nav-item">
                                     <a class="nav-link same-text" href="#">Home</a>
                                 </li>
-                                <li class="nav-item pl-md-5 mb-4">
+                                <li class="nav-item pl-md-5">
                                     <a class="nav-link pl-md-4 same-text" target="_blank" href="https://ogsera.ogunstate.gov.ng/osf2022rfp">Downloads</a>
                                 </li>
-                                <li class="nav-item pl-md-5 mb-4">
+                                <li class="nav-item pl-md-5">
                                     <a class="nav-link pl-md-4 same-text" target="_blank" href="https://ogsera.ogunstate.gov.ng/alumni">Alumni</a>
                                 </li>
-                                <li class="nav-item pl-md-5 mb-4">
+                                <li class="nav-item pl-md-5">
                                     <a class="nav-link pl-md-4 same-text" target="_blank" href="/edu-analytics">Education Statistics</a>
                                 </li>
                             </ul>
@@ -117,7 +117,7 @@
                                 <div class="announe-box">
                                     <p class="screen px-2">BECE </p>
                                     <div class="inner mx-auto text-center mt-2 pt-2 py-1">
-                                        <p class="inner-text">2022/2023 BECE Registration is ongoing
+                                        <p class="inner-text">2023/2024 BECE RESULT is out
                                         </p>
                                         <a type="button" class="btn btn-outline-light d text-light mt-3 p-2 w-70 border-0" href="/login">
                                             Login to your Profile
@@ -149,9 +149,11 @@
                     <div class="row head">
                         <div class="col-md-9 impact px-3 " style="padding: 0; text-align: left;">
                             <h5 class="pt-2 g" style="font-size: 16px; line-height: 24px;">The six components informing <br class="d-none d-md-block d-lg-block">
-                                the direction of the revitilisation projects</h5>
+                                the direction of the revitalisation projects</h5>
+
                         </div>
                         <div class="col-md-3 p-0">
+
                             <img style="height: 64px; width: 100%;" class="img-fluid d-none d-md-block d-lg-block" src="assets/web_assets/img/diaper_img/img.png" alt="Side img ....">
                         </div>
                     </div>
@@ -283,7 +285,7 @@
                                         school in Ogun State today, on my phone, I can put up the details of that learner and view their previous performances, including their current performances.
                                     </p> <br>
                                     <p>
-                                        (Prince Dapo Abiodun, MFR) <br>
+                                        PRINCE DAPO ABIODUN <small>(CON)</small> <br>
                                         Executive Governor of Ogun State
                                     </p>
                                 </div>

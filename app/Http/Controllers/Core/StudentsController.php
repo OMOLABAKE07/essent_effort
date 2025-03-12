@@ -196,6 +196,8 @@ class StudentsController extends Controller
     {
         $ses_term = getActiveSessionTerm();
 
+        $messg = auth()->user()->fname . " " . auth()->user()->lname . " uploaded multiple students" . $ses_term;
+
         $inputFileType = 'Xls';                                 //  specify the filetype of the file to be read
         $reader = IOFactory::createReader($inputFileType);      //  read file type to make sure it corresponds to uploaded file type
         $reader->setReadDataOnly(true);                         //  read cell data only and ignore any cell formatting
@@ -295,6 +297,8 @@ class StudentsController extends Controller
                 //     $status_code = 202;
                 // }
             }
+            activity()->log($messg);
+
             return response()->json($response, $status_code);
         } else {
             return response([
@@ -491,8 +495,10 @@ class StudentsController extends Controller
         $profile_analytics->groupBy('st.id');
 
         return response()->json([
-            'status' => true, 'data' => $analytics->first(),
-            'profile' => $profile_analytics->get(), 'total_lin' => $total_lin->count()
+            'status' => true,
+            'data' => $analytics->first(),
+            'profile' => $profile_analytics->get(),
+            'total_lin' => $total_lin->count()
         ]);
     }
 
@@ -666,8 +672,8 @@ class StudentsController extends Controller
     public function purge_student_data(Request $request)
     {
         try {
-        	//code...
-        	DB::transaction(function () use ($request) {
+            //code...
+            DB::transaction(function () use ($request) {
                 $user = User::where('id', $request->user_id)->first();
                 $user->syncRoles([]);
                 Result::where('user_id', $request->user_id)->delete();
@@ -677,8 +683,8 @@ class StudentsController extends Controller
                 Attendance::whereIn('registration_id', array_column($reg->toArray(), 'id'))->delete();
                 CourseRegistration::whereIn('registration_id', array_column($reg->toArray(), 'id'))->delete();
                 $registration = Registration::where('user_id', $request->user_id)->first();
-                
-                if($registration) {
+
+                if ($registration) {
                     DB::table("result_comments")->where('registration_id', $registration->id)->delete();
                     $registration->delete();
                 }
@@ -690,8 +696,8 @@ class StudentsController extends Controller
 
             return response()->json(['status' => true, 'message' => "Student deleted Successfully"]);
         } catch (\Throwable $th) {
-        	//throw $th;
-        	return $th->getMessage();
+            //throw $th;
+            return $th->getMessage();
         }
     }
 
@@ -1688,7 +1694,7 @@ class StudentsController extends Controller
                 ->join('programmes as p', 'cp.programme_id', 'p.id')
                 ->select('c.name', 'cd.name as armname', 'class_schools.id as id', 'p.name as p_name')
                 ->where('class_schools.school_id', $sch_id)->where('c.status', 'active')->orderBy('cd.id');
-            if (request()->user()->teacher->school->school_category == 'public' || request()->user()->teacher->school->school_category == 'private') {
+            if ((request()->user()->teacher->school->school_category == 'uprivate' || request()->user()->teacher->school->school_category == 'aprivate' || request()->user()->teacher->school->school_category == 'public')) {
                 $data->whereIn('c.id', [1, 2, 3, 4, 5]);
             }
 
@@ -1710,9 +1716,10 @@ class StudentsController extends Controller
                 $session_term =  getActiveSessionTerm();
                 $registration = Registration::updateOrCreate([
                     'user_id' => $user->id,
+                    'session_term_id' => $session_term->id
+                ], [
                     'school_id' => $request->user()->teacher->school->id,
                     'class_school_id' => $request->class_school_id,
-                    'session_term_id' => $session_term->id
                 ]);
                 $update_student = Student::where('user_id', $user->id)->update([
                     'school_id' => $request->user()->teacher->school->id
@@ -1728,7 +1735,7 @@ class StudentsController extends Controller
             // });
             return response()->json(['message' => 'Added To Class Successfully'], 200);
         } catch (\Throwable $th) {
-            return response()->json(['message' => 'Error Adding Learner to the Class'], 400);
+            return response()->json(['message' => 'Error Adding Learner to the Class', 'message' => $th->getMessage()], 400);
         }
     }
 }

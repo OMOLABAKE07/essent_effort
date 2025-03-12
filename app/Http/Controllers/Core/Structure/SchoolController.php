@@ -60,6 +60,7 @@ use Illuminate\Support\Facades\Cache;
 use App\Models\SchoolAdmissionCategory;
 use App\Models\SchoolBuildings;
 use App\Models\SchoolInfastructure;
+use App\Models\SchoolOwner;
 use App\Models\SchoolProgrammeSubject;
 use App\Models\SchoolQuoter;
 use App\Models\SchoolResultPromotion;
@@ -84,6 +85,13 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\Protection;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 use Illuminate\Support\Facades\Response;
+use Spatie\Permission\Models\Role;
+use Intervention\Image\Facades\Image;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+
+
+
 
 class SchoolController extends Controller
 {
@@ -97,21 +105,23 @@ class SchoolController extends Controller
         return Inertia::render('Core/Structure/School/Index');
     }
 
-	public function analysis()
+    public function analysis()
     {
         return Inertia::render('Core/Structure/School/Analytics');
     }
 
-	public function getAnalysis (Request $request){
+    public function getAnalysis(Request $request)
+    {
 
-		$session_term = SessionTerm::where('session_id', $request->session_id)->first();
+        $session_term = SessionTerm::where('session_id', $request->session_id)->first();
 
-		if (empty($session_term)) {
-			return response()->json(['message' => 'Invalid Session Id' ],500);
-		}
-		$schoolTypeId = ($request->school_type == 'Primary Schools') ? '= 1' : ($request->school_type == 'Secondary Schools' ? '> 1' : '');
+        if (empty($session_term)) {
+            return response()->json(['message' => 'Invalid Session Id'], 500);
+        }
+        $schoolTypeId = ($request->school_type == 'Primary Schools') ? '= 1' : ($request->school_type == 'Secondary Schools' ? '> 1' : '');
 
-		$analysis = DB::select("SELECT s.id, s.school_name, s.school_code, sl.lganame,
+        $analysis = DB::select(
+            "SELECT s.id, s.school_name, s.school_code, sl.lganame,
 		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 1 THEN 1 ELSE 0 END) AS tot_kg1,
 		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 3 THEN 1 ELSE 0 END) AS tot_nur1,
 		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 4 THEN 1 ELSE 0 END) AS tot_nur2,
@@ -136,22 +146,24 @@ class SchoolController extends Controller
 		JOIN classes c ON cp.classes_id = c.id
 		WHERE  s.school_type_id {$schoolTypeId}  AND r.session_term_id = $session_term->id
 		GROUP BY s.id ORDER BY s.school_name"
-		);
+        );
 
 
-		return $analysis;
-	}
+        return $analysis;
+    }
 
-	public function generateanalysiscsv(Request $request){
+    public function generateanalysiscsv(Request $request)
+    {
 
-		$session_term = SessionTerm::where('session_id',$request->filters['session_id'])->first();
+        $session_term = SessionTerm::where('session_id', $request->filters['session_id'])->first();
 
-		if (empty($session_term)) {
-			return response()->json(['message' => 'Invalid Session Id' ],500);
-		}
-		$schoolTypeId = ( $request->filters['school_type'] == 'Primary Schools') ? '= 1' : ($request->filters['school_type'] == 'Secondary Schools' ? '> 1' : '');
+        if (empty($session_term)) {
+            return response()->json(['message' => 'Invalid Session Id'], 500);
+        }
+        $schoolTypeId = ($request->filters['school_type'] == 'Primary Schools') ? '= 1' : ($request->filters['school_type'] == 'Secondary Schools' ? '> 1' : '');
 
-		$analysis = DB::select("SELECT s.id, s.school_name, s.school_code, sl.lganame,
+        $analysis = DB::select(
+            "SELECT s.id, s.school_name, s.school_code, sl.lganame,
 		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 1 THEN 1 ELSE 0 END) AS tot_kg1,
 		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 3 THEN 1 ELSE 0 END) AS tot_nur1,
 		SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 4 THEN 1 ELSE 0 END) AS tot_nur2,
@@ -176,21 +188,21 @@ class SchoolController extends Controller
 		JOIN classes c ON cp.classes_id = c.id
 		WHERE  s.school_type_id {$schoolTypeId} AND r.session_term_id = $session_term->id
 		GROUP BY s.id ORDER BY s.school_name"
-		);
+        );
 
-		$csvData = $this->generateCSV($analysis);
+        $csvData = $this->generateCSV($analysis);
 
-            // Set the file name and headers
-            $filename = 'data.csv';
-            $headers = array(
-                'Content-Type' => 'text/csv',
-                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-            );
+        // Set the file name and headers
+        $filename = 'data.csv';
+        $headers = array(
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        );
 
-            // Generate the response with the file and headers
-            return Response::make($csvData, 200, $headers);
-	}
-	private function generateCSV($results)
+        // Generate the response with the file and headers
+        return Response::make($csvData, 200, $headers);
+    }
+    private function generateCSV($results)
     {
         $keys = [];
         foreach ($results[0] as $key => $value) {
@@ -204,7 +216,7 @@ class SchoolController extends Controller
         fputcsv($output, [
             'School Students Analysis'
         ]);
-        $head = ['School Name', 'School Code' , 'Local Government'];
+        $head = ['School Name', 'School Code', 'Local Government'];
         $header = array_merge($head, $keys);
         fputcsv($output, $header); // Replace with your column names
         // Write the data rows
@@ -407,7 +419,32 @@ class SchoolController extends Controller
     {
         $school = DB::table('schools')
             ->leftJoin('school_certificates as sc', 'sc.school_id', 'schools.id')
-            ->select('schools.*', 'sc.id as cert_id', 'schools.address as sch_addr', 'schools.id AS schid', 'school_types.type',  'users.*',  'state_lgas.lganame')
+            ->select(
+                'schools.*',
+                'sc.id as cert_id',
+                'schools.address as sch_addr',
+                'schools.id AS schid',
+                'school_types.type',
+                'users.*',
+                'state_lgas.lganame',
+                'sch_owner_info.lname as sch_owner_info_lname',
+                'sch_owner_info.mname as sch_owner_info_mname',
+                'sch_owner_info.fname as sch_owner_info_fname',
+                'sch_owner_info.email as sch_owner_info_email',
+                'sch_owner_info.phone as sch_owner_info_phone',
+                'sch_owner_info.sex as sch_owner_info_sex',
+                'sch_owner_info.image as sch_owner_info_image',
+                'sch_owner_info.userid as sch_owner_info_userid',
+
+                'school_head_info.lname as school_head_info_lname',
+                'school_head_info.mname as school_head_info_mname',
+                'school_head_info.fname as school_head_info_fname',
+                'school_head_info.email as school_head_info_email',
+                'school_head_info.phone as school_head_info_phone',
+                'school_head_info.sex as school_head_info_sex',
+                'school_head_info.image as school_head_info_image',
+                'school_head_info.userid as school_head_info_userid',
+            )
             ->join('school_types', 'schools.school_type_id', '=', 'school_types.id')
             ->join('school_admission_categories', 'schools.school_admission_category_id', '=', 'school_admission_categories.id')
             ->join('state_lgas', 'schools.state_lga_id', '=', 'state_lgas.id')
@@ -416,6 +453,19 @@ class SchoolController extends Controller
                     ->where('teachers.is_school_admin', '=', 'yes')->limit(1);
             })
             ->leftJoin('users', 'teachers.user_id', '=', 'users.id')
+            ->leftJoin('school_owners', function ($join) {
+                $join->on('school_owners.school_id', '=', 'schools.id');
+            })
+            ->leftJoin('users as sch_owner_info', function ($join) {
+                $join->on('school_owners.user_id', '=', 'sch_owner_info.id');
+            })
+            ->leftJoin('appointments', function ($join) {
+                $join->on('appointments.school_id', '=', 'schools.id')
+                    ->where('session_term_id', getActiveSessionTerm()->id);
+            })
+            ->leftJoin('users as school_head_info', function ($join) {
+                $join->on('appointments.user_id', '=', 'school_head_info.id');
+            })
             ->orderBy('school_name', 'asc');
 
         if ($request->user()->ministry_staff) {
@@ -988,24 +1038,34 @@ class SchoolController extends Controller
     {
         $analytics = School::select(DB::raw("COUNT(id) AS total_school,
                         SUM(school_category = 'public') AS total_public,
-                        SUM(school_category = 'private') AS total_private,
-                        SUM(school_category = 'private' AND school_abbreviation IS NOT NULL) AS total_active_private,
+                        SUM(school_category = 'aprivate') AS total_aprivate,
+                        SUM(school_category = 'uprivate') AS total_uprivate,
+                        SUM(school_category = 'aprivate' AND school_abbreviation IS NOT NULL) AS total_active_aprivate,
+                        SUM(school_category = 'uprivate' AND school_abbreviation IS NOT NULL) AS total_active_uprivate,
                         SUM(school_type_id = 1) AS total_primary,
                         SUM(school_type_id = 1 AND school_category = 'public') AS total_primary_public,
-                        SUM(school_type_id = 1 AND school_category = 'private') AS total_primary_private,
-                        SUM(school_type_id = 1 AND school_category = 'private' AND school_abbreviation IS NOT NULL) AS total_primary_private_active,
+                        SUM(school_type_id = 1 AND school_category = 'aprivate') AS total_primary_aprivate,
+                        SUM(school_type_id = 1 AND school_category = 'uprivate') AS total_primary_uprivate,
+                        SUM(school_type_id = 1 AND school_category = 'aprivate' AND school_abbreviation IS NOT NULL) AS total_primary_aprivate_active,
+                        SUM(school_type_id = 1 AND school_category = 'uprivate' AND school_abbreviation IS NOT NULL) AS total_primary_uprivate_active,
                         SUM(school_type_id = 2) AS total_junior,
                         SUM(school_type_id = 2 AND school_category = 'public') AS total_junior_public,
-                        SUM(school_type_id = 2 AND school_category = 'private') AS total_junior_private,
-                        SUM(school_type_id = 2 AND school_category = 'private' AND school_abbreviation IS NOT NULL) AS total_junior_private_active,
+                        SUM(school_type_id = 2 AND school_category = 'aprivate') AS total_junior_aprivate,
+                        SUM(school_type_id = 2 AND school_category = 'uprivate') AS total_junior_uprivate,
+                        SUM(school_type_id = 2 AND school_category = 'aprivate' AND school_abbreviation IS NOT NULL) AS total_junior_aprivate_active,
+                        SUM(school_type_id = 2 AND school_category = 'uprivate' AND school_abbreviation IS NOT NULL) AS total_junior_uprivate_active,
                         SUM(school_type_id = 3) AS total_senior,
                         SUM(school_type_id = 3 AND school_category = 'public') AS total_senior_public,
-                        SUM(school_type_id = 3 AND school_category = 'private') AS total_senior_private,
-                        SUM(school_type_id = 3 AND school_category = 'private' AND school_abbreviation IS NOT NULL) AS total_senior_private_active,
+                        SUM(school_type_id = 3 AND school_category = 'aprivate') AS total_senior_aprivate,
+                        SUM(school_type_id = 3 AND school_category = 'uprivate') AS total_senior_uprivate,
+                        SUM(school_type_id = 3 AND school_category = 'aprivate' AND school_abbreviation IS NOT NULL) AS total_senior_aprivate_active,
+                        SUM(school_type_id = 3 AND school_category = 'uprivate' AND school_abbreviation IS NOT NULL) AS total_senior_uprivate_active,
                         SUM(school_type_id = 4) AS total_combine,
                         SUM(school_type_id = 4 AND school_category = 'public') AS total_combine_public,
-                        SUM(school_type_id = 4 AND school_category = 'private') AS total_combine_private,
-                        SUM(school_type_id = 4 AND school_category = 'private' AND school_abbreviation IS NOT NULL) AS total_combine_private_active,
+                        SUM(school_type_id = 4 AND school_category = 'aprivate') AS total_combine_aprivate,
+                        SUM(school_type_id = 4 AND school_category = 'aprivate') AS total_combine_uprivate,
+                        SUM(school_type_id = 4 AND school_category = 'aprivate' AND school_abbreviation IS NOT NULL) AS total_combine_aprivate_active,
+                        SUM(school_type_id = 4 AND school_category = 'uprivate' AND school_abbreviation IS NOT NULL) AS total_combine_uprivate_active,
 
 
                         SUM(is_model = 'yes') AS total_model,
@@ -1041,6 +1101,27 @@ class SchoolController extends Controller
         return response()->json(['status' => true, 'data' => $data]);
     }
 
+    public function get_all_classes_for_school_type(Request $request)
+    {
+        $code = [];
+        if ($request->school_type_id == 1)
+            $code = ['PRY'];
+        if ($request->school_type_id == 2)
+            $code = ['J_SEC'];
+        if ($request->school_type_id == 3)
+            $code = ['S_SEC'];
+        if ($request->school_type_id == 4)
+            $code = ['J_SEC', 'S_SEC'];
+        if ($request->school_type_id == 5)
+            $code = ['J_SEC', 'S_SEC', 'TECH'];
+
+        $data =  ClassProgramme::join('classes as cl', 'cl.id', 'class_programmes.classes_id')
+            ->join('programmes as p', 'p.id', 'class_programmes.programme_id')
+            ->select('*', 'p.name as prog_name', 'cl.name as class_name', 'class_programmes.id as class_programme_id')
+            ->whereIn('school_type_code', $code)->orderBy('cl.id', 'asc')->get();
+
+        return $data;
+    }
     /**
      * Create School.
      *
@@ -1049,20 +1130,127 @@ class SchoolController extends Controller
      */
     public function create_school(Request $request)
     {
-        $request->validate([
-            'school_name' => 'required',
-            // 'school_email' => 'required',
-            // 'school_phone' => 'required',
-            'school_type_id' => 'required',
-            'school_admission_category_id' => 'required',
-            'state_lga_id' => 'required',
-            // 'status' => 'required',
-            'is_model' => 'required',
-        ]);
+        try {
+            return DB::transaction(function () use ($request) {
+                $rules = [
+                    'school_name' => 'required',
+                    'school_type_id' => 'required',
+                    'school_admission_category_id' => 'required',
+                    'state_lga_id' => 'required',
+                    'is_model' => 'required',
+                ];
 
-        $school = School::create($request->all());
-        return response()->json(['status' => true, 'data' => $school]);
+                if ($request->school_category == 'uprivate') {
+                    $rules['definedQuota'] = 'required';
+                }
+
+                if (in_array($request->school_category, ['aprivate', 'uprivate'])) {
+                    $rules = array_merge($rules, [
+                        'school_owner_email' => 'required|email|unique:users,email',
+                        'school_owner_phone' => 'required|unique:users,phone',
+                        'school_head_email' => 'required|email|unique:users,email',
+                        'school_head_phone' => 'required|unique:users,phone',
+                    ]);
+                }
+
+                $validated = $request->validate($rules);
+
+                $schoolData = $request->only([
+                    'school_name',
+                    'school_email',
+                    'school_phone',
+                    'address',
+                    'school_type_id',
+                    'school_admission_category_id',
+                    'state_lga_id',
+                    'status',
+                    'school_category',
+                    'is_model',
+                ]);
+
+                if ($request->school_category == 'uprivate') {
+                    $schoolData['school_defined_class_quota'] = json_encode($request->definedQuota);
+                }
+
+
+                $school = School::create($schoolData);
+
+                if ($request->school_category == 'aprivate' || $request->school_category == 'uprivate') {
+                    $school_owner = User::create([
+                        'image' => $this->uploadAvatar($request->school_owner_image, 'avatars/school_owners/'),
+                        'lname' => $request->school_owner_lname,
+                        'mname' => $request->school_owner_mname,
+                        'fname' => $request->school_owner_fname,
+                        'email' => $request->school_owner_email,
+                        'phone' => $request->school_owner_phone,
+                        'sex' => $request->school_owner_sex,
+                        'user_type_id' => 8,
+                    ]);
+
+                    SchoolOwner::create([
+                        'user_id' => $school_owner->id,
+                        'school_id' => $school->id,
+                    ]);
+
+                    $school_head = User::create([
+                        'image' => $this->uploadAvatar($request->school_head_image, 'avatars/school_heads/'),
+                        'lname' => $request->school_head_lname,
+                        'mname' => $request->school_head_mname,
+                        'fname' => $request->school_head_fname,
+                        'email' => $request->school_head_email,
+                        'phone' => $request->school_head_phone,
+                        'sex' => $request->school_head_sex,
+                    ]);
+
+                    $session_term_id = getActiveSessionTerm()->id;
+
+                    $appointment = Appointment::firstOrNew([
+                        'position_id' => 1,
+                        'school_id' => $school->id,
+                        'session_term_id' => $session_term_id,
+                        'user_id' => $school_head->id,
+                    ]);
+                    $appointment->display_name = $request->school_type_id == 1 ? 'School Head' : 'Principal';
+                    $appointment->user_id = $school_head->id;
+                    $appointment->status = 'active';
+                    $appointment->save();
+
+                    $roles = Role::where('name', 'principal')->first();
+                    $school_head->roles()->attach($roles);
+                }
+
+                return response()->json(['status' => true, 'data' => $school]);
+            });
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['status' => false, 'errors' => $e->errors()], 422);
+        } catch (\Throwable $th) {
+            return response()->json(['status' => false, 'error' => $th->getMessage()], 500);
+        }
     }
+
+
+    public function uploadAvatar($image, $path, $custum_resize = null)
+    {
+        $name =  uniqid();
+        $destination = storage_path('app/public/' . $path);
+        //  check if file storage path already exists. If No, create a new one
+        if (!File::isDirectory($destination)) {
+            File::makeDirectory($destination, 0777, true, true);
+        }
+
+        if ($custum_resize !== null) {
+            $thumbnailImage = Image::make($image)
+                ->resize(100, 100)
+                ->save($destination . $name . '.png');
+        }
+
+        $thumbnailImage = Image::make($image)
+            ->resize(150, 150)
+            ->save($destination . $name . '.png');
+
+        return  asset('storage/' . $path . $thumbnailImage->basename);
+    }
+
 
     public function create_abbreviation(Request $request)
     {
@@ -1123,207 +1311,417 @@ class SchoolController extends Controller
 
     public function downloadCsv(Request $request)
     {
-        $state_lga = StateLga::where('id', $request->input("form.state_lga_id"))->first()->lganame;
-        //  declare a new spreadsheet class
-        $spreadsheet = new Spreadsheet();
-        $security = $spreadsheet->getSecurity();
+        try {
+            $state_lga = StateLga::where('id', $request->input("form.state_lga_id"))->first()->lganame;
+            if ($request->input("form.school_category") == 'uprivate') {
+                $code = [];
+                if ($request->input("form.school_type_id") == 1)
+                    $code = ['PRY'];
+                if ($request->input("form.school_type_id") == 2)
+                    $code = ['J_SEC'];
+                if ($request->input("form.school_type_id") == 3)
+                    $code = ['S_SEC'];
+                if ($request->input("form.school_type_id") == 4)
+                    $code = ['J_SEC', 'S_SEC'];
+                if ($request->input("form.school_type_id") == 5)
+                    $code = ['J_SEC', 'S_SEC', 'TECH'];
 
-        $security->setLockWindows(true);
-        $security->setLockStructure(true);
-        $security->setWorkbookPassword("!24434#");
+                $data =  ClassProgramme::join('classes as cl', 'cl.id', 'class_programmes.classes_id')
+                    ->join('programmes as p', 'p.id', 'class_programmes.programme_id')
+                    ->select('*', 'p.name as prog_name', 'cl.name as class_name', 'class_programmes.id as class_programme_id')
+                    ->whereIn('school_type_code', $code)->orderBy('cl.id', 'asc')->get();
+            }
 
-        //  set workbook metadata
-        $spreadsheet->getProperties()
-            ->setCreator($state_lga . ' School Upload')
-            ->setLastModifiedBy($state_lga . " Admin")
-            ->setTitle("School List for " . $state_lga)
-            ->setSubject("school")
-            ->setManager("8ukkjkii")
-            ->setDescription("Generated Registered school for " . $state_lga)
-            ->setKeywords("office 2007 openxml '.$state_lga. ' Teachers List ")
-            ->setCategory("Uploadable School format ");
+            //  declare a new spreadsheet class
+            $spreadsheet = new Spreadsheet();
+            $security = $spreadsheet->getSecurity();
 
+            $security->setLockWindows(true);
+            $security->setLockStructure(true);
+            $security->setWorkbookPassword("!24434#");
 
-        //  get active sheet from the spreadsheet class
-        $sheet = $spreadsheet->getActiveSheet();
-
-        $sheet->protectCells('A1:E4', 'Dipo');     //  protect cell A1 to F7 with password to avoid editing
-        $sheet->getProtection()->setSheet(true);    //  prevent all other cells from being editable
-
-        $sheet->getStyle('B5:E14')->getProtection()->setLocked(Protection::PROTECTION_UNPROTECTED);    //  make cell B5 to F107 (100) editable
-        $sheet->getColumnDimension('F')->setVisible(false);    // Hide column L (this holds the values of School title, file type)
-        $sheet->getColumnDimension('G')->setVisible(false);    // Hide column M (this holds the values of School title and file type)
-        //  $data = ['male', 'female', 'other','male', 'female', 'other','male', 'female', 'other','male', 'female', 'other','male', ];
-        // $strings = implode(",",$data);
-        // loop to set validation on sex input in cells F8 to F107 and make sure it only contains male or female sex specifications
-        for ($cell = 5; $cell <= 14; $cell++) {
-            $validation = $sheet->getCell('D' . $cell)->getDataValidation();
-            $validation->setType(DataValidation::TYPE_LIST);
-            $validation->setErrorStyle(DataValidation::STYLE_STOP);
-            $validation->setAllowBlank(false);
-            $validation->setShowInputMessage(true);
-            $validation->setShowErrorMessage(true);
-            $validation->setShowDropDown(true);
-            $validation->setErrorTitle('Model type Input error');
-            $validation->setError('Value is not in list.');
-            $validation->setPromptTitle('Pick from list');
-            $validation->setPrompt('Please pick a value from the drop-down list.');
-            $validation->setFormula1('"yes, no"');
-        }
-
-        // Array containing different fomatting for cells
-        $styleArray = [
-            'font' => [
-                'bold' => true,
-            ]
-        ];
-        $sheet->getStyle('A2:E4')->applyFromArray($styleArray);
-
-        $sheet->mergeCells('A1:E1');
-
-        $sheet->getStyle('A1:E1')->getFont()->getColor()->setARGB(Color::COLOR_WHITE);
-        $sheet->getStyle('A1:E1')->getFill()->setFillType(Fill::FILL_SOLID);
-        $sheet->getStyle('A1:E1')->getFill()->getStartColor()->setARGB('FF0000');
-        $sheet->getStyle('A1:D4')->getAlignment()->setWrapText(true);
-
-        $sheet->getRowDimension('1')->setRowHeight(30);
-        //  set non editable data to merged cells starting from cell A1
-        $sheet->setCellValue('A1', 'This excel sheet can only accomodate 100 schools at a time. Download another worksheet to add more schools');
-        $sheet->mergeCells('A2:E2');
-        $sheet->setCellValue('A2', 'School Registration for ' . $state_lga);
-        $sheet->mergeCells('A3:E3');
-        $sheet->setCellValue('A3', '');
-        $sheet->setCellValue('A4', '#');
-        $sheet->getColumnDimension('A')->setWidth(4);
-
-        // auto generate serial numbers and fill into column A, starting from cell A8
-        $number = 0;
-        for ($cell = 5; $cell <= 14; $cell++) {
-            $sheet->setCellValue('A' . $cell, $number += 1);
-        }
+            //  set workbook metadata
+            $spreadsheet->getProperties()
+                ->setCreator($state_lga . ' School Upload')
+                ->setLastModifiedBy($state_lga . " Admin")
+                ->setTitle("School List for " . $state_lga)
+                ->setSubject("school")
+                ->setManager("8ukkjkii")
+                ->setDescription("Generated Registered school for " . $state_lga)
+                ->setKeywords("office 2007 openxml '.$state_lga. ' Teachers List ")
+                ->setCategory("Uploadable School format ");
 
 
-        $sheet->setCellValue('B4', 'School Name');
-        $sheet->getColumnDimension('B')->setWidth(13);
-        $sheet->setCellValue('C4', 'Email');
-        $sheet->getColumnDimension('C')->setWidth(20);
-        $sheet->setCellValue('D4', 'Model');
-        $sheet->getColumnDimension('D')->setWidth(20);
-        $sheet->setCellValue('E4', 'Address');
-        $sheet->getColumnDimension('E')->setWidth(50);
-        // $sheet->getRowDimension('E')->setRowHeight(20);
+            //  get active sheet from the spreadsheet class
+            $sheet = $spreadsheet->getActiveSheet();
 
-        $sheet->setCellValue('F1', $request->input("form.state_lga_id"));
-        $sheet->setCellValue('F2', $request->input("form.school_category"));
-        $sheet->setCellValue('F3', 'school');
-        $sheet->setCellValue('G1', $request->input("form.school_type_id"));
-        $sheet->setCellValue('G2', $request->input("form.school_admission_category_id"));
+            $sheet->getProtection()->setSheet(false);
+            $sheet->getProtection()->setPassword('SecurePassword');
+
+            // $sheet->getDefaultStyle()->getProtection()->setLocked(Protection::PROTECTION_UNPROTECTED);
+
+            // Dynamically get the last column and last row
+            $lastColumn = $sheet->getHighestColumn(); // Get the highest column
+            $lastRow = $sheet->getHighestRow(); // Get the highest row
 
 
-        $writer = new Xlsx($spreadsheet);
+            $sheet->getColumnDimension('F')->setVisible(false);
+            $sheet->getColumnDimension('G')->setVisible(false);
 
-        //     set header info
-        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-disposition: attachment; filename=hello world.xlsx');
-        header('Cache-Control: max-age=0');
+            for ($cell = 5; $cell <= 15; $cell++) {
+                $validation = $sheet->getCell('D' . $cell)->getDataValidation();
+                $validation->setType(DataValidation::TYPE_LIST);
+                $validation->setErrorStyle(DataValidation::STYLE_STOP);
+                $validation->setAllowBlank(false);
+                $validation->setShowInputMessage(true);
+                $validation->setShowErrorMessage(true);
+                $validation->setShowDropDown(true);
+                $validation->setErrorTitle('Model type Input error');
+                $validation->setError('Value is not in list.');
+                $validation->setPromptTitle('Pick from list');
+                $validation->setPrompt('Please pick a value from the drop-down list.');
+                $validation->setFormula1('"yes, no"');
+                // 
 
-        //  return spreadsheet to the client side for download
-        return $writer->save('php://output');
-    }
+                $validation = $sheet->getCell('N' . $cell)->getDataValidation();
+                $validation->setType(DataValidation::TYPE_LIST);
+                $validation->setErrorStyle(DataValidation::STYLE_STOP);
+                $validation->setAllowBlank(false);
+                $validation->setShowInputMessage(true);
+                $validation->setShowErrorMessage(true);
+                $validation->setShowDropDown(true);
+                $validation->setErrorTitle('Sex type Input error');
+                $validation->setError('Value is not in list.');
+                $validation->setPromptTitle('Pick from list');
+                $validation->setPrompt('Please pick a value from the drop-down list.');
+                $validation->setFormula1('"male, female"');
+
+                $validation = $sheet->getCell('T' . $cell)->getDataValidation();
+                $validation->setType(DataValidation::TYPE_LIST);
+                $validation->setErrorStyle(DataValidation::STYLE_STOP);
+                $validation->setAllowBlank(false);
+                $validation->setShowInputMessage(true);
+                $validation->setShowErrorMessage(true);
+                $validation->setShowDropDown(true);
+                $validation->setErrorTitle('Sex type Input error');
+                $validation->setError('Value is not in list.');
+                $validation->setPromptTitle('Pick from list');
+                $validation->setPrompt('Please pick a value from the drop-down list.');
+                $validation->setFormula1('"male, female"');
+            }
+
+            // Array containing different fomatting for cells
+            $styleArray = [
+                'font' => [
+                    'bold' => true,
+                ]
+            ];
+            $sheet->getStyle('A2:E4')->applyFromArray($styleArray);
+            $sheet->getStyle('A3:E4')->applyFromArray($styleArray);
+
+            $sheet->mergeCells('A1:E1');
+
+            $sheet->getStyle('A1:E1')->getFont()->getColor()->setARGB(Color::COLOR_WHITE);
+            $sheet->getStyle('A1:E1')->getFill()->setFillType(Fill::FILL_SOLID);
+            $sheet->getStyle('A1:E1')->getFill()->getStartColor()->setARGB('FF0000');
+            $sheet->getStyle('A1:D4')->getAlignment()->setWrapText(true);
+
+            $sheet->getRowDimension('1')->setRowHeight(30);
+            //  set non editable data to merged cells starting from cell A1
+            $sheet->setCellValue('A1', 'This excel sheet can only accomodate 100 schools at a time. Download another worksheet to add more schools');
+            $sheet->mergeCells('A2:E2');
+            $sheet->setCellValue('A2', 'School Registration for ' . $state_lga);
+            $sheet->mergeCells('A3:E3');
+            if ($request->input("form.school_category") == 'uprivate') {
+                $sheet->setCellValue('A3', 'Note : The Generated Class are meant for you to enter the number of students you want to upload for the school class');
+            } else {
+                $sheet->setCellValue('A3', '');
+            }
+            $row = $request->input("form.school_category") == 'uprivate' ? '5' : '4';
+
+            $sheet->setCellValue('A' . $row, '#');
+            $sheet->getColumnDimension('A')->setWidth(4);
+
+            $number = 0;
+            for ($cell = ($request->input("form.school_category") == 'uprivate' ? 6 : 5); $cell <= 14; $cell++) {
+                $sheet->setCellValue('A' . $cell, $number += 1);
+            }
+
+            $sheet->setCellValue('B' . $row, 'School Name');
+            $sheet->getColumnDimension('B')->setWidth(13);
+            $sheet->setCellValue('C' . $row, 'Email');
+            $sheet->getColumnDimension('C')->setWidth(20);
+            $sheet->setCellValue('D' . $row, 'Model');
+            $sheet->getColumnDimension('D')->setWidth(20);
+            $sheet->setCellValue('E' . $row, 'Address');
+            $sheet->getColumnDimension('E')->setWidth(50);
+            $sheet->setCellValue('H' . $row, 'Phone Number');
+            $sheet->getColumnDimension('H')->setWidth(50);
+
+            if ($request->input("form.school_category") == 'uprivate') {
+                $sheet->setCellValue('I' . $row, 'School Owner First Name');
+                $sheet->getColumnDimension('I')->setWidth(50);
+                $sheet->setCellValue('J' . $row, 'School Owner Last Name');
+                $sheet->getColumnDimension('J')->setWidth(50);
+                $sheet->setCellValue('K' . $row, 'School Owner Middle Name');
+                $sheet->getColumnDimension('K')->setWidth(50);
+                $sheet->setCellValue('L' . $row, 'School Owner Email');
+                $sheet->getColumnDimension('L')->setWidth(50);
+                $sheet->setCellValue('M' . $row, 'School Owner Phone');
+                $sheet->getColumnDimension('M')->setWidth(50);
+
+                $sheet->setCellValue('N' . $row, 'School Owner Sex');
+                $sheet->getColumnDimension('N')->setWidth(50);
+
+                $sheet->setCellValue('O' . $row, 'School Head First Name');
+                $sheet->getColumnDimension('O')->setWidth(50);
+                $sheet->setCellValue('P' . $row, 'School Head Last Name');
+                $sheet->getColumnDimension('P')->setWidth(50);
+                $sheet->setCellValue('Q' . $row, 'School Head Middle Name');
+                $sheet->getColumnDimension('Q')->setWidth(50);
+                $sheet->setCellValue('R' . $row, 'School Head Email');
+                $sheet->getColumnDimension('R')->setWidth(50);
+                $sheet->setCellValue('S' . $row, 'School Head Phone');
+                $sheet->getColumnDimension('S')->setWidth(50);
+                $sheet->setCellValue('T' . $row, 'School Head Sex');
+                $sheet->getColumnDimension('T')->setWidth(50);
+            }
 
 
-    public function uploadMultipleSchool(Request $request)
-    {
-        //  get the file type from the base64 encoded format and store in a variable
-        $pos  = strpos($request->input('fileData'), ';');
-        $type = explode(':', substr($request->input('fileData'), 0, $pos))[1];
 
-        $typeExt = explode('/', $type)[1];
-        $typeExt = explode('/', $type)[1];   //  get the file extension and store in variable
-        //  create array of supported file types
-        $allowedTypes = ['vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+            $sheet->getStyle('A1:A5')->getProtection()->setLocked(Protection::PROTECTION_PROTECTED);
 
-        //  check if the uploaded file extension corresponds to any. If No, return an error
-        if (!in_array($typeExt, $allowedTypes)) {
-            array_push($response, ['wrongFile' => 'file type not supported']);
-        }
+            // $sheet->getStyle('A5:Z100')->getProtection()->setLocked(Protection::PROTECTION_UNPROTECTED);
 
-        //  get the uploaded file from the base64 encoded format and store in variable
-        if (strpos($request->input('fileData'), ',') !== false) {
-            $data = explode(',', $request->input('fileData'))[1];
-        }
-        $data = base64_decode($data);                                  //   decode base64 encoded file and store in variable
-        $path = storage_path('app/public/multiple_schools_upload/files/');     //   define the file storage path to store the file
-        $filename = time() . '.xls';    //   define a default file name
+            if ($request->input("form.school_category") == 'uprivate') {
+                $startColumn = 21;
+                $row = 5;
+                $currentIndex = 0;
 
-        //  check if file storage path already exists. If No, create a new one
-        if (!File::isDirectory($path)) {
-            File::makeDirectory($path, 0777, true, true);
-        }
-        //  save file in file storage path
-        file_put_contents($path . $filename, $data);
+                if ($data->isEmpty()) {
+                    throw new \Exception("No data available for the specified criteria.");
+                }
 
-        $inputFileType = 'Xls';
-        $reader = IOFactory::createReader($inputFileType);
-        $reader->setReadDataOnly(true);
+                foreach ($data as $value) {
+                    $column = Coordinate::stringFromColumnIndex($startColumn + $currentIndex);
+                    $sheet->setCellValue($column . $row, $value->class_name);
+                    $sheet->getColumnDimension($column)->setAutoSize(true);
 
-        $spreadsheet = IOFactory::load('./storage/multiple_schools_upload/files/' . $filename);
-        //  get active sheed from the uploaded and read spreadsheet
-        $sheet = $spreadsheet->getActiveSheet();
-        $highestRow = $sheet->getHighestRow();
-        $state_lga = $sheet->getCell('F1')->getValue();
-        $school_category = $sheet->getCell('F2')->getValue();
-        $name = $sheet->getCell('F3')->getValue();
-        $school_type_id = $sheet->getCell('G1')->getValue();
-        $school_adm_cat_id = $sheet->getCell('G2')->getValue();
-        if ($state_lga != '' && $name == 'school' && $school_category != '' && $school_type_id != null && $school_adm_cat_id != null) {
-            $response = [];
-            $status_code = 0;
-            for ($row = 5; $row <= $highestRow; $row++) {
-                $schname = (string) $sheet->getCellByColumnAndRow(2, $row)->getValue();
-                $email = (string) $sheet->getCellByColumnAndRow(3, $row)->getValue();
-                $isModel = (string) $sheet->getCellByColumnAndRow(4, $row)->getValue();
-                $address = (string) $sheet->getCellByColumnAndRow(5, $row)->getValue();
-                $fulldetails = 'Email: ' . $email . ' already exist for ' . $schname;
-                // dd($staff_type);
-                $checkForDuplicate = School::where('school_email', $email)->count();
-                if ($checkForDuplicate > 0) {
-                    array_push($response, ['error' => $fulldetails]);
-                    $status_code = 202;
-                } else {
-                    if ($schname != '' &&  $email != '' && $isModel != '' && $address != '') {
-                        $school = School::create([
-                            'school_name' => $schname,
-                            'school_email' => $email,
-                            'school_category' => $school_category,
-                            'school_type_id' => $school_type_id,
-                            'school_admission_category_id' => $school_adm_cat_id,
-                            'state_lga_id' => $state_lga,
-                            'is_model' => $isModel,
-                            'address' => $address
+                    $validation = $sheet->getCell($column . $row)->getDataValidation();
+                    $validation->setType(DataValidation::TYPE_WHOLE)
+                        ->setAllowBlank(true)
+                        ->setShowDropDown(false)
+                        ->setErrorTitle('Invalid input')
+                        ->setError('Only numeric values are allowed')
+                        ->setFormula1(0);
 
-                        ]);
-                        if ($school) {
-                            array_push($response, ['school' => $school]);
-                            $status_code = 203;
-                        }
-                    } else {
-                        array_push($response, ['error' => 'Check uploaded excel file to make sure one of the school details is not left empty!']);
-                        $status_code = 204;
-                    }
+                    $currentIndex++;
                 }
             }
 
-            Storage::delete('app/public/multiple_schools_upload/files/' . $filename);
-            // dd($response);
-            return response()->json($response, $status_code);
-        } else {
-            Storage::delete('app/public/multiple_schools_upload/files/' . $filename);
-            return response([
-                'error' => 'Wrong file uploaded for school, please check  the data and try again'
-            ], 205);
+
+
+
+            $sheet->setCellValue('F1', $request->input("form.state_lga_id"));
+            $sheet->setCellValue('F2', $request->input("form.school_category"));
+            $sheet->setCellValue('F3', 'school');
+            $sheet->setCellValue('G1', $request->input("form.school_type_id"));
+            $sheet->setCellValue('G2', $request->input("form.school_admission_category_id"));
+
+
+            $writer = new Xlsx($spreadsheet);
+
+            //     set header info
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-disposition: attachment; filename=hello world.xlsx');
+            header('Cache-Control: max-age=0');
+
+            //  return spreadsheet to the client side for download
+            return $writer->save('php://output');
+        } catch (\Throwable $th) {
+            return $th->getMessage();
         }
     }
+
+    public function uploadMultipleSchool(Request $request)
+    {
+        try {
+            return DB::transaction(function () use ($request) {
+                $fileData = $request->input('fileData');
+
+                $pos = strpos($fileData, ',');
+                $data = base64_decode(substr($fileData, $pos + 1));
+                $path = storage_path('app/public/multiple_schools_upload/files/');
+                $filename = time() . '.xlsx';
+
+                if (!File::isDirectory($path)) {
+                    File::makeDirectory($path, 0777, true, true);
+                }
+
+                file_put_contents($path . $filename, $data);
+
+                $reader = IOFactory::createReaderForFile($path . $filename);
+                $spreadsheet = $reader->load($path . $filename);
+                $sheet = $spreadsheet->getActiveSheet();
+
+                $highestRow = $sheet->getHighestRow();
+                $highestColumn = $sheet->getHighestColumn();
+
+                $state_lga = $sheet->getCell('F1')->getValue();
+                $school_category = $sheet->getCell('F2')->getValue();
+                $name = $sheet->getCell('F3')->getValue();
+                $school_type_id = $sheet->getCell('G1')->getValue();
+                $school_adm_cat_id = $sheet->getCell('G2')->getValue();
+
+                $headers = [];
+                foreach (range(1, \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($highestColumn)) as $col) {
+                    $value = $sheet->getCellByColumnAndRow($col, 5)->getValue();
+                    if ($value) {
+                        $headers[$col] = strtolower(str_replace(' ', '_', trim($value)));
+                    }
+                }
+
+                $response = [];
+                $status_code = 0;
+                $startRow = ($sheet->getCell('F2')->getValue() === 'uprivate') ? 6 : 5;
+                $schoolsToInsert = [];
+
+
+                for ($row = $startRow; $row <= $highestRow; $row++) {
+                    $rowData = [];
+                    foreach ($headers as $col => $field) {
+                        $rowData[$field] = (string)$sheet->getCellByColumnAndRow($col, $row)->getValue();
+                    }
+
+                    if (empty($rowData['school_name']) || empty($rowData['email']) || empty($rowData['phone_number'])) {
+                        continue;
+                    }
+
+                    // dd($rowData);
+
+
+
+                    $checkForDuplicate = School::where('school_email', $rowData['email'])->count();
+                    if ($checkForDuplicate > 0) {
+                        $response[] = ['error' => "Email: {$rowData['email']} already exists for {$rowData['school_name']}."];
+                        continue;
+                    }
+
+                    $classData = [];
+                    if ($sheet->getCell('F2')->getValue() === 'uprivate') {
+                        $code = [];
+                        if ($school_type_id == 1) $code = ['PRY'];
+                        if ($school_type_id == 2) $code = ['J_SEC'];
+                        if ($school_type_id == 3) $code = ['S_SEC'];
+                        if ($school_type_id == 4) $code = ['J_SEC', 'S_SEC'];
+                        if ($school_type_id == 5) $code = ['J_SEC', 'S_SEC', 'TECH'];
+
+                        $classNames = ClassProgramme::join('classes as cl', 'cl.id', 'class_programmes.classes_id')
+                            ->join('programmes as p', 'p.id', 'class_programmes.programme_id')
+                            ->select('cl.name as class_name')
+                            ->whereIn('school_type_code', $code)
+                            ->orderBy('cl.id', 'asc')
+                            ->pluck('class_name');
+
+                        // dd($classNames, $headers);
+
+                        foreach ($headers as $col => $headerName) {
+                            $headerNameFormatted = str_replace('_', ' ', $headerName);
+
+                            $headerNameUpper = strtoupper(trim($headerNameFormatted));
+                            $classNamesFormatted = $classNames->map(function ($item) {
+                                return strtoupper(trim($item));
+                            });
+                            if ($classNamesFormatted->contains($headerNameUpper)) {
+                                $classData[$headerNameUpper] = (string)$sheet->getCellByColumnAndRow($col, $row)->getValue();
+                            }
+                        }
+                    }
+                    // dd($classData);
+
+                    $school = [
+                        'school_name' => $rowData['school_name'],
+                        'school_email' => $rowData['email'],
+                        'school_category' => $school_category,
+                        'school_type_id' => $school_type_id,
+                        'school_admission_category_id' => $school_adm_cat_id,
+                        'state_lga_id' => $state_lga,
+                        'is_model' => $rowData['model'] ?? null,
+                        'address' => $rowData['address'] ?? null,
+                        'school_phone' => $rowData['phone_number'],
+                        'school_defined_class_quota' => !empty($classData) ? json_encode($classData) : null,
+                    ];
+
+                    $school_owner = [
+                        'user_type_id' => 8,
+                        'email' => $rowData['school_owner_email'],
+                        'phone' => $rowData['school_owner_phone'],
+                        'lname' => $rowData['school_owner_last_name'],
+                        'fname' => $rowData['school_owner_first_name'],
+                        'mname' => $rowData['school_owner_middle_name'],
+                        'sex' => $rowData['school_owner_sex'],
+
+                    ];
+                    $school_head = [
+                        'user_type_id' => 3,
+                        'email' => $rowData['school_head_email'],
+                        'phone' => $rowData['school_head_phone'],
+                        'lname' => $rowData['school_head_first_name'],
+                        'fname' => $rowData['school_head_last_name'],
+                        'mname' => $rowData['school_head_middle_name'],
+                        'sex' => $rowData['school_head_sex'],
+                    ];
+
+                    $schoolsToInsert[] = $school;
+                }
+                // dd($schoolsToInsert);
+
+                if (count($schoolsToInsert) > 0) {
+                    foreach ($schoolsToInsert as  $value) {
+                        $school = School::create($value);
+
+                        $inserted_sch_owner = User::create($school_owner);
+                        SchoolOwner::create([
+                            'user_id' => $inserted_sch_owner->id,
+                            'school_id' => $school->id,
+                        ]);
+                        $inserted_sch_head = User::create($school_head);
+
+
+                        $session_term_id = getActiveSessionTerm()->id;
+                        $appointment = Appointment::firstOrNew([
+                            'position_id' => 1,
+                            'school_id' => $school->id,
+                            'session_term_id' => $session_term_id,
+                            'user_id' => $inserted_sch_head->id,
+                        ]);
+
+                        $appointment->display_name = $request->school_type_id == 1 ? 'School Head' : 'Principal';
+                        $appointment->user_id = $inserted_sch_head->id;
+                        $appointment->status = 'active';
+                        $appointment->save();
+
+                        $roles = Role::where('name', 'principal')->first();
+                        $inserted_sch_head->roles()->attach($roles);
+                    }
+
+
+                    $response[] = ['success' => count($schoolsToInsert) . ' schools have been uploaded successfully.'];
+                    $status_code = 201;
+                } else {
+                    $response[] = ['error' => 'No valid schools to upload.'];
+                    $status_code = 400;
+                }
+
+                Storage::delete($path . $filename);
+
+                return response()->json($response, $status_code);
+            });
+        } catch (\Throwable $th) {
+            return response(['error' => $th->getMessage()], 500);
+        }
+    }
+
 
 
 
@@ -1351,7 +1749,8 @@ class SchoolController extends Controller
                 'longitude' => $request->longitude,
                 'latitude' => $request->latitude,
                 'wards' => $request->wards,
-                'school_location' => $request->school_location
+                'school_location' => $request->school_location,
+                'school_defined_class_quota' => json_encode($request->definedQuota)
             ]);
         return response()->json(['status' => true, 'data' => $res]);
     }
@@ -1696,112 +2095,155 @@ class SchoolController extends Controller
 
     public function export_to_excel(Request $request)
     {
-        $spreadsheet = new Spreadsheet();
+        try {
 
-        $schools = School::query();
 
-        if ($request->user()->ministry_staff) {
+            $spreadsheet = new Spreadsheet();
 
-            switch ($request->user()->ministry_staff->ministry_staff_category) {
-                case 'subeb':
-                    $schools->where('schools.school_type_id',  1);
-                    break;
-                case 'tescom':
-                    $schools->where('schools.school_type_id', '>', 1);
-                    break;
 
-                default:
-                    # code...
-                    break;
-            }
-        }
+            $schools = School::with(['schoolOwner', 'schoolHead', 'schoolAdmin']);
 
-        if ($request->has('filters')) {
-            if (!is_null($request->input('filters.lga'))) {
-                $schools->where('state_lga_id', $request->input('filters.lga'));
+
+            if ($request->user()->ministry_staff) {
+                switch ($request->user()->ministry_staff->ministry_staff_category) {
+                    case 'subeb':
+                        $schools->where('schools.school_type_id', 1);
+                        break;
+                    case 'tescom':
+                        $schools->where('schools.school_type_id', '>', 1);
+                        break;
+                }
             }
 
-            if (!is_null($request->input('filters.school_category'))) {
-                $schools->where('school_category', $request->input('filters.school_category'));
+            if ($request->has('filters')) {
+                $filters = $request->input('filters');
+                if (!is_null($filters['lga'] ?? null)) {
+                    $schools->where('state_lga_id', $filters['lga']);
+                }
+                if (!is_null($filters['school_category'] ?? null)) {
+                    $schools->where('school_category', $filters['school_category']);
+                }
+                if (!is_null($filters['school_type'] ?? null)) {
+                    $schools->where('school_type_id', $filters['school_type']);
+                }
+                if (!is_null($filters['search'] ?? null)) {
+                    $schools->where('school_name', $filters['search'])->orWhere('school_email', $filters['search'])
+                        ->orWhere('school_code', $filters['search']);
+                }
             }
 
-            if (!is_null($request->input('filters.school_type'))) {
-                $schools->where('school_type_id', $request->input('filters.school_type'));
+            if ($request->input("filters.sch_choice")) {
+                $schools->where('is_model', 'yes');
             }
+
+
+
+            $schools_data = $schools->get()->toArray();
+
+
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->getProtection()->setSheet(true);
+            $spreadsheet->getSecurity()->setLockWindows(true)->setLockStructure(true)
+                ->setWorkbookPassword("!OpenToMe2#");
+
+            $columns = [
+                'A' => 6,
+                'B' => 10,
+                'C' => 35,
+                'D' => 25,
+                'E' => 10,
+                'F' => 15,
+                'G' => 20,
+                'H' => 10,
+                'I' => 20,
+                'J' => 30,
+                'K' => 30,
+                'L' => 30,
+                'M' => 30,
+                'N' => 30
+            ];
+            foreach ($columns as $column => $width) {
+                $sheet->getColumnDimension($column)->setWidth($width);
+            }
+
+            $sheet->getStyle('A1:N1')->applyFromArray(['font' => ['bold' => true]]);
+
+            $headers = [
+                'A1' => '#',
+                'B1' => 'School Code',
+                'C1' => 'School Name',
+                'D1' => 'Type',
+                'E1' => 'Category',
+                'F1' => 'Adm. Category',
+                'G1' => 'Email',
+                'H1' => 'Phone',
+                'I1' => 'Address',
+                'J1' => 'LGA',
+                'K1' => 'Link',
+                'L1' => 'School Owner Information',
+                'M1' => 'School Head Information',
+                'N1' => 'School Admin Information',
+            ];
+            foreach ($headers as $cell => $header) {
+                $sheet->setCellValue($cell, strtoupper($header));
+            }
+            // dd($schools_data[0]['school_admin']);
+
+            foreach ($schools_data as $key => $value) {
+                $row = $key + 2;
+                $sheet->setCellValue("A{$row}", $key + 1);
+                $sheet->setCellValue("B{$row}", $value['school_code']);
+                $sheet->setCellValue("C{$row}", $value['school_name']);
+                $sheet->setCellValue("D{$row}", $value['school_type']['type'] ?? '');
+                $sheet->setCellValue("E{$row}", $value['school_category']);
+                $sheet->setCellValue("F{$row}", $value['school_admission_category']['school_category'] ?? '');
+                $sheet->setCellValue("G{$row}", $value['school_email']);
+                $sheet->setCellValue("H{$row}", $value['school_phone']);
+                $sheet->setCellValue("I{$row}", $value['address']);
+                $sheet->setCellValue("J{$row}", $value['lga']['lganame'] ?? '');
+                $sheet->setCellValue("K{$row}", $value['school_category'] === 'private' ? $value['school_abbreviation'] . '.edutams.net' : '');
+
+                $schoolHeadInfo = isset($value['school_head'][0]) ?
+                    "Name: " . ($value['school_head'][0]['user']['fname'] ?? '') . " " . ($value['school_head'][0]['user']['lname'] ?? '') . "\n" .
+                    "Email: " . ($value['school_head'][0]['user']['email'] ?? '') . "\n" .
+                    "Position: " . ($value['school_head'][0]['display_name'] ?? '') : '';
+
+                $schoolOwnerInfo = isset($value['school_owner']['user']) ?
+                    "Name: " . ($value['school_owner']['user']['fname'] ?? '') . " " . ($value['school_owner']['user']['lname'] ?? '') . "\n" .
+                    "Email: " . ($value['school_owner']['user']['email'] ?? '') . "\n" .
+                    "Phone: " . ($value['school_owner']['user']['phone'] ?? '') : '';
+
+                $schoolAdminInfo = isset($value['school_admin']['user']) ?
+                    "Name: " . ($value['school_admin']['user']['fname'] ?? '') . " " . ($value['school_admin']['user']['lname'] ?? '') . "\n" .
+                    "Email: " . ($value['school_admin']['user']['email'] ?? '') . "\n" .
+                    "Phone: " . ($value['school_admin']['user']['phone'] ?? '') : '';
+
+
+                $sheet->setCellValue("L{$row}", $schoolOwnerInfo);
+                $sheet->setCellValue("M{$row}", $schoolHeadInfo);
+                $sheet->setCellValue("N{$row}", $schoolAdminInfo);
+                $sheet->getStyle("L{$row}")->getAlignment()->setWrapText(true);
+                $sheet->getStyle("M{$row}")->getAlignment()->setWrapText(true);
+                $sheet->getStyle("N{$row}")->getAlignment()->setWrapText(true);
+                $sheet->getStyle("A{$row}:K{$row}")
+                    ->getAlignment()
+                    ->setVertical(Alignment::VERTICAL_CENTER);
+            }
+
+            // Output the Excel file
+            $writer = new Xlsx($spreadsheet);
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-disposition: attachment; filename=School_Report.xlsx');
+            header('Cache-Control: max-age=0');
+            if (ob_get_contents()) ob_end_clean();
+
+            return $writer->save('php://output');
+        } catch (\Throwable $th) {
+            return $th->getMessage();
         }
-        if (request()->input("filters.sch_choice")) {
-            $schools->where('is_model', 'yes');
-        }
-
-        $schools_data = $schools->orderBy('school_code', 'asc')->get()->toArray();
-
-        // dd($schools_data->toArray());
-        $security = $spreadsheet->getSecurity();
-        $sheet = $spreadsheet->getActiveSheet();
-        $sheet->getProtection()->setSheet(true);
-
-        $security->setLockWindows(true);
-        $security->setLockStructure(true);
-        $security->setWorkbookPassword("!OpenToMe2#");
-
-        // Set column widths
-        $sheet->getColumnDimension('A')->setWidth(6);
-        $sheet->getColumnDimension('B')->setWidth(30);
-        $sheet->getColumnDimension('C')->setWidth(30);
-        $sheet->getColumnDimension('D')->setWidth(30);
-        $sheet->getColumnDimension('E')->setWidth(50);
-        $sheet->getColumnDimension('F')->setWidth(30);
-        $sheet->getColumnDimension('G')->setWidth(30);
-        $sheet->getColumnDimension('H')->setWidth(80);
-        $sheet->getColumnDimension('I')->setWidth(30);
-        $sheet->getColumnDimension('J')->setWidth(30);
-        $sheet->getColumnDimension('K')->setWidth(30);
-
-        $styleArray = [
-            'font' => [
-                'bold' => true,
-            ]
-        ];
-        $sheet->getStyle('A1:K1')->applyFromArray($styleArray);
-
-        // Set table header
-        $sheet->setCellValue('A1', strtoupper('#'));
-        $sheet->setCellValue('B1', strtoupper('School Code'));
-        $sheet->setCellValue('C1', strtoupper('School Name'));
-        $sheet->setCellValue('D1', strtoupper('School Type'));
-        $sheet->setCellValue('E1', strtoupper('School Category'));
-        $sheet->setCellValue('F1', strtoupper('School Adm. Category'));
-        $sheet->setCellValue('G1', strtoupper('School Email'));
-        $sheet->setCellValue('H1', strtoupper('School Phone'));
-        $sheet->setCellValue('I1', strtoupper('School Address'));
-        $sheet->setCellValue('J1', strtoupper('LGA'));
-        $sheet->setCellValue('K1', strtoupper('Link'));
-
-        // Set table data
-        foreach ($schools_data as $key => $value) {
-
-            $sheet->setCellValue('A' . ($key + 2), ($key + 1));
-            $sheet->setCellValue('B' . ($key + 2), $value['school_code']);
-            $sheet->setCellValue('C' . ($key + 2), $value['school_name']);
-            $sheet->setCellValue('D' . ($key + 2), $value['school_type']['type'] ?? '');
-            $sheet->setCellValue('E' . ($key + 2), $value['school_category']);
-            $sheet->setCellValue('F' . ($key + 2), $value['school_admission_category']['school_category'] ?? '');
-            $sheet->setCellValue('G' . ($key + 2), $value['school_email']);
-            $sheet->setCellValue('H' . ($key + 2), $value['school_phone']);
-            $sheet->setCellValue('I' . ($key + 2), $value['address']);
-            $sheet->setCellValue('J' . ($key + 2), $value['lga']['lganame']);
-            $sheet->setCellValue('K' . ($key + 2), ($value['school_category'] == 'private') ? $value['school_abbreviation'] . '.edutams.net' : "");
-        }
-
-        $writer = new Xlsx($spreadsheet);
-
-        // set header info
-        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-disposition: attachment; filename=Transaction_report.xlsx');
-        header('Cache-Control: max-age=0');
-
-        return $writer->save('php://output');
     }
+
+
 
     public function create_certificate($code = null)
     {

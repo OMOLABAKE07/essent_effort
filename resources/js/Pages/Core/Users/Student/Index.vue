@@ -311,7 +311,8 @@
                             $page.props.auth.user.user_type_id == 1 &&
                             $page.props.auth.user.ministry_staff.staff_type !=
                               'zonal' &&
-                            $page.props.auth.user.user_type_id == 1
+                            $page.props.auth.user.user_type_id == 1 &&
+                            has_permission('core.users.students.create.multiple')
                           "
                         >
                           <!-- && has_permission('core.users.students.create') -->
@@ -437,7 +438,8 @@
                       >
                         <option value="">--Choose--</option>
                         <option value="public">Public</option>
-                        <option value="private">Private</option>
+                        <option value="aprivate">A.Private</option>
+                        <option value="uprivate">U.Private</option>
                       </select>
                     </div>
                   </div>

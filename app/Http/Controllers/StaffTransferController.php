@@ -226,6 +226,9 @@ class StaffTransferController extends Controller
 
             $trasfer_list->where('sessions.id', '=', $request->input('filters.session_id'));
         }
+        if (!is_null($request->input('filters.user_type'))) {
+            $trasfer_list->where('tch.type', $request->input('filters.user_type'));
+        }
 
         if ($request->has('filters.school_category') && !empty($request->input('filters.school_category'))) {
             $trasfer_list->where('new_school.school_category', '=', $request->input('filters.school_category'))->orWhere('new_school.school_category', '=', $request->input('filters.school_category'));
@@ -315,6 +318,9 @@ class StaffTransferController extends Controller
         if (!is_null($request->input('filters.session_id'))) {
 
             $trasfer_list->where('sessions.id', '=', $request->input('filters.session_id'));
+        }
+        if (!is_null($request->input('filters.user_type'))) {
+            $trasfer_list->where('tch.type', $request->input('filters.user_type'));
         }
 
         if ($request->has('filters.school_category') && !empty($request->input('filters.school_category'))) {
@@ -407,6 +413,10 @@ class StaffTransferController extends Controller
 
             $trasfer_list->where('sessions.id', '=', $request->input('filters.session_id'));
         }
+        if (!is_null($request->input('filters.user_type'))) {
+            $trasfer_list->where('tch.type', $request->input('filters.user_type'));
+        }
+
 
         if ($request->has('filters.school_category') && !empty($request->input('filters.school_category'))) {
             $trasfer_list->where('new_school.school_category', '=', $request->input('filters.school_category'))->orWhere('new_school.school_category', '=', $request->input('filters.school_category'));
@@ -592,7 +602,22 @@ class StaffTransferController extends Controller
             ->where(['user_id' => $user, 'status' => 'approved'])
             ->whereNotNull('staff_transfer_batch_id')->first()->toArray();
 
-        $pdf = PDF::chunkLoadView('<html-separator/>', 'commission', $staff_transfer);
+        $pdf = PDF::chunkLoadView('<html-separator/>', 'teaching_staff_posting_letter', $staff_transfer);
+        return $pdf->stream('document.pdf');
+    }
+
+	public function printNonTeachingPostingLetter()
+    {
+        $user = Auth::user()->id;
+
+        $staff_transfer = StaffTransfer::whereHas('session', function ($q) {
+            $q->where('status', 'active');
+        })
+        ->with('old_school', 'new_school', 'transfer_batch', 'user', 'teacher')
+            ->where(['user_id' => $user, 'status' => 'approved'])
+            ->whereNotNull('staff_transfer_batch_id')->first()->toArray();
+
+        $pdf = PDF::chunkLoadView('<html-separator/>', 'non_teaching_staff_posting_letter', $staff_transfer);
         return $pdf->stream('document.pdf');
     }
 }

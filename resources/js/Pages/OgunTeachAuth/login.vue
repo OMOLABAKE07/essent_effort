@@ -175,14 +175,14 @@
                       Keep me logged in
                     </b-form-checkbox>
                     <div class="divider" />
-                    <!-- <h6 class="mb-0">
+                    <h6 class="mb-0" v-if="batchSatus && batchSatus.status == 'active' && batchSatus.is_current == 'yes'">
                       No account?
                       <inertia-link
                         class="text-primary"
                         :href="route('ogun_teach.index')"
                         >Create New Account</inertia-link
                       >
-                    </h6> -->
+                    </h6>
                   </div>
                   <div class="modal-footer clearfix">
                     <div class="float-left">
@@ -335,6 +335,7 @@ export default {
       searchLoading: false,
       form_status: false,
       details: {},
+      batchSatus:""
     };
   },
   methods: {
@@ -342,6 +343,20 @@ export default {
       this.loading = true;
       await this.$inertia.post(route("login"), this.form);
       this.loading = false;
+    },
+
+    getBatcheStatus() {
+      axios
+        .get(this.route("ogun_teach.get-batch-status"))
+        .then((res) => {
+          this.batchSatus = res.data
+          console.log(this.batchSatus);
+
+        })
+        .catch((err) => {
+          toastr.error("Unable to fetch status, try again later");
+        })
+        .finally();
     },
 
     getStudent(leaners_id) {
@@ -386,6 +401,9 @@ export default {
       await this.$inertia.post(route("register_agent"), this.form);
       this.loading = false;
     },
+  },
+  mounted() {
+    this.getBatcheStatus()
   },
 };
 </script>
