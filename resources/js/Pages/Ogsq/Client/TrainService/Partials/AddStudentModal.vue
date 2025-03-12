@@ -1,105 +1,536 @@
 <template>
-	<div class="main-card card">
-		<div class="card-header">
-			<h5 class="card-title mb-0">Add New Session</h5>
-		</div>
-		<div class="card-body">
-			<form @submit.prevent="addSession" enctype="multipart/form-data">
-				<label for="formGroupExampleInput" class="form-label">Input Programme Name</label>
-				<div class="input-group mb-3">
-					<span class="input-group-text" id="inputGroup-sizing-default">Programme Name</span>
-					<input type="text" class="form-control" aria-label="Sizing example input"
-						aria-describedby="inputGroup-sizing-default" v-model="form.programmeName">
-				</div>
-				<div v-for="(level, index) in levels" :key="index">
-					<label for="formGroupExampleInput" class="form-label">Input Level {{ index + 1 }} Name</label>
-					<div class="input-group mb-3" :class="{ 'delete-enabled': index > 0 }">
-						<span class="input-group-text" id="inputGroup-sizing-default">Level {{ index + 1 }} Name</span>
-						<input type="text" class="form-control" aria-label="Sizing example input"
-							aria-describedby="inputGroup-sizing-default" v-model="levels[index]">
-						<button v-if="index > 0" type="button" class="btn btn-danger" @click="removeLevel(index)">
-							<i class="fa fa-trash"></i>
-						</button>
-					</div>
-				</div>
-				<div class="text-right">
-					<button type="button" class="btn btn-primary" @click="addLevel">Add More</button>
-					<button type="submit" class="btn btn-success"
-						style="background-color: #118e134 !important; border: none;">
-						Submit
-					</button>
-				</div>
-			</form>
-		</div>
-	</div>
+  <div class="main-card card">
+    <vue-element-loading
+      :active="loading"
+      spinner="line-scale"
+      color="var(--primary)"
+    />
+    <form enctype="multipart/form-data">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-12 mb-2">
+            <div class="form-group mb-3">
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">Skill Area</span>
+                </div>
+                <select
+                  class="form-control"
+                  v-model="form.skill_area"
+                  :disabled="selectedSkillAreaFiltered.length === 0"
+                  @change="getSkillAreaQualification(form.skill_area)"
+                >
+                  <option value="" disabled>Select Certification</option>
+                  <option
+                    v-for="cert in selectedSkillAreaFiltered"
+                    :key="cert.sector_id"
+                    :value="cert.sector_id"
+                  >
+                    {{ cert.skill_area_sector?.sector_name }}
+                  </option>
+                </select>
+              </div>
+              <small class="text-danger" v-if="errors?.skill_area">
+                {{ errors.skill_area }}
+              </small>
+            </div>
+          </div>
+          <div class="col-md-12 mb-2" v-if="form.skill_area">
+            <div class="form-group mb-3">
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">Skill Qualification</span>
+                </div>
+                <select class="form-control" v-model="form.skill_qualification">
+                  <option value="" disabled>Select Qualification</option>
+                  <option
+                    v-for="cert in skill_qualifications"
+                    :key="cert.id"
+                    :value="cert.id"
+                  >
+                    {{ cert.qualification_name }}
+                  </option>
+                </select>
+              </div>
+              <small class="text-danger" v-if="errors?.skill_qualification">
+                {{ errors.skill_qualification }}
+              </small>
+            </div>
+          </div>
+          <div class="col-md-12 mb-2">
+            <div class="row">
+              <div class="col-6">
+                <p class="font-weight-bold">Are you an existing student?</p>
+              </div>
+              <div class="col-6 mb-3 d-flex align-items-center gap-3">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="student_type"
+                    id="yes"
+                    value="yes"
+                    v-model="form.student_type"
+                    @change="clearDetail()"
+                  />
+                  <label class="form-check-label" for="yes">Yes</label>
+                </div>
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="student_type"
+                    id="no"
+                    value="no"
+                    v-model="form.student_type"
+                    @change="clearDetail()"
+                  />
+                  <label class="form-check-label" for="no">No</label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-12 mb-2" v-if="form.student_type == 'no'">
+            <div class="row">
+              <div class="col-md-4 mb-2">
+                <div class="form-group mb-3">
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Student First Name"
+                    v-model="form.fname"
+                  />
+                  <small class="text-danger" v-if="errors?.fname">
+                    {{ errors.fname }}
+                  </small>
+                </div>
+              </div>
+              <div class="col-md-4 mb-2">
+                <div class="form-group mb-3">
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Student Last Name"
+                    v-model="form.lname"
+                  />
+                  <small class="text-danger" v-if="errors?.lname">
+                    {{ errors.lname }}
+                  </small>
+                </div>
+              </div>
+              <div class="col-md-4 mb-2">
+                <div class="form-group mb-3">
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Student Middle Name"
+                    v-model="form.mname"
+                  />
+                  <small class="text-danger" v-if="errors?.mname">
+                    {{ errors.mname }}
+                  </small>
+                </div>
+              </div>
+              <div class="col-md-12 mb-2">
+                <div class="form-group mb-3">
+                  <input
+                    type="email"
+                    class="form-control"
+                    placeholder="Student email addres"
+                    v-model="form.email"
+                  />
+                  <small class="text-danger" v-if="errors?.email">
+                    {{ errors.email }}
+                  </small>
+                </div>
+              </div>
+              <div class="col-md-6 mb-2">
+                <select class="form-control" v-model="form.gender">
+                  <option value="" disabled>Gender</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+                <small class="text-danger" v-if="errors?.gender">
+                  {{ errors.gender }}
+                </small>
+              </div>
+              <div class="col-md-6 position-relative mb-2">
+                <input type="date" class="form-control" v-model="form.dob" />
+                <i class="fa fa-calendar-alt calendar-icon"></i>
+                <small class="text-danger" v-if="errors?.email">
+                  {{ errors.email }}
+                </small>
+              </div>
+              <div
+                class="col-md-12 mb-2"
+                v-if="Object.keys(detail2).length > 0"
+              >
+                <div class="alert alert-info p-2">
+                  <p>{{ message2 }}, Verify and Re-submit again</p>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-striped table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Fullname</th>
+                        <th>Email</th>
+                        <th>Gender</th>
+                        <th>D.O.B</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>
+                          {{
+                            detail2.fname +
+                            " " +
+                            detail2.lname +
+                            " " +
+                            detail2.lname
+                          }}
+                        </td>
+                        <td>{{ detail2.email }}</td>
+                        <td>{{ detail2.sex }}</td>
+                        <td>{{ detail2.dob }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-12 mb-2" v-if="form.student_type == 'yes'">
+            <div class="row">
+              <div class="col-md-12 mb-2">
+                <div class="form-group mb-3">
+                  <div class="input-group">
+                    <input
+                      type="text"
+                      class="form-control"
+                      placeholder="Enter Registration Number"
+                      v-model="form.reg_no"
+                    />
+
+                    <div class="input-group-append">
+                      <button
+                        class="btn btn-primary"
+                        type="button"
+                        @click="handleSearch"
+                      >
+                        Search
+                      </button>
+                    </div>
+                  </div>
+                  <small class="text-danger" v-if="errors?.registration_number">
+                    {{ errors.registration_number[0] }}
+                  </small>
+                  <small class="text-danger" v-if="msg != ''">
+                    {{ msg }}
+                  </small>
+                </div>
+              </div>
+              <div class="col-md-12" v-if="Object.keys(detail).length > 0">
+                <div class="table-responsive">
+                  <table class="table table-striped table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Fullname</th>
+                        <th>Email</th>
+                        <th>Gender</th>
+                        <th>D.O.B</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <td>
+                        {{
+                          detail?.user?.fname +
+                          " " +
+                          detail?.user?.lname +
+                          " " +
+                          detail?.user?.lname
+                        }}
+                      </td>
+                      <td>{{ detail?.user?.email }}</td>
+                      <td>{{ detail?.user?.sex }}</td>
+                      <td>{{ detail?.user?.dob }}</td>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Submit Button -->
+        <div class="text-right" v-if="!is_exist">
+          <button
+            type="button"
+            class="btn btn-sm btn-success"
+            style="background-color: #118e34 !important; border: none"
+            :disabled="!is_submitted"
+            @click.prevent="submit(false)"
+          >
+            Submit
+          </button>
+        </div>
+        <div class="text-right" v-else>
+          <button
+            type="button"
+            class="btn btn-sm btn-success"
+            style="background-color: #118e34 !important; border: none"
+            :disabled="!is_submitted"
+            @click.prevent="submit(true)"
+          >
+            {{
+              form.reg_no && form.student_type == "yes"
+                ? "Create New Skill"
+                : form.student_type == "no" && is_exist
+                ? "Re Submit"
+                : "Submit"
+            }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
 </template>
 
 <script>
 import VueElementLoading from "vue-element-loading";
 
 export default {
-	name: "AddStudentModal",
-	components: {
-		VueElementLoading,
-	},
-	props: {},
-	data() {
-		return {
-			loading: false,
-			form: {
-				programmeName: "",
-			},
-			levels: ["",],
-		};
-	},
-	methods: {
-		addSession() {
-			// Validate form
-			if (!this.form.programmeName || this.levels.includes("")) {
-				this.$bvToast.toast("Please fill in all fields", {
-					title: "Validation Error",
-					variant: "danger",
-					solid: true,
-				});
-				return;
-			}
+  name: "AddStudentModal",
+  components: {
+    VueElementLoading,
+  },
+  props: {
+    selectedSkillAreaFiltered: {
+      type: Array,
+      required: true,
+      default: () => [],
+    },
+  },
+  data() {
+    return {
+      loading: false,
+      form: {
+        student_type: "yes",
+      },
+      errors: {},
+      detail: {},
+      msg: "",
+      is_submitted: false,
+      detail2: {},
+      is_exist: false,
+      message2: "",
+      skill_qualifications: [],
+    };
+  },
+  methods: {
+    handleSearch() {
+      axios
+        .post("/ogsq/training_center/client/check_existing_student", {
+          registration_number: this.form.reg_no,
+        })
+        .then((res) => {
+          this.detail = res.data.data;
+          this.is_submitted = true;
+          this.is_exist = true;
+        })
+        .catch((err) => {
+          if (err.response?.status == 422) {
+            this.errors = err.response?.data?.errors || {};
+            this.msg = "";
+          }
+          if (err.response?.status == 500) {
+            this.msg = err.response.data?.message || "An error occurred";
+            this.errors = {};
+          }
+        })
+        .finally(() => {});
+    },
+    submit(is_exist = false) {
+      this.errors = {};
 
-			this.loading = true;
+      let data = {
+        student_type: this.form.student_type,
+        fname: this.form.fname ?? this.detail?.user?.fname,
+        mname: this.form.mname ?? this.detail?.user?.mname,
+        lname: this.form.lname ?? this.detail?.user?.mname,
+        email: this.form.email ?? this.detail?.user?.email,
+        gender: this.form.gender ?? this.detail?.user?.sex,
+        skill_area: this.form.skill_area,
+        skill_qualification: this.form.skill_qualification,
+        dob: this.form.dob ?? this.detail?.user?.dob,
+        dob: this.form.dob ?? this.detail?.user?.dob,
+        reg_no: this.form.reg_no,
+      };
 
-			// Emit event with student data
-			this.$emit("student-added", {
-				programmeName: this.form.programmeName,
-				levels: this.levels.filter(level => level !== ""),
-			});
+      if (data.student_type === "yes") {
+        if (!data.reg_no) {
+          this.errors.reg_no = "Reg number cannot be empty";
+        }
+      } else {
+        if (!data.fname) {
+          this.errors.fname = "First Name cannot be empty";
+        }
+        if (!data.lname) {
+          this.errors.lname = "Last Name cannot be empty";
+        }
+        if (!data.mname) {
+          this.errors.mname = "Middle Name cannot be empty";
+        }
+        if (!data.email) {
+          this.errors.email = "Email cannot be empty";
+        }
+        if (!data.gender) {
+          this.errors.gender = "Gender is required";
+        }
+        if (!data.dob) {
+          this.errors.dob = "Date of Birth is required";
+        }
+        if (!data.skill_qualification) {
+          this.errors.skill_qualification = "Skill Qualification is required";
+        }
+      }
 
-			this.loading = false;
-		},
-		addLevel() {
-			this.levels.push("");
-		},
-		removeLevel(index) {
-			this.levels.splice(index, 1);
-		},
-	},
+      if (!data.skill_area) {
+        this.errors.skill_area = "Skill Area Reqiured";
+      }
+
+      if (Object.keys(this.errors).length > 0) {
+        return;
+      }
+
+      this.form.qualification = this.skill_qualifications.find(
+        (q) => q.id === data.skill_qualification
+      );
+
+      this.form = data;
+      if (is_exist == false) {
+        axios
+          .post(
+            "/ogsq/training_center/client/check_existing_student_with_mail",
+            {
+              email: this.form.email,
+            }
+          )
+          .then((res) => {
+            if (res.data.data) {
+              this.detail2 = res.data.data;
+              this.message2 = res.data.message;
+              this.is_exist = true;
+            } else {
+              this.detail2 = {};
+              this.message2 = "";
+              this.is_exist = false;
+              this.$emit("student-added", { ...this.form });
+
+              this.clearDetail();
+            }
+          })
+          .catch((err) => {})
+          .finally(() => {});
+      } else {
+        this.$emit("student-added", { ...this.form });
+
+        this.clearDetail();
+      }
+    },
+    clearDetail() {
+      this.detail = {};
+      this.msg = "";
+      this.errors = {};
+      this.form.lname = "";
+      this.form.mname = "";
+      this.form.email = "";
+      this.form.fname = "";
+      this.form.dob = "";
+      this.form.gender = "";
+      this.form.reg_no = "";
+      this.is_submitted = true;
+      if (this.form.student_type === "yes") {
+        this.is_submitted = false;
+      }
+    },
+    getSkillAreaQualification(skill_area_id) {
+      axios
+        .get(
+          this.route(
+            "ogsq.training_center.client.coordinator_organization_skill_area_qualification",
+            skill_area_id
+          )
+        )
+        .then((res) => {
+          //   return console.log(res.data, 938);
+
+          this.skill_qualifications = res.data.data;
+        })
+        .catch((err) => {
+          console.error(
+            "Error fetching qualifications:",
+            err.response?.data || err
+          );
+          toastr.error(
+            "Failed to load qualifications: " +
+              (err.response?.data?.message || "Unknown error")
+          );
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+  },
 };
 </script>
 
 <style scoped>
 .card-body {
-	padding: 20px;
+  padding: 20px;
 }
 
-.input-group.delete-enabled {
-	width: 100%;
+.certification-title {
+  color: red;
+  font-weight: 500;
+  font-size: 16px;
 }
 
-.input-group.delete-enabled .btn {
-	border-top-left-radius: 0;
-	border-bottom-left-radius: 0;
+/* Style the ICT & RELATED readonly input */
+.form-control[readonly] {
+  background-color: #f0f8ff;
+  border: 1px solid #d1d3e2;
+  color: #6c757d;
+  font-weight: 500;
 }
 
-.input-group.delete-enabled .form-control {
-	border-top-right-radius: 0;
-	border-bottom-right-radius: 0;
+/* Style form inputs */
+.form-control {
+  border: 1px solid #d1d3e2;
+  border-radius: 4px;
+  height: 40px;
+  font-size: 14px;
+}
+
+/* Calendar icon for DOB picker */
+.position-relative {
+  position: relative;
+}
+
+.calendar-icon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6c757d;
+  font-size: 16px;
+}
+
+/* Submit button */
+.btn-success {
+  background-color: #118e34 !important;
+  border: none;
+  padding: 8px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: uppercase;
 }
 </style>
