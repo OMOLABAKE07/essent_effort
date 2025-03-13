@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Ame;
 
 use App\Http\Controllers\Controller;
@@ -27,7 +28,7 @@ class AgencyForMassEducationController extends Controller
 		return Inertia::render('AgencyForMassEducation/Curriculum/Index');
 	}
 
-	public function center()
+	public function centerIndex()
 	{
 		return Inertia::render('AgencyForMassEducation/Center/Index');
 	}
@@ -318,6 +319,19 @@ class AgencyForMassEducationController extends Controller
 
 	public function getCenters()
 	{
+		$all_centers = AmeCenter::with('centerType')->get();
 
+		if ($all_centers->isEmpty()) {
+			return response()->json([
+				'status' => false,
+				'message' => 'No centers found'
+			], 404);
+		}
+
+		return response()->json([
+			'status' => true,
+			'data' => $all_centers,
+			'message' => 'All centers retrieved successfully'
+		]);
 	}
 }
