@@ -3217,6 +3217,42 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         });
     });
 
+	Route::prefix('ame')->name('ame.')->group(function () {
+		Route::get('/', [AgencyForMassEducationController::class, 'index'])->name('index');
+
+		Route::get('/programme', [AgencyForMassEducationController::class, 'programme'])->name('programme');
+		Route::get('/ame-programme', [AgencyForMassEducationController::class, 'ameProgramme'])->name('ame_programme');
+		Route::post('/save-ame-programme', [AgencyForMassEducationController::class, 'saveAmeProgramme'])->name('save_ame_programme');
+		Route::post('/update-ame-programme/{id}', [AgencyForMassEducationController::class, 'updateAmeProgramme'])->name('update_ame_programme');
+		Route::post('/delete-ame-programme/{id}', [AgencyForMassEducationController::class, 'deleteAmeProgramme'])->name('delete_ame_programme');
+		Route::get('/programme-analytics', [AgencyForMassEducationController::class, 'ameProgrammeAnalytics'])->name('programme_analytics');
+		Route::get('/curriculum', [AgencyForMassEducationController::class, 'curriculum'])->name('curriculum');
+		Route::get('/subjects', [AgencyForMassEducationController::class, 'getSubjects'])->name('ame.subjects');
+		Route::get('/get-programmes', [AgencyForMassEducationController::class, 'getProgrammes'])->name('get_programmes');
+		Route::get('/programmes', [AgencyForMassEducationController::class, 'ameProgrammes'])->name('programmes');
+		Route::get('/programme-subjects/{programmeId}', [AgencyForMassEducationController::class, 'getProgrammeSubjects'])->name('programme_subjects');
+		Route::post('/programme-subjects', [AgencyForMassEducationController::class, 'attachSubjectToProgramme'])->name('attach_subject');
+		Route::put('/programme-subjects/{id}', [AgencyForMassEducationController::class, 'updateProgrammeSubject'])->name('update_programme_subject');
+		Route::delete('/programme-subjects/{id}', [AgencyForMassEducationController::class, 'detachSubjectFromProgramme'])->name('detach_subject');
+		Route::get('/subjects', [AgencyForMassEducationController::class, 'getSubjects'])->name('subjects');
+		Route::post('/create-subjects', [AgencyForMassEducationController::class, 'createSubject'])->name('create_subject');
+		Route::put('/subjects/{id}', [AgencyForMassEducationController::class, 'updateSubject'])->name('update_subject');
+		Route::get('/center', [AgencyForMassEducationController::class, 'center'])->name('center');
+		Route::get('/centers/{id}', [AgencyForMassEducationController::class, 'getCenter'])->name('get_center');
+		Route::get('/curriculum-analytics', [AgencyForMassEducationController::class, 'curriculumAnalytics'])->name('curriculum_analytics');
+		Route::get('/programme_subjects/{programmeId}', [AgencyForMassEducationController::class, 'getProgrammeSubjects'])->name('programme_subjects');
+		Route::post('/attach_subject', [AgencyForMassEducationController::class, 'attachSubjectToProgramme'])->name('attach_subject');
+		Route::delete('/detach_subject/{id}', [AgencyForMassEducationController::class, 'detachSubject'])->name('detach_subject');
+
+
+		// Route::get('/profile', [AgencyForMassEducationController::class, 'profile'])->name('profile');
+		Route::prefix('/profile')->name('profile.')->group(function () {
+
+			Route::get('/student', [AgencyForMassEducationController::class, 'student'])->name('student');
+			Route::get('/facilitator', [AgencyForMassEducationController::class, 'facilitator'])->name('facilitator');
+
+		});
+	});
     Route::prefix('ame')->name('ame.')->group(function () {
         Route::get('/', [AgencyForMassEducationController::class, 'index'])->name('index');
         Route::get('/programme', [AgencyForMassEducationController::class, 'programme'])->name('programme');

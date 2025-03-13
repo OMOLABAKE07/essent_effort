@@ -33,7 +33,8 @@ class DatabaseSeeder extends Seeder
             AwardTypeSeeder::class,
             RoomTypeSeeder::class,
             PhysicalChallengesSeeder::class,
-            RatingCategorySeeder::class
+            RatingCategorySeeder::class,
+			AmeCenterSeeder::class
             //   \App\Models\User::factory(1000)->create(),
         ]);
     }
