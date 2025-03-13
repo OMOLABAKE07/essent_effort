@@ -318,7 +318,7 @@ import VueElementLoading from "vue-element-loading";
 import Pagination from "@/Layout/Components/Pagination";
 import LearnerList from "./Partials/Learner.vue";
 import Tabs from "vue-tabs-with-active-line";
-import Flsc from "./Partials/Flsc.vue";
+import Flsc from "./Partials/Flsc";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import {
 	faCalendarAlt,
