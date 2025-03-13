@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Ame;
 
 use App\Http\Controllers\Controller;
 use App\Models\AgencyForMassEducation\AmeCenter;
+use App\Models\AgencyForMassEducation\AmeCenterType;
 use App\Models\AgencyForMassEducation\AmeProgramme;
 use App\Models\AgencyForMassEducation\AmeProgrammeSubject;
 use App\Models\AgencyForMassEducation\AmeSubjectBank;
@@ -317,21 +318,23 @@ class AgencyForMassEducationController extends Controller
 		]);
 	}
 
-	public function getCenters()
-	{
-		$all_centers = AmeCenter::with('centerType')->get();
+	public function getCenterTypes()
+{
+    $center_types = AmeCenterType::all();
+	// dd($center_types);
 
-		if ($all_centers->isEmpty()) {
-			return response()->json([
-				'status' => false,
-				'message' => 'No centers found'
-			], 404);
-		}
+    if ($center_types->isEmpty()) {
+        return response()->json([
+            'status' => false,
+            'message' => 'No center types found'
+        ], 404);
+    }
 
-		return response()->json([
-			'status' => true,
-			'data' => $all_centers,
-			'message' => 'All centers retrieved successfully'
-		]);
-	}
+    return response()->json([
+        'status' => true,
+        'data' => $center_types,
+        'message' => 'All center types retrieved successfully'
+    ]);
+}
+
 }

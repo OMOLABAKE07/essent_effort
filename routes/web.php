@@ -3243,7 +3243,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 		Route::prefix('/center')->name('center.')->group(function () {
 			Route::get('/', [AgencyForMassEducationController::class, 'centerIndex'])->name('index');
-			Route::get('/get-centers', [AgencyForMassEducationController::class, 'getCenters'])->name('get_centers');
+			Route::get('/get-center_types', [AgencyForMassEducationController::class, 'getCenterTypes'])->name('get_center_types');
 
 		});
 

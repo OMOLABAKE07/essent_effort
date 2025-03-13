@@ -136,7 +136,11 @@
 		</div>
 
 		<b-modal id="add-facilitator" hide-footer title="Add New Facilitator">
-			<AddNewFacilitator :my_modal="$bvModal" @facilitator_created="handleFacilitatorCreated" />
+			<AddNewFacilitator
+			:my_modal="$bvModal"
+        :center_type_id="center_type_id"
+        @facilitator_created="handleFacilitatorCreated"
+	/>
 		</b-modal>
 
 		<b-modal id="edit-facilitator" hide-footer title="Edit Facilitator">
@@ -168,15 +172,20 @@ export default {
 		EditFacilitator,
 		ToggleButton
 	},
+	props: {
+    center: Object,
+    center_type_id: Number
+},
 	data() {
 		return {
 			filters: {
 				lga: '',
 				centre: '',
-				name: ''
+				name: '',
 			},
 			loading: false,
 			lgas: {},
+
 			localGovernments: [
 				{ id: 1, name: "Ijebu-Ode" },
 				{ id: 2, name: "Obafemi-Owode" },
@@ -335,6 +344,8 @@ export default {
 		}
 	},
 	mounted() {
+		console.log(this.center);
+
 		this.filteredFacilitators = [...this.facilitators];
 		this.getLgas();
 	}
