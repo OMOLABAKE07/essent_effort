@@ -175,8 +175,10 @@
             </div>
           </div>
           <div class="col-md-12">
-            <div class="alert alert-info text-center" v-if="msg != ' '">
-              <h5>{{ msg }}</h5>
+            <div class="alert alert-info text-center" v-if="msg">
+              <h5>
+                {{ "Payment Schdule No Yet Set For This FLSRC Admission" }}
+              </h5>
             </div>
             <div>
               <div
@@ -222,7 +224,7 @@
                           <input
                             type="checkbox"
                             v-model="selected"
-                            :value="app.user_id"
+                            :value="plc.user_id"
                             number
                             v-if="plc.is_paid == 0"
                             :name="'check' + index"
@@ -381,7 +383,7 @@ export default {
       jss3StudCount: 0,
       subject_teachers: {},
       subAllocationLoading: false,
-      msg: "",
+      msg: false,
     };
   },
 
@@ -432,15 +434,47 @@ export default {
         .then((res) => {
           this.placable_learners = res.data.data;
           this.school_admission = res.data.admission;
+          this.msg = false;
         })
         .catch((err) => {
           this.loading = false;
           //   console.log(err?.response.data.message);
-          this.msg = err?.response.data.message;
+          this.msg = true;
+          //   this.msg = err?.response.data.message;
         })
         .finally(() => {
           this.loading = false;
           this.loading_text = "";
+        });
+    },
+    fetchApprovedStudentPaymentForBece(id, status = false) {
+      this.loading = true;
+      axios
+        .post(
+          route("learners_enrollment.bece.client.payment_student_approve", {
+            payment_schedule_id: id,
+          }),
+          { selectedApplicant: this.selected, admission: this.admissions }
+        )
+        .then((res) => {
+          this.existing_paid_student_data =
+            res.data && res.data.check_existing_paid_for_student;
+
+          if (this.existing_paid_student_data.length > 0) {
+            this.$bvModal.show("view-approved-student");
+          } else {
+            if (status == true) {
+              this.makePayment(id, true);
+            } else {
+              this.makePayment(id);
+            }
+          }
+        })
+        .catch((err) => {
+          this.$swal("Error", "Network Issue.Pls try again ", "error");
+        })
+        .finally(() => {
+          this.loading = false;
         });
     },
 
@@ -837,16 +871,16 @@ export default {
   computed: {
     selectAll: {
       get: function () {
-        return this.applicants
-          ? this.selected.length == this.applicants.length
+        return this.placable_learners?.data
+          ? this.selected.length == this.placable_learners?.data.length
           : false;
       },
       set: function (value) {
         var selected = [];
 
         if (value) {
-          this.applicants.forEach(function (applicant) {
-            if (applicant.is_paid == 0) selected.push(applicant.user_id);
+          this.placable_learners?.data.forEach(function (applicant) {
+            if (applicant?.is_paid == 0) selected.push(applicant.user.id);
           });
         }
 
