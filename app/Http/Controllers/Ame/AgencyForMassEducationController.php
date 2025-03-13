@@ -4,11 +4,15 @@ namespace App\Http\Controllers\Ame;
 
 use App\Http\Controllers\Controller;
 use App\Models\AgencyForMassEducation\AmeCenter;
+use App\Models\AgencyForMassEducation\AmeCenterType;
 use App\Models\AgencyForMassEducation\AmeProgramme;
 use App\Models\AgencyForMassEducation\AmeProgrammeSubject;
 use App\Models\AgencyForMassEducation\AmeSubjectBank;
+use App\Models\StateLga;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class AgencyForMassEducationController extends Controller
@@ -334,4 +338,90 @@ class AgencyForMassEducationController extends Controller
 			'message' => 'All centers retrieved successfully'
 		]);
 	}
+
+		public function getLocalGovernments()
+	{
+		$lgas = StateLga::all(['id', 'name']);
+
+		return response()->json(['data' => $lgas, 'message' => 'LocalGovernments retrieved successfully']);
+	}
+
+	public function getCenterTypes()
+	{
+		$center_types = AmeCenterType::all(['center_type_id as id', 'name']);
+
+		return response()->json(['data' => $center_types, 'message' => 'LocalGovernments retrieved successfully']);
+	}
+
+    public function createCenters(Request $request)
+    {
+        try {
+            // Validate the incoming request data
+            $data = $request->validate([
+                'center_name' => 'nullable|string|max:255',
+                'center_type' => 'required|in:public,private',
+                'center_logo' => 'nullable|file|image|max:2048',
+                'lga_id' => 'nullable|integer|exists:state_lgas,id',
+                'center_type_id' => 'required|integer|exists:ame_center_types,center_type_id',
+                'head_fname' => 'required|string|max:255',
+                'head_mname' => 'nullable|string|max:255',
+                'head_lname' => 'required|string|max:255',
+                'head_email' => 'required|email|unique:users,email',
+                'head_phone' => 'nullable|string|max:20',
+                'sex' => 'nullable|string|max:20',
+            ]);
+
+            // Start a database transaction
+            return DB::transaction(function () use ($request, $data) {
+                $existingUser = User::where('email', $data['head_email'])->first();
+                if ($existingUser) {
+                    $existingCenter = AmeCenter::where('ame_head_id', $existingUser->id)->first();
+                    if ($existingCenter) {
+                        throw ValidationException::withMessages([
+                            'head_email' => ['A center already exists for this head email: ' . $data['head_email']],
+                        ]);
+                    }
+                }
+
+                // Create the user (center head)
+                $user = User::create([
+                    'fname' => $data['head_fname'],
+                    'mname' => $data['head_mname'],
+                    'lname' => $data['head_lname'],
+                    'email' => $data['head_email'],
+                    'phone' => $data['head_phone'],
+                    'sex' => $data['sex'],
+                ]);
+
+                // Create the center
+                $center = AmeCenter::create([
+                    'center_name' => $data['center_name'],
+                    'center_type' => $data['center_type'],
+                    'center_logo' => $data['center_logo'],
+                    'ame_head_id' => $user->id,
+                    'lga_id' => $data['lga_id'],
+                    'center_type_id' => $data['center_type_id'],
+                    'status' => 'active',
+                ]);
+
+                return response()->json([
+                    'message' => 'Center and head created successfully',
+                    'center' => $center,
+                    'center_head' => $user
+                ], 201);
+            });
+        } catch (ValidationException $e) {
+            // Handle validation errors (e.g., center already exists)
+            return response()->json([
+                'message' => 'Validation failed',
+                'errors' => $e->errors(),
+            ], 422);
+        } catch (\Exception $e) {
+            // Handle any other unexpected errors
+            return response()->json([
+                'message' => 'An error occurred while creating the center',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
 }

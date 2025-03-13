@@ -20,7 +20,7 @@
 						<div class="input-group-prepend">
 							<span class="input-group-text">Local Government</span>
 						</div>
-						<select class="form-control" v-model="filters.localGovernment" @change="filterCentres">
+						<select class="form-control" v-model="filters.lga" @change="filterCentres">
 							<option value="">Select Local Government</option>
 							<option v-for="lg in localGovernments" :key="lg.id" :value="lg.name">
 								{{ lg.name }}
@@ -169,7 +169,7 @@ export default {
 	data() {
 		return {
 			filters: {
-				localGovernment: '',
+				lga: '',
 				centreName: ''
 			},
 			loading: false,

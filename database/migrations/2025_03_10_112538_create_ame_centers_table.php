@@ -26,7 +26,7 @@ class CreateAmeCentersTable extends Migration
             $table->foreign('lga_id')->references('id')->on('state_lgas')->onDelete('set null');
 
             $table->string('head_of_center', 100)->nullable();
-            $table->unsignedBigInteger('center_type_id')->default(1);
+            $table->unsignedBigInteger('center_type_id');
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->timestamps();
 

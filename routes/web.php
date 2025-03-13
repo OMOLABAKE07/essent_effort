@@ -3244,7 +3244,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::prefix('/center')->name('center.')->group(function () {
 			Route::get('/', [AgencyForMassEducationController::class, 'centerIndex'])->name('index');
 			Route::get('/get-centers', [AgencyForMassEducationController::class, 'getCenters'])->name('get_centers');
-
+			Route::get('/create-centers', [AgencyForMassEducationController::class, 'createCenters'])->name('create_centers');
+			Route::get('/local-governments', [AgencyForMassEducationController::class, 'getLocalGovernments']);
+			Route::get('/center-types', [AgencyForMassEducationController::class, ' getCenterTypes']);
 		});
 
 
