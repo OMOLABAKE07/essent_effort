@@ -9,10 +9,14 @@
               >Check by</label
             >
           </div>
-          <select class="custom-select">
+          <select
+            class="custom-select"
+            v-model="filters.type"
+            @change="getChatData()"
+          >
             <option selected>Choose...</option>
-            <option>L.G.A</option>
-            <option>SKILLS AREA</option>
+            <option value="lga">L.G.A</option>
+            <option value="skil_area">SKILLS AREA</option>
           </select>
         </div>
       </div>
@@ -111,48 +115,47 @@ export default {
           borderCapStyle: "round",
           data: [65, 59, 80, 81, 56],
         },
-        {
-          backgroundColor: "RGBA(0,254,0,0.32)",
-          borderColor: "RGBA(0,254,0,1)",
-          borderWidth: 1,
-          hoverBackgroundColor: "RGBA(225,0,0,0.23)",
-          hoverBorderColor: "RGBA(0,255,0,0.99)",
-          borderCapStyle: "round",
-          data: [62, 55, 75, 78, 52],
-        },
-        {
-          backgroundColor: "RGBA(55, 18, 66, 0.76)",
-          borderColor: "RGBA(220, 66, 150, 0.76)",
-          borderWidth: 1,
-          hoverBackgroundColor: "RGBA(112, 58, 157, 0.76)",
-          hoverBorderColor: "RGBA(142, 247, 27, 0.59)",
-          borderCapStyle: "round",
-          data: [127, 114, 155, 159, 108],
-        },
       ],
     },
     loading: false,
+    filters: {
+      type: "lga",
+    },
   }),
 
   methods: {
+    // const dummyData = {
+    //     LGA: ["Abeokuta", "Ijebu-Ode", "Sagamu", "Ikenne", "Yewa"],
+    //   };
+    //   this.chartdata.labels = dummyData.LGA;
+    //   this.chartdata.datasets[1].data = res.data.data.center_data;
+
     getChatData() {
-      this.loading = true;
+      axios
+        .post(
+          route(
+            "ogsq.training_center.admin.dashboard.train_center_by_distribution"
+          ),
+          {
+            filters: this.filters,
+          }
+        )
+        .then((res) => {
+          return console.log(res.data, 8384874);
 
-      const dummyData = {
-        CLASS: ["Abeokuta", "Ijebu-Ode", "Sagamu", "Ikenne", "Yewa"],
-        MALE: [65, 59, 80, 81, 56],
-        FEMALE: [62, 55, 75, 78, 52],
-      };
-
-      setTimeout(() => {
-        this.chartdata.labels = dummyData.CLASS;
-        this.chartdata.datasets[0].data = dummyData.MALE;
-        this.chartdata.datasets[1].data = dummyData.FEMALE;
-        this.chartdata.datasets[2].data = dummyData.MALE.map(
-          (val, idx) => val + dummyData.FEMALE[idx]
-        );
-        this.loading = false;
-      }, 1000);
+          this.chartdata.labels = res.data.data.LGA;
+          this.chartdata.datasets[2].label = "MALE";
+          this.chartdata.datasets[2].data = res.data.data.MALE;
+          this.chartdata.datasets[1].label = "FEMALE";
+          this.chartdata.datasets[1].data = res.data.data.FEMALE;
+          this.chartdata.datasets[0].label = "TOTAL";
+          this.chartdata.datasets[0].data = res.data.data.TOTAL;
+        })
+        .catch((err) => {})
+        .finally(() => {
+          this.loading = false;
+          this.chatComponentKey += 1;
+        });
     },
   },
 

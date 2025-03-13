@@ -65,6 +65,11 @@ export default {
       currentPage: 1,
     };
   },
+  computed: {
+    hasMore() {
+      return this.paginatedCentres.length < this.topCentres.length;
+    },
+  },
   methods: {
     async getTopTrainCenterByCetification() {
       try {

@@ -3216,6 +3216,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                     Route::post('/top_train_center_by_certification_obtained', [TrainingCenterController::class, 'top_train_center_by_certification_obtained'])->name('top_train_center_by_certification_obtained');
                     Route::post('/top_Qualification_by_certification_obtained', [TrainingCenterController::class, 'top_Qualification_by_certification_obtained'])->name('top_Qualification_by_certification_obtained');
                     Route::post('/admin_dashboard_analytic_overview', [TrainingCenterController::class, 'admin_dashboard_analytic_overview'])->name('admin_dashboard_analytic_overview');
+                    Route::post('/train_center_by_distribution', [TrainingCenterController::class, 'train_center_by_distribution'])->name('train_center_by_distribution');
                 });
             });
         });
