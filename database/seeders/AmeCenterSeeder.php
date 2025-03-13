@@ -33,7 +33,7 @@ class AmeCenterSeeder extends Seeder
 		// Seed AmeProgramme records
 		AmeProgramme::updateOrCreate(
 			[
-				'ame_center_type' => 'Literacy',
+				'center_type_id' => 1,
 				'ame_programme_name' => 'Literacy',
 			],
 			[
@@ -43,7 +43,7 @@ class AmeCenterSeeder extends Seeder
 
 		AmeProgramme::updateOrCreate(
 			[
-				'ame_center_type' => 'Vocational',
+				'center_type_id' => 2,
 				'ame_programme_name' => 'Vocational',
 			],
 			[
