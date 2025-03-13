@@ -16,10 +16,15 @@ use App\Http\Controllers\Controller;
 use App\Models\AdmissionSchoolCutOff;
 use App\Models\AdmissionSchoolQuota;
 use App\Models\BeceCatchementArea;
+use App\Models\ClassSchool;
+use App\Models\CourseRegistration;
+use App\Models\FslcSubjectRegistration;
 use App\Models\Placement;
 use App\Models\SchoolCatchementArea;
+use App\Models\SchoolProgrammeSubject;
 use App\Models\ScreeningTestApplicant;
 use App\Models\ScreeningTestApplicantPlacement;
+use App\Models\Subject;
 use Illuminate\Support\Facades\Response;
 
 class PlacementController extends Controller
@@ -694,7 +699,7 @@ class PlacementController extends Controller
         // dd($request->input('filters.admission_id'));
 
 
-        $adm = Admission::without(['admissionSchoolCutoff']);
+        $adm = Admission::without(['admissionSchoolCutoff'])->with('admission_payments');
         if ($request->has('filters.admission_id') && $request->input('filters.admission_id') > 0) {
             $adm->where('admissions.id', $request->input('filters.admission_id'));
             $adm->leftJoin('admission_school_cut_offs', function ($query) use ($request) {
@@ -748,28 +753,29 @@ class PlacementController extends Controller
             ->leftJoin('admissions as ad', 'stap.admission_id', '=', 'ad.id')
             ->leftJoin('apptypes', 'apptypes.id', '=', 'ad.apptype_id')
             ->leftJoin('new_transactions', function ($query) use ($last_admission_payment) {
-                $query->on('stap.user_id', 'new_transactions.paid_for');
+                $query->on('registrations.user_id', 'new_transactions.paid_for');
                 $query->where('new_transactions.payment_schedule_id', $last_admission_payment->payment_schedule_id);
                 $query->where('new_transactions.status', 'approved');
             })
             ->leftJoin('new_transactions as t1', function ($query) use ($first_admission_payment) {
-                $query->on('stap.user_id', 't1.paid_for');
+                $query->on('registrations.user_id', 't1.paid_for');
                 $query->where('t1.payment_schedule_id', $first_admission_payment->payment_schedule_id);
                 $query->where('t1.status', 'approved');
             })
+            ->leftJoin('fslc_subject_registrations  as fslc_subject_reg', 'fslc_subject_reg.user_id', 'registrations.user_id')
             ->select(
                 'registrations.*',
                 'classes.*',
                 'class_programmes.classes_id',
                 DB::raw("IF(new_transactions.status = 'approved', true, false) as is_paid"),
                 DB::raw("IF(t1.status = 'approved', true, false) as platform_fee_paid"),
-                'stap.religion_subject',
-                'stap.is_registered',
+                'fslc_subject_reg.religion_subject',
+                'fslc_subject_reg.is_registered',
+                'fslc_subject_reg.id as fslc_subject_reg_id',
                 'stap.school_placed',
                 'schools.school_name',
                 'schools.school_code',
-                'apptypes.apptype_name'
-
+                'apptypes.apptype_name',
             )
             ->where('registrations.session_term_id', $session_term->id)
             ->where('classes.id', 10);
@@ -804,7 +810,31 @@ class PlacementController extends Controller
             $data = $student->paginate(20);
         return response()->json(['status' => true, 'data' => $data, 'admission' => $admission]);
     }
+    public function registerFlscSubject(Request $request)
+    {
+        try {
 
+
+            dd($request->all());
+            $check_subject_exist = Subject::where('id', $request->subj_id)->first();
+
+            if (is_null($check_subject_exist)) {
+                dd('subject not exist in system');
+            }
+
+            $create_fslc = FslcSubjectRegistration::create([
+                'religion_subject' =>  $request->subj_id,
+                'user_id' =>  $request->user_id,
+                'is_registered' => 'yes',
+                'is_paid' => 'yes',
+            ]);
+
+
+            return true;
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+    }
     public function getEligibleLearnerForPlacement(Request $request)
     {
         $active_session = getActiveSessionTerm();

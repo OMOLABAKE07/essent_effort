@@ -12,10 +12,10 @@
                   account</strong
                 >
               </p>
-              <div v-if="school_admission.status == 'active'">
+              <div v-if="school_admission?.status == 'active'">
                 <div
                   class="row my-3"
-                  v-for="(adm, i) in admissions.admission_payments"
+                  v-for="(adm, i) in school_admission?.admission_payments"
                   :key="i"
                 >
                   <div class="col-8">
@@ -23,7 +23,7 @@
                       <strong
                         >₦{{
                           (
-                            adm.payment_schedule.amount *
+                            adm?.payment_schedule?.amount *
                             calculateSelected.length
                           ).toLocaleString()
                         }}</strong
@@ -37,7 +37,7 @@
                       class="btn btn-primary btn-sm"
                       @click="
                         fetchApprovedStudentPaymentForBece(
-                          adm.payment_schedule.id
+                          adm?.payment_schedule?.id
                         )
                       "
                       v-if="i == 0 && approved_std_payment[0] < applicantsCount"
@@ -62,11 +62,11 @@
                         )
                       "
                       v-if="
-                        i == admissions.admission_payments.length - 1 &&
+                        i == school_admission.admission_payments.length - 1 &&
                         approved_std_payment[1] < applicantsCount
                       "
                       :disabled="
-                        i == admissions.admission_payments.length - 1 &&
+                        i == school_admission.admission_payments.length - 1 &&
                         approved_std_payment[0] < applicantsCount
                       "
                     >
@@ -76,7 +76,7 @@
                       class="btn btn-secondary btn-sm"
                       :disabled="true"
                       v-if="
-                        i == admissions.admission_payments.length - 1 &&
+                        i == school_admission.admission_payments.length - 1 &&
                         approved_std_payment[1] >= applicantsCount
                       "
                       >paid</span
@@ -203,7 +203,9 @@
                         />
                       </th>
                       <th width="30%">Learner's Info.</th>
-                      <th width="40%" colspan="2">Register Subject</th>
+                      <th width="40%" colspan="2" class="text-center">
+                        Register Subject
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -307,6 +309,15 @@
                           </div>
                         </div>
                       </td>
+                      <!-- <td v-else>
+                        v-if="plc.is_paid == 1"
+
+                        <div class="alert alert-success">
+                          <b
+                            >Complete FSLC Payment fees,then register subject
+                          </b>
+                        </div>
+                      </td> -->
                     </tr>
                   </tbody>
                 </table>
@@ -384,6 +395,7 @@ export default {
       subject_teachers: {},
       subAllocationLoading: false,
       msg: false,
+      applicantsCount: 0,
     };
   },
 
@@ -434,6 +446,8 @@ export default {
         .then((res) => {
           this.placable_learners = res.data.data;
           this.school_admission = res.data.admission;
+          this.applicantsCount = res.data?.data?.data?.length;
+
           this.msg = false;
         })
         .catch((err) => {
@@ -672,53 +686,52 @@ export default {
           this.subAllocationLoading = false;
         });
     },
-    verify(user_subject, subject_id) {
-      var filterdData = user_subject.filter((ele) => {
-        return ele.subject_id == subject_id;
-      });
-      return filterdData.length;
-    },
+    // verify(user_subject, subject_id) {
+    //   var filterdData = user_subject.filter((ele) => {
+    //     return ele.subject_id == subject_id;
+    //   });
+    //   return filterdData.length;
+    // },
+
     //add or remove registration
-    addOrRemoveCourse(user_id, session_term_id, subj_id, reg_id, index) {
+    addOrRemoveCourse(user_id, subj_id, index) {
+      // return console.log(user_id, subj_id, index, 7374646);
+
       document.getElementById("spin" + subj_id + index).style.display = "block";
       document.getElementById("mark" + subj_id + index).style.display = "none";
-      if (this.ses_term_id && this.prog_id) {
-        this.loading = true;
-        axios({
-          method: "post",
-          url: this.route(
-            "core.structure.registration.student_subject.register_subject"
-          ),
-          data: {
-            sessTermId: session_term_id,
-            user_id: user_id,
-            subj_id: subj_id,
-            reg_id: reg_id,
-          },
+      this.loading = true;
+      axios({
+        method: "post",
+        url: this.route(
+          "learners_enrollment.learner_placement.admin.process.register_flsc_subject"
+        ),
+        data: {
+          user_id: user_id,
+          subj_id: subj_id,
+        },
+      })
+        .then((res) => {
+          this.getRegisteredStudents(this.classSchId, this.ses_term_id);
+          document.getElementById("mark" + subj_id + index).style.display =
+            "block";
+          document.getElementById("spin" + subj_id + index).style.display =
+            "none";
+          toastr.success("Registration Successful", "Success");
         })
-          .then((res) => {
-            this.getRegisteredStudents(this.classSchId, this.ses_term_id);
-            document.getElementById("mark" + subj_id + index).style.display =
-              "block";
-            document.getElementById("spin" + subj_id + index).style.display =
-              "none";
-            toastr.success("Registration Successful", "Success");
-          })
-          .catch((err) => {
-            document.getElementById("mark" + subj_id + index).style.display =
-              "block";
-            document.getElementById("spin" + subj_id + index).style.display =
-              "none";
-            toastr.error("Error", "Error");
-          })
-          .finally(() => {
-            document.getElementById("mark" + subj_id + index).style.display =
-              "block";
-            document.getElementById("spin" + subj_id + index).style.display =
-              "none";
-            this.loading = false;
-          });
-      }
+        .catch((err) => {
+          document.getElementById("mark" + subj_id + index).style.display =
+            "block";
+          document.getElementById("spin" + subj_id + index).style.display =
+            "none";
+          toastr.error("Error", "Error");
+        })
+        .finally(() => {
+          document.getElementById("mark" + subj_id + index).style.display =
+            "block";
+          document.getElementById("spin" + subj_id + index).style.display =
+            "none";
+          this.loading = false;
+        });
     },
     registerAllSubject(filters = null, url = false) {
       this.$swal({
