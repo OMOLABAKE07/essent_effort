@@ -14,7 +14,6 @@ class CreateAmeCenterTypesTable extends Migration
      */
     public function up()
     {
-        Schema::create('ame_center_types', function (Blueprint $table) {
 			Schema::create('ame_center_types', function (Blueprint $table) {
 				$table->id('center_type_id');
 				$table->string('name', 50)->unique();
@@ -25,7 +24,6 @@ class CreateAmeCenterTypesTable extends Migration
 				['center_type_id' => 1, 'name' => 'Literacy'],
 				['center_type_id' => 2, 'name' => 'Vocational'],
 			]);
-        });
     }
 
     /**

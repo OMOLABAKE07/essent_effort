@@ -3236,7 +3236,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::delete('/programme-subjects/{id}', [AgencyForMassEducationController::class, 'detachSubjectFromProgramme'])->name('detach_subject');
 		Route::get('/subjects', [AgencyForMassEducationController::class, 'getSubjects'])->name('subjects');
 		Route::post('/create-subjects', [AgencyForMassEducationController::class, 'createSubject'])->name('create_subject');
-		Route::put('/subjects/{id}', [AgencyForMassEducationController::class, 'updateSubject'])->name('update_subject');
+		Route::put('/update-subjects/{id}', [AgencyForMassEducationController::class, 'updateSubject'])->name('update_subject');
 		Route::get('/center', [AgencyForMassEducationController::class, 'center'])->name('center');
 		Route::get('/centers/{id}', [AgencyForMassEducationController::class, 'getCenter'])->name('get_center');
 		Route::get('/curriculum-analytics', [AgencyForMassEducationController::class, 'curriculumAnalytics'])->name('curriculum_analytics');

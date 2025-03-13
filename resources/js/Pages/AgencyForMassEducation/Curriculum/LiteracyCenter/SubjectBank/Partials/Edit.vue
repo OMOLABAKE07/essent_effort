@@ -54,7 +54,7 @@ export default {
 	data() {
 		return {
 			loading: false,
-			localSessionData: { ...this.sessionData },
+			localSubjectData: { ...this.subjectData },
 			isProgrammeSubject: false,
 		};
 	},
@@ -62,11 +62,10 @@ export default {
 		closeMe() {
 			this.my_modal.hide(this.isProgrammeSubject ? "edit-programme-subject" : "edit-subject");
 		},
-
 		async updateSession() {
 			this.loading = true;
 
-			if (!this.localSessionData.subject_name) {
+			if (!this.localSubjectData.subject_name) {
 				toastr.error("Please enter a subject name", "Validation Error");
 				this.loading = false;
 				return;
@@ -75,43 +74,43 @@ export default {
 			try {
 				let response;
 				if (this.isProgrammeSubject) {
-					// Update Programme Subject (only status)
-					response = await axios.put(this.route('ame.update-programme-subject', this.localSessionData.id), {
-						status: this.localSessionData.subject_status,
+					response = await axios.put(this.route('ame.update_programme_subject', this.localSubjectData.id), {
+						status: this.localSubjectData.status,
 					});
 				} else {
-					// Update Subject Bank (name, status, center_id)
-					response = await axios.put(this.route('ame.update-subject', this.localSessionData.id), {
-						subject_name: this.localSessionData.subject_name,
-						status: this.localSessionData.subject_status,
+					response = await axios.put(this.route('ame.update_subject', this.localSubjectData.subject_id), {
+						subject_name: this.localSubjectData.subject_name,
+						status: this.localSubjectData.status,
 						center_id: this.centerId,
 					});
 				}
 
+				console.log('Update response:', response.data); // Debug
 				toastr.success("Subject updated successfully", "Success");
 				this.$emit("edit-subject", response.data.data);
 				this.closeMe();
 			} catch (error) {
-				console.error('Error updating subject:', error);
-				toastr.error("Failed to update subject", "Error");
+				console.error('Error updating subject:', error.response || error);
+				toastr.error(error.response?.data?.message || "Failed to update subject", "Error");
+				return; // Prevent further execution on error
 			} finally {
 				this.loading = false;
 			}
 		},
 	},
 	watch: {
-		sessionData: {
+		subjectData: {
 			handler(newVal) {
-				this.localSessionData = { ...newVal };
-				this.isProgrammeSubject = !!newVal.programme_id; // Detect if it's a Programme Subject
+				this.localSubjectData = { ...newVal };
+				this.isProgrammeSubject = !!newVal.ame_programme_id;
 			},
 			deep: true,
 		},
 	},
 	mounted() {
-		this.localSessionData = { ...this.sessionData };
-		this.isProgrammeSubject = !!this.sessionData.programme_id;
-	}
+		this.localSubjectData = { ...this.subjectData };
+		this.isProgrammeSubject = !!this.subjectData.ame_programme_id;
+	},
 };
 </script>
 

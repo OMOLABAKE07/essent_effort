@@ -83,7 +83,6 @@ export default {
 	},
 	methods: {
 		addSession() {
-			// Validate form
 			if (!this.form.ameCenterType || !this.form.programmeName || this.levels.includes("")) {
 				this.$bvToast.toast("Please fill in all fields", {
 					title: "Validation Error",
@@ -94,35 +93,31 @@ export default {
 			}
 
 			this.loading = true;
-
 			const programmeData = {
 				id: this.programme ? this.programme.id : null,
 				ame_center_type: this.form.ameCenterType,
 				ame_programme_name: this.form.programmeName,
 				ame_levels: this.levels.filter(level => level !== ""),
 			};
-
 			const url = this.programme
 				? this.route('ame.update_ame_programme', this.programme.id)
 				: this.route('ame.save_ame_programme');
 
 			axios.post(url, programmeData)
 				.then((res) => {
-					this.$emit('submit-programme', res.data.data);
-					toastr.success("Programme saved successfully", {
-						title: "Success",
-						variant: "success",
-						solid: true,
-					});
+					const programme = {
+						ame_programme_id: res.data.data.ame_programme_id,
+						ame_center_type: this.form.ameCenterType,
+						ame_programme_name: res.data.data.ame_programme_name,
+						ame_levels: res.data.data.ame_levels,
+					};
+					this.$emit('submit-programme', programme);
+					toastr.success("Programme saved successfully");
 					this.$bvModal.hide('add-literacy-programme');
 				})
 				.catch((err) => {
 					console.error('Error saving programme:', err);
-					toastr.error("Failed to save programme", {
-						title: "Error",
-						variant: "danger",
-						solid: true,
-					});
+					toastr.error("Failed to save programme");
 				})
 				.finally(() => {
 					this.loading = false;
