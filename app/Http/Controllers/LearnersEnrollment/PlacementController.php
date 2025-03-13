@@ -687,6 +687,123 @@ class PlacementController extends Controller
      *
      * @param Request $request
      */
+    public function getEligibleLearnerForPlacementFLSC(Request $request)
+    {
+        $active_session = getActiveSessionTerm();
+        // dd($request->input('filters.admission_id'));
+
+
+        $adm = Admission::without(['admissionSchoolCutoff']);
+        if ($request->has('filters.admission_id') && $request->input('filters.admission_id') > 0) {
+            $adm->where('admissions.id', $request->input('filters.admission_id'));
+            $adm->leftJoin('admission_school_cut_offs', function ($query) use ($request) {
+                $query->on('admission_school_cut_offs.admission_id', 'admissions.id');
+                $query->where('admission_school_cut_offs.admission_id', $request->input('filters.admission_id'));
+                $query->where('admission_school_cut_offs.school_id', $request->user()->teacher->school_id);
+            });
+            $adm->select('admission_school_cut_offs.*', 'admissions.*', 'admission_school_cut_offs.id as admission_sch_eligible');
+        }
+        $admission = $adm->first();
+
+        $session = $admission->session_id - 1;
+
+
+        $session_term = SessionTerm::where('session_id', $session)->where('term_id', 3)->first();
+        if (empty($session_term)) {
+            return response()->json(['message' => "No Session Term for the selected session "], 500);
+        }
+
+
+        $admission_payment = AdmissionPayment::where('admission_id',  $request->input('filters.admission_id'))->get();
+
+        if (count($admission_payment) === 0) {
+            return response()->json(['message' => "Payment Schdule No Yet Set For This FLSRC Admission"], 500);
+        }
+
+        $last_admission_payment = $admission_payment[count($admission_payment) - 1];
+        $first_admission_payment = $admission_payment[0];
+
+        $student = Registration::without(['class_school', 'subjects', 'session_term'])->whereHas('user', function ($with) use ($request) {
+            if ($request->has('filters.search') && !empty($request->input('filters.search'))) {
+                $with->without(['lga', 'teacher'])->where(function ($where) use ($request) {
+                    $where->where('userid', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('lname', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('fname', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('mname', 'like', '%' . $request->input('filters.search') . '%');
+                });
+            } else {
+                $with->without(['lga', 'teacher']);
+            }
+        })
+            ->join('class_schools', 'class_schools.id', 'registrations.class_school_id')
+            ->join('class_descriptions', 'class_schools.class_description_id', 'class_descriptions.id')
+            ->join('class_programmes', 'class_programmes.id', 'class_descriptions.class_programme_id')
+            ->join('classes', 'classes.id', 'class_programmes.classes_id')
+            ->leftJoin('screening_test_applicant_placements as stap', function ($join) {
+                $join->on('stap.user_id', '=', 'registrations.user_id')
+                    ->on('stap.prev_school_id', '=', 'registrations.school_id');
+            })
+            ->leftJoin('schools', 'schools.id', 'stap.school_placed')
+            ->leftJoin('admissions as ad', 'stap.admission_id', '=', 'ad.id')
+            ->leftJoin('apptypes', 'apptypes.id', '=', 'ad.apptype_id')
+            ->leftJoin('new_transactions', function ($query) use ($last_admission_payment) {
+                $query->on('stap.user_id', 'new_transactions.paid_for');
+                $query->where('new_transactions.payment_schedule_id', $last_admission_payment->payment_schedule_id);
+                $query->where('new_transactions.status', 'approved');
+            })
+            ->leftJoin('new_transactions as t1', function ($query) use ($first_admission_payment) {
+                $query->on('stap.user_id', 't1.paid_for');
+                $query->where('t1.payment_schedule_id', $first_admission_payment->payment_schedule_id);
+                $query->where('t1.status', 'approved');
+            })
+            ->select(
+                'registrations.*',
+                'classes.*',
+                'class_programmes.classes_id',
+                DB::raw("IF(new_transactions.status = 'approved', true, false) as is_paid"),
+                DB::raw("IF(t1.status = 'approved', true, false) as platform_fee_paid"),
+                'stap.religion_subject',
+                'stap.is_registered',
+                'stap.school_placed',
+                'schools.school_name',
+                'schools.school_code',
+                'apptypes.apptype_name'
+
+            )
+            ->where('registrations.session_term_id', $session_term->id)
+            ->where('classes.id', 10);
+
+        if ($request->user()->teacher) {
+            $student->where('registrations.school_id', $request->user()->teacher->school_id);
+        }
+
+
+        if ($request->has('filters.placed_status') && $request->input('filters.placed_status') == 'placed') {
+            $student->where('stap.school_placed', '>', 0);
+        }
+
+        if ($request->has('filters.placed_status') && $request->input('filters.placed_status') == 'unplaced') {
+            $student->whereNull('stap.school_placed');
+        }
+
+
+
+        // if ($request->has('filters.search') && !empty($request->input('filters.search'))) {
+        //     $student->orWhere('stap.form_number', $request->input('filters.search'));
+        // }
+        // ->has('user', function ($with) use ($request) {
+        //
+        // })
+        // dd($student->paginate(20));
+        $data = [];
+        // return request()->fetch_type;
+        if (isset(request()->fetch_type) && request()->fetch_type == 'non-paginated')
+            $data = $student->get();
+        else
+            $data = $student->paginate(20);
+        return response()->json(['status' => true, 'data' => $data, 'admission' => $admission]);
+    }
+
     public function getEligibleLearnerForPlacement(Request $request)
     {
         $active_session = getActiveSessionTerm();
@@ -770,6 +887,7 @@ class PlacementController extends Controller
             $data = $student->paginate(20);
         return response()->json(['status' => true, 'data' => $data, 'admission' => $admission]);
     }
+
     public function generateEligibleLearnerForPlacementCSV(Request $request)
     {
         $active_session = getActiveSessionTerm();
