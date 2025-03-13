@@ -198,7 +198,7 @@ export default {
       axios
         .put(
           route("learners_enrollment.bece.admin.setup.update_admission", {
-            admission_id: this.current_admission?.id,
+            admission_id: this.current_admission?.id ?? this.admission?.id,
           }),
           this.admission_details
         )

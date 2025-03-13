@@ -47,7 +47,8 @@ class PlacementController extends Controller
      */
     public function getAllPaginatedAdmissions(Request $request, $fetch_type = 'paginated')
     {
-        $admission = Admission::withCount('placedStudents')->without(['admissionSchoolCutoff'])->withCount('admissionSchoolCutoff')->where('apptype_id', 5);
+        $admission = Admission::withCount('placedStudents')->without(['admissionSchoolCutoff'])->withCount('admissionSchoolCutoff')
+            ->with('admission_payments')->where('apptype_id', 5);
 
         if ($request->has('filters.session_id') && $request->filters['session_id'] > 0) {
             $admission->where('session_id', $request->filters['session_id']);
