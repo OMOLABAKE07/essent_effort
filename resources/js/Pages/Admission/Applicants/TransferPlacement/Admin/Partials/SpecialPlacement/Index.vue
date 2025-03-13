@@ -660,11 +660,13 @@
                               </div>
                               <div>
                                 <button type="button" 
-                                v-if="
+                                v-if="!(
                                   !admin_status &&
-                                  ap.registration == null && has_permission(
-                                    'core.admission.transfer_placement.admin.treat'
-                                  )"
+                                  ap.registration == null &&
+                                  ap.status == 'approved'
+                                ) && (has_permission(
+                                  'core.admission.transfer_placement.admin.treat'
+                                ))"
                                 tabindex="0" class="dropdown-item" @click="
                                     current = ap;
                                     $bvModal.show('add-to-class');
