@@ -30,6 +30,7 @@ class UserTypeSeeder extends Seeder
             ['id' => 12, 'user_type_name' => "Ogsq Admin", 'created_at' => now()],
             ['id' => 13, 'user_type_name' => "Ame Facilitator", 'created_at' => now()],
             ['id' => 14, 'user_type_name' => "Ame Student", 'created_at' => now()],
+            ['id' => 15, 'user_type_name' => "Ame Head", 'created_at' => now()],
         );
 
         DB::table('user_types')->insert($user_type_names);
