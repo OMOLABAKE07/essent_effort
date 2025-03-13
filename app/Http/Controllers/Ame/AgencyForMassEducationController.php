@@ -321,23 +321,24 @@ class AgencyForMassEducationController extends Controller
 		]);
 	}
 
-	public function getCenters()
-	{
-		$all_centers = AmeCenter::with('centerType')->get();
+	public function getCenterTypes()
+{
+    $center_types = AmeCenterType::all();
+	// dd($center_types);
 
-		if ($all_centers->isEmpty()) {
-			return response()->json([
-				'status' => false,
-				'message' => 'No centers found'
-			], 404);
-		}
+    if ($center_types->isEmpty()) {
+        return response()->json([
+            'status' => false,
+            'message' => 'No center types found'
+        ], 404);
+    }
 
-		return response()->json([
-			'status' => true,
-			'data' => $all_centers,
-			'message' => 'All centers retrieved successfully'
-		]);
-	}
+    return response()->json([
+        'status' => true,
+        'data' => $center_types,
+        'message' => 'All center types retrieved successfully'
+    ]);
+}
 
 		public function getLocalGovernments()
 	{
@@ -346,7 +347,7 @@ class AgencyForMassEducationController extends Controller
 		return response()->json(['data' => $lgas, 'message' => 'LocalGovernments retrieved successfully']);
 	}
 
-	public function getCenterTypes()
+	public function getAllCenterTypes()
 	{
 		$center_types = AmeCenterType::all(['center_type_id as id', 'name']);
 

@@ -3247,8 +3247,14 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::get('/create-centers', [AgencyForMassEducationController::class, 'createCenters'])->name('create_centers');
 			Route::get('/local-governments', [AgencyForMassEducationController::class, 'getLocalGovernments']);
 			Route::get('/center-types', [AgencyForMassEducationController::class, ' getCenterTypes']);
+			Route::get('/get-center_types', [AgencyForMassEducationController::class, 'getCenterTypes'])->name('get_center_types');
+
 		});
 
+		    Route::get('/programme', [AgencyForMassEducationController::class, 'programme'])->name('programme');
+		    Route::get('/curriculum', [AgencyForMassEducationController::class, 'curriculum'])->name('curriculum');
+		    Route::get('/center', [AgencyForMassEducationController::class, 'center'])->name('center');
+		    Route::get('/profile', [AgencyForMassEducationController::class, 'profile'])->name('profile');
 
 		Route::prefix('/profile')->name('profile.')->group(function () {
 			Route::get('/student', [AgencyForMassEducationController::class, 'student'])->name('student');
