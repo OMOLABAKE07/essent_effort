@@ -8,10 +8,13 @@ use Inertia\Inertia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Models\NewTransaction;
 use App\Models\OgsqStudentCerticationRegistration;
 use App\Models\OgsqTrainingCenterOrganization;
 use App\Models\OgsqTrainingCenterOrganizationStaff;
 use App\Models\OgsqTrainingCenterTradeSelection;
+use App\Models\PaymentGateway;
+use App\Models\PaymentSchedule;
 use App\Models\SkillAreaQualification;
 use App\Models\SkillAreaSector;
 use App\Models\TrainingCenterOrganization;
@@ -22,6 +25,8 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role as ModelsRole;
+use Illuminate\Support\Str;
+
 
 
 class TrainingCenterController extends Controller
@@ -507,56 +512,66 @@ class TrainingCenterController extends Controller
 
             $batchNo = generateBatchId();
 
-            foreach ($request->students as $key => $student) {
+            $student_ids = [];
+            if (count($request->students) > 0) {
+                foreach ($request->students as $key => $student) {
 
-                if (!is_null($student['reg_no'])) {
-                    $std = OgsqStudentCerticationRegistration::where('cert_reg_no', $student['reg_no'])->first();
-                    if (!is_null($std)) {
-                        OgsqStudentCerticationRegistration::create([
+                    if (!is_null($student['reg_no'])) {
+                        $std = OgsqStudentCerticationRegistration::where('cert_reg_no', $student['reg_no'])->first();
+                        if (!is_null($std)) {
+                            OgsqStudentCerticationRegistration::create([
+                                'organization_id' => $organization->id,
+                                'ogsq_student_id' => $std['ogsq_student_id'],
+                                'skill_area_id' => $student['skill_area'],
+                                'qualification_id' => $student['skill_qualification'],
+                                'status' => 'pending'
+                            ], [
+                                'cert_reg_no' => $std['cert_reg_no'],
+                                'batch_no' => $batchNo
+                            ]);
+                        }
+                    } else {
+                        $check_user = User::where('email', $student['email'])->first();
+
+                        if (is_null($check_user)) {
+                            $check_user = User::create([
+                                'fname' => $student['fname'],
+                                'lname' => $student['lname'],
+                                'mname' => $student['mname'],
+                                'email' => $student['email'],
+                                'password' => Hash::make(strtolower($student['lname'])),
+                                'dob' => $student['dob'],
+                                'sex' => $student['gender'],
+                                'user_type_id' => 11,
+
+                            ]);
+                            $roles = ModelsRole::where('name', 'ogsq_student')->first();
+                            $check_user->roles()->attach($roles);
+                        }
+
+                        OgsqStudentCerticationRegistration::updateOrCreate([
                             'organization_id' => $organization->id,
-                            'cert_reg_no' => $std['cert_reg_no'],
-                            'ogsq_student_id' => $std['ogsq_student_id'],
+                            'ogsq_student_id' => $check_user->id,
                             'skill_area_id' => $student['skill_area'],
                             'qualification_id' => $student['skill_qualification'],
+                            'status' => 'pending'
+                        ], [
+                            'cert_reg_no' => generateOgsqNumber(),
                             'batch_no' => $batchNo
                         ]);
                     }
-                } else {
-                    $check_user = User::where('email', $student['email'])->first();
 
-                    if (is_null($check_user)) {
-                        $check_user = User::create([
-                            'fname' => $student['fname'],
-                            'lname' => $student['lname'],
-                            'mname' => $student['mname'],
-                            'email' => $student['email'],
-                            'password' => Hash::make(strtolower($student['lname'])),
-                            'dob' => $student['dob'],
-                            'sex' => $student['gender'],
-                            'user_type_id' => 11,
-
-                        ]);
-                        $roles = ModelsRole::where('name', 'ogsq_student')->first();
-                        $check_user->roles()->attach($roles);
-                    }
-
-                    OgsqStudentCerticationRegistration::create([
-                        'organization_id' => $organization->id,
-                        'cert_reg_no' => generateOgsqNumber(),
-                        'ogsq_student_id' => $check_user->id,
-                        'skill_area_id' => $student['skill_area'],
-                        'qualification_id' => $student['skill_qualification'],
-                        'batch_no' => $batchNo
-                    ]);
+                    array_push($student_ids, $check_user->id);
                 }
+
+                DB::commit();
+
+                return response()->json([
+                    'message' => 'Students registered successfully on waitlist,make payment to avoid clear of data',
+                    'status' => true,
+                    'student_user_ids' => $student_ids
+                ]);
             }
-
-            DB::commit();
-
-            return response()->json([
-                'message' => 'Students registered successfully',
-                'status' => true
-            ]);
         } catch (\Throwable $th) {
             DB::rollBack();
 
@@ -1146,44 +1161,135 @@ class TrainingCenterController extends Controller
     //  make payment
 
 
-    public function result_service_charge_payment(Request $request)
+
+    public function create_transaction(Request $request)
     {
-        // return $request->all();
-        $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
-        $batch_id = Str::random(12) . time();
-        $amount = env("BECE_RESULT_PAY_AMOUNT");
-        $userInfo = Auth::user();
+        DB::beginTransaction();
 
-        foreach ($request->all() as $key => $value) {
-            $transaction_reference_id = Str::random(12) . time();
-            $data[] = [
-                'transaction_reference_id' => $transaction_reference_id,
-                'user_id' => $value['uuid'],
-                'amount' => $amount,
-                'transaction_date' => Carbon::now(),
-                'batch_id' => $batch_id,
-                'transactionable_id' => $value['id'],
-                'transactionable_type' => NewBece::class,
-                'gateway_type' => 'creditpay',
-                'transaction_description' => 'bece_result_service_fee',
-            ];
+        try {
+            $payment_summary = $request->paymentList['summary'];
+            $payment_total = $request->paymentList['totalAmount'];
+
+            if (count($payment_summary) > 0) {
+                $batch_id = Str::random(12) . time();
+                $data = [];
+
+                foreach ($payment_summary as $key => $value) {
+                    $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])
+                        ->where('id', $value['payment_schdule_id'])
+                        ->first();
+
+                    if (!$payment_schedule) {
+                        throw new \Exception('Schedule not found! Possible fraud attempt.');
+                    }
+
+                    $private_key = PaymentGateway::where('id', $payment_schedule->payment_gateway->id)
+                        ->first()
+                        ->private_key;
+
+                    $transaction_reference_id = Str::random(12) . time();
+                    $students = $value['user_ids'];
+
+                    foreach ($students as $std) {
+                        $data[] = [
+                            'transaction_reference_id' => $transaction_reference_id,
+                            'user_id' => Auth::id(),
+                            'paid_for' => $std,
+                            'expected_amount' => $payment_schedule->amount * $value['numStudents'],
+                            // 'amount_paid' => $payment_schedule->amount * $value['numStudents'],
+                            'transaction_date' => now(),
+                            'batch_id' => $batch_id,
+                            'payment_schedule_id' => $value['payment_schdule_id'],
+                            'transaction_description' => $value['skillName'] . '...payment for the selected student'
+                        ];
+                    }
+                }
+
+                NewTransaction::insert($data);
+
+                $randNumber = rand(pow(10, 11 - 1), pow(10, 11) - 1);
+                $user = Auth::user();
+
+                // dd($payment_schedule->payment_gateway->merchant_id);
+
+                $data = [
+                    'request_id' => $batch_id,
+                    'customer_email' => $user->email ?? "{$user->id}@changeyourmail.com",
+                    'customer_phone' => $user->phone ?? $randNumber,
+                    'customer_id' => $user->id,
+                    'amount' => $payment_total,
+                    'customer_fname' => $user->fname,
+                    'customer_lname' => $user->lname,
+                    'pay_type' => "{$payment_schedule->payment_name->name} | {$user->lname} | {$user->fname} | {$payment_total}",
+                    'public_key' => config('bpms.keys.public'),
+                    'private_key' => config('bpms.keys.private'),
+                    'school_rev_code' => config('bpms.keys.school_rev_code'),
+                    'merchant_id' => $payment_schedule->payment_gateway->merchant_id,
+                    'fee_bearer' => 'client',
+                    'school_key' => config('skoolPay.keys.merchant_id'),
+                    'schedule' => $payment_schedule,
+                    'transaction_items' => [
+                        [
+                            "item_description" => "payment for the selected student",
+                            "item_amount" => $payment_total,
+                            "item_revenue_code" => $payment_schedule->payment_name->revenue_code
+                        ]
+                    ],
+                    'application_id' => $request->id,
+                    'callback_url' => config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback",
+                    'hash_type' => 'sha256',
+                    'url' => config('bpms.url.edutams_bpms') . "/checkout/entry"
+                ];
+
+
+
+                $data['hash_string'] = "request_id={$data['request_id']}"
+                    . "&callback_url={$data['callback_url']}"
+                    . "&customer_email={$data['customer_email']}"
+                    . "&customer_phone={$data['customer_email']}"
+                    . "&customer_first_name={$data['customer_fname']}"
+                    . "&customer_first_name={$data['customer_lname']}"
+                    . "&public-key={$data['public_key']}";
+                $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+
+                DB::commit();
+                return ['data' => $data];
+                // return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
+
+                return redirect()->route('ogsq.training_center.client.redirect', ['data' => $data]);
+            } else {
+                throw new \Exception('Payment summary should not be empty!');
+            }
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            return response()->json(['error' => $th->getMessage()], 500);
         }
+    }
 
-        Transaction::insert($data);
+    public function redirect(Request $request)
+    {
+        return Inertia::render('LearnersEnrollment/Pay', ['data' => $request->data]);
+    }
 
-        $data = [];
-        // $data['application_id'] = $request['id'];
-        $data['request_id'] =  $batch_id;
-        $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
-        $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
-        $data['customer_id'] = Auth::user()->id;
-        $data['amount'] = $amount * count($request->all());
-        $data['customer_fname'] = $userInfo->fname;
-        $data['customer_lname'] = $userInfo->lname;
-        $data['pay_type'] = 'bece_dossier_fee' . $userInfo->lname . "|" . $userInfo->fname . "|" . $amount;
-        $data['public_key'] = config('autocredit.keys.public');
-        $data['private_key'] = config('autocredit.keys.private');
+    public function pay_history(Request $request)
+    {
+        try {
+            $user_id = Auth::user()->id;
+            $data = NewTransaction::join('ogsq_training_center_organizations as org', 'org.coordinator_id', 'new_transactions.user_id')
+                ->where(['org.coordinator_id' => $user_id])
+                ->groupBy('new_transactions.batch_id')
+                ->select(
+                    'new_transactions.batch_id',
+                    'new_transactions.status',
+                    'new_transactions.transaction_description',
+                    'new_transactions.transaction_date',
+                    DB::raw('SUM(DISTINCT new_transactions.expected_amount) as total_expected_amount')
+                )
+                ->get();
 
-        return  $data;
+            return response()->json(['data' => $data, 'status' => true], 200);
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
     }
 }
