@@ -1860,7 +1860,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             });
 
 
-            /*
+            /*core
             |--------------------------------------------------------------------------
             | Route Group for School
             |--------------------------------------------------------------------------
@@ -3240,25 +3240,19 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::get('/center', [AgencyForMassEducationController::class, 'center'])->name('center');
 		Route::get('/centers/{id}', [AgencyForMassEducationController::class, 'getCenter'])->name('get_center');
 		Route::get('/curriculum-analytics', [AgencyForMassEducationController::class, 'curriculumAnalytics'])->name('curriculum_analytics');
-		Route::get('/programme_subjects/{programmeId}', [AgencyForMassEducationController::class, 'getProgrammeSubjects'])->name('programme_subjects');
-		Route::post('/attach_subject', [AgencyForMassEducationController::class, 'attachSubjectToProgramme'])->name('attach_subject');
-		Route::delete('/detach_subject/{id}', [AgencyForMassEducationController::class, 'detachSubject'])->name('detach_subject');
+		Route::get('/get-centers', [AgencyForMassEducationController::class, 'getCenters'])->name('get_centers');
 
 		    Route::get('/programme', [AgencyForMassEducationController::class, 'programme'])->name('programme');
 		    Route::get('/curriculum', [AgencyForMassEducationController::class, 'curriculum'])->name('curriculum');
 		    Route::get('/center', [AgencyForMassEducationController::class, 'center'])->name('center');
 		    Route::get('/profile', [AgencyForMassEducationController::class, 'profile'])->name('profile');
 
-			Route::prefix('/profile')->name('profile.')->group(function () {
-			Route::get('/', [AgencyForMassEducationController::class, 'profile'])->name('index');
-
+		Route::prefix('/profile')->name('profile.')->group(function () {
 			Route::get('/student', [AgencyForMassEducationController::class, 'student'])->name('student');
 			Route::get('/facilitator', [AgencyForMassEducationController::class, 'facilitator'])->name('facilitator');
 
 		});
 	});
-
-
 });
 
 Route::prefix('ogun_teach')->name('ogun_teach.')->group(function () {

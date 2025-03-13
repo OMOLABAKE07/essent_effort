@@ -17,9 +17,8 @@
 			<div v-if="currentTab === 'tab2'">
 				<VocationalCenter />
 			</div>
-			<!-- <div v-if="currentTab === 'tab3'">
-                <HolidayManager />
-            </div> -->
+
+
 		</div>
 	</div>
 </template>

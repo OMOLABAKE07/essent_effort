@@ -32,11 +32,6 @@ class AgencyForMassEducationController extends Controller
 		return Inertia::render('AgencyForMassEducation/Center/Index');
 	}
 
-	public function profile()
-	{
-		return Inertia::render('AgencyForMassEducation/Profile/Index');
-	}
-
 	public function student()
 	{
 		return Inertia::render('AgencyForMassEducation/Profile/Student/Index');
@@ -319,5 +314,10 @@ class AgencyForMassEducationController extends Controller
 				'center_type' => $center->centerType->name,
 			],
 		]);
+	}
+
+	public function getCenters()
+	{
+
 	}
 }
