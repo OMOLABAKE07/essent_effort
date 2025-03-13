@@ -3244,22 +3244,21 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::post('/attach_subject', [AgencyForMassEducationController::class, 'attachSubjectToProgramme'])->name('attach_subject');
 		Route::delete('/detach_subject/{id}', [AgencyForMassEducationController::class, 'detachSubject'])->name('detach_subject');
 
+		    Route::get('/programme', [AgencyForMassEducationController::class, 'programme'])->name('programme');
+		    Route::get('/curriculum', [AgencyForMassEducationController::class, 'curriculum'])->name('curriculum');
+		    Route::get('/center', [AgencyForMassEducationController::class, 'center'])->name('center');
+		    Route::get('/profile', [AgencyForMassEducationController::class, 'profile'])->name('profile');
 
-		// Route::get('/profile', [AgencyForMassEducationController::class, 'profile'])->name('profile');
-		Route::prefix('/profile')->name('profile.')->group(function () {
+			Route::prefix('/profile')->name('profile.')->group(function () {
+			Route::get('/', [AgencyForMassEducationController::class, 'profile'])->name('index');
 
 			Route::get('/student', [AgencyForMassEducationController::class, 'student'])->name('student');
 			Route::get('/facilitator', [AgencyForMassEducationController::class, 'facilitator'])->name('facilitator');
 
 		});
 	});
-    Route::prefix('ame')->name('ame.')->group(function () {
-        Route::get('/', [AgencyForMassEducationController::class, 'index'])->name('index');
-        Route::get('/programme', [AgencyForMassEducationController::class, 'programme'])->name('programme');
-        Route::get('/curriculum', [AgencyForMassEducationController::class, 'curriculum'])->name('curriculum');
-        Route::get('/center', [AgencyForMassEducationController::class, 'center'])->name('center');
-        Route::get('/profile', [AgencyForMassEducationController::class, 'profile'])->name('profile');
-    });
+
+
 });
 
 Route::prefix('ogun_teach')->name('ogun_teach.')->group(function () {
