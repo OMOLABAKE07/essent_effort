@@ -19,6 +19,7 @@ use App\Models\BeceCatchementArea;
 use App\Models\ClassSchool;
 use App\Models\CourseRegistration;
 use App\Models\FslcSubjectRegistration;
+use App\Models\NewTransaction;
 use App\Models\Placement;
 use App\Models\SchoolCatchementArea;
 use App\Models\SchoolProgrammeSubject;
@@ -815,25 +816,86 @@ class PlacementController extends Controller
         try {
 
 
-            dd($request->all());
+            // dd($request->all());
             $check_subject_exist = Subject::where('id', $request->subj_id)->first();
 
             if (is_null($check_subject_exist)) {
                 dd('subject not exist in system');
             }
 
-            $create_fslc = FslcSubjectRegistration::create([
-                'religion_subject' =>  $request->subj_id,
-                'user_id' =>  $request->user_id,
-                'is_registered' => 'yes',
-                'is_paid' => 'yes',
-            ]);
+            $create_fslc = FslcSubjectRegistration::updateOrCreate(
+                [
+                    'user_id' =>  $request->user_id,
+
+                ],
+                [
+                    'religion_subject' =>  $request->subj_id,
+                    'is_registered' => 'yes',
+                    'is_paid' => 'yes',
+                ]
+            );
 
 
             return true;
         } catch (\Throwable $th) {
             return $th->getMessage();
         }
+    }
+
+    public function registerFslcSubjectForAllStudent(Request $request)
+    {
+        try {
+
+            $std = array_column($request->filters['placable_learners'], 'user_id');
+
+            foreach ($std as $key => $value) {
+                $create_fslc = FslcSubjectRegistration::updateOrCreate(
+                    [
+                        'user_id' =>  $value,
+
+                    ],
+                    [
+                        'religion_subject' =>  $request->filters['subject_id'],
+                        'is_registered' => 'yes',
+                        'is_paid' => 'yes',
+                    ]
+                );
+            }
+
+            return true;
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+    }
+
+
+    public function deRegisterSubjectForStudent(Request $request)
+    {
+        $std = array_column($request->filters['placable_learners'], 'user_id');
+        $courses =  FslcSubjectRegistration::whereIn('user_id', $std)
+            ->where('religion_subject', $request->filters['subject_id'])->delete();
+
+        return true;
+    }
+
+    public function get_approved_payment($admission_id, $school_id)
+    {
+        // get Admission Payments for this admission
+        $admission_payment = AdmissionPayment::with('payment_schedule.payment_name')->where('admission_id', $admission_id)->get();
+
+        $data = [];
+        foreach ($admission_payment as $key => $value) {
+            $data[] = NewTransaction::join('fslc_subject_registrations as fslc', 'fslc.user_id', 'new_transactions.paid_for')
+                ->where([
+                    'admission_id' => $admission_id,
+                    'prev_sch_id' => $school_id,
+                    'new_transactions.status' => 'approved',
+                    'payment_schedule_id' => $value->payment_schedule_id
+                ])
+                ->count();
+        }
+
+        return $data;
     }
     public function getEligibleLearnerForPlacement(Request $request)
     {

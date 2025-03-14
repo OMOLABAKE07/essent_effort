@@ -8,4 +8,5 @@ use Illuminate\Database\Eloquent\Model;
 class FslcSubjectRegistration extends Model
 {
     use HasFactory;
+    protected $guarded = [];
 }

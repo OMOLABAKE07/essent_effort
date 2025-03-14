@@ -203,8 +203,21 @@
                         />
                       </th>
                       <th width="30%">Learner's Info.</th>
-                      <th width="40%" colspan="2" class="text-center">
-                        Register Subject
+                      <th
+                        v-for="subject in subject_teachers"
+                        :key="subject.id"
+                        :title="subject.subject_name"
+                        style="cursor: pointer; text-align: center"
+                      >
+                        {{ subject.subject_code }} <br />
+                        <i
+                          class="pe-7s-check pe-2x font-weight-bold text-success"
+                          @click="regPerticularSubject(subject)"
+                        ></i>
+                        <i
+                          class="pe-7s-close-circle pe-2x font-weight-bold text-danger"
+                          @click="deRegPerticularSubject(subject)"
+                        ></i>
                       </th>
                     </tr>
                   </thead>
@@ -277,7 +290,6 @@
                         :key="subject.id"
                       >
                         <div>
-                          {{ subject.subject_name }}
                           <div :id="'spin' + subject.id + index" class="mySpin">
                             <span class="fa fa-spinner fa-spin fa-2x"></span>
                           </div>
@@ -285,7 +297,7 @@
                             <i
                               style="cursor: pointer"
                               class="pe-7s-check pe-2x font-weight-bold text-success"
-                              v-if="plc?.religion_subject"
+                              v-if="plc?.religion_subject == subject.id"
                               @click="
                                 addOrRemoveCourse(
                                   plc.user.id,
@@ -340,6 +352,17 @@
         ></pagination>
       </div>
     </div>
+    <b-modal
+      id="view-approved-student"
+      size="xl"
+      hide-footer
+      title="All Approved Student Payment Info"
+    >
+      <ApprovedStudentPayment
+        :my_modal="this.$bvModal"
+        :existing_paid_student_data="existing_paid_student_data"
+      />
+    </b-modal>
   </div>
 </template>
 <script>
@@ -349,6 +372,8 @@ import Spinner from "vue-spinkit";
 import Pagination from "@/Layout/Components/Pagination";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import vueEasyPrint from "vue-easy-print";
+import toastr from "toastr";
+import ApprovedStudentPayment from "./ApprovedStudentPayment.vue";
 
 import {
   faTrashAlt,
@@ -371,6 +396,7 @@ export default {
     Spinner,
     Pagination,
     vueEasyPrint,
+    ApprovedStudentPayment,
   },
   data() {
     return {
@@ -447,11 +473,14 @@ export default {
           this.placable_learners = res.data.data;
           this.school_admission = res.data.admission;
           this.applicantsCount = res.data?.data?.data?.length;
+          // this.approvedPayment(this.school_admission?.id);
 
           this.msg = false;
         })
         .catch((err) => {
           this.loading = false;
+          this.placable_learners = {};
+          this.school_admission = {};
           //   console.log(err?.response.data.message);
           this.msg = true;
           //   this.msg = err?.response.data.message;
@@ -468,7 +497,7 @@ export default {
           route("learners_enrollment.bece.client.payment_student_approve", {
             payment_schedule_id: id,
           }),
-          { selectedApplicant: this.selected, admission: this.admissions }
+          { selectedApplicant: this.selected }
         )
         .then((res) => {
           this.existing_paid_student_data =
@@ -497,6 +526,7 @@ export default {
     },
     getRecords() {
       this.getEligibleLearnerForPlacement(this.filters);
+      this.approvedPayment(this.filters?.admission_id);
     },
     makePayment(id, status = false) {
       if (this.selected.length) {
@@ -649,13 +679,18 @@ export default {
         });
     },
     approvedPayment(admission) {
+      console.log(admission);
+
       this.loading = true;
       axios
         .get(
-          route("learners_enrollment.bece.client.get_approved_payment", {
-            admission_id: admission ? admission : this.admissions.id,
-            school_id: this.$page.props.auth.school.id,
-          })
+          route(
+            "learners_enrollment.learner_placement.admin.process.get_approved_payment",
+            {
+              admission_id: admission ? admission : this.admissions.id,
+              school_id: this.$page.props.auth.school.id,
+            }
+          )
         )
         .then((res) => {
           this.approved_std_payment = res.data;
@@ -695,8 +730,6 @@ export default {
 
     //add or remove registration
     addOrRemoveCourse(user_id, subj_id, index) {
-      // return console.log(user_id, subj_id, index, 7374646);
-
       document.getElementById("spin" + subj_id + index).style.display = "block";
       document.getElementById("mark" + subj_id + index).style.display = "none";
       this.loading = true;
@@ -711,7 +744,7 @@ export default {
         },
       })
         .then((res) => {
-          this.getRegisteredStudents(this.classSchId, this.ses_term_id);
+          this.getRecords();
           document.getElementById("mark" + subj_id + index).style.display =
             "block";
           document.getElementById("spin" + subj_id + index).style.display =
@@ -733,52 +766,7 @@ export default {
           this.loading = false;
         });
     },
-    registerAllSubject(filters = null, url = false) {
-      this.$swal({
-        icon: "warning",
-        title: "Register all Subjects",
-        text: "Are you sure you want to Perform this operation ?",
-        type: "warning",
-        showCancelButton: true,
-        confirmButtonText: "Yes Continue!",
-        cancelButtonText: "No, Exit!",
-        cancelButtonColor: "#d92550",
-        showCloseButton: true,
-        showLoaderOnConfirm: true,
-      }).then((result) => {
-        if (result.value) {
-          this.loading = true;
-          axios({
-            method: "post",
-            url: this.route(
-              "core.structure.registration.register_all_subjects_for_student"
-            ),
-            data: {
-              filters: {
-                class_school_id: this.classSchId,
-                session_term_id: this.ses_term_id,
-                programme_id: this.prog_id,
-              },
-            },
-          })
-            .then((res) => {
-              toastr.success("Operation Successful", "success");
-              this.loading = false;
-              //   this.getRegisteredStudents(this.classSchId, this.ses_term_id);
-            })
-            .catch((err) => {
-              this.loading = false;
-              toastr.error("Error Registering Subjects for Students", "error");
-            })
-            .finally(() => {
-              this.loading = false;
-            });
-        } else {
-          this.$swal("Cancelled", "Operation Cancelled", "info");
-          this.loading = false;
-        }
-      });
-    },
+
     regPerticularSubject(subject) {
       this.$swal({
         icon: "warning",
@@ -797,13 +785,11 @@ export default {
           axios({
             method: "post",
             url: this.route(
-              "core.structure.registration.register_subject_for_all_student"
+              "learners_enrollment.learner_placement.admin.process.registerFslcSubjectForAllStudent"
             ),
             data: {
               filters: {
-                class_school_id: this.classSchId,
-                session_term_id: this.ses_term_id,
-                programme_id: this.prog_id,
+                placable_learners: this.placable_learners?.data,
                 subject_id: subject.id,
               },
             },
@@ -811,7 +797,7 @@ export default {
             .then((res) => {
               toastr.success("Operation Successful", "success");
               this.loading = false;
-              //   this.getRegisteredStudents(this.classSchId, this.ses_term_id);
+              this.getRecords();
             })
             .catch((err) => {
               this.loading = false;
@@ -844,13 +830,11 @@ export default {
           axios({
             method: "post",
             url: this.route(
-              "core.structure.registration.de_register_subject_for_all_student"
+              "learners_enrollment.learner_placement.admin.process.de_register_subject_for_all_fslc_student"
             ),
             data: {
               filters: {
-                class_school_id: this.classSchId,
-                session_term_id: this.ses_term_id,
-                programme_id: this.prog_id,
+                placable_learners: this.placable_learners?.data,
                 subject_id: subject.id,
               },
             },
@@ -858,7 +842,7 @@ export default {
             .then((res) => {
               toastr.success("Operation Successful", "success");
               this.loading = false;
-              //   this.getRegisteredStudents(this.classSchId, this.ses_term_id);
+              this.getRecords();
             })
             .catch((err) => {
               this.loading = false;
