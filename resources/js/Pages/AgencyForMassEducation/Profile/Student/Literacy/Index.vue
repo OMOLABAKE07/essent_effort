@@ -20,10 +20,10 @@
 						<div class="input-group-prepend">
 							<span class="input-group-text">Local Government</span>
 						</div>
-						<select class="form-control" v-model="filters.localGovernment" @change="filterStudents">
+						<select class="form-control" v-model="filters.lga" @change="filterStudents">
 							<option value="">Select Local Government</option>
-							<option v-for="lg in localGovernments" :key="lg.id" :value="lg.name">
-								{{ lg.name }}
+							<option v-for="lga in lgas" :key="lga.id" :value="lga.id">
+								{{ lga.lganame }}
 							</option>
 						</select>
 					</div>
@@ -35,8 +35,8 @@
 						</div>
 						<select class="form-control" v-model="filters.centre" @change="filterStudents">
 							<option value="">Select Centre</option>
-							<option v-for="centre in centres" :key="centre.id" :value="centre.name">
-								{{ centre.name }}
+							<option v-for="centre in centers" :key="centre.center_id" :value="centre.center_name">
+								{{ centre.center_name }}
 							</option>
 						</select>
 					</div>
@@ -70,23 +70,24 @@
 									<td class="text-muted">{{ index + 1 }}</td>
 									<td>
 										<div class="d-flex align-items-center student-info-container">
-											<img :src="student.head.image" alt="Student Image" class="mr-2"
-												style="width: 40px; height: 40px; border-radius: 50%;">
+											<div>
+												<img :src="student?.user?.image" alt="Student Image"
+											style="width: 50px; height: 50px;">
+											</div>
 											<div class="student-details">
-												<div class="student-name">{{ student.head.firstName }} {{
-													student.head.lastName }}</div>
+												<div class="student-name">{{ student?.user?.lname }} {{ student?.user?.mname }} {{ student?.user?.fname }}</div>
 												<div class="student-id-badge badge badge-danger">{{
-													student.head.idNumber }}</div>
+													student.user.userid }}</div>
 											</div>
 										</div>
 									</td>
-									<td>{{ student.gender }}</td>
+									<td>{{ student.user.sex }}</td>
 									<td>
 										<div class="d-flex align-items-center">
-											<img :src="student.centre.image" alt="Centre Image" class="mr-2"
+											<img :src="student?.ame_center?.center_logo" alt="Centre Image" class="mr-2"
 												style="width: 40px; height: 40px;">
-											<span>{{ student.centre.name }}</span>
-											<div class="badge badge-success ml-2">{{ student.centre.code }}</div>
+											<span>{{ student?.ame_centre?.center_name }}</span>
+											<div class="badge badge-success ml-2">{{ student?.ame_centre?.center_type }}</div>
 										</div>
 									</td>
 									<td>
@@ -137,11 +138,11 @@
 		</div>
 
 		<b-modal id="add-student" hide-footer title="Add New Student">
-			<AddNewStudent :my_modal="$bvModal" @student_created="handleStudentCreated" />
+			<AddNewStudent :my_modal="$bvModal" :centerTypeId="centerType.center_type_id" @student_created="handleStudentCreated" />
 		</b-modal>
 
 		<b-modal id="edit-student" hide-footer title="Edit Student">
-			<EditStudent v-if="currentStudent" :my_modal="$bvModal" :studentData="currentStudent"
+			<EditStudent v-if="currentStudent" :my_modal="$bvModal" :studentData="currentStudent" :centerTypeId="centerType.center_type_id"
 				@edit-student="handleStudentUpdate" />
 		</b-modal>
 	</div>
@@ -169,144 +170,105 @@ export default {
 		EditStudent,
 		ToggleButton
 	},
+	props: {
+    centerType: {
+        type: Object,
+        default: () => ({})
+    }
+},
 	data() {
 		return {
 			filters: {
-				localGovernment: '',
+				lga: '',
 				centre: '',
-				name: ''
+				name: '',
 			},
 			loading: false,
-			localGovernments: [
-				{ id: 1, name: "Ijebu-Ode" },
-				{ id: 2, name: "Obafemi-Owode" },
-				{ id: 3, name: "Abeokuta-South" }
-			],
-			centres: [
-				{ id: 1, name: "Ijebu-Ode Adult Vocational Center", code: "02519" },
-				{ id: 2, name: "Obafemi-Owode Vocational Center", code: "03439" },
-				{ id: 3, name: "Ilaro Community Vocational Center", code: "B3420" }
-			],
-			students: [
-				{
-					id: 1,
-					head: {
-						firstName: "Iyanuoluwa",
-						lastName: "Thoma",
-						stateOfOrigin: "Ogun",
-						image: "https://via.placeholder.com/40",
-						idNumber: "202432889102"
-					},
-					gender: "Male",
-					centre: {
-						type: "Public",
-						localGovernment: "Ijebu-Ode",
-						name: "Ijebu-Ode Adult Vocational Center",
-						code: "02519",
-						image: "https://via.placeholder.com/40"
-					},
-					programme: "Carpentry",
-					level: "Beginner",
-					status: "Active"
-				},
-				{
-					id: 2,
-					head: {
-						firstName: "Oladele",
-						lastName: "Ishola",
-						stateOfOrigin: "Ogun",
-						image: "https://via.placeholder.com/40",
-						idNumber: "202432889102"
-					},
-					gender: "Female",
-					centre: {
-						type: "Private",
-						localGovernment: "Obafemi-Owode",
-						name: "Obafemi-Owode Vocational Center",
-						code: "03439",
-						image: "https://via.placeholder.com/40"
-					},
-					programme: "Tailoring",
-					level: "Intermediate",
-					status: "Active"
-				},
-				{
-					id: 3,
-					head: {
-						firstName: "Ademola",
-						lastName: "Akinrinde",
-						stateOfOrigin: "Ogun",
-						image: "https://via.placeholder.com/40",
-						idNumber: "202432889102"
-					},
-					gender: "Female",
-					centre: {
-						type: "Public",
-						localGovernment: "Abeokuta-South",
-						name: "Ilaro Community Vocational Center",
-						code: "B3420",
-						image: "https://via.placeholder.com/40"
-					},
-					programme: "Welding",
-					level: "Advanced",
-					status: "Active"
-				},
-				{
-					id: 4,
-					head: {
-						firstName: "Firepemi",
-						lastName: "Adedayo",
-						stateOfOrigin: "Ogun",
-						image: "https://via.placeholder.com/40",
-						idNumber: "202432889102"
-					},
-					gender: "Female",
-					centre: {
-						type: "Private",
-						localGovernment: "Obafemi-Owode",
-						name: "Obafemi-Owode Vocational Center",
-						code: "B1289",
-						image: "https://via.placeholder.com/40"
-					},
-					programme: "Hair Dressing",
-					level: "Beginner",
-					status: "Active"
-				}
-			],
+			lgas: {},
+			loading: false,
+			lgas: [],
+			centers: [],
+			students: [],
 			filteredStudents: [],
 			currentStudent: null
 		}
 	},
 	methods: {
-		filterStudents() {
-			let filtered = this.students;
+		getLgas() {
+			axios
+				.get("/api/moest/lgas")
+				.then((res) => {
+					this.lgas = res.data;
+				})
+				.catch((err) => { })
+				.finally(() => { });
+		},
+		getCentersByType() {
+			this.loading = true;
+			axios.get(route("ame.center.get_centers_by_centerTypes", { center_type_id: this.centerType.center_type_id }))
+				.then((res) => {
+					this.centers = res.data.data || [];
+				})
+				.catch((error) => {
+					console.error("Error fetching centers:", error);
+					this.centers = [];
+				})
+				.finally(() => {
+					this.loading = false;
+				});
 
-			if (this.filters.localGovernment) {
-				filtered = filtered.filter(
-					student => student.centre.localGovernment === this.filters.localGovernment
-				);
-			}
-
-			if (this.filters.centre) {
-				filtered = filtered.filter(
-					student => student.centre.name === this.filters.centre
-				);
-			}
-
-			if (this.filters.name) {
-				const query = this.filters.name.toLowerCase();
-				filtered = filtered.filter(student =>
-					`${student.head.firstName} ${student.head.lastName}`.toLowerCase().includes(query)
-				);
-			}
-
-			this.filteredStudents = filtered;
 		},
 
-		editStudent(student) {
-			this.currentStudent = student;
-			this.$bvModal.show("edit-student");
-		},
+		async fetchStudents() {
+    this.loading = true;
+    try {
+        const response = await axios.get(route("ame.profile.get_students_by_centerType", { center_type_id: this.centerType.center_type_id }));
+        this.students = response.data;
+        this.filteredStudents = [...this.students];
+    } catch (error) {
+        console.error("Error fetching students:", error);
+        this.students = [];
+        this.filteredStudents = [];
+    } finally {
+        this.loading = false;
+    }
+},
+
+
+filterStudents() {
+    let filtered = this.students;
+    if (this.filters.lga) {
+    filtered = filtered.filter(student =>
+        student?.ame_center?.lga_id == this.filters.lga
+    );
+}
+
+
+
+    if (this.filters.centre) {
+        filtered = filtered.filter(student =>
+            student?.ame_center?.center_name === this.filters.centre
+        );
+    }
+
+    if (this.filters.name) {
+        const query = this.filters.name.toLowerCase();
+        filtered = filtered.filter(student =>
+            `${student?.user?.lname} ${student?.user?.mname} ${student?.user?.fname}`
+                .toLowerCase()
+                .includes(query)
+        );
+    }
+
+    this.filteredStudents = filtered;
+},
+
+
+
+editStudent(student) {
+    this.currentStudent = student;
+    this.$bvModal.show("edit-student");
+},
 
 		toggleDeactivateStudent(student) {
 			student.status = student.status === 'Active' ? 'Inactive' : 'Active';
@@ -330,17 +292,36 @@ export default {
 					head: updatedStudent.head,
 					gender: updatedStudent.gender,
 					centre: updatedStudent.centre,
-					programme: updatedStudent.programme,
-					level: updatedStudent.level,
 					status: updatedStudent.status
 				});
 				this.filterStudents();
-				toastr.success("Student updated successfully");
+				toastr.success("Students updated successfully");
 			}
 		}
 	},
+	watch: {
+    centerType: {
+        handler(newValue) {
+            if (newValue && newValue.center_type_id) {
+                this.getCentersByType();
+                this.fetchStudents(newValue.center_type_id);
+            }
+        },
+        immediate: true
+    },
+	filters: {
+        handler() {
+            this.filterStudents();
+        },
+        deep: true
+    },
+
+},
 	mounted() {
-		this.filteredStudents = [...this.students];
+		// this.filteredFacilitators = [...this.facilitators];
+		this.getLgas();
+		this.getCentersByType();
+		// this.fetchFacilitators();
 	}
 };
 </script>

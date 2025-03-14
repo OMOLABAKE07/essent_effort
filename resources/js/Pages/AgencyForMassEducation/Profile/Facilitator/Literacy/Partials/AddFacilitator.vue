@@ -137,9 +137,6 @@ import VueElementLoading from "vue-element-loading";
 import UploadPassport from "./UplodPassport.vue";
 
 export default {
-	props: {
-		my_modal: Object
-	},
 	components: {
 		VuePerfectScrollbar,
 		VueElementLoading,
@@ -149,7 +146,8 @@ export default {
 		centerTypeId: {
 			type: Number,
 			required: true
-		}
+		},
+		my_modal: Object
 	},
 	data() {
 		return {
@@ -213,10 +211,10 @@ export default {
 				const response = await axios.post(route('ame.profile.add_facilitator'), this.form);
 
 				toastr.success(response.data.message);
-				this.$emit('refreshList');
+				eventBus.$emit('facilitator-added');
 				this.closeMe();
 			} catch (error) {
-			} finally {
+			} finally {s
 				this.loading = false;
 			}
 		},
