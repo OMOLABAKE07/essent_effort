@@ -3244,6 +3244,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::prefix('/center')->name('center.')->group(function () {
 			Route::get('/', [AgencyForMassEducationController::class, 'centerIndex'])->name('index');
 			Route::get('/get-center_types', [AgencyForMassEducationController::class, 'getCenterTypes'])->name('get_center_types');
+			Route::get('/get-centers', [AgencyForMassEducationController::class, 'getCentersByType'])->name('get_centers_by_centerTypes');
 
 		});
 
@@ -3255,6 +3256,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::prefix('/profile')->name('profile.')->group(function () {
 			Route::get('/student', [AgencyForMassEducationController::class, 'student'])->name('student');
 			Route::get('/facilitator', [AgencyForMassEducationController::class, 'facilitator'])->name('facilitator');
+			Route::post('/add-facilitator', [AgencyForMassEducationController::class, 'addFacilitator'])->name('add_facilitator');
+
+
 
 		});
 	});

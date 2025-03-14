@@ -8,6 +8,8 @@ use App\Models\AgencyForMassEducation\AmeCenterType;
 use App\Models\AgencyForMassEducation\AmeProgramme;
 use App\Models\AgencyForMassEducation\AmeProgrammeSubject;
 use App\Models\AgencyForMassEducation\AmeSubjectBank;
+use App\Models\AmeFacilitator;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -319,22 +321,86 @@ class AgencyForMassEducationController extends Controller
 	}
 
 	public function getCenterTypes()
-{
-    $center_types = AmeCenterType::all();
-	// dd($center_types);
+	{
+		$center_types = AmeCenterType::all();
+		// dd($center_types);
 
-    if ($center_types->isEmpty()) {
+		if ($center_types->isEmpty()) {
+			return response()->json([
+				'status' => false,
+				'message' => 'No center types found'
+			], 404);
+		}
+
+		return response()->json([
+			'status' => true,
+			'data' => $center_types,
+			'message' => 'All center types retrieved successfully'
+		]);
+	}
+
+
+	public function getCentersByType(Request $request)
+    {
+        $request->validate([
+            'center_type_id' => 'required|exists:ame_center_types,center_type_id',
+        ]);
+
+        $centers = AmeCenter::where('center_type_id', $request->center_type_id)->get();
+
         return response()->json([
-            'status' => false,
-            'message' => 'No center types found'
-        ], 404);
+            'success' => true,
+            'data' => $centers
+        ]);
     }
 
-    return response()->json([
-        'status' => true,
-        'data' => $center_types,
-        'message' => 'All center types retrieved successfully'
-    ]);
-}
+	public function addFacilitator(Request $request)
+    {
+        $request->validate([
+            'fName' => 'required|string|max:255',
+            'mName' => 'nullable|string|max:255',
+            'lName' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'phone' => 'required|string|max:20|unique:users,phone',
+            'gender' => 'required|string|in:Male,Female',
+            'idNumber' => 'required|string|max:50|unique:users,userId',
+            'state_id' => 'required|exists:states,id',
+            'lga_id' => 'required|exists:state_lgas,id',
+            'image' => 'nullable|string',
+            'center_id' => 'required|integer|exists:ame_centers,center_id',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $user = User::create([
+				'fname' => $request->input('fName'),
+				'mname' => $request->input('mName'),
+				'lname' => $request->input('lName'),
+				'email' => $request->input('email'),
+				'phone' => $request->input('phone'),
+				'sex' => $request->input('gender'),
+				'userid' => $request->input('idNumber'),
+				'state_id' => $request->input('state_id'),
+				'lga_id' => $request->input('lga_id'),
+				'image' => $request->input('image'),
+				'user_type_id' => 13,
+				'password' => bcrypt('password')
+			]);
+
+            AmeFacilitator::create([
+                'user_id' => $user->id,
+                'center_id' => $request->center_id,
+                'status' => 'active',
+            ]);
+
+            DB::commit();
+
+            return response()->json(['message' => 'Facilitator added successfully'], 201);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['error' => 'Failed to add facilitator', 'message' => $e->getMessage()], 500);
+        }
+    }
 
 }

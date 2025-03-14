@@ -23,7 +23,7 @@
 						<select class="form-control" v-model="filters.lga" @change="filterFacilitators">
 							<option value="">Select Local Government</option>
 							<option v-for="lga in lgas" :key="lga.id" :value="lga.name">
-								{{lga.lganame }}
+								{{ lga.lganame }}
 							</option>
 						</select>
 					</div>
@@ -136,11 +136,8 @@
 		</div>
 
 		<b-modal id="add-facilitator" hide-footer title="Add New Facilitator">
-			<AddNewFacilitator
-			:my_modal="$bvModal"
-        :center_type_id="center_type_id"
-        @facilitator_created="handleFacilitatorCreated"
-	/>
+			<AddNewFacilitator :my_modal="$bvModal" :centerTypeId="centerType.center_type_id"
+				@facilitator_created="handleFacilitatorCreated" />
 		</b-modal>
 
 		<b-modal id="edit-facilitator" hide-footer title="Edit Facilitator">
@@ -173,8 +170,10 @@ export default {
 		ToggleButton
 	},
 	props: {
-    center: Object,
-    center_type_id: Number
+    centerType: {
+        type: Object,
+        default: () => ({})
+    }
 },
 	data() {
 		return {
@@ -186,90 +185,15 @@ export default {
 			loading: false,
 			lgas: {},
 
-			localGovernments: [
-				{ id: 1, name: "Ijebu-Ode" },
-				{ id: 2, name: "Obafemi-Owode" },
-				{ id: 3, name: "Abeokuta-South" }
-			],
-			centres: [
-				{ id: 1, name: "Ijebu-Ode Adult Vocational Center" },
-				{ id: 2, name: "Obafemi-Owode Vocational Center" },
-				{ id: 3, name: "Ilaro Community Vocational Center" }
-			],
-			facilitators: [
-				{
-					id: 1,
-					head: {
-						firstName: "Balogun",
-						lastName: "Oladele Ishola",
-						email: "balogunoladele@gmail.com",
-						phone: "08021789027",
-						image: "https://via.placeholder.com/40"
-					},
-					gender: "Male",
-					centre: {
-						type: "Public",
-						localGovernment: "Ijebu-Ode",
-						name: "Ijebu-Ode Adult Vocational Center",
-						image: "https://via.placeholder.com/40"
-					},
-					status: "Active"
-				},
-				{
-					id: 2,
-					head: {
-						firstName: "Balogun",
-						lastName: "Oladele Ishola",
-						email: "balogunoladele@gmail.com",
-						phone: "08021789027",
-						image: "https://via.placeholder.com/40"
-					},
-					gender: "Female",
-					centre: {
-						type: "Private",
-						localGovernment: "Obafemi-Owode",
-						name: "Obafemi-Owode Vocational Center",
-						image: "https://via.placeholder.com/40"
-					},
-					status: "Active"
-				},
-				{
-					id: 3,
-					head: {
-						firstName: "Balogun",
-						lastName: "Oladele Ishola",
-						email: "balogunoladele@gmail.com",
-						phone: "08021789027",
-						image: "https://via.placeholder.com/40"
-					},
-					gender: "Female",
-					centre: {
-						type: "Public",
-						localGovernment: "Abeokuta-South",
-						name: "Ilaro Community Vocational Center",
-						image: "https://via.placeholder.com/40"
-					},
-					status: "Active"
-				},
-				{
-					id: 4,
-					head: {
-						firstName: "Balogun",
-						lastName: "Oladele Ishola",
-						email: "balogunoladele@gmail.com",
-						phone: "08021789027",
-						image: "https://via.placeholder.com/40"
-					},
-					gender: "Female",
-					centre: {
-						type: "Private",
-						localGovernment: "Obafemi-Owode",
-						name: "Obafemi-Owode Vocational Center",
-						image: "https://via.placeholder.com/40"
-					},
-					status: "Active"
-				}
-			],
+			filters: {
+				lga: '',
+				centre: '',
+				name: '',
+			},
+			loading: false,
+			lgas: [],
+			centres: [],
+			facilitators: [],
 			filteredFacilitators: [],
 			currentFacilitator: null
 		}
@@ -284,6 +208,38 @@ export default {
 				.catch((err) => { })
 				.finally(() => { });
 		},
+		getCentersByType() {
+			this.loading = true;
+			axios.get(route("ame.center.get_centers_by_centerTypes", { center_type_id: this.centerTypeId }))
+				.then((res) => {
+					this.centers = res.data.data || [];
+				})
+				.catch((error) => {
+					console.error("Error fetching centers:", error);
+					this.centers = [];
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+
+		},
+
+		async fetchFacilitators(centerTypeId) {
+			this.loading = true;
+			console.log("yes");
+			this.loading = false
+			// try {
+			// 	const response = await axios.get(`/api/facilitators?center_type_id=${centerTypeId}`);
+			// 	this.facilitators = response.data;
+			// 	this.filteredFacilitators = this.facilitators; // Default display
+			// } catch (error) {
+			// 	console.error("Error fetching facilitators:", error);
+			// } finally {
+			// 	this.loading = false;
+			// }
+		},
+
+
 		filterFacilitators() {
 			let filtered = this.facilitators;
 
@@ -343,11 +299,24 @@ export default {
 			}
 		}
 	},
+	watch: {
+    centerType: {
+        handler(newValue) {
+            console.log("New centerType:", newValue);
+            if (newValue && newValue.center_type_id) {
+                this.fetchFacilitators(newValue.center_type_id);
+            }
+        },
+        immediate: true
+    }
+},
+
 	mounted() {
-		console.log(this.center);
+		console.log(this.centerType);
 
 		this.filteredFacilitators = [...this.facilitators];
 		this.getLgas();
+		this.getCentersByType();
 	}
 };
 </script>

@@ -42,7 +42,7 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">Phone Number</span>
 							</div>
-							<input type="tel" class="form-control" v-model="form.phone"
+							<input type="tel" class="form-control" v-model="form.phone"  v-mask="'###########'"
 								placeholder="Enter phone number">
 						</div>
 					</div>
@@ -72,20 +72,14 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">State of Origin</span>
 							</div>
-							<select v-if="form.lgas == null" class="form-control custom-select" v-model="stOrigin"
-								required @change="fetchLgaOrigin(stOrigin)">
+							<select class="form-control custom-select" v-model="form.state_id" required
+								@change="fetchLgaOrigin(form.state_id)">
 								<option value="">-- choose --</option>
 								<option v-for="state in states" :key="state.id" :value="state.id">
 									{{ state.stname }}
 								</option>
 							</select>
-							<select v-if="form.lgas != null" class="form-control custom-select"
-								v-model="form.lgas.state_id" required @change="fetchLgaOrigin(form.lgas.state_id)">
-								<option value="">-- choose --</option>
-								<option v-for="state in states" :key="state.id" :value="state.id">
-									{{ state.stname }}
-								</option>
-							</select>
+
 						</div>
 					</div>
 					<div class="col-md-12 mb-3">
@@ -119,15 +113,16 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">Centre</span>
 							</div>
-							<select v-model="form.centre_id" class="form-control">
+							<select v-model="form.center_id" class="form-control">
 								<option value="" disabled>Select Centre</option>
-								<option value="Public">Public</option>
-								<option value="Private">Private</option>
+								<option v-for="center in centers" :key="center.center_id" :value="center.center_id">
+									{{ center.center_name }}
+								</option>
 							</select>
 						</div>
 					</div>
 					<div class="d-block text-right card-footer col-md-12">
-						<button type="submit" class="btn btn-success">Add</button>
+						<button type="submit" class="btn btn-success">Add Facilitator</button>
 					</div>
 				</div>
 			</div>
@@ -151,11 +146,11 @@ export default {
 		UploadPassport
 	},
 	props: {
-    center_type_id: {
-        type: Number,
-        required: true
-    }
-},
+		centerTypeId: {
+			type: Number,
+			required: true
+		}
+	},
 	data() {
 		return {
 			loading: false,
@@ -164,6 +159,7 @@ export default {
 			stOrigin: "",
 			form: {},
 			states: {},
+			centers: [],
 			formTitle: "Image",
 			imgType: "image/x-png,image/gif,image/jpeg",
 			selectedFile: null,
@@ -196,15 +192,57 @@ export default {
 					this.lgaLoading = false;
 				});
 		},
-		fetchCentersByCenterType() {
+		getCentersByType() {
+			this.loading = true;
+			axios.get(route("ame.center.get_centers_by_centerTypes", { center_type_id: this.centerTypeId }))
+				.then((res) => {
+					this.centers = res.data.data || [];
+				})
+				.catch((error) => {
+					console.error("Error fetching centers:", error);
+					this.centers = [];
+				})
+				.finally(() => {
+					this.loading = false;
+				});
 
+		},
+		async addFacilitator() {
+			this.loading = true;
+			try {
+				const response = await axios.post(route('ame.profile.add_facilitator'), this.form);
+
+				toastr.success(response.data.message);
+				this.$emit('refreshList');
+				this.closeMe();
+			} catch (error) {
+			} finally {
+				this.loading = false;
+			}
+		},
+		closeMe() {
+            this.$bvModal.hide("add-facilitator");
+        }
+
+
+
+	},
+	watch: {
+		centerType: {
+			immediate: true, // Run on mount
+			handler(newCenterType) {
+				if (newCenterType && newCenterType.center_type_id) {
+					this.getCentersByType(newCenterType.center_type_id);
+				}
+			}
 		}
-
-
 	},
 
 	mounted() {
 		this.fetchStates();
+		console.log("Received centerType in AddFacilitator:", this.centerTypeId);
+		this.getCentersByType();
+
 	}
 };
 </script>
