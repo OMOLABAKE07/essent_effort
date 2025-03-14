@@ -473,7 +473,6 @@ export default {
           this.placable_learners = res.data.data;
           this.school_admission = res.data.admission;
           this.applicantsCount = res.data?.data?.data?.length;
-          // this.approvedPayment(this.school_admission?.id);
 
           this.msg = false;
         })
@@ -544,7 +543,7 @@ export default {
           title:
             status == false
               ? "Please, ensure that only the platform fee is paid to Globus account"
-              : "Pay for Bece Application fee",
+              : "Pay for FSLC fee",
           text: "Are you sure you want to perform this operation?",
           type: "warning",
           showCancelButton: true,
@@ -558,12 +557,14 @@ export default {
             // this.$inertia
             axios
               .post(
-                route("learners_enrollment.bece.client.payment", {
-                  payment_schedule_id: id,
-                }),
+                route(
+                  "learners_enrollment.learner_placement.admin.process.payment",
+                  {
+                    payment_schedule_id: id,
+                  }
+                ),
                 {
                   selectedApplicant: this.selected,
-                  admission: this.admissions,
                   status: status,
                 }
               )
@@ -571,21 +572,21 @@ export default {
                 if (res?.data?.status == false) {
                   this.makeSkoolPayPayment(res.data);
                 } else {
-                  this.$inertia
-                    .post("/learners_enrollment/bece/client/payment/" + id, {
-                      selectedApplicant: this.selected,
-                      admission: this.admissions,
-                      status: status,
-                    })
-                    .then((res) => {
-                      //  this.payWithAutocredit(res.data)
-                    })
-                    .catch((err) => {
-                      // this.$swal("Error", err.response.data.message, "error");
-                    })
-                    .finally(() => {
-                      this.loading = false;
-                    });
+                  // this.$inertia
+                  //   .post("/learners_enrollment/bece/client/payment/" + id, {
+                  //     selectedApplicant: this.selected,
+                  //     admission: this.admissions,
+                  //     status: status,
+                  //   })
+                  //   .then((res) => {
+                  //     //  this.payWithAutocredit(res.data)
+                  //   })
+                  //   .catch((err) => {
+                  //     // this.$swal("Error", err.response.data.message, "error");
+                  //   })
+                  //   .finally(() => {
+                  //     this.loading = false;
+                  //   });
                 }
                 // this.applicants = res.data;
               })
@@ -721,12 +722,6 @@ export default {
           this.subAllocationLoading = false;
         });
     },
-    // verify(user_subject, subject_id) {
-    //   var filterdData = user_subject.filter((ele) => {
-    //     return ele.subject_id == subject_id;
-    //   });
-    //   return filterdData.length;
-    // },
 
     //add or remove registration
     addOrRemoveCourse(user_id, subj_id, index) {
