@@ -152,6 +152,7 @@ use PhpParser\Node\Expr\List_;
 use App\Http\Controllers\LearnersEnrollment\TechnicalScreeningTestController;
 use App\Http\Controllers\Ogsq\SkillAquisitionController;
 use App\Http\Controllers\Ogsq\TrainingCenterController;
+use Inertia\Inertia;
 
 // use App\Http\Controllers\GeneralReport\StudentReportController;
 /*
@@ -3194,6 +3195,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::get('/get_batch_list/{batch_no}/{type}', [TrainingCenterController::class, 'get_batch_list'])->name('get_batch_list');
                 Route::get('/get_qualification_list/{skill_area_id}/{type}', [TrainingCenterController::class, 'get_qualification_list'])->name('get_qualification_list');
                 Route::post('/analytic', [TrainingCenterController::class, 'analytic'])->name('analytic');
+                Route::post('/create_transaction', [TrainingCenterController::class, 'create_transaction'])->name('create_transaction');
+                Route::post('/redirect', [TrainingCenterController::class, 'redirect'])->name('redirect');
+                Route::get('/pay_history', [TrainingCenterController::class, 'pay_history'])->name('pay_history');
             });
 
             Route::prefix('admin')->name('admin.')->group(function () {
