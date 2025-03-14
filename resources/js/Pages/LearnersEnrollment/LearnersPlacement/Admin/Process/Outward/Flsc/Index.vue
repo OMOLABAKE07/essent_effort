@@ -572,21 +572,18 @@ export default {
                 if (res?.data?.status == false) {
                   this.makeSkoolPayPayment(res.data);
                 } else {
-                  // this.$inertia
-                  //   .post("/learners_enrollment/bece/client/payment/" + id, {
-                  //     selectedApplicant: this.selected,
-                  //     admission: this.admissions,
-                  //     status: status,
-                  //   })
-                  //   .then((res) => {
-                  //     //  this.payWithAutocredit(res.data)
-                  //   })
-                  //   .catch((err) => {
-                  //     // this.$swal("Error", err.response.data.message, "error");
-                  //   })
-                  //   .finally(() => {
-                  //     this.loading = false;
-                  //   });
+                  this.$inertia
+                    .post(
+                      "learners_enrollment/learner_placement/admin/processredirect",
+                      {
+                        data: res.data.data,
+                      }
+                    )
+                    .then((res) => {})
+                    .catch((err) => {})
+                    .finally(() => {
+                      this.loading = false;
+                    });
                 }
                 // this.applicants = res.data;
               })

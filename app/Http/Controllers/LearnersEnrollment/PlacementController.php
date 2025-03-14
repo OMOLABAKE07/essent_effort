@@ -907,7 +907,6 @@ class PlacementController extends Controller
     {
         try {
             if ($request->status == false) {
-                #create a record in the transaction table
                 $batch_id = Str::random(12) . time();
                 $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $payment_schedule_id)->first()->toArray();
                 $private_key = PaymentGateway::where('id', $payment_schedule['payment_gateway']['id'])->first()->private_key;
@@ -940,37 +939,26 @@ class PlacementController extends Controller
                 $data['customer_fname'] = Auth::user()->fname;
                 $data['customer_lname'] = Auth::user()->lname;
                 $data['pay_type'] = $payment_schedule['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
-                // $data['public_key'] = $payment_schedule['payment_gateway']['public_key'];
-                // $data['private_key'] = $private_key;
+
                 $data['public_key'] = config('skoolPay.keys.public');
                 $data['private_key'] = config('skoolPay.keys.private');
                 $data['merchant_id'] = config('skoolPay.keys.merchant_id');
                 $data['schedule'] = $payment_schedule;
-                // $data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
                 $data['fee_bearer'] = 'client';
                 $data['school_rev_code'] = $payment_schedule['payment_revenue']['revenue_code'];
                 $data['school_key'] = config('skoolPay.keys.merchant_id');
                 $data['status'] = $request->status;
 
-                // dd($payment_schedule['payment_revenue']['revenue_code']);
 
                 $data['transaction_items'][] = [
                     "item_description" => $payment_schedule['payment_name']['name'] . " for " . $payment_schedule['session']['session_name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'],
                     "item_amount" => $payment_schedule['amount'] * count($request->selectedApplicant),
                     "item_revenue_code" => $payment_schedule['payment_name']['revenue_code']
                 ];
-                // $data['school_key'] = $payment_schedule['payment_gateway']['merchant_id'];
                 $data['application_id'] = $request->id;
                 $data['callback_url'] = config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback";
                 $data['hash_type'] = 'sha256';
                 $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
-
-
-                // ksort($data);
-                // // dd($data);
-                // $hash_string = http_build_query($data);
-                // // dd($hash_string);
-                // $data['hash'] = hash_hmac($data['hash_type'], $hash_string, $private_key);
 
                 $data['hash_string'] = "request_id={$data['request_id']}"
                     . "&callback_url={$data['callback_url']}"
@@ -983,7 +971,6 @@ class PlacementController extends Controller
 
                 return $data;
             } else {
-                #create a record in the transaction table
                 $batch_id = Str::random(12) . time();
                 $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $payment_schedule_id)->first()->toArray();
                 $private_key = PaymentGateway::where('id', $payment_schedule['payment_gateway']['id'])->first()->private_key;
@@ -1034,18 +1021,12 @@ class PlacementController extends Controller
                     "item_amount" => $payment_schedule['amount'] * count($request->selectedApplicant),
                     "item_revenue_code" => $payment_schedule['payment_name']['revenue_code']
                 ];
-                // $data['school_key'] = $payment_schedule['payment_gateway']['merchant_id'];
                 $data['application_id'] = $request->id;
                 $data['callback_url'] = config('bpms.url.ogmoest_callback') . "/learners_enrollment/bece/payment/callback";
                 $data['hash_type'] = 'sha256';
                 $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
 
 
-                // ksort($data);
-                // // dd($data);
-                // $hash_string = http_build_query($data);
-                // // dd($hash_string);
-                // $data['hash'] = hash_hmac($data['hash_type'], $hash_string, $private_key);
 
                 $data['hash_string'] = "request_id={$data['request_id']}"
                     . "&callback_url={$data['callback_url']}"
@@ -1056,11 +1037,16 @@ class PlacementController extends Controller
                     . "&public-key={$data['public_key']}";
                 $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
 
-                return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
+                return redirect()->route('learners_enrollment.learner_placement.admin.process.redirect', ['data' => $data]);
             }
         } catch (\Throwable $th) {
             return $th->getMessage();
         }
+    }
+
+    public function redirect(Request $request)
+    {
+        return Inertia::render('LearnersEnrollment/Pay', ['data' => $request->data]);
     }
     public function getEligibleLearnerForPlacement(Request $request)
     {
