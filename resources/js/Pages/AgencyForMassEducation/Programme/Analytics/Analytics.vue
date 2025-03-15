@@ -1,19 +1,16 @@
 <template>
 	<div class="row">
-		<VueElementLoading :active="analytics_loading" spinner="line-scale" color="var(--primary)" />
-
 		<div class="col">
 			<p>LITERACY</p>
-
-			<div class="row literacy" style="border: 1px black;">
+			<div class="row literacy">
 				<div class="col">
 					<div class="card mb-3 widget-chart widget-chart2 text-left">
 						<div class="widget-chart-content">
 							<div class="widget-chart-flex">
 								<div class="widget-title">
-									<span class="text-primary">Available Programme</span>
-									<span class="widget-numbers text-dark">
-										{{ school_analytics.total_primary }}
+									<span class="text-primary">Available Programmes</span>
+									<span class="widget-numbers text-success">
+										{{ analytics.total_literacy_programmes }}
 									</span>
 								</div>
 							</div>
@@ -26,8 +23,8 @@
 							<div class="widget-chart-flex">
 								<div class="widget-title">
 									<span class="text-primary">Levels</span>
-									<span class="widget-numbers text-dark">
-										{{ school_analytics.total_junior }}
+									<span class="widget-numbers text-danger">
+										{{ analytics.total_literacy_levels }}
 									</span>
 								</div>
 							</div>
@@ -36,19 +33,18 @@
 				</div>
 			</div>
 		</div>
-
 
 		<div class="col">
 			<p>VOCATIONAL</p>
-			<div class="row vocational" style="border: 1px black;">
+			<div class="row vocational">
 				<div class="col">
 					<div class="card mb-3 widget-chart widget-chart2 text-left">
 						<div class="widget-chart-content">
 							<div class="widget-chart-flex">
 								<div class="widget-title">
-									<span class="text-primary">Available Programme</span>
-									<span class="widget-numbers text-dark">
-										{{ school_analytics.total_senior }}
+									<span class="text-primary">Available Programmes</span>
+									<span class="widget-numbers text-success">
+										{{ analytics.total_vocational_programmes }}
 									</span>
 								</div>
 							</div>
@@ -61,8 +57,8 @@
 							<div class="widget-chart-flex">
 								<div class="widget-title">
 									<span class="text-primary">Levels</span>
-									<span class="widget-numbers text-dark">
-										{{ school_analytics.total_combine }}
+									<span class="widget-numbers text-danger">
+										{{ analytics.total_vocational_levels }}
 									</span>
 								</div>
 							</div>
@@ -71,7 +67,6 @@
 				</div>
 			</div>
 		</div>
-
 	</div>
 </template>
 
@@ -82,57 +77,17 @@ export default {
 	components: {
 		VueElementLoading,
 	},
-	data: () => ({
-		school_analytics: {
-			total_primary: 250,
-			total_primary_public: 180,
-			total_primary_private: 70,
-			total_junior: 180,
-			total_junior_public: 120,
-			total_junior_private: 60,
-			total_senior: 150,
-			total_senior_public: 100,
-			total_senior_private: 50,
-			total_combine: 80,
-			total_combine_public: 50,
-			total_combine_private: 30,
-			total_school: 660,
-			total_public: 450,
-			total_private: 210
+	props: {
+		analytics: {
+			type: Object,
+			required: true,
+			default: () => ({
+				total_literacy_programmes: 0,
+				total_vocational_programmes: 0,
+				total_literacy_levels: 0,
+				total_vocational_levels: 0,
+			}),
 		},
-		analytics_loading: false,
-	}),
-	methods: {
-		getAnalytics(filters = null) {
-			this.analytics_loading = true;
-
-			// Simulate API call with dummy data
-			const dummyData = {
-				total_primary: 250,
-				total_primary_public: 180,
-				total_primary_private: 70,
-				total_junior: 180,
-				total_junior_public: 120,
-				total_junior_private: 60,
-				total_senior: 150,
-				total_senior_public: 100,
-				total_senior_private: 50,
-				total_combine: 80,
-				total_combine_public: 50,
-				total_combine_private: 30,
-				total_school: 660,
-				total_public: 450,
-				total_private: 210
-			};
-
-			setTimeout(() => {
-				this.school_analytics = dummyData;
-				this.analytics_loading = false;
-			}, 1000);
-		},
-	},
-	mounted() {
-		this.getAnalytics();
 	},
 };
 </script>

@@ -28,9 +28,9 @@ import PageTitle from '@/Layout/Components/PageTitle.vue'
 import VuePerfectScrollbar from 'vue-perfect-scrollbar'
 import Sparkline from 'vue-sparklines'
 import Tabs from 'vue-tabs-with-active-line';
-import LiteracyCenter from './LiteracyCenter/Index.vue';
-import VocationalCenter from './VocationalCenter/Index.vue';
-import Analytics from './Analytics/Analytics.vue';
+import LiteracyCenter from './Literacy/Index.vue';
+import VocationalCenter from './Vocational/Index.vue';
+import Analytics from '../Analytics/Analytics.vue';
 import VueElementLoading from "vue-element-loading";
 
 import { library } from '@fortawesome/fontawesome-svg-core'
@@ -84,7 +84,7 @@ export default {
 		Tabs,
 		Analytics,
 		LiteracyCenter,
-		VocationalCenter
+		VocationalCenter,
 	},
 	layout: (h, page) => h(Main, [page]),
 	data: () => ({

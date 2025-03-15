@@ -1,22 +1,31 @@
 <template>
 	<div class="main-card card">
+		<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 		<div class="card-header">
-			<h5 class="card-title mb-0">Add New Session</h5>
+			<h5 class="card-title mb-0">{{ programme ? 'Edit Programme' : 'Add New Programme' }}</h5>
 		</div>
 		<div class="card-body">
 			<form @submit.prevent="addSession" enctype="multipart/form-data">
-				<label for="formGroupExampleInput" class="form-label">Input Programme Name</label>
+				<div class="input-group mb-3">
+					<label class="input-group-text" for="ame-center-type">Programme Type</label>
+					<select class="form-control" id="ame-center-type" v-model="form.ameCenterType" required>
+						<option value="" disabled>Select Type</option>
+						<option value="Literacy">Literacy</option>
+						<option value="Vocational">Vocational</option>
+					</select>
+				</div>
+				<label for="programmeName" class="form-label">Input Programme Name</label>
 				<div class="input-group mb-3">
 					<span class="input-group-text" id="inputGroup-sizing-default">Programme Name</span>
-					<input type="text" class="form-control" aria-label="Sizing example input"
-						aria-describedby="inputGroup-sizing-default" v-model="form.programmeName">
+					<input type="text" class="form-control" id="programmeName" aria-label="Sizing example input"
+						aria-describedby="inputGroup-sizing-default" v-model="form.programmeName" required>
 				</div>
 				<div v-for="(level, index) in levels" :key="index">
 					<label for="formGroupExampleInput" class="form-label">Input Level {{ index + 1 }} Name</label>
 					<div class="input-group mb-3" :class="{ 'delete-enabled': index > 0 }">
 						<span class="input-group-text" id="inputGroup-sizing-default">Level {{ index + 1 }} Name</span>
 						<input type="text" class="form-control" aria-label="Sizing example input"
-							aria-describedby="inputGroup-sizing-default" v-model="levels[index]">
+							aria-describedby="inputGroup-sizing-default" v-model="levels[index]" required>
 						<button v-if="index > 0" type="button" class="btn btn-danger" @click="removeLevel(index)">
 							<i class="fa fa-trash"></i>
 						</button>
@@ -24,8 +33,8 @@
 				</div>
 				<div class="text-right">
 					<button type="button" class="btn btn-primary" @click="addLevel">Add More</button>
-					<button type="submit" class="btn btn-success"
-						style="background-color: #118e134 !important; border: none;">
+					<button type="submit" class="btn btn-success" :disabled="loading"
+						style="background-color: #118e34 !important; border: none;">
 						Submit
 					</button>
 				</div>
@@ -33,29 +42,48 @@
 		</div>
 	</div>
 </template>
-
 <script>
 import VueElementLoading from "vue-element-loading";
+import toastr from "toastr";
+
 
 export default {
 	name: "AddStudentModal",
 	components: {
 		VueElementLoading,
 	},
-	props: {},
+	props: {
+		programme: {
+			type: Object,
+			default: null,
+		},
+	},
 	data() {
 		return {
 			loading: false,
 			form: {
+				ameCenterType: "",
 				programmeName: "",
 			},
-			levels: ["",],
+			levels: [""],
 		};
+	},
+	watch: {
+		programme(newVal) {
+			if (newVal) {
+				this.form.ameCenterType = newVal.ame_center_type;
+				this.form.programmeName = newVal.ame_programme_name;
+				this.levels = [...newVal.ame_levels];
+			} else {
+				this.form.ameCenterType = "";
+				this.form.programmeName = "";
+				this.levels = [""];
+			}
+		},
 	},
 	methods: {
 		addSession() {
-			// Validate form
-			if (!this.form.programmeName || this.levels.includes("")) {
+			if (!this.form.ameCenterType || !this.form.programmeName || this.levels.includes("")) {
 				this.$bvToast.toast("Please fill in all fields", {
 					title: "Validation Error",
 					variant: "danger",
@@ -66,13 +94,36 @@ export default {
 
 			this.loading = true;
 
-			// Emit event with student data
-			this.$emit("student-added", {
-				programmeName: this.form.programmeName,
-				levels: this.levels.filter(level => level !== ""),
-			});
+			const programmeData = {
+				ame_center_type: this.form.ameCenterType,
+				ame_programme_name: this.form.programmeName,
+				ame_levels: this.levels.filter(level => level !== ""),
+			};
 
-			this.loading = false;
+			const url = this.programme
+				? this.route('ame.update_ame_programme', this.programme.id)
+				: this.route('ame.save_ame_programme');
+
+			axios.post(url, programmeData)
+				.then((res) => {
+					this.$emit('saved-programme', res.data.data);
+				toastr.success("Programme added successfully", {
+						title: "Success",
+						variant: "success",
+						solid: true,
+					});
+					this.$bvModal.hide('add-vocational-programme');
+				}).catch((err) => {
+					console.error('Error saving programme:', err);
+					toastr.error("Failed to save programme", {
+						title: "Error",
+						variant: "danger",
+						solid: true,
+					});
+				})
+				.finally(() => {
+					this.loading = false;
+				});
 		},
 		addLevel() {
 			this.levels.push("");
