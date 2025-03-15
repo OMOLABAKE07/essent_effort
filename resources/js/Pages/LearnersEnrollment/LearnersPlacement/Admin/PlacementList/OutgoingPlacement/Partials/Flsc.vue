@@ -9,14 +9,11 @@
 							<i class="header-icon lnr-apartment mr-3 text-muted opacity-6"></i>
 							Final School Leaving Certificate
 							<span class="position-absolute" style="right: 1%"
-								v-if="$page.props.auth.user.user_type_id == 1">
-								<button class="btn btn-warning" @click="printBulk()">
-									<i class="fa fa-print"></i> Print Bulk
-								</button>
-								<button class="btn btn-info ml-2" @click="downloadCSV()">Download CSV</button>
-								<button class="btn btn-primary" @click="print()">
-									<i class="fa fa-print"></i> Print
-								</button>
+								v-if="students_data.data && students_data.data.length > 0">
+								<a :href="`/learners_enrollment/learner_placement/admin/process/print-flsc-certificate/${filters.admission_id}/${filters.school_id}`"
+									target="_blank" class="btn btn-warning" @click="printBulk()">
+									<i class="fa fa-print"></i> Print Certificate
+								</a>
 							</span>
 						</div>
 					</div>
@@ -31,7 +28,7 @@
 										<option value="">--select Admission--</option>
 										<option v-for="adm in admissions" :value="adm.id" :key="adm.id">
 											{{ adm.session && adm.session.session_name + " " + adm.apptype.apptype_name
-												+ " " + adm.admission_name }}
+											+ " " + adm.admission_name }}
 										</option>
 									</select>
 								</div>
@@ -41,7 +38,8 @@
 									<div class="input-group-prepend">
 										<span class="input-group-text">LGA</span>
 									</div>
-									<select class="form-control custom-select" v-model="filters.lga">
+									<select class="form-control custom-select" v-model="filters.lga"
+										@change="getSchools">
 										<option value="">-- choose one --</option>
 										<option v-for="(lg, index) in lgas" :key="index" :value="lg.id">
 											{{ lg.lganame }}
@@ -54,10 +52,11 @@
 									<div class="input-group-prepend">
 										<span class="input-group-text">School Cat.</span>
 									</div>
-									<select class="form-control custom-select" v-model="filters.school_category">
+									<select class="form-control custom-select" v-model="filters.school_category"
+										@change="getSchools">
 										<option value="">-- choose type --</option>
 										<option value="public">Public</option>
-										<option value="aprivate">A.Private</option>
+										<option value="private">A.Private</option>
 										<option value="uprivate">U.Private</option>
 									</select>
 								</div>
@@ -65,13 +64,29 @@
 							<div class="col-md-3 mb-2">
 								<div class="input-group">
 									<div class="input-group-prepend">
-										<span class="input-group-text">School</span>
+										<span class="input-group-text">School Type</span>
+									</div>
+									<select class="form-control custom-select" v-model="filters.school_type" @change="
+										getSchools
+									">
+										<option value="">-- choose type --</option>
+										<option v-for="(typ, index) in school_type" :key="index" :value="typ.id">
+											{{ typ.type }}
+										</option>
+									</select>
+								</div>
+							</div>
+							<div class="col-md-3 mb-2">
+								<div class="input-group">
+									<div class="input-group-prepend">
+										<span class="input-group-text" v-if="getSchoolLoading == true"><i
+												class="fa fa-spinner fa-pulse fa-1x"></i></span>
+										<span class="input-group-text" v-else>School</span>
 									</div>
 									<select class="form-control custom-select" v-model="filters.school_id">
 										<option value="">-- select school --</option>
-										<option v-for="school in uniqueSchools" :value="school.school_id"
-											:key="school.school_id">
-											{{ school.school_name }} ({{ school.school_code }})
+										<option v-for="school in schools" :value="school.id" :key="school.id">
+											{{ school.school_name }} - ({{ school.school_code }})
 										</option>
 									</select>
 								</div>
@@ -97,11 +112,9 @@
 									<thead>
 										<tr>
 											<th>#</th>
-											<th>Student Details</th>
-											<th>School Details</th>
-											<th>Payment Status</th>
-											<th>Platform Fee</th>
+											<th>Learner Details</th>
 											<th>Registered</th>
+											<th>Printed</th>
 											<th>Action</th>
 										</tr>
 									</thead>
@@ -109,21 +122,72 @@
 										<tr v-for="(student, index) in students_data.data" :key="student.id">
 											<td>{{ index + 1 }}</td>
 											<td>
-												<div>{{ student.fname }} {{ student.mname || '' }} {{ student.lname }}
+												<div class="widget-content p-0">
+													<div class="widget-content-wrapper">
+														<div class="widget-content-left mr-3">
+															<img width="42" height="50" :src="student.user.image" alt=""
+																class="rounded" />
+														</div>
+														<div class="widget-content-left">
+															<div class="widget-heading">
+																{{
+																student.user.lname +
+																" " +
+																student.user.fname +
+																" " +
+																student.user.mname
+																}}
+															</div>
+															<div class="widget-subheading">
+																{{ student.user.sex }}<br />
+																{{ student.user.dob }}
+															</div>
+														</div>
+														<div class="widget-content-right">
+															<div class="badge badge-danger">
+																{{ student.user.userid }}
+															</div>
+														</div>
+													</div>
 												</div>
-												<div>ID: {{ student.userid }}</div>
 											</td>
 											<td>
-												<div>{{ student.school_name || 'Not Assigned' }}</div>
-												<div>Code: {{ student.school_code || 'N/A' }}</div>
+												<span
+													:class="`badge badge-pill ${student.is_registered && student.is_registered == 'yes' ? 'badge-success' : 'badge-danger'}`">
+													{{ student.is_registered && student.is_registered == 'yes' ? 'Yes' :
+													'No' }}
+												</span>
 											</td>
-											<td>{{ student.is_paid ? 'Paid' : 'Unpaid' }}</td>
-											<td>{{ student.platform_fee_paid ? 'Paid' : 'Unpaid' }}</td>
-											<td>{{ student.is_registered ? 'Yes' : 'No' }}</td>
 											<td>
-												<button class="btn btn-sm btn-primary" @click="printStudent(student)">
-													<i class="fa fa-print"></i> Print
-												</button>
+												<span
+													:class="`badge badge-pill ${student.is_printed && student.is_printed == 'yes' ? 'badge-alternate' : 'badge-danger'}`">
+													{{ student.is_printed && student.is_printed == 'yes' ? 'Yes' :
+													'No' }}
+												</span>
+											</td>
+											<td>
+												<div class="btn-actions-pane-right text-capitalize actions-icon-btn">
+													<b-dropdown toggle-class="btn-icon btn-icon-only" variant="link"
+														right>
+														<span slot="button-content">
+															<font-awesome-icon icon="th" />
+														</span>
+														<div>
+															<a :href="`/learners_enrollment/learner_placement/admin/process/print-flsc-certificate/${filters.admission_id}/${filters.school_id}/${student.user.id}`"
+																type="button" v-if="student.is_printed" tabindex="0"
+																class="dropdown-item" target="_blank">
+																<i class="fa fa-print mr-3"></i>
+																<span>{{student.is_printed == 'yes' ? 'Re-print' :
+																	'Print'}}</span>
+															</a>
+															<button type="button" v-else tabindex="0"
+																class="dropdown-item">
+																<i class="fa fa-print mr-3"></i>
+															</button>
+
+														</div>
+													</b-dropdown>
+												</div>
 											</td>
 										</tr>
 									</tbody>
@@ -162,6 +226,7 @@ export default {
 	data() {
 		return {
 			loading: false,
+			getSchoolLoading: false,
 			loading_text: "",
 			analyticsLoading: false,
 			filters: {
@@ -178,73 +243,11 @@ export default {
 			admission: null,
 			current_data: {},
 			errorMessage: null,
+			schools: {},
+			school_type: {}
 		};
 	},
-	computed: {
-		uniqueSchools() {
-			const schoolsMap = new Map();
-			this.students_data.data.forEach(student => {
-				if (student.school_id && student.school_name && student.school_code) {
-					schoolsMap.set(student.school_id, {
-						school_id: student.school_id,
-						school_name: student.school_name,
-						school_code: student.school_code
-					});
-				}
-			});
-			return Array.from(schoolsMap.values());
-		}
-	},
 	methods: {
-		print() {
-			window.print();
-		},
-		printBulk() {
-			this.filters.fetch_type = 'non-paginated';
-			this.getRecords(this.filters).then(() => {
-				window.print();
-				this.filters.fetch_type = 'paginated';
-			});
-		},
-		printStudent(student) {
-			const printWindow = window.open('', '_blank');
-			printWindow.document.write(`
-                <html>
-                    <head><title>Print Certificate - ${student.fname} ${student.lname}</title></head>
-                    <body>
-                        <h1>Final School Leaving Certificate</h1>
-                        <p>Student ID: ${student.userid}</p>
-                        <p>Name: ${student.fname} ${student.mname || ''} ${student.lname}</p>
-                        <p>School: ${student.school_name || 'Not Assigned'}</p>
-                        <p>School Code: ${student.school_code || 'N/A'}</p>
-                        <p>Admission: ${this.admission ? this.admission.admission_name : 'N/A'}</p>
-                        <p>Registration Status: ${student.is_registered ? 'Registered' : 'Not Registered'}</p>
-                        <p>Payment Status: ${student.is_paid ? 'Paid' : 'Unpaid'}</p>
-                    </body>
-                </html>
-            `);
-			printWindow.document.close();
-			printWindow.print();
-			if (!student.print_status) {
-				student.print_status = 'printed';
-			}
-		},
-		downloadCSV() {
-			const csvContent = [
-				"Student ID,Full Name,School,School Code,Admission,Registration Status,Payment Status,Print Status",
-				...this.students_data.data.map(student =>
-					`${student.userid},${student.fname} ${student.mname || ''} ${student.lname},${student.school_name || 'Not Assigned'},${student.school_code || 'N/A'},${this.admission ? this.admission.admission_name : 'N/A'},${student.is_registered ? 'Registered' : 'Unregistered'},${student.is_paid ? 'Paid' : 'Unpaid'},${student.print_status || 'Not Printed'}`
-				),
-			].join("\n");
-			const blob = new Blob([csvContent], { type: "text/csv" });
-			const url = window.URL.createObjectURL(blob);
-			const link = document.createElement("a");
-			link.href = url;
-			link.setAttribute("download", "FLSC_Students.csv");
-			document.body.appendChild(link);
-			link.click();
-			document.body.removeChild(link);
-		},
 		fetchMoestLgas() {
 			axios.get(this.route("api.get_moest_lga"))
 				.then((res) => {
@@ -253,6 +256,27 @@ export default {
 				.catch((err) => {
 					console.error("Error fetching LGAs:", err);
 				});
+		},
+		getSchoolType() {
+			var url = this.route('core.structure.school.type')
+			axios
+				.get(url)
+				.then((res) => {
+					this.school_type = res.data.data
+				})
+				.catch((err) => { })
+		},
+		getSchools() {
+		this.filters.school_id = ''
+			this.getSchoolLoading = true;
+			var url = this.route('core.structure.school.get')
+			axios
+				.post(url, { filters: this.filters })
+				.then((res) => {
+					this.schools = res.data.data
+				})
+				.catch((err) => { })
+				.finally(() => { this.getSchoolLoading = false })
 		},
 		getAllNormalPlacementAdmission() {
 			this.loading = true;
@@ -280,7 +304,7 @@ export default {
 		getAllStudents(filters = null, url = false) {
 			this.loading = true;
 			this.loading_text = "Fetching Registered Students please wait...";
-			let uri = url || this.route("learners_enrollment.learner_placement.admin.process.get_registered_learners_for_flsc");
+			let uri = url || this.route("learners_enrollment.learner_placement.admin.process.get_eligible_learners_flsc");
 
 			return axios.post(uri, { filters })
 				.then((res) => {
@@ -315,6 +339,7 @@ export default {
 	mounted() {
 		this.getAllNormalPlacementAdmission();
 		this.fetchMoestLgas();
+		this.getSchoolType()
 	},
 };
 </script>

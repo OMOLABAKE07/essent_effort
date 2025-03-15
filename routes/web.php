@@ -2544,6 +2544,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                     Route::post('/catchment_schools_stat', [LearnersEnrollmentPlacementController::class, 'getCatchmentSchoolsStat'])->name('get_catchment_schools_stat');
                     Route::post('/place_to_school', [LearnersEnrollmentPlacementController::class, 'placeLearnerToSchool'])->name('place_to_school'); //->middleware('permission:learners_enrollment.learner_placement.admin.process.place_learner_to_school');
 
+
+					Route::get('/print-flsc-certificate/{admission_id}/{school_id}/{user_id?}', [LearnersEnrollmentPlacementController::class, 'printCertificate'])->name('print_flsc_certificate');
+
+
                     Route::prefix('into')->name('into.')->group(function () {
                         Route::match(['get', 'post'], '/get_eligible_learners', [LearnersEnrollmentPlacementController::class, 'getAllPlacedLearners'])->name('get_eligible_learners');
                         Route::post('/downlodcsv', [LearnersEnrollmentPlacementController::class, 'generateAllPlacedLearnersCSV'])->name('downlodcsv');

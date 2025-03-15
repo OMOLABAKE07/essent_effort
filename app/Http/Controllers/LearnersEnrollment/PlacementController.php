@@ -49,6 +49,15 @@ class PlacementController extends Controller
 	}
 
 
+	public function printCertificate($admission_id, $school_id, $user_id = null)
+	{
+		return Inertia::render("LearnersEnrollment/LearnersPlacement/Admin/PlacementList/OutgoingPlacement/Partials/PrintFlscCertificate", [
+			'admissionId' => $admission_id,
+			'schoolId' => $school_id,
+			'userId' => $user_id
+		]);
+	}
+
 
 	/**
 	 * get All paginated admission
@@ -702,16 +711,16 @@ class PlacementController extends Controller
 	public function getEligibleLearnerForPlacementFLSC(Request $request)
 	{
 		$active_session = getActiveSessionTerm();
-		// dd($request->input('filters.admission_id'));
-
+		$school_id = $request->has('filters.school_id') && !is_null($request->input('filters.school_id')) ? $request->input('filters.school_id') : $request->user()->teacher->school_id;
 
 		$adm = Admission::without(['admissionSchoolCutoff'])->with('admission_payments');
+
 		if ($request->has('filters.admission_id') && $request->input('filters.admission_id') > 0) {
 			$adm->where('admissions.id', $request->input('filters.admission_id'));
-			$adm->leftJoin('admission_school_cut_offs', function ($query) use ($request) {
+			$adm->leftJoin('admission_school_cut_offs', function ($query) use ($request, $school_id) {
 				$query->on('admission_school_cut_offs.admission_id', 'admissions.id');
 				$query->where('admission_school_cut_offs.admission_id', $request->input('filters.admission_id'));
-				$query->where('admission_school_cut_offs.school_id', $request->user()->teacher->school_id);
+				$query->where('admission_school_cut_offs.school_id', $school_id);
 			});
 			$adm->select('admission_school_cut_offs.*', 'admissions.*', 'admission_school_cut_offs.id as admission_sch_eligible');
 		}
@@ -720,10 +729,10 @@ class PlacementController extends Controller
 		$session = $admission->session_id - 1;
 
 
-		$session_term = SessionTerm::where('session_id', $session)->where('term_id', 3)->first();
-		if (empty($session_term)) {
-			return response()->json(['message' => "No Session Term for the selected session "], 500);
-		}
+		// $session_term = SessionTerm::where('session_id', $session)->where('term_id', 3)->first();
+		// if (empty($session_term)) {
+		// 	return response()->json(['message' => "No Session Term for the selected session "], 500);
+		// }
 
 
 		$admission_payment = AdmissionPayment::where('admission_id',  $request->input('filters.admission_id'))->get();
@@ -769,25 +778,31 @@ class PlacementController extends Controller
 				$query->where('t1.status', 'approved');
 			})
 			->leftJoin('fslc_subject_registrations  as fslc_subject_reg', 'fslc_subject_reg.user_id', 'registrations.user_id')
+			->leftJoin('subjects as subj', 'subj.id', 'fslc_subject_reg.religion_subject')
+			->join('session_terms as st', 'st.id', 'registrations.session_term_id')
 			->select(
 				'registrations.*',
-				'classes.*',
+				// 'classes.*',
 				'class_programmes.classes_id',
 				DB::raw("IF(new_transactions.status = 'approved', true, false) as is_paid"),
 				DB::raw("IF(t1.status = 'approved', true, false) as platform_fee_paid"),
 				'fslc_subject_reg.religion_subject',
 				'fslc_subject_reg.is_registered',
+				'fslc_subject_reg.is_printed',
 				'fslc_subject_reg.id as fslc_subject_reg_id',
 				'stap.school_placed',
 				'schools.school_name',
 				'schools.school_code',
 				'apptypes.apptype_name',
+				'subj.subject_name'
 			)
-			->where('registrations.session_term_id', $session_term->id)
-			->where('classes.id', 10);
+			// ->where('registrations.session_term_id', $session_term->id)
+			->where('st.session_id', $session)
+			->where('classes.id', 10)
+			->groupBy('registrations.user_id');
 
-		if ($request->user()->teacher) {
-			$student->where('registrations.school_id', $request->user()->teacher->school_id);
+		if ($school_id) {
+			$student->where('registrations.school_id', $school_id);
 		}
 
 
@@ -797,6 +812,16 @@ class PlacementController extends Controller
 
 		if ($request->has('filters.placed_status') && $request->input('filters.placed_status') == 'unplaced') {
 			$student->whereNull('stap.school_placed');
+		}
+
+		if ($request->has('filters.user_id') && !is_null($request->input('filters.user_id'))) {
+			$student->where('registrations.user_id', $request->input('filters.user_id'));
+		}
+
+		if ($request->has('filters.printStatus') && $request->input('filters.printStatus') == 'notPrinted') {
+			$student->where('fslc_subject_reg.is_printed', 'no');
+			// $userIds = $student->pluck('registrations.user_id')->toArray();
+			// $this->setStudentCertificateToPrinted($userIds);
 		}
 
 
@@ -810,14 +835,19 @@ class PlacementController extends Controller
 		// dd($student->paginate(20));
 		$data = [];
 		// return request()->fetch_type;
-		if (isset(request()->fetch_type) && request()->fetch_type == 'non-paginated')
+		if ($request->has('filters.fetch_type') && $request->input('filters.fetch_type') == 'non-paginated')
 			$data = $student->get();
 		else
 			$data = $student->paginate(20);
 		return response()->json(['status' => true, 'data' => $data, 'admission' => $admission]);
 	}
 
-
+	private function setStudentCertificateToPrinted($students)
+	{
+		FslcSubjectRegistration::whereIn('user_id', $students)->update([
+			'is_printed'  => 'yes'
+		]);
+	}
 
 	public function getRegisteredLearnersForFLSC(Request $request)
 	{
