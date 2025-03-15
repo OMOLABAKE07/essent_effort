@@ -79,6 +79,8 @@
                         <th width="20%">Resumption Date And Time</th>
                         <th width="10%">Apply Status</th>
                         <th width="10%">Process Status</th>
+                        <th>Payments</th>
+
                         <!-- <th width="20%">Placement per Quota</th> -->
                         <th width="5%">Action</th>
                       </tr>
@@ -102,8 +104,10 @@
                           }}
                         </td>
                         <td>
-                          {{ adm.resumption_date_and_time 
-                            | moment("dddd Do MMMM, YYYY; hh:mma") }}
+                          {{
+                            adm.resumption_date_and_time
+                              | moment("dddd Do MMMM, YYYY; hh:mma")
+                          }}
                         </td>
                         <td>
                           <div
@@ -125,6 +129,37 @@
                             }"
                           >
                             {{ adm.status }}
+                          </div>
+                        </td>
+                        <td>
+                          <table
+                            class="table table-boderless"
+                            v-if="
+                              adm.admission_payments &&
+                              adm.admission_payments.length
+                            "
+                          >
+                            <tbody>
+                              <tr
+                                v-for="(sch, i) in adm.admission_payments"
+                                :key="i"
+                              >
+                                <td>
+                                  {{
+                                    sch.payment_schedule.payment_name.name +
+                                    "/" +
+                                    sch.payment_schedule.payment_revenue
+                                      .revenue_name +
+                                    "/" +
+                                    sch.payment_schedule.payment_gateway.name
+                                  }}
+                                </td>
+                                <td>{{ sch.payment_schedule.amount }}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                          <div class="alert alert-danger" v-else>
+                            Payment Not Set
                           </div>
                         </td>
                         <!-- <td>
@@ -171,6 +206,20 @@
                                     class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
                                   ></i>
                                   <span>Manage Schools</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="
+                                    setCurrentSession(adm);
+                                    $bvModal.show('manage-payments');
+                                  "
+                                >
+                                  <i
+                                    class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
+                                  ></i>
+                                  <span>Manage Payments</span>
                                 </button>
                               </div>
                             </b-dropdown>
@@ -219,6 +268,18 @@
         :admission_id="current_admission.id"
       />
     </b-modal>
+    <b-modal
+      id="manage-payments"
+      size="md"
+      hide-footer
+      title="Manage Admission payments"
+    >
+      <Payment
+        :admission="current_admission"
+        @admission-updated="getAllPaginatedAdmission(filters)"
+        :my_modal="this.$bvModal"
+      />
+    </b-modal>
   </div>
 </template>
 
@@ -231,6 +292,7 @@ import create from "./partials/Create";
 import edit from "./partials/Edit";
 import VueElementLoading from "vue-element-loading";
 import Pagination from "@/Layout/Components/Pagination";
+import Payment from "./partials/Payments.vue";
 
 import {
   faTrashAlt,
@@ -263,6 +325,7 @@ export default {
     ManageApplicableSchool,
     "font-awesome-icon": FontAwesomeIcon,
     Pagination,
+    Payment,
   },
   data() {
     return {

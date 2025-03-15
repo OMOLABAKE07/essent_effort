@@ -3,13 +3,13 @@
 		<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 		<div class="card-header mt-2">
 			<div class="card-header-title font-size-lg text-capitalize font-weight-normal">
-				Literacy Centre Facilitators Information
+				Vocational Center Students Information
 			</div>
 			<div class="btn-actions-pane-right text-capitalize actions-icon-btn float-right py-3">
-				<button class="btn btn-success" @click="$bvModal.show('add-facilitator')"
+				<button class="btn btn-success" @click="$bvModal.show('add-student')"
 					style="background-color: #28a745 !important; border-color: #28a745 !important;">
 					<i class="pe-7s-plus mr-2"></i>
-					Add New Facilitator
+					Add New Student
 				</button>
 			</div>
 		</div>
@@ -20,7 +20,7 @@
 						<div class="input-group-prepend">
 							<span class="input-group-text">Local Government</span>
 						</div>
-						<select class="form-control" v-model="filters.localGovernment" @change="filterFacilitators">
+						<select class="form-control" v-model="filters.localGovernment" @change="filterStudents">
 							<option value="">Select Local Government</option>
 							<option v-for="lg in localGovernments" :key="lg.id" :value="lg.name">
 								{{ lg.name }}
@@ -33,7 +33,7 @@
 						<div class="input-group-prepend">
 							<span class="input-group-text">Centre</span>
 						</div>
-						<select class="form-control" v-model="filters.centre" @change="filterFacilitators">
+						<select class="form-control" v-model="filters.centre" @change="filterStudents">
 							<option value="">Select Centre</option>
 							<option v-for="centre in centres" :key="centre.id" :value="centre.name">
 								{{ centre.name }}
@@ -46,8 +46,8 @@
 						<div class="input-group-prepend">
 							<span class="input-group-text">Search by Name</span>
 						</div>
-						<input type="text" class="form-control" v-model="filters.name"
-							placeholder="Search facilitator name" @input="filterFacilitators">
+						<input type="text" class="form-control" v-model="filters.name" placeholder="Search student name"
+							@input="filterStudents">
 					</div>
 				</div>
 			</div>
@@ -58,7 +58,7 @@
 							<thead>
 								<tr>
 									<th width="5%">S/N</th>
-									<th width="25%">Facilitator's Info</th>
+									<th width="25%">Student's Info</th>
 									<th width="10%">Gender</th>
 									<th width="20%">Centre</th>
 									<th width="10%">Status</th>
@@ -66,34 +66,33 @@
 								</tr>
 							</thead>
 							<tbody>
-								<tr v-for="(facilitator, index) in filteredFacilitators" :key="facilitator.id">
+								<tr v-for="(student, index) in filteredStudents" :key="student.id">
 									<td class="text-muted">{{ index + 1 }}</td>
 									<td>
 										<div class="d-flex align-items-center">
-											<img :src="facilitator.head.image" alt="Facilitator Image" class="mr-2"
+											<img :src="student.head.image" alt="Student Image" class="mr-2"
 												style="width: 40px; height: 40px; border-radius: 50%;">
 											<div>
-												<div>{{ facilitator.head.firstName }} {{ facilitator.head.lastName }}
-												</div>
-												<div>{{ facilitator.head.email }}</div>
-												<div>{{ facilitator.head.phone }}</div>
+												<div>{{ student.head.firstName }} {{ student.head.lastName }}</div>
+												<div class="badge badge-danger">{{ student.head.idNumber }}</div>
 											</div>
 										</div>
 									</td>
-									<td>{{ facilitator.gender }}</td>
+									<td>{{ student.gender }}</td>
 									<td>
 										<div class="d-flex align-items-center">
-											<img :src="facilitator.centre.image" alt="Centre Image" class="mr-2"
+											<img :src="student.centre.image" alt="Centre Image" class="mr-2"
 												style="width: 40px; height: 40px;">
-											<span>{{ facilitator.centre.name }}</span>
+											<span>{{ student.centre.name }}</span>
+											<div class="badge badge-success ml-2">{{ student.centre.code }}</div>
 										</div>
 									</td>
 									<td>
 										<span :class="{
-											'badge badge-success': facilitator.status.toLowerCase() === 'active',
-											'badge badge-danger': facilitator.status.toLowerCase() === 'inactive'
+											'badge badge-success': student.status.toLowerCase() === 'active',
+											'badge badge-danger': student.status.toLowerCase() === 'inactive'
 										}">
-											{{ facilitator.status }}
+											{{ student.status }}
 										</span>
 									</td>
 									<td>
@@ -105,22 +104,22 @@
 												</span>
 												<div>
 													<button type="button" class="dropdown-item"
-														@click="editFacilitator(facilitator)">
+														@click="editStudent(student)">
 														<i class="dropdown-icon lnr-inbox"></i>
-														<span>Edit</span>
+														<span>Edit Student</span>
 													</button>
 													<div class="dropdown-item">
 														<div class="d-flex align-items-center">
 															<span class="mr-2">
-																{{ facilitator.status.toLowerCase() === 'active' ?
+																{{ student.status.toLowerCase() === 'active' ?
 																	'Deactivate Profile' : 'Activate Profile' }}
 															</span>
 															<ToggleButton
-																:value="facilitator.status.toLowerCase() === 'active'"
+																:value="student.status.toLowerCase() === 'active'"
 																:sync="true"
 																:labels="{ checked: 'On', unchecked: 'Off' }"
 																:color="{ checked: '#28a745', unchecked: '#dc3545' }"
-																@change="toggleDeactivateFacilitator(facilitator)" />
+																@change="toggleDeactivateStudent(student)" />
 														</div>
 													</div>
 												</div>
@@ -135,13 +134,13 @@
 			</div>
 		</div>
 
-		<b-modal id="add-facilitator" hide-footer title="Add New Facilitator">
-			<AddNewFacilitator :my_modal="$bvModal" @facilitator_created="handleFacilitatorCreated" />
+		<b-modal id="add-student" hide-footer title="Add New Student">
+			<AddNewStudent :my_modal="$bvModal" @student_created="handleStudentCreated" />
 		</b-modal>
 
-		<b-modal id="edit-facilitator" hide-footer title="Edit Facilitator">
-			<EditFacilitator v-if="currentFacilitator" :my_modal="$bvModal" :facilitatorData="currentFacilitator"
-				@edit-facilitator="handleFacilitatorUpdate" />
+		<b-modal id="edit-student" hide-footer title="Edit Student">
+			<EditStudent v-if="currentStudent" :my_modal="$bvModal" :studentData="currentStudent"
+				@edit-student="handleStudentUpdate" />
 		</b-modal>
 	</div>
 </template>
@@ -150,8 +149,8 @@
 import toastr from "toastr";
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
 import VueElementLoading from "vue-element-loading";
-import AddNewFacilitator from './Partials/AddNewFacilitator.vue';
-import EditFacilitator from './Partials/Edit.vue';
+import AddNewStudent from './Partials/AddStudent.vue';
+import EditStudent from './Partials/Edit.vue';
 import { ToggleButton } from "vue-js-toggle-button";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { faTh } from "@fortawesome/free-solid-svg-icons";
@@ -164,8 +163,8 @@ export default {
 		VuePerfectScrollbar,
 		VueElementLoading,
 		"font-awesome-icon": FontAwesomeIcon,
-		AddNewFacilitator,
-		EditFacilitator,
+		AddNewStudent,
+		EditStudent,
 		ToggleButton
 	},
 	data() {
@@ -182,27 +181,30 @@ export default {
 				{ id: 3, name: "Abeokuta-South" }
 			],
 			centres: [
-				{ id: 1, name: "Ijebu-Ode Adult Literacy Centre" },
-				{ id: 2, name: "Obafemi-Owode Literacy Centre" },
-				{ id: 3, name: "Ilaro Community Literacy Centre" }
+				{ id: 1, name: "Ijebu-Ode Adult Vocational Center", code: "02519" },
+				{ id: 2, name: "Obafemi-Owode Vocational Center", code: "03439" },
+				{ id: 3, name: "Ilaro Community Vocational Center", code: "B3420" }
 			],
-			facilitators: [
+			students: [
 				{
 					id: 1,
 					head: {
-						firstName: "Balogun",
-						lastName: "Oladele Ishola",
-						email: "balogunoladele@gmail.com",
-						phone: "08021789027",
-						image: "https://via.placeholder.com/40"
+						firstName: "Badegeshin",
+						lastName: "Thoma Iyanuoluwa",
+						stateOfOrigin: "Ogun",
+						image: "https://via.placeholder.com/40",
+						idNumber: "202432889102"
 					},
 					gender: "Male",
 					centre: {
 						type: "Public",
 						localGovernment: "Ijebu-Ode",
-						name: "Ijebu-Ode Adult Literacy Centre",
+						name: "Ijebu-Ode Adult Vocational Center",
+						code: "02519",
 						image: "https://via.placeholder.com/40"
 					},
+					programme: "Carpentry",
+					level: "Beginner",
 					status: "Active"
 				},
 				{
@@ -210,122 +212,133 @@ export default {
 					head: {
 						firstName: "Balogun",
 						lastName: "Oladele Ishola",
-						email: "balogunoladele@gmail.com",
-						phone: "08021789027",
-						image: "https://via.placeholder.com/40"
+						stateOfOrigin: "Ogun",
+						image: "https://via.placeholder.com/40",
+						idNumber: "202432889102"
 					},
 					gender: "Female",
 					centre: {
 						type: "Private",
 						localGovernment: "Obafemi-Owode",
-						name: "Obafemi-Owode Literacy Centre",
+						name: "Obafemi-Owode Vocational Center",
+						code: "03439",
 						image: "https://via.placeholder.com/40"
 					},
+					programme: "Tailoring",
+					level: "Intermediate",
 					status: "Active"
 				},
 				{
 					id: 3,
 					head: {
-						firstName: "Balogun",
-						lastName: "Oladele Ishola",
-						email: "balogunoladele@gmail.com",
-						phone: "08021789027",
-						image: "https://via.placeholder.com/40"
+						firstName: "Oluwashogo",
+						lastName: "Bolarinde",
+						stateOfOrigin: "Ogun",
+						image: "https://via.placeholder.com/40",
+						idNumber: "202432889102"
 					},
 					gender: "Female",
 					centre: {
 						type: "Public",
 						localGovernment: "Abeokuta-South",
-						name: "Ilaro Community Literacy Centre",
+						name: "Ilaro Community Vocational Center",
+						code: "B3420",
 						image: "https://via.placeholder.com/40"
 					},
+					programme: "Welding",
+					level: "Advanced",
 					status: "Active"
 				},
 				{
 					id: 4,
 					head: {
-						firstName: "Balogun",
-						lastName: "Oladele Ishola",
-						email: "balogunoladele@gmail.com",
-						phone: "08021789027",
-						image: "https://via.placeholder.com/40"
+						firstName: "Adedayo",
+						lastName: "Samuel Firepemi",
+						stateOfOrigin: "Ogun",
+						image: "https://via.placeholder.com/40",
+						idNumber: "202432889102"
 					},
 					gender: "Female",
 					centre: {
 						type: "Private",
 						localGovernment: "Obafemi-Owode",
-						name: "Obafemi-Owode Literacy Centre",
+						name: "Obafemi-Owode Vocational Center",
+						code: "B1289",
 						image: "https://via.placeholder.com/40"
 					},
+					programme: "Hair Dressing",
+					level: "Beginner",
 					status: "Active"
 				}
 			],
-			filteredFacilitators: [],
-			currentFacilitator: null
+			filteredStudents: [],
+			currentStudent: null
 		}
 	},
 	methods: {
-		filterFacilitators() {
-			let filtered = this.facilitators;
+		filterStudents() {
+			let filtered = this.students;
 
 			if (this.filters.localGovernment) {
 				filtered = filtered.filter(
-					facilitator => facilitator.centre.localGovernment === this.filters.localGovernment
+					student => student.centre.localGovernment === this.filters.localGovernment
 				);
 			}
 
 			if (this.filters.centre) {
 				filtered = filtered.filter(
-					facilitator => facilitator.centre.name === this.filters.centre
+					student => student.centre.name === this.filters.centre
 				);
 			}
 
 			if (this.filters.name) {
 				const query = this.filters.name.toLowerCase();
-				filtered = filtered.filter(facilitator =>
-					`${facilitator.head.firstName} ${facilitator.head.lastName}`.toLowerCase().includes(query)
+				filtered = filtered.filter(student =>
+					`${student.head.firstName} ${student.head.lastName}`.toLowerCase().includes(query)
 				);
 			}
 
-			this.filteredFacilitators = filtered;
+			this.filteredStudents = filtered;
 		},
 
-		editFacilitator(facilitator) {
-			this.currentFacilitator = facilitator;
-			this.$bvModal.show("edit-facilitator");
+		editStudent(student) {
+			this.currentStudent = student;
+			this.$bvModal.show("edit-student");
 		},
 
-		toggleDeactivateFacilitator(facilitator) {
-			facilitator.status = facilitator.status === 'Active' ? 'Inactive' : 'Active';
-			toastr.success(`Facilitator ${facilitator.status.toLowerCase() === 'active' ? 'activated' : 'deactivated'} successfully`);
-			this.filterFacilitators();
+		toggleDeactivateStudent(student) {
+			student.status = student.status === 'Active' ? 'Inactive' : 'Active';
+			toastr.success(`Student ${student.status.toLowerCase() === 'active' ? 'activated' : 'deactivated'} successfully`);
+			this.filterStudents();
 		},
 
-		handleFacilitatorCreated(newFacilitator) {
-			this.facilitators.push(newFacilitator);
-			this.filterFacilitators();
-			toastr.success("Facilitator added successfully");
+		handleStudentCreated(newStudent) {
+			this.students.push(newStudent);
+			this.filterStudents();
+			toastr.success("Student added successfully");
 		},
 
-		handleFacilitatorUpdate(updatedFacilitator) {
-			const index = this.facilitators.findIndex(
-				facilitator => facilitator.id === updatedFacilitator.id
+		handleStudentUpdate(updatedStudent) {
+			const index = this.students.findIndex(
+				student => student.id === updatedStudent.id
 			);
 			if (index !== -1) {
-				this.$set(this.facilitators, index, {
-					...this.facilitators[index],
-					head: updatedFacilitator.head,
-					gender: updatedFacilitator.gender,
-					centre: updatedFacilitator.centre,
-					status: updatedFacilitator.status
+				this.$set(this.students, index, {
+					...this.students[index],
+					head: updatedStudent.head,
+					gender: updatedStudent.gender,
+					centre: updatedStudent.centre,
+					programme: updatedStudent.programme,
+					level: updatedStudent.level,
+					status: updatedStudent.status
 				});
-				this.filterFacilitators();
-				toastr.success("Facilitator updated successfully");
+				this.filterStudents();
+				toastr.success("Student updated successfully");
 			}
 		}
 	},
 	mounted() {
-		this.filteredFacilitators = [...this.facilitators];
+		this.filteredStudents = [...this.students];
 	}
 };
 </script>
@@ -333,10 +346,14 @@ export default {
 <style scoped>
 .badge-success {
 	background-color: #28a745 !important;
+	border-radius: 10px;
+	padding: 2px 10px;
 }
 
 .badge-danger {
 	background-color: #dc3545 !important;
+	border-radius: 10px;
+	padding: 2px 10px;
 }
 
 .btn-success {
