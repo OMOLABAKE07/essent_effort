@@ -56,7 +56,7 @@
 										@change="getSchools">
 										<option value="">-- choose type --</option>
 										<option value="public">Public</option>
-										<option value="private">A.Private</option>
+										<option value="aprivate">A.Private</option>
 										<option value="uprivate">U.Private</option>
 									</select>
 								</div>
