@@ -366,7 +366,7 @@ export default {
 					disabled: false,
 				},
 				{
-					title: '<i class="badge badge-pill badge-primary">2</i> FLSC',
+					title: '<i class="badge badge-pill badge-primary">2</i> First School Leaving Certificate',
 					value: "tab2",
 					disabled: false,
 				},
