@@ -835,6 +835,7 @@ class PlacementController extends Controller
                 ],
                 [
                     'religion_subject' =>  $request->subj_id,
+                    'school_id' =>  $request->school_id,
                     'is_registered' => 'yes',
                     'is_paid' => 'yes',
                 ]
@@ -850,21 +851,22 @@ class PlacementController extends Controller
     public function registerFslcSubjectForAllStudent(Request $request)
     {
         try {
-
-            $std = array_column($request->filters['placable_learners'], 'user_id');
+            $std = $request->filters['placable_learners'];
 
             foreach ($std as $key => $value) {
-                $create_fslc = FslcSubjectRegistration::updateOrCreate(
-                    [
-                        'user_id' =>  $value,
-
-                    ],
-                    [
-                        'religion_subject' =>  $request->filters['subject_id'],
-                        'is_registered' => 'yes',
-                        'is_paid' => 'yes',
-                    ]
-                );
+                if ((isset($value['is_paid']) && $value['is_paid'] == 1) && (isset($value['platform_fee_paid']) && $value['platform_fee_paid'] == 1)) {
+                    FslcSubjectRegistration::updateOrCreate(
+                        [
+                            'user_id' =>  $value['user_id'],
+                            'school_id' =>  $value['school_id'],
+                        ],
+                        [
+                            'religion_subject' =>  $request->filters['subject_id'],
+                            'is_registered' => 'yes',
+                            'is_paid' => 'yes',
+                        ]
+                    );
+                }
             }
 
             return true;
@@ -872,6 +874,7 @@ class PlacementController extends Controller
             return $th->getMessage();
         }
     }
+
 
 
     public function deRegisterSubjectForStudent(Request $request)
@@ -892,10 +895,10 @@ class PlacementController extends Controller
         foreach ($admission_payment as $key => $value) {
             $data[] = NewTransaction::join('fslc_subject_registrations as fslc', 'fslc.user_id', 'new_transactions.paid_for')
                 ->where([
-                    'admission_id' => $admission_id,
-                    'prev_sch_id' => $school_id,
                     'new_transactions.status' => 'approved',
-                    'payment_schedule_id' => $value->payment_schedule_id
+                    'payment_schedule_id' => $value->payment_schedule_id,
+                    'fslc.school_id' => $school_id
+
                 ])
                 ->count();
         }
@@ -973,8 +976,8 @@ class PlacementController extends Controller
             } else {
                 $batch_id = Str::random(12) . time();
                 $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $payment_schedule_id)->first()->toArray();
-                $private_key = PaymentGateway::where('id', $payment_schedule['payment_gateway']['id'])->first()->private_key;
 
+                // dd($payment_schedule);
                 $data = [];
 
                 foreach ($request->selectedApplicant as $key => $value) {
@@ -1022,7 +1025,7 @@ class PlacementController extends Controller
                     "item_revenue_code" => $payment_schedule['payment_name']['revenue_code']
                 ];
                 $data['application_id'] = $request->id;
-                $data['callback_url'] = config('bpms.url.ogmoest_callback') . "/learners_enrollment/bece/payment/callback";
+                $data['callback_url'] = config('bpms.url.ogmoest_callback') . "/learners_enrollment/learner_placement/admin/process";
                 $data['hash_type'] = 'sha256';
                 $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
 
@@ -1037,7 +1040,7 @@ class PlacementController extends Controller
                     . "&public-key={$data['public_key']}";
                 $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
 
-                return redirect()->route('learners_enrollment.learner_placement.admin.process.redirect', ['data' => $data]);
+                return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
             }
         } catch (\Throwable $th) {
             return $th->getMessage();
