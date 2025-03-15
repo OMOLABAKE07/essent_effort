@@ -274,14 +274,12 @@ async loadProgrammeLevels(ameProgramId) {
     try {
         const response = await axios.get(this.route('ame.profile.levels_by_program'), {
             params: {
-				// ameProgramId
-				// this.studentData.ame_programme?.ame_programme_id
                 ame_program_id: ameProgramId,
                 center_type_id: this.studentData.ame_programme?.center_type_id,
             }
         });
 
-        this.ameLevels = response.data.ame_levels || []; // Extract from ame_levels
+        this.ameLevels = response.data.ame_levels || [];
     } catch (error) {
         console.error('Error fetching levels:', error);
         toastr.error("Failed to load levels");
@@ -323,7 +321,6 @@ loadLevels() {
 
 	updateStudent() {
     this.loading = true;
-	console.log(this.studentData)
     axios.post(route('ame.profile.update_student'), {studentData:this.studentData})
         .then(response => {
             toastr.success("Student updated successfully");
@@ -348,7 +345,6 @@ mounted() {
 		if(this.studentData.ame_programme?.ame_programme_id) {
 			this.loadProgrammeLevels(this.studentData.ame_programme?.ame_programme_id)
 		}
-    console.log("Student Data:", this.studentData);
     if (this.studentData.user && this.studentData.user.state_id) {
         this.fetchLgaOrigin(this.studentData.user.state_id);
     }

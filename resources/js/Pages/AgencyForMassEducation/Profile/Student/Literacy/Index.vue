@@ -115,14 +115,14 @@
 														<div class="d-flex align-items-center">
 															<span class="mr-2">
 																{{ student.status.toLowerCase() === 'active' ?
-																	'Deactivate Profile' : 'Activate Profile' }}
+																	'Deactivate Student' : 'Activate Student' }}
 															</span>
 															<ToggleButton
 																:value="student.status.toLowerCase() === 'active'"
 																:sync="true"
 																:labels="{ checked: 'On', unchecked: 'Off' }"
 																:color="{ checked: '#28a745', unchecked: '#dc3545' }"
-																@change="toggleDeactivateStudent(student)" />
+																@change="toggleStudentStatus(student)" />
 														</div>
 													</div>
 												</div>
@@ -270,11 +270,28 @@ editStudent(student) {
     this.$bvModal.show("edit-student");
 },
 
-		toggleDeactivateStudent(student) {
-			student.status = student.status === 'Active' ? 'Inactive' : 'Active';
-			toastr.success(`Student ${student.status.toLowerCase() === 'active' ? 'activated' : 'deactivated'} successfully`);
-			this.filterStudents();
-		},
+toggleStudentStatus(student) {
+    this.loading = true;
+    const newStatus = student.status.toLowerCase() === 'active' ? 'inactive' : 'active';
+
+    axios.post(route('ame.profile.toggle_student_status'), {
+        user_id: student.user.id,
+        status: newStatus
+    })
+    .then(() => {
+        student.status = newStatus.charAt(0).toUpperCase() + newStatus.slice(1);
+        toastr.success(`Student ${newStatus === 'active' ? 'activated' : 'deactivated'} successfully`);
+        this.filterStudents();
+    })
+    .catch((error) => {
+        console.error("Error updating student status:", error);
+        toastr.error("Failed to update student status. Please try again.");
+    })
+    .finally(() => {
+        this.loading = false;
+    });
+},
+
 
 		handleStudentCreated(newStudent) {
 			this.students.push(newStudent);
@@ -318,10 +335,8 @@ editStudent(student) {
 
 },
 	mounted() {
-		// this.filteredFacilitators = [...this.facilitators];
 		this.getLgas();
 		this.getCentersByType();
-		// this.fetchFacilitators();
 	}
 };
 </script>

@@ -227,7 +227,7 @@ export default {
 	},
 	watch: {
 		centerType: {
-			immediate: true, // Run on mount
+			immediate: true,
 			handler(newCenterType) {
 				if (newCenterType && newCenterType.center_type_id) {
 					this.getCentersByType(newCenterType.center_type_id);
@@ -238,7 +238,6 @@ export default {
 
 	mounted() {
 		this.fetchStates();
-		console.log("Received centerType in AddFacilitator:", this.centerTypeId);
 		this.getCentersByType();
 
 	}

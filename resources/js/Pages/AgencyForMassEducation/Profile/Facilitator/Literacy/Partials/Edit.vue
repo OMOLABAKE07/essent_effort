@@ -249,7 +249,7 @@ export default {
 		handler(newVal) {
 			if (newVal.user && newVal.user.lga && newVal.user.lga.state) {
 				this.facilitatorData.user.state_id = newVal.user.lga.state.id;
-				this.fetchLgaOrigin(newVal.user.lga.state.id); // Load LGAs for this state
+				this.fetchLgaOrigin(newVal.user.lga.state.id);
 			}
 			if (newVal.user && newVal.user.lga) {
 				this.facilitatorData.user.lga_id = newVal.user.lga.id;
@@ -263,7 +263,6 @@ export default {
 	mounted() {
 		this.fetchStates();
 		this.getCentersByType();
-    console.log("Facilitator Data:", this.facilitatorData);
     if (this.facilitatorData.user && this.facilitatorData.user.state_id) {
         this.fetchLgaOrigin(this.facilitatorData.user.state_id);
     }

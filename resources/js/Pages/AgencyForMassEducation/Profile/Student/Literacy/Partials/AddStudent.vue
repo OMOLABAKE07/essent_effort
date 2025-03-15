@@ -225,7 +225,7 @@ async loadLevels(ameProgramId) {
             }
         });
 
-        this.levels = response.data.ame_levels || []; // Extract from ame_levels
+        this.levels = response.data.ame_levels || [];
     } catch (error) {
         console.error('Error fetching levels:', error);
         toastr.error("Failed to load levels");
@@ -295,7 +295,7 @@ async loadLevels(ameProgramId) {
 	},
 	watch: {
 		centerType: {
-			immediate: true, // Run on mount
+			immediate: true,
 			handler(newCenterType) {
 				if (newCenterType && newCenterType.center_type_id) {
 					this.getCentersByType(newCenterType.center_type_id);

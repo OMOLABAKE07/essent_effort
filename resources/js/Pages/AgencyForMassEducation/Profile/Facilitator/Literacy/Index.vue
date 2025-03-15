@@ -121,7 +121,7 @@
 																:sync="true"
 																:labels="{ checked: 'On', unchecked: 'Off' }"
 																:color="{ checked: '#28a745', unchecked: '#dc3545' }"
-																@change="toggleDeactivateFacilitator(facilitator)" />
+																@change="toggleFacilitatorStatus(facilitator)" />
 														</div>
 													</div>
 												</div>
@@ -270,11 +270,27 @@ editFacilitator(facilitator) {
     this.$bvModal.show("edit-facilitator");
 },
 
-		toggleDeactivateFacilitator(facilitator) {
-			facilitator.status = facilitator.status === 'Active' ? 'Inactive' : 'Active';
-			toastr.success(`Facilitator ${facilitator.status.toLowerCase() === 'active' ? 'activated' : 'deactivated'} successfully`);
-			this.filterFacilitators();
-		},
+toggleFacilitatorStatus(facilitator) {
+    this.loading = true;
+    const newStatus = facilitator.status.toLowerCase() === 'active' ? 'inactive' : 'active';
+
+    axios.post(route('ame.profile.toggle_facilitator_status'), {
+        user_id: facilitator.user.id,
+        status: newStatus
+    })
+    .then(() => {
+        facilitator.status = newStatus.charAt(0).toUpperCase() + newStatus.slice(1);
+        toastr.success(`Facilitator ${newStatus === 'active' ? 'activated' : 'deactivated'} successfully`);
+        this.filterFacilitators();
+    })
+    .catch((error) => {
+        console.error("Error updating facilitator status:", error);
+        toastr.error("Failed to update facilitator status. Please try again.");
+    })
+    .finally(() => {
+        this.loading = false;
+    });
+},
 
 		handleFacilitatorCreated(newFacilitator) {
 			this.facilitators.push(newFacilitator);

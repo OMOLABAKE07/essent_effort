@@ -692,5 +692,45 @@ public function updateStudent(Request $request)
     }
 }
 
+public function toggleStudentStatus(Request $request)
+{
+    $request->validate([
+        'user_id' => 'required|exists:users,id',
+        'status' => 'required|in:active,inactive'
+    ]);
+
+    $student = AmeStudent::where('user_id', $request->user_id)->first();
+
+    if (!$student) {
+        return response()->json(['message' => 'Student not found'], 404);
+    }
+
+    $student->status = $request->status;
+    $student->save();
+
+    return response()->json(['message' => 'Student status updated successfully']);
+}
+
+public function toggleFacilitatorStatus(Request $request)
+{
+    $request->validate([
+        'user_id' => 'required|exists:users,id',
+        'status' => 'required|in:active,inactive'
+    ]);
+
+    $facilitator = AmeFacilitator::where('user_id', $request->user_id)->first();
+
+    if (!$facilitator) {
+        return response()->json(['message' => 'Student not found'], 404);
+    }
+
+    $facilitator->status = $request->status;
+    $facilitator->save();
+
+    return response()->json(['message' => 'Facilitator status updated successfully']);
+}
+
+
+
 
 }
