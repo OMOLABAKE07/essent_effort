@@ -2,12 +2,11 @@
 	<div class="card p-3">
 		<div class="row">
 			<div class="col-md-5">
-				<SubjectBank />
+				<SubjectBank :center-id="centerId" />
 			</div>
 			<div class="col-md-7">
-				<ProgrammeSubject />
+				<ProgrammeSubject :center-id="centerId" />
 			</div>
-
 		</div>
 		<b-modal id="edit-term" hide-footer title="Edit Term">
 			<Edit :my_modal="$bvModal" />
@@ -28,6 +27,12 @@ export default {
 		SubjectBank,
 
 
+	},
+	props: {
+		centerId: {
+			type: Number,
+			required: true,
+		},
 	},
 	data() {
 		return {

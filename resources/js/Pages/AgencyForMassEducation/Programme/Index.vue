@@ -1,79 +1,91 @@
 <template>
 	<div>
 		<page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
-
-		<!-- Admin User Dashboard (user_type_id = 1) -->
-		<div class="row" v-if="userTypeId == 1">
+		<tabs :tabs="tabs" :currentTab="currentTab" :wrapper-class="'body-tabs shadow-tabs'" :tab-class="'tab-item'"
+			:tab-active-class="'tab-item-active'" :line-class="'tab-item-line'" @onClick="handleClick" />
+		<div v-if="currentTab === 'programmes'">
 			<div class="col-12">
-				<Analytics />
+				<analytics :analytics="analytics" />
 			</div>
-
-			<div class="col-lg-12 col-xl-6">
-				<Literacy />
+			<div class="row" v-if="userTypeId == 1">
+				<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+				<div class="col-lg-12 col-xl-6">
+					<literacy :programmes.sync="literacyProgrammes" @programme-changed="fetchData" />
+				</div>
+				<div class="col-lg-12 col-xl-6">
+					<vocational :programmes.sync="vocationalProgrammes" @programme-changed="fetchData" />
+				</div>
 			</div>
-			<div class="col-lg-12 col-xl-6">
-				<Vocational />
-			</div>
-
+		</div>
+		<div v-if="currentTab === 'curriculum'">
+			<curriculum />
 		</div>
 	</div>
 </template>
 
+
 <script>
 import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
-// import FacilitatorsDistribution from "./Partial/FacilitatorsDistribution.vue";
-// import EnrolmentDistribution from "./Partial/EnrolmentDistribution.vue";
-import Analytics from "./Analytics/Analytics.vue";
-// import CenterDistribution from "./Partial/CenterDistribution.vue";
-// import TopPerformingCenter from "./Partial/TopPerformingCenter.vue";
 import Literacy from "./Literacy/Literacy.vue";
 import Vocational from "./Vocational/Vocational.vue";
+import Analytics from "./Analytics/Analytics.vue";
+import VueElementLoading from "vue-element-loading";
 
+
+const TABS = [
+	{ title: 'Programmes', value: 'programmes', disabled: false },
+	{ title: 'Curriculum', value: 'curriculum', disabled: false },
+];
 export default {
 	components: {
 		PageTitle,
 		Vocational,
 		Literacy,
 		Analytics,
+		VueElementLoading,
+		Tabs,
 	},
 	data: () => ({
-		heading: "Dashboard",
-		subheading: "Welcome to your dashboard",
+		heading: "Programme",
+		subheading: "Programmes",
 		icon: "pe-7s-graph icon-gradient bg-ripe-malin",
 		userTypeId: 1,
-		hasStaffTransfer: true,
-		teacherType: "teaching", // or "non_teaching"
-		postingLetterUrl: "https://example.com/posting-letter.pdf",
-		nonTeachingPostingLetterUrl: "https://example.com/non-teaching-posting-letter.pdf",
-		hasTeacherPrivileges: true,
-		isSubjectTeacher: true,
-		check_staff_transfer: {
-			status: "active",
-			date: "2025-03-03",
-			transferId: "TR123456"
-		}
+		programmes: [],
+		loading: false,
+		analytics: {},
+		tabs: TABS,
+		currentTab: 'programmes',
 	}),
+
+	computed: {
+		literacyProgrammes: {
+			get() { return this.programmes.filter(p => p.ame_center_type === 'Literacy'); },
+			set(newValue) {
+				this.programmes = [...newValue, ...this.programmes.filter(p => p.ame_center_type !== 'Literacy')];
+			},
+		},
+		vocationalProgrammes: {
+			get() { return this.programmes.filter(p => p.ame_center_type === 'Vocational'); },
+			set(newValue) {
+				this.programmes = [...newValue, ...this.programmes.filter(p => p.ame_center_type !== 'Vocational')];
+			},
+		},
+	},
 	methods: {
-		checkStaffTransfer() {
-			// Simulated API call with dummy data
-			return new Promise((resolve) => {
-				setTimeout(() => {
-					resolve({
-						data: {
-							status: "active",
-							date: "2025-03-03",
-							transferId: "TR123456"
-						}
-					});
-				}, 1000);
-			}).then((res) => {
-				this.check_staff_transfer = res.data;
-			});
-		}
+		handleClick(newTab) {
+			this.currentTab = newTab;
+		},
+		fetchData() {
+			this.loading = true;
+			Promise.all([
+				axios.get(this.route('ame.ame_programme')).then((res) => { this.programmes = res.data.data; }),
+				axios.get(this.route('ame.programme_analytics')).then((res) => { this.analytics = res.data.data; }),
+			]).finally(() => { this.loading = false; });
+		},
 	},
 	mounted() {
-		this.checkStaffTransfer();
+		this.fetchData();
 	},
 	layout: (h, page) => h(Main, [page]),
 };

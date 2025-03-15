@@ -10,7 +10,7 @@
 								<span class="input-group-text">Subject name</span>
 							</div>
 							<input type="text" class="form-control" v-model="newSubject.subject_name"
-								placeholder="input subject name here">
+								placeholder="Input subject name here">
 						</div>
 					</div>
 
@@ -19,7 +19,7 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">Select status</span>
 							</div>
-							<select v-model="newSubject.subject_status" class="form-control">
+							<select v-model="newSubject.status" class="form-control">
 								<option value="Active">Active</option>
 								<option value="Inactive">Inactive</option>
 							</select>
@@ -42,7 +42,11 @@ import VueElementLoading from "vue-element-loading";
 
 export default {
 	props: {
-		my_modal: Object
+		my_modal: Object,
+		centerId: {
+			type: Number,
+			required: true,
+		},
 	},
 	components: {
 		VuePerfectScrollbar,
@@ -53,14 +57,16 @@ export default {
 			loading: false,
 			newSubject: {
 				subject_name: '',
-				subject_status: 'Active',
-				subject_order: 0,
-				terms: []
-			}
+				status: 'Active',
+				center_id: this.centerId,
+			},
 		};
 	},
+	mounted() {
+		console.log('centerId prop:', this.centerId, 789765);
+	},
 	methods: {
-		addSubject() {
+		async addSubject() {
 			this.loading = true;
 
 			if (!this.newSubject.subject_name) {
@@ -68,28 +74,29 @@ export default {
 				this.loading = false;
 				return;
 			}
-
-			// Simulate API call with timeout
-			setTimeout(() => {
-				const newSubject = {
-					id: Date.now(), // Generate a unique ID for the new subject
-					subject_name: this.newSubject.subject_name,
-					subject_status: this.newSubject.subject_status,
-					subject_order: this.newSubject.subject_order,
-					terms: this.newSubject.terms
-				};
-
+			console.log('Sending data to /ame/subjects:', JSON.stringify(this.newSubject));
+			try {
+				const response = await axios.post(this.route('ame.create_subject'), this.newSubject);
 				toastr.success("Subject added successfully", "Success");
-				this.$emit("subject_bank_created", newSubject);
+				this.$emit("subject_bank_created", response.data.data);
 				this.my_modal.hide("add-subject-bank");
 
 				// Reset form
 				this.newSubject.subject_name = '';
-				this.newSubject.subject_status = 'Active';
+				this.newSubject.status = 'Active';
+			} catch (error) {
+				console.error('Full error response:', error.response);
+				if (error.response && error.response.data.errors) {
+					const errors = error.response.data.errors;
+					Object.values(errors).forEach(errorMsg => toastr.error(errorMsg[0]));
+				} else {
+					toastr.error("Failed to add subject", "Error");
+				}
+			} finally {
 				this.loading = false;
-			}, 1000);
-		}
-	}
+			}
+		},
+	},
 };
 </script>
 
