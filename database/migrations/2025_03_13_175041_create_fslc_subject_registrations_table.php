@@ -22,6 +22,7 @@ class CreateFslcSubjectRegistrationsTable extends Migration
             $table->enum('is_registered', ['yes', 'no'])->default('no');
             $table->unsignedBigInteger('religion_subject')->nullable();
             $table->foreign('religion_subject')->references('id')->on('subjects');
+            $table->foreignId('school_id')->references('id')->on('schools');
             $table->timestamps();
         });
     }
