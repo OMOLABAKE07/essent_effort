@@ -6,26 +6,20 @@
 				<div class="row">
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
-							<div class="input-group-prepend">
-								<span class="input-group-text">Subject name</span>
-							</div>
+							<div class="input-group-prepend"><span class="input-group-text">Subject name</span></div>
 							<input type="text" class="form-control" v-model="localSubjectData.subject_name"
-								placeholder="Enter subject name">
+								placeholder="Enter subject name" disabled />
 						</div>
 					</div>
-
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
-							<div class="input-group-prepend">
-								<span class="input-group-text">Status</span>
-							</div>
-							<select v-model="localSubjectData.subject_status" class="form-control">
+							<div class="input-group-prepend"><span class="input-group-text">Status</span></div>
+							<select v-model="localSubjectData.status" class="form-control">
 								<option value="Active">Active</option>
 								<option value="Inactive">Inactive</option>
 							</select>
 						</div>
 					</div>
-
 					<div class="d-block text-right card-footer col-md-12">
 						<button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">Cancel</button>
 						<button type="submit" class="btn btn-success">Update</button>
@@ -44,16 +38,7 @@ import VueElementLoading from "vue-element-loading";
 export default {
 	props: {
 		my_modal: Object,
-		subjectData: {
-			type: Object,
-			required: true,
-			default: () => ({
-				id: null,
-				programme_id: null,
-				subject_name: '',
-				subject_status: 'Active'
-			})
-		}
+		subjectData: { type: Object, required: true },
 	},
 	components: {
 		VuePerfectScrollbar,
@@ -92,7 +77,6 @@ export default {
 					subject_name: this.localSubjectData.subject_name,
 					subject_status: this.localSubjectData.subject_status
 				};
-
 				toastr.success("Subject updated successfully", "Success");
 				this.$emit("edit-programe-subject", updatedSubject);
 				this.closeMe();

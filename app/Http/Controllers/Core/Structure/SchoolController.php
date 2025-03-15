@@ -321,7 +321,7 @@ class SchoolController extends Controller
     public function get_schools(Request $request)
     {
 
-        $schools = School::select('id', 'school_name');
+        $schools = School::select('id', 'school_name', 'school_code');
 
         if ($request->user()->ministry_staff) {
 
@@ -355,7 +355,7 @@ class SchoolController extends Controller
         if (request()->input("filters.sch_choice")) {
             $schools->where('is_model', 'yes');
         }
-        return response()->json(['status' => true, 'data' => $schools->get()]);
+        return response()->json(['status' => true, 'data' => $schools->orderBy('school_name', 'ASC')->get()]);
     }
 
 
@@ -1381,7 +1381,7 @@ class SchoolController extends Controller
                 $validation->setPromptTitle('Pick from list');
                 $validation->setPrompt('Please pick a value from the drop-down list.');
                 $validation->setFormula1('"yes, no"');
-                // 
+                //
 
                 $validation = $sheet->getCell('N' . $cell)->getDataValidation();
                 $validation->setType(DataValidation::TYPE_LIST);
