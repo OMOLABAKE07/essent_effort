@@ -16,10 +16,21 @@ use App\Http\Controllers\Controller;
 use App\Models\AdmissionSchoolCutOff;
 use App\Models\AdmissionSchoolQuota;
 use App\Models\BeceCatchementArea;
+use App\Models\ClassSchool;
+use App\Models\CourseRegistration;
+use App\Models\FslcSubjectRegistration;
+use App\Models\NewTransaction;
+use App\Models\PaymentGateway;
+use App\Models\PaymentSchedule;
 use App\Models\Placement;
 use App\Models\SchoolCatchementArea;
+use App\Models\SchoolProgrammeSubject;
 use App\Models\ScreeningTestApplicant;
 use App\Models\ScreeningTestApplicantPlacement;
+use App\Models\Subject;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Response;
 
 class PlacementController extends Controller
@@ -47,7 +58,8 @@ class PlacementController extends Controller
      */
     public function getAllPaginatedAdmissions(Request $request, $fetch_type = 'paginated')
     {
-        $admission = Admission::withCount('placedStudents')->without(['admissionSchoolCutoff'])->withCount('admissionSchoolCutoff')->where('apptype_id', 5);
+        $admission = Admission::withCount('placedStudents')->without(['admissionSchoolCutoff'])->withCount('admissionSchoolCutoff')
+            ->with('admission_payments')->where('apptype_id', 5);
 
         if ($request->has('filters.session_id') && $request->filters['session_id'] > 0) {
             $admission->where('session_id', $request->filters['session_id']);
@@ -687,6 +699,355 @@ class PlacementController extends Controller
      *
      * @param Request $request
      */
+    public function getEligibleLearnerForPlacementFLSC(Request $request)
+    {
+        $active_session = getActiveSessionTerm();
+        // dd($request->input('filters.admission_id'));
+
+
+        $adm = Admission::without(['admissionSchoolCutoff'])->with('admission_payments');
+        if ($request->has('filters.admission_id') && $request->input('filters.admission_id') > 0) {
+            $adm->where('admissions.id', $request->input('filters.admission_id'));
+            $adm->leftJoin('admission_school_cut_offs', function ($query) use ($request) {
+                $query->on('admission_school_cut_offs.admission_id', 'admissions.id');
+                $query->where('admission_school_cut_offs.admission_id', $request->input('filters.admission_id'));
+                $query->where('admission_school_cut_offs.school_id', $request->user()->teacher->school_id);
+            });
+            $adm->select('admission_school_cut_offs.*', 'admissions.*', 'admission_school_cut_offs.id as admission_sch_eligible');
+        }
+        $admission = $adm->first();
+
+        $session = $admission->session_id - 1;
+
+
+        $session_term = SessionTerm::where('session_id', $session)->where('term_id', 3)->first();
+        if (empty($session_term)) {
+            return response()->json(['message' => "No Session Term for the selected session "], 500);
+        }
+
+
+        $admission_payment = AdmissionPayment::where('admission_id',  $request->input('filters.admission_id'))->get();
+
+        if (count($admission_payment) === 0) {
+            return response()->json(['message' => "Payment Schdule No Yet Set For This FLSRC Admission"], 500);
+        }
+
+        $last_admission_payment = $admission_payment[count($admission_payment) - 1];
+        $first_admission_payment = $admission_payment[0];
+
+        $student = Registration::without(['class_school', 'subjects', 'session_term'])->whereHas('user', function ($with) use ($request) {
+            if ($request->has('filters.search') && !empty($request->input('filters.search'))) {
+                $with->without(['lga', 'teacher'])->where(function ($where) use ($request) {
+                    $where->where('userid', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('lname', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('fname', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('mname', 'like', '%' . $request->input('filters.search') . '%');
+                });
+            } else {
+                $with->without(['lga', 'teacher']);
+            }
+        })
+            ->join('class_schools', 'class_schools.id', 'registrations.class_school_id')
+            ->join('class_descriptions', 'class_schools.class_description_id', 'class_descriptions.id')
+            ->join('class_programmes', 'class_programmes.id', 'class_descriptions.class_programme_id')
+            ->join('classes', 'classes.id', 'class_programmes.classes_id')
+            ->leftJoin('screening_test_applicant_placements as stap', function ($join) {
+                $join->on('stap.user_id', '=', 'registrations.user_id')
+                    ->on('stap.prev_school_id', '=', 'registrations.school_id');
+            })
+            ->leftJoin('schools', 'schools.id', 'stap.school_placed')
+            ->leftJoin('admissions as ad', 'stap.admission_id', '=', 'ad.id')
+            ->leftJoin('apptypes', 'apptypes.id', '=', 'ad.apptype_id')
+            ->leftJoin('new_transactions', function ($query) use ($last_admission_payment) {
+                $query->on('registrations.user_id', 'new_transactions.paid_for');
+                $query->where('new_transactions.payment_schedule_id', $last_admission_payment->payment_schedule_id);
+                $query->where('new_transactions.status', 'approved');
+            })
+            ->leftJoin('new_transactions as t1', function ($query) use ($first_admission_payment) {
+                $query->on('registrations.user_id', 't1.paid_for');
+                $query->where('t1.payment_schedule_id', $first_admission_payment->payment_schedule_id);
+                $query->where('t1.status', 'approved');
+            })
+            ->leftJoin('fslc_subject_registrations  as fslc_subject_reg', 'fslc_subject_reg.user_id', 'registrations.user_id')
+            ->select(
+                'registrations.*',
+                'classes.*',
+                'class_programmes.classes_id',
+                DB::raw("IF(new_transactions.status = 'approved', true, false) as is_paid"),
+                DB::raw("IF(t1.status = 'approved', true, false) as platform_fee_paid"),
+                'fslc_subject_reg.religion_subject',
+                'fslc_subject_reg.is_registered',
+                'fslc_subject_reg.id as fslc_subject_reg_id',
+                'stap.school_placed',
+                'schools.school_name',
+                'schools.school_code',
+                'apptypes.apptype_name',
+            )
+            ->where('registrations.session_term_id', $session_term->id)
+            ->where('classes.id', 10);
+
+        if ($request->user()->teacher) {
+            $student->where('registrations.school_id', $request->user()->teacher->school_id);
+        }
+
+
+        if ($request->has('filters.placed_status') && $request->input('filters.placed_status') == 'placed') {
+            $student->where('stap.school_placed', '>', 0);
+        }
+
+        if ($request->has('filters.placed_status') && $request->input('filters.placed_status') == 'unplaced') {
+            $student->whereNull('stap.school_placed');
+        }
+
+
+
+        // if ($request->has('filters.search') && !empty($request->input('filters.search'))) {
+        //     $student->orWhere('stap.form_number', $request->input('filters.search'));
+        // }
+        // ->has('user', function ($with) use ($request) {
+        //
+        // })
+        // dd($student->paginate(20));
+        $data = [];
+        // return request()->fetch_type;
+        if (isset(request()->fetch_type) && request()->fetch_type == 'non-paginated')
+            $data = $student->get();
+        else
+            $data = $student->paginate(20);
+        return response()->json(['status' => true, 'data' => $data, 'admission' => $admission]);
+    }
+    public function registerFlscSubject(Request $request)
+    {
+        try {
+
+
+            // dd($request->all());
+            $check_subject_exist = Subject::where('id', $request->subj_id)->first();
+
+            if (is_null($check_subject_exist)) {
+                dd('subject not exist in system');
+            }
+
+            $create_fslc = FslcSubjectRegistration::updateOrCreate(
+                [
+                    'user_id' =>  $request->user_id,
+
+                ],
+                [
+                    'religion_subject' =>  $request->subj_id,
+                    'is_registered' => 'yes',
+                    'is_paid' => 'yes',
+                ]
+            );
+
+
+            return true;
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+    }
+
+    public function registerFslcSubjectForAllStudent(Request $request)
+    {
+        try {
+
+            $std = array_column($request->filters['placable_learners'], 'user_id');
+
+            foreach ($std as $key => $value) {
+                $create_fslc = FslcSubjectRegistration::updateOrCreate(
+                    [
+                        'user_id' =>  $value,
+
+                    ],
+                    [
+                        'religion_subject' =>  $request->filters['subject_id'],
+                        'is_registered' => 'yes',
+                        'is_paid' => 'yes',
+                    ]
+                );
+            }
+
+            return true;
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+    }
+
+
+    public function deRegisterSubjectForStudent(Request $request)
+    {
+        $std = array_column($request->filters['placable_learners'], 'user_id');
+        $courses =  FslcSubjectRegistration::whereIn('user_id', $std)
+            ->where('religion_subject', $request->filters['subject_id'])->delete();
+
+        return true;
+    }
+
+    public function get_approved_payment($admission_id, $school_id)
+    {
+        // get Admission Payments for this admission
+        $admission_payment = AdmissionPayment::with('payment_schedule.payment_name')->where('admission_id', $admission_id)->get();
+
+        $data = [];
+        foreach ($admission_payment as $key => $value) {
+            $data[] = NewTransaction::join('fslc_subject_registrations as fslc', 'fslc.user_id', 'new_transactions.paid_for')
+                ->where([
+                    'admission_id' => $admission_id,
+                    'prev_sch_id' => $school_id,
+                    'new_transactions.status' => 'approved',
+                    'payment_schedule_id' => $value->payment_schedule_id
+                ])
+                ->count();
+        }
+
+        return $data;
+    }
+
+    public function make_payment_fslc(Request $request, $payment_schedule_id)
+    {
+        try {
+            if ($request->status == false) {
+                $batch_id = Str::random(12) . time();
+                $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $payment_schedule_id)->first()->toArray();
+                $private_key = PaymentGateway::where('id', $payment_schedule['payment_gateway']['id'])->first()->private_key;
+
+                $data = [];
+
+                foreach ($request->selectedApplicant as $key => $value) {
+
+                    $transaction_reference_id = Str::random(12) . time();
+                    $data[] = [
+                        'transaction_reference_id' => $transaction_reference_id,
+                        'user_id' => Auth::id(),
+                        'paid_for' => $value,
+                        'expected_amount' => $payment_schedule['amount'] * count($request->selectedApplicant),
+                        'transaction_date' => Carbon::now(),
+                        'batch_id' => $batch_id,
+                        'payment_schedule_id' => $payment_schedule_id
+                    ];
+                }
+
+                NewTransaction::insert($data);
+                $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
+
+                $data = [];
+                $data['request_id'] =  $batch_id;
+                $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
+                $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
+                $data['customer_id'] = Auth::user()->id;
+                $data['amount'] = $payment_schedule['amount'] * count($request->selectedApplicant);
+                $data['customer_fname'] = Auth::user()->fname;
+                $data['customer_lname'] = Auth::user()->lname;
+                $data['pay_type'] = $payment_schedule['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
+
+                $data['public_key'] = config('skoolPay.keys.public');
+                $data['private_key'] = config('skoolPay.keys.private');
+                $data['merchant_id'] = config('skoolPay.keys.merchant_id');
+                $data['schedule'] = $payment_schedule;
+                $data['fee_bearer'] = 'client';
+                $data['school_rev_code'] = $payment_schedule['payment_revenue']['revenue_code'];
+                $data['school_key'] = config('skoolPay.keys.merchant_id');
+                $data['status'] = $request->status;
+
+
+                $data['transaction_items'][] = [
+                    "item_description" => $payment_schedule['payment_name']['name'] . " for " . $payment_schedule['session']['session_name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'],
+                    "item_amount" => $payment_schedule['amount'] * count($request->selectedApplicant),
+                    "item_revenue_code" => $payment_schedule['payment_name']['revenue_code']
+                ];
+                $data['application_id'] = $request->id;
+                $data['callback_url'] = config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback";
+                $data['hash_type'] = 'sha256';
+                $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
+
+                $data['hash_string'] = "request_id={$data['request_id']}"
+                    . "&callback_url={$data['callback_url']}"
+                    . "&customer_email={$data['customer_email']}"
+                    . "&customer_phone={$data['customer_email']}"
+                    . "&customer_first_name={$data['customer_fname']}"
+                    . "&customer_first_name={$data['customer_lname']}"
+                    . "&public-key={$data['public_key']}";
+                $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+
+                return $data;
+            } else {
+                $batch_id = Str::random(12) . time();
+                $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $payment_schedule_id)->first()->toArray();
+                $private_key = PaymentGateway::where('id', $payment_schedule['payment_gateway']['id'])->first()->private_key;
+
+                $data = [];
+
+                foreach ($request->selectedApplicant as $key => $value) {
+
+                    $transaction_reference_id = Str::random(12) . time();
+                    $data[] = [
+                        'transaction_reference_id' => $transaction_reference_id,
+                        'user_id' => Auth::id(),
+                        'paid_for' => $value,
+                        'expected_amount' => $payment_schedule['amount'] * count($request->selectedApplicant),
+                        'transaction_date' => Carbon::now(),
+                        'batch_id' => $batch_id,
+                        'payment_schedule_id' => $payment_schedule_id
+                    ];
+                }
+
+                NewTransaction::insert($data);
+                $randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
+
+                $data = [];
+                $data['request_id'] =  $batch_id;
+                $data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
+                $data['customer_phone'] = Auth::user()->phone ?? $randNumber;
+                $data['customer_id'] = Auth::user()->id;
+                $data['amount'] = $payment_schedule['amount'] * count($request->selectedApplicant);
+                $data['customer_fname'] = Auth::user()->fname;
+                $data['customer_lname'] = Auth::user()->lname;
+                $data['pay_type'] = $payment_schedule['payment_name']['name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'];
+
+                $data['public_key'] = config('bpms.keys.public');
+                $data['private_key'] = config('bpms.keys.private');
+                $data['school_rev_code'] = config('bpms.keys.school_rev_code');
+                $data['hash_type'] = 'sha256';
+                $data['school_key'] = config('bpms.keys.school_key');
+
+                $data['schedule'] = $payment_schedule;
+                $data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
+                $data['fee_bearer'] = 'client';
+                $data['status'] = $request->status;
+
+
+                $data['transaction_items'][] = [
+                    "item_description" => $payment_schedule['payment_name']['name'] . " for " . $payment_schedule['session']['session_name'] . "|" . Auth::user()->lname . "|" . Auth::user()->fname . "|" . $data['amount'],
+                    "item_amount" => $payment_schedule['amount'] * count($request->selectedApplicant),
+                    "item_revenue_code" => $payment_schedule['payment_name']['revenue_code']
+                ];
+                $data['application_id'] = $request->id;
+                $data['callback_url'] = config('bpms.url.ogmoest_callback') . "/learners_enrollment/bece/payment/callback";
+                $data['hash_type'] = 'sha256';
+                $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
+
+
+
+                $data['hash_string'] = "request_id={$data['request_id']}"
+                    . "&callback_url={$data['callback_url']}"
+                    . "&customer_email={$data['customer_email']}"
+                    . "&customer_phone={$data['customer_email']}"
+                    . "&customer_first_name={$data['customer_fname']}"
+                    . "&customer_first_name={$data['customer_lname']}"
+                    . "&public-key={$data['public_key']}";
+                $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+
+                return redirect()->route('learners_enrollment.learner_placement.admin.process.redirect', ['data' => $data]);
+            }
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+    }
+
+    public function redirect(Request $request)
+    {
+        return Inertia::render('LearnersEnrollment/Pay', ['data' => $request->data]);
+    }
     public function getEligibleLearnerForPlacement(Request $request)
     {
         $active_session = getActiveSessionTerm();
@@ -770,6 +1131,7 @@ class PlacementController extends Controller
             $data = $student->paginate(20);
         return response()->json(['status' => true, 'data' => $data, 'admission' => $admission]);
     }
+
     public function generateEligibleLearnerForPlacementCSV(Request $request)
     {
         $active_session = getActiveSessionTerm();

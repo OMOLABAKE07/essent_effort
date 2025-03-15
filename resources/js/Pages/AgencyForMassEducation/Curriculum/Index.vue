@@ -2,7 +2,7 @@
 	<div>
 		<page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
 		<div class="mt-2">
-			<Analytics />
+			<analytics :analytics="analytics" />
 		</div>
 		<div class="app-inner-layout">
 			<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
@@ -12,18 +12,14 @@
 					@onClick="handleClick" />
 			</div>
 			<div v-if="currentTab === 'tab1'">
-				<LiteracyCenter />
+				<literacy-center :center-id="literacyCenterId" @subject-changed="handleSubjectChanged" />
 			</div>
 			<div v-if="currentTab === 'tab2'">
-				<VocationalCenter />
+				<vocational-center :center-id="vocationalCenterId" @subject-changed="handleSubjectChanged" />
 			</div>
-			<!-- <div v-if="currentTab === 'tab3'">
-				<HolidayManager />
-			</div> -->
 		</div>
 	</div>
 </template>
-
 <script>
 import Main from '@/Layout/Wrappers/baseLayout'
 import PageTitle from '@/Layout/Components/PageTitle.vue'
@@ -79,11 +75,6 @@ const TABS = [
 		value: 'tab2',
 		disabled: false,
 	},
-	// {
-	// 	title: '<i class="badge badge-pill badge-primary">3</i> Holiday Manager',
-	// 	value: 'tab3',
-	// 	disabled: false,
-	// }
 ];
 
 export default {
@@ -107,32 +98,38 @@ export default {
 		icon: 'pe-7s-date icon-gradient bg-ripe-malin',
 		tabs: TABS,
 		currentTab: 'tab1',
+		literacyCenterId: 1,
+		vocationalCenterId: 2,
+		analytics: {},
 	}),
 	methods: {
 		handleClick(newTab) {
 			this.loading = true;
-
-			// Simulate a loading delay (e.g., fetching data for the new tab)
 			setTimeout(() => {
-				var tab = newTab.replace('tab', '');
-				if (tab == '1') {
-					this.currentTab = newTab;
-				}
-				if (tab == '2') {
-					this.currentTab = newTab;
-				}
-				// if (tab == '3') {
-				//     this.currentTab = newTab;
-				// }
-
-				// Hide loading spinner after the tab content is "loaded"
+				this.currentTab = newTab;
 				this.loading = false;
-			}, 1000); // Adjust the delay (in milliseconds) as needed
+			}, 500);
 		},
-		moveToProcessed() {
-			this.handleClick('tab2', 'tab3');
-		}
-	}
+		fetchAnalytics() {
+			this.loading = true;
+			axios.get(this.route('ame.curriculum_analytics'))
+				.then((res) => { this.analytics = res.data.data; })
+				.catch((err) => { console.error('Error fetching analytics:', err); })
+				.finally(() => { this.loading = false; });
+		},
+
+		handleSubjectChanged(newSubject) {
+			this.$refs.programmeSubject?.addNewSubject(newSubject);
+		},
+		addNewSubject(newSubject) {
+			if (newSubject.center_id === this.centerId && !this.subjects.some(s => s.subject_id === newSubject.subject_id)) {
+				this.availableSubjects.push(newSubject);
+			}
+		},
+	},
+	mounted() {
+		this.fetchAnalytics();
+	},
 }
 </script>
 <style>
