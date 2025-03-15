@@ -22,7 +22,7 @@ class CreateAmeCentersTable extends Migration
 			$table->enum('status', ['active', 'inactive'])->default('active');
 			$table->timestamps();
 
-			$table->foreign('lga_id')->references('id')->on('lgas')->onUpdate('cascade')->onDelete('restrict');
+			$table->foreign('lga_id')->references('id')->on('state_lgas')->onUpdate('cascade')->onDelete('restrict');
 			$table->foreign('center_type_id')
 				->references('center_type_id')->on('ame_center_types')
 				->onDelete('restrict')
