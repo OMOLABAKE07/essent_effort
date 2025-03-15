@@ -24,7 +24,7 @@
 					type="file"
 					class="custom-file-input"
 					id="inputGroupFile01"
-					required
+
 					aria-describedby="inputGroupFileAddon01"
 					@change="onFileChange"
 					:accept="imgType"
@@ -48,7 +48,7 @@
 	data() {
 	  return {
 		/////component data
-		url: "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848",
+		url: null,
 		fileName: "Select an image...",
 		imgValue: null,
 	  };
