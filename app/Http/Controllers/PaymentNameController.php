@@ -38,7 +38,7 @@ class PaymentNameController extends Controller
             'name' => $request->name,
             'code' => $request->code,
             'status' => $request->status,
-            'platform_type' => auth()->user()->user_type_id = 9 ? 'ogsq' : 'ogsera',
+            'platform_type' => auth()->user()->user_type_id == 12 ? 'ogsq' : 'ogsera',
 
 
         ]);
@@ -66,7 +66,7 @@ class PaymentNameController extends Controller
             'name' => $request->name,
             'code' => $request->code,
             'status' => $request->status,
-            'platform_type' => auth()->user()->user_type_id = 12 ? 'ogsq' : 'ogsera',
+            'platform_type' => auth()->user()->user_type_id == 12 ? 'ogsq' : 'ogsera',
         ]);
         return response()->json(['status' => true, 'data' => $payment_name]);
     }

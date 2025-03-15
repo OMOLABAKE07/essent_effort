@@ -348,17 +348,30 @@
               <div class="card">
                 <div
                   class="card-header"
-                  style="text-transform: none !important"
+                  style="
+                    display: block !important;
+                    text-transform: none !important;
+                    padding-top: 10px !important;
+                  "
                 >
-                  <div class="d-flex align-items-center px-md-5 px-md-2">
-                    <!-- <div class="me-2">
-											<i
-												class="fa fa-question step-number"
-												aria-hidden="true"
-											></i>
-										</div> -->
-                    <div class="d-flex flex-column gap-1 ps-2 ml-2">
-                      <h4 class="m-0"><b>Payment Details</b></h4>
+                  <div
+                    class="d-flex justify-content-between px-md-5 px-md-2"
+                    style="
+                      display: flex !important;
+                      justify-content: space-between !important;
+                    "
+                  >
+                    <div>
+                      <h4 class="float-left"><b>Payment Details</b></h4>
+                    </div>
+                    <div>
+                      <button
+                        class="btn btn-alternate btn-sm float-right w-25"
+                        @click="$bvModal.show('transaction-history')"
+                        type="button"
+                      >
+                        View Paylist
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -374,7 +387,7 @@
                           <h3 class="text-dark text-sm summary">Summary</h3>
                           <div
                             class="mt-2"
-                            v-if="paymentList?.summary.length > 0"
+                            v-if="paymentList?.summary?.length > 0"
                           >
                             <div
                               class="d-flex justify-content-between align-items-center"
@@ -398,32 +411,7 @@
                                 </p>
                               </div>
                             </div>
-                            <!-- <div
-                              class="d-flex justify-content-between align-items-center"
-                            >
-                              <div>
-                                <p class="text-dark text-sm detail-label">
-                                  ICT & Related
-                                </p>
-                                <p class="text-dark text-sm detail-label">
-                                  Learning & Development
-                                </p>
-                                <p class="text-dark text-sm detail-label">
-                                  Hospitality
-                                </p>
-                              </div>
-                              <div class="amounts ml-auto text-right">
-                                <p class="text-dark text-sm detail-value">
-                                  ₦10,000 x 2 students
-                                </p>
-                                <p class="text-dark text-sm detail-value">
-                                  ₦5,000 x 2 students
-                                </p>
-                                <p class="text-dark text-sm detail-value">
-                                  ₦5,000 x 2 students
-                                </p>
-                              </div>
-                            </div> -->
+
                             <hr />
                             <div
                               class="d-flex justify-content-between align-items-center"
@@ -441,7 +429,9 @@
                             </div>
                           </div>
                           <div class="alert alert-info text-center" v-else>
-                            <h4>No Payment Available....</h4>
+                            <h4>
+                              No payment available,view playlist for requery...
+                            </h4>
                           </div>
                         </div>
                       </div>
@@ -466,6 +456,7 @@
                         @click="nextStep"
                         class="btn btn-success mr-auto float-right"
                         style="background: #118e34 !important"
+                        v-if="paymentList?.summary?.length > 0"
                       >
                         Make Payment <i class="fa fa-arrow-right ml-2"></i>
                       </button>
@@ -510,6 +501,14 @@
         </div>
       </div>
     </div>
+    <b-modal
+      id="transaction-history"
+      size="xl"
+      hide-footer
+      title="Transaction History"
+    >
+      <PayHistory :my_modal="this.$bvModal" />
+    </b-modal>
   </div>
 </template>
 <script>
@@ -517,6 +516,8 @@ import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import Pagination from "@/Layout/Components/Pagination";
+import PayHistory from "./PayHistory.vue";
+
 import AddStudentModal from "./Partials/AddStudentModal.vue";
 
 import toastr from "toastr";
@@ -550,6 +551,7 @@ export default {
     "font-awesome-icon": FontAwesomeIcon,
     VueElementLoading,
     AddStudentModal,
+    PayHistory,
   },
   data() {
     return {
@@ -578,6 +580,7 @@ export default {
       selectedSkillArea: [],
       selectedSkillAreaFiltered: [],
       paymentList: {},
+      student_user_ids: [],
     };
   },
   methods: {
@@ -589,11 +592,7 @@ export default {
     nextStep() {
       if (this.currentStep < 5) {
         if (this.currentStep === 3) {
-          this.paymentList = this.calculateTotalPayments(
-            this.students,
-            this.skill_areas
-          );
-          // console.log(this.paymentList, 3222);
+          this.createApplication();
         }
         if (this.currentStep === 4) {
           this.makePayment();
@@ -621,8 +620,18 @@ export default {
               paymentList: this.paymentList,
             })
             .then((res) => {
-              // this.createApplication();
-              this.makeSkoolPayPayment(res.data);
+              this.$inertia
+                .post("/ogsq/training_center/client/redirect", {
+                  data: res.data.data,
+                })
+                .then((res) => {
+                  console.log(1222);
+                  localStorage.removeItem("t32$pdvshs/#");
+                })
+                .catch((err) => {})
+                .finally(() => {
+                  this.loading = false;
+                });
             })
             .catch((err) => {
               this.$swal(
@@ -647,9 +656,17 @@ export default {
         .then((res) => {
           if (res.status === 200 && res.data.status == true) {
             toastr.success(res.data.message);
-            localStorage.removeItem("t32$pdvshs/#");
+            this.student_user_ids = res?.data?.student_user_ids;
 
-            this.currentStep++;
+            this.students = this.students.map((student, index) => ({
+              ...student,
+              user_id: this.student_user_ids[index] || null,
+            }));
+
+            this.paymentList = this.calculateTotalPayments(
+              this.students,
+              this.skill_areas
+            );
           }
         })
         .catch((err) => {
@@ -742,10 +759,18 @@ export default {
       toastr.danger("Student removed.");
     },
     calculateTotalPayments(students, skill_areas) {
-      let studentCountBySkill = students.reduce((acc, { skill_area }) => {
-        acc[skill_area] = (acc[skill_area] || 0) + 1;
-        return acc;
-      }, {});
+      let studentCountBySkill = students.reduce(
+        (acc, { skill_area, user_id }) => {
+          acc[skill_area] = (acc[skill_area] || 0) + 1;
+
+          // Store user IDs under each skill area
+          acc[`${skill_area}_users`] = acc[`${skill_area}_users`] || [];
+          acc[`${skill_area}_users`].push(user_id);
+
+          return acc;
+        },
+        {}
+      );
 
       let totalAmount = 0;
       let summary = skill_areas
@@ -754,7 +779,14 @@ export default {
           let paymentPerStudent =
             skill_area_sector.skill_area_payments?.[0]?.payment_schedule
               ?.amount || 0;
+          let payment_schdule_id =
+            skill_area_sector.skill_area_payments?.[0]?.payment_schedule?.id;
+          let payment_gateway =
+            skill_area_sector.skill_area_payments?.[0]?.payment_schedule
+              ?.payment_gateway?.name;
           let total = numStudents * paymentPerStudent;
+
+          let user_ids = studentCountBySkill[`${sector_id}_users`] || [];
 
           if (numStudents > 0) {
             totalAmount += total;
@@ -763,6 +795,9 @@ export default {
               paymentPerStudent,
               numStudents,
               total,
+              payment_schdule_id,
+              payment_gateway,
+              user_ids,
             };
           }
         })
