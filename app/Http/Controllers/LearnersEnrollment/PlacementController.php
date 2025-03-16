@@ -921,7 +921,7 @@ class PlacementController extends Controller
     public function get_approved_payment($admission_id, $school_id)
     {
         // get Admission Payments for this admission
-        $admission_payment = AdmissionPayment::with('payment_schedule.payment_name')->where('admission_id', $admission_id)->get();
+        $admission_payment = AdmissionPayment::with('payment_schedule.payment_name', 'admission')->where('admission_id', $admission_id)->get();
 
         $data = [];
         foreach ($admission_payment as $key => $value) {
