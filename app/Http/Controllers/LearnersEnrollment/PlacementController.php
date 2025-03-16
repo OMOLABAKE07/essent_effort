@@ -935,10 +935,9 @@ class PlacementController extends Controller
                 ->where([
                     'new_transactions.status' => 'approved',
                     'payment_schedule_id' => $value->payment_schedule_id,
-                    'fslc.school_id' => $school_id
-
+                    'registrations.school_id' => $school_id
                 ])
-				->where('st.session_id', $admission_payment->admission->session_id)
+				->where('st.session_id', $value->admission->session_id)
 				->where('classes.id', 10)
 				->groupBy('registrations.user_id')
                 ->count();
