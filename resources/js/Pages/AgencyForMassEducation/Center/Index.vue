@@ -2,7 +2,9 @@
 	<div>
 	  <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
 	  <div class="mt-2">
-		<Analytics  v-if="selectedCenter" :center="selectedCenter" :centerTypeId="selectedCenter.center_type_id"/>
+		<Analytics  v-if="selectedCenter"
+		 :center="selectedCenter" :centerTypeId="selectedCenter.center_type_id"
+		 @analytic-data="getAllCenters"/>
 	  </div>
 	  <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 	  <div class="app-inner-layout">

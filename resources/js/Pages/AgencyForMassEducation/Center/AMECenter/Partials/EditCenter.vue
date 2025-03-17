@@ -143,6 +143,7 @@
 				  type="tel"
 				  class="form-control"
 				  v-model="form.head_phone"
+				  v-mask="'###########'"
 				  placeholder="Enter phone number"
 				/>
 			  </div>
@@ -186,6 +187,8 @@
   import VuePerfectScrollbar from 'vue-perfect-scrollbar';
   import VueElementLoading from 'vue-element-loading';
   import UploadPassport from './UploadPassport.vue';
+  import VueMask from "v-mask";
+
 
   export default {
 	name: 'EditCentre',
@@ -193,6 +196,7 @@
 	  VuePerfectScrollbar,
 	  VueElementLoading,
 	  UploadPassport,
+	  VueMask,
 	},
 	props: {
 	  my_modal: {

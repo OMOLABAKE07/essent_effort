@@ -65,24 +65,26 @@
 					<td class="text-muted">{{ index + 1 }}</td>
 					<td>
 					  <div class="d-flex align-items-center">
+					<div >
 						<img
-						  :src="centre?.center_logo"
-						  alt="Centre Image"
-						  class="mr-2"
-						  style="width: 40px; height: 40px;"
+							:src="centre?.center_logo"
+							alt="Centre Image"
+							style="width: 60px; height: 40px;"
 						/>
+					</div>
 						<span>{{ centre?.center_name }}</span>
 					  </div>
 					</td>
 					<td>{{ centre?.lga?.lganame }}</td>
 					<td>
 					  <div class="d-flex align-items-center">
-						<img
-						  :src="centre?.user?.image"
-						  alt="Head Image"
-						  class="mr-2"
-						  style="width: 40px; height: 40px; border-radius: 50%;"
-						/>
+						<div >
+							<img
+								:src="centre?.user?.image"
+								alt="Head Image"
+								style="width: 60px; height: 40px; border-radius: 50%;"
+							/>
+						</div>
 						<div>
 						  <div>{{ centre?.user?.lname }} {{ centre?.user?.mname }} {{ centre?.user?.fname }}</div>
 						  <div>{{ centre?.user?.email }}</div>

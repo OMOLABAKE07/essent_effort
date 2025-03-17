@@ -16,16 +16,19 @@ class CreateAmeCentersTable extends Migration
         Schema::create('ame_centers', function (Blueprint $table) {
             $table->id('center_id');
             $table->string('center_name')->nullable();
-            $table->enum('managed_by', ['NGO', 'Private Organization', 'Government'])->default('Government');
+            $table->enum('managed_by', ['ngo', 'private_organization', 'government'])->default('Government');
             $table->enum('center_type', ['public', 'private'])->default('public');
             $table->string('center_logo')->nullable();
             $table->uuid('ame_head_id')->nullable();
             $table->foreign('ame_head_id')->references('id')->on('users')->onUpdate('cascade')->onDelete('restrict');
-			$table->foreignId('lga_id')->constrained('state_lgas');
+			// $table->foreignId('lga_id')->constrained('state_lgas');
+			// $table->foreignId('lga_id')->references('id')->on('states_lgas')->onUpdate('cascade')->onDelete('cascade');
+
 			$table->foreignId('center_type_id')
 				->references('center_type_id')->on('ame_center_types')
 				->onDelete('restrict')
 				->onUpdate('cascade');
+			$table->enum('status', ['active', 'inactive'])->default('active');
 		});
     }
 

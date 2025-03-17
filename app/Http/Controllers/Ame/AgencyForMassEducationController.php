@@ -57,19 +57,23 @@ class AgencyForMassEducationController extends Controller
 	{
 		$filters = $request->input('filters', []);
 
-		$query = AmeProgramme::query();
+		$query = AmeProgramme::with('centerType'); // Eager load center type relationship
 
 		if (!empty($filters['ame_center_type'])) {
-			$query->where('ame_center_type', $filters['ame_center_type']);
+			$centerTypeId = DB::table('ame_center_types')
+				->where('name', $filters['ame_center_type'])
+				->value('center_type_id');
+			$query->where('center_type_id', $centerTypeId);
 		}
 		if (!empty($filters['ame_programme_name'])) {
 			$query->where('ame_programme_name', 'like', '%' . $filters['ame_programme_name'] . '%');
 		}
 
-		$programmes = AmeProgramme::all()->map(function ($programme) {
+		$programmes = $query->get()->map(function ($programme) {
 			return [
 				'id' => $programme->ame_programme_id,
-				'ame_center_type' => $programme->ame_center_type,
+				'ame_programme_id' => $programme->ame_programme_id,
+				'ame_center_type' => $programme->centerType->name, // Use center type name
 				'ame_programme_name' => $programme->ame_programme_name,
 				'ame_levels' => json_decode($programme->ame_levels, true),
 			];
@@ -79,39 +83,39 @@ class AgencyForMassEducationController extends Controller
 		]);
 	}
 
+
 	public function saveAmeProgramme(Request $request)
 	{
 		$request->validate([
-			'ame_center_type' => 'required|in:Literacy,Vocational',
+			'ame_center_type' => 'required|string',
 			'ame_programme_name' => 'required|string|max:100',
 			'ame_levels' => 'required|array',
 		]);
 
-		// Check if request contains an ID (update scenario)
-		if ($request->has('id')) {
-			$programme = AmeProgramme::findOrFail($request->id);
-			$programme->update([
-				'ame_center_type' => $request->ame_center_type,
-				'ame_programme_name' => $request->ame_programme_name,
-				'ame_levels' => json_encode($request->ame_levels),
-			]);
-		} else {
-			$programme = AmeProgramme::create([
-				'ame_center_type' => $request->ame_center_type,
-				'ame_programme_name' => $request->ame_programme_name,
-				'ame_levels' => json_encode($request->ame_levels),
-			]);
-		}
+		try {
+			$centerType = AmeCenterType::where('name', $request->ame_center_type)->first();
+			if (!$centerType) {
+				return response()->json(['error' => 'Center type not found'], 404);
+			}
 
-		return response()->json([
-			'data' => [
-				'id' => $programme->id,
-				'ame_center_type' => $programme->ame_center_type,
-				'ame_programme_name' => $programme->ame_programme_name,
-				'ame_levels' => json_decode($programme->ame_levels, true),
-			],
-			'message' => $request->has('id') ? 'Programme updated successfully' : 'Programme created successfully',
-		]);
+			$programme = AmeProgramme::create([
+				'center_type_id' => $centerType->center_type_id,
+				'ame_programme_name' => $request->ame_programme_name,
+				'ame_levels' => json_encode($request->ame_levels),
+			]);
+
+			return response()->json([
+				'message' => 'Programme created successfully',
+				'data' => [
+					'ame_programme_id' => $programme->ame_programme_id,
+					'ame_center_type' => $centerType->name,
+					'ame_programme_name' => $programme->ame_programme_name,
+					'ame_levels' => json_decode($programme->ame_levels, true),
+				],
+			], 201);
+		} catch (\Exception $e) {
+			return response()->json(['error' => $e->getMessage()], 500);
+		}
 	}
 
 	public function updateAmeProgramme(Request $request, $id)
@@ -152,9 +156,15 @@ class AgencyForMassEducationController extends Controller
 
 	public function ameProgrammeAnalytics(Request $request)
 	{
-		$programmes = AmeProgramme::all();
-		$literacyProgrammes = $programmes->where('ame_center_type', 'Literacy');
-		$vocationalProgrammes = $programmes->where('ame_center_type', 'Vocational');
+		$programmes = AmeProgramme::with('centerType')->get();
+
+		$literacyProgrammes = $programmes->filter(function ($programme) {
+			return $programme->centerType->name === 'Literacy';
+		});
+		$vocationalProgrammes = $programmes->filter(function ($programme) {
+			return $programme->centerType->name === 'Vocational';
+		});
+
 		$analytics = [
 			'total_literacy_programmes' => $literacyProgrammes->count(),
 			'total_vocational_programmes' => $vocationalProgrammes->count(),
@@ -167,6 +177,7 @@ class AgencyForMassEducationController extends Controller
 				return is_array($levels) ? count($levels) : 0;
 			}),
 		];
+
 		return response()->json(['data' => $analytics]);
 	}
 
@@ -211,8 +222,18 @@ class AgencyForMassEducationController extends Controller
 
 	public function getProgrammes(Request $request)
 	{
-		$centerType = $request->query('center_type');
-		$programmes = AmeProgramme::where('ame_center_type', $centerType)->get();
+		$centerType = $request->query('center_type'); // 'Literacy' or 'Vocational'
+		$centerTypeId = DB::table('ame_center_types')->where('name', $centerType)->value('center_type_id');
+		$programmes = AmeProgramme::where('center_type_id', $centerTypeId)->get()->map(function ($programme) {
+			return [
+				'id' => $programme->ame_programme_id,
+				'ame_programme_id' => $programme->ame_programme_id,
+				'center_type_id' => $programme->center_type_id,
+				'ame_center_type' => $programme->centerType->name, // Include for compatibility
+				'ame_programme_name' => $programme->ame_programme_name,
+				'ame_levels' => json_decode($programme->ame_levels, true),
+			];
+		});
 		return response()->json(['data' => $programmes]);
 	}
 
@@ -296,7 +317,7 @@ class AgencyForMassEducationController extends Controller
 		$subject = AmeSubjectBank::findOrFail($id);
 		$request->validate([
 			'subject_name' => 'required|string|max:100',
-			'center_id' => 'required|exists:ame_centers,center_id',
+			'center_id' => 'nullable|exists:ame_centers,center_id',
 			'status' => 'required|in:Active,Inactive',
 		]);
 
@@ -376,55 +397,59 @@ class AgencyForMassEducationController extends Controller
 			'head_image' => 'nullable|string',
 			'sex' => 'nullable|string',
 		]);
-		// try {
+		try {
 		// Start a database transaction
-		DB::transaction(function () use ($request, $data) {
+			DB::transaction(function () use ($request, $data) {
 
-			$existingUser = User::where('email', $data['head_email'])->first();
-			if ($existingUser) {
-				$existingCenter = AmeCenter::where('ame_head_id', $existingUser->id)->first();
-				if ($existingCenter) {
-					throw ValidationException::withMessages([
-						'head_email' => ['A center already exists for this head email: ' . $data['head_email']],
-					]);
+				$existingUser = User::where('email', $data['head_email'])->first();
+				if ($existingUser) {
+					$existingCenter = AmeCenter::where('ame_head_id', $existingUser->id)->first();
+					if ($existingCenter) {
+						throw ValidationException::withMessages([
+							'head_email' => ['A center already exists for this head email: ' . $data['head_email']],
+						]);
+					}
 				}
-			}
-			$path = 'avatars/center/';
+				$path = 'avatars/center/';
 
-			// Create the user (center head)
-			$user = User::create([
-				'fname' => $data['head_fname'],
-				'mname' => $data['head_mname'],
-				'lname' => $data['head_lname'],
-				'email' => $data['head_email'],
-				'phone' => $data['head_phone'],
-				'sex' => $data['sex'],
-				'user_type_id' => 15,
-				'password' => bcrypt('default_password'),
-			]);
-			$user->image = ($data['head_image'] == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($data['head_image'], $path, $user->id);
-			$user->save();
+				// Create the user (center head)
+				$user = User::create([
+					'fname' => $data['head_fname'],
+					'mname' => $data['head_mname'],
+					'lname' => $data['head_lname'],
+					'email' => $data['head_email'],
+					'phone' => $data['head_phone'],
+					'sex' => $data['sex'],
+					'user_type_id' => 15,
+					'password' => bcrypt('default_password'),
+				]);
+				$user->image = ($data['head_image'] == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($data['head_image'], $path, $user->id);
+				$user->save();
 
-			// Create the center
-			$center = AmeCenter::create([
-				'center_name' => $data['center_name'],
-				'center_type' => $data['center_type'],
-				'ame_head_id' => $user->id,
-				'lga_id' => $data['lga_id'],
-				'managed_by' => $data['managed_by'],
-				'center_type_id' => $data['center_type_id'],
-				'status' => 'active',
-			]);
+				// Create the center
+				$center = AmeCenter::create([
+					'center_name' => $data['center_name'],
+					'center_type' => $data['center_type'],
+					'ame_head_id' => $user->id,
+					'lga_id' => $data['lga_id'],
+					'managed_by' => $data['managed_by'],
+					'center_type_id' => $data['center_type_id'],
+					'status' => 'active',
+				]);
 
 
-			$center->center_logo = ($request->center_logo == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($request->center_logo, $path, $center->center_id);
-			$center->save();
+				$center->center_logo = ($request->center_logo == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($request->center_logo, $path, $center->center_id);
+				$center->save();
 
-			return response()->json([
-				'status' => true,
-				'message' => 'Center and head created successfully'
-			], 201);
-		});
+				return response()->json([
+					'status' => true,
+					'message' => 'Center and head created successfully'
+				], 201);
+			});
+		} catch (\Exception $e) {
+			DB::rollBack();
+			return response()->json(['error' => 'Failed to create center', 'message' => $e->getMessage()], 500);
+		}
 	}
 
 	public function getAllCenters(Request $request)
@@ -466,65 +491,72 @@ class AgencyForMassEducationController extends Controller
 			'head_image' => 'nullable|string',
 			'sex' => 'nullable|string',
 		]);
+		DB::beginTransaction();
 
-		$center = AmeCenter::where('center_id', $center_id)->first();
-		if (!$center) {
+		try {
+
+			$center = AmeCenter::where('center_id', $center_id)->first();
+			if (!$center) {
+				return response()->json([
+					'error' => 'No Center found with the given center id.'
+				], 404); // Not Found error
+			}
+
+			// $center->center_id = $request->center_id;
+			$center->center_name = $request->center_name;
+			$center->center_type = $request->center_type;
+			$center->managed_by = $request->managed_by;
+			$center->lga_id = $request->lga_id;
+			$center->center_type_id = $request->center_type_id;
+
+			if ($request->has('center_logo') && $request->center_logo !== "undefined") {
+				$path = 'avatars/center/';
+				if (!Str::startsWith($request->center_logo, 'http')) {
+					$center->center_logo = uploadAvater(
+						$request->center_logo,
+						$path,
+						$center->center_id . uniqid()
+					);
+				}
+			}
+			$center->save();
+			$userId = $request->input('user.id');
+
+			$center_head = User::where('id', $userId)->first();
+
+			if ($center_head) {
+				// Update existing head user
+				$center_head->update([
+					'fname' => $request->head_fname,
+					'lname' => $request->head_lname,
+					'mname' => $request->head_mname,
+					'email' => $request->head_email,
+					'phone' => $request->head_phone,
+					'sex' => $request->sex,
+				]);
+			}
+
+			if ($request->has('head_image') && $request->head_image !== "undefined") {
+				$path = 'avatars/center/';
+				if (!Str::startsWith($request->head_image, 'http')) {
+					$center_head->image = uploadAvater(
+						$request->head_image,
+						$path,
+						$center_head->id . uniqid()
+					);
+				}
+			}
+			$center_head->save();
+
+
 			return response()->json([
-				'error' => 'No Center found with the given center id.'
-			], 404); // Not Found error
+				'message' => 'Teacher edited successfully, with qualifications',
+				'status' => true,
+			], 201);
+		} catch (\Exception $e) {
+			DB::rollBack();
+			return response()->json(['error' => 'Failed to update center', 'message' => $e->getMessage()], 500);
 		}
-
-		// $center->center_id = $request->center_id;
-		$center->center_name = $request->center_name;
-		$center->center_type = $request->center_type;
-		$center->managed_by = $request->managed_by;
-		$center->lga_id = $request->lga_id;
-		$center->center_type_id = $request->center_type_id;
-
-		if ($request->has('center_logo') && $request->center_logo !== "undefined") {
-			$path = 'avatars/center/';
-			if (!Str::startsWith($request->center_logo, 'http')) {
-				$center->center_logo = uploadAvater(
-					$request->center_logo,
-					$path,
-					$center->center_id . uniqid()
-				);
-			}
-		}
-		$center->save();
-		$userId = $request->input('user.id');
-
-		$center_head = User::where('id', $userId)->first();
-
-		if ($center_head) {
-			// Update existing head user
-			$center_head->update([
-				'fname' => $request->head_fname,
-				'lname' => $request->head_lname,
-				'mname' => $request->head_mname,
-				'email' => $request->head_email,
-				'phone' => $request->head_phone,
-				'sex' => $request->sex,
-			]);
-		}
-
-		if ($request->has('head_image') && $request->head_image !== "undefined") {
-			$path = 'avatars/center/';
-			if (!Str::startsWith($request->head_image, 'http')) {
-				$center_head->image = uploadAvater(
-					$request->head_image,
-					$path,
-					$center_head->id . uniqid()
-				);
-			}
-		}
-		$center_head->save();
-
-
-		return response()->json([
-			'message' => 'Teacher edited successfully, with qualifications',
-			'status' => true,
-		], 201);
 	}
 	public function getAnalytics(Request $request)
 	{

@@ -12,6 +12,9 @@
 							<input type="text" class="form-control" v-model="newCentre.center_name"
 								placeholder="Enter centre name" />
 						</div>
+						<small class="text-danger" v-if="errors.center_name && errors.center_name.length > 0">{{
+							errors.center_name[0] }}
+						</small>
 					</div>
 
 					<div class="col-md-12 mb-3">
@@ -25,6 +28,9 @@
 								<option value="private">Private</option>
 							</select>
 						</div>
+						<small class="text-danger" v-if="errors.center_type && errors.center_type.length > 0">{{
+							errors.center_type[0] }}
+						</small>
 					</div>
 
 					<div class="col-md-12">
@@ -48,6 +54,9 @@
 								<option value="government">Government</option>
 							</select>
 						</div>
+						<small class="text-danger" v-if="errors.managed_by && errors.managed_by.length > 0">{{
+							errors.managed_by[0] }}
+						</small>
 					</div>
 
 					<div class="col-md-12 mb-3">
@@ -65,6 +74,9 @@
 								</option>
 							</select>
 						</div>
+						<small class="text-danger" v-if="errors.lga_id && errors.lga_id.length > 0">{{
+							errors.lga_id[0] }}
+						</small>
 					</div>
 
 					<div class="col-md-12 mb-3">
@@ -79,6 +91,9 @@
 							<input type="text" class="form-control" v-model="newCentre.head_fname"
 								placeholder="Enter first name" />
 						</div>
+						<small class="text-danger" v-if="errors.user.head_fname && errors.user.head_fname.length > 0">{{
+							errors.user.head_fname[0] }}
+						</small>
 					</div>
 
 					<div class="col-md-12 mb-3">
@@ -99,6 +114,9 @@
 							<input type="text" class="form-control" v-model="newCentre.head_lname"
 								placeholder="Enter last name" />
 						</div>
+						<small class="text-danger" v-if="errors.user.head_lname && errors.user.head_lname.length > 0">{{
+							errors.user.head_lname[0] }}
+						</small>
 					</div>
 
 					<div class="col-md-12 mb-3">
@@ -109,6 +127,9 @@
 							<input type="email" class="form-control" v-model="newCentre.head_email"
 								placeholder="Enter email" />
 						</div>
+						<small class="text-danger" v-if="errors.user.head_email && errors.user.head_email.length > 0">{{
+							errors.user.head_email[0] }}
+						</small>
 					</div>
 
 					<div class="col-md-12 mb-3">
@@ -116,9 +137,12 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">Phone Number</span>
 							</div>
-							<input type="tel" class="form-control" v-model="newCentre.head_phone"
+							<input type="tel" class="form-control" v-model="newCentre.head_phone" v-mask="'###########'"
 								placeholder="Enter phone number" />
 						</div>
+						<small class="text-danger" v-if="errors.user.head_phone && errors.user.head_phone.length > 0">{{
+							errors.user.head_phone[0] }}
+						</small>
 					</div>
 
 					<div class="col-md-12">
@@ -136,10 +160,13 @@
 							</div>
 							<select v-model="newCentre.sex" class="form-control">
 								<option value="" disabled>Select Sex</option>
-								<option value="Male">Male</option>
-								<option value="Female">Female</option>
+								<option value="male">Male</option>
+								<option value="female">Female</option>
 							</select>
 						</div>
+						<small class="text-danger" v-if="errors.user.sex && errors.user.sex.length > 0">{{
+							errors.user.sex[0] }}
+						</small>
 					</div>
 
 					<div class="d-block text-right card-footer col-md-12">
@@ -156,6 +183,8 @@ import toastr from 'toastr';
 import VuePerfectScrollbar from 'vue-perfect-scrollbar';
 import VueElementLoading from 'vue-element-loading';
 import UploadPassport from './UploadPassport.vue';
+import VueMask from "v-mask";
+
 
 export default {
 	name: 'AddCentre',
@@ -163,6 +192,7 @@ export default {
 		VuePerfectScrollbar,
 		VueElementLoading,
 		UploadPassport,
+		VueMask
 	},
 	props: {
 		my_modal: {
@@ -178,6 +208,8 @@ export default {
 		return {
 			loading: false,
 			lgas: [],
+			errors:{},
+			error_mssg: "",
 			lgaLoading: false,
 			newCentre: {
 				center_name: '',
@@ -247,8 +279,12 @@ export default {
 						this.$emit('new_centre_created');
 					}
 				})
-				.catch((error) => {
-					toastr.error('An error occurred while adding the centre', 'Error');
+				.catch((err) => {
+					if (err.response.status >= 500) {
+                        this.$swal("Error", err.response.data.message, "error");
+                    } else {
+                        this.errors = err.response.data.errors;
+                    }
 				})
 				.finally(() => {
 					this.loading = false;
