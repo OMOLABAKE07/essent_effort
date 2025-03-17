@@ -13,7 +13,7 @@
 								<div class="widget-title">
 									<span class="text-primary">Active Centers</span>
 									<span class="widget-numbers text-success">
-										{{ school_analytics.total_primary }}
+										{{ analytics_data.literacy.active_centers }}
 									</span>
 								</div>
 							</div>
@@ -27,7 +27,7 @@
 								<div class="widget-title">
 									<span class="text-primary">In-active Centers</span>
 									<span class="widget-numbers text-danger">
-										{{ school_analytics.total_junior }}
+										{{ analytics_data.literacy.inactive_centers }}
 									</span>
 								</div>
 							</div>
@@ -48,7 +48,7 @@
 								<div class="widget-title">
 									<span class="text-primary">Active Centers</span>
 									<span class="widget-numbers text-success">
-										{{ school_analytics.total_senior }}
+										{{ analytics_data.vocational.active_centers }}
 									</span>
 								</div>
 							</div>
@@ -62,7 +62,7 @@
 								<div class="widget-title">
 									<span class="text-primary">In-active Centers</span>
 									<span class="widget-numbers text-danger">
-										{{ school_analytics.total_combine }}
+										{{ analytics_data.vocational.inactive_centers }}
 									</span>
 								</div>
 							</div>
@@ -82,57 +82,56 @@ export default {
 	components: {
 		VueElementLoading,
 	},
+	props: {
+		center: {
+		type: Object,
+		required: true,
+	  },
+	  centerTypeId: {
+		type: [String, Number],
+		required: true,
+	  },
+
+	},
 	data: () => ({
-		school_analytics: {
-			total_primary: 250,
-			total_primary_public: 180,
-			total_primary_private: 70,
-			total_junior: 180,
-			total_junior_public: 120,
-			total_junior_private: 60,
-			total_senior: 150,
-			total_senior_public: 100,
-			total_senior_private: 50,
-			total_combine: 80,
-			total_combine_public: 50,
-			total_combine_private: 30,
-			total_school: 660,
-			total_public: 450,
-			total_private: 210
-		},
 		analytics_loading: false,
+		filters: {
+			center_type_id : null,
+		},
+		analytics_data: {},
+
 	}),
 	methods: {
-		getAnalytics(filters = null) {
-			this.analytics_loading = true;
-
-			// Simulate API call with dummy data
-			const dummyData = {
-				total_primary: 250,
-				total_primary_public: 180,
-				total_primary_private: 70,
-				total_junior: 180,
-				total_junior_public: 120,
-				total_junior_private: 60,
-				total_senior: 150,
-				total_senior_public: 100,
-				total_senior_private: 50,
-				total_combine: 80,
-				total_combine_public: 50,
-				total_combine_private: 30,
-				total_school: 660,
-				total_public: 450,
-				total_private: 210
-			};
-
-			setTimeout(() => {
-				this.school_analytics = dummyData;
-				this.analytics_loading = false;
-			}, 1000);
+		getAnalytics() {
+		this.analytics_loading = true;
+		axios
+		  .get(route('ame.center.get_analytics'))
+		  .then((res) => {
+			this.analytics_data = res.data.data || [];
+		  })
+		  .catch((error) => {
+			console.error('Error fetching centers:', error);
+		  })
+		  .finally(() => {
+			this.analytics_loading = false;
+		  });
+	  },
+	},
+	watch: {
+		centerTypeId: {
+			immediate: true,
+			handler(newVal) {
+			this.filters.center_type_id = newVal;
+			console.log('Watcher - centerTypeId:', newVal);
+			if (newVal !== undefined) {
+				this.getAnalytics();
+			}
+			},
 		},
 	},
 	mounted() {
 		this.getAnalytics();
+		console.log(this.centerTypeId, 678);
 	},
 };
 </script>
