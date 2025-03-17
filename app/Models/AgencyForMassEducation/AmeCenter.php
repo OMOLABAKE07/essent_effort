@@ -16,6 +16,8 @@ class AmeCenter extends Model
 	protected $primaryKey = 'center_id';
 	protected $guarded = [];
 
+
+
 	// Relationships
 	public function subjectBanks()
 	{

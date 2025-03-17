@@ -13,7 +13,6 @@
 								placeholder="Input subject name here">
 						</div>
 					</div>
-
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
@@ -25,7 +24,6 @@
 							</select>
 						</div>
 					</div>
-
 					<div class="d-block text-right card-footer col-md-12">
 						<button type="submit" class="btn btn-success">Add</button>
 					</div>
@@ -62,30 +60,23 @@ export default {
 			},
 		};
 	},
-	mounted() {
-		console.log('centerId prop:', this.centerId, 789765);
-	},
 	methods: {
 		async addSubject() {
 			this.loading = true;
-
 			if (!this.newSubject.subject_name) {
 				toastr.error("Please enter a subject name", "Validation Error");
 				this.loading = false;
 				return;
 			}
-			console.log('Sending data to /ame/subjects:', JSON.stringify(this.newSubject));
+			this.newSubject.center_id = this.centerId;
 			try {
 				const response = await axios.post(this.route('ame.create_subject'), this.newSubject);
 				toastr.success("Subject added successfully", "Success");
 				this.$emit("subject_bank_created", response.data.data);
 				this.my_modal.hide("add-subject-bank");
-
-				// Reset form
 				this.newSubject.subject_name = '';
 				this.newSubject.status = 'Active';
 			} catch (error) {
-				console.error('Full error response:', error.response);
 				if (error.response && error.response.data.errors) {
 					const errors = error.response.data.errors;
 					Object.values(errors).forEach(errorMsg => toastr.error(errorMsg[0]));

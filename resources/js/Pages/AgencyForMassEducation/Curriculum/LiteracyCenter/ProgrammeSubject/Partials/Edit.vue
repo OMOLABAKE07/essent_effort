@@ -47,20 +47,14 @@ export default {
 	data() {
 		return {
 			loading: false,
-			localSubjectData: this.subjectData ? { ...this.subjectData } : {
-				id: null,
-				programme_id: null,
-				subject_name: '',
-				subject_status: 'Active'
-			}
+			localSubjectData: { ...this.subjectData },
 		};
 	},
 	methods: {
 		closeMe() {
-			this.my_modal.hide("edit-programe-subject");
+			this.my_modal.hide("edit-programme-subject"); // Match modal ID in Index.vue
 		},
-
-		updateSubject() {
+		async updateSubject() {
 			this.loading = true;
 
 			if (!this.localSubjectData.subject_name) {
@@ -69,43 +63,31 @@ export default {
 				return;
 			}
 
-			// Simulate API call with timeout
-			setTimeout(() => {
-				const updatedSubject = {
-					id: this.localSubjectData.id,
-					programme_id: this.localSubjectData.programme_id,
-					subject_name: this.localSubjectData.subject_name,
-					subject_status: this.localSubjectData.subject_status
-				};
+			try {
+				const response = await axios.put(this.route('ame.update_programme_subject', this.localSubjectData.id), {
+					status: this.localSubjectData.status,
+				});
 				toastr.success("Subject updated successfully", "Success");
-				this.$emit("edit-programe-subject", updatedSubject);
+				this.$emit("edit-subject", response.data.data);
 				this.closeMe();
+			} catch (error) {
+				toastr.error(error.response?.data?.message || "Failed to update subject", "Error");
+			} finally {
 				this.loading = false;
-			}, 1000);
-		}
+			}
+		},
 	},
 	watch: {
 		subjectData: {
 			handler(newVal) {
-				this.localSubjectData = newVal ? { ...newVal } : {
-					id: null,
-					programme_id: null,
-					subject_name: '',
-					subject_status: 'Active'
-				};
+				this.localSubjectData = { ...newVal };
 			},
-			deep: true
-		}
+			deep: true,
+		},
 	},
 	mounted() {
-		// Initialize with prop data
-		this.localSubjectData = this.subjectData ? { ...this.subjectData } : {
-			id: null,
-			programme_id: null,
-			subject_name: '',
-			subject_status: 'Active'
-		};
-	}
+		this.localSubjectData = { ...this.subjectData };
+	},
 };
 </script>
 

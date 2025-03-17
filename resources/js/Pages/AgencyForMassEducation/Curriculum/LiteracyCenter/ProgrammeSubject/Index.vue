@@ -101,21 +101,19 @@
 				</div>
 			</div>
 		</div>
-
 		<b-modal id="edit-programme-subject" hide-footer title="Edit Subject">
-			<Edit v-if="currentSubject" :my_modal="$bvModal" :subjectData="currentSubject"
+			<Edit v-if="currentSubject" :my_modal="$bvModal" :subject-data="currentSubject"
 				@edit-subject="handleSubjectUpdate" />
 		</b-modal>
 	</div>
 </template>
+
 <script>
 import toastr from "toastr";
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
 import VueElementLoading from "vue-element-loading";
 import Edit from './Partials/Edit.vue';
 import { library } from "@fortawesome/fontawesome-svg-core";
-import draggable from "vuedraggable";
-
 import {
 	faCalendarAlt,
 	faAngleDown,
@@ -148,8 +146,7 @@ export default {
 		VuePerfectScrollbar,
 		VueElementLoading,
 		"font-awesome-icon": FontAwesomeIcon,
-		draggable,
-		Edit
+		Edit,
 	},
 	props: {
 		centerId: {
@@ -157,7 +154,6 @@ export default {
 			required: true,
 		},
 	},
-
 	data() {
 		return {
 			filters: {
@@ -182,20 +178,16 @@ export default {
 				const response = await axios.get(this.route('ame.programmes'), { params: { center_type: centerType } });
 				this.programmes = response.data.data || [];
 			} catch (error) {
-				console.error('Error fetching programmes:', error);
 				toastr.error("Failed to load programmes");
 			} finally {
 				this.loading = false;
 			}
 		},
-
-
 		async fetchAvailableSubjects() {
 			this.loading = true;
 			try {
 				const response = await axios.get(this.route('ame.subjects'), { params: { center_id: this.centerId } });
 				const allSubjects = response.data.data || [];
-				// Filter out subjects already attached to the selected programme
 				this.availableSubjects = allSubjects.filter(subject =>
 					!this.subjects.some(attached => attached.subject_id === subject.subject_id)
 				);
@@ -203,13 +195,11 @@ export default {
 					toastr.warning("No available subjects found for this center");
 				}
 			} catch (error) {
-				console.error('Error fetching available subjects:', error);
 				toastr.error("Failed to load available subjects");
 			} finally {
 				this.loading = false;
 			}
 		},
-
 		async loadProgramme() {
 			if (!this.filters.selectedProgramme) {
 				this.subjects = [];
@@ -223,15 +213,13 @@ export default {
 				const response = await axios.get(this.route('ame.programme_subjects', this.filters.selectedProgramme));
 				this.subjects = response.data.data || [];
 				this.filterSubjects();
-				await this.fetchAvailableSubjects(); // Populate available subjects after loading attached ones
+				await this.fetchAvailableSubjects();
 			} catch (error) {
-				console.error('Error loading programme subjects:', error);
 				toastr.error("Failed to load programme subjects");
 			} finally {
 				this.loading = false;
 			}
 		},
-
 		filterSubjects() {
 			let filtered = [...this.subjects];
 			if (this.filters.searchQuery) {
@@ -242,7 +230,6 @@ export default {
 			}
 			this.filteredSubjects = filtered;
 		},
-
 		async attachSubject() {
 			if (!this.selectedSubjectId || !this.filters.selectedProgramme) {
 				toastr.error("Please select a programme and subject");
@@ -262,7 +249,6 @@ export default {
 				toastr.success("Subject attached successfully");
 				this.$emit('programme-subject-changed');
 			} catch (error) {
-				console.error('Error attaching subject:', error);
 				if (error.response?.status === 422) {
 					toastr.error("This subject is already attached to the programme");
 				} else {
@@ -276,52 +262,68 @@ export default {
 			this.currentSubject = { ...subject };
 			this.$bvModal.show("edit-programme-subject");
 		},
-
-		async handleSubjectUpdate(updatedSubject) {
-			this.loading = true;
-			try {
-				const response = await axios.put(this.route('ame.update_programme_subject', updatedSubject.id), {
-					status: updatedSubject.status,
-				});
-				const index = this.subjects.findIndex(s => s.id === updatedSubject.id);
-				if (index !== -1) {
-					this.$set(this.subjects, index, response.data.data);
-					this.filterSubjects();
-					toastr.success("Subject updated successfully");
-				}
-				this.$bvModal.hide("edit-programme-subject");
-			} catch (error) {
-				console.error('Error updating subject:', error);
-				toastr.error("Failed to update subject");
-			} finally {
-				this.loading = false;
+		handleSubjectUpdate(updatedSubject) {
+			const index = this.subjects.findIndex(s => s.id === updatedSubject.id);
+			if (index !== -1) {
+				this.$set(this.subjects, index, updatedSubject);
+				this.filterSubjects();
+				toastr.success("Subject updated successfully");
+				this.$emit('programme-subject-changed', updatedSubject);
 			}
+			this.$bvModal.hide("edit-programme-subject");
 		},
+		// async removeSubject(subjectId) {
+		// 	if (confirm("Are you sure you want to remove this subject?")) {
+		// 		this.loading = true;
+		// 		try {
+		// 			await axios.delete(this.route('ame.detach_subject', subjectId));
+		// 			this.subjects = this.subjects.filter(subject => subject.id !== subjectId);
+		// 			this.filterSubjects();
+		// 			await this.fetchAvailableSubjects();
+		// 			toastr.success("Subject removed successfully");
+		// 		} catch (error) {
+		// 			toastr.error("Failed to remove subject");
+		// 		} finally {
+		// 			this.loading = false;
+		// 		}
+		// 	}
+		// },
 
-		async removeSubject(subjectId) {
-			if (confirm("Are you sure you want to remove this subject?")) {
-				this.loading = true;
-				try {
-					await axios.delete(this.route('ame.detach_subject', subjectId));
-					this.subjects = this.subjects.filter(subject => subject.id !== subjectId);
-					this.filterSubjects();
-					await this.fetchAvailableSubjects();
-					toastr.success("Subject removed successfully");
-				} catch (error) {
-					console.error('Error removing subject:', error);
-					toastr.error("Failed to remove subject");
-				} finally {
-					this.loading = false;
+		removeSubject(subjectId) {
+			this.$swal({
+				icon: "info",
+				title: "Are you Sure you want to delete?",
+				showCancelButton: true,
+				confirmButtonText: "Yes Continue!",
+				cancelButtonText: "No, I Dont!",
+				cancelButtonColor: "#d92550",
+				showCloseButton: true,
+			}).then((result) => {
+				if (result.value) {
+					this.loading = true;
+					axios.delete(this.route('ame.detach_subject', subjectId))
+						.then(() => {
+							this.subjects = this.subjects.filter(subject => subject.id !== subjectId);
+							this.filterSubjects();
+							return this.fetchAvailableSubjects();
+						})
+						.then(() => {
+							toastr.success("Subject removed successfully");
+						})
+						.catch((error) => {
+							toastr.error("Failed to remove subject");
+						})
+						.finally(() => {
+							this.loading = false;
+						});
 				}
-			}
+			});
 		},
-
 		async saveAll() {
 			this.loading = true;
 			try {
 				toastr.success("All subjects saved successfully");
 			} catch (error) {
-				console.error('Error saving subjects:', error);
 				toastr.error("Failed to save subjects");
 			} finally {
 				this.loading = false;
@@ -334,7 +336,6 @@ export default {
 		},
 	},
 	mounted() {
-		console.log('Component mounted, centerId:', this.centerId, 7667);
 		this.fetchProgrammes();
 		this.fetchAvailableSubjects();
 	},
