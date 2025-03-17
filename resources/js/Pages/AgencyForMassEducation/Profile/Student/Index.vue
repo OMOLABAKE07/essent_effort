@@ -44,7 +44,7 @@ import PageTitle from '@/Layout/Components/PageTitle.vue'
 import VueElementLoading from "vue-element-loading";
 import { BTabs, BTab, BCard } from 'bootstrap-vue';
 import CenterStudents from './Literacy/Index.vue';
-import Analytics from '../Analytics/Analytics.vue';
+import Analytics from '../Analytics/StudentAnalytics.vue';
 import { library } from '@fortawesome/fontawesome-svg-core'
 import {
 	faCalendarAlt, faAngleDown, faStar, faAngleUp, faTh,
