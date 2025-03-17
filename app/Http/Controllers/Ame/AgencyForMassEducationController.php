@@ -402,6 +402,7 @@ class AgencyForMassEducationController extends Controller
 					'password' => bcrypt('default_password'),
 				]);
 				$user->image = ($data['head_image'] == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($data['head_image'] , $path, $user->id);
+				$user->assignRole('ame_center_admin');
 				$user->save();
 
 				// Create the center
@@ -581,7 +582,8 @@ class AgencyForMassEducationController extends Controller
         $user->image = ($request->image == "undefined")
             ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
             : uploadAvater($request->image, $path, $user->id);
-
+		
+		$user->assignRole('ame_center_facilitator');
         $user->save();
 
         AmeFacilitator::create([
@@ -722,6 +724,7 @@ public function addStudent(Request $request)
             ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
             : uploadAvater($request->image, $path, $user->id);
 
+		$user->assignRole('ame_center_student');
         $user->save();
 
         AmeStudent::create([
