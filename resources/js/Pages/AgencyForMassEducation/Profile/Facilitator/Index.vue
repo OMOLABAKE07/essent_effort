@@ -3,7 +3,7 @@
 		<page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
 
 		<div class="mt-2">
-			<Analytics  :centerType="selectedCenter" />
+			<Analytics />
 		</div>
 
 		<VueElementLoading :active="centerLoading" spinner="line-scale" color="var(--primary)" />
@@ -112,6 +112,7 @@ export default {
 		},
 
 	},
+
 	mounted() {
 		this.getAllCenterTypes();
 	}
