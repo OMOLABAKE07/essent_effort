@@ -921,17 +921,25 @@ class PlacementController extends Controller
     public function get_approved_payment($admission_id, $school_id)
     {
         // get Admission Payments for this admission
-        $admission_payment = AdmissionPayment::with('payment_schedule.payment_name')->where('admission_id', $admission_id)->get();
+        $admission_payment = AdmissionPayment::with('payment_schedule.payment_name', 'admission')->where('admission_id', $admission_id)->get();
 
         $data = [];
         foreach ($admission_payment as $key => $value) {
-            $data[] = NewTransaction::join('fslc_subject_registrations as fslc', 'fslc.user_id', 'new_transactions.paid_for')
+            $data[] = NewTransaction::join('registrations', 'registrations.user_id', 'new_transactions.paid_for')
+				->join('class_schools', 'class_schools.id', 'registrations.class_school_id')
+				->join('class_descriptions', 'class_schools.class_description_id', 'class_descriptions.id')
+				->join('class_programmes', 'class_programmes.id', 'class_descriptions.class_programme_id')
+				->join('classes', 'classes.id', 'class_programmes.classes_id')
+				->join('session_terms as st', 'st.id', 'registrations.session_term_id')
+			// join('fslc_subject_registrations as fslc', 'fslc.user_id', 'new_transactions.paid_for')
                 ->where([
                     'new_transactions.status' => 'approved',
                     'payment_schedule_id' => $value->payment_schedule_id,
-                    'fslc.school_id' => $school_id
-
+                    'registrations.school_id' => $school_id
                 ])
+				->where('st.session_id', $value->admission->session_id)
+				->where('classes.id', 10)
+				->groupBy('registrations.user_id')
                 ->count();
         }
 
