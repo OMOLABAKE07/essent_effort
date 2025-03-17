@@ -130,8 +130,13 @@ export default {
 		},
 	},
 	mounted() {
+		eventBus.$on("new_centre_created", (data) => {
+			this.getAnalytics();
+		});
+		eventBus.$on('centre_updated', () => {
+			this.getAnalytics();
+		})
 		this.getAnalytics();
-		console.log(this.centerTypeId, 678);
 	},
 };
 </script>

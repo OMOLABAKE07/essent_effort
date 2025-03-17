@@ -408,7 +408,7 @@ class AgencyForMassEducationController extends Controller
 					if ($existingCenter) {
 						return response()->json(['head_email' => ['A center already exists for this head email: ' . $data['head_email']]], 422);
 					}
-			
+
 			}
 			$path = 'avatars/center/';
 
@@ -479,6 +479,7 @@ class AgencyForMassEducationController extends Controller
 			'center_type' => 'required|in:public,private',
 			'managed_by' => 'required|in:ngo,private_organization,government',
 			'center_logo' => 'nullable|string',
+			'status' => 'required|in:active,inactive',
 			'lga_id' => 'nullable|integer|exists:state_lgas,id',
 			'center_type_id' => 'required|integer|exists:ame_center_types,center_type_id',
 			'head_fname' => 'required|string|max:255',
@@ -499,6 +500,7 @@ class AgencyForMassEducationController extends Controller
 		// $center->center_id = $request->center_id;
 		$center->center_name = $request->center_name;
 		$center->center_type = $request->center_type;
+		$center->status = $request->status;
 		$center->managed_by = $request->managed_by;
 		$center->lga_id = $request->lga_id;
 		$center->center_type_id = $request->center_type_id;
@@ -591,6 +593,24 @@ class AgencyForMassEducationController extends Controller
 			'data' => $analytics,
 			'status' => true,
 		], 200);
+	}
+	public function getCenterDistribution()
+	{
+		$query = DB::table('state_lgas')
+			->select(
+				'state_lgas.lganame as lga_name',
+				'ame_center_types.name as center_type_name',
+				DB::raw('COUNT(ame_centers.center_id) as center_count')
+			)
+			->leftJoin('ame_centers', 'state_lgas.id', '=', 'ame_centers.lga_id')
+			->leftJoin('ame_center_types', 'ame_centers.center_type_id', '=', 'ame_center_types.center_type_id')
+			->where('state_lgas.state_id', 27)
+			->groupBy('state_lgas.lganame', 'ame_center_types.name')
+			->orderBy('state_lgas.lganame')
+			->orderBy('ame_center_types.name')
+			->get();
+
+		return response()->json($query);
 	}
 
 	public function getCentersByType(Request $request)
