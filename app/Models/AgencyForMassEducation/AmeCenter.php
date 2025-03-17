@@ -15,7 +15,7 @@ class AmeCenter extends Model
 	protected $table = 'ame_centers';
 	protected $primaryKey = 'center_id';
 	protected $guarded = [];
-	public $timestamps = false; // Add this
+
 
 
 	// Relationships
