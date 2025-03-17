@@ -39,7 +39,7 @@ class PaymentRevenueController extends Controller
             'gateway_id' => $request->gateway_id,
             'revenue_name' => $request->revenue_name,
             'revenue_code' => $request->revenue_code,
-            'platform_type' => auth()->user()->user_type_id = 12 ? 'ogsq' : 'ogsera',
+            'platform_type' => auth()->user()->user_type_id == 12 ? 'ogsq' : 'ogsera',
 
 
 
@@ -61,7 +61,7 @@ class PaymentRevenueController extends Controller
             'gateway_id' => $request->gateway_id,
             'revenue_name' => $request->revenue_name,
             'revenue_code' => $request->revenue_code,
-            'platform_type' => auth()->user()->user_type_id = 12 ? 'ogsq' : 'ogsera',
+            'platform_type' => auth()->user()->user_type_id == 12 ? 'ogsq' : 'ogsera',
 
         ]);
         return response()->json(['status' => true, 'data' => $payment_revenue]);

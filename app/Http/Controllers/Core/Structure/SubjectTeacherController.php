@@ -89,6 +89,16 @@ class SubjectTeacherController extends Controller
         return $subjects;
     }
 
+    public function get_subjects_religion(Request $request, $school_id = null)
+    {
+        $subjects = Subject::where('division_id', 3)
+            ->whereIn('subject_code', ['PIRK', 'PCRS'])
+            ->get();
+        return $subjects;
+    }
+
+
+
 
     public function get_elective_subject(Request $request, $programme_id, $school_id = null)
     {

@@ -111,7 +111,7 @@ class ScriptController extends Controller
         $applicant = Applicant::where('id', $request->id)
             ->where('form_submit_status', 'completed')
             // ->where('space_deduction_done', 1)
-            ->whereNull('prev_sch_id')
+            // ->whereNull('prev_sch_id')
             ->first();
 
 
