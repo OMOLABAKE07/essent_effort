@@ -20,7 +20,6 @@ use Inertia\Inertia;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Validation\ValidationException;
 
 class AgencyForMassEducationController extends Controller
 {
@@ -900,10 +899,8 @@ class AgencyForMassEducationController extends Controller
 		try {
 			DB::beginTransaction();
 
-			// Fetch the user
 			$user = User::findOrFail($userData['id']);
 
-			// Update user details
 			$user->update([
 				'fname' => $userData['fname'],
 				'mname' => $userData['mname'],
@@ -928,9 +925,8 @@ class AgencyForMassEducationController extends Controller
 			$user->save();
 
 
-			// Update student's record in ame_students table
 			AmeStudent::updateOrCreate(
-				['user_id' => $user->id], // Search condition
+				['user_id' => $user->id],
 				[
 					'center_id' => $request->studentData['ame_center']['center_id'],
 					'ame_programme_id' => $request->studentData['ame_programme']['ame_programme_id'],
@@ -1034,6 +1030,79 @@ public function getStudentAnalytics()
 
     return response()->json(['data' => $analytics]);
 }
+
+public function getFacilitatorByLga(Request $request)
+{
+    $query = DB::table('state_lgas')
+        ->select(
+            'state_lgas.lganame as lga_name',
+            'ame_center_types.name as center_type_name',
+            DB::raw("SUM(CASE WHEN users.sex = 'male' THEN 1 ELSE 0 END) as male_count"),
+            DB::raw("SUM(CASE WHEN users.sex = 'female' THEN 1 ELSE 0 END) as female_count"),
+            DB::raw('COUNT(ame_facilitators.id) as total_facilitators')
+        )
+        ->leftJoin('ame_centers', 'state_lgas.id', '=', 'ame_centers.lga_id')
+        ->leftJoin('ame_facilitators', 'ame_centers.center_id', '=', 'ame_facilitators.center_id')
+        ->leftJoin('users', 'ame_facilitators.user_id', '=', 'users.id')
+        ->leftJoin('ame_center_types', 'ame_centers.center_type_id', '=', 'ame_center_types.center_type_id')
+        ->where('state_lgas.state_id', 27)
+        ->when($request->has('center_type_id'), function ($query) use ($request) {
+            $query->where('ame_centers.center_type_id', $request->center_type_id);
+        })
+        ->groupBy('state_lgas.lganame', 'ame_center_types.name')
+        ->orderBy('state_lgas.lganame')
+        ->orderBy('ame_center_types.name')
+        ->get();
+
+    return response()->json($query);
+}
+
+public function getStudentByLga(Request $request)
+{
+    $query = DB::table('state_lgas')
+        ->select(
+            'state_lgas.lganame as lga_name',
+            'ame_center_types.name as center_type_name',
+            DB::raw("SUM(CASE WHEN users.sex = 'male' THEN 1 ELSE 0 END) as male_count"),
+            DB::raw("SUM(CASE WHEN users.sex = 'female' THEN 1 ELSE 0 END) as female_count"),
+            DB::raw('COUNT(ame_students.id) as total_students')
+        )
+        ->leftJoin('ame_centers', 'state_lgas.id', '=', 'ame_centers.lga_id')
+        ->leftJoin('ame_students', 'ame_centers.center_id', '=', 'ame_students.center_id')
+        ->leftJoin('users', 'ame_students.user_id', '=', 'users.id')
+        ->leftJoin('ame_center_types', 'ame_centers.center_type_id', '=', 'ame_center_types.center_type_id')
+        ->where('state_lgas.state_id', 27)
+        ->when($request->has('center_type_id'), function ($query) use ($request) {
+            $query->where('ame_centers.center_type_id', $request->center_type_id);
+        })
+        ->groupBy('state_lgas.lganame', 'ame_center_types.name')
+        ->orderBy('state_lgas.lganame')
+        ->orderBy('ame_center_types.name')
+        ->get();
+
+    return response()->json($query);
+}
+
+
+public function centerWithStudents()
+{
+    $centerTypes = AmeCenterType::withCount('centers')
+        ->with(['centers' => function ($query) {
+            $query->leftJoin('ame_students', 'ame_students.center_id', '=', 'ame_centers.center_id')
+                ->selectRaw('ame_centers.center_id, ame_centers.center_type_id, count(ame_students.id) as total_students')
+                ->groupBy('ame_centers.center_id');
+        }])
+        ->get();
+
+    $centerTypes->each(function ($centerType) {
+        $centerType->total_students = $centerType->centers->sum('total_students');
+    });
+
+    return response()->json($centerTypes);
+}
+
+
+
 
 
 
