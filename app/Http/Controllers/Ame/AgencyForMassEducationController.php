@@ -19,8 +19,6 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
-use Illuminate\Validation\ValidationException;
 
 class AgencyForMassEducationController extends Controller
 {
@@ -406,12 +404,11 @@ class AgencyForMassEducationController extends Controller
 
 			$existingUser = User::where('email', $data['head_email'])->first();
 			if ($existingUser) {
-				$existingCenter = AmeCenter::where('ame_head_id', $existingUser->id)->first();
-				if ($existingCenter) {
-					throw ValidationException::withMessages([
-						'head_email' => ['A center already exists for this head email: ' . $data['head_email']],
-					]);
-				}
+					$existingCenter = AmeCenter::where('ame_head_id', $existingUser->id)->first();
+					if ($existingCenter) {
+						return response()->json(['head_email' => ['A center already exists for this head email: ' . $data['head_email']]], 422);
+					}
+			
 			}
 			$path = 'avatars/center/';
 
