@@ -7,60 +7,34 @@
           <div class="col-12">
             <div class="alert alert-info">
               <p class="text-danger">
-                <strong>Please, ensure that only the platform fee is paid to Globus
-                  account</strong>
+                <strong>Please, ensure that only the platform fee is paid to Globus account</strong>
               </p>
               <div v-if="school_admission?.status == 'active'">
                 <div class="row my-3" v-for="(adm, i) in school_admission?.admission_payments" :key="i">
                   <div class="col-8">
-                    <h6>
-
-                      {{
-                        getPaymentName(adm)
-                      }}
-                    </h6>
+                    <h6>{{ getPaymentName(adm) }}</h6>
                   </div>
 
-
                   <div class="col-4">
-
-                    <button class="btn btn-primary btn-sm" @click="
-                      fetchApprovedStudentPaymentForBece(
-                        adm?.payment_schedule?.id
-                      )
-                      " v-if="i == 0">
-                      Make Payment
+                    <button class="btn btn-primary btn-sm"
+                      @click="fetchApprovedStudentPaymentForBece(adm?.payment_schedule?.id)"
+                      v-if="adm?.payment_schedule?.payment_name?.code === 'flsc_app_fee'" :disabled="!selected.length">
+                      Make Platform Fee Payment
                     </button>
 
-                    <!-- public payment check -->
-
-                    <button class="btn btn-primary btn-sm" v-if="
-                      adm?.payment_schedule?.payment_name.code ==
-                      'flsc_sub_reg_fee_public'
-                      && ($page.props.auth.school.school_category ==
-                        'public')
-                    " :disabled="approved_std_payment[1] != 0" @click=" fetchApprovedStudentPaymentForBece(
-                      adm.payment_schedule.id, true)">
-                      Make Payment public
+                    <button class="btn btn-primary btn-sm"
+                      v-if="adm?.payment_schedule?.payment_name?.code === 'flsc_sub_reg_fee_public' && $page.props.auth.school.school_category === 'public'"
+                      :disabled="!selected.length"
+                      @click="fetchApprovedStudentPaymentForBece(adm.payment_schedule.id, true)">
+                      Make Application Fee Payment (Public)
                     </button>
 
-
-                    <!-- private payment check -->
-                    <button class=" btn btn-primary btn-sm" v-if="
-                      adm?.payment_schedule?.payment_name.code ==
-                      'flsc_sub_reg_fee_private'
-                      && ($page.props.auth.school.school_category ==
-                        'aprivate') || ($page.props.auth.school.school_category == 'uprivate')
-                    " :disabled="approved_std_payment[2] != 0
-                      " @click="
-                        fetchApprovedStudentPaymentForBece(
-                          adm.payment_schedule.id,
-                          true
-                        )
-                        ">
-                      Make Payment private
+                    <button class="btn btn-primary btn-sm"
+                      v-if="adm?.payment_schedule?.payment_name?.code === 'flsc_sub_reg_fee_private' && ($page.props.auth.school.school_category === 'aprivate' || $page.props.auth.school.school_category === 'uprivate')"
+                      :disabled="!selected.length"
+                      @click="fetchApprovedStudentPaymentForBece(adm.payment_schedule.id, true)">
+                      Make Application Fee Payment (Private)
                     </button>
-
                   </div>
                 </div>
               </div>
@@ -135,7 +109,7 @@
             </div>
             <div>
               <div class="table-responsive-sm" v-if="
-                placable_learners.data && placable_learners.data.length > 0
+                placable_learners && placable_learners.length > 0
               ">
                 <table class="table table-sm table-bordered table-hover" v-if="school_admission.admission_sch_eligible">
                   <thead>
@@ -146,7 +120,7 @@
                       </th>
                       <th width="30%">Learner's Info.</th>
                       <th width="5%">Platform Fee</th>
-                      <th width="5%">FLSC Fee</th>
+                      <th width="5%">FSLC Fee</th>
                       <th v-for="subject in subject_teachers" :key="subject.id" :title="subject.subject_name"
                         style="cursor: pointer; text-align: center">
                         {{ subject.subject_code }} <br />
@@ -155,20 +129,18 @@
                         <i class="pe-7s-close-circle pe-2x font-weight-bold text-danger"
                           @click="deRegPerticularSubject(subject)"></i>
                       </th>
-
                     </tr>
                   </thead>
                   <tbody>
-                    <tr v-for="(plc, index) in placable_learners.data" :key="index">
+                    <tr v-for="(plc, index) in placable_learners" :key="index">
                       <td>{{ index + 1 }}</td>
                       <td>
                         <div>
-                          <input type="checkbox" v-model="selected" :value="plc.user_id" number
-                            v-if="plc.is_paid == 0 || plc.platform_fee_paid == 0" :name="'check' + index"
+                          <input type="checkbox" v-model="selected" :value="plc.user_id"
+                            v-if="!plc.is_paid || (isApplicationFeePayment && !plc.is_paid)" :name="'check' + index"
                             @change="calcSelected" />
                           <span class="badge badge-success" v-else>Paid</span>
                         </div>
-                        <!-- <span class="badge badge-success" v-else>Paid</span> -->
                       </td>
                       <td>
                         <div class="widget-content p-0">
@@ -178,13 +150,7 @@
                             </div>
                             <div class="widget-content-left">
                               <div class="widget-heading">
-                                {{
-                                  plc.user.lname +
-                                  " " +
-                                  plc.user.fname +
-                                  " " +
-                                  plc.user.mname
-                                }}
+                                {{ plc.user.lname + " " + plc.user.fname + " " + plc.user.mname }}
                               </div>
                               <div class="widget-subheading">
                                 {{ plc.user.sex }}<br />
@@ -201,7 +167,7 @@
                       </td>
                       <td>
                         <div class="badge badge-success pt-1" v-if="plc.platform_fee_paid">
-                          paid
+                          Paid
                         </div>
                         <div class="badge badge-danger pt-1" v-else>
                           Not Paid
@@ -209,45 +175,30 @@
                       </td>
                       <td>
                         <div class="badge badge-success pt-1" v-if="plc.is_paid">
-                          paid
+                          Paid
                         </div>
                         <div class="badge badge-danger pt-1" v-else>
                           Not Paid
                         </div>
                       </td>
                       <td class="text-center font-weight-bold" v-for="subject in subject_teachers" :key="subject.id"
-                        v-if="plc.is_paid == 1 && plc.platform_fee_paid == 1">
+                        v-if="plc.is_paid && plc.platform_fee_paid">
                         <div>
                           <div :id="'spin' + subject.id + index" class="mySpin">
                             <span class="fa fa-spinner fa-spin fa-2x"></span>
                           </div>
                           <div :id="'mark' + subject.id + index">
                             <i style="cursor: pointer" class="pe-7s-check pe-2x font-weight-bold text-success"
-                              v-if="plc?.religion_subject == subject.id" @click="
-                                addOrRemoveCourse(
-                                  plc.user.id,
-                                  subject.id,
-                                  index,
-                                  plc.school_id
-                                )
-                                "></i>
+                              v-if="plc?.religion_subject == subject.id"
+                              @click="addOrRemoveCourse(plc.user.id, subject.id, index, plc.school_id)"></i>
                             <i style="cursor: pointer" class="pe-7s-close-circle pe-2x font-weight-bold text-danger"
-                              v-else @click="
-                                addOrRemoveCourse(
-                                  plc.user.id,
-                                  subject.id,
-                                  index,
-                                  plc.school_id
-
-                                )
-                                "></i>
+                              v-else @click="addOrRemoveCourse(plc.user.id, subject.id, index, plc.school_id)"></i>
                           </div>
                         </div>
                       </td>
-                      <td v-else>
+                      <td v-else colspan="100%">
                         <div class="alert alert-success">
-                          <b>Complete FSLC Payment fees,then register subject
-                          </b>
+                          <b>Complete FSLC Payment fees, then register subject</b>
                         </div>
                       </td>
                     </tr>
@@ -265,9 +216,9 @@
           </div>
         </div>
       </div>
-      <div class="card-footer" v-if="school_admission.admission_sch_eligible">
+      <!-- <div class="card-footer" v-if="school_admission.admission_sch_eligible">
         <pagination :links="placable_learners.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
-      </div>
+      </div> -->
     </div>
     <b-modal id="view-approved-student" size="xl" hide-footer title="All Approved Student Payment Info">
       <ApprovedStudentPayment :my_modal="this.$bvModal" :existing_paid_student_data="existing_paid_student_data" />
@@ -331,6 +282,7 @@ export default {
       subAllocationLoading: false,
       msg: false,
       applicantsCount: 0,
+      isApplicationFeePayment: false
     };
   },
 
@@ -409,7 +361,7 @@ export default {
         .then((res) => {
           this.placable_learners = res.data.data;
           this.school_admission = res.data.admission;
-          this.applicantsCount = res.data?.data?.data?.length;
+          this.applicantsCount = res.data?.data?.length;
 
           this.msg = false;
         })
@@ -426,35 +378,111 @@ export default {
           this.loading_text = "";
         });
     },
-    fetchApprovedStudentPaymentForBece(id, status = false) {
+    fetchApprovedStudentPaymentForBece(id, isApplicationFee = false) {
       this.loading = true;
-      axios
-        .post(
-          route("learners_enrollment.bece.client.payment_student_approve", {
-            payment_schedule_id: id,
-          }),
-          { selectedApplicant: this.selected }
-        )
+      this.isApplicationFeePayment = isApplicationFee;
+
+      if (isApplicationFee) {
+        const invalidSelection = this.selected.some(studentId => {
+          const student = this.placable_learners.find(s => s.user_id === studentId);
+          return !student?.platform_fee_paid;
+        });
+
+        if (invalidSelection) {
+          toastr["error"]("Some selected students haven't paid their platform fee", "Error");
+          this.loading = false;
+          return;
+        }
+      }
+
+      axios.post(
+        route("learners_enrollment.bece.client.payment_student_approve", {
+          payment_schedule_id: id,
+        }),
+        { selectedApplicant: this.selected }
+      )
         .then((res) => {
-          this.existing_paid_student_data =
-            res.data && res.data.check_existing_paid_for_student;
+          this.existing_paid_student_data = res.data?.check_existing_paid_for_student || [];
 
           if (this.existing_paid_student_data.length > 0) {
             this.$bvModal.show("view-approved-student");
           } else {
-            if (status == true) {
-              this.makePayment(id, true);
-            } else {
-              this.makePayment(id);
-            }
+            this.makePayment(id, isApplicationFee);
           }
         })
         .catch((err) => {
-          this.$swal("Error", "Network Issue.Pls try again ", "error");
+          this.$swal("Error", "Network Issue. Please try again", "error");
         })
         .finally(() => {
           this.loading = false;
         });
+    },
+
+    makePayment(id, isApplicationFee = false) {
+      if (!this.selected.length) {
+        toastr["error"]("Please select at least one student for payment", "Error");
+        return;
+      }
+
+      this.$swal({
+        icon: "warning",
+        title: isApplicationFee ? "Pay for FSLC fee" : "Please ensure that only the platform fee is paid to Globus account",
+        text: "Are you sure you want to perform this operation?",
+        type: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes, Continue!",
+        cancelButtonText: "No, Exit!",
+        cancelButtonColor: "#d92550",
+        showCloseButton: true,
+        showLoaderOnConfirm: true,
+      }).then((result) => {
+        if (result.value) {
+          axios.post(
+            route("learners_enrollment.learner_placement.admin.process.payment", {
+              payment_schedule_id: id,
+            }),
+            {
+              selectedApplicant: this.selected,
+              status: isApplicationFee,
+            }
+          )
+            .then((res) => {
+              if (res?.data?.status === false) {
+                this.makeSkoolPayPayment(res.data);
+              } else {
+                this.$inertia.post(
+                  route("learners_enrollment.learner_placement.admin.process.payment", {
+                    payment_schedule_id: id,
+                  }),
+                  {
+                    selectedApplicant: this.selected,
+                    status: isApplicationFee,
+                  }
+                )
+                  .then(() => {
+                    this.getRecords();
+                  })
+                  .catch(() => {
+                    toastr["error"]("Payment processing failed", "Error");
+                  })
+                  .finally(() => {
+                    this.loading = false;
+                  });
+              }
+            })
+            .catch((err) => {
+              console.log(err);
+
+              toastr["error"]("Network Issue. Please try again", "Error");
+            })
+            .finally(() => {
+              this.loading = false;
+            });
+        } else {
+          this.$swal("Cancelled", "Operation Cancelled", "info");
+          this.loading = false;
+        }
+      });
     },
 
     getNextPage(k) {
@@ -466,80 +494,7 @@ export default {
       this.getEligibleLearnerForPlacement(this.filters);
       this.approvedPayment(this.filters?.admission_id);
     },
-    makePayment(id, status = false) {
-      if (this.selected.length) {
 
-        this.$swal({
-          icon: "warning",
-          title:
-            status == false
-              ? "Please, ensure that only the platform fee is paid to Globus account"
-              : "Pay for FSLC fee",
-          text: "Are you sure you want to perform this operation?",
-          type: "warning",
-          showCancelButton: true,
-          confirmButtonText: "Yes Continue!",
-          cancelButtonText: "No, Exit!",
-          cancelButtonColor: "#d92550",
-          showCloseButton: true,
-          showLoaderOnConfirm: true,
-        }).then((result) => {
-          if (result.value) {
-            axios
-              .post(
-                route(
-                  "learners_enrollment.learner_placement.admin.process.payment",
-                  {
-                    payment_schedule_id: id,
-                  }
-                ),
-                {
-                  selectedApplicant: this.selected,
-                  status: status,
-                }
-              )
-              .then((res) => {
-                if (res?.data?.status == false) {
-                  this.makeSkoolPayPayment(res.data);
-                } else {
-                  this.$inertia
-                    .post(
-                      route(
-                        "learners_enrollment.learner_placement.admin.process.payment",
-                        {
-                          payment_schedule_id: id,
-                        }
-                      ),
-                      {
-                        selectedApplicant: this.selected,
-                        status: status,
-                      }
-                    ).then((res) => { })
-                    .catch((err) => { })
-                    .finally(() => {
-                      this.loading = false;
-                    });
-                }
-                // this.applicants = res.data;
-              })
-              .catch((err) => {
-                // this.$swal("Error", "Network Issue.Pls try again ", "error");
-              })
-              .finally(() => {
-                this.loading = false;
-              });
-          } else {
-            this.$swal("Cancelled", "Operation Cancelled", "info");
-            this.loading = false;
-          }
-        });
-      } else {
-        toastr["error"](
-          "Please Select at least one student for payment",
-          "Error"
-        );
-      }
-    },
 
     fetchPayHistory(applicant_id) {
       this.loading = true;
@@ -717,7 +672,7 @@ export default {
             ),
             data: {
               filters: {
-                placable_learners: this.placable_learners?.data,
+                placable_learners: this.placable_learners,
                 subject_id: subject.id,
               },
             },
@@ -762,7 +717,7 @@ export default {
             ),
             data: {
               filters: {
-                placable_learners: this.placable_learners?.data,
+                placable_learners: this.placable_learners,
                 subject_id: subject.id,
               },
             },
@@ -795,23 +750,36 @@ export default {
   },
   computed: {
     selectAll: {
-      get: function () {
-        return this.placable_learners?.data
-          ? this.selected.length == this.placable_learners?.data.length
-          : false;
+      get() {
+        if (!this.placable_learners) return false;
+
+        const eligibleStudents = this.isApplicationFeePayment
+          ? this.placable_learners.filter(s => s.platform_fee_paid && !s.is_paid)
+          : this.placable_learners.filter(s => !s.is_paid);
+
+        return this.selected.length === eligibleStudents.length;
       },
-      set: function (value) {
-        var selected = [];
+      set(value) {
+        let selected = [];
 
         if (value) {
-          this.placable_learners?.data.forEach(function (applicant) {
-            if (applicant?.is_paid == 0) selected.push(applicant.user.id);
+          this.placable_learners?.forEach(student => {
+            if (this.isApplicationFeePayment) {
+              if (student.platform_fee_paid && !student.is_paid) {
+                selected.push(student.user_id);
+              }
+            } else {
+              if (!student.is_paid) {
+                selected.push(student.user_id);
+              }
+            }
           });
         }
 
         this.selected = selected;
-      },
-    },
+        this.calcSelected();
+      }
+    }
   },
 };
 </script>
