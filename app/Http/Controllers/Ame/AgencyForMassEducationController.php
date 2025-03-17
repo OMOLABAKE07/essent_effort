@@ -404,9 +404,7 @@ class AgencyForMassEducationController extends Controller
 				if ($existingUser) {
 					$existingCenter = AmeCenter::where('ame_head_id', $existingUser->id)->first();
 					if ($existingCenter) {
-						throw ValidationException::withMessages([
-							'head_email' => ['A center already exists for this head email: ' . $data['head_email']],
-						]);
+						return response()->json(['head_email' => ['A center already exists for this head email: ' . $data['head_email']]], 422);
 					}
 				}
 				$path = 'avatars/center/';
