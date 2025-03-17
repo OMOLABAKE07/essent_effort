@@ -87,7 +87,6 @@ export default {
 			setTimeout(() => {
 				this.selectedCenterIndex = index;
 				this.selectedCenter = centerType;
-				console.log("Updated selectedCenter:", this.selectedCenter);
 				this.centerLoading = false;
 			}, 500);
 		},

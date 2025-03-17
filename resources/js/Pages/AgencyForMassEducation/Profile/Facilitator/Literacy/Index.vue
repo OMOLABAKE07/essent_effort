@@ -65,7 +65,7 @@
 									<th width="10%">Action</th>
 								</tr>
 							</thead>
-							<tbody>
+							<tbody v-if="filteredFacilitators.length > 0">
 								<tr v-for="(facilitator, index) in filteredFacilitators" :key="index">
 									<td class="text-muted">{{ index + 1 }}</td>
 									<td>
@@ -127,6 +127,13 @@
 												</div>
 											</b-dropdown>
 										</div>
+									</td>
+								</tr>
+							</tbody>
+							<tbody v-else>
+								<tr>
+									<td colspan="6">
+										<div class="alert alert-info text-center"> No Record Found</div>
 									</td>
 								</tr>
 							</tbody>
@@ -281,6 +288,9 @@ toggleFacilitatorStatus(facilitator) {
     .then(() => {
         facilitator.status = newStatus.charAt(0).toUpperCase() + newStatus.slice(1);
         toastr.success(`Facilitator ${newStatus === 'active' ? 'activated' : 'deactivated'} successfully`);
+
+        eventBus.$emit('fas-status-changed');
+
         this.filterFacilitators();
     })
     .catch((error) => {
