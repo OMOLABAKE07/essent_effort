@@ -2,30 +2,13 @@
 	<div class="row">
 		<VueElementLoading :active="analytics_loading" spinner="line-scale" color="var(--primary)" />
 
-		<div class="col">
+		<div v-for="(centerType, index) in centerData" :key="index" class="col">
 			<div class="card mb-3 widget-chart widget-chart2 text-left">
 				<div class="widget-chart-content">
 					<div class="widget-chart-flex">
 						<div class="widget-title">
-							<span class="text-primary">Vocational Centres.</span>
-							<span class="widget-numbers text-dark">
-								{{ school_analytics.total_primary }}
-							</span>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-
-		<div class="col">
-			<div class="card mb-3 widget-chart widget-chart2 text-left">
-				<div class="widget-chart-content">
-					<div class="widget-chart-flex">
-						<div class="widget-title">
-							<span class="text-primary">Literacy Centres</span>
-							<span class="widget-numbers text-dark">
-								{{ school_analytics.total_junior }}
-							</span>
+							<span class="text-primary">{{ centerType.name }} Center.</span>
+							<span class="widget-numbers text-dark">{{ centerType.centers_count }}</span>
 						</div>
 					</div>
 				</div>
@@ -38,23 +21,15 @@
 					<div class="widget-chart-flex">
 						<div class="widget-title">
 							<span class="text-primary">Total Students.</span>
-							<span class="widget-numbers text-dark">
-								{{ school_analytics.total_senior }}
-							</span>
+							<span class="widget-numbers text-dark">{{ totalStudents }}</span>
 						</div>
 						<div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black;">
-							<span>
-								Lit Centr. -
+							<span v-for="(centerType, index) in centerData" :key="index">
+								{{ centerType.name }} Center -
 								<span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px;">
-									{{ school_analytics.total_senior_public }}
+									{{ centerType.total_students }}
 								</span>
-							</span>
-							<br />
-							<span>
-								Voca Cent. -
-								<span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px;">
-									{{ school_analytics.total_senior_private }}
-								</span>
+								<br />
 							</span>
 						</div>
 					</div>
@@ -68,23 +43,15 @@
 					<div class="widget-chart-flex">
 						<div class="widget-title">
 							<span class="text-primary">Graduated Students.</span>
-							<span class="widget-numbers text-dark">
-								{{ school_analytics.total_combine }}
-							</span>
+							<span class="widget-numbers text-dark">50</span>
 						</div>
 						<div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black;">
-							<span>
-								Lit Cent. -
+							<span v-for="(centerType, index) in centerData" :key="index">
+								{{ centerType.name }} Center -
 								<span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px;">
-									{{ school_analytics.total_combine_public }}
+									25
 								</span>
-							</span>
-							<br />
-							<span>
-								Voca Cent. -
-								<span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px;">
-									{{ school_analytics.total_combine_private }}
-								</span>
+								<br />
 							</span>
 						</div>
 					</div>
@@ -94,6 +61,7 @@
 	</div>
 </template>
 
+
 <script>
 import VueElementLoading from 'vue-element-loading';
 
@@ -102,56 +70,33 @@ export default {
 		VueElementLoading,
 	},
 	data: () => ({
-		school_analytics: {
-			total_primary: 250,
-			total_primary_public: 180,
-			total_primary_private: 70,
-			total_junior: 180,
-			total_junior_public: 120,
-			total_junior_private: 60,
-			total_senior: 150,
-			total_senior_public: 100,
-			total_senior_private: 50,
-			total_combine: 80,
-			total_combine_public: 50,
-			total_combine_private: 30,
-			total_school: 660,
-			total_public: 450,
-			total_private: 210
-		},
 		analytics_loading: false,
+		centerData: [],
+		totalStudents: 0,
+		graduatedStudents: 0,
 	}),
 	methods: {
-		getAnalytics(filters = null) {
+		async fetchAnalytics() {
 			this.analytics_loading = true;
+			try {
+				const response = await axios.get(route('ame.center_student_overview'));
 
-			// Simulate API call with dummy data
-			const dummyData = {
-				total_primary: 250,
-				total_primary_public: 180,
-				total_primary_private: 70,
-				total_junior: 180,
-				total_junior_public: 120,
-				total_junior_private: 60,
-				total_senior: 150,
-				total_senior_public: 100,
-				total_senior_private: 50,
-				total_combine: 80,
-				total_combine_public: 50,
-				total_combine_private: 30,
-				total_school: 660,
-				total_public: 450,
-				total_private: 210
-			};
+				const data = response.data;
 
-			setTimeout(() => {
-				this.school_analytics = dummyData;
+				this.centerData = data;
+
+				this.totalStudents = this.centerData.reduce((sum, center) => sum + center.total_students, 0);
+				this.graduatedStudents = this.centerData.reduce((sum, center) => sum + center.graduated_students, 0);
+			} catch (error) {
+				console.error('Error fetching analytics data:', error);
+			} finally {
 				this.analytics_loading = false;
-			}, 1000);
-		},
+			}
+		}
+
 	},
 	mounted() {
-		this.getAnalytics();
+		this.fetchAnalytics();
 	},
 };
 </script>
