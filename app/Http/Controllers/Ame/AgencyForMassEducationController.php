@@ -603,7 +603,7 @@ class AgencyForMassEducationController extends Controller
         $user->image = ($request->image == "undefined")
             ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
             : uploadAvater($request->image, $path, $user->id);
-		
+
 		$user->assignRole('ame_center_facilitator');
         $user->save();
 
@@ -941,6 +941,39 @@ public function toggleFacilitatorStatus(Request $request)
     return response()->json(['message' => 'Facilitator status updated successfully']);
 }
 
+
+
+	public function curriculumAnalytics(Request $request)
+	{
+		$centerId = $request->query('center_id');
+		if (!$centerId) {
+			return response()->json(['message' => 'Center ID is required'], 400);
+		}
+
+		try {
+			$totalProgrammes = AmeProgramme::count();
+			$activeSubjects = AmeSubjectBank::where('center_id', $centerId)
+				->where('status', 'Active')
+				->count();
+			$inactiveSubjects = AmeSubjectBank::where('center_id', $centerId)
+				->where('status', 'Inactive')
+				->count();
+
+			return response()->json([
+				'data' => [
+					'total_programmes' => $totalProgrammes,
+					'active_subjects' => $activeSubjects,
+					'inactive_subjects' => $inactiveSubjects,
+				],
+				'message' => 'Analytics retrieved successfully',
+			]);
+		} catch (\Exception $e) {
+			return response()->json([
+				'message' => 'Failed to retrieve analytics',
+				'error' => $e->getMessage(),
+			], 500);
+		}
+	}
 
 
 
