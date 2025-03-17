@@ -54,5 +54,10 @@ class AmeCenter extends Model
 		return $this->belongsTo(StateLga::class, 'lga_id');
 	}
 
+	public function centers()
+    {
+        return $this->hasMany(AmeCenter::class, 'center_type_id');
+    }
+
 
 }

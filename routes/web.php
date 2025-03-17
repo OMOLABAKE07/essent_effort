@@ -2531,7 +2531,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                     Route::get('/', [LearnersEnrollmentPlacementController::class, 'processPlacement'])->name('index'); //->middleware('permission:learners_enrollment.learner_placement.admin.process.index')->withoutMiddleware('restrict_private_school_admin');
                     Route::match(['get', 'post'], '/get_eligible_learners', [LearnersEnrollmentPlacementController::class, 'getEligibleLearnerForPlacement'])->name('get_eligible_learners');
                     Route::match(['get', 'post'], '/get_eligible_learners_flsc', [LearnersEnrollmentPlacementController::class, 'getEligibleLearnerForPlacementFLSC'])->name('get_eligible_learners_flsc');
-					Route::match(['get', 'post'], '/get_registered_learners_flsc', [LearnersEnrollmentPlacementController::class, 'getRegisteredLearnersForFLSC'])->name('get_registered_learners_for_flsc');
+                    Route::match(['get', 'post'], '/get_registered_learners_flsc', [LearnersEnrollmentPlacementController::class, 'getRegisteredLearnersForFLSC'])->name('get_registered_learners_for_flsc');
                     Route::post('/register-flsc-subject', [LearnersEnrollmentPlacementController::class, 'registerFlscSubject'])->name('register_flsc_subject');
                     Route::post('/register-subject-for-all-student', [LearnersEnrollmentPlacementController::class, 'registerFslcSubjectForAllStudent'])->name('registerFslcSubjectForAllStudent');
                     Route::post('/de-register-subject-for-all-student', [LearnersEnrollmentPlacementController::class, 'deRegisterSubjectForStudent'])->name('de_register_subject_for_all_fslc_student');
@@ -2543,9 +2543,13 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                     Route::post('/catchment_schools', [LearnersEnrollmentPlacementController::class, 'getCatchmentSchools'])->name('get_catchment_schools');
                     Route::post('/catchment_schools_stat', [LearnersEnrollmentPlacementController::class, 'getCatchmentSchoolsStat'])->name('get_catchment_schools_stat');
                     Route::post('/place_to_school', [LearnersEnrollmentPlacementController::class, 'placeLearnerToSchool'])->name('place_to_school'); //->middleware('permission:learners_enrollment.learner_placement.admin.process.place_learner_to_school');
+                    Route::get('/school-payment-history', [LearnersEnrollmentPlacementController::class, 'school_history'])->name('school_pay_history');
+                    Route::post('/history/fetch-school/{school_id}', [LearnersEnrollmentPlacementController::class, 'fetch_fslc_payment_history'])->name('fetch_fslc_payment_history');
+                    Route::post('/history/fetch-school-students/{school_id}/{batch_id}', [LearnersEnrollmentPlacementController::class, 'fetch_flsc_school_payment_history_students'])->name('fetch_flsc_school_payment_history_students');
 
 
-					Route::get('/print-flsc-certificate/{admission_id}/{school_id}/{user_id?}', [LearnersEnrollmentPlacementController::class, 'printCertificate'])->name('print_flsc_certificate');
+                    Route::get('/print-flsc-certificate/{admission_id}/{school_id}/{user_id?}', [LearnersEnrollmentPlacementController::class, 'printCertificate'])->name('print_flsc_certificate');
+                    Route::post('/setCertificateToPrinted', [LearnersEnrollmentPlacementController::class, 'setStudentCertificateToPrinted'])->name('print');
 
 
                     Route::prefix('into')->name('into.')->group(function () {
@@ -3253,7 +3257,6 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::delete('/programme-subjects/{id}', [AgencyForMassEducationController::class, 'detachSubjectFromProgramme'])->name('detach_subject');
 		Route::get('/subjects', [AgencyForMassEducationController::class, 'getSubjects'])->name('subjects');
 		Route::post('/create-subjects', [AgencyForMassEducationController::class, 'createSubject'])->name('create_subject');
-		// Route::put('/update-subjects/{id}', [AgencyForMassEducationController::class, 'updateSubject'])->name('update_subject');
 		Route::get('/center', [AgencyForMassEducationController::class, 'center'])->name('center');
 		Route::put('/subjects/{id}', [AgencyForMassEducationController::class, 'updateSubject'])->name('update_subject');
 		Route::get('/centers/{id}', [AgencyForMassEducationController::class, 'getCenter'])->name('get_center');
@@ -3266,14 +3269,15 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::get('/get-center_types', [AgencyForMassEducationController::class, 'getCenterTypes'])->name('get_center_types');
 			Route::post('/get_all-centers', [AgencyForMassEducationController::class, 'getAllCenters'])->name('get_all_centers');
 			Route::post('/edit-center/{center_id}', [AgencyForMassEducationController::class, 'editCenter'])->name('edit_center');
+			Route::get('/get-analytics', [AgencyForMassEducationController::class, 'getAnalytics'])->name('get_analytics');
 			Route::get('/get-centers', [AgencyForMassEducationController::class, 'getCentersByType'])->name('get_centers_by_centerTypes');
 
 		});
 
 		    // Route::get('/programme', [AgencyForMassEducationController::class, 'programme'])->name('programme');
-		    Route::get('/curriculum', [AgencyForMassEducationController::class, 'curriculum'])->name('curriculum');
+		    // Route::get('/curriculum', [AgencyForMassEducationController::class, 'curriculum'])->name('curriculum');
 		    // Route::get('/center', [AgencyForMassEducationController::class, 'center'])->name('center');
-		    Route::get('/profile', [AgencyForMassEducationController::class, 'profile'])->name('profile');
+		    // Route::get('/profile', [AgencyForMassEducationController::class, 'profile'])->name('profile');
 
 		Route::prefix('/profile')->name('profile.')->group(function () {
 			Route::get('/student', [AgencyForMassEducationController::class, 'student'])->name('student.index');
@@ -3288,6 +3292,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::get('/levels-by-program', [AgencyForMassEducationController::class, 'getLevelsByProgramme'])->name('levels_by_program');
 			Route::post('/profile/toggle-student-status', [AgencyForMassEducationController::class, 'toggleStudentStatus'])->name('toggle_student_status');
 			Route::post('/profile/toggle-facilitator-status', [AgencyForMassEducationController::class, 'toggleFacilitatorStatus'])->name('toggle_facilitator_status');
+			Route::get('/analytics/facilitators', [AgencyForMassEducationController::class, 'getFacilitatorAnalytics'])->name('get_facilitator_analytics');
+			Route::get('/analytics/students', [AgencyForMassEducationController::class, 'getStudentAnalytics'])->name('get_student_analytics');
+
 
 		});
 	});
