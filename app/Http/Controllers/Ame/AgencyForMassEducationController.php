@@ -56,19 +56,23 @@ class AgencyForMassEducationController extends Controller
 	{
 		$filters = $request->input('filters', []);
 
-		$query = AmeProgramme::query();
+		$query = AmeProgramme::with('centerType'); // Eager load center type relationship
 
 		if (!empty($filters['ame_center_type'])) {
-			$query->where('ame_center_type', $filters['ame_center_type']);
+			$centerTypeId = DB::table('ame_center_types')
+				->where('name', $filters['ame_center_type'])
+				->value('center_type_id');
+			$query->where('center_type_id', $centerTypeId);
 		}
 		if (!empty($filters['ame_programme_name'])) {
 			$query->where('ame_programme_name', 'like', '%' . $filters['ame_programme_name'] . '%');
 		}
 
-		$programmes = AmeProgramme::all()->map(function ($programme) {
+		$programmes = $query->get()->map(function ($programme) {
 			return [
 				'id' => $programme->ame_programme_id,
-				'ame_center_type' => $programme->ame_center_type,
+				'ame_programme_id' => $programme->ame_programme_id,
+				'ame_center_type' => $programme->centerType->name, // Use center type name
 				'ame_programme_name' => $programme->ame_programme_name,
 				'ame_levels' => json_decode($programme->ame_levels, true),
 			];
@@ -78,39 +82,39 @@ class AgencyForMassEducationController extends Controller
 		]);
 	}
 
+
 	public function saveAmeProgramme(Request $request)
 	{
 		$request->validate([
-			'ame_center_type' => 'required|in:Literacy,Vocational',
+			'ame_center_type' => 'required|string',
 			'ame_programme_name' => 'required|string|max:100',
 			'ame_levels' => 'required|array',
 		]);
 
-		// Check if request contains an ID (update scenario)
-		if ($request->has('id')) {
-			$programme = AmeProgramme::findOrFail($request->id);
-			$programme->update([
-				'ame_center_type' => $request->ame_center_type,
-				'ame_programme_name' => $request->ame_programme_name,
-				'ame_levels' => json_encode($request->ame_levels),
-			]);
-		} else {
-			$programme = AmeProgramme::create([
-				'ame_center_type' => $request->ame_center_type,
-				'ame_programme_name' => $request->ame_programme_name,
-				'ame_levels' => json_encode($request->ame_levels),
-			]);
-		}
+		try {
+			$centerType = AmeCenterType::where('name', $request->ame_center_type)->first();
+			if (!$centerType) {
+				return response()->json(['error' => 'Center type not found'], 404);
+			}
 
-		return response()->json([
-			'data' => [
-				'id' => $programme->id,
-				'ame_center_type' => $programme->ame_center_type,
-				'ame_programme_name' => $programme->ame_programme_name,
-				'ame_levels' => json_decode($programme->ame_levels, true),
-			],
-			'message' => $request->has('id') ? 'Programme updated successfully' : 'Programme created successfully',
-		]);
+			$programme = AmeProgramme::create([
+				'center_type_id' => $centerType->center_type_id,
+				'ame_programme_name' => $request->ame_programme_name,
+				'ame_levels' => json_encode($request->ame_levels),
+			]);
+
+			return response()->json([
+				'message' => 'Programme created successfully',
+				'data' => [
+					'ame_programme_id' => $programme->ame_programme_id,
+					'ame_center_type' => $centerType->name,
+					'ame_programme_name' => $programme->ame_programme_name,
+					'ame_levels' => json_decode($programme->ame_levels, true),
+				],
+			], 201);
+		} catch (\Exception $e) {
+			return response()->json(['error' => $e->getMessage()], 500);
+		}
 	}
 
 	public function updateAmeProgramme(Request $request, $id)
@@ -151,9 +155,15 @@ class AgencyForMassEducationController extends Controller
 
 	public function ameProgrammeAnalytics(Request $request)
 	{
-		$programmes = AmeProgramme::all();
-		$literacyProgrammes = $programmes->where('ame_center_type', 'Literacy');
-		$vocationalProgrammes = $programmes->where('ame_center_type', 'Vocational');
+		$programmes = AmeProgramme::with('centerType')->get();
+
+		$literacyProgrammes = $programmes->filter(function ($programme) {
+			return $programme->centerType->name === 'Literacy';
+		});
+		$vocationalProgrammes = $programmes->filter(function ($programme) {
+			return $programme->centerType->name === 'Vocational';
+		});
+
 		$analytics = [
 			'total_literacy_programmes' => $literacyProgrammes->count(),
 			'total_vocational_programmes' => $vocationalProgrammes->count(),
@@ -166,6 +176,7 @@ class AgencyForMassEducationController extends Controller
 				return is_array($levels) ? count($levels) : 0;
 			}),
 		];
+
 		return response()->json(['data' => $analytics]);
 	}
 
@@ -210,8 +221,18 @@ class AgencyForMassEducationController extends Controller
 
 	public function getProgrammes(Request $request)
 	{
-		$centerType = $request->query('center_type');
-		$programmes = AmeProgramme::where('ame_center_type', $centerType)->get();
+		$centerType = $request->query('center_type'); // 'Literacy' or 'Vocational'
+		$centerTypeId = DB::table('ame_center_types')->where('name', $centerType)->value('center_type_id');
+		$programmes = AmeProgramme::where('center_type_id', $centerTypeId)->get()->map(function ($programme) {
+			return [
+				'id' => $programme->ame_programme_id,
+				'ame_programme_id' => $programme->ame_programme_id,
+				'center_type_id' => $programme->center_type_id,
+				'ame_center_type' => $programme->centerType->name, // Include for compatibility
+				'ame_programme_name' => $programme->ame_programme_name,
+				'ame_levels' => json_decode($programme->ame_levels, true),
+			];
+		});
 		return response()->json(['data' => $programmes]);
 	}
 
@@ -295,7 +316,7 @@ class AgencyForMassEducationController extends Controller
 		$subject = AmeSubjectBank::findOrFail($id);
 		$request->validate([
 			'subject_name' => 'required|string|max:100',
-			'center_id' => 'required|exists:ame_centers,center_id',
+			'center_id' => 'nullable|exists:ame_centers,center_id',
 			'status' => 'required|in:Active,Inactive',
 		]);
 
@@ -402,6 +423,7 @@ class AgencyForMassEducationController extends Controller
 					'password' => bcrypt('default_password'),
 				]);
 				$user->image = ($data['head_image'] == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($data['head_image'] , $path, $user->id);
+				$user->assignRole('ame_center_admin');
 				$user->save();
 
 				// Create the center
@@ -581,7 +603,8 @@ class AgencyForMassEducationController extends Controller
         $user->image = ($request->image == "undefined")
             ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
             : uploadAvater($request->image, $path, $user->id);
-
+		
+		$user->assignRole('ame_center_facilitator');
         $user->save();
 
         AmeFacilitator::create([
@@ -722,6 +745,7 @@ public function addStudent(Request $request)
             ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
             : uploadAvater($request->image, $path, $user->id);
 
+		$user->assignRole('ame_center_student');
         $user->save();
 
         AmeStudent::create([

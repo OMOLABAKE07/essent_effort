@@ -121,6 +121,24 @@ class RoleSeeder extends Seeder
                 'guard_name' => 'web',
                 'is_sys' => 'yes'
             ),
+            array(
+                'name' => "ame_center_admin",
+                'description' => 'Agency for Mass Education Center Admin',
+                'guard_name' => 'web',
+                'is_sys' => 'yes'
+            ),
+            array(
+                'name' => "ame_center_facilitator",
+                'description' => 'Agency for Mass Education Center Facilitator',
+                'guard_name' => 'web',
+                'is_sys' => 'yes'
+            ),
+            array(
+                'name' => "ame_center_student",
+                'description' => 'Agency for Mass Education Center Student',
+                'guard_name' => 'web',
+                'is_sys' => 'yes'
+            ),
         );
         foreach ($roles as $role) {
             $user = Role::updateOrCreate($role);
