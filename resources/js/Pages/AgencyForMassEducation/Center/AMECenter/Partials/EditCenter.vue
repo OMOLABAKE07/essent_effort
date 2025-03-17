@@ -31,6 +31,19 @@
 			  </div>
 			</div>
 
+			<div class="col-md-12 mb-3">
+			  <div class="input-group">
+				<div class="input-group-prepend">
+				  <span class="input-group-text">Status</span>
+				</div>
+				<select v-model="form.status" class="form-control">
+				  <option value="" disabled>Select Status</option>
+				  <option value="active">Active</option>
+				  <option value="inactive">Inactive</option>
+				</select>
+			  </div>
+			</div>
+
 			<div class="col-md-12">
 			  <h5>Center Logo</h5>
 			  <div class="mb-3">
@@ -217,6 +230,7 @@
 		  center_name: '',
 		  center_type: '',
 		  center_logo: '',
+		  status: '',
 		  lga_id: '',
 		  managed_by: '',
 		  center_type_id: this.centerTypeId,
@@ -264,6 +278,7 @@
 		formData.append('center_type', this.form.center_type || '');
 		formData.append('managed_by', this.form.managed_by || '');
 		formData.append('center_logo', this.form.center_logo || '');
+		formData.append('status', this.form.status || '');
 		formData.append('lga_id', this.form.lga_id || '');
 		formData.append('center_type_id', this.centerTypeId || '');
 		formData.append('head_fname', this.form.head_fname || '');
@@ -281,7 +296,7 @@
 			if (res.status) {
 			  toastr.success('Centre updated successfully', 'Success');
 			  this.my_modal.hide('edit-centre');
-			  this.$emit('centre_updated', res.data);
+			  eventBus.$emit('centre_updated', res.data);
 			}
 		  })
 		  .catch((error) => {
@@ -298,6 +313,7 @@
 		this.form.center_name = this.centreData?.center_name || '';
 		this.form.center_type = this.centreData?.center_type || '';
 		this.form.center_logo = this.centreData.center_logo || '';
+		this.form.status = this.centreData.status || '';
 		this.form.lga_id = this.centreData?.lga_id || '';
 		this.form.managed_by = this.centreData?.managed_by || '';
 		this.form.center_type_id = this.centerTypeId;

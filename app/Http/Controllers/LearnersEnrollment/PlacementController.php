@@ -51,6 +51,11 @@ class PlacementController extends Controller
 
     public function printCertificate($admission_id, $school_id, $user_id = null)
     {
+        if($user_id) {
+            FslcSubjectRegistration::where('user_id', $user_id)->update([
+                'is_printed'  => 'no'
+            ]);
+        }
         return Inertia::render("LearnersEnrollment/LearnersPlacement/Admin/PlacementList/OutgoingPlacement/Partials/PrintFlscCertificate", [
             'admissionId' => $admission_id,
             'schoolId' => $school_id,
@@ -835,17 +840,18 @@ class PlacementController extends Controller
         // dd($student->paginate(20));
         $data = [];
         // return request()->fetch_type;
-        $data = $student->get();
 
-        // if ($request->has('filters.fetch_type') && $request->input('filters.fetch_type') == 'non-paginated')
-        //     $data = $student->get();
-        // else
-        //     $data = $student->paginate(20);
+        if ($request->has('filters.fetch_type') && $request->input('filters.fetch_type') == 'non-paginated')
+            $data = $student->get();
+        else
+            $data = $student->paginate(20);
         return response()->json(['status' => true, 'data' => $data, 'admission' => $admission]);
     }
 
-    private function setStudentCertificateToPrinted($students)
+    public function setStudentCertificateToPrinted(Request $request)
     {
+        $students = $request->printedCertificates;
+
         FslcSubjectRegistration::whereIn('user_id', $students)->update([
             'is_printed'  => 'yes'
         ]);

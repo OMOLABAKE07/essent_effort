@@ -270,7 +270,9 @@ export default {
     return {
       loading: false,
       loading_text: "",
-      filters: {},
+      filters: {
+        fetch_type: "non-paginated"
+      },
       admissions: {},
       placable_learners: {},
       school_admission: {},
