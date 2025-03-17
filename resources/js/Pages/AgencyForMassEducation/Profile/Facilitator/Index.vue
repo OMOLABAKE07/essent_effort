@@ -1,23 +1,41 @@
 <template>
 	<div>
 		<page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
+
 		<div class="mt-2">
 			<Analytics />
 		</div>
+
 		<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+
 		<div class="app-inner-layout">
 			<div class="pt-4">
-				<tabs :tabs="tabs" :currentTab="currentTab" :wrapper-class="'body-tabs shadow-tabs'"
-					:tab-class="'tab-item'" :tab-active-class="'tab-item-active'" :line-class="'tab-item-line'"
-					@onClick="handleClick" />
-			</div>
-			<div v-if="currentTab === 'tab1'">
-				<LiteracyCenter />
-			</div>
-			<div v-if="currentTab === 'tab2'">
-				<VocationalCenter />
-			</div>
+				<b-tabs v-if="centerTypes.length > 0" fill>
+					<b-tab
+						v-for="(center, index) in centerTypes"
+						:key="center.center_id"
+						:active="index === selectedCenterIndex"
+						@click="handleTabClick(center, index)">
+						<template #title>
+							<i class="badge badge-pill badge-primary">{{ index + 1 }}</i>
+							{{ center.name || 'Unknown' }} Center
+						</template>
+						<b-card v-if="index === selectedCenterIndex">
+							<CenterFacilitators  :center_type_id="selectedCenter?.center_type?.center_type_id"/>
+						</b-card>
+					</b-tab>
+				</b-tabs>
 
+				<div class="card card-body" v-else>
+					<div class="row">
+						<div class="col-md-12 text-center">
+							<div class="alert alert-danger">
+								<span>No centers defined.</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
 		</div>
 	</div>
 </template>
@@ -25,66 +43,33 @@
 <script>
 import Main from '@/Layout/Wrappers/baseLayout'
 import PageTitle from '@/Layout/Components/PageTitle.vue'
-import VuePerfectScrollbar from 'vue-perfect-scrollbar'
-import Sparkline from 'vue-sparklines'
-import Tabs from 'vue-tabs-with-active-line';
-import LiteracyCenter from './Literacy/Index.vue';
-import VocationalCenter from './Vocational/Index.vue';
-import Analytics from '../Analytics/Analytics.vue';
 import VueElementLoading from "vue-element-loading";
-
+import { BTabs, BTab, BCard } from 'bootstrap-vue';
+import CenterFacilitators from './Literacy/Index.vue';
+import Analytics from '../Analytics/Analytics.vue';
 import { library } from '@fortawesome/fontawesome-svg-core'
 import {
-	faCalendarAlt,
-	faAngleDown,
-	faStar,
-	faAngleUp,
-	faTh,
-	faBusinessTime,
-	faArrowLeft,
-	faArrowRight,
-	faCog,
-	faDotCircle,
+	faCalendarAlt, faAngleDown, faStar, faAngleUp, faTh,
+	faBusinessTime, faArrowLeft, faArrowRight, faCog, faDotCircle
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import axios from 'axios';
 
 library.add(
-	faAngleDown,
-	faCalendarAlt,
-	faStar,
-	faAngleUp,
-	faTh,
-	faBusinessTime,
-	faCog,
-	faArrowLeft,
-	faArrowRight,
-	faDotCircle,
-)
-
-const TABS = [
-	{
-		title: '<i class="badge badge-pill badge-primary">1</i>  Literacy Center',
-		value: 'tab1',
-		disabled: false,
-	},
-	{
-		title: '<i class="badge badge-pill badge-primary">2</i>  Vocational Center',
-		value: 'tab2',
-		disabled: false,
-	},
-];
+	faAngleDown, faCalendarAlt, faStar, faAngleUp,
+	faTh, faBusinessTime, faCog, faArrowLeft, faArrowRight, faDotCircle
+);
 
 export default {
 	components: {
 		VueElementLoading,
-		VuePerfectScrollbar,
-		'font-awesome-icon': FontAwesomeIcon,
-		Sparkline,
 		PageTitle,
-		Tabs,
 		Analytics,
-		LiteracyCenter,
-		VocationalCenter,
+		CenterFacilitators,
+		BTabs,
+		BTab,
+		BCard,
+		'font-awesome-icon': FontAwesomeIcon
 	},
 	layout: (h, page) => h(Main, [page]),
 	data: () => ({
@@ -92,34 +77,41 @@ export default {
 		heading: 'Center ',
 		subheading: '',
 		icon: 'pe-7s-date icon-gradient bg-ripe-malin',
-		tabs: TABS,
-		currentTab: 'tab1',
+		centerTypes: [],
+		selectedCenterTypeId: null,
+		selectedCenterIndex: 0,
+		selectedCenter: null,
 	}),
 	methods: {
-		handleClick(newTab) {
-			// Show loading spinner when tab is clicked
+		handleTabClick(center, index) {
 			this.loading = true;
-
-			// Simulate a loading delay (e.g., fetching data for the new tab)
 			setTimeout(() => {
-				var tab = newTab.replace('tab', '');
-				if (tab == '1') {
-					this.currentTab = newTab;
-				}
-				if (tab == '2') {
-					this.currentTab = newTab;
-				}
-				// if (tab == '3') {
-				//     this.currentTab = newTab;
-				// }
-
-				// Hide loading spinner after the tab content is "loaded"
+				this.selectedCenterIndex = index;
+				this.selectedCenter = this.centerTypes[index];
 				this.loading = false;
-			}, 1000); // Adjust the delay (in milliseconds) as needed
+			}, 500); // Adjust delay if necessary
 		},
-		moveToProcessed() {
-			this.handleClick('tab2', 'tab3');
-		}
+		getAllCenterTypes() {
+			this.loading = true;
+			axios.get(route("ame.center.get_center_types"))
+				.then((res) => {
+					this.centerTypes = res.data.data || [];
+					if (this.centerTypes.length > 0) {
+						this.selectedCenterIndex = 0;
+						this.selectedCenter = this.centerTypes[0];
+					}
+				})
+				.catch((error) => {
+					console.error('Error fetching centers:', error);
+					this.centerTypes = [];
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+	},
+	mounted() {
+		this.getAllCenterTypes();
 	}
 };
 </script>

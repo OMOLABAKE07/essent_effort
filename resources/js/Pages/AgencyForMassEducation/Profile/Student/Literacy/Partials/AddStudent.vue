@@ -4,7 +4,7 @@
 			<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 			<div class="card-body">
 				<div class="row">
-					<div class="col-md-6 mb-3">
+					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">First Name</span>
@@ -13,13 +13,34 @@
 								placeholder="Enter first name">
 						</div>
 					</div>
-					<div class="col-md-6 mb-3">
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">Middle Name</span>
+							</div>
+							<input type="text" class="form-control" v-model="newStudent.head.middleName"
+								placeholder="Enter middle name">
+						</div>
+					</div>
+					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">Last Name</span>
 							</div>
 							<input type="text" class="form-control" v-model="newStudent.head.lastName"
 								placeholder="Enter last name">
+						</div>
+					</div>
+						<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">Gender</span>
+							</div>
+							<select class="form-control" v-model="newStudent.head.gender">
+								<option value="" disabled>Select Gender</option>
+								<option value="male">male</option>
+								<option value="female">female</option>
+							</select>
 						</div>
 					</div>
 					<div class="col-md-12 mb-3">
@@ -29,6 +50,17 @@
 							</div>
 							<select class="form-control" v-model="newStudent.head.stateOfOrigin">
 								<option value="" disabled>Select State</option>
+								<option v-for="state in states" :key="state" :value="state">{{ state }}</option>
+							</select>
+						</div>
+					</div>
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">LGA of Origin</span>
+							</div>
+							<select class="form-control" v-model="newStudent.head.lgaOfOrigin">
+								<option value="" disabled>Select LGA</option>
 								<option v-for="state in states" :key="state" :value="state">{{ state }}</option>
 							</select>
 						</div>
@@ -199,8 +231,11 @@ export default {
 			newStudent: {
 				head: {
 					firstName: '',
+					middleName: '',
+					lgaOfOrigin: '',
 					lastName: '',
 					stateOfOrigin: '',
+					gender: '',
 					image: '',
 					idNumber: ''
 				},
