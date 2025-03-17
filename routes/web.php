@@ -3286,6 +3286,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::get('/levels-by-program', [AgencyForMassEducationController::class, 'getLevelsByProgramme'])->name('levels_by_program');
 			Route::post('/profile/toggle-student-status', [AgencyForMassEducationController::class, 'toggleStudentStatus'])->name('toggle_student_status');
 			Route::post('/profile/toggle-facilitator-status', [AgencyForMassEducationController::class, 'toggleFacilitatorStatus'])->name('toggle_facilitator_status');
+			Route::get('/analytics/facilitators', [AgencyForMassEducationController::class, 'getFacilitatorAnalytics'])->name('get_facilitator_analytics');
+			Route::get('/analytics/students', [AgencyForMassEducationController::class, 'getStudentAnalytics'])->name('get_student_analytics');
+
 
 		});
 	});

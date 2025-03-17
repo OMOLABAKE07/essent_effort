@@ -4,19 +4,22 @@ namespace App\Http\Controllers\Ame;
 
 use App\Http\Controllers\Controller;
 use App\Models\AgencyForMassEducation\AmeCenter;
+// use App\Models\AgencyForMassEducation\AmeCenter;
 use App\Models\AgencyForMassEducation\AmeCenterType;
 use App\Models\AgencyForMassEducation\AmeProgramme;
 use App\Models\AgencyForMassEducation\AmeProgrammeSubject;
 use App\Models\AgencyForMassEducation\AmeSubjectBank;
+use App\Models\AmeFacilitator;
 use App\Models\StateLga;
 use App\Models\User;
-use App\Models\AmeFacilitator;
+// use App\Models\AmeFacilitator;
 use App\Models\AmeStudent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class AgencyForMassEducationController extends Controller
 {
@@ -916,6 +919,60 @@ public function toggleFacilitatorStatus(Request $request)
 
     return response()->json(['message' => 'Facilitator status updated successfully']);
 }
+
+public function getFacilitatorAnalytics()
+{
+    $centers = AmeCenter::with('centerType')->get();
+
+    $facilitators = AmeFacilitator::with(['ame_center.centerType', 'user'])
+        ->get()
+        ->groupBy('ame_center.center_type_id');
+
+    $analytics = $centers->groupBy('center_type_id')->map(function ($centers, $centerTypeId) use ($facilitators) {
+        $firstCenter = $centers->first();
+        $facilitatorGroup = $facilitators->get($centerTypeId, collect());
+
+        return [
+            'center_type_id' => $centerTypeId,
+            'center_type_name' => $firstCenter?->centerType?->name ?? 'Unknown',
+            'total_facilitators' => $facilitatorGroup->where('status', 'active')->count(),
+            'total_male' => $facilitatorGroup->where('status', 'active')->where('user.sex', 'male')->count(),
+            'total_female' => $facilitatorGroup->where('status', 'active')->where('user.sex', 'female')->count(),
+        ];
+    })->values();
+
+    return response()->json(['data' => $analytics]);
+}
+
+
+
+public function getStudentAnalytics()
+{
+    $students = AmeStudent::with(['ame_center', 'user'])->where('status', 'active')->get();
+
+    $groupedStudents = $students->groupBy(fn($student) => $student->ame_center?->center_type_id ?? 'unknown');
+
+    $centerTypes = AmeCenterType::pluck('name', 'center_type_id');
+
+    $analytics = $centerTypes->map(function ($centerTypeName, $centerTypeId) use ($groupedStudents) {
+        $studentGroup = $groupedStudents->get($centerTypeId, collect());
+
+        return [
+            'center_type_id' => $centerTypeId,
+            'center_type_name' => $centerTypeName,
+            'total_students' => $studentGroup->count(),
+            'total_male' => $studentGroup->filter(fn($s) => $s->user?->sex === 'male')->count(),
+            'total_female' => $studentGroup->filter(fn($s) => $s->user?->sex === 'female')->count(),
+        ];
+    })->values();
+
+    return response()->json(['data' => $analytics]);
+}
+
+
+
+
+
 
 
 
