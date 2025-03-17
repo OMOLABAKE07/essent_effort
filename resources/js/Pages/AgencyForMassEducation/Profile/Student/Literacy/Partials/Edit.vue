@@ -9,7 +9,7 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">First Name</span>
 							</div>
-							<input type="text" class="form-control" v-model="localStudentData.head.firstName"
+							<input type="text" class="form-control" v-model="studentData.user.fname"
 								placeholder="Enter first name">
 						</div>
 					</div>
@@ -18,7 +18,7 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">Middle Name</span>
 							</div>
-							<input type="text" class="form-control" v-model="localStudentData.head.middleName"
+							<input type="text" class="form-control" v-model="studentData.user.mname"
 								placeholder="Enter middle name">
 						</div>
 					</div>
@@ -27,7 +27,7 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">Last Name</span>
 							</div>
-							<input type="text" class="form-control" v-model="localStudentData.head.lastName"
+							<input type="text" class="form-control" v-model="studentData.user.lname"
 								placeholder="Enter last name">
 						</div>
 					</div>
@@ -36,7 +36,7 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">Gender</span>
 							</div>
-							<select class="form-control" v-model="localStudentData.head.gender">
+							<select class="form-control" v-model="studentData.user.sex">
 								<option value="" disabled>Select Gender</option>
 								<option value="male">male</option>
 								<option value="female">female</option>
@@ -48,10 +48,10 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">State of Origin</span>
 							</div>
-							<select class="form-control" v-model="localStudentData.head.stateOfOrigin">
-								<option value="" disabled>Select State</option>
-								<option v-for="state in states" :key="state" :value="state">{{ state }}</option>
-							</select>
+							<select class="form-control" v-model="studentData.user.lga.state.id">
+    <option value="" disabled>Select State</option>
+    <option v-for="state in states" :key="state.id" :value="state.id">{{ state.stname }}</option>
+</select>
 						</div>
 					</div>
 					<div class="col-md-12 mb-3">
@@ -59,10 +59,11 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">LGA of Origin</span>
 							</div>
-							<select class="form-control" v-model="localStudentData.head.lgaOfOrigin">
-								<option value="" disabled>Select LGA</option>
-								<option v-for="state in states" :key="state" :value="state">{{ state }}</option>
-							</select>
+							<select class="form-control" v-model="studentData.user.lga_id">
+    <option value="" disabled>Select LGA</option>
+    <option v-for="lga in lgaOrigin" :key="lga.id" :value="lga.id">{{ lga.lganame }}</option>
+</select>
+
 						</div>
 					</div>
 					<div class="col-md-12 mb-3">
@@ -71,15 +72,16 @@
 								<span class="input-group-text">Image</span>
 							</div>
 							<input type="file" class="form-control file-input-hidden" id="studentImageInput"
-								@change="handleFileUpload" accept="image/*">
-							<label class="form-control file-name-display" for="studentImageInput">
-								{{ selectedFileName || 'No file chosen' }}
-							</label>
+    accept="image/*" @change="handleFileUpload">
+
+<label class="form-control file-name-display" for="studentImageInput">
+    {{ selectedFileName || 'No file chosen' }}
+</label>
 						</div>
 						<div class="mt-2">
 							<small class="text-muted">Only one file can be selected.</small>
-							<div v-if="localStudentData.head.image">
-								<img :src="localStudentData.head.image" alt="Student Image Preview"
+							<div v-if="studentData.user.image">
+								<img :src="studentData.user.image" alt="Student Image Preview"
 									style="max-width: 100px; max-height: 100px; border-radius: 50%;">
 							</div>
 						</div>
@@ -89,102 +91,52 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">ID Number</span>
 							</div>
-							<input type="text" class="form-control" v-model="localStudentData.head.idNumber"
+							<input type="text" class="form-control" v-model="studentData.user.userid"
 								placeholder="Enter ID number">
 						</div>
 					</div>
 					<div class="col-md-12 mb-3">
-						<h6>Centre Details</h6>
-					</div>
-					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
-								<span class="input-group-text">Type</span>
+								<span class="input-group-text">Centre</span>
 							</div>
-							<select v-model="localStudentData.centre.type" class="form-control">
-								<option value="" disabled>Select Type</option>
-								<option value="Public">Public</option>
-								<option value="Private">Private</option>
-							</select>
-						</div>
-					</div>
-					<div class="col-md-12 mb-3">
-						<div class="input-group">
-							<div class="input-group-prepend">
-								<span class="input-group-text">Local Government</span>
-							</div>
-							<select v-model="localStudentData.centre.localGovernment" class="form-control">
-								<option value="" disabled>Select Local Government</option>
-								<option v-for="lg in localGovernments" :key="lg.id" :value="lg.name">
-									{{ lg.name }}
-								</option>
-							</select>
+							<select v-model="studentData.ame_center.center_id" class="form-control">
+	<option value="" disabled>Select Centre</option>
+	<option v-for="center in centers" :key="center.center_id" :value="center.center_id">
+		{{ center.center_name }}
+	</option>
+</select>
+
 						</div>
 					</div>
 					<div class="col-md-12 mb-3">
-						<div class="input-group">
-							<div class="input-group-prepend">
-								<span class="input-group-text">Centre Name</span>
-							</div>
-							<select v-model="localStudentData.centre.name" class="form-control">
-								<option value="" disabled>Select Centre</option>
-								<option v-for="centre in centres" :key="centre.id" :value="centre.name">
-									{{ centre.name }}
-								</option>
-							</select>
-						</div>
-					</div>
-					<div class="col-md-12 mb-3">
-						<div class="input-group">
-							<div class="input-group-prepend">
-								<span class="input-group-text">Centre Logo</span>
-							</div>
-							<input type="file" class="form-control file-input-hidden" id="centreImageInput"
-								@change="handleCentreFileUpload" accept="image/*">
-							<label class="form-control file-name-display" for="centreImageInput">
-								{{ selectedCentreFileName || 'No file chosen' }}
-							</label>
-						</div>
-						<div class="mt-2">
-							<small class="text-muted">Only one file can be selected.</small>
-							<div v-if="localStudentData.centre.image">
-								<img :src="localStudentData.centre.image" alt="Centre Image Preview"
-									style="max-width: 100px; max-height: 100px;">
-							</div>
-						</div>
-					</div>
-					<div class="col-md-12 mb-3">
-						<div class="input-group">
-							<div class="input-group-prepend">
-								<span class="input-group-text">Programme</span>
-							</div>
-							<input type="text" class="form-control" v-model="localStudentData.programme"
-								placeholder="Enter programme">
-						</div>
-					</div>
+    <div class="input-group">
+        <div class="input-group-prepend">
+            <span class="input-group-text">Programme</span>
+        </div>
+        <select v-model="studentData.ame_programme.ame_programme_id" class="form-control"
+    @change="loadLevels(studentData.ame_programme.ame_programme_id)">
+            <option value="">--- choose ---</option>
+            <option v-for="programme in programmes" :key="programme.ame_programme_id"
+                :value="programme.ame_programme_id">
+                {{ programme.ame_programme_name }}
+            </option>
+        </select>
+    </div>
+</div>
+
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">Level</span>
 							</div>
-							<select v-model="localStudentData.level" class="form-control">
-								<option value="" disabled>Select Level</option>
-								<option value="Beginner">Beginner</option>
-								<option value="Intermediate">Intermediate</option>
-								<option value="Advanced">Advanced</option>
-							</select>
-						</div>
-					</div>
-					<div class="col-md-12 mb-3">
-						<div class="input-group">
-							<div class="input-group-prepend">
-								<span class="input-group-text">Gender</span>
-							</div>
-							<select v-model="localStudentData.gender" class="form-control">
-								<option value="" disabled>Select Gender</option>
-								<option value="Male">Male</option>
-								<option value="Female">Female</option>
-							</select>
+							<select v-model="studentData.level" class="form-control">
+    <option value="">Select Level</option>
+    <option v-for="level in ameLevels" :key="level" :value="level">
+        {{ level }}
+    </option>
+</select>
+
 						</div>
 					</div>
 					<div class="d-block text-right card-footer col-md-12">
@@ -207,31 +159,12 @@ export default {
 		studentData: {
 			type: Object,
 			required: true,
-			default: () => ({
-				id: null,
-				head: {
-					firstName: '',
-					middleName: '',
-					lastName: '',
-					gender: '',
-					stateOfOrigin: '',
-					lgaOfOrigin: '',
-					image: '',
-					idNumber: ''
-				},
-				gender: '',
-				centre: {
-					type: '',
-					localGovernment: '',
-					name: '',
-					code: '',
-					image: ''
-				},
-				programme: '',
-				level: '',
-				status: 'Active'
-			})
-		}
+			default: () => ({})
+		},
+		centerTypeId: {
+			type: Number,
+			required: true
+		},
 	},
 	components: {
 		VuePerfectScrollbar,
@@ -240,228 +173,182 @@ export default {
 	data() {
 		return {
 			loading: false,
-			states: [
-				"Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", "Cross River",
-				"Delta", "Ebonyi", "Edo", "Ekiti", "Enugu", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina",
-				"Kebbi", "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau",
-				"Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara"
-			],
-			localGovernments: [
-				{ id: 1, name: "Ijebu-Ode" },
-				{ id: 2, name: "Obafemi-Owode" },
-				{ id: 3, name: "Abeokuta-South" }
-			],
-			centres: [
-				{ id: 1, name: "Ijebu-Ode Adult Vocational Center", code: "02519" },
-				{ id: 2, name: "Obafemi-Owode Vocational Center", code: "03439" },
-				{ id: 3, name: "Ilaro Community Vocational Center", code: "B3420" }
-			],
-			localStudentData: this.studentData ? { ...this.studentData } : {
-				id: null,
-				head: {
-					firstName: '',
-					lastName: '',
-					stateOfOrigin: '',
-					image: '',
-					idNumber: ''
-				},
-				gender: '',
-				centre: {
-					type: '',
-					localGovernment: '',
-					name: '',
-					code: '',
-					image: ''
-				},
-				programme: '',
-				level: '',
-				status: 'Active'
-			},
-			selectedFile: null,
-			selectedFileName: '',
-			selectedCentreFile: null,
-			selectedCentreFileName: ''
+			form: { ...this.studentData },
+			states: {},
+			centers: [],
+			lgaOrigin: {},
+			stOrigin: "",
+			selectedFileName: this.studentData.user.image,
+			programmes: [],
+			ameLevels: [],
+
 		};
 	},
 	watch: {
-		studentData: {
-			handler(newVal) {
-				this.localStudentData = newVal ? { ...newVal } : {
-					id: null,
-					head: {
-						firstName: '',
-						lastName: '',
-						stateOfOrigin: '',
-						image: '',
-						idNumber: ''
-					},
-					gender: '',
-					centre: {
-						type: '',
-						localGovernment: '',
-						name: '',
-						code: '',
-						image: ''
-					},
-					programme: '',
-					level: '',
-					status: 'Active'
-				};
-				this.selectedFile = null;
-				this.selectedFileName = '';
-				this.selectedCentreFile = null;
-				this.selectedCentreFileName = '';
-			},
-			deep: true
-		},
-		'localStudentData.centre.name'(newVal) {
-			const selectedCentre = this.centres.find(centre => centre.name === newVal);
-			if (selectedCentre) {
-				this.localStudentData.centre.code = selectedCentre.code;
-			} else {
-				this.localStudentData.centre.code = '';
-			}
-		}
-	},
+    'studentData.user.state_id': function (newStateId) {
+        if (newStateId) {
+            this.fetchLgaOrigin(newStateId);
+        }
+    },
+
+   'studentData.ame_programme.ame_programme_id': function (newProgrammeId) {
+        if (newProgrammeId) {
+            this.loadLevels(newProgrammeId);
+			this.studentData.level = '';
+        }
+    },
+
+    studentData: {
+        handler(newVal) {
+            if (newVal.user && newVal.user.lga && newVal.user.lga.state) {
+                this.studentData.user.state_id = newVal.user.lga.state.id;
+                this.fetchLgaOrigin(newVal.user.lga.state.id);
+            }
+            if (newVal.user && newVal.user.lga) {
+                this.studentData.user.lga_id = newVal.user.lga.id;
+            }
+        },
+        deep: true,
+        immediate: true
+    }
+},
+
 	methods: {
-		handleFileUpload(event) {
-			const file = event.target.files[0];
-			if (file) {
-				if (!file.type.startsWith('image/')) {
-					toastr.error("Please select an image file", "Validation Error");
-					return;
-				}
-				this.selectedFile = file;
-				this.selectedFileName = file.name;
-				this.localStudentData.head.image = URL.createObjectURL(file);
-			} else {
-				this.selectedFileName = '';
-			}
+		fetchStates() {
+			axios
+				.get(route("api.states"))
+				.then((res) => {
+					this.states = res.data;
+				})
+				.catch((err) => { });
 		},
-		handleCentreFileUpload(event) {
-			const file = event.target.files[0];
-			if (file) {
-				if (!file.type.startsWith('image/')) {
-					toastr.error("Please select an image file", "Validation Error");
-					return;
-				}
-				this.selectedCentreFile = file;
-				this.selectedCentreFileName = file.name;
-				this.localStudentData.centre.image = URL.createObjectURL(file);
-			} else {
-				this.selectedCentreFileName = '';
-			}
+		fetchLgaOrigin(state_id) {
+			this.lgaLoading = true;
+			axios
+				.get("/api/state/lgas/" + state_id)
+				.then((res) => {
+					this.lgaOrigin = res.data;
+				})
+				.catch((err) => { })
+				.finally(() => {
+					this.lgaLoading = false;
+				});
 		},
-		updateStudent() {
+		getCentersByType() {
 			this.loading = true;
+			axios.get(route("ame.center.get_centers_by_centerTypes", { center_type_id: this.centerTypeId }))
+				.then((res) => {
+					this.centers = res.data.data || [];
+				})
+				.catch((error) => {
+					console.error("Error fetching centers:", error);
+					this.centers = [];
+				})
+				.finally(() => {
+					this.loading = false;
+				});
 
-			if (!this.localStudentData.head.firstName) {
-				toastr.error("Please enter student first name", "Validation Error");
-				this.loading = false;
-				return;
-			}
-			if (!this.localStudentData.head.lastName) {
-				toastr.error("Please enter student last name", "Validation Error");
-				this.loading = false;
-				return;
-			}
-			if (!this.localStudentData.head.stateOfOrigin) {
-				toastr.error("Please select state of origin", "Validation Error");
-				this.loading = false;
-				return;
-			}
-			if (!this.localStudentData.head.image) {
-				toastr.error("Please upload student image", "Validation Error");
-				this.loading = false;
-				return;
-			}
-			if (!this.localStudentData.head.idNumber) {
-				toastr.error("Please enter student ID number", "Validation Error");
-				this.loading = false;
-				return;
-			}
-			if (!this.localStudentData.centre.type) {
-				toastr.error("Please select centre type", "Validation Error");
-				this.loading = false;
-				return;
-			}
-			if (!this.localStudentData.centre.localGovernment) {
-				toastr.error("Please select local government", "Validation Error");
-				this.loading = false;
-				return;
-			}
-			if (!this.localStudentData.centre.name) {
-				toastr.error("Please select vocational center name", "Validation Error");
-				this.loading = false;
-				return;
-			}
-			if (!this.localStudentData.centre.image) {
-				toastr.error("Please upload vocational center image", "Validation Error");
-				this.loading = false;
-				return;
-			}
-			if (!this.localStudentData.programme) {
-				toastr.error("Please enter programme", "Validation Error");
-				this.loading = false;
-				return;
-			}
-			if (!this.localStudentData.level) {
-				toastr.error("Please select level", "Validation Error");
-				this.loading = false;
-				return;
-			}
-			if (!this.localStudentData.gender) {
-				toastr.error("Please select gender", "Validation Error");
-				this.loading = false;
-				return;
-			}
+		},
+		async fetchProgrammes() {
+    if (!this.centerTypeId) return;
 
-			setTimeout(() => {
-				const updatedStudent = {
-					id: this.localStudentData.id,
-					head: {
-						firstName: this.localStudentData.head.firstName,
-						lastName: this.localStudentData.head.lastName,
-						stateOfOrigin: this.localStudentData.head.stateOfOrigin,
-						image: this.localStudentData.head.image || "https://via.placeholder.com/40",
-						idNumber: this.localStudentData.head.idNumber
-					},
-					gender: this.localStudentData.gender,
-					centre: {
-						type: this.localStudentData.centre.type,
-						localGovernment: this.localStudentData.centre.localGovernment,
-						name: this.localStudentData.centre.name,
-						code: this.localStudentData.centre.code,
-						image: this.localStudentData.centre.image || "https://via.placeholder.com/40"
-					},
-					programme: this.localStudentData.programme,
-					level: this.localStudentData.level,
-					status: this.localStudentData.status
-				};
+    this.loading = true;
+    try {
+        const response = await axios.get(this.route('ame.profile.programmes_by_center_type'), {
+            params: { center_type_id: this.centerTypeId }
+        });
 
-				toastr.success("Student updated successfully", "Success");
-				this.$emit("edit-student", updatedStudent);
-				this.my_modal.hide("edit-student");
-				this.loading = false;
+        this.programmes = response.data.data || [];
+    } catch (error) {
+        console.error('Error fetching programmes:', error);
+        toastr.error("Failed to load programmes");
+    } finally {
+        this.loading = false;
+    }
+},
 
-				this.selectedFile = null;
-				this.selectedFileName = '';
-				this.selectedCentreFile = null;
-				this.selectedCentreFileName = '';
+async loadProgrammeLevels(ameProgramId) {
+    if (!ameProgramId || !this.centerTypeId) return;
 
-				const fileInput = this.$el.querySelectorAll('input[type="file"]');
-				fileInput.forEach(input => input.value = '');
-			}, 1000);
-		}
+    this.loading = true;
+    try {
+        const response = await axios.get(this.route('ame.profile.levels_by_program'), {
+            params: {
+                ame_program_id: ameProgramId,
+                center_type_id: this.studentData.ame_programme?.center_type_id,
+            }
+        });
+
+        this.ameLevels = response.data.ame_levels || [];
+    } catch (error) {
+        console.error('Error fetching levels:', error);
+        toastr.error("Failed to load levels");
+    } finally {
+        this.loading = false;
+    }
+},
+
+loadLevels() {
+    if (this.studentData.ame_center?.ame_programme?.id) {
+        try {
+            this.ameLevels = JSON.parse(this.studentData.ame_center.ame_programme.ame_levels);
+            if (this.ameLevels.length === 1) {
+                this.studentData.ame_center.level = this.ameLevels[0];
+            }
+        } catch (error) {
+            console.error("Error parsing ame_levels JSON:", error);
+            this.ameLevels = [];
+        }
+    }
+},
+
+
+
+		handleFileUpload(event) {
+        const file = event.target.files[0];
+        if (file) {
+            this.selectedFileName = file.name;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                this.studentData.user.image = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    },
+	closeMe() {
+            this.$bvModal.hide("edit-student");
+        },
+
+	updateStudent() {
+    this.loading = true;
+    axios.post(route('ame.profile.update_student'), {studentData:this.studentData})
+        .then(response => {
+            toastr.success("Student updated successfully");
+            eventBus.$emit('student-updated');
+            this.closeMe();
+        })
+        .catch(error => {
+            console.error("Error updating student:", error);
+            toastr.error("Failed to update student");
+        })
+        .finally(() => {
+            this.loading = false;
+        });
+}
+
 	},
-	beforeDestroy() {
-		if (this.localStudentData.head.image && this.localStudentData.head.image.startsWith('blob:')) {
-			URL.revokeObjectURL(this.localStudentData.head.image);
+
+mounted() {
+		this.fetchStates();
+		this.getCentersByType();
+		this.fetchProgrammes()
+		if(this.studentData.ame_programme?.ame_programme_id) {
+			this.loadProgrammeLevels(this.studentData.ame_programme?.ame_programme_id)
 		}
-		if (this.localStudentData.centre.image && this.localStudentData.centre.image.startsWith('blob:')) {
-			URL.revokeObjectURL(this.localStudentData.centre.image);
-		}
-	}
+    if (this.studentData.user && this.studentData.user.state_id) {
+        this.fetchLgaOrigin(this.studentData.user.state_id);
+    }
+}
 };
 </script>
 

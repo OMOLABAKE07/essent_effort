@@ -3264,6 +3264,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::get('/get-center_types', [AgencyForMassEducationController::class, 'getCenterTypes'])->name('get_center_types');
 			Route::post('/get_all-centers', [AgencyForMassEducationController::class, 'getAllCenters'])->name('get_all_centers');
 			Route::post('/edit-center/{center_id}', [AgencyForMassEducationController::class, 'editCenter'])->name('edit_center');
+			Route::get('/get-centers', [AgencyForMassEducationController::class, 'getCentersByType'])->name('get_centers_by_centerTypes');
 
 		});
 
@@ -3275,6 +3276,16 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::prefix('/profile')->name('profile.')->group(function () {
 			Route::get('/student', [AgencyForMassEducationController::class, 'student'])->name('student');
 			Route::get('/facilitator', [AgencyForMassEducationController::class, 'facilitator'])->name('facilitator');
+			Route::post('/add-facilitator', [AgencyForMassEducationController::class, 'addFacilitator'])->name('add_facilitator');
+			Route::get('/get-facilitators', [AgencyForMassEducationController::class, 'getFacilitators'])->name('get_facilitators_by_centerType');
+			Route::post('/facilitators/update', [AgencyForMassEducationController::class, 'updateFacilitator'])->name('update_facilitator');
+			Route::post('/add-student', [AgencyForMassEducationController::class, 'addStudent'])->name('add_student');
+			Route::get('/get-students', [AgencyForMassEducationController::class, 'getStudents'])->name('get_students_by_centerType');
+			Route::post('/students/update', [AgencyForMassEducationController::class, 'updateStudent'])->name('update_student');
+			Route::get('/programmes-by-type', [AgencyForMassEducationController::class, 'getProgrammesByCenterType'])->name('programmes_by_center_type');
+			Route::get('/levels-by-program', [AgencyForMassEducationController::class, 'getLevelsByProgramme'])->name('levels_by_program');
+			Route::post('/profile/toggle-student-status', [AgencyForMassEducationController::class, 'toggleStudentStatus'])->name('toggle_student_status');
+			Route::post('/profile/toggle-facilitator-status', [AgencyForMassEducationController::class, 'toggleFacilitatorStatus'])->name('toggle_facilitator_status');
 
 		});
 	});

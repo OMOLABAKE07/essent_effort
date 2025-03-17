@@ -21,6 +21,15 @@ class CreateAmeCentersTable extends Migration
             $table->string('center_logo')->nullable();
             $table->uuid('ame_head_id')->nullable();
             $table->foreign('ame_head_id')->references('id')->on('users')->onUpdate('cascade')->onDelete('restrict');
+<<<<<<< HEAD
+
+			$table->foreign('lga_id')->references('id')->on('state_lgas')->onUpdate('cascade')->onDelete('restrict');
+			$table->foreign('center_type_id')
+				->references('center_type_id')->on('ame_center_types')
+				->onDelete('restrict')
+				->onUpdate('cascade');
+		});
+=======
             $table->foreignId('center_type_id') ->references('center_type_id')->on('ame_center_types')->onDelete('restrict')->onUpdate('cascade');
 			$table->unsignedBigInteger('lga_id')->nullable();
             $table->foreign('lga_id')->references('id')->on('state_lgas')->onUpdate('cascade')->onDelete('restrict');
@@ -28,6 +37,7 @@ class CreateAmeCentersTable extends Migration
             $table->timestamps();
 
         });
+>>>>>>> origin/develop
     }
 
     /**
