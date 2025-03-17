@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class AgencyForMassEducationController extends Controller
 {
@@ -328,29 +329,29 @@ class AgencyForMassEducationController extends Controller
 	{
 		$center_types = AmeCenterType::all();
 		// dd($center_types);
-	{
-		$center_types = AmeCenterType::all();
-		// dd($center_types);
+		{
+			$center_types = AmeCenterType::all();
+			// dd($center_types);
 
-		if ($center_types->isEmpty()) {
-			return response()->json([
-				'status' => false,
-				'message' => 'No center types found'
-			], 404);
-		}
-		if ($center_types->isEmpty()) {
-			return response()->json([
-				'status' => false,
-				'message' => 'No center types found'
-			], 404);
-		}
+			if ($center_types->isEmpty()) {
+				return response()->json([
+					'status' => false,
+					'message' => 'No center types found'
+				], 404);
+			}
+			if ($center_types->isEmpty()) {
+				return response()->json([
+					'status' => false,
+					'message' => 'No center types found'
+				], 404);
+			}
 
-		return response()->json([
-			'status' => true,
-			'data' => $center_types,
-			'message' => 'All center types retrieved successfully'
-		]);
-	}
+			return response()->json([
+				'status' => true,
+				'data' => $center_types,
+				'message' => 'All center types retrieved successfully'
+			]);
+		}
 		return response()->json([
 			'status' => true,
 			'data' => $center_types,
@@ -376,68 +377,68 @@ class AgencyForMassEducationController extends Controller
 			'sex' => 'nullable|string',
 		]);
 		// try {
-			// Start a database transaction
-			DB::transaction(function () use ($request, $data) {
+		// Start a database transaction
+		DB::transaction(function () use ($request, $data) {
 
-				$existingUser = User::where('email', $data['head_email'])->first();
-				if ($existingUser) {
-					$existingCenter = AmeCenter::where('ame_head_id', $existingUser->id)->first();
-					if ($existingCenter) {
-						throw ValidationException::withMessages([
-							'head_email' => ['A center already exists for this head email: ' . $data['head_email']],
-						]);
-					}
+			$existingUser = User::where('email', $data['head_email'])->first();
+			if ($existingUser) {
+				$existingCenter = AmeCenter::where('ame_head_id', $existingUser->id)->first();
+				if ($existingCenter) {
+					throw ValidationException::withMessages([
+						'head_email' => ['A center already exists for this head email: ' . $data['head_email']],
+					]);
 				}
-				$path = 'avatars/center/';
+			}
+			$path = 'avatars/center/';
 
-				// Create the user (center head)
-				$user = User::create([
-					'fname' => $data['head_fname'],
-					'mname' => $data['head_mname'],
-					'lname' => $data['head_lname'],
-					'email' => $data['head_email'],
-					'phone' => $data['head_phone'],
-					'sex' => $data['sex'],
-					'user_type_id' => 15,
-					'password' => bcrypt('default_password'),
-				]);
-				$user->image = ($data['head_image'] == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($data['head_image'] , $path, $user->id);
-				$user->save();
+			// Create the user (center head)
+			$user = User::create([
+				'fname' => $data['head_fname'],
+				'mname' => $data['head_mname'],
+				'lname' => $data['head_lname'],
+				'email' => $data['head_email'],
+				'phone' => $data['head_phone'],
+				'sex' => $data['sex'],
+				'user_type_id' => 15,
+				'password' => bcrypt('default_password'),
+			]);
+			$user->image = ($data['head_image'] == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($data['head_image'], $path, $user->id);
+			$user->save();
 
-				// Create the center
-				$center = AmeCenter::create([
-					'center_name' => $data['center_name'],
-					'center_type' => $data['center_type'],
-					'ame_head_id' => $user->id,
-					'lga_id' => $data['lga_id'],
-					'managed_by' => $data['managed_by'],
-					'center_type_id' => $data['center_type_id'],
-					'status' => 'active',
-				]);
+			// Create the center
+			$center = AmeCenter::create([
+				'center_name' => $data['center_name'],
+				'center_type' => $data['center_type'],
+				'ame_head_id' => $user->id,
+				'lga_id' => $data['lga_id'],
+				'managed_by' => $data['managed_by'],
+				'center_type_id' => $data['center_type_id'],
+				'status' => 'active',
+			]);
 
 
-				$center->center_logo = ($request->center_logo == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($request->center_logo, $path, $center->center_id);
-            	$center->save();
+			$center->center_logo = ($request->center_logo == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($request->center_logo, $path, $center->center_id);
+			$center->save();
 
-				return response()->json([
-					'status' => true,
-					'message' => 'Center and head created successfully'
-				], 201);
-			});
+			return response()->json([
+				'status' => true,
+				'message' => 'Center and head created successfully'
+			], 201);
+		});
 	}
 
 	public function getAllCenters(Request $request)
 	{
-		$lga_id =$request->lga_id;
-		$centerName =$request->centreName;
+		$lga_id = $request->lga_id;
+		$centerName = $request->centreName;
 
-		$allCenters = AmeCenter::with(['user','lga'])->where('center_type_id', $request->center_type_id);
+		$allCenters = AmeCenter::with(['user', 'lga'])->where('center_type_id', $request->center_type_id);
 
 		if ($lga_id && !is_null($lga_id)) {
 			$allCenters->where('lga_id', $lga_id);
 		}
 		if ($centerName && !is_null($centerName)) {
-			$allCenters->where('center_name','LIKE', "%$centerName%");
+			$allCenters->where('center_name', 'LIKE', "%$centerName%");
 		}
 
 		$allCenters = $allCenters;
@@ -467,18 +468,18 @@ class AgencyForMassEducationController extends Controller
 		]);
 
 		$center = AmeCenter::where('center_id', $center_id)->first();
-        if (!$center) {
-            return response()->json([
-                'error' => 'No Center found with the given center id.'
-            ], 404); // Not Found error
-        }
+		if (!$center) {
+			return response()->json([
+				'error' => 'No Center found with the given center id.'
+			], 404); // Not Found error
+		}
 
 		// $center->center_id = $request->center_id;
-        $center->center_name = $request->center_name;
-        $center->center_type = $request->center_type;
-        $center->managed_by= $request->managed_by;
-        $center->lga_id = $request->lga_id;
-        $center->center_type_id = $request->center_type_id;
+		$center->center_name = $request->center_name;
+		$center->center_type = $request->center_type;
+		$center->managed_by = $request->managed_by;
+		$center->lga_id = $request->lga_id;
+		$center->center_type_id = $request->center_type_id;
 
 		if ($request->has('center_logo') && $request->center_logo !== "undefined") {
 			$path = 'avatars/center/';
@@ -496,14 +497,14 @@ class AgencyForMassEducationController extends Controller
 		$center_head = User::where('id', $userId)->first();
 
 		if ($center_head) {
-            // Update existing head user
-            $center_head->update([
-                'fname' => $request->head_fname,
-                'lname' => $request->head_lname,
-                'mname' => $request->head_mname,
-                'email' => $request->head_email,
-                'phone' => $request->head_phone,
-                'sex' => $request->sex,
+			// Update existing head user
+			$center_head->update([
+				'fname' => $request->head_fname,
+				'lname' => $request->head_lname,
+				'mname' => $request->head_mname,
+				'email' => $request->head_email,
+				'phone' => $request->head_phone,
+				'sex' => $request->sex,
 			]);
 		}
 
@@ -521,434 +522,440 @@ class AgencyForMassEducationController extends Controller
 
 
 		return response()->json([
-            'message' => 'Teacher edited successfully, with qualifications',
-            'status' => true,
-        ], 201);
+			'message' => 'Teacher edited successfully, with qualifications',
+			'status' => true,
+		], 201);
+	}
+	public function getAnalytics(Request $request)
+	{
+			$analytics = [];
+
+			// Get center type names
+			$center_types = AmeCenterType::pluck('name', 'center_type_id')->toArray();
+
+			// Group by center_type_id
+			$grouped = AmeCenter::selectRaw(
+				'center_type_id,
+				 SUM(CASE WHEN status = "active" THEN 1 ELSE 0 END) as active_centers,
+				 SUM(CASE WHEN status = "inactive" THEN 1 ELSE 0 END) as inactive_centers,
+				 COUNT(*) as total_centers'
+			)
+				->groupBy('center_type_id')
+				->get();
+
+			foreach ($grouped as $group) {
+				$type_name = strtolower($center_types[$group->center_type_id] ?? 'unknown');
+				$analytics[$type_name] = [
+					'active_centers' => (int) $group->active_centers,
+					'inactive_centers' => (int) $group->inactive_centers,
+					'total_centers' => (int) $group->total_centers,
+				];
+			}
+
+			// Overall totals
+			$overall = AmeCenter::selectRaw(
+				'SUM(CASE WHEN status = "active" THEN 1 ELSE 0 END) as active_centers,
+				 SUM(CASE WHEN status = "inactive" THEN 1 ELSE 0 END) as inactive_centers,
+				 COUNT(*) as total_centers'
+			)->first();
+
+			$analytics['overall'] = [
+				'active_centers' => (int) $overall->active_centers,
+				'inactive_centers' => (int) $overall->inactive_centers,
+				'total_centers' => (int) $overall->total_centers,
+			];
+		return response()->json([
+			'message' => 'Center analytics retrieved successfully',
+			'data' => $analytics,
+			'status' => true,
+		], 200);
 	}
 
-	public function getAnalytics(Request $request)
-{
-	dd($request->all());
-    $request->validate([
-        'center_id' => 'nullable|integer|exists:ame_centers,center_id',
-    ]);
-
-    $center_id = $request->input('center_id');
-
-    // Query to count active and inactive centers
-    $query = AmeCenter::query();
-
-    // If center_id is provided, filter by it
-    if ($center_id) {
-        $query->where('center_id', $center_id);
-    }
-
-    // Get counts based on status
-    $analytics = [
-        'active_centers' => $query->clone()->where('status', 'active')->count(),
-        'inactive_centers' => $query->clone()->where('status', 'inactive')->count(),
-        'total_centers' => $query->clone()->count(), // Total regardless of status
-    ];
-
-    // Return the analytics as a JSON response
-    return response()->json([
-        'message' => 'Center analytics retrieved successfully',
-        'data' => $analytics,
-        'status' => true,
-    ], 200);
-}
-
-
-
 	public function getCentersByType(Request $request)
-    {
-        $request->validate([
-            'center_type_id' => 'required|exists:ame_center_types,center_type_id',
-        ]);
+	{
+		$request->validate([
+			'center_type_id' => 'required|exists:ame_center_types,center_type_id',
+		]);
 
-        $centers = AmeCenter::where('center_type_id', $request->center_type_id)->get();
+		$centers = AmeCenter::where('center_type_id', $request->center_type_id)->get();
 
-        return response()->json([
-            'success' => true,
-            'data' => $centers
-        ]);
-    }
+		return response()->json([
+			'success' => true,
+			'data' => $centers
+		]);
+	}
 
 	public function addFacilitator(Request $request)
-{
-    $request->validate([
-        'fName' => 'required|string|max:255',
-        'mName' => 'nullable|string|max:255',
-        'lName' => 'required|string|max:255',
-        'email' => 'required|email|unique:users,email',
-        'phone' => 'required|string|max:20|unique:users,phone',
-        'gender' => 'required|string|in:Male,Female',
-        'idNumber' => 'required|string|max:50|unique:users,userId',
-        'state_id' => 'required|exists:states,id',
-        'lga_id' => 'required|exists:state_lgas,id',
-        'image' => 'nullable',
-        'center_id' => 'required|integer|exists:ame_centers,center_id',
-    ]);
+	{
+		$request->validate([
+			'fName' => 'required|string|max:255',
+			'mName' => 'nullable|string|max:255',
+			'lName' => 'required|string|max:255',
+			'email' => 'required|email|unique:users,email',
+			'phone' => 'required|string|max:20|unique:users,phone',
+			'gender' => 'required|string|in:Male,Female',
+			'idNumber' => 'required|string|max:50|unique:users,userId',
+			'state_id' => 'required|exists:states,id',
+			'lga_id' => 'required|exists:state_lgas,id',
+			'image' => 'nullable',
+			'center_id' => 'required|integer|exists:ame_centers,center_id',
+		]);
 
-    try {
-        DB::beginTransaction();
+		try {
+			DB::beginTransaction();
 
-        $path = 'avatars/facilitators/';
+			$path = 'avatars/facilitators/';
 
-        $user = User::create([
-            'fname' => $request->input('fName'),
-            'mname' => $request->input('mName'),
-            'lname' => $request->input('lName'),
-            'email' => $request->input('email'),
-            'phone' => $request->input('phone'),
-            'sex' => $request->input('gender'),
-            'userid' => $request->input('idNumber'),
-            'state_id' => $request->input('state_id'),
-            'lga_id' => $request->input('lga_id'),
-            'user_type_id' => 13,
-            'password' => bcrypt('password'),
-        ]);
+			$user = User::create([
+				'fname' => $request->input('fName'),
+				'mname' => $request->input('mName'),
+				'lname' => $request->input('lName'),
+				'email' => $request->input('email'),
+				'phone' => $request->input('phone'),
+				'sex' => $request->input('gender'),
+				'userid' => $request->input('idNumber'),
+				'state_id' => $request->input('state_id'),
+				'lga_id' => $request->input('lga_id'),
+				'user_type_id' => 13,
+				'password' => bcrypt('password'),
+			]);
 
-        $user->image = ($request->image == "undefined")
-            ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
-            : uploadAvater($request->image, $path, $user->id);
+			$user->image = ($request->image == "undefined")
+				? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
+				: uploadAvater($request->image, $path, $user->id);
 
-        $user->save();
+			$user->save();
 
-        AmeFacilitator::create([
-            'user_id' => $user->id,
-            'center_id' => $request->center_id,
-            'status' => 'active',
-        ]);
+			AmeFacilitator::create([
+				'user_id' => $user->id,
+				'center_id' => $request->center_id,
+				'status' => 'active',
+			]);
 
-        DB::commit();
+			DB::commit();
 
-        return response()->json(['message' => 'Facilitator added successfully'], 201);
-    } catch (\Exception $e) {
-        DB::rollBack();
-        return response()->json(['error' => 'Failed to add facilitator', 'message' => $e->getMessage()], 500);
-    }
-}
+			return response()->json(['message' => 'Facilitator added successfully'], 201);
+		} catch (\Exception $e) {
+			DB::rollBack();
+			return response()->json(['error' => 'Failed to add facilitator', 'message' => $e->getMessage()], 500);
+		}
+	}
 
 
 	public function getFacilitators(Request $request)
-{
-	// dd($request->all());
-    $query = AmeFacilitator::with(['user', 'ame_center'])
-        ->whereHas('ame_center', function ($q) use ($request) {
-            if ($request->has('center_type_id')) {
-                $q->where('center_type_id', $request->center_type_id);
-            }
-        })
-        ->whereHas('ame_center', function ($q) use ($request) {
-            if ($request->has('lga_id')) {
-                $q->where('lga_id', $request->lga_id);
-            }
+	{
+		// dd($request->all());
+		$query = AmeFacilitator::with(['user', 'ame_center'])
+			->whereHas('ame_center', function ($q) use ($request) {
+				if ($request->has('center_type_id')) {
+					$q->where('center_type_id', $request->center_type_id);
+				}
+			})
+			->whereHas('ame_center', function ($q) use ($request) {
+				if ($request->has('lga_id')) {
+					$q->where('lga_id', $request->lga_id);
+				}
 
-            if ($request->has('search')) {
-                $search = $request->search;
-                $q->where(function ($query) use ($search) {
-                    $query->where('fname', 'LIKE', "%$search%")
-                          ->orWhere('mname', 'LIKE', "%$search%")
-                          ->orWhere('lname', 'LIKE', "%$search%")
-                          ->orWhere('userId', 'LIKE', "%$search%");
-                });
-            }
-        });
+				if ($request->has('search')) {
+					$search = $request->search;
+					$q->where(function ($query) use ($search) {
+						$query->where('fname', 'LIKE', "%$search%")
+							->orWhere('mname', 'LIKE', "%$search%")
+							->orWhere('lname', 'LIKE', "%$search%")
+							->orWhere('userId', 'LIKE', "%$search%");
+					});
+				}
+			});
 
-    if ($request->has('center_id')) {
-        $query->where('center_id', $request->center_id);
-    }
+		if ($request->has('center_id')) {
+			$query->where('center_id', $request->center_id);
+		}
 
-    $facilitators = $query->get();
+		$facilitators = $query->get();
 
-    return response()->json($facilitators);
-}
-
-
-public function updateFacilitator(Request $request)
-{
-    $request->validate([
-        'user.id' => 'required|exists:users,id',
-        'user.fname' => 'required|string|max:255',
-        'user.lname' => 'required|string|max:255',
-        'user.phone' => 'nullable|string|max:15',
-        'user.email' => [
-            'nullable',
-            'email',
-            'max:255',
-            Rule::unique('users', 'email')->ignore($request->input('user.id')),
-        ],
-        'user.state_id' => 'required|exists:states,id',
-        'user.lga_id' => 'required|exists:state_lgas,id',
-        'center_id' => 'required|exists:ame_centers,center_id',
-    ]);
-
-    DB::beginTransaction();
-
-    try {
-        $user = User::findOrFail($request->input('user.id'));
-        $facilitator = AmeFacilitator::where('user_id', $user->id)->firstOrFail();
-
-        $user->update([
-            'fname' => $request->input('user.fname'),
-            'lname' => $request->input('user.lname'),
-            'phone' => $request->input('user.phone'),
-            'email' => $request->input('user.email'),
-            'state_id' => $request->input('user.state_id'),
-            'lga_id' => $request->input('user.lga_id'),
-        ]);
-
-        $facilitator->update([
-           'center_id' => $request->input('center_id'),
-        ]);
-
-        DB::commit();
-
-        return response()->json([
-            'message' => 'Facilitator details updated successfully',
-            'facilitator' => $facilitator->load('user'),
-        ]);
-    } catch (\Exception $e) {
-        DB::rollBack();
-        return response()->json(['error' => 'Failed to update facilitator'], 500);
-    }
-}
+		return response()->json($facilitators);
+	}
 
 
-public function addStudent(Request $request)
-{
-    $request->validate([
-        'fname' => 'required|string|max:255',
-        'mname' => 'nullable|string|max:255',
-        'lname' => 'required|string|max:255',
-        'gender' => 'required|string|in:Male,Female',
-        'idNumber' => 'required|string|max:50|unique:users,userId',
-        'state_id' => 'required|exists:states,id',
-        'lga_id' => 'required|exists:state_lgas,id',
-        'image' => 'nullable',
-        'center_id' => 'required|integer|exists:ame_centers,center_id',
-        'program_id' => 'required|integer|exists:ame_programmes,ame_programme_id',
-        'level' => 'required|string|max:255',
-    ]);
+	public function updateFacilitator(Request $request)
+	{
+		$request->validate([
+			'user.id' => 'required|exists:users,id',
+			'user.fname' => 'required|string|max:255',
+			'user.lname' => 'required|string|max:255',
+			'user.phone' => 'nullable|string|max:15',
+			'user.email' => [
+				'nullable',
+				'email',
+				'max:255',
+				Rule::unique('users', 'email')->ignore($request->input('user.id')),
+			],
+			'user.state_id' => 'required|exists:states,id',
+			'user.lga_id' => 'required|exists:state_lgas,id',
+			'center_id' => 'required|exists:ame_centers,center_id',
+		]);
 
-    try {
-        DB::beginTransaction();
+		DB::beginTransaction();
 
-        $path = 'avatars/students/';
+		try {
+			$user = User::findOrFail($request->input('user.id'));
+			$facilitator = AmeFacilitator::where('user_id', $user->id)->firstOrFail();
 
-        $user = User::create([
-            'fname' => $request->input('fname'),
-            'mname' => $request->input('mname'),
-            'lname' => $request->input('lname'),
-            'sex' => $request->input('gender'),
-            'userid' => $request->input('idNumber'),
-            'state_id' => $request->input('state_id'),
-            'lga_id' => $request->input('lga_id'),
-            'user_type_id' => 14,
-            'password' => bcrypt('password'),
-        ]);
+			$user->update([
+				'fname' => $request->input('user.fname'),
+				'lname' => $request->input('user.lname'),
+				'phone' => $request->input('user.phone'),
+				'email' => $request->input('user.email'),
+				'state_id' => $request->input('user.state_id'),
+				'lga_id' => $request->input('user.lga_id'),
+			]);
 
-        $user->image = ($request->image == "undefined")
-            ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
-            : uploadAvater($request->image, $path, $user->id);
+			$facilitator->update([
+				'center_id' => $request->input('center_id'),
+			]);
 
-        $user->save();
+			DB::commit();
 
-        AmeStudent::create([
-            'user_id' => $user->id,
-            'center_id' => $request->center_id,
-            'ame_programme_id' => $request->program_id,
-            'level' => $request->level,
-            'status' => 'active',
-        ]);
-
-        DB::commit();
-
-        return response()->json(['message' => 'Student added successfully'], 201);
-    } catch (\Exception $e) {
-        DB::rollBack();
-        return response()->json(['error' => 'Failed to add student', 'message' => $e->getMessage()], 500);
-    }
-}
+			return response()->json([
+				'message' => 'Facilitator details updated successfully',
+				'facilitator' => $facilitator->load('user'),
+			]);
+		} catch (\Exception $e) {
+			DB::rollBack();
+			return response()->json(['error' => 'Failed to update facilitator'], 500);
+		}
+	}
 
 
+	public function addStudent(Request $request)
+	{
+		$request->validate([
+			'fname' => 'required|string|max:255',
+			'mname' => 'nullable|string|max:255',
+			'lname' => 'required|string|max:255',
+			'gender' => 'required|string|in:Male,Female',
+			'idNumber' => 'required|string|max:50|unique:users,userId',
+			'state_id' => 'required|exists:states,id',
+			'lga_id' => 'required|exists:state_lgas,id',
+			'image' => 'nullable',
+			'center_id' => 'required|integer|exists:ame_centers,center_id',
+			'program_id' => 'required|integer|exists:ame_programmes,ame_programme_id',
+			'level' => 'required|string|max:255',
+		]);
 
-public function getProgrammesByCenterType(Request $request)
-{
-	$request->validate([
-		'center_type_id' => 'required|integer|exists:ame_programmes,center_type_id',
-	]);
+		try {
+			DB::beginTransaction();
 
-	$centerTypeId = $request->center_type_id;
+			$path = 'avatars/students/';
 
-	$programmes = AmeProgramme::where('center_type_id', $centerTypeId)->get();
+			$user = User::create([
+				'fname' => $request->input('fname'),
+				'mname' => $request->input('mname'),
+				'lname' => $request->input('lname'),
+				'sex' => $request->input('gender'),
+				'userid' => $request->input('idNumber'),
+				'state_id' => $request->input('state_id'),
+				'lga_id' => $request->input('lga_id'),
+				'user_type_id' => 14,
+				'password' => bcrypt('password'),
+			]);
 
-	return response()->json([
-		'status' => 'success',
-		'data' => $programmes
-	]);
-}
+			$user->image = ($request->image == "undefined")
+				? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
+				: uploadAvater($request->image, $path, $user->id);
 
-public function getLevelsByProgramme(Request $request)
-{
-	$ameProgramId = $request->query('ame_program_id');
-    $centerTypeId = $request->query('center_type_id');
+			$user->save();
 
-    $data = DB::table('ame_programmes')
-        ->where('ame_programme_id', $ameProgramId)
-        ->where('center_type_id', $centerTypeId)
-        ->first();
+			AmeStudent::create([
+				'user_id' => $user->id,
+				'center_id' => $request->center_id,
+				'ame_programme_id' => $request->program_id,
+				'level' => $request->level,
+				'status' => 'active',
+			]);
 
-    if ($data) {
-        $data->ame_levels = json_decode($data->ame_levels, true);
-    }
+			DB::commit();
 
-    return response()->json(['ame_levels' => $data->ame_levels ?? []]);
-}
-
-public function getStudents(Request $request)
-{
-    $query = AmeStudent::with(['user', 'ame_center', 'ame_programme'])
-        ->whereHas('ame_center', function ($q) use ($request) {
-            if ($request->has('center_type_id')) {
-                $q->where('center_type_id', $request->center_type_id);
-            }
-        })
-        ->whereHas('ame_center', function ($q) use ($request) {
-            if ($request->has('lga_id')) {
-                $q->where('lga_id', $request->lga_id);
-            }
-
-            if ($request->has('search')) {
-                $search = $request->search;
-                $q->whereHas('user', function ($query) use ($search) {
-                    $query->where('fname', 'LIKE', "%$search%")
-                        ->orWhere('mname', 'LIKE', "%$search%")
-                        ->orWhere('lname', 'LIKE', "%$search%")
-                        ->orWhere('userId', 'LIKE', "%$search%");
-                });
-            }
-        });
-
-    if ($request->has('center_id')) {
-        $query->where('center_id', $request->center_id);
-    }
-
-    $students = $query->get();
-
-    return response()->json($students);
-}
-
-public function updateStudent(Request $request)
-{
-    $request->validate([
-        'studentData' => 'required|Array',
-        'studentData.user.fname' => 'required|string|max:255',
-        'studentData.user.mname' => 'nullable|string|max:255',
-        'studentData.user.lname' => 'required|string|max:255',
-        'studentData.user.sex' => 'required|string|in:male,female',
-        'studentData.user.userid' => "required|string",
-        'studentData.user.lga.state_id' => 'required|exists:states,id',
-        'studentData.user.lga_id' => 'required|exists:state_lgas,id',
-        'studentData.user.image' => 'nullable',
-        'studentData.center_id' => 'required|integer|exists:ame_centers,center_id',
-        'studentData.ame_programme_id' => 'required|integer|exists:ame_programmes,ame_programme_id',
-        'studentData.level' => 'required|string|max:255',
-    ]);
-	$userData = $request->studentData['user'];
-
-
-    try {
-        DB::beginTransaction();
-
-        // Fetch the user
-        $user = User::findOrFail($userData['id']);
-
-        // Update user details
-        $user->update([
-            'fname' => $userData['fname'],
-            'mname' => $userData['mname'],
-            'lname' => $userData['lname'],
-            'sex' => $userData['sex'],
-            'userid' => $userData['userid'],
-            'state_id' => $userData['lga']['state_id'],
-            'lga_id' => $userData['lga_id'],
-        ]);
-
-        // Handle Image Upload
-        // if ($userData->hasFile(['image']) && $userData['image'] != "undefined") {
-        //     $path = 'avatars/students/';
-        //     $user->image = uploadAvater($userData['image'], $path, $user->id);
-        // }
-
-		if ( $userData['image'] != "undefined") {
-            $path = 'avatars/students/';
-            $user->image = uploadAvater($userData['image'], $path, $user->id);
-        }
-
-        $user->save();
-
-
-        // Update student's record in ame_students table
-        AmeStudent::updateOrCreate(
-            ['user_id' => $user->id], // Search condition
-            [
-                'center_id' => $request->studentData['ame_center']['center_id'],
-                'ame_programme_id' => $request->studentData['ame_programme']['ame_programme_id'],
-                'level' => $request->studentData['level'],
-                'status' => 'active',
-            ]
-        );
-
-        DB::commit();
-
-        return response()->json(['message' => 'Student updated successfully'], 200);
-    } catch (\Exception $e) {
-        DB::rollBack();
-        return response()->json(['error' => 'Failed to update student', 'message' => $e->getMessage()], 500);
-    }
-}
-
-public function toggleStudentStatus(Request $request)
-{
-    $request->validate([
-        'user_id' => 'required|exists:users,id',
-        'status' => 'required|in:active,inactive'
-    ]);
-
-    $student = AmeStudent::where('user_id', $request->user_id)->first();
-
-    if (!$student) {
-        return response()->json(['message' => 'Student not found'], 404);
-    }
-
-    $student->status = $request->status;
-    $student->save();
-
-    return response()->json(['message' => 'Student status updated successfully']);
-}
-
-public function toggleFacilitatorStatus(Request $request)
-{
-    $request->validate([
-        'user_id' => 'required|exists:users,id',
-        'status' => 'required|in:active,inactive'
-    ]);
-
-    $facilitator = AmeFacilitator::where('user_id', $request->user_id)->first();
-
-    if (!$facilitator) {
-        return response()->json(['message' => 'Student not found'], 404);
-    }
-
-    $facilitator->status = $request->status;
-    $facilitator->save();
-
-    return response()->json(['message' => 'Facilitator status updated successfully']);
-}
+			return response()->json(['message' => 'Student added successfully'], 201);
+		} catch (\Exception $e) {
+			DB::rollBack();
+			return response()->json(['error' => 'Failed to add student', 'message' => $e->getMessage()], 500);
+		}
+	}
 
 
 
+	public function getProgrammesByCenterType(Request $request)
+	{
+		$request->validate([
+			'center_type_id' => 'required|integer|exists:ame_programmes,center_type_id',
+		]);
 
+		$centerTypeId = $request->center_type_id;
+
+		$programmes = AmeProgramme::where('center_type_id', $centerTypeId)->get();
+
+		return response()->json([
+			'status' => 'success',
+			'data' => $programmes
+		]);
+	}
+
+	public function getLevelsByProgramme(Request $request)
+	{
+		$ameProgramId = $request->query('ame_program_id');
+		$centerTypeId = $request->query('center_type_id');
+
+		$data = DB::table('ame_programmes')
+			->where('ame_programme_id', $ameProgramId)
+			->where('center_type_id', $centerTypeId)
+			->first();
+
+		if ($data) {
+			$data->ame_levels = json_decode($data->ame_levels, true);
+		}
+
+		return response()->json(['ame_levels' => $data->ame_levels ?? []]);
+	}
+
+	public function getStudents(Request $request)
+	{
+		$query = AmeStudent::with(['user', 'ame_center', 'ame_programme'])
+			->whereHas('ame_center', function ($q) use ($request) {
+				if ($request->has('center_type_id')) {
+					$q->where('center_type_id', $request->center_type_id);
+				}
+			})
+			->whereHas('ame_center', function ($q) use ($request) {
+				if ($request->has('lga_id')) {
+					$q->where('lga_id', $request->lga_id);
+				}
+
+				if ($request->has('search')) {
+					$search = $request->search;
+					$q->whereHas('user', function ($query) use ($search) {
+						$query->where('fname', 'LIKE', "%$search%")
+							->orWhere('mname', 'LIKE', "%$search%")
+							->orWhere('lname', 'LIKE', "%$search%")
+							->orWhere('userId', 'LIKE', "%$search%");
+					});
+				}
+			});
+
+		if ($request->has('center_id')) {
+			$query->where('center_id', $request->center_id);
+		}
+
+		$students = $query->get();
+
+		return response()->json($students);
+	}
+
+	public function updateStudent(Request $request)
+	{
+		$request->validate([
+			'studentData' => 'required|Array',
+			'studentData.user.fname' => 'required|string|max:255',
+			'studentData.user.mname' => 'nullable|string|max:255',
+			'studentData.user.lname' => 'required|string|max:255',
+			'studentData.user.sex' => 'required|string|in:male,female',
+			'studentData.user.userid' => "required|string",
+			'studentData.user.lga.state_id' => 'required|exists:states,id',
+			'studentData.user.lga_id' => 'required|exists:state_lgas,id',
+			'studentData.user.image' => 'nullable',
+			'studentData.center_id' => 'required|integer|exists:ame_centers,center_id',
+			'studentData.ame_programme_id' => 'required|integer|exists:ame_programmes,ame_programme_id',
+			'studentData.level' => 'required|string|max:255',
+		]);
+		$userData = $request->studentData['user'];
+
+
+		try {
+			DB::beginTransaction();
+
+			// Fetch the user
+			$user = User::findOrFail($userData['id']);
+
+			// Update user details
+			$user->update([
+				'fname' => $userData['fname'],
+				'mname' => $userData['mname'],
+				'lname' => $userData['lname'],
+				'sex' => $userData['sex'],
+				'userid' => $userData['userid'],
+				'state_id' => $userData['lga']['state_id'],
+				'lga_id' => $userData['lga_id'],
+			]);
+
+			// Handle Image Upload
+			// if ($userData->hasFile(['image']) && $userData['image'] != "undefined") {
+			//     $path = 'avatars/students/';
+			//     $user->image = uploadAvater($userData['image'], $path, $user->id);
+			// }
+
+			if ($userData['image'] != "undefined") {
+				$path = 'avatars/students/';
+				$user->image = uploadAvater($userData['image'], $path, $user->id);
+			}
+
+			$user->save();
+
+
+			// Update student's record in ame_students table
+			AmeStudent::updateOrCreate(
+				['user_id' => $user->id], // Search condition
+				[
+					'center_id' => $request->studentData['ame_center']['center_id'],
+					'ame_programme_id' => $request->studentData['ame_programme']['ame_programme_id'],
+					'level' => $request->studentData['level'],
+					'status' => 'active',
+				]
+			);
+
+			DB::commit();
+
+			return response()->json(['message' => 'Student updated successfully'], 200);
+		} catch (\Exception $e) {
+			DB::rollBack();
+			return response()->json(['error' => 'Failed to update student', 'message' => $e->getMessage()], 500);
+		}
+	}
+
+	public function toggleStudentStatus(Request $request)
+	{
+		$request->validate([
+			'user_id' => 'required|exists:users,id',
+			'status' => 'required|in:active,inactive'
+		]);
+
+		$student = AmeStudent::where('user_id', $request->user_id)->first();
+
+		if (!$student) {
+			return response()->json(['message' => 'Student not found'], 404);
+		}
+
+		$student->status = $request->status;
+		$student->save();
+
+		return response()->json(['message' => 'Student status updated successfully']);
+	}
+
+	public function toggleFacilitatorStatus(Request $request)
+	{
+		$request->validate([
+			'user_id' => 'required|exists:users,id',
+			'status' => 'required|in:active,inactive'
+		]);
+
+		$facilitator = AmeFacilitator::where('user_id', $request->user_id)->first();
+
+		if (!$facilitator) {
+			return response()->json(['message' => 'Student not found'], 404);
+		}
+
+		$facilitator->status = $request->status;
+		$facilitator->save();
+
+		return response()->json(['message' => 'Facilitator status updated successfully']);
+	}
 }

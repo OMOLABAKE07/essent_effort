@@ -13,7 +13,7 @@
 								<div class="widget-title">
 									<span class="text-primary">Active Centers</span>
 									<span class="widget-numbers text-success">
-										{{ analytics_data.total_primary }}
+										{{ analytics_data.active_centers }}
 									</span>
 								</div>
 							</div>
@@ -27,7 +27,7 @@
 								<div class="widget-title">
 									<span class="text-primary">In-active Centers</span>
 									<span class="widget-numbers text-danger">
-										{{ analytics_data.total_junior }}
+										{{ analytics_data.inactive_centers }}
 									</span>
 								</div>
 							</div>
@@ -48,7 +48,7 @@
 								<div class="widget-title">
 									<span class="text-primary">Active Centers</span>
 									<span class="widget-numbers text-success">
-										{{ analytics_data.total_senior }}
+										{{ analytics_data.active_centers }}
 									</span>
 								</div>
 							</div>
@@ -62,7 +62,7 @@
 								<div class="widget-title">
 									<span class="text-primary">In-active Centers</span>
 									<span class="widget-numbers text-danger">
-										{{ analytics_data.total_combine }}
+										{{ analytics_data.inactive_centers }}
 									</span>
 								</div>
 							</div>
@@ -82,25 +82,35 @@ export default {
 	components: {
 		VueElementLoading,
 	},
+	props: {
+		center: {
+		type: Object,
+		required: true,
+	  },
+	  centerTypeId: {
+		type: [String, Number],
+		required: true,
+	  },
+
+	},
 	data: () => ({
-		analytics_data: {},
 		analytics_loading: false,
+		filters: {
+			center_type_id : null,
+		},
+		analytics_data: {},
+
 	}),
 	methods: {
 		getAnalytics() {
 		this.analytics_loading = true;
 		axios
-		  .post(route('ame.center.get_analytics'), this.center_type_id)
+		  .get(route('ame.center.get_analytics'))
 		  .then((res) => {
 			this.analytics_data = res.data.data || [];
-			// if (this.allCenters.length > 0) {
-			//   this.selectedCenterIndex = 0;
-			//   this.selectedCenter = this.allCenters[0];
-			// }
 		  })
 		  .catch((error) => {
 			console.error('Error fetching centers:', error);
-			this.analytics_data = [];
 		  })
 		  .finally(() => {
 			this.analytics_loading = false;
@@ -108,15 +118,20 @@ export default {
 	  },
 	},
 	watch: {
-	  centerTypeId(newVal) {
-		this.filters.center_type_id = newVal;
-		console.log(this.center_type_id, 67898);
-		this.getAnalytics();
-	  },
+		centerTypeId: {
+			immediate: true,
+			handler(newVal) {
+			this.filters.center_type_id = newVal;
+			console.log('Watcher - centerTypeId:', newVal);
+			if (newVal !== undefined) {
+				this.getAnalytics();
+			}
+			},
+		},
 	},
 	mounted() {
 		this.getAnalytics();
-
+		console.log(this.centerTypeId, 678);
 	},
 };
 </script>
