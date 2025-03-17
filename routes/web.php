@@ -3235,7 +3235,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
     });
 
     Route::prefix('ame')->name('ame.')->group(function () {
-        Route::get('/', [AgencyForMassEducationController::class, 'index'])->name('index');
+        Route::get('/', [AgencyForMassEducationController::class, 'index'])->name('dashboard.index');
 
 		Route::get('/programme', [AgencyForMassEducationController::class, 'programme'])->name('programme.index');
 		Route::get('/ame-programme', [AgencyForMassEducationController::class, 'ameProgramme'])->name('ame_programme');
