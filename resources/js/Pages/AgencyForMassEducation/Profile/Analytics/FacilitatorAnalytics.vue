@@ -2,31 +2,30 @@
 	<div class="row">
 		<VueElementLoading :active="analytics_loading" spinner="line-scale" color="var(--primary)" />
 
-		<div class="col-6">
-			<div v-for="centerType in center_types" :key="centerType.center_type_id">
-				<p>{{ centerType.name || 'Unknown' }} Center</p>
-			</div>
+		<div class="col-6" v-for="analytics in facilitatorAnalytics" :key="analytics.center_type_id">
+			<h6 class="font-weight-bold">{{ analytics.center_type_name || 'Unknown' }} Center</h6>
+
 			<div class="card mb-3 widget-chart widget-chart2 text-left">
 				<div class="widget-chart-content">
 					<div class="widget-chart-flex">
 						<div class="widget-title">
 							<span class="text-primary">Total</span>
 							<span class="widget-numbers text-dark">
-								{{ school_analytics.total_senior }}
+								{{ analytics.total_facilitators || 0 }}
 							</span>
 						</div>
 						<div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black;">
 							<span>
 								Male -
 								<span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px;">
-									{{ school_analytics.total_senior_public }}
+									{{ analytics.total_male || 0 }}
 								</span>
 							</span>
 							<br />
 							<span>
 								Female -
 								<span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px;">
-									{{ school_analytics.total_senior_private }}
+									{{ analytics.total_female || 0 }}
 								</span>
 							</span>
 						</div>
@@ -34,99 +33,44 @@
 				</div>
 			</div>
 		</div>
+
 	</div>
 </template>
 
+
 <script>
 import VueElementLoading from 'vue-element-loading';
+import axios from 'axios';
 
 export default {
 	components: {
 		VueElementLoading,
 	},
-	data: () => ({
-		center_types: [],
-		selectedCenterType: null,
-		selectedCenterIndex: 0,
-		selectedCenter: null,
-		school_analytics: {
-			total_primary: 250,
-			total_primary_public: 180,
-			total_primary_private: 70,
-			total_junior: 180,
-			total_junior_public: 120,
-			total_junior_private: 60,
-			total_senior: 150,
-			total_senior_public: 100,
-			total_senior_private: 50,
-			total_combine: 80,
-			total_combine_public: 50,
-			total_combine_private: 30,
-			total_school: 660,
-			total_public: 450,
-			total_private: 210
-		},
-		analytics_loading: false,
-	}),
-	props: {
-    centerType: {
-        type: Object,
-        default: () => ({})
-    }
-},
+	data() {
+		return {
+			facilitatorAnalytics: [],
+			analytics_loading: false,
+		};
+	},
 	methods: {
-		getAllCenterTypes() {
-			this.loading = true;
-			axios.get(route("ame.center.get_center_types"))
-				.then((res) => {
-					this.center_types = res.data.data || [];
-					if (this.center_types.length > 0) {
-						this.selectedCenterIndex = 0;
-						this.selectedCenterType = this.center_types[0];
-						this.selectedCenter = this.center_types[0];
-					}
-				})
-				.catch((error) => {
-					console.error('Error fetching center types:', error);
-					this.center_types = [];
-				})
-				.finally(() => {
-					this.loading = false;
-				});
-		},
-
-		getAnalytics(filters = null) {
+		async getFacilitatorAnalytics() {
 			this.analytics_loading = true;
-
-			// Simulate API call with dummy data
-			const dummyData = {
-				total_primary: 250,
-				total_primary_public: 180,
-				total_primary_private: 70,
-				total_junior: 180,
-				total_junior_public: 120,
-				total_junior_private: 60,
-				total_senior: 150,
-				total_senior_public: 100,
-				total_senior_private: 50,
-				total_combine: 80,
-				total_combine_public: 50,
-				total_combine_private: 30,
-				total_school: 660,
-				total_public: 450,
-				total_private: 210
-			};
-
-			setTimeout(() => {
-				this.school_analytics = dummyData;
+			try {
+				const res = await axios.get(route("ame.profile.get_facilitator_analytics"));
+				this.facilitatorAnalytics = res.data.data || [];
+			} catch (error) {
+				console.error('Error fetching facilitator analytics:', error);
+				this.facilitatorAnalytics = [];
+			} finally {
 				this.analytics_loading = false;
-			}, 1000);
+			}
 		},
 	},
 	mounted() {
-		this.getAllCenterTypes();
-		console.log(this.center_types)
-		this.getAnalytics();
+		this.getFacilitatorAnalytics();
+		eventBus.$on("fas-status-changed", (data) => {
+      this.getFacilitatorAnalytics();
+    });
 	},
 };
 </script>
