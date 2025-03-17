@@ -1131,6 +1131,10 @@ class HomeController extends Controller
         if ($request->user()->hasRole('ogsq_admin')) {
             return redirect()->route('ogsq.training_center.admin.dashboard.index');
         }
+
+        if ($request->user()->hasRole('ame_center_admin')) {
+            return redirect()->route('ame.dashboard.index');
+        }
         return inertia('Dashboard/Index');
     }
 
