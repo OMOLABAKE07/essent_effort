@@ -4,6 +4,7 @@ namespace App\Models\AgencyForMassEducation;
 
 use App\Models\StateLga;
 use App\Models\User;
+use App\Models\AmeFacilitator;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -35,6 +36,11 @@ class AmeCenter extends Model
 	{
 		return $this->belongsTo(AmeCenterType::class, 'center_type_id');
 	}
+
+	public function facilitators()
+{
+    return $this->hasMany(AmeFacilitator::class, 'center_id');
+}
 
 	public function user()
 	{

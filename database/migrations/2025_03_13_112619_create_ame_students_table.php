@@ -27,6 +27,7 @@ class CreateAmeStudentsTable extends Migration
 						->onUpdate('cascade');
 			$table->foreignId('ame_programme_id')->references('ame_programme_id')->on('ame_programmes')->onDelete('restrict')
 			->onUpdate('cascade');
+			$table->string('level');
 			$table->enum('status', ['active', 'inactive'])->default('active');
             $table->timestamps();
         });

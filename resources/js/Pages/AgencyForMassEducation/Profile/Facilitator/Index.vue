@@ -3,27 +3,25 @@
 		<page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
 
 		<div class="mt-2">
-			<Analytics />
+			<Analytics  :centerType="selectedCenter" />
 		</div>
 
-		<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+		<VueElementLoading :active="centerLoading" spinner="line-scale" color="var(--primary)" />
 
 		<div class="app-inner-layout">
 			<div class="pt-4">
-				<b-tabs v-if="centerTypes.length > 0" fill>
-					<b-tab
-						v-for="(center, index) in centerTypes"
-						:key="center.center_id"
-						:active="index === selectedCenterIndex"
-						@click="handleTabClick(center, index)">
+				<b-tabs v-if="center_types.length > 0" fill>
+					<b-tab v-for="(centerType, index) in center_types" :key="centerType.center_type_id"
+						:active="index === selectedCenterIndex" @click="handleTabClick(centerType, index)">
 						<template #title>
 							<i class="badge badge-pill badge-primary">{{ index + 1 }}</i>
-							{{ center.name || 'Unknown' }} Center
+							{{ centerType.name || 'Unknown' }} Center
 						</template>
 						<b-card v-if="index === selectedCenterIndex">
-							<CenterFacilitators  :center_type_id="selectedCenter?.center_type?.center_type_id"/>
+							<CenterFacilitators :centerType="selectedCenter" />
 						</b-card>
 					</b-tab>
+
 				</b-tabs>
 
 				<div class="card card-body" v-else>
@@ -46,7 +44,7 @@ import PageTitle from '@/Layout/Components/PageTitle.vue'
 import VueElementLoading from "vue-element-loading";
 import { BTabs, BTab, BCard } from 'bootstrap-vue';
 import CenterFacilitators from './Literacy/Index.vue';
-import Analytics from '../Analytics/Analytics.vue';
+import Analytics from '../Analytics/FacilitatorAnalytics.vue';
 import { library } from '@fortawesome/fontawesome-svg-core'
 import {
 	faCalendarAlt, faAngleDown, faStar, faAngleUp, faTh,
@@ -74,41 +72,45 @@ export default {
 	layout: (h, page) => h(Main, [page]),
 	data: () => ({
 		loading: false,
+		centerLoading: false,
 		heading: 'Center ',
 		subheading: '',
 		icon: 'pe-7s-date icon-gradient bg-ripe-malin',
-		centerTypes: [],
-		selectedCenterTypeId: null,
+		center_types: [],
+		selectedCenterType: null,
 		selectedCenterIndex: 0,
 		selectedCenter: null,
 	}),
 	methods: {
-		handleTabClick(center, index) {
-			this.loading = true;
+		handleTabClick(centerType, index) {
+			this.centerLoading = true;
 			setTimeout(() => {
 				this.selectedCenterIndex = index;
-				this.selectedCenter = this.centerTypes[index];
-				this.loading = false;
-			}, 500); // Adjust delay if necessary
+				this.selectedCenter = centerType;
+				console.log("Updated selectedCenter:", this.selectedCenter);
+				this.centerLoading = false;
+			}, 500);
 		},
 		getAllCenterTypes() {
 			this.loading = true;
 			axios.get(route("ame.center.get_center_types"))
 				.then((res) => {
-					this.centerTypes = res.data.data || [];
-					if (this.centerTypes.length > 0) {
+					this.center_types = res.data.data || [];
+					if (this.center_types.length > 0) {
 						this.selectedCenterIndex = 0;
-						this.selectedCenter = this.centerTypes[0];
+						this.selectedCenterType = this.center_types[0];
+						this.selectedCenter = this.center_types[0];
 					}
 				})
 				.catch((error) => {
-					console.error('Error fetching centers:', error);
-					this.centerTypes = [];
+					console.error('Error fetching center types:', error);
+					this.center_types = [];
 				})
 				.finally(() => {
 					this.loading = false;
 				});
 		},
+
 	},
 	mounted() {
 		this.getAllCenterTypes();
