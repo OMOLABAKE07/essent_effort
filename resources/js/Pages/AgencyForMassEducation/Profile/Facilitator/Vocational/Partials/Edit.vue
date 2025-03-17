@@ -1,25 +1,73 @@
 <template>
 	<div class="main-card card">
-		<form @submit.prevent="updateStudent">
+		<form @submit.prevent="updateFacilitator">
 			<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 			<div class="card-body">
 				<div class="row">
-					<div class="col-md-6 mb-3">
+					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">First Name</span>
 							</div>
-							<input type="text" class="form-control" v-model="localStudentData.head.firstName"
+							<input type="text" class="form-control" v-model="localFacilitatorData.head.firstName"
 								placeholder="Enter first name">
 						</div>
 					</div>
-					<div class="col-md-6 mb-3">
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">Middle Name</span>
+							</div>
+							<input type="text" class="form-control" v-model="localFacilitatorData.head.middleName"
+								placeholder="Enter middle name">
+						</div>
+					</div>
+					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">Last Name</span>
 							</div>
-							<input type="text" class="form-control" v-model="localStudentData.head.lastName"
+							<input type="text" class="form-control" v-model="localFacilitatorData.head.lastName"
 								placeholder="Enter last name">
+						</div>
+					</div>
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">Email</span>
+							</div>
+							<input type="email" class="form-control" v-model="localFacilitatorData.head.email"
+								placeholder="Enter email">
+						</div>
+					</div>
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">Gender</span>
+							</div>
+							<select class="form-control" v-model="localFacilitatorData.head.gender">
+								<option value="" disabled>Select Gender</option>
+								<option value="male">male</option>
+								<option value="female">female</option>
+							</select>
+						</div>
+					</div>
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">Phone Number</span>
+							</div>
+							<input type="tel" class="form-control" v-model="localFacilitatorData.head.phone"
+								placeholder="Enter phone number">
+						</div>
+					</div>
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">ID/OG Number</span>
+							</div>
+							<input type="text" class="form-control" v-model="localFacilitatorData.head.idNumber"
+								placeholder="Enter ID/OG number">
 						</div>
 					</div>
 					<div class="col-md-12 mb-3">
@@ -27,7 +75,18 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">State of Origin</span>
 							</div>
-							<select class="form-control" v-model="localStudentData.head.stateOfOrigin">
+							<select class="form-control" v-model="localFacilitatorData.head.stateOfOrigin">
+								<option value="" disabled>Select State</option>
+								<option v-for="state in states" :key="state" :value="state">{{ state }}</option>
+							</select>
+						</div>
+					</div>
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">LGA of Origin</span>
+							</div>
+							<select class="form-control" v-model="localFacilitatorData.head.lgaOfOrigin">
 								<option value="" disabled>Select State</option>
 								<option v-for="state in states" :key="state" :value="state">{{ state }}</option>
 							</select>
@@ -38,27 +97,18 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">Image</span>
 							</div>
-							<input type="file" class="form-control file-input-hidden" id="studentImageInput"
+							<input type="file" class="form-control file-input-hidden" id="facilitatorImageInput"
 								@change="handleFileUpload" accept="image/*">
-							<label class="form-control file-name-display" for="studentImageInput">
+							<label class="form-control file-name-display" for="facilitatorImageInput">
 								{{ selectedFileName || 'No file chosen' }}
 							</label>
 						</div>
 						<div class="mt-2">
 							<small class="text-muted">Only one file can be selected.</small>
-							<div v-if="localStudentData.head.image">
-								<img :src="localStudentData.head.image" alt="Student Image Preview"
+							<div v-if="localFacilitatorData.head.image">
+								<img :src="localFacilitatorData.head.image" alt="Facilitator Image Preview"
 									style="max-width: 100px; max-height: 100px; border-radius: 50%;">
 							</div>
-						</div>
-					</div>
-					<div class="col-md-12 mb-3">
-						<div class="input-group">
-							<div class="input-group-prepend">
-								<span class="input-group-text">ID Number</span>
-							</div>
-							<input type="text" class="form-control" v-model="localStudentData.head.idNumber"
-								placeholder="Enter ID number">
 						</div>
 					</div>
 					<div class="col-md-12 mb-3">
@@ -69,7 +119,7 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">Type</span>
 							</div>
-							<select v-model="localStudentData.centre.type" class="form-control">
+							<select v-model="localFacilitatorData.centre.type" class="form-control">
 								<option value="" disabled>Select Type</option>
 								<option value="Public">Public</option>
 								<option value="Private">Private</option>
@@ -81,7 +131,7 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">Local Government</span>
 							</div>
-							<select v-model="localStudentData.centre.localGovernment" class="form-control">
+							<select v-model="localFacilitatorData.centre.localGovernment" class="form-control">
 								<option value="" disabled>Select Local Government</option>
 								<option v-for="lg in localGovernments" :key="lg.id" :value="lg.name">
 									{{ lg.name }}
@@ -94,7 +144,7 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">Centre Name</span>
 							</div>
-							<input type="text" class="form-control" v-model="localStudentData.centre.name"
+							<input type="text" class="form-control" v-model="localFacilitatorData.centre.name"
 								placeholder="Enter vocational center name">
 						</div>
 					</div>
@@ -111,32 +161,10 @@
 						</div>
 						<div class="mt-2">
 							<small class="text-muted">Only one file can be selected.</small>
-							<div v-if="localStudentData.centre.image">
-								<img :src="localStudentData.centre.image" alt="Centre Image Preview"
+							<div v-if="localFacilitatorData.centre.image">
+								<img :src="localFacilitatorData.centre.image" alt="Centre Image Preview"
 									style="max-width: 100px; max-height: 100px;">
 							</div>
-						</div>
-					</div>
-					<div class="col-md-12 mb-3">
-						<div class="input-group">
-							<div class="input-group-prepend">
-								<span class="input-group-text">Programme</span>
-							</div>
-							<input type="text" class="form-control" v-model="localStudentData.programme"
-								placeholder="Enter programme">
-						</div>
-					</div>
-					<div class="col-md-12 mb-3">
-						<div class="input-group">
-							<div class="input-group-prepend">
-								<span class="input-group-text">Level</span>
-							</div>
-							<select v-model="localStudentData.level" class="form-control">
-								<option value="" disabled>Select Level</option>
-								<option value="Beginner">Beginner</option>
-								<option value="Intermediate">Intermediate</option>
-								<option value="Advanced">Advanced</option>
-							</select>
 						</div>
 					</div>
 					<div class="d-block text-right card-footer col-md-12">
@@ -156,7 +184,7 @@ import VueElementLoading from "vue-element-loading";
 export default {
 	props: {
 		my_modal: Object,
-		studentData: {
+		facilitatorData: {
 			type: Object,
 			required: true,
 			default: () => ({
@@ -164,9 +192,11 @@ export default {
 				head: {
 					firstName: '',
 					lastName: '',
+					email: '',
+					phone: '',
+					idNumber: '',
 					stateOfOrigin: '',
-					image: '',
-					idNumber: ''
+					image: ''
 				},
 				gender: '',
 				centre: {
@@ -175,8 +205,6 @@ export default {
 					name: '',
 					image: ''
 				},
-				programme: '',
-				level: '',
 				status: 'Active'
 			})
 		}
@@ -199,14 +227,16 @@ export default {
 				{ id: 2, name: "Obafemi-Owode" },
 				{ id: 3, name: "Abeokuta-South" }
 			],
-			localStudentData: this.studentData ? { ...this.studentData } : {
+			localFacilitatorData: this.facilitatorData ? { ...this.facilitatorData } : {
 				id: null,
 				head: {
 					firstName: '',
 					lastName: '',
+					email: '',
+					phone: '',
+					idNumber: '',
 					stateOfOrigin: '',
-					image: '',
-					idNumber: ''
+					image: ''
 				},
 				gender: '',
 				centre: {
@@ -215,8 +245,6 @@ export default {
 					name: '',
 					image: ''
 				},
-				programme: '',
-				level: '',
 				status: 'Active'
 			},
 			selectedFile: null,
@@ -226,16 +254,21 @@ export default {
 		};
 	},
 	watch: {
-		studentData: {
+		facilitatorData: {
 			handler(newVal) {
-				this.localStudentData = newVal ? { ...newVal } : {
+				this.localFacilitatorData = newVal ? { ...newVal } : {
 					id: null,
 					head: {
 						firstName: '',
 						lastName: '',
+						middleName: '',
+						email: '',
+						phone: '',
+						idNumber: '',
+						gender: '',
 						stateOfOrigin: '',
-						image: '',
-						idNumber: ''
+						lgaOfOrigin: '',
+						image: ''
 					},
 					gender: '',
 					centre: {
@@ -244,8 +277,6 @@ export default {
 						name: '',
 						image: ''
 					},
-					programme: '',
-					level: '',
 					status: 'Active'
 				};
 				this.selectedFile = null;
@@ -266,7 +297,7 @@ export default {
 				}
 				this.selectedFile = file;
 				this.selectedFileName = file.name;
-				this.localStudentData.head.image = URL.createObjectURL(file);
+				this.localFacilitatorData.head.image = URL.createObjectURL(file);
 			} else {
 				this.selectedFileName = '';
 			}
@@ -280,101 +311,100 @@ export default {
 				}
 				this.selectedCentreFile = file;
 				this.selectedCentreFileName = file.name;
-				this.localStudentData.centre.image = URL.createObjectURL(file);
+				this.localFacilitatorData.centre.image = URL.createObjectURL(file);
 			} else {
 				this.selectedCentreFileName = '';
 			}
 		},
-		updateStudent() {
+		updateFacilitator() {
 			this.loading = true;
 
-			if (!this.localStudentData.head.firstName) {
-				toastr.error("Please enter student first name", "Validation Error");
+			if (!this.localFacilitatorData.head.firstName) {
+				toastr.error("Please enter facilitator first name", "Validation Error");
 				this.loading = false;
 				return;
 			}
-			if (!this.localStudentData.head.lastName) {
-				toastr.error("Please enter student last name", "Validation Error");
+			if (!this.localFacilitatorData.head.lastName) {
+				toastr.error("Please enter facilitator last name", "Validation Error");
 				this.loading = false;
 				return;
 			}
-			if (!this.localStudentData.head.stateOfOrigin) {
+			if (!this.localFacilitatorData.head.email) {
+				toastr.error("Please enter facilitator email", "Validation Error");
+				this.loading = false;
+				return;
+			}
+			if (!this.localFacilitatorData.head.phone) {
+				toastr.error("Please enter facilitator phone", "Validation Error");
+				this.loading = false;
+				return;
+			}
+			if (!this.localFacilitatorData.head.idNumber) {
+				toastr.error("Please enter facilitator ID/OG number", "Validation Error");
+				this.loading = false;
+				return;
+			}
+			if (!this.localFacilitatorData.head.stateOfOrigin) {
 				toastr.error("Please select state of origin", "Validation Error");
 				this.loading = false;
 				return;
 			}
-			if (!this.localStudentData.head.image) {
-				toastr.error("Please upload student image", "Validation Error");
+			if (!this.localFacilitatorData.head.image) {
+				toastr.error("Please upload facilitator image", "Validation Error");
 				this.loading = false;
 				return;
 			}
-			if (!this.localStudentData.head.idNumber) {
-				toastr.error("Please enter student ID number", "Validation Error");
-				this.loading = false;
-				return;
-			}
-			if (!this.localStudentData.gender) {
+			if (!this.localFacilitatorData.gender) {
 				toastr.error("Please select gender", "Validation Error");
 				this.loading = false;
 				return;
 			}
-			if (!this.localStudentData.centre.type) {
+			if (!this.localFacilitatorData.centre.type) {
 				toastr.error("Please select centre type", "Validation Error");
 				this.loading = false;
 				return;
 			}
-			if (!this.localStudentData.centre.localGovernment) {
+			if (!this.localFacilitatorData.centre.localGovernment) {
 				toastr.error("Please select local government", "Validation Error");
 				this.loading = false;
 				return;
 			}
-			if (!this.localStudentData.centre.name) {
+			if (!this.localFacilitatorData.centre.name) {
 				toastr.error("Please enter vocational center name", "Validation Error");
 				this.loading = false;
 				return;
 			}
-			if (!this.localStudentData.centre.image) {
+			if (!this.localFacilitatorData.centre.image) {
 				toastr.error("Please upload vocational center image", "Validation Error");
-				this.loading = false;
-				return;
-			}
-			if (!this.localStudentData.programme) {
-				toastr.error("Please enter programme", "Validation Error");
-				this.loading = false;
-				return;
-			}
-			if (!this.localStudentData.level) {
-				toastr.error("Please select level", "Validation Error");
 				this.loading = false;
 				return;
 			}
 
 			setTimeout(() => {
-				const updatedStudent = {
-					id: this.localStudentData.id,
+				const updatedFacilitator = {
+					id: this.localFacilitatorData.id,
 					head: {
-						firstName: this.localStudentData.head.firstName,
-						lastName: this.localStudentData.head.lastName,
-						stateOfOrigin: this.localStudentData.head.stateOfOrigin,
-						image: this.localStudentData.head.image || "https://via.placeholder.com/40",
-						idNumber: this.localStudentData.head.idNumber
+						firstName: this.localFacilitatorData.head.firstName,
+						lastName: this.localFacilitatorData.head.lastName,
+						email: this.localFacilitatorData.head.email,
+						phone: this.localFacilitatorData.head.phone,
+						idNumber: this.localFacilitatorData.head.idNumber,
+						stateOfOrigin: this.localFacilitatorData.head.stateOfOrigin,
+						image: this.localFacilitatorData.head.image || "https://via.placeholder.com/40"
 					},
-					gender: this.localStudentData.gender,
+					gender: this.localFacilitatorData.gender,
 					centre: {
-						type: this.localStudentData.centre.type,
-						localGovernment: this.localStudentData.centre.localGovernment,
-						name: this.localStudentData.centre.name,
-						code: this.localStudentData.centre.code || '',
-						image: this.localStudentData.centre.image || "https://via.placeholder.com/40"
+						type: this.localFacilitatorData.centre.type,
+						localGovernment: this.localFacilitatorData.centre.localGovernment,
+						name: this.localFacilitatorData.centre.name,
+						image: this.localFacilitatorData.centre.image || "https://via.placeholder.com/40"
 					},
-					programme: this.localStudentData.programme,
-					level: this.localStudentData.level,
-					status: this.localStudentData.status
+					status: this.localFacilitatorData.status
 				};
 
-				toastr.success("Student updated successfully", "Success");
-				this.$emit("edit-student", updatedStudent);
-				this.my_modal.hide("edit-student");
+				toastr.success("Facilitator updated successfully", "Success");
+				this.$emit("edit-facilitator", updatedFacilitator);
+				this.my_modal.hide("edit-facilitator");
 				this.loading = false;
 
 				this.selectedFile = null;
@@ -388,11 +418,11 @@ export default {
 		}
 	},
 	beforeDestroy() {
-		if (this.localStudentData.head.image && this.localStudentData.head.image.startsWith('blob:')) {
-			URL.revokeObjectURL(this.localStudentData.head.image);
+		if (this.localFacilitatorData.head.image && this.localFacilitatorData.head.image.startsWith('blob:')) {
+			URL.revokeObjectURL(this.localFacilitatorData.head.image);
 		}
-		if (this.localStudentData.centre.image && this.localStudentData.centre.image.startsWith('blob:')) {
-			URL.revokeObjectURL(this.localStudentData.centre.image);
+		if (this.localFacilitatorData.centre.image && this.localFacilitatorData.centre.image.startsWith('blob:')) {
+			URL.revokeObjectURL(this.localFacilitatorData.centre.image);
 		}
 	}
 };

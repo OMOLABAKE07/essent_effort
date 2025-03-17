@@ -20,10 +20,10 @@
 						<div class="input-group-prepend">
 							<span class="input-group-text">Local Government</span>
 						</div>
-						<select class="form-control" v-model="filters.localGovernment" @change="filterFacilitators">
+						<select class="form-control" v-model="filters.lga" @change="filterFacilitators">
 							<option value="">Select Local Government</option>
-							<option v-for="lg in localGovernments" :key="lg.id" :value="lg.name">
-								{{ lg.name }}
+							<option v-for="lga in lgas" :key="lga.id" :value="lga.name">
+								{{lga.lganame }}
 							</option>
 						</select>
 					</div>
@@ -136,7 +136,11 @@
 		</div>
 
 		<b-modal id="add-facilitator" hide-footer title="Add New Facilitator">
-			<AddNewFacilitator :my_modal="$bvModal" @facilitator_created="handleFacilitatorCreated" />
+			<AddNewFacilitator
+			:my_modal="$bvModal"
+        :center_type_id="center_type_id"
+        @facilitator_created="handleFacilitatorCreated"
+	/>
 		</b-modal>
 
 		<b-modal id="edit-facilitator" hide-footer title="Edit Facilitator">
@@ -168,14 +172,20 @@ export default {
 		EditFacilitator,
 		ToggleButton
 	},
+	props: {
+    center: Object,
+    center_type_id: Number
+},
 	data() {
 		return {
 			filters: {
-				localGovernment: '',
+				lga: '',
 				centre: '',
-				name: ''
+				name: '',
 			},
 			loading: false,
+			lgas: {},
+
 			localGovernments: [
 				{ id: 1, name: "Ijebu-Ode" },
 				{ id: 2, name: "Obafemi-Owode" },
@@ -265,6 +275,15 @@ export default {
 		}
 	},
 	methods: {
+		getLgas() {
+			axios
+				.get("/api/moest/lgas")
+				.then((res) => {
+					this.lgas = res.data;
+				})
+				.catch((err) => { })
+				.finally(() => { });
+		},
 		filterFacilitators() {
 			let filtered = this.facilitators;
 
@@ -325,7 +344,10 @@ export default {
 		}
 	},
 	mounted() {
+		console.log(this.center);
+
 		this.filteredFacilitators = [...this.facilitators];
+		this.getLgas();
 	}
 };
 </script>

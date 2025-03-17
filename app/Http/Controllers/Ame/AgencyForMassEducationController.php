@@ -1,14 +1,21 @@
 <?php
+
 namespace App\Http\Controllers\Ame;
 
 use App\Http\Controllers\Controller;
 use App\Models\AgencyForMassEducation\AmeCenter;
+use App\Models\AgencyForMassEducation\AmeCenterType;
 use App\Models\AgencyForMassEducation\AmeProgramme;
 use App\Models\AgencyForMassEducation\AmeProgrammeSubject;
 use App\Models\AgencyForMassEducation\AmeSubjectBank;
+use App\Models\StateLga;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Illuminate\Support\Str;
 
 class AgencyForMassEducationController extends Controller
 {
@@ -27,14 +34,9 @@ class AgencyForMassEducationController extends Controller
 		return Inertia::render('AgencyForMassEducation/Curriculum/Index');
 	}
 
-	public function center()
+	public function centerIndex()
 	{
 		return Inertia::render('AgencyForMassEducation/Center/Index');
-	}
-
-	public function profile()
-	{
-		return Inertia::render('AgencyForMassEducation/Profile/Index');
 	}
 
 	public function student()
@@ -71,7 +73,7 @@ class AgencyForMassEducationController extends Controller
 			];
 		});
 		return response()->json([
-			'data' => $programmes,
+			'center' => $programmes,
 		]);
 	}
 
@@ -320,4 +322,194 @@ class AgencyForMassEducationController extends Controller
 			],
 		]);
 	}
+
+	public function getCenterTypes()
+	{
+		$center_types = AmeCenterType::all();
+		// dd($center_types);
+
+		if ($center_types->isEmpty()) {
+			return response()->json([
+				'status' => false,
+				'message' => 'No center types found'
+			], 404);
+		}
+
+		return response()->json([
+			'status' => true,
+			'data' => $center_types,
+			'message' => 'All center types retrieved successfully'
+		]);
+	}
+
+	public function createCenters(Request $request)
+	{
+		$data = $request->validate([
+			'center_name' => 'nullable|string|max:255',
+			'center_type' => 'required|in:public,private',
+			'managed_by' => 'required|in:ngo,private_organization,government',
+			'center_logo' => 'nullable|string',
+			'lga_id' => 'nullable|integer|exists:state_lgas,id',
+			'center_type_id' => 'required|integer|exists:ame_center_types,center_type_id',
+			'head_fname' => 'required|string|max:255',
+			'head_mname' => 'nullable|string|max:255',
+			'head_lname' => 'required|string|max:255',
+			'head_email' => 'required|email|unique:users,email',
+			'head_phone' => 'nullable|string|max:20',
+			'head_image' => 'nullable|string',
+			'sex' => 'nullable|string',
+		]);
+		// try {
+			// Start a database transaction
+			DB::transaction(function () use ($request, $data) {
+
+				$existingUser = User::where('email', $data['head_email'])->first();
+				if ($existingUser) {
+					$existingCenter = AmeCenter::where('ame_head_id', $existingUser->id)->first();
+					if ($existingCenter) {
+						throw ValidationException::withMessages([
+							'head_email' => ['A center already exists for this head email: ' . $data['head_email']],
+						]);
+					}
+				}
+				$path = 'avatars/center/';
+
+				// Create the user (center head)
+				$user = User::create([
+					'fname' => $data['head_fname'],
+					'mname' => $data['head_mname'],
+					'lname' => $data['head_lname'],
+					'email' => $data['head_email'],
+					'phone' => $data['head_phone'],
+					'sex' => $data['sex'],
+					'user_type_id' => 15,
+					'password' => bcrypt('default_password'),
+				]);
+				$user->image = ($data['head_image'] == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($data['head_image'] , $path, $user->id);
+				$user->save();
+
+				// Create the center
+				$center = AmeCenter::create([
+					'center_name' => $data['center_name'],
+					'center_type' => $data['center_type'],
+					'ame_head_id' => $user->id,
+					'lga_id' => $data['lga_id'],
+					'managed_by' => $data['managed_by'],
+					'center_type_id' => $data['center_type_id'],
+					'status' => 'active',
+				]);
+
+
+				$center->center_logo = ($request->center_logo == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($request->center_logo, $path, $center->center_id);
+            	$center->save();
+
+				return response()->json([
+					'status' => true,
+					'message' => 'Center and head created successfully'
+				], 201);
+			});
+	}
+
+	public function getAllCenters(Request $request)
+	{
+		$lga_id =$request->lga_id;
+		$centerName =$request->centreName;
+
+		$allCenters = AmeCenter::with(['user','lga'])->where('center_type_id', $request->center_type_id);
+
+		if ($lga_id && !is_null($lga_id)) {
+			$allCenters->where('lga_id', $lga_id);
+		}
+		if ($centerName && !is_null($centerName)) {
+			$allCenters->where('center_name','LIKE', "%$centerName%");
+		}
+
+		$allCenters = $allCenters;
+
+		return response()->json([
+			'status' => true,
+			'data' => $allCenters->get(),
+			'message' => 'All center types retrieved successfully'
+		]);
+	}
+
+	public function editCenter(Request $request, $center_id)
+	{
+		$request->validate([
+			'center_name' => 'nullable|string|max:255',
+			'center_type' => 'required|in:public,private',
+			'managed_by' => 'required|in:ngo,private_organization,government',
+			'center_logo' => 'nullable|string',
+			'lga_id' => 'nullable|integer|exists:state_lgas,id',
+			'center_type_id' => 'required|integer|exists:ame_center_types,center_type_id',
+			'head_fname' => 'required|string|max:255',
+			'head_mname' => 'nullable|string|max:255',
+			'head_lname' => 'required|string|max:255',
+			'head_phone' => 'nullable|string|max:20',
+			'head_image' => 'nullable|string',
+			'sex' => 'nullable|string',
+		]);
+
+		$center = AmeCenter::where('center_id', $center_id)->first();
+        if (!$center) {
+            return response()->json([
+                'error' => 'No Center found with the given center id.'
+            ], 404); // Not Found error
+        }
+
+		// $center->center_id = $request->center_id;
+        $center->center_name = $request->center_name;
+        $center->center_type = $request->center_type;
+        $center->managed_by= $request->managed_by;
+        $center->lga_id = $request->lga_id;
+        $center->center_type_id = $request->center_type_id;
+
+		if ($request->has('center_logo') && $request->center_logo !== "undefined") {
+			$path = 'avatars/center/';
+			if (!Str::startsWith($request->center_logo, 'http')) {
+				$center->center_logo = uploadAvater(
+					$request->center_logo,
+					$path,
+					$center->center_id . uniqid()
+				);
+			}
+		}
+		$center->save();
+		$userId = $request->input('user.id');
+
+		$center_head = User::where('id', $userId)->first();
+
+		if ($center_head) {
+            // Update existing head user
+            $center_head->update([
+                'fname' => $request->head_fname,
+                'lname' => $request->head_lname,
+                'mname' => $request->head_mname,
+                'email' => $request->head_email,
+                'phone' => $request->head_phone,
+                'sex' => $request->sex,
+			]);
+		}
+
+		if ($request->has('head_image') && $request->head_image !== "undefined") {
+			$path = 'avatars/center/';
+			if (!Str::startsWith($request->head_image, 'http')) {
+				$center_head->image = uploadAvater(
+					$request->head_image,
+					$path,
+					$center_head->id . uniqid()
+				);
+			}
+		}
+		$center_head->save();
+
+
+		return response()->json([
+            'message' => 'Teacher edited successfully, with qualifications',
+            'status' => true,
+        ], 201);
+	}
+
+
+
 }
