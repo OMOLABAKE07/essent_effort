@@ -133,21 +133,6 @@ export default {
                 categoryPercentage: 0.5,
                 barPercentage: 0.5,
             }));
-
-            // Add TOTAL dataset
-            // datasets.push({
-            //     label: "TOTAL",
-            //     backgroundColor: "RGBA(55, 18, 66, 0.76)",
-            //     borderColor: "RGBA(220, 66, 150, 0.76)",
-            //     borderWidth: 1,
-            //     data: allLgas.map(lga => {
-            //         return centers
-            //             .filter(item => item.lga_name === lga)
-            //             .reduce((sum, item) => sum + item.facilitator_count, 0);
-            //     }),
-            // });
-
-            // Update chart data
             this.chartdata = {
                 labels: allLgas, // Use LGAs directly from the response
                 datasets,
