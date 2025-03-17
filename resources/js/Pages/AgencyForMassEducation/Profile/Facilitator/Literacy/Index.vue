@@ -22,8 +22,8 @@
 						</div>
 						<select class="form-control" v-model="filters.lga" @change="filterFacilitators">
 							<option value="">Select Local Government</option>
-							<option v-for="lga in lgas" :key="lga.id" :value="lga.name">
-								{{lga.lganame }}
+							<option v-for="lga in lgas" :key="lga.id" :value="lga.id">
+								{{ lga.lganame }}
 							</option>
 						</select>
 					</div>
@@ -35,8 +35,8 @@
 						</div>
 						<select class="form-control" v-model="filters.centre" @change="filterFacilitators">
 							<option value="">Select Centre</option>
-							<option v-for="centre in centres" :key="centre.id" :value="centre.name">
-								{{ centre.name }}
+							<option v-for="centre in centers" :key="centre.center_id" :value="centre.center_name">
+								{{ centre.center_name }}
 							</option>
 						</select>
 					</div>
@@ -66,26 +66,27 @@
 								</tr>
 							</thead>
 							<tbody>
-								<tr v-for="(facilitator, index) in filteredFacilitators" :key="facilitator.id">
+								<tr v-for="(facilitator, index) in filteredFacilitators" :key="index">
 									<td class="text-muted">{{ index + 1 }}</td>
 									<td>
-										<div class="d-flex align-items-center">
-											<img :src="facilitator.head.image" alt="Facilitator Image" class="mr-2"
-												style="width: 40px; height: 40px; border-radius: 50%;">
+										<div class="d-flex align-items-center  justify-content-between">
+											<div><img :src="facilitator?.user?.image" alt="Facilitator Image"
+												style="width: 50px; height: 50px;">
+											</div>
 											<div>
-												<div>{{ facilitator.head.firstName }} {{ facilitator.head.lastName }}
+												<div>{{ facilitator?.user?.lname }} {{ facilitator?.user?.mname }} {{ facilitator?.user?.fname }}
 												</div>
-												<div>{{ facilitator.head.email }}</div>
-												<div>{{ facilitator.head.phone }}</div>
+												<div>{{ facilitator?.user?.email }}</div>
+												<div>{{ facilitator?.user?.phone }}</div>
 											</div>
 										</div>
 									</td>
-									<td>{{ facilitator.gender }}</td>
+									<td>{{ facilitator?.user?.sex }}</td>
 									<td>
 										<div class="d-flex align-items-center">
-											<img :src="facilitator.centre.image" alt="Centre Image" class="mr-2"
+											<img :src="facilitator?.centre?.image" alt="Centre Image" class="mr-2"
 												style="width: 40px; height: 40px;">
-											<span>{{ facilitator.centre.name }}</span>
+											<span>{{ facilitator?.ame_center?.center_name }}</span>
 										</div>
 									</td>
 									<td>
@@ -93,7 +94,7 @@
 											'badge badge-success': facilitator.status.toLowerCase() === 'active',
 											'badge badge-danger': facilitator.status.toLowerCase() === 'inactive'
 										}">
-											{{ facilitator.status }}
+											{{ facilitator?.status }}
 										</span>
 									</td>
 									<td>
@@ -120,7 +121,7 @@
 																:sync="true"
 																:labels="{ checked: 'On', unchecked: 'Off' }"
 																:color="{ checked: '#28a745', unchecked: '#dc3545' }"
-																@change="toggleDeactivateFacilitator(facilitator)" />
+																@change="toggleFacilitatorStatus(facilitator)" />
 														</div>
 													</div>
 												</div>
@@ -136,15 +137,12 @@
 		</div>
 
 		<b-modal id="add-facilitator" hide-footer title="Add New Facilitator">
-			<AddNewFacilitator
-			:my_modal="$bvModal"
-        :center_type_id="center_type_id"
-        @facilitator_created="handleFacilitatorCreated"
-	/>
+			<AddNewFacilitator :my_modal="$bvModal" :centerTypeId="centerType.center_type_id"
+				@facilitator_created="handleFacilitatorCreated" />
 		</b-modal>
 
 		<b-modal id="edit-facilitator" hide-footer title="Edit Facilitator">
-			<EditFacilitator v-if="currentFacilitator" :my_modal="$bvModal" :facilitatorData="currentFacilitator"
+			<EditFacilitator v-if="currentFacilitator" :my_modal="$bvModal" :facilitatorData="currentFacilitator" :centerTypeId="centerType.center_type_id"
 				@edit-facilitator="handleFacilitatorUpdate" />
 		</b-modal>
 	</div>
@@ -173,8 +171,10 @@ export default {
 		ToggleButton
 	},
 	props: {
-    center: Object,
-    center_type_id: Number
+    centerType: {
+        type: Object,
+        default: () => ({})
+    }
 },
 	data() {
 		return {
@@ -185,91 +185,10 @@ export default {
 			},
 			loading: false,
 			lgas: {},
-
-			localGovernments: [
-				{ id: 1, name: "Ijebu-Ode" },
-				{ id: 2, name: "Obafemi-Owode" },
-				{ id: 3, name: "Abeokuta-South" }
-			],
-			centres: [
-				{ id: 1, name: "Ijebu-Ode Adult Vocational Center" },
-				{ id: 2, name: "Obafemi-Owode Vocational Center" },
-				{ id: 3, name: "Ilaro Community Vocational Center" }
-			],
-			facilitators: [
-				{
-					id: 1,
-					head: {
-						firstName: "Balogun",
-						lastName: "Oladele Ishola",
-						email: "balogunoladele@gmail.com",
-						phone: "08021789027",
-						image: "https://via.placeholder.com/40"
-					},
-					gender: "Male",
-					centre: {
-						type: "Public",
-						localGovernment: "Ijebu-Ode",
-						name: "Ijebu-Ode Adult Vocational Center",
-						image: "https://via.placeholder.com/40"
-					},
-					status: "Active"
-				},
-				{
-					id: 2,
-					head: {
-						firstName: "Balogun",
-						lastName: "Oladele Ishola",
-						email: "balogunoladele@gmail.com",
-						phone: "08021789027",
-						image: "https://via.placeholder.com/40"
-					},
-					gender: "Female",
-					centre: {
-						type: "Private",
-						localGovernment: "Obafemi-Owode",
-						name: "Obafemi-Owode Vocational Center",
-						image: "https://via.placeholder.com/40"
-					},
-					status: "Active"
-				},
-				{
-					id: 3,
-					head: {
-						firstName: "Balogun",
-						lastName: "Oladele Ishola",
-						email: "balogunoladele@gmail.com",
-						phone: "08021789027",
-						image: "https://via.placeholder.com/40"
-					},
-					gender: "Female",
-					centre: {
-						type: "Public",
-						localGovernment: "Abeokuta-South",
-						name: "Ilaro Community Vocational Center",
-						image: "https://via.placeholder.com/40"
-					},
-					status: "Active"
-				},
-				{
-					id: 4,
-					head: {
-						firstName: "Balogun",
-						lastName: "Oladele Ishola",
-						email: "balogunoladele@gmail.com",
-						phone: "08021789027",
-						image: "https://via.placeholder.com/40"
-					},
-					gender: "Female",
-					centre: {
-						type: "Private",
-						localGovernment: "Obafemi-Owode",
-						name: "Obafemi-Owode Vocational Center",
-						image: "https://via.placeholder.com/40"
-					},
-					status: "Active"
-				}
-			],
+			loading: false,
+			lgas: [],
+			centers: [],
+			facilitators: [],
 			filteredFacilitators: [],
 			currentFacilitator: null
 		}
@@ -284,41 +203,94 @@ export default {
 				.catch((err) => { })
 				.finally(() => { });
 		},
-		filterFacilitators() {
-			let filtered = this.facilitators;
+		getCentersByType() {
+			this.loading = true;
+			axios.get(route("ame.center.get_centers_by_centerTypes", { center_type_id: this.centerType.center_type_id }))
+				.then((res) => {
+					this.centers = res.data.data || [];
+				})
+				.catch((error) => {
+					console.error("Error fetching centers:", error);
+					this.centers = [];
+				})
+				.finally(() => {
+					this.loading = false;
+				});
 
-			if (this.filters.localGovernment) {
-				filtered = filtered.filter(
-					facilitator => facilitator.centre.localGovernment === this.filters.localGovernment
-				);
-			}
-
-			if (this.filters.centre) {
-				filtered = filtered.filter(
-					facilitator => facilitator.centre.name === this.filters.centre
-				);
-			}
-
-			if (this.filters.name) {
-				const query = this.filters.name.toLowerCase();
-				filtered = filtered.filter(facilitator =>
-					`${facilitator.head.firstName} ${facilitator.head.lastName}`.toLowerCase().includes(query)
-				);
-			}
-
-			this.filteredFacilitators = filtered;
 		},
 
-		editFacilitator(facilitator) {
-			this.currentFacilitator = facilitator;
-			this.$bvModal.show("edit-facilitator");
-		},
+		async fetchFacilitators() {
+    this.loading = true;
+    try {
+        const response = await axios.get(route("ame.profile.get_facilitators_by_centerType", { center_type_id: this.centerType.center_type_id }));
+        this.facilitators = response.data;
+        this.filteredFacilitators = [...this.facilitators];
+    } catch (error) {
+        console.error("Error fetching facilitators:", error);
+        this.facilitators = [];
+        this.filteredFacilitators = [];
+    } finally {
+        this.loading = false;
+    }
+},
 
-		toggleDeactivateFacilitator(facilitator) {
-			facilitator.status = facilitator.status === 'Active' ? 'Inactive' : 'Active';
-			toastr.success(`Facilitator ${facilitator.status.toLowerCase() === 'active' ? 'activated' : 'deactivated'} successfully`);
-			this.filterFacilitators();
-		},
+
+filterFacilitators() {
+    let filtered = this.facilitators;
+    if (this.filters.lga) {
+    filtered = filtered.filter(facilitator =>
+        facilitator?.ame_center?.lga_id == this.filters.lga
+    );
+}
+
+
+
+    if (this.filters.centre) {
+        filtered = filtered.filter(facilitator =>
+            facilitator?.ame_center?.center_name === this.filters.centre
+        );
+    }
+
+    if (this.filters.name) {
+        const query = this.filters.name.toLowerCase();
+        filtered = filtered.filter(facilitator =>
+            `${facilitator?.user?.lname} ${facilitator?.user?.mname} ${facilitator?.user?.fname}`
+                .toLowerCase()
+                .includes(query)
+        );
+    }
+
+    this.filteredFacilitators = filtered;
+},
+
+
+
+editFacilitator(facilitator) {
+    this.currentFacilitator = facilitator;
+    this.$bvModal.show("edit-facilitator");
+},
+
+toggleFacilitatorStatus(facilitator) {
+    this.loading = true;
+    const newStatus = facilitator.status.toLowerCase() === 'active' ? 'inactive' : 'active';
+
+    axios.post(route('ame.profile.toggle_facilitator_status'), {
+        user_id: facilitator.user.id,
+        status: newStatus
+    })
+    .then(() => {
+        facilitator.status = newStatus.charAt(0).toUpperCase() + newStatus.slice(1);
+        toastr.success(`Facilitator ${newStatus === 'active' ? 'activated' : 'deactivated'} successfully`);
+        this.filterFacilitators();
+    })
+    .catch((error) => {
+        console.error("Error updating facilitator status:", error);
+        toastr.error("Failed to update facilitator status. Please try again.");
+    })
+    .finally(() => {
+        this.loading = false;
+    });
+},
 
 		handleFacilitatorCreated(newFacilitator) {
 			this.facilitators.push(newFacilitator);
@@ -343,11 +315,36 @@ export default {
 			}
 		}
 	},
+	watch: {
+    centerType: {
+        handler(newValue) {
+            if (newValue && newValue.center_type_id) {
+                this.getCentersByType();
+                this.fetchFacilitators(newValue.center_type_id);
+            }
+        },
+        immediate: true
+    },
+	filters: {
+        handler() {
+            this.filterFacilitators();
+        },
+        deep: true
+    },
+
+},
+created() {
+    eventBus.$on("facilitator", (data) => {
+      this.fetchFacilitators();
+    });
+  },
+
 	mounted() {
-		console.log(this.center);
 
 		this.filteredFacilitators = [...this.facilitators];
 		this.getLgas();
+		this.getCentersByType();
+		this.fetchFacilitators();
 	}
 };
 </script>
