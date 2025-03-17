@@ -104,25 +104,39 @@ export default {
 		};
 	},
 	methods: {
-	 handleProgrammeSubmit(newProgramme) {
-            if (this.selectedProgramme) {
-                const updatedProgrammes = this.programmes.map(p =>
-                    p.id === newProgramme.id ? newProgramme : p
-                );
-                this.$emit('update:programmes', updatedProgrammes);
-            } else {
-                // Add new programme
-                this.$emit('update:programmes', [...this.programmes, newProgramme]);
-            }
+		handleProgrammeSubmit(newProgramme) {
+			if (this.selectedProgramme) {
+				const updatedProgrammes = this.programmes.map(p =>
+					p.ame_programme_id === newProgramme.ame_programme_id ? newProgramme : p
+				);
+				this.$emit('update:programmes', updatedProgrammes);
+			} else {
+				this.$emit('update:programmes', [...this.programmes, newProgramme]);
+			}
 			this.$emit('programme-changed');
-            this.resetModal();
-            this.$bvModal.hide('add-literacy-programme');
-            this.$bvModal.hide('edit-programme-modal');
-        },
+			this.resetModal();
+			this.$bvModal.hide('add-literacy-programme');
+			this.$bvModal.hide('edit-programme-modal');
+		},
         editProgramme(programme) {
             this.selectedProgramme = { ...programme };
             this.showEditModal = true;
-        },
+		},
+		fetchProgrammes() {
+			this.loading = true;
+			axios.get(this.route('ame.get_programmes'), { params: { center_type: 'Literacy' } })
+				.then(response => {
+					console.log('Literacy programmes:', response.data.data);
+					this.$emit('update:programmes', response.data.data);
+				})
+				.catch(err => {
+					console.error('Error fetching programmes:', err);
+					toastr.error('Failed to fetch programmes');
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
 		deleteProgramme(id) {
 			if (confirm('Are you sure you want to delete this programme?')) {
 				this.loading = true;

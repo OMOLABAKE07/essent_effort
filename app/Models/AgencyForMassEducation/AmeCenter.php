@@ -2,6 +2,9 @@
 
 namespace App\Models\AgencyForMassEducation;
 
+use App\Models\StateLga;
+use App\Models\User;
+use App\Models\AmeFacilitator;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -11,7 +14,7 @@ class AmeCenter extends Model
 
 	protected $table = 'ame_centers';
 	protected $primaryKey = 'center_id';
-	protected $fillable = ['ame_center_details', 'lga_id', 'head_of_center', 'status'];
+	protected $guarded = [];
 
 	// Relationships
 	public function subjectBanks()
@@ -33,4 +36,26 @@ class AmeCenter extends Model
 	{
 		return $this->belongsTo(AmeCenterType::class, 'center_type_id');
 	}
+
+	public function facilitators()
+{
+    return $this->hasMany(AmeFacilitator::class, 'center_id');
+}
+
+	public function user()
+	{
+		return $this->belongsTo(User::class, 'ame_head_id');
+	}
+
+	public function lga()
+	{
+		return $this->belongsTo(StateLga::class, 'lga_id');
+	}
+
+	public function centers()
+    {
+        return $this->hasMany(AmeCenter::class, 'center_type_id');
+    }
+
+
 }
