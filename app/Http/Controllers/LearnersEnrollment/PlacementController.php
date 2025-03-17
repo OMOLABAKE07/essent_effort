@@ -843,8 +843,10 @@ class PlacementController extends Controller
         return response()->json(['status' => true, 'data' => $data, 'admission' => $admission]);
     }
 
-    private function setStudentCertificateToPrinted($students)
+    private function setStudentCertificateToPrinted(Request $request)
     {
+        $students = $request->printedCertificates;
+
         FslcSubjectRegistration::whereIn('user_id', $students)->update([
             'is_printed'  => 'yes'
         ]);
