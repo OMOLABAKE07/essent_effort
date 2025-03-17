@@ -51,6 +51,11 @@ class PlacementController extends Controller
 
     public function printCertificate($admission_id, $school_id, $user_id = null)
     {
+        if($user_id) {
+            FslcSubjectRegistration::where('user_id', $user_id)->update([
+                'is_printed'  => 'no'
+            ]);
+        }
         return Inertia::render("LearnersEnrollment/LearnersPlacement/Admin/PlacementList/OutgoingPlacement/Partials/PrintFlscCertificate", [
             'admissionId' => $admission_id,
             'schoolId' => $school_id,
@@ -843,7 +848,7 @@ class PlacementController extends Controller
         return response()->json(['status' => true, 'data' => $data, 'admission' => $admission]);
     }
 
-    private function setStudentCertificateToPrinted(Request $request)
+    public function setStudentCertificateToPrinted(Request $request)
     {
         $students = $request->printedCertificates;
 
