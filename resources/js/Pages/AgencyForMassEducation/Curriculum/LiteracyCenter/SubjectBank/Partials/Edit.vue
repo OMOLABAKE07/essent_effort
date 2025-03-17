@@ -29,7 +29,6 @@
 	</div>
 </template>
 
-
 <script>
 import toastr from "toastr";
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
@@ -85,14 +84,11 @@ export default {
 					});
 				}
 
-				console.log('Update response:', response.data); // Debug
 				toastr.success("Subject updated successfully", "Success");
 				this.$emit("edit-subject", response.data.data);
 				this.closeMe();
 			} catch (error) {
-				console.error('Error updating subject:', error.response || error);
 				toastr.error(error.response?.data?.message || "Failed to update subject", "Error");
-				return; // Prevent further execution on error
 			} finally {
 				this.loading = false;
 			}
