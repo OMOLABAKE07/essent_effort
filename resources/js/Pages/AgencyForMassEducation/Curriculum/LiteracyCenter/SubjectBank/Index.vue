@@ -57,7 +57,8 @@
 			<add-subject :my_modal="$bvModal" :center-id="centerId" @subject-bank-created="handleSubjectCreated" />
 		</b-modal>
 		<b-modal id="edit-subject" hide-footer title="Edit Subject">
-			<edit v-if="current" :my_modal="$bvModal" :subject-data="current" @edit-subject="handleSubjectUpdate" />
+			<edit v-if="current" :my_modal="$bvModal" :subject-data="current" :center-id="centerId"
+				@edit-subject="handleSubjectUpdate" />
 		</b-modal>
 	</div>
 </template>
