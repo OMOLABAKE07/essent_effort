@@ -408,7 +408,7 @@ class AgencyForMassEducationController extends Controller
 					if ($existingCenter) {
 						return response()->json(['head_email' => ['A center already exists for this head email: ' . $data['head_email']]], 422);
 					}
-			
+
 			}
 			$path = 'avatars/center/';
 
@@ -1031,13 +1031,6 @@ public function getStudentAnalytics()
 
     return response()->json(['data' => $analytics]);
 }
-
-
-
-
-
-
-
 
 	public function curriculumAnalytics(Request $request)
 	{
