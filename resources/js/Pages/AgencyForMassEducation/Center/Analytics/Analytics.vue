@@ -13,7 +13,7 @@
 								<div class="widget-title">
 									<span class="text-primary">Active Centers</span>
 									<span class="widget-numbers text-success">
-										{{ analytics_data.active_centers }}
+										{{ analytics_data.literacy.active_centers }}
 									</span>
 								</div>
 							</div>
@@ -27,7 +27,7 @@
 								<div class="widget-title">
 									<span class="text-primary">In-active Centers</span>
 									<span class="widget-numbers text-danger">
-										{{ analytics_data.inactive_centers }}
+										{{ analytics_data.literacy.inactive_centers }}
 									</span>
 								</div>
 							</div>
@@ -48,7 +48,7 @@
 								<div class="widget-title">
 									<span class="text-primary">Active Centers</span>
 									<span class="widget-numbers text-success">
-										{{ analytics_data.active_centers }}
+										{{ analytics_data.vocational.active_centers }}
 									</span>
 								</div>
 							</div>
@@ -62,7 +62,7 @@
 								<div class="widget-title">
 									<span class="text-primary">In-active Centers</span>
 									<span class="widget-numbers text-danger">
-										{{ analytics_data.inactive_centers }}
+										{{ analytics_data.vocational.inactive_centers }}
 									</span>
 								</div>
 							</div>
