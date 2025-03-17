@@ -1120,15 +1120,36 @@ public function centerWithStudents()
     return response()->json($centerTypes);
 }
 
+public function curriculumAnalytics(Request $request)
+	{
+		$centerId = $request->query('center_id');
+		if (!$centerId) {
+			return response()->json(['message' => 'Center ID is required'], 400);
+		}
 
+		try {
+			$totalProgrammes = AmeProgramme::count();
+			$activeSubjects = AmeSubjectBank::where('center_id', $centerId)
+				->where('status', 'Active')
+				->count();
+			$inactiveSubjects = AmeSubjectBank::where('center_id', $centerId)
+				->where('status', 'Inactive')
+				->count();
 
+			return response()->json([
+				'data' => [
+					'total_programmes' => $totalProgrammes,
+					'active_subjects' => $activeSubjects,
+					'inactive_subjects' => $inactiveSubjects,
+				],
+				'message' => 'Analytics retrieved successfully',
+			]);
+		} catch (\Exception $e) {
+			return response()->json([
+				'message' => 'Failed to retrieve analytics',
+				'error' => $e->getMessage(),
+			], 500);
+		}
 
-
-
-
-
-
-
-
-
+	}
 }
