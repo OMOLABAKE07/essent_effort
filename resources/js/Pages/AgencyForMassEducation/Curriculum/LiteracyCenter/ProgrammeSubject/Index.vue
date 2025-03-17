@@ -257,9 +257,10 @@ export default {
 				});
 				this.subjects.push(response.data.data);
 				this.filterSubjects();
-				await this.fetchAvailableSubjects(); // Refresh available subjects
+				await this.fetchAvailableSubjects();
 				this.selectedSubjectId = '';
 				toastr.success("Subject attached successfully");
+				this.$emit('programme-subject-changed');
 			} catch (error) {
 				console.error('Error attaching subject:', error);
 				if (error.response?.status === 422) {
@@ -271,7 +272,6 @@ export default {
 				this.loading = false;
 			}
 		},
-
 		editSubject(subject) {
 			this.currentSubject = { ...subject };
 			this.$bvModal.show("edit-programme-subject");
@@ -327,7 +327,6 @@ export default {
 				this.loading = false;
 			}
 		},
-
 		addNewSubject(newSubject) {
 			if (newSubject.center_id === this.centerId && !this.subjects.some(s => s.subject_id === newSubject.subject_id)) {
 				this.availableSubjects.push(newSubject);

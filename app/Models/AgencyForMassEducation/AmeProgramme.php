@@ -12,7 +12,7 @@ class AmeProgramme extends Model
 
 	protected $table = 'ame_programmes';
 	protected $primaryKey = 'ame_programme_id';
-	protected $fillable = ['ame_center_type', 'ame_programme_name', 'ame_levels'];
+	protected $fillable = ['center_type_id', 'ame_programme_name', 'ame_levels'];
 
 	// Relationships
 	public function subjects()
