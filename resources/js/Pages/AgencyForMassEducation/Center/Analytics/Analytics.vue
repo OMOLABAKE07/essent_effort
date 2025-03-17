@@ -13,7 +13,7 @@
 								<div class="widget-title">
 									<span class="text-primary">Active Centers</span>
 									<span class="widget-numbers text-success">
-										{{ school_analytics.total_primary }}
+										{{ analytics_data.total_primary }}
 									</span>
 								</div>
 							</div>
@@ -27,7 +27,7 @@
 								<div class="widget-title">
 									<span class="text-primary">In-active Centers</span>
 									<span class="widget-numbers text-danger">
-										{{ school_analytics.total_junior }}
+										{{ analytics_data.total_junior }}
 									</span>
 								</div>
 							</div>
@@ -48,7 +48,7 @@
 								<div class="widget-title">
 									<span class="text-primary">Active Centers</span>
 									<span class="widget-numbers text-success">
-										{{ school_analytics.total_senior }}
+										{{ analytics_data.total_senior }}
 									</span>
 								</div>
 							</div>
@@ -62,7 +62,7 @@
 								<div class="widget-title">
 									<span class="text-primary">In-active Centers</span>
 									<span class="widget-numbers text-danger">
-										{{ school_analytics.total_combine }}
+										{{ analytics_data.total_combine }}
 									</span>
 								</div>
 							</div>
@@ -83,56 +83,40 @@ export default {
 		VueElementLoading,
 	},
 	data: () => ({
-		school_analytics: {
-			total_primary: 250,
-			total_primary_public: 180,
-			total_primary_private: 70,
-			total_junior: 180,
-			total_junior_public: 120,
-			total_junior_private: 60,
-			total_senior: 150,
-			total_senior_public: 100,
-			total_senior_private: 50,
-			total_combine: 80,
-			total_combine_public: 50,
-			total_combine_private: 30,
-			total_school: 660,
-			total_public: 450,
-			total_private: 210
-		},
+		analytics_data: {},
 		analytics_loading: false,
 	}),
 	methods: {
-		getAnalytics(filters = null) {
-			this.analytics_loading = true;
-
-			// Simulate API call with dummy data
-			const dummyData = {
-				total_primary: 250,
-				total_primary_public: 180,
-				total_primary_private: 70,
-				total_junior: 180,
-				total_junior_public: 120,
-				total_junior_private: 60,
-				total_senior: 150,
-				total_senior_public: 100,
-				total_senior_private: 50,
-				total_combine: 80,
-				total_combine_public: 50,
-				total_combine_private: 30,
-				total_school: 660,
-				total_public: 450,
-				total_private: 210
-			};
-
-			setTimeout(() => {
-				this.school_analytics = dummyData;
-				this.analytics_loading = false;
-			}, 1000);
-		},
+		getAnalytics() {
+		this.analytics_loading = true;
+		axios
+		  .post(route('ame.center.get_analytics'), this.center_type_id)
+		  .then((res) => {
+			this.analytics_data = res.data.data || [];
+			// if (this.allCenters.length > 0) {
+			//   this.selectedCenterIndex = 0;
+			//   this.selectedCenter = this.allCenters[0];
+			// }
+		  })
+		  .catch((error) => {
+			console.error('Error fetching centers:', error);
+			this.analytics_data = [];
+		  })
+		  .finally(() => {
+			this.analytics_loading = false;
+		  });
+	  },
+	},
+	watch: {
+	  centerTypeId(newVal) {
+		this.filters.center_type_id = newVal;
+		console.log(this.center_type_id, 67898);
+		this.getAnalytics();
+	  },
 	},
 	mounted() {
 		this.getAnalytics();
+
 	},
 };
 </script>

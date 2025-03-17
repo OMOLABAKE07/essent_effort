@@ -23,7 +23,7 @@ class CreateAmeCentersTable extends Migration
             $table->foreign('ame_head_id')->references('id')->on('users')->onUpdate('cascade')->onDelete('restrict');
             $table->foreignId('center_type_id') ->references('center_type_id')->on('ame_center_types')->onDelete('restrict')->onUpdate('cascade');
 			$table->unsignedBigInteger('lga_id')->nullable();
-            $table->foreign('lga_id')->references('id')->on('state_lgas')->onDelete('set null')->onDelete('restrict');
+            $table->foreign('lga_id')->references('id')->on('state_lgas')->onDelete('restrict')->onUpdate('cascade');
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->timestamps();
 

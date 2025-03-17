@@ -510,6 +510,37 @@ class AgencyForMassEducationController extends Controller
         ], 201);
 	}
 
+	public function getAnalytics(Request $request)
+{
+	dd($request->all());
+    $request->validate([
+        'center_id' => 'nullable|integer|exists:ame_centers,center_id',
+    ]);
+
+    $center_id = $request->input('center_id');
+
+    // Query to count active and inactive centers
+    $query = AmeCenter::query();
+
+    // If center_id is provided, filter by it
+    if ($center_id) {
+        $query->where('center_id', $center_id);
+    }
+
+    // Get counts based on status
+    $analytics = [
+        'active_centers' => $query->clone()->where('status', 'active')->count(),
+        'inactive_centers' => $query->clone()->where('status', 'inactive')->count(),
+        'total_centers' => $query->clone()->count(), // Total regardless of status
+    ];
+
+    // Return the analytics as a JSON response
+    return response()->json([
+        'message' => 'Center analytics retrieved successfully',
+        'data' => $analytics,
+        'status' => true,
+    ], 200);
+}
 
 
 }
