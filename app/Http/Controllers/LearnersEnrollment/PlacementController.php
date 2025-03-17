@@ -835,12 +835,11 @@ class PlacementController extends Controller
         // dd($student->paginate(20));
         $data = [];
         // return request()->fetch_type;
-        $data = $student->get();
 
-        // if ($request->has('filters.fetch_type') && $request->input('filters.fetch_type') == 'non-paginated')
-        //     $data = $student->get();
-        // else
-        //     $data = $student->paginate(20);
+        if ($request->has('filters.fetch_type') && $request->input('filters.fetch_type') == 'non-paginated')
+            $data = $student->get();
+        else
+            $data = $student->paginate(20);
         return response()->json(['status' => true, 'data' => $data, 'admission' => $admission]);
     }
 
