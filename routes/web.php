@@ -3260,14 +3260,17 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 		Route::prefix('/center')->name('center.')->group(function () {
 			Route::get('/', [AgencyForMassEducationController::class, 'centerIndex'])->name('index');
+			Route::post('/create-centers', [AgencyForMassEducationController::class, 'createCenters'])->name('create_centers');
 			Route::get('/get-center_types', [AgencyForMassEducationController::class, 'getCenterTypes'])->name('get_center_types');
+			Route::post('/get_all-centers', [AgencyForMassEducationController::class, 'getAllCenters'])->name('get_all_centers');
+			Route::post('/edit-center/{center_id}', [AgencyForMassEducationController::class, 'editCenter'])->name('edit_center');
 			Route::get('/get-centers', [AgencyForMassEducationController::class, 'getCentersByType'])->name('get_centers_by_centerTypes');
 
 		});
 
 		    Route::get('/programme', [AgencyForMassEducationController::class, 'programme'])->name('programme');
 		    Route::get('/curriculum', [AgencyForMassEducationController::class, 'curriculum'])->name('curriculum');
-		    Route::get('/center', [AgencyForMassEducationController::class, 'center'])->name('center');
+		    // Route::get('/center', [AgencyForMassEducationController::class, 'center'])->name('center');
 		    Route::get('/profile', [AgencyForMassEducationController::class, 'profile'])->name('profile');
 
 		Route::prefix('/profile')->name('profile.')->group(function () {
