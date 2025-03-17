@@ -729,10 +729,6 @@ class PlacementController extends Controller
         $session = $admission->session_id - 1;
 
 
-        // $session_term = SessionTerm::where('session_id', $session)->where('term_id', 3)->first();
-        // if (empty($session_term)) {
-        // 	return response()->json(['message' => "No Session Term for the selected session "], 500);
-        // }
 
 
         $admission_payment = AdmissionPayment::where('admission_id',  $request->input('filters.admission_id'))->get();
@@ -744,18 +740,20 @@ class PlacementController extends Controller
         $last_admission_payment = $admission_payment[count($admission_payment) - 1];
         $first_admission_payment = $admission_payment[0];
 
-        $student = Registration::without(['class_school', 'subjects', 'session_term'])->whereHas('user', function ($with) use ($request) {
-            if ($request->has('filters.search') && !empty($request->input('filters.search'))) {
-                $with->without(['lga', 'teacher'])->where(function ($where) use ($request) {
-                    $where->where('userid', 'like', '%' . $request->input('filters.search') . '%')
-                        ->orWhere('lname', 'like', '%' . $request->input('filters.search') . '%')
-                        ->orWhere('fname', 'like', '%' . $request->input('filters.search') . '%')
-                        ->orWhere('mname', 'like', '%' . $request->input('filters.search') . '%');
-                });
-            } else {
-                $with->without(['lga', 'teacher']);
-            }
-        })
+        $student = Registration::without(['class_school', 'subjects', 'session_term'])
+            ->whereHas('user', function ($with) use ($request) {
+                if ($request->has('filters.search') && !empty($request->input('filters.search'))) {
+                    $with->without(['lga', 'teacher'])->where(function ($where) use ($request) {
+                        $where->where('userid', 'like', '%' . $request->input('filters.search') . '%')
+                            ->orWhere('lname', 'like', '%' . $request->input('filters.search') . '%')
+                            ->orWhere('fname', 'like', '%' . $request->input('filters.search') . '%')
+                            ->orWhere('mname', 'like', '%' . $request->input('filters.search') . '%');
+                    });
+                } else {
+                    $with->without(['lga', 'teacher']);
+                }
+            })
+            ->join('users', 'users.id', '=', 'registrations.user_id')
             ->join('class_schools', 'class_schools.id', 'registrations.class_school_id')
             ->join('class_descriptions', 'class_schools.class_description_id', 'class_descriptions.id')
             ->join('class_programmes', 'class_programmes.id', 'class_descriptions.class_programme_id')
@@ -782,7 +780,6 @@ class PlacementController extends Controller
             ->join('session_terms as st', 'st.id', 'registrations.session_term_id')
             ->select(
                 'registrations.*',
-                // 'classes.*',
                 'class_programmes.classes_id',
                 DB::raw("IF(new_transactions.status = 'approved', true, false) as is_paid"),
                 DB::raw("IF(t1.status = 'approved', true, false) as platform_fee_paid"),
@@ -796,10 +793,13 @@ class PlacementController extends Controller
                 'apptypes.apptype_name',
                 'subj.subject_name'
             )
-            // ->where('registrations.session_term_id', $session_term->id)
             ->where('st.session_id', $session)
             ->where('classes.id', 10)
-            ->groupBy('registrations.user_id');
+            ->groupBy('registrations.user_id')
+            ->orderBy('users.lname')
+            ->orderBy('users.mname')
+            ->orderBy('users.fname');
+
 
         if ($school_id) {
             $student->where('registrations.school_id', $school_id);
@@ -1645,6 +1645,58 @@ class PlacementController extends Controller
         }
     }
 
+    public function school_history(Request $request)
+    {
+        return Inertia::render('LearnersEnrollment/LearnersPlacement/Admin/Process/Outward/Flsc/SchoolHistory');
+    }
+
+    public function fetch_fslc_payment_history(Request $request, $school_id)
+    {
+        $history = NewTransaction::join('teachers as t', 't.user_id', 'new_transactions.user_id')
+            ->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+            ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+            ->whereIn('pn.code', ['flsc_app_fee', 'flsc_sub_reg_fee_private', 'flsc_sub_reg_fee_public'])
+            ->where(['t.school_id' => $school_id])
+            ->select(
+                'new_transactions.*',
+                'new_transactions.amount_paid as amount',
+                DB::raw('SUM(amount_paid) as calculated_amount'),
+                'expected_amount',
+                DB::raw('COUNT(paid_for) as no_of_student'),
+                'pn.name'
+            )
+            ->groupBy('new_transactions.batch_id')->get();
+
+        return $history;
+    }
+
+    public function fetch_flsc_school_payment_history_students(Request $request, $school_id, $batch_id)
+    {
+        $history = NewTransaction::join('teachers as t', 't.user_id', 'new_transactions.user_id')
+            ->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+            ->join('users', 'users.id', 'new_transactions.paid_for')
+            ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+            ->where(['t.school_id' => $school_id, 'batch_id' => $batch_id])
+            ->whereIn('pn.code', ['flsc_app_fee', 'flsc_sub_reg_fee_private', 'flsc_sub_reg_fee_public'])
+            ->select(
+                'users.fname as fname',
+                'users.lname as lname',
+                'users.mname as mname',
+                'users.image as image',
+                'users.sex as sex',
+                'users.userid as userid',
+                'new_transactions.*',
+                'new_transactions.amount_paid as amount',
+                DB::raw('SUM(amount_paid) as calculated_amount'),
+                'expected_amount',
+                DB::raw('COUNT(paid_for) as no_of_student'),
+                'pn.name'
+            )
+            ->groupBy('users.id')->get();
+        // $history = Transaction::where('transactionable_id', $user_id)->get();
+
+        return $history;
+    }
 
 
     /**

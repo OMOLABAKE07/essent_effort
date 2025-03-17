@@ -90,7 +90,7 @@
         </div>
         <div class="row">
           <VueElementLoading :active="loading" :text="loading_text" spinner="line-scale" color="var(--primary)" />
-          <div class="col-md-12">
+          <div class="col-md-12 mb-3">
             <div class="alert alert-success" v-if="school_admission.status == 'active'">
               The selected placement batch is open for Learners placement. Use
               the action button at the front of each learner to place the
@@ -99,6 +99,14 @@
             <div class="alert alert-danger" v-if="school_admission.status == 'inactive'">
               Sorry! The selected placement batch is Currently Close for
               Learners Placement
+            </div>
+            <div>
+              <inertia-link :href="'/learners_enrollment/learner_placement/admin/process/school-payment-history'"
+                class="float-right">
+                <button class="btn btn-warning">
+                  View Payment History
+                </button>
+              </inertia-link>
             </div>
           </div>
           <div class="col-md-12">

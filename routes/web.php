@@ -2543,6 +2543,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                     Route::post('/catchment_schools', [LearnersEnrollmentPlacementController::class, 'getCatchmentSchools'])->name('get_catchment_schools');
                     Route::post('/catchment_schools_stat', [LearnersEnrollmentPlacementController::class, 'getCatchmentSchoolsStat'])->name('get_catchment_schools_stat');
                     Route::post('/place_to_school', [LearnersEnrollmentPlacementController::class, 'placeLearnerToSchool'])->name('place_to_school'); //->middleware('permission:learners_enrollment.learner_placement.admin.process.place_learner_to_school');
+                    Route::get('/school-payment-history', [LearnersEnrollmentPlacementController::class, 'school_history'])->name('school_pay_history');
+                    Route::post('/history/fetch-school/{school_id}', [LearnersEnrollmentPlacementController::class, 'fetch_fslc_payment_history'])->name('fetch_fslc_payment_history');
+                    Route::post('/history/fetch-school-students/{school_id}/{batch_id}', [LearnersEnrollmentPlacementController::class, 'fetch_flsc_school_payment_history_students'])->name('fetch_flsc_school_payment_history_students');
 
 
                     Route::get('/print-flsc-certificate/{admission_id}/{school_id}/{user_id?}', [LearnersEnrollmentPlacementController::class, 'printCertificate'])->name('print_flsc_certificate');
