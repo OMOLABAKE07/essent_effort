@@ -1,0 +1,318 @@
+<template>
+	<div class="main-card card">
+		<form @submit.prevent="addCenter">
+			<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+			<div class="card-body">
+				<div class="row">
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">Centre Name</span>
+							</div>
+							<input type="text" class="form-control" v-model="newCentre.center_name"
+								placeholder="Enter centre name" />
+						</div>
+					</div>
+
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">Type</span>
+							</div>
+							<select v-model="newCentre.center_type" class="form-control">
+								<option value="" disabled>Select Type</option>
+								<option value="public">Public</option>
+								<option value="private">Private</option>
+							</select>
+						</div>
+					</div>
+
+					<div class="col-md-12">
+						<h5>Center Logo</h5>
+						<div class="mb-3">
+							<img v-if="newCentre.center_logo" :src="newCentre.center_logo"
+								style="max-width: 100%; max-height: 170px" />
+						</div>
+						<UploadPassport :formTitle="formTitle" :imgType="imgType" @imgData="getImgData" />
+					</div>
+
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">Managed By</span>
+							</div>
+							<select v-model="newCentre.managed_by" class="form-control">
+								<option value="" disabled>Select Type</option>
+								<option value="ngo">NGO</option>
+								<option value="private_organization">Private</option>
+								<option value="government">Government</option>
+							</select>
+						</div>
+					</div>
+
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text" v-if="lgaLoading">
+									<i class="fa fa-spinner fa-pulse fa-1x"></i>
+								</span>
+								<span class="input-group-text" v-else>L.G.A Of Origin</span>
+							</div>
+							<select class="form-control custom-select" v-model="newCentre.lga_id" required>
+								<option value="">-- choose --</option>
+								<option v-for="lga in lgas" :key="lga.id" :value="lga.id">
+									{{ lga.lganame }}
+								</option>
+							</select>
+						</div>
+					</div>
+
+					<div class="col-md-12 mb-3">
+						<h6>Centre Head Details</h6>
+					</div>
+
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">First Name</span>
+							</div>
+							<input type="text" class="form-control" v-model="newCentre.head_fname"
+								placeholder="Enter first name" />
+						</div>
+					</div>
+
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">Middle Name</span>
+							</div>
+							<input type="text" class="form-control" v-model="newCentre.head_mname"
+								placeholder="Enter middle name" />
+						</div>
+					</div>
+
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">Last Name</span>
+							</div>
+							<input type="text" class="form-control" v-model="newCentre.head_lname"
+								placeholder="Enter last name" />
+						</div>
+					</div>
+
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">Email</span>
+							</div>
+							<input type="email" class="form-control" v-model="newCentre.head_email"
+								placeholder="Enter email" />
+						</div>
+					</div>
+
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">Phone Number</span>
+							</div>
+							<input type="tel" class="form-control" v-model="newCentre.head_phone"
+								placeholder="Enter phone number" />
+						</div>
+					</div>
+
+					<div class="col-md-12">
+						<div class="mb-3">
+							<img v-if="newCentre.head_image" :src="newCentre.head_image"
+								style="max-width: 100%; max-height: 170px" />
+						</div>
+						<UploadPassport :formTitle="formTitle2" :imgType="imgType2" @imgData="getImgData2" />
+					</div>
+
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">Sex</span>
+							</div>
+							<select v-model="newCentre.sex" class="form-control">
+								<option value="" disabled>Select Sex</option>
+								<option value="Male">Male</option>
+								<option value="Female">Female</option>
+							</select>
+						</div>
+					</div>
+
+					<div class="d-block text-right card-footer col-md-12">
+						<button type="submit" class="btn btn-success">Add</button>
+					</div>
+				</div>
+			</div>
+		</form>
+	</div>
+</template>
+
+<script>
+import toastr from 'toastr';
+import VuePerfectScrollbar from 'vue-perfect-scrollbar';
+import VueElementLoading from 'vue-element-loading';
+import UploadPassport from './UploadPassport.vue';
+
+export default {
+	name: 'AddCentre',
+	components: {
+		VuePerfectScrollbar,
+		VueElementLoading,
+		UploadPassport,
+	},
+	props: {
+		my_modal: {
+			type: Object,
+			required: true,
+		},
+		centerTypeId: {
+			type: [String, Number],
+			required: true,
+		},
+	},
+	data() {
+		return {
+			loading: false,
+			lgas: [],
+			lgaLoading: false,
+			newCentre: {
+				center_name: '',
+				center_type: '',
+				center_logo: '',
+				lga_id: '',
+				managed_by: '',
+				center_type_id: this.centerTypeId, // Initialize with prop
+				head_fname: '',
+				head_mname: '',
+				head_lname: '',
+				head_email: '',
+				head_phone: '',
+				sex: '',
+				head_image: '',
+			},
+			formTitle: 'Logo',
+			formTitle2: 'Head Image',
+			imgType: 'image/x-png,image/gif,image/jpeg',
+			imgType2: 'image/x-png,image/gif,image/jpeg',
+		};
+	},
+	methods: {
+		getImgData(data) {
+			this.newCentre.center_logo = data;
+		},
+		getImgData2(data) {
+			this.newCentre.head_image = data;
+		},
+		getLgas() {
+			this.lgaLoading = true;
+			axios
+				.get('/api/moest/lgas')
+				.then((res) => {
+					this.lgas = res.data;
+				})
+				.catch((err) => {
+					console.error('Error fetching LGAs:', err);
+				})
+				.finally(() => {
+					this.lgaLoading = false;
+				});
+		},
+		addCenter() {
+			this.loading = true;
+			const formData = new FormData();
+			formData.append('center_name', this.newCentre.center_name);
+			formData.append('center_type', this.newCentre.center_type);
+			formData.append('managed_by', this.newCentre.managed_by);
+			formData.append('center_logo', this.newCentre.center_logo);
+			formData.append('lga_id', this.newCentre.lga_id);
+			formData.append('center_type_id', this.centerTypeId); // Use prop value
+			formData.append('head_fname', this.newCentre.head_fname);
+			formData.append('head_mname', this.newCentre.head_mname);
+			formData.append('head_lname', this.newCentre.head_lname);
+			formData.append('head_email', this.newCentre.head_email);
+			formData.append('head_phone', this.newCentre.head_phone);
+			formData.append('head_image', this.newCentre.head_image);
+			formData.append('sex', this.newCentre.sex);
+
+			axios
+				.post(route('ame.center.create_centers'), formData)
+				.then((res) => {
+					if (res.status) {
+						toastr.success('Centre added successfully', 'Success');
+						this.my_modal.hide('add-new-centre');
+						this.$emit('new_centre_created');
+					}
+				})
+				.catch((error) => {
+					toastr.error('An error occurred while adding the centre', 'Error');
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+	},
+	mounted() {
+		this.getLgas();
+	},
+};
+</script>
+
+<style scoped>
+/* Styles remain unchanged */
+.btn-success {
+	background-color: #28a745 !important;
+	border-color: #28a745 !important;
+}
+
+.input-group-text {
+	background-color: #e9ecef;
+	border: 1px solid #ced4da;
+}
+
+.form-control {
+	border: 1px solid #ced4da;
+}
+
+h6 {
+	font-weight: bold;
+	margin-bottom: 10px;
+}
+
+.text-muted {
+	font-size: 0.875rem;
+}
+
+.file-input-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	border: 0;
+}
+
+.file-name-display {
+	background-color: #fff;
+	color: #495057;
+	border: 1px solid #ced4da;
+	border-left: none;
+	display: flex;
+	align-items: center;
+	padding: 0.375rem 0.75rem;
+	font-size: 1rem;
+	line-height: 1.5;
+	flex: 1 1 auto;
+	cursor: pointer;
+	transition: background-color 0.3s;
+}
+
+.file-name-display:hover {
+	background-color: #f8f9fa;
+}
+</style>
