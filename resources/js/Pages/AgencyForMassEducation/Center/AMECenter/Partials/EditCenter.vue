@@ -3,6 +3,9 @@
 	  <form @submit.prevent="editCenter">
 		<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 		<div class="card-body">
+			<div class="alert alert-info shadow-sm" v-if="error_mssg">
+				<h4>{{ error_mssg }}</h4>
+			</div>
 		  <div class="row">
 			<div class="col-md-12 mb-3">
 			  <div class="input-group">
@@ -16,6 +19,9 @@
 				  placeholder="Enter centre name"
 				/>
 			  </div>
+			  <small class="text-danger" v-if="errors?.center_name && errors?.center_name?.length > 0">{{
+					errors?.center_name[0] }}
+				</small>
 			</div>
 
 			<div class="col-md-12 mb-3">
@@ -29,6 +35,9 @@
 				  <option value="private">Private</option>
 				</select>
 			  </div>
+			  <small class="text-danger" v-if="errors?.center_type && errors?.center_type?.length > 0">{{
+					errors?.center_type[0] }}
+				</small>
 			</div>
 
 			<div class="col-md-12 mb-3">
@@ -68,6 +77,9 @@
 				  <option value="government">Government</option>
 				</select>
 			  </div>
+			  <small class="text-danger" v-if="errors?.managed_by && errors?.managed_by?.length > 0">{{
+					errors?.managed_by[0] }}
+				</small>
 			</div>
 
 			<div class="col-md-12 mb-3">
@@ -85,6 +97,9 @@
 				  </option>
 				</select>
 			  </div>
+			  <small class="text-danger" v-if="errors?.lga_id && errors?.lga_id?.length > 0">{{
+					errors?.lga_id[0] }}
+				</small>
 			</div>
 
 			<div class="col-md-12 mb-3">
@@ -103,6 +118,9 @@
 				  placeholder="Enter first name"
 				/>
 			  </div>
+			  <small class="text-danger" v-if="errors?.head_fname && errors?.head_fname?.length > 0">{{
+					errors?.head_fname[0] }}
+				</small>
 			</div>
 
 			<div class="col-md-12 mb-3">
@@ -131,6 +149,9 @@
 				  placeholder="Enter last name"
 				/>
 			  </div>
+			  <small class="text-danger" v-if="errors?.head_lname && errors?.head_lname?.length > 0">{{
+					errors?.head_lname[0] }}
+				</small>
 			</div>
 
 			<div class="col-md-12 mb-3">
@@ -145,6 +166,9 @@
 				  placeholder="Enter email"
 				/>
 			  </div>
+			  <small class="text-danger" v-if="errors?.head_email && errors?.head_email?.length > 0">{{
+					errors?.head_email[0] }}
+				</small>
 			</div>
 
 			<div class="col-md-12 mb-3">
@@ -156,9 +180,13 @@
 				  type="tel"
 				  class="form-control"
 				  v-model="form.head_phone"
+				  v-mask="'###########'"
 				  placeholder="Enter phone number"
 				/>
 			  </div>
+			  <small class="text-danger" v-if="errors?.head_phone && errors?.head_phone?.length > 0">{{
+					errors?.head_phone[0] }}
+				</small>
 			</div>
 
 			<div class="col-md-12">
@@ -183,6 +211,9 @@
 				  <option value="Female">Female</option>
 				</select>
 			  </div>
+			  <small class="text-danger" v-if="errors?.sex && errors?.sex?.length > 0">{{
+					errors?.sex[0] }}
+				</small>
 			</div>
 
 			<div class="d-block text-right card-footer col-md-12">
@@ -199,6 +230,8 @@
   import VuePerfectScrollbar from 'vue-perfect-scrollbar';
   import VueElementLoading from 'vue-element-loading';
   import UploadPassport from './UploadPassport.vue';
+  import VueMask from "v-mask";
+
 
   export default {
 	name: 'EditCentre',
@@ -206,6 +239,7 @@
 	  VuePerfectScrollbar,
 	  VueElementLoading,
 	  UploadPassport,
+	  VueMask,
 	},
 	props: {
 	  my_modal: {
@@ -225,6 +259,8 @@
 	  return {
 		loading: false,
 		lgas: [],
+		errors:{},
+		error_mssg: "",
 		lgaLoading: false,
 		form: {
 		  center_name: '',
@@ -296,12 +332,15 @@
 			if (res.status) {
 			  toastr.success('Centre updated successfully', 'Success');
 			  this.my_modal.hide('edit-centre');
-			  eventBus.$emit('centre_updated', res.data);
+			  eventBus.$emit('centre_updated');
 			}
 		  })
 		  .catch((error) => {
-			toastr.error('An error occurred while updating the centre', 'Error');
-			console.error('Update error:', error.response?.data || error);
+			if (err.response.status >= 500) {
+				this.$swal("Error", err.response.data.message, "error");
+			} else {
+				this.errors = err.response.data.errors;
+			}
 		  })
 		  .finally(() => {
 			this.loading = false;
