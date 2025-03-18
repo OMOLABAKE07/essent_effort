@@ -1108,8 +1108,8 @@ public function centerWithStudents()
     $centerTypes = AmeCenterType::withCount('centers')
         ->with(['centers' => function ($query) {
             $query->leftJoin('ame_students', 'ame_students.center_id', '=', 'ame_centers.center_id')
-                ->selectRaw('ame_centers.center_id, ame_centers.center_type_id, count(ame_students.id) as total_students')
-                ->groupBy('ame_centers.center_id');
+                ->selectRaw('ame_centers.center_id, ame_centers.center_type_id, ame_centers.center_name, count(ame_students.id) as total_students')
+                ->groupBy('ame_centers.center_id', 'ame_centers.center_name', 'ame_centers.center_type_id');
         }])
         ->get();
 
@@ -1119,6 +1119,7 @@ public function centerWithStudents()
 
     return response()->json($centerTypes);
 }
+
 
 public function curriculumAnalytics(Request $request)
 	{
