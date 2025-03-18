@@ -101,14 +101,13 @@
 							</div>
 						</div>
 						<div
-							class="col-3 mt-5 "
+							class="col- mt-5 "
 						>
 							<div class="signature-line mx-auto"></div>
 							<div class="elegant-script">
 								Signature of Director
 							</div>
 						</div>
-						<div class="col-1"></div>
 					</div>
 				</div>
 			</div>
@@ -130,8 +129,7 @@ export default {
 			students_data: {},
 			admission: null,
 			errorMessage: null,
-			printedIds: []
-		}
+		};
 	},
 	methods: {
 		getAllStudents() {
@@ -156,9 +154,6 @@ export default {
 						this.errorMessage = null;
 						this.students_data = res.data.data;
 						this.admission = res.data.admission;
-
-						this.printedIds = res.data.data.map(item => item.user_id);
-						this.setStudentsCertificateToPrinted(this.printedIds)
 					}
 				})
 				.catch((err) => {
@@ -170,13 +165,6 @@ export default {
 					this.loading_text = "";
 				});
 		},
-
-		setStudentsCertificateToPrinted(printedCertificates)
-		{
-			axios.post(this.route("learners_enrollment.learner_placement.admin.process.print"), printedCertificates)
-				.then(res => {})
-				.catch((error) => console.log(error))
-		}
 	},
 	mounted() {
 		this.getAllStudents();
@@ -184,12 +172,13 @@ export default {
 };
 </script>
 <style scoped>
-body {
+/* body {
 	font-family: "Times New Roman", Times, serif;
 	background-color: #f9f9f9;
 	color: #333;
-	/* height: 1400px; */
-}
+	height: 1400px;
+} */
+
 
 .cert-header {
 	display: flex;
@@ -198,14 +187,12 @@ body {
 }
 
 .certificate-container {
-	/* max-width: 800px; */
-	margin: 30px auto;
-	background-color: #fff;
-	padding: 20px;
-	/* border: 2px solid #ddd; */
-	/* box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); */
+	background-image: url("../../../../../../../../../public/assets/web_assets/img/OGUNSTATEGOVERNMENT.png") !important;
+	height: 100%;
+	background-repeat: repeat;
+	/* margin: 30px auto; */
+	padding: 40px;
 	position: relative;
-	/* height: 1050px; */
 }
 
 .certificate-header {
@@ -340,7 +327,7 @@ body {
 	width: 120px;
 	border-top: 1px solid black;
 	margin-bottom: 5px;
-	margin: auto ;
+	/* margin: auto ; */
 }
 
 .qr-code {
@@ -387,4 +374,17 @@ body {
 		width: 85%;
 	}
 }
+
+@media print {
+    body {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .certificate-container img{
+        margin: 0px !important;
+        padding: 0 !important;
+        page-break-before: always; 
+    }
+}
+
 </style>
