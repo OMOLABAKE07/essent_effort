@@ -4,20 +4,21 @@ namespace App\Http\Controllers\Ame;
 
 use App\Http\Controllers\Controller;
 use App\Models\AgencyForMassEducation\AmeCenter;
+// use App\Models\AgencyForMassEducation\AmeCenter;
 use App\Models\AgencyForMassEducation\AmeCenterType;
 use App\Models\AgencyForMassEducation\AmeProgramme;
 use App\Models\AgencyForMassEducation\AmeProgrammeSubject;
 use App\Models\AgencyForMassEducation\AmeSubjectBank;
+use App\Models\AmeFacilitator;
 use App\Models\StateLga;
 use App\Models\User;
-use App\Models\AmeFacilitator;
+// use App\Models\AmeFacilitator;
 use App\Models\AmeStudent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 class AgencyForMassEducationController extends Controller
 {
@@ -401,16 +402,16 @@ class AgencyForMassEducationController extends Controller
 		// Start a database transaction
 			DB::transaction(function () use ($request, $data) {
 
-				$existingUser = User::where('email', $data['head_email'])->first();
-				if ($existingUser) {
+			$existingUser = User::where('email', $data['head_email'])->first();
+			if ($existingUser) {
 					$existingCenter = AmeCenter::where('ame_head_id', $existingUser->id)->first();
 					if ($existingCenter) {
-						throw ValidationException::withMessages([
-							'head_email' => ['A center already exists for this head email: ' . $data['head_email']],
-						]);
+						return response()->json(['head_email' => ['A center already exists for this head email: ' . $data['head_email']]], 422);
 					}
-				}
-				$path = 'avatars/center/';
+
+
+			}
+			$path = 'avatars/center/';
 
 				// Create the user (center head)
 				$user = User::create([
@@ -423,7 +424,8 @@ class AgencyForMassEducationController extends Controller
 					'user_type_id' => 15,
 					'password' => bcrypt('default_password'),
 				]);
-				$user->image = ($data['head_image'] == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($data['head_image'], $path, $user->id);
+				$user->image = ($data['head_image'] == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($data['head_image'] , $path, $user->id);
+				$user->assignRole('ame_center_admin');
 				$user->save();
 
 				// Create the center
@@ -482,6 +484,7 @@ class AgencyForMassEducationController extends Controller
 			'center_type' => 'required|in:public,private',
 			'managed_by' => 'required|in:ngo,private_organization,government',
 			'center_logo' => 'nullable|string',
+			'status' => 'required|in:active,inactive',
 			'lga_id' => 'nullable|integer|exists:state_lgas,id',
 			'center_type_id' => 'required|integer|exists:ame_center_types,center_type_id',
 			'head_fname' => 'required|string|max:255',
@@ -502,12 +505,13 @@ class AgencyForMassEducationController extends Controller
 				], 404); // Not Found error
 			}
 
-			// $center->center_id = $request->center_id;
-			$center->center_name = $request->center_name;
-			$center->center_type = $request->center_type;
-			$center->managed_by = $request->managed_by;
-			$center->lga_id = $request->lga_id;
-			$center->center_type_id = $request->center_type_id;
+		// $center->center_id = $request->center_id;
+		$center->center_name = $request->center_name;
+		$center->center_type = $request->center_type;
+		$center->status = $request->status;
+		$center->managed_by = $request->managed_by;
+		$center->lga_id = $request->lga_id;
+		$center->center_type_id = $request->center_type_id;
 
 			if ($request->has('center_logo') && $request->center_logo !== "undefined") {
 				$path = 'avatars/center/';
@@ -602,6 +606,24 @@ class AgencyForMassEducationController extends Controller
 			'status' => true,
 		], 200);
 	}
+	public function getCenterDistribution()
+	{
+		$query = DB::table('state_lgas')
+			->select(
+				'state_lgas.lganame as lga_name',
+				'ame_center_types.name as center_type_name',
+				DB::raw('COUNT(ame_centers.center_id) as center_count')
+			)
+			->leftJoin('ame_centers', 'state_lgas.id', '=', 'ame_centers.lga_id')
+			->leftJoin('ame_center_types', 'ame_centers.center_type_id', '=', 'ame_center_types.center_type_id')
+			->where('state_lgas.state_id', 27)
+			->groupBy('state_lgas.lganame', 'ame_center_types.name')
+			->orderBy('state_lgas.lganame')
+			->orderBy('ame_center_types.name')
+			->get();
+
+		return response()->json($query);
+	}
 
 	public function getCentersByType(Request $request)
 	{
@@ -652,11 +674,12 @@ class AgencyForMassEducationController extends Controller
 				'password' => bcrypt('password'),
 			]);
 
-			$user->image = ($request->image == "undefined")
-				? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
-				: uploadAvater($request->image, $path, $user->id);
+        $user->image = ($request->image == "undefined")
+            ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
+            : uploadAvater($request->image, $path, $user->id);
 
-			$user->save();
+		$user->assignRole('ame_center_facilitator');
+        $user->save();
 
 			AmeFacilitator::create([
 				'user_id' => $user->id,
@@ -796,7 +819,8 @@ class AgencyForMassEducationController extends Controller
 				? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
 				: uploadAvater($request->image, $path, $user->id);
 
-			$user->save();
+		$user->assignRole('ame_center_student');
+        $user->save();
 
 			AmeStudent::create([
 				'user_id' => $user->id,
@@ -905,10 +929,8 @@ class AgencyForMassEducationController extends Controller
 		try {
 			DB::beginTransaction();
 
-			// Fetch the user
 			$user = User::findOrFail($userData['id']);
 
-			// Update user details
 			$user->update([
 				'fname' => $userData['fname'],
 				'mname' => $userData['mname'],
@@ -933,9 +955,8 @@ class AgencyForMassEducationController extends Controller
 			$user->save();
 
 
-			// Update student's record in ame_students table
 			AmeStudent::updateOrCreate(
-				['user_id' => $user->id], // Search condition
+				['user_id' => $user->id],
 				[
 					'center_id' => $request->studentData['ame_center']['center_id'],
 					'ame_programme_id' => $request->studentData['ame_programme']['ame_programme_id'],
@@ -988,6 +1009,158 @@ class AgencyForMassEducationController extends Controller
 		$facilitator->status = $request->status;
 		$facilitator->save();
 
-		return response()->json(['message' => 'Facilitator status updated successfully']);
+    return response()->json(['message' => 'Facilitator status updated successfully']);
+}
+
+public function getFacilitatorAnalytics()
+{
+    $centers = AmeCenter::with('centerType')->get();
+
+    $facilitators = AmeFacilitator::with(['ame_center.centerType', 'user'])
+        ->get()
+        ->groupBy('ame_center.center_type_id');
+
+    $analytics = $centers->groupBy('center_type_id')->map(function ($centers, $centerTypeId) use ($facilitators) {
+        $firstCenter = $centers->first();
+        $facilitatorGroup = $facilitators->get($centerTypeId, collect());
+
+        return [
+            'center_type_id' => $centerTypeId,
+            'center_type_name' => $firstCenter?->centerType?->name ?? 'Unknown',
+            'total_facilitators' => $facilitatorGroup->where('status', 'active')->count(),
+            'total_male' => $facilitatorGroup->where('status', 'active')->where('user.sex', 'male')->count(),
+            'total_female' => $facilitatorGroup->where('status', 'active')->where('user.sex', 'female')->count(),
+        ];
+    })->values();
+
+    return response()->json(['data' => $analytics]);
+}
+
+
+
+public function getStudentAnalytics()
+{
+    $students = AmeStudent::with(['ame_center', 'user'])->where('status', 'active')->get();
+
+    $groupedStudents = $students->groupBy(fn($student) => $student->ame_center?->center_type_id ?? 'unknown');
+
+    $centerTypes = AmeCenterType::pluck('name', 'center_type_id');
+
+    $analytics = $centerTypes->map(function ($centerTypeName, $centerTypeId) use ($groupedStudents) {
+        $studentGroup = $groupedStudents->get($centerTypeId, collect());
+
+        return [
+            'center_type_id' => $centerTypeId,
+            'center_type_name' => $centerTypeName,
+            'total_students' => $studentGroup->count(),
+            'total_male' => $studentGroup->filter(fn($s) => $s->user?->sex === 'male')->count(),
+            'total_female' => $studentGroup->filter(fn($s) => $s->user?->sex === 'female')->count(),
+        ];
+    })->values();
+
+    return response()->json(['data' => $analytics]);
+}
+
+public function getFacilitatorByLga(Request $request)
+{
+    $query = DB::table('state_lgas')
+        ->select(
+            'state_lgas.lganame as lga_name',
+            'ame_center_types.name as center_type_name',
+            DB::raw("SUM(CASE WHEN users.sex = 'male' THEN 1 ELSE 0 END) as male_count"),
+            DB::raw("SUM(CASE WHEN users.sex = 'female' THEN 1 ELSE 0 END) as female_count"),
+            DB::raw('COUNT(ame_facilitators.id) as total_facilitators')
+        )
+        ->leftJoin('ame_centers', 'state_lgas.id', '=', 'ame_centers.lga_id')
+        ->leftJoin('ame_facilitators', 'ame_centers.center_id', '=', 'ame_facilitators.center_id')
+        ->leftJoin('users', 'ame_facilitators.user_id', '=', 'users.id')
+        ->leftJoin('ame_center_types', 'ame_centers.center_type_id', '=', 'ame_center_types.center_type_id')
+        ->where('state_lgas.state_id', 27)
+        ->when($request->has('center_type_id'), function ($query) use ($request) {
+            $query->where('ame_centers.center_type_id', $request->center_type_id);
+        })
+        ->groupBy('state_lgas.lganame', 'ame_center_types.name')
+        ->orderBy('state_lgas.lganame')
+        ->orderBy('ame_center_types.name')
+        ->get();
+
+    return response()->json($query);
+}
+
+public function getStudentByLga(Request $request)
+{
+    $query = DB::table('state_lgas')
+        ->select(
+            'state_lgas.lganame as lga_name',
+            'ame_center_types.name as center_type_name',
+            DB::raw("SUM(CASE WHEN users.sex = 'male' THEN 1 ELSE 0 END) as male_count"),
+            DB::raw("SUM(CASE WHEN users.sex = 'female' THEN 1 ELSE 0 END) as female_count"),
+            DB::raw('COUNT(ame_students.id) as total_students')
+        )
+        ->leftJoin('ame_centers', 'state_lgas.id', '=', 'ame_centers.lga_id')
+        ->leftJoin('ame_students', 'ame_centers.center_id', '=', 'ame_students.center_id')
+        ->leftJoin('users', 'ame_students.user_id', '=', 'users.id')
+        ->leftJoin('ame_center_types', 'ame_centers.center_type_id', '=', 'ame_center_types.center_type_id')
+        ->where('state_lgas.state_id', 27)
+        ->when($request->has('center_type_id'), function ($query) use ($request) {
+            $query->where('ame_centers.center_type_id', $request->center_type_id);
+        })
+        ->groupBy('state_lgas.lganame', 'ame_center_types.name')
+        ->orderBy('state_lgas.lganame')
+        ->orderBy('ame_center_types.name')
+        ->get();
+
+    return response()->json($query);
+}
+
+
+public function centerWithStudents()
+{
+    $centerTypes = AmeCenterType::withCount('centers')
+        ->with(['centers' => function ($query) {
+            $query->leftJoin('ame_students', 'ame_students.center_id', '=', 'ame_centers.center_id')
+                ->selectRaw('ame_centers.center_id, ame_centers.center_type_id, count(ame_students.id) as total_students')
+                ->groupBy('ame_centers.center_id');
+        }])
+        ->get();
+
+    $centerTypes->each(function ($centerType) {
+        $centerType->total_students = $centerType->centers->sum('total_students');
+    });
+
+    return response()->json($centerTypes);
+}
+
+public function curriculumAnalytics(Request $request)
+	{
+		$centerId = $request->query('center_id');
+		if (!$centerId) {
+			return response()->json(['message' => 'Center ID is required'], 400);
+		}
+
+		try {
+			$totalProgrammes = AmeProgramme::count();
+			$activeSubjects = AmeSubjectBank::where('center_id', $centerId)
+				->where('status', 'Active')
+				->count();
+			$inactiveSubjects = AmeSubjectBank::where('center_id', $centerId)
+				->where('status', 'Inactive')
+				->count();
+
+			return response()->json([
+				'data' => [
+					'total_programmes' => $totalProgrammes,
+					'active_subjects' => $activeSubjects,
+					'inactive_subjects' => $inactiveSubjects,
+				],
+				'message' => 'Analytics retrieved successfully',
+			]);
+		} catch (\Exception $e) {
+			return response()->json([
+				'message' => 'Failed to retrieve analytics',
+				'error' => $e->getMessage(),
+			], 500);
+		}
+
 	}
 }

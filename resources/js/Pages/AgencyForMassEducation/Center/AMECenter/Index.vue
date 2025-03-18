@@ -65,24 +65,27 @@
 					<td class="text-muted">{{ index + 1 }}</td>
 					<td>
 					  <div class="d-flex align-items-center">
-					<div >
-						<img
+						<div>
+							<img
 							:src="centre?.center_logo"
 							alt="Centre Image"
 							style="width: 60px; height: 40px;"
-						/>
-					</div>
-						<span>{{ centre?.center_name }}</span>
+							/>
+						</div>
+						<div>
+							<span>{{ centre?.center_name }}</span>
+
+						</div>
 					  </div>
 					</td>
 					<td>{{ centre?.lga?.lganame }}</td>
 					<td>
 					  <div class="d-flex align-items-center">
-						<div >
+						<div>
 							<img
-								:src="centre?.user?.image"
-								alt="Head Image"
-								style="width: 60px; height: 40px; border-radius: 50%;"
+							  :src="centre?.user?.image"
+							  alt="Head Image"
+							  style="width: 60px; height: 40px; border-radius: 50%;"
 							/>
 						</div>
 						<div>
@@ -131,7 +134,7 @@
 	  </div>
 
 	  <b-modal id="add-new-centre" hide-footer :title="`Add New ${centerTypeName} Centre`">
-		<AddCentre :my_modal="$bvModal" :center-type-id="centerTypeId" @new_centre_created="getCenters" />
+		<AddCentre :my_modal="$bvModal" :center-type-id="centerTypeId" />
 	  </b-modal>
 
 	  <b-modal id="edit-centre" hide-footer :title="`Edit ${centerTypeName} Centre`">
@@ -140,7 +143,6 @@
 		  :my_modal="$bvModal"
 		  :centre-data="currentCentre"
 		  :center-type-id="centerTypeId"
-		  @centre_updated="getCenters"
 		/>
 	  </b-modal>
 	</div>
@@ -238,6 +240,7 @@
 		  .post(route('ame.center.get_all_centers'), payload)
 		  .then((res) => {
 			this.allCenters = res.data.data || [];
+			eventBus.emit('center_type_id', this.allCenters.center_type_id)
 		  })
 		  .catch((error) => {
 			console.error('Error fetching centers:', error);
@@ -257,6 +260,16 @@
 		this.filters.center_type_id = newVal;
 		this.getCenters();
 	  },
+	},
+	created() {
+		eventBus.$on("centre_updated", (data) => {
+			this.getCenters
+		});
+
+		eventBus.$on("new_centre_created", (data) => {
+			this.getCenters
+		});
+
 	},
 	mounted() {
 	  this.getCenters();

@@ -137,8 +137,8 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">Phone Number</span>
 							</div>
-							<input type="tel" class="form-control" v-model="newCentre.head_phone" v-mask="'###########'"
-								placeholder="Enter phone number" />
+							<input type="tel" class="form-control" v-model="newCentre.head_phone"
+							v-mask="'###########'"	placeholder="Enter phone number" />
 						</div>
 						<small class="text-danger" v-if="errors.user.head_phone && errors.user.head_phone.length > 0">{{
 							errors.user.head_phone[0] }}
@@ -276,7 +276,7 @@ export default {
 					if (res.status) {
 						toastr.success('Centre added successfully', 'Success');
 						this.my_modal.hide('add-new-centre');
-						this.$emit('new_centre_created');
+						eventBus.$emit('new_centre_created');
 					}
 				})
 				.catch((err) => {

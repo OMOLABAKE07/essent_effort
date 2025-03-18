@@ -65,7 +65,7 @@
 									<th width="10%">Action</th>
 								</tr>
 							</thead>
-							<tbody>
+							<tbody v-if="filteredStudents.length > 0">
 								<tr v-for="(student, index) in filteredStudents" :key="student.id">
 									<td class="text-muted">{{ index + 1 }}</td>
 									<td>
@@ -127,6 +127,15 @@
 													</div>
 												</div>
 											</b-dropdown>
+										</div>
+									</td>
+								</tr>
+							</tbody>
+							<tbody v-else>
+								<tr>
+									<td colspan="6">
+										<div class="alert alert-info text-center">
+											No Record Found
 										</div>
 									</td>
 								</tr>
@@ -281,6 +290,8 @@ toggleStudentStatus(student) {
     .then(() => {
         student.status = newStatus.charAt(0).toUpperCase() + newStatus.slice(1);
         toastr.success(`Student ${newStatus === 'active' ? 'activated' : 'deactivated'} successfully`);
+        eventBus.$emit('stu-status-changed');
+
         this.filterStudents();
     })
     .catch((error) => {
@@ -334,9 +345,16 @@ toggleStudentStatus(student) {
     },
 
 },
+created() {
+    eventBus.$on("student", (data) => {
+      this.fetchStudents();
+    });
+  },
 	mounted() {
+		this.filteredStudents = [...this.students];
 		this.getLgas();
 		this.getCentersByType();
+		this.fetchStudents();
 	}
 };
 </script>

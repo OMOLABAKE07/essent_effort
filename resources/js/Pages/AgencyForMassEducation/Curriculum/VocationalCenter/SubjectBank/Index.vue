@@ -2,14 +2,11 @@
 	<div class="card">
 		<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 		<div class="card-header mt-2">
-			<div class="card-header-title font-size-lg text-capitalize font-weight-normal">
-				Subject Bank
-			</div>
+			<div class="card-header-title font-size-lg text-capitalize font-weight-normal">Subject Bank</div>
 			<div class="btn-actions-pane-right text-capitalize actions-icon-btn float-right py-3">
-				<button class="btn btn-success" @click="$bvModal.show('add-subject')"
+				<button class="btn btn-success" @click="$bvModal.show('add-subject-bank')"
 					style="background-color: #28a745 !important; border-color: #28a745 !important;">
-					<i class="pe-7s-plus mr-2"></i>
-					Add Subject to Bank
+					<i class="pe-7s-plus mr-2"></i> Add Subject to Bank
 				</button>
 			</div>
 		</div>
@@ -27,15 +24,13 @@
 								</tr>
 							</thead>
 							<tbody>
-								<tr v-for="(subj, index) in subjects" :key="subj.id">
+								<tr v-for="(subj, index) in subjects" :key="subj.subject_id">
 									<td class="text-muted">{{ index + 1 }}</td>
 									<td>{{ subj.subject_name }}</td>
 									<td>
-										<div :class="{
-											'badge badge-success': subj.subject_status?.toLowerCase() === 'active',
-											'badge badge-danger': subj.subject_status?.toLowerCase() === 'inactive'
-										}">
-											{{ subj.subject_status }}
+										<div
+											:class="{ 'badge badge-success': subj.status === 'Active', 'badge badge-danger': subj.status === 'Inactive' }">
+											{{ subj.status }}
 										</div>
 									</td>
 									<td>
@@ -45,8 +40,7 @@
 												<div>
 													<button type="button" tabindex="0" class="dropdown-item"
 														@click="editCurrent(subj); $bvModal.show('edit-subject')">
-														<i class="dropdown-icon lnr-inbox"></i>
-														<span>Edit subject</span>
+														<i class="dropdown-icon lnr-inbox"></i><span>Edit subject</span>
 													</button>
 												</div>
 											</b-dropdown>
@@ -59,16 +53,12 @@
 				</div>
 			</div>
 		</div>
-
-		<b-modal id="add-subject" hide-footer title="Add Subject to BANK">
-			<Addsubject :my_modal="$bvModal" @subject_created="handlesubjectCreated" />
+		<b-modal id="add-subject-bank" hide-footer title="Add Subject to Bank">
+			<add-subject :my_modal="$bvModal" :center-id="centerId" @ssubject_bank_created="fetchSubjects" />
 		</b-modal>
-
 		<b-modal id="edit-subject" hide-footer title="Edit Subject">
-			<Edit v-if="current" :my_modal="$bvModal" :sessionData="current" @edit-subject="handlesubjectUpdate" />
-		</b-modal>
-		<b-modal id="delete-subject" hide-footer title="Delete Subject">
-			<Delete :my_modal="$bvModal" />
+			<edit v-if="current" :my_modal="$bvModal" :subject-data="current" :center-id="centerId"
+				@edit-subject="handleSubjectUpdate" />
 		</b-modal>
 	</div>
 </template>
@@ -77,11 +67,9 @@
 import toastr from "toastr";
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
 import VueElementLoading from "vue-element-loading";
-import Edit from './Partials/Edit.vue';
-import Addsubject from './Partials/AddSubject.vue';
+import Edit from '../SubjectBank/Partials/Edit.vue';
+import AddSubject from '../SubjectBank/Partials/AddSubject.vue';
 import { library } from "@fortawesome/fontawesome-svg-core";
-import draggable from "vuedraggable";
-
 import {
 	faCalendarAlt,
 	faAngleDown,
@@ -115,102 +103,65 @@ export default {
 		VueElementLoading,
 		"font-awesome-icon": FontAwesomeIcon,
 		Edit,
-		Addsubject,
-		draggable
+		AddSubject,
 	},
-
+	props: {
+		centerId: {
+			type: Number,
+			required: true,
+		},
+	},
 	data() {
 		return {
-			filters: {
-				selectedProgramme: ''
-			},
 			loading: false,
-			subjects: [
-				{
-					id: 1,
-					subject_name: "Mathematics",
-					subject_status: "Active",
-					subject_order: 1,
-					terms: [
-						{ term_name: "First Term", status: "Active" },
-						{ term_name: "Second Term", status: "Active" },
-						{ term_name: "Third Term", status: "Active" }
-					]
-				},
-				{
-					id: 2,
-					subject_name: "English",
-					subject_status: "Active",
-					subject_order: 2,
-					terms: [
-						{ term_name: "First Term", status: "Active" },
-						{ term_name: "Second Term", status: "Active" },
-						{ term_name: "Third Term", status: "Active" }
-					]
-				},
-				{
-					id: 3,
-					subject_name: "Science",
-					subject_status: "Inactive",
-					subject_order: 3,
-					terms: [
-						{ term_name: "First Term", status: "Inactive" },
-						{ term_name: "Second Term", status: "Inactive" },
-						{ term_name: "Third Term", status: "Inactive" }
-					]
-				}
-			],
-			subjectData: {
-				subject_name: "",
-				subject_status: "",
-				subject_order: "",
-			},
-			current: null
-		}
+			subjects: [],
+			current: null,
+		};
 	},
 	methods: {
-
-		editCurrent(d) {
-			this.current = d;
-		},
-
-		handlesubjectUpdate(updatedsubject) {
-			const index = this.subjects.findIndex(
-				(term) => term.id === updatedsubject.id
-			);
-			if (index !== -1) {
-				this.$set(this.subjects, index, {
-					...this.subjects[index],
-					subject_name: updatedsubject.subject_name,
-					subject_status: updatedsubject.subject_status,
-				});
-				this.subjects.sort((a, b) => a.subject_order - b.subject_order);
-			}
-		},
-
-		handlesubjectCreated(newsubject) {
-			this.subjects.push(newsubject);
-			this.fetchUpdatedData();
-		},
-
-		loadProgramme() {
+		async fetchSubjects() {
 			this.loading = true;
-			if (this.filters.selectedProgramme) {
-				this.subjects = this.subjects.filter(
-					term => term.id === this.filters.selectedProgramme
-				);
-			}
-			setTimeout(() => {
+			try {
+				const response = await axios.get(this.route('ame.subjects'), { params: { center_id: this.centerId } });
+				this.subjects = response.data.data;
+			} catch (error) {
+				toastr.error("Failed to load subjects");
+			} finally {
 				this.loading = false;
-			}, 500);
+			}
 		},
-
-		fetchUpdatedData() {
-			this.loadProgramme();
-		}
+		editCurrent(subject) {
+			this.current = { ...subject };
+		},
+		handleSubjectUpdate(updatedSubject) {
+			const formattedSubject = {
+				subject_id: updatedSubject.id,
+				subject_name: updatedSubject.subject_name,
+				status: updatedSubject.status,
+				center_id: updatedSubject.center_id,
+			};
+			const index = this.subjects.findIndex(s => s.subject_id === formattedSubject.subject_id);
+			if (index !== -1) {
+				this.$set(this.subjects, index, formattedSubject);
+				toastr.success("Subject updated successfully");
+				this.$emit('subject-changed', formattedSubject);
+			}
+			this.$bvModal.hide('edit-subject');
+		},
+		handleSubjectCreated(newSubject) {
+			const formattedSubject = {
+				subject_id: newSubject.id, // Use 'id' from response
+				subject_name: newSubject.subject_name,
+				status: newSubject.status,
+				center_id: newSubject.center_id,
+			};
+			this.subjects.push(formattedSubject);
+			toastr.success("Subject added to bank successfully");
+			this.$emit('subject-changed', formattedSubject);
+		},
 	},
 	mounted() {
-		// No need for API calls with hardcoded data
+		this.fetchSubjects();
 	},
 };
 </script>

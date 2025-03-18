@@ -6,26 +6,20 @@
 				<div class="row">
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
-							<div class="input-group-prepend">
-								<span class="input-group-text">Subject name</span>
-							</div>
-							<input type="text" class="form-control" v-model="localSessionData.subject_name"
-								placeholder="input subject name here">
+							<div class="input-group-prepend"><span class="input-group-text">Subject name</span></div>
+							<input type="text" class="form-control" v-model="localSubjectData.subject_name"
+								placeholder="Input subject name here" :disabled="isProgrammeSubject" />
 						</div>
 					</div>
-
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
-							<div class="input-group-prepend">
-								<span class="input-group-text">Select status</span>
-							</div>
-							<select v-model="localSessionData.subject_status" class="form-control">
+							<div class="input-group-prepend"><span class="input-group-text">Select status</span></div>
+							<select v-model="localSubjectData.status" class="form-control">
 								<option value="Active">Active</option>
 								<option value="Inactive">Inactive</option>
 							</select>
 						</div>
 					</div>
-
 					<div class="d-block text-right card-footer col-md-12">
 						<button type="submit" class="btn btn-success">Update</button>
 					</div>
@@ -43,15 +37,14 @@ import VueElementLoading from "vue-element-loading";
 export default {
 	props: {
 		my_modal: Object,
-		sessionData: {
+		subjectData: {
 			type: Object,
-			required: true,
-			default: () => ({
-				id: null,
-				subject_name: '',
-				subject_status: 'Active'
-			})
-		}
+			required: true
+		},
+		centerId: {
+			type: Number,
+			default: null
+		},
 	},
 	components: {
 		VuePerfectScrollbar,
@@ -60,62 +53,60 @@ export default {
 	data() {
 		return {
 			loading: false,
-			localSessionData: this.sessionData ? { ...this.sessionData } : {
-				id: null,
-				subject_name: '',
-				subject_status: 'Active'
-			}
+			localSubjectData: { ...this.subjectData },
+			isProgrammeSubject: false,
 		};
 	},
 	methods: {
 		closeMe() {
-			this.my_modal.hide("edit-subject");
+			this.my_modal.hide(this.isProgrammeSubject ? "edit-programme-subject" : "edit-subject");
 		},
-
-		updateSession() {
+		async updateSession() {
 			this.loading = true;
 
-			if (!this.localSessionData.subject_name) {
+			if (!this.localSubjectData.subject_name) {
 				toastr.error("Please enter a subject name", "Validation Error");
 				this.loading = false;
 				return;
 			}
 
-			// Simulate API call with timeout
-			setTimeout(() => {
-				const updatedSession = {
-					id: this.localSessionData.id,
-					subject_name: this.localSessionData.subject_name,
-					subject_status: this.localSessionData.subject_status,
-				};
+			try {
+				let response;
+				if (this.isProgrammeSubject) {
+					response = await axios.put(this.route('ame.update_programme_subject', this.localSubjectData.id), {
+						status: this.localSubjectData.status,
+					});
+				} else {
+					response = await axios.put(this.route('ame.update_subject', this.localSubjectData.subject_id), {
+						subject_name: this.localSubjectData.subject_name,
+						status: this.localSubjectData.status,
+						center_id: this.centerId,
+					});
+				}
 
 				toastr.success("Subject updated successfully", "Success");
-				this.$emit("edit-subject", updatedSession);
+				this.$emit("edit-subject", response.data.data);
 				this.closeMe();
+			} catch (error) {
+				toastr.error(error.response?.data?.message || "Failed to update subject", "Error");
+			} finally {
 				this.loading = false;
-			}, 1000);
-		}
+			}
+		},
 	},
 	watch: {
-		sessionData: {
+		subjectData: {
 			handler(newVal) {
-				this.localSessionData = newVal ? { ...newVal } : {
-					id: null,
-					subject_name: '',
-					subject_status: 'Active'
-				};
+				this.localSubjectData = { ...newVal };
+				this.isProgrammeSubject = !!newVal.ame_programme_id;
 			},
-			deep: true
-		}
+			deep: true,
+		},
 	},
 	mounted() {
-		// Initialize with prop data
-		this.localSessionData = this.sessionData ? { ...this.sessionData } : {
-			id: null,
-			subject_name: '',
-			subject_status: 'Active'
-		};
-	}
+		this.localSubjectData = { ...this.subjectData };
+		this.isProgrammeSubject = !!this.subjectData.ame_programme_id;
+	},
 };
 </script>
 
