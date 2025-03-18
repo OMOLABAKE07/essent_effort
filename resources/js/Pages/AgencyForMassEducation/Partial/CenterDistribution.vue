@@ -100,7 +100,7 @@ export default {
 
 
 
-    axios.get(route('ame.center.center_distribution'))
+    axios.get(route('ame.center_distribution'))
         .then((res) => {
             const centers = res.data;
 
