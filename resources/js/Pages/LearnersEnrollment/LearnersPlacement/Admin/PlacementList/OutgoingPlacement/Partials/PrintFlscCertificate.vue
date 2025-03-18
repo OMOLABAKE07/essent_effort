@@ -37,8 +37,7 @@
 						PRIMARY EDUCATION PROGRAMME IN OGUN STATE
 					</h3>
 
-					<div class="mt-2" style="color: #3a5998; font-weight: 700;">IN THE YEAR {{
-						admission?.session?.session_name }}</div>
+					<div class="mt-2" style="color: #3a5998; font-weight: 700;">IN THE YEAR {{ admission?.session?.session_name.split("/")[0] }}</div>
 
 					<div class="subjects-title">SUBJECTS OF CONTINUOUS ASSESSMENT</div>
 
