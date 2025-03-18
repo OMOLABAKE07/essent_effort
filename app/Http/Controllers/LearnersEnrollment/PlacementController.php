@@ -51,7 +51,7 @@ class PlacementController extends Controller
 
     public function printCertificate($admission_id, $school_id, $user_id = null)
     {
-        if($user_id) {
+        if ($user_id) {
             FslcSubjectRegistration::where('user_id', $user_id)->update([
                 'is_printed'  => 'no'
             ]);
@@ -718,6 +718,12 @@ class PlacementController extends Controller
         $active_session = getActiveSessionTerm();
         $school_id = $request->has('filters.school_id') && !is_null($request->input('filters.school_id')) ? $request->input('filters.school_id') : $request->user()->teacher->school_id;
 
+        $school = School::where('id', $school_id)->first();
+
+        if (is_null($school)) {
+            return response()->json(['message' => "Invalid School Id Passed"], 500);
+        }
+
         $adm = Admission::without(['admissionSchoolCutoff'])->with('admission_payments');
 
         if ($request->has('filters.admission_id') && $request->input('filters.admission_id') > 0) {
@@ -742,8 +748,25 @@ class PlacementController extends Controller
             return response()->json(['message' => "Payment Schdule No Yet Set For This FSLC Admission"], 500);
         }
 
-        $last_admission_payment = $admission_payment[count($admission_payment) - 1];
-        $first_admission_payment = $admission_payment[0];
+        $first_admission_payment = $admission_payment->first(function ($payment) {
+            return $payment->payment_schedule->payment_name->code === 'flsc_app_fee';
+        });
+
+
+        $last_admission_payment = null;
+        if ($school->school_category === 'aprivate' || $school->school_category === 'uprivate') {
+            $last_admission_payment = $admission_payment->first(function ($payment) {
+                return $payment->payment_schedule->payment_name->code === 'flsc_sub_reg_fee_private';
+            });
+        } elseif ($school->school_category === 'public') {
+            $last_admission_payment = $admission_payment->first(function ($payment) {
+                return $payment->payment_schedule->payment_name->code === 'flsc_sub_reg_fee_public';
+            });
+        }
+
+        if (!$first_admission_payment || !$last_admission_payment) {
+            return response()->json(['message' => "Required payment schedules not found"], 500);
+        }
 
         $student = Registration::without(['class_school', 'subjects', 'session_term'])
             ->whereHas('user', function ($with) use ($request) {
@@ -825,24 +848,18 @@ class PlacementController extends Controller
 
         if ($request->has('filters.printStatus') && $request->input('filters.printStatus') == 'notPrinted') {
             $student->where('fslc_subject_reg.is_printed', 'no');
-            // $userIds = $student->pluck('registrations.user_id')->toArray();
-            // $this->setStudentCertificateToPrinted($userIds);
         }
 
-
-
-        // if ($request->has('filters.search') && !empty($request->input('filters.search'))) {
-        //     $student->orWhere('stap.form_number', $request->input('filters.search'));
-        // }
-        // ->has('user', function ($with) use ($request) {
-        //
-        // })
-        // dd($student->paginate(20));
         $data = [];
-        // return request()->fetch_type;
 
         if ($request->has('filters.fetch_type') && $request->input('filters.fetch_type') == 'non-paginated')
-            $data = $student->get();
+            // $data = $student->get();
+
+            $student->chunk(500, function ($students) use (&$data) {
+                foreach ($students as $student) {
+                    $data[] = $student;
+                }
+            });
         else
             $data = $student->paginate(20);
         return response()->json(['status' => true, 'data' => $data, 'admission' => $admission]);
