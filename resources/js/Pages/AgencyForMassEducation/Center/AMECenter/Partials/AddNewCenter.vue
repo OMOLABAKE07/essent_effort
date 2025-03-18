@@ -117,7 +117,7 @@
 								<span class="input-group-text">Phone Number</span>
 							</div>
 							<input type="tel" class="form-control" v-model="newCentre.head_phone"
-								placeholder="Enter phone number" />
+							v-mask="'###########'"	placeholder="Enter phone number" />
 						</div>
 					</div>
 
@@ -136,8 +136,8 @@
 							</div>
 							<select v-model="newCentre.sex" class="form-control">
 								<option value="" disabled>Select Sex</option>
-								<option value="Male">Male</option>
-								<option value="Female">Female</option>
+								<option value="male">Male</option>
+								<option value="female">Female</option>
 							</select>
 						</div>
 					</div>
@@ -156,6 +156,8 @@ import toastr from 'toastr';
 import VuePerfectScrollbar from 'vue-perfect-scrollbar';
 import VueElementLoading from 'vue-element-loading';
 import UploadPassport from './UploadPassport.vue';
+import VueMask from "v-mask";
+
 
 export default {
 	name: 'AddCentre',
@@ -163,6 +165,7 @@ export default {
 		VuePerfectScrollbar,
 		VueElementLoading,
 		UploadPassport,
+		VueMask
 	},
 	props: {
 		my_modal: {
@@ -244,7 +247,7 @@ export default {
 					if (res.status) {
 						toastr.success('Centre added successfully', 'Success');
 						this.my_modal.hide('add-new-centre');
-						this.$emit('new_centre_created');
+						eventBus.$emit('new_centre_created');
 					}
 				})
 				.catch((error) => {

@@ -130,7 +130,8 @@ export default {
 			students_data: {},
 			admission: null,
 			errorMessage: null,
-		};
+			printedIds: []
+		}
 	},
 	methods: {
 		getAllStudents() {
@@ -155,6 +156,9 @@ export default {
 						this.errorMessage = null;
 						this.students_data = res.data.data;
 						this.admission = res.data.admission;
+
+						this.printedIds = res.data.data.map(item => item.user_id);
+						this.setStudentsCertificateToPrinted(this.printedIds)
 					}
 				})
 				.catch((err) => {
@@ -166,6 +170,13 @@ export default {
 					this.loading_text = "";
 				});
 		},
+
+		setStudentsCertificateToPrinted(printedCertificates)
+		{
+			axios.post(this.route("learners_enrollment.learner_placement.admin.process.print"), printedCertificates)
+				.then(res => {})
+				.catch((error) => console.log(error))
+		}
 	},
 	mounted() {
 		this.getAllStudents();
