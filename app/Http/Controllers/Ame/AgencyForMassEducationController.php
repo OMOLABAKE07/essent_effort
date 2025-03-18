@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Ame;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MassEducationCenterRequest;
 use App\Models\AgencyForMassEducation\AmeCenter;
 // use App\Models\AgencyForMassEducation\AmeCenter;
 use App\Models\AgencyForMassEducation\AmeCenterType;
@@ -381,23 +382,9 @@ class AgencyForMassEducationController extends Controller
 		]);
 	}
 
-	public function createCenters(Request $request)
+	public function createCenters(MassEducationCenterRequest $request)
 	{
-		$data = $request->validate([
-			'center_name' => 'nullable|string|max:255',
-			'center_type' => 'required|in:public,private',
-			'managed_by' => 'required|in:ngo,private_organization,government',
-			'center_logo' => 'nullable|string',
-			'lga_id' => 'nullable|integer|exists:state_lgas,id',
-			'center_type_id' => 'required|integer|exists:ame_center_types,center_type_id',
-			'head_fname' => 'required|string|max:255',
-			'head_mname' => 'nullable|string|max:255',
-			'head_lname' => 'required|string|max:255',
-			'head_email' => 'required|email|unique:users,email',
-			'head_phone' => 'nullable|string|max:20',
-			'head_image' => 'nullable|string',
-			'sex' => 'nullable|string',
-		]);
+		$data = $request->validated();
 		try {
 		// Start a database transaction
 			DB::transaction(function () use ($request, $data) {
@@ -523,6 +510,12 @@ class AgencyForMassEducationController extends Controller
 					);
 				}
 			}
+			if ($center->isDirty()) {
+				$center->save();
+				echo "Center saved";
+			} else {
+				echo "No changes detected for center";
+			}
 			$center->save();
 			$userId = $request->input('user.id');
 
@@ -550,11 +543,17 @@ class AgencyForMassEducationController extends Controller
 					);
 				}
 			}
+			if ($center_head->isDirty()) {
+				$center->save();
+				echo "Center saved";
+			} else {
+				echo "No changes detected for center head";
+			}
 			$center_head->save();
 
-
+			DB::commit();
 			return response()->json([
-				'message' => 'Teacher edited successfully, with qualifications',
+				'message' => 'Center edited successfully',
 				'status' => true,
 			], 201);
 		} catch (\Exception $e) {

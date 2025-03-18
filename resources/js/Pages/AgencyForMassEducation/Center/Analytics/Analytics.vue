@@ -118,18 +118,7 @@ export default {
 		  });
 	  },
 	},
-	watch: {
-		centerTypeId: {
-			immediate: true,
-			handler(newVal) {
-			this.filters.center_type_id = newVal;
-			console.log('Watcher - centerTypeId:', newVal);
-			if (newVal !== undefined) {
-				this.getAnalytics();
-			}
-			},
-		},
-	},
+
 	mounted() {
 		eventBus.$on("new_centre_created", (data) => {
 			this.getAnalytics();

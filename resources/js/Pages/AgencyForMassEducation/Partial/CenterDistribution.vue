@@ -35,7 +35,7 @@ export default {
                 },
             },
             scales: {
-                yAxes: [{
+                y: [{
                     ticks: {
                         display: true,
                         beginAtZero: true,
@@ -45,7 +45,7 @@ export default {
                         display: true,
                     },
                 }],
-                xAxes: [{
+                x: [{
                     ticks: {
                         display: true,
                         fontSize: 8,

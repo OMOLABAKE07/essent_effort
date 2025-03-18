@@ -3,6 +3,9 @@
 		<form @submit.prevent="addCenter">
 			<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 			<div class="card-body">
+				<div class="alert alert-info shadow-sm" v-if="error_mssg">
+                    <h4>{{ error_mssg }}</h4>
+                </div>
 				<div class="row">
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
@@ -55,7 +58,7 @@
 							</select>
 						</div>
 						<small class="text-danger" v-if="errors.managed_by && errors.managed_by.length > 0">{{
-							errors.managed_by[0] }}
+							errors?.managed_by[0] }}
 						</small>
 					</div>
 
@@ -75,7 +78,7 @@
 							</select>
 						</div>
 						<small class="text-danger" v-if="errors.lga_id && errors.lga_id.length > 0">{{
-							errors.lga_id[0] }}
+							errors?.lga_id[0] }}
 						</small>
 					</div>
 
@@ -91,8 +94,8 @@
 							<input type="text" class="form-control" v-model="newCentre.head_fname"
 								placeholder="Enter first name" />
 						</div>
-						<small class="text-danger" v-if="errors.user.head_fname && errors.user.head_fname.length > 0">{{
-							errors.user.head_fname[0] }}
+						<small class="text-danger" v-if="errors?.head_fname && errors.head_fname?.length > 0">{{
+							errors?.head_fname[0] }}
 						</small>
 					</div>
 
@@ -114,8 +117,8 @@
 							<input type="text" class="form-control" v-model="newCentre.head_lname"
 								placeholder="Enter last name" />
 						</div>
-						<small class="text-danger" v-if="errors.user.head_lname && errors.user.head_lname.length > 0">{{
-							errors.user.head_lname[0] }}
+						<small class="text-danger" v-if="errors.head_lname && errors?.head_lname?.length > 0">{{
+							errors?.head_lname[0] }}
 						</small>
 					</div>
 
@@ -127,8 +130,8 @@
 							<input type="email" class="form-control" v-model="newCentre.head_email"
 								placeholder="Enter email" />
 						</div>
-						<small class="text-danger" v-if="errors.user.head_email && errors.user.head_email.length > 0">{{
-							errors.user.head_email[0] }}
+						<small class="text-danger" v-if="errors.head_email && errors.head_email?.length > 0">{{
+							errors?.head_email[0] }}
 						</small>
 					</div>
 
@@ -140,8 +143,8 @@
 							<input type="tel" class="form-control" v-model="newCentre.head_phone"
 							v-mask="'###########'"	placeholder="Enter phone number" />
 						</div>
-						<small class="text-danger" v-if="errors.user.head_phone && errors.user.head_phone.length > 0">{{
-							errors.user.head_phone[0] }}
+						<small class="text-danger" v-if="errors.head_phone && errors.head_phone?.length > 0">{{
+							errors?.head_phone[0] }}
 						</small>
 					</div>
 
@@ -164,8 +167,8 @@
 								<option value="female">Female</option>
 							</select>
 						</div>
-						<small class="text-danger" v-if="errors.user.sex && errors.user.sex.length > 0">{{
-							errors.user.sex[0] }}
+						<small class="text-danger" v-if="errors.sex && errors?.sex?.length > 0">{{
+							errors?.sex[0] }}
 						</small>
 					</div>
 
