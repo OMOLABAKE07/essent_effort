@@ -718,7 +718,7 @@ class PlacementController extends Controller
         $active_session = getActiveSessionTerm();
         $school_id = $request->has('filters.school_id') && !is_null($request->input('filters.school_id')) ? $request->input('filters.school_id') : $request->user()->teacher->school_id;
 
-        $school = School::where('id', $school_id)->first();
+        $school = School::without(['lga', 'schoolType', 'schoolAdmissionCategory'])->where('id', $school_id)->first();
 
         if (is_null($school)) {
             return response()->json(['message' => "Invalid School Id Passed"], 500);
