@@ -3,16 +3,20 @@
 		<div class="card-header">
 			<h5 class="card-title mb-0">Top Performing Centres</h5>
 
-			<div class="input-group mb-3 col-4 mt-3 ml-4">
+			<!-- Dropdown to Select Center Type -->
+			<div class="input-group mb-3 col-6 mt-3 ml-4">
 				<div class="input-group-prepend">
-					<label class="input-group-text" for="inputGroupSelect01">Centre Type</label>
+					<label class="input-group-text">Centre Type</label>
 				</div>
-				<select class="custom-select" v-model="selectedCentreType">
-					<option selected>Choose...</option>
-					<option v-for="type in centreTypes" :key="type" :value="type">{{ type }}</option>
+				<select class="custom-select" v-model="selectedCenter" @change="filterCenters">
+					<option value="">Choose Center Type</option>
+					<option v-for="center in center_types" :key="center.center_type_id" :value="center.center_type_id">
+						{{ center.name }} Center
+					</option>
 				</select>
 			</div>
 		</div>
+
 		<div class="card-body">
 			<table class="table table-striped table-hover">
 				<thead>
@@ -24,32 +28,72 @@
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="(centre, index) in topCentres" :key="centre.id">
+					<tr v-for="(center, index) in filteredCenters" :key="center.center_id">
 						<td>{{ index + 1 }}</td>
-						<td>{{ centre.name }}</td>
-						<td>{{ centre.enrolment }}</td>
-						<td>{{ centre.graduation_rate }}%</td>
+						<td>{{ center.center_name }}</td>
+						<td>{{ center.total_students }}</td>
+						<td>20%</td>
 					</tr>
 				</tbody>
 			</table>
 		</div>
 	</div>
 </template>
+s
 
 <script>
 export default {
 	data() {
 		return {
-			selectedCentreType: '', // Default to empty
-			centreTypes: ['Literacy', 'Community', 'Vocational'], // Dummy centre types
-			topCentres: [
-				{ id: 1, name: 'Ijebu-Ode Literacy Centre', enrolment: 50, graduation_rate: 90 },
-				{ id: 2, name: 'Yewa Community Centre', enrolment: 60, graduation_rate: 85 },
-				{ id: 3, name: 'Shagamu Vocational Centre', enrolment: 40, graduation_rate: 78 },
-				{ id: 4, name: 'Sango Training Centre', enrolment: 70, graduation_rate: 88 }
-			]
+			selectedCenter: "",
+			centerData: [],
+			center_types: [],
+		totalStudents: 0,
+		graduatedStudents: 0,
+		filteredCenters: [],
+
+
 		};
-	}
+	},
+	methods:{
+		getAllCenterTypes() {
+    this.loading = true;
+    return axios.get(route("ame.center.get_center_types"))
+        .then((res) => {
+            this.center_types = res.data.data || [];
+        })
+        .catch((error) => {
+            console.error('Error fetching center types:', error);
+            this.center_types = [];
+        })
+        .finally(() => {
+            this.loading = false;
+        });
+},
+async fetchCenterDetails() {
+			try {
+				const res = await axios.get(route("ame.center_student_overview"));
+				this.centerData = res.data;
+				this.filterCenters();
+			} catch (error) {
+				console.error("Error fetching analytics data:", error);
+			}
+		},
+		filterCenters() {
+			if (!this.selectedCenter) {
+				this.filteredCenters = this.centerData.flatMap(ct => ct.centers);
+			} else {
+				const selectedType = this.centerData.find(ct => ct.center_type_id == this.selectedCenter);
+				this.filteredCenters = selectedType ? selectedType.centers : [];
+			}
+		},
+
+	},
+	mounted() {
+		this.selectedCenter = "";
+		this.getAllCenterTypes();
+		this.fetchCenterDetails();
+	},
 };
 </script>
 
