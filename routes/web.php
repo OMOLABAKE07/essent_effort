@@ -2549,6 +2549,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
                     Route::get('/print-flsc-certificate/{admission_id}/{school_id}/{user_id?}', [LearnersEnrollmentPlacementController::class, 'printCertificate'])->name('print_flsc_certificate');
+                    Route::post('/setCertificateToPrinted', [LearnersEnrollmentPlacementController::class, 'setStudentCertificateToPrinted'])->name('print');
 
 
                     Route::prefix('into')->name('into.')->group(function () {
@@ -3232,6 +3233,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                     Route::post('/top_train_center_by_certification_obtained', [TrainingCenterController::class, 'top_train_center_by_certification_obtained'])->name('top_train_center_by_certification_obtained');
                     Route::post('/top_Qualification_by_certification_obtained', [TrainingCenterController::class, 'top_Qualification_by_certification_obtained'])->name('top_Qualification_by_certification_obtained');
                     Route::post('/admin_dashboard_analytic_overview', [TrainingCenterController::class, 'admin_dashboard_analytic_overview'])->name('admin_dashboard_analytic_overview');
+
                 });
             });
         });
@@ -3260,6 +3262,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::put('/subjects/{id}', [AgencyForMassEducationController::class, 'updateSubject'])->name('update_subject');
 		Route::get('/centers/{id}', [AgencyForMassEducationController::class, 'getCenter'])->name('get_center');
 		Route::get('/curriculum-analytics', [AgencyForMassEducationController::class, 'curriculumAnalytics'])->name('curriculum_analytics');
+		Route::get('/facilitator-overview', [AgencyForMassEducationController::class, 'getFacilitatorByLga'])->name('facilitator_overview');
+		Route::get('/student-overview', [AgencyForMassEducationController::class, 'getStudentByLga'])->name('student_overview');
+		Route::get('/center-student-overview', [AgencyForMassEducationController::class, 'centerWithStudents'])->name('center_student_overview');
 
 
 		Route::prefix('/center')->name('center.')->group(function () {
@@ -3270,6 +3275,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::post('/edit-center/{center_id}', [AgencyForMassEducationController::class, 'editCenter'])->name('edit_center');
 			Route::get('/get-analytics', [AgencyForMassEducationController::class, 'getAnalytics'])->name('get_analytics');
 			Route::get('/get-centers', [AgencyForMassEducationController::class, 'getCentersByType'])->name('get_centers_by_centerTypes');
+			Route::get('/center-distribution', [AgencyForMassEducationController::class, 'getCenterDistribution'])->name('center_distribution');
 
 		});
 
