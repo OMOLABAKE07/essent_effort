@@ -744,7 +744,6 @@ class PlacementController extends Controller
 
         $last_admission_payment = $admission_payment[count($admission_payment) - 1];
         $first_admission_payment = $admission_payment[0];
-
         $student = Registration::without(['class_school', 'subjects', 'session_term'])
             ->whereHas('user', function ($with) use ($request) {
                 if ($request->has('filters.search') && !empty($request->input('filters.search'))) {
