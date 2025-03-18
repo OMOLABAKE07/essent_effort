@@ -48,9 +48,9 @@ export default {
 			selectedCenter: "",
 			centerData: [],
 			center_types: [],
-		totalStudents: 0,
-		graduatedStudents: 0,
-		filteredCenters: [],
+			totalStudents: 0,
+			graduatedStudents: 0,
+			filteredCenters: [],
 
 
 		};
