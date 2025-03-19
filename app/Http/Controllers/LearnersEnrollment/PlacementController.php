@@ -892,7 +892,7 @@ class PlacementController extends Controller
 	public function verifyEligibleLearnerForPlacementFLSC(Request $request)
 	{
 		$active_session = getActiveSessionTerm();
-		$school_id = $request->has('filters.school_id');
+		$school_id = $request->input('filters.school_id');
 		$school = School::where('id', $school_id)->first();
 
 		if (is_null($school)) {
