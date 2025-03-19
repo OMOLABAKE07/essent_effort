@@ -81,7 +81,7 @@
 						STATE
 					</div>
 
-					<div class="my-3">this 26th day of July 2024</div>
+					<div class="my-3">this {{ certificateDate ? formatCertificateDate(certificateDate) : '26th day of July 2024' }}</div>
 					<div class="row mt-4">
 						<div class="col-4 mt-5">
 							<div class="signature">
@@ -90,7 +90,7 @@
 									Signature and Stamp of the Headteacher
 								</div>
 							</div>
-						</div>		
+						</div>
 						<!-- <div class="col-1"></div> -->
 						<div class="col-4 mx-auto">
 							<div class="qr-code">
@@ -130,6 +130,7 @@ export default {
 			students_data: {},
 			admission: null,
 			errorMessage: null,
+			certificateDate: null,
 		};
 	},
 	methods: {
@@ -155,6 +156,7 @@ export default {
 						this.errorMessage = null;
 						this.students_data = res.data.data;
 						this.admission = res.data.admission;
+						this.fetchCertificateDate();
 					}
 				})
 				.catch((err) => {
@@ -165,6 +167,43 @@ export default {
 					this.loading = false;
 					this.loading_text = "";
 				});
+		},
+		fetchCertificateDate() {
+			axios
+				.get(`/get-certificate-date/${this.admissionId}`)
+				.then((response) => {
+					if (response.data.success) {
+						this.certificateDate = response.data.certificate_date;
+					}
+				})
+				.catch((err) => {
+					console.error("Error fetching certificate date:", err);
+					this.certificateDate = null;
+				});
+		},
+		formatCertificateDate(date) {
+			// Format the date as "this 26th day of July 2024"
+			const d = new Date(date);
+			const day = d.getDate();
+			const month = d.toLocaleString("default", { month: "long" });
+			const year = d.getFullYear();
+
+			// Add ordinal suffix (e.g., "st", "nd", "rd", "th")
+			const ordinal = (day) => {
+				if (day > 3 && day < 21) return "th";
+				switch (day % 10) {
+					case 1:
+						return "st";
+					case 2:
+						return "nd";
+					case 3:
+						return "rd";
+					default:
+						return "th";
+				}
+			};
+
+			return `${day}${ordinal(day)} day of ${month} ${year}`;
 		},
 	},
 	mounted() {
@@ -185,7 +224,7 @@ export default {
   position: relative;
   padding: 40px;
   height: 100%;
-  z-index: 1; 
+  z-index: 1;
 }
 
 .certificate-container::before {
