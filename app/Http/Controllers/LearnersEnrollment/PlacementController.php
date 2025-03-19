@@ -733,13 +733,14 @@ class PlacementController extends Controller
         $active_session = getActiveSessionTerm();
         $school_id = $request->has('filters.school_id') && !is_null($request->input('filters.school_id')) ? $request->input('filters.school_id') : $request->user()->teacher->school_id;
 
-        $school = School::where('id', $school_id)->first();
+        $school = School::without(['lga', 'schoolType', 'schoolAdmissionCategory'])->where('id', $school_id)->first();
 
         if (is_null($school)) {
             return response()->json(['message' => "Invalid School Id Passed"], 500);
         }
 
-        $adm = Admission::without(['admissionSchoolCutoff'])->with('admission_payments');
+        $adm = Admission::without(['admissionSchoolCutoff', 'eligible_learner_registered_session_term'])->with('admission_payments')
+            ->with('apptype:id,apptype_name');
 
         if ($request->has('filters.admission_id') && $request->input('filters.admission_id') > 0) {
             $adm->where('admissions.id', $request->input('filters.admission_id'));
@@ -783,7 +784,9 @@ class PlacementController extends Controller
             return response()->json(['message' => "Required payment schedules not found"], 500);
         }
 
-        $student = Registration::without(['class_school', 'subjects', 'session_term'])
+        $student = Registration::with(['user' => function ($query) {
+            $query->without(['lga', 'teacher', 'teach_qualification', 'ogun_teaches', 'user_type']);
+        }])->without(['class_school', 'subjects', 'session_term', 'next_class'])
             ->whereHas('user', function ($with) use ($request) {
                 if ($request->has('filters.search') && !empty($request->input('filters.search'))) {
                     $with->without(['lga', 'teacher'])->where(function ($where) use ($request) {
@@ -822,7 +825,9 @@ class PlacementController extends Controller
             ->leftJoin('subjects as subj', 'subj.id', 'fslc_subject_reg.religion_subject')
             ->join('session_terms as st', 'st.id', 'registrations.session_term_id')
             ->select(
-                'registrations.*',
+                'registrations.id',
+                'registrations.school_id',
+                'registrations.user_id',
                 'class_programmes.classes_id',
                 DB::raw("IF(new_transactions.status = 'approved', true, false) as is_paid"),
                 DB::raw("IF(t1.status = 'approved', true, false) as platform_fee_paid"),
@@ -849,13 +854,17 @@ class PlacementController extends Controller
         }
 
 
-        if ($request->has('filters.placed_status') && $request->input('filters.placed_status') == 'placed') {
-            $student->where('stap.school_placed', '>', 0);
+        if ($request->has('filters.placed_status') && !is_null($request->input('filters.placed_status'))) {
+            if ($request->input('filters.placed_status') == 'no') {
+                $student->whereNull('fslc_subject_reg.is_registered');
+            } else {
+                $student->where('fslc_subject_reg.is_registered', $request->input('filters.placed_status'));
+            }
         }
 
-        if ($request->has('filters.placed_status') && $request->input('filters.placed_status') == 'unplaced') {
-            $student->whereNull('stap.school_placed');
-        }
+        // if ($request->has('filters.placed_status') && $request->input('filters.placed_status') == 'unplaced') {
+        //     $student->whereNull('stap.school_placed');
+        // }
 
         if ($request->has('filters.user_id') && !is_null($request->input('filters.user_id'))) {
             $student->where('registrations.user_id', $request->input('filters.user_id'));
@@ -868,13 +877,13 @@ class PlacementController extends Controller
         $data = [];
 
         if ($request->has('filters.fetch_type') && $request->input('filters.fetch_type') == 'non-paginated')
-            // $data = $student->get();
+            $data = $student->get();
 
-            $student->chunk(500, function ($students) use (&$data) {
-                foreach ($students as $student) {
-                    $data[] = $student;
-                }
-            });
+        // $student->chunk(500, function ($students) use (&$data) {
+        //     foreach ($students as $student) {
+        //         $data[] = $student;
+        //     }
+        // });
         else
             $data = $student->paginate(20);
         return response()->json(['status' => true, 'data' => $data, 'admission' => $admission]);
