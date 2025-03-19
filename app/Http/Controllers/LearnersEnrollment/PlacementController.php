@@ -770,7 +770,7 @@ class PlacementController extends Controller
         }
 
         $student = Registration::with(['user' => function ($query) {
-            $query->without(['lga', 'teacher', 'teach_qualification', 'ogun_teaches']);
+            $query->without(['lga', 'teacher', 'teach_qualification', 'ogun_teaches', 'user_type']);
         }])->without(['class_school', 'subjects', 'session_term', 'next_class'])
             ->whereHas('user', function ($with) use ($request) {
                 if ($request->has('filters.search') && !empty($request->input('filters.search'))) {
