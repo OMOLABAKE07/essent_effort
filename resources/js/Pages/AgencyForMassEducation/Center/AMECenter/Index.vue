@@ -240,7 +240,6 @@
 		  .post(route('ame.center.get_all_centers'), payload)
 		  .then((res) => {
 			this.allCenters = res.data.data || [];
-			eventBus.emit('center_type_id', this.allCenters.center_type_id)
 		  })
 		  .catch((error) => {
 			console.error('Error fetching centers:', error);
@@ -263,11 +262,11 @@
 	},
 	created() {
 		eventBus.$on("centre_updated", (data) => {
-			this.getCenters
+			this.getCenters();
 		});
 
 		eventBus.$on("new_centre_created", (data) => {
-			this.getCenters
+			this.getCenters();
 		});
 
 	},

@@ -16,7 +16,7 @@ class CreateSchoolClassQuotasTable extends Migration
         Schema::create('school_class_quotas', function (Blueprint $table) {
             $table->id();
             $table->foreignId('school_id')->references('id')->on('schools');
-            $table->foreignId('admission_id')->references('id')->on('admissions');
+            $table->foreignId('admission_id')->nullable()->references('id')->on('admissions');
             $table->foreignId('class_id')->references('id')->on('classes');
             $table->string('quota');
             $table->integer('space');
