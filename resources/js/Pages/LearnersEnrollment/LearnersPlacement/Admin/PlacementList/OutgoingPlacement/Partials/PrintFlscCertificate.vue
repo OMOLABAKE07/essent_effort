@@ -35,7 +35,6 @@
 
                 <div class="cert-header">
                     <div class="photo-container bg-danger">
-                        <!-- Photo placeholder -->
                         <img :src="student?.user?.image" alt="" />
                     </div>
                     <div class="certificate-text">This is to certify that</div>
@@ -67,7 +66,7 @@
                         SUBJECTS OF CONTINUOUS ASSESSMENT
                     </div>
 
-                    <div class="subjects-grid mx-auto">
+                    <div class="subjects-grid">
                         <div class="subject">ENGLISH LANGUAGE</div>
                         <div class="subject">ELEMENTARY SCIENCE</div>
                         <div class="subject">MATHEMATICS</div>
@@ -84,7 +83,7 @@
                     </div>
 
                     <div class="my-2">this <b style="border-bottom: 1px dotted black;">26th</b> day of  <b style="border-bottom: 1px dotted black;">July 2024</b></div>
-                    <div class="row mt-2">
+                    <div class="row mt-4">
                         <div class="col-4 mt-2">
                             <div class="signature">
                                 <div class="signature-line mx-auto"></div>
@@ -93,7 +92,6 @@
                                 </div>
                             </div>
                         </div>      
-                        <!-- <div class="col-1"></div> -->
                         <div class="col-4 mx-auto">
                             <div class="qr-code">
                                 <img
@@ -104,7 +102,6 @@
                                 />
                             </div>
                         </div>
-                        <!-- <div class="col-1"></div> -->
                         <div class="col-4 mt-4">
                             <div class="signature-line mx-auto"></div>
                             <div class="elegant-script">
@@ -176,7 +173,6 @@ export default {
 </script>
 <style scoped>
 
-/* A5 paper size styling */
 @page {
   size: A5;
   margin: 0;
@@ -184,8 +180,8 @@ export default {
 
 .certificate-container {
   position: relative;
-  width: 148mm; /* A5 width */
-  height: 210mm; /* A5 height */
+  /* width: 148mm; 
+  height: 210mm;  */
   padding: 10mm;
   margin: 0 auto;
   page-break-after: always;
@@ -231,7 +227,7 @@ export default {
 .certificate-id {
   position: absolute;
   top: 120px;
-  right: 60px;
+  right: 40px;
   font-size: 12px;
   color: #3a5998;
   font-weight: 700;
@@ -261,9 +257,12 @@ export default {
 .certificate-text {
   font-family: "Great Vibes", cursive;
   font-size: 16px;
-  margin: 10px 0 0px 0px;
+  /* margin: 0px 40px 0px 0px; */
+  margin-top: 10px;
+  margin-right: 70px;
   color: #3a5998;
   text-align: center;
+  
   font-style: italic;
 }
 
@@ -327,6 +326,7 @@ export default {
   font-weight: bold !important;
   text-align: left;
   font-size: 11px;
+  margin-left: 40px;
 }
 
 .certificate-footer {
@@ -373,7 +373,6 @@ export default {
   text-align: center;
 }
 
-/* Print-specific styles */
 @media print {
   body {
     margin: 0 !important;
@@ -385,10 +384,6 @@ export default {
     page-break-inside: avoid;
   }
   
-  /* Hide any navigation or UI elements you don't want printed */
-  /* nav, header, footer, .navigation, .sidebar {
-    display: none;
-  } */
 }
 </style>
 
