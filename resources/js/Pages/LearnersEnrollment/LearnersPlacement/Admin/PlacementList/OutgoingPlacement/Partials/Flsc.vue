@@ -14,10 +14,10 @@
 									target="_blank" class="btn btn-warning" @click="printBulk()">
 									<i class="fa fa-print"></i> Print Certificate
 								</a>
+								<button class="btn btn-info ml-2" style="right: 1%" @click="generateDate()">
+									<i class="fa fa-calendar"></i> Set Certificate Date
+								</button>
 							</span>
-							<button class="btn btn-warning position-absolute" style="right: 1%" @click="generateDate()">
-								<i class="fa fa-calendar"></i> Generate Date
-							</button>
 						</div>
 					</div>
 					<div class="card-body">

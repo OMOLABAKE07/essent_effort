@@ -69,7 +69,10 @@
 						STATE
 					</div>
 
-					<div class="my-3">this {{ certificateDate ? formatCertificateDate(certificateDate) : '26th day of July 2024' }}</div>
+					<div class="my-2">this <b style="border-bottom: 1px dotted black;">
+							{{ certificateDate | moment("Do") }}</b> day of <b
+							style="border-bottom: 1px dotted black;">{{ certificateDate | moment("MMMM YYYY") }}</b>
+					</div>
 					<div class="row mt-4">
 						<div class="col-4 mt-5">
 							<div class="signature">
@@ -82,7 +85,7 @@
 						<!-- <div class="col-1"></div> -->
 						<div class="col-4 mx-auto">
 							<div class="qr-code">
-								<img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/api/verify_cert/${schoolId}&amp;size=100x100`"
+								<img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/learner_placement/admin/process/print-flsc-certificate/${admissionId}/${schoolId}/${userId}&amp;size=100x100`"
 									alt="img logo" height="150px" width="150px" />
 							</div>
 						</div>
@@ -122,7 +125,7 @@ export default {
 			this.loading = true;
 			this.loading_text = "Fetching Registered Students please wait...";
 			let uri = this.route(
-				"learners_enrollment.learner_placement.admin.process.get_eligible_learners_flsc"
+				"verify_eligible_learners_flsc"
 			);
 
 			return axios
