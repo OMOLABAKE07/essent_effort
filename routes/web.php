@@ -168,7 +168,6 @@ use Inertia\Inertia;
 
 Route::get('/data-update-empty-name-record', [ScriptController::class, 'updateDataUpdateEmptyName'])->name('dataupdateemptyname');
 
-Route::get('/verify-flsc-certificate/{admission_id}/{school_id}/{user_id}', [LearnersEnrollmentPlacementController::class, 'verifyCertificate'])->name('verify_flsc_certificate');
 
 Route::post('/generate-certificate-date', [LearnersEnrollmentPlacementController::class,'generateCertificateDate']);
 Route::get('/get-certificate-date/{admission_id}', [LearnersEnrollmentPlacementController::class, 'getCertificateDate']);
@@ -2553,7 +2552,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
                     Route::get('/print-flsc-certificate/{admission_id}/{school_id}/{user_id?}', [LearnersEnrollmentPlacementController::class, 'printCertificate'])->name('print_flsc_certificate');
-                    Route::post('/setCertificateToPrinted', [LearnersEnrollmentPlacementController::class, 'setStudentCertificateToPrinted'])->name('print');
+					Route::get('/verify-flsc-certificate/{admission_id}/{school_id}/{user_id}', [LearnersEnrollmentPlacementController::class, 'verifyCertificate'])->name('verify_flsc_certificate');
+
+					Route::post('/setCertificateToPrinted', [LearnersEnrollmentPlacementController::class, 'setStudentCertificateToPrinted'])->name('print');
 
 
                     Route::prefix('into')->name('into.')->group(function () {

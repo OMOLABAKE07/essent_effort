@@ -183,10 +183,10 @@ export default {
 		},
 		formatCertificateDate(date) {
 			// Format the date as "this 26th day of July 2024"
-			const d = new Date(date);
-			const day = d.getDate();
-			const month = d.toLocaleString("default", { month: "long" });
-			const year = d.getFullYear();
+			const d = new Date(date + "T00:00:00Z"); // Append UTC time to force UTC interpretation
+			const day = d.getUTCDate(); // Use UTC date instead of local
+			const month = d.toLocaleString("default", { month: "long", timeZone: "UTC" });
+			const year = d.getUTCFullYear();
 
 			// Add ordinal suffix (e.g., "st", "nd", "rd", "th")
 			const ordinal = (day) => {
@@ -203,8 +203,9 @@ export default {
 				}
 			};
 
-			return `${day}${ordinal(day)} day of ${month} ${year}`;
+			return ⁠ ${ day }${ ordinal(day) } day of ${ month } ${ year } ⁠;
 		},
+
 	},
 	mounted() {
 		this.getAllStudents();
