@@ -13,7 +13,7 @@
 								<div class="widget-title">
 									<span class="text-primary">Active Centers</span>
 									<span class="widget-numbers text-success">
-										{{ analytics_data.literacy.active_centers }}
+										{{ analytics_data?.literacy?.active_centers }}
 									</span>
 								</div>
 							</div>
@@ -27,7 +27,7 @@
 								<div class="widget-title">
 									<span class="text-primary">In-active Centers</span>
 									<span class="widget-numbers text-danger">
-										{{ analytics_data.literacy.inactive_centers }}
+										{{ analytics_data?.literacy?.inactive_centers }}
 									</span>
 								</div>
 							</div>
@@ -48,7 +48,7 @@
 								<div class="widget-title">
 									<span class="text-primary">Active Centers</span>
 									<span class="widget-numbers text-success">
-										{{ analytics_data.vocational.active_centers }}
+										{{ analytics_data?.vocational?.active_centers }}
 									</span>
 								</div>
 							</div>
@@ -62,7 +62,7 @@
 								<div class="widget-title">
 									<span class="text-primary">In-active Centers</span>
 									<span class="widget-numbers text-danger">
-										{{ analytics_data.vocational.inactive_centers }}
+										{{ analytics_data?.vocational?.inactive_centers }}
 									</span>
 								</div>
 							</div>
@@ -108,6 +108,7 @@ export default {
 		  .get(route('ame.center.get_analytics'))
 		  .then((res) => {
 			this.analytics_data = res.data.data || [];
+			this.$emit('analytic-data');
 		  })
 		  .catch((error) => {
 			console.error('Error fetching centers:', error);
@@ -117,18 +118,7 @@ export default {
 		  });
 	  },
 	},
-	watch: {
-		centerTypeId: {
-			immediate: true,
-			handler(newVal) {
-			this.filters.center_type_id = newVal;
-			console.log('Watcher - centerTypeId:', newVal);
-			if (newVal !== undefined) {
-				this.getAnalytics();
-			}
-			},
-		},
-	},
+
 	mounted() {
 		eventBus.$on("new_centre_created", (data) => {
 			this.getAnalytics();
