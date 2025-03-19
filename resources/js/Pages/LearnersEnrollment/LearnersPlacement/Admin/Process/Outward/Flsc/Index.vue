@@ -65,7 +65,7 @@
           <div class="col-md-3 mb-2">
             <div class="input-group">
               <div class="input-group-prepend">
-                <span class="input-group-text">Placement Status</span>
+                <span class="input-group-text">Subject Registration</span>
               </div>
               <select class="form-control custom-select" v-model="filters.placed_status" @change="getRecords(filters)">
                 <option value="">--select--</option>
