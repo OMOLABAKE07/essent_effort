@@ -3305,6 +3305,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 	});
 });
 
+Route::get('/verify-flsc-certificate/{admission_id}/{school_id}/{user_id}', [LearnersEnrollmentPlacementController::class, 'verifyCertificate'])->name('verify_flsc_certificate');
+
 Route::prefix('ogun_teach')->name('ogun_teach.')->group(function () {
     Route::get('/', [OgunTeachController::class, 'login'])->name('login');
     Route::get('/forgot-password', [OgunTeachController::class, 'forgot_password'])->name('forgot_password');

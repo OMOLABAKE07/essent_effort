@@ -63,6 +63,20 @@ class PlacementController extends Controller
         ]);
     }
 
+	public function verifyCertificate($admission_id, $school_id, $user_id)
+	{
+		if ($user_id) {
+			FslcSubjectRegistration::where('user_id', $user_id)->update([
+				'is_printed'  => 'no'
+			]);
+		}
+		return Inertia::render("LearnersEnrollment/LearnersPlacement/Admin/PlacementList/OutgoingPlacement/Partials/PrintFlscCertificate", [
+			'admissionId' => $admission_id,
+			'schoolId' => $school_id,
+			'userId' => $user_id
+		]);
+	}
+
 
     /**
      * get All paginated admission
