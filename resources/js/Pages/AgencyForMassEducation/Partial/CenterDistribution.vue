@@ -35,7 +35,7 @@ export default {
                 },
             },
             scales: {
-                yAxes: [{
+                y: [{
                     ticks: {
                         display: true,
                         beginAtZero: true,
@@ -45,7 +45,7 @@ export default {
                         display: true,
                     },
                 }],
-                xAxes: [{
+                x: [{
                     ticks: {
                         display: true,
                         fontSize: 8,
@@ -100,7 +100,7 @@ export default {
 
 
 
-    axios.get(route('ame.center.center_distribution'))
+    axios.get(route('ame.center_distribution'))
         .then((res) => {
             const centers = res.data;
 

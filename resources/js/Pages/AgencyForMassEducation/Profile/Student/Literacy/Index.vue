@@ -86,8 +86,8 @@
 										<div class="d-flex align-items-center">
 											<img :src="student?.ame_center?.center_logo" alt="Centre Image" class="mr-2"
 												style="width: 40px; height: 40px;">
-											<span>{{ student?.ame_centre?.center_name }}</span>
-											<div class="badge badge-success ml-2">{{ student?.ame_centre?.center_type }}</div>
+											<span>{{ student?.ame_center?.center_name }}</span>
+											<div class="badge badge-success ml-2">{{ student?.ame_center?.center_type }}</div>
 										</div>
 									</td>
 									<td>
