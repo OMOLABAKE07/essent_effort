@@ -14,6 +14,9 @@
 									target="_blank" class="btn btn-warning" @click="printBulk()">
 									<i class="fa fa-print"></i> Print Certificate
 								</a>
+								<button class="btn btn-info ml-2" style="right: 1%" @click="generateDate()">
+									<i class="fa fa-calendar"></i> Set Certificate Date
+								</button>
 							</span>
 						</div>
 					</div>
@@ -166,7 +169,8 @@
 												</span>
 											</td>
 											<td>
-												<div class="btn-actions-pane-right text-capitalize actions-icon-btn" v-if="has_permission('fslc.print_certificate')">
+												<div class="btn-actions-pane-right text-capitalize actions-icon-btn"
+													v-if="has_permission('fslc.print_certificate')">
 													<b-dropdown toggle-class="btn-icon btn-icon-only" variant="link"
 														right>
 														<span slot="button-content">
@@ -244,7 +248,8 @@ export default {
 			current_data: {},
 			errorMessage: null,
 			schools: {},
-			school_type: {}
+			school_type: {},
+			generatedDate: null
 		};
 	},
 	methods: {
@@ -334,6 +339,41 @@ export default {
 		},
 		setCurrent(student) {
 			this.current_data = student;
+		},
+
+		generateDate() {
+			console.log('admission_id:', this.filters.admission_id);
+
+			if (!this.filters.admission_id) {
+				console.error('admission_id is not set');
+				this.$toasted.error('Please select an admission first');
+				return;
+			}
+
+			const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+			if (!csrfToken) {
+				console.error('CSRF token not found');
+				this.$toasted.error('CSRF token not found');
+				return;
+			}
+
+			axios.post('/generate-certificate-date', {
+				admission_id: this.filters.admission_id,
+				_token: csrfToken
+			})
+				.then(response => {
+					console.log('Response:', response.data);
+					if (response.data.success) {
+						this.generatedDate = response.data.certificate_date;
+						this.$emit('date-generated', this.generatedDate);
+						this.$toasted.success('Date generated successfully!');
+					}
+				})
+				.catch(error => {
+					console.error('Error:', error.response?.data || error.message);
+					this.$toasted.error('Failed to generate date: ' +
+						(error.response?.data?.message || error.message));
+				});
 		},
 	},
 	mounted() {

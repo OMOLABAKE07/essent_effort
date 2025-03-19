@@ -169,6 +169,9 @@ use Inertia\Inertia;
 Route::get('/data-update-empty-name-record', [ScriptController::class, 'updateDataUpdateEmptyName'])->name('dataupdateemptyname');
 
 
+Route::post('/generate-certificate-date', [LearnersEnrollmentPlacementController::class,'generateCertificateDate']);
+Route::get('/get-certificate-date/{admission_id}', [LearnersEnrollmentPlacementController::class, 'getCertificateDate']);
+
 // Route::get('/neco_test', [HomeController::class, 'fetch_neco_test'])->name('neco_test');
 Route::get('/update-teacher-school-migration', [ScriptController::class, 'updateTeacherMigrationSchool'])->name('update.teacher.school.migration');
 Route::get('/upload-csv', [ScriptController::class, 'uploadCsv'])->name('upload.csv');
@@ -195,6 +198,11 @@ Route::get('/wassce-list/{lga}/{school_category}/{school_type}/{school_id}/{sess
 
 Route::get('/wassce-list-certificate/{lga}/{school_category}/{school_type}/{school_id}/{session_term_id}', [RegistrationController::class, 'wassce_list_cert'])
     ->name('admin_student_registration_wassce_list_cert');
+
+Route::get('/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/{admission_id}/{school_id}/{user_id}', [LearnersEnrollmentPlacementController::class, 'verifyCertificate'])->name('verify_flsc_certificate');
+Route::match(['get', 'post'], '/learners_enrollment/learner_placement/admin/process/verify_eligible_learners_flsc', [LearnersEnrollmentPlacementController::class, 'verifyEligibleLearnerForPlacementFLSC'])->name('verify_eligible_learners_flsc');
+
+
 
 
 Route::prefix('flagship')->name('flagship.')->group(function () {
@@ -2549,7 +2557,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
                     Route::get('/print-flsc-certificate/{admission_id}/{school_id}/{user_id?}', [LearnersEnrollmentPlacementController::class, 'printCertificate'])->name('print_flsc_certificate');
-                    Route::post('/setCertificateToPrinted', [LearnersEnrollmentPlacementController::class, 'setStudentCertificateToPrinted'])->name('print');
+
+					Route::post('/setCertificateToPrinted', [LearnersEnrollmentPlacementController::class, 'setStudentCertificateToPrinted'])->name('print');
 
 
                     Route::prefix('into')->name('into.')->group(function () {
@@ -3304,6 +3313,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		});
 	});
 });
+
 
 Route::prefix('ogun_teach')->name('ogun_teach.')->group(function () {
     Route::get('/', [OgunTeachController::class, 'login'])->name('login');
