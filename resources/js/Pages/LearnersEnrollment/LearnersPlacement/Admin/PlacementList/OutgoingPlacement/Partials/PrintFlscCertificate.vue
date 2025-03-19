@@ -43,7 +43,7 @@
 
 				<div class="certificate-body">
 					<div class="student-name">
-						{{ student?.user?.lname }}, {{ student?.user?.fname }}
+						{{ student?.user?.lname }} {{ student?.user?.fname }}
 						{{ student?.user?.mname }}
 					</div>
 					<div class="mt-2"><b>OF</b></div>
@@ -56,7 +56,10 @@
 						PRIMARY EDUCATION PROGRAMME IN OGUN STATE
 					</h3>
 
-					<div class="mt-2" style="color: #3a5998; font-weight: 700;">IN THE YEAR {{ admission?.session?.session_name.split("/")[0] }}</div>
+					<div class="mt-2" style="color: #3a5998; font-weight: 700">
+						IN THE YEAR
+						{{ admission?.session?.session_name.split("/")[0] }}
+					</div>
 
 					<div class="subjects-title">
 						SUBJECTS OF CONTINUOUS ASSESSMENT
@@ -80,27 +83,27 @@
 
 					<div class="my-3">this 26th day of July 2024</div>
 					<div class="row mt-4">
-						<div class="col-4">
-							<div class="qr-code">
-								<img
-									:src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/api/verify_cert/${schoolId}&amp;size=100x100`"
-									alt="img logo"
-									height="200px"
-									width="200px"
-								/>
-							</div>
-						</div>
-						<div class="col-4 mt-3" >
+						<div class="col-4 mt-5">
 							<div class="signature">
 								<div class="signature-line mx-auto"></div>
 								<div class="elegant-script">
 									Signature and Stamp of the Headteacher
 								</div>
 							</div>
+						</div>		
+						<!-- <div class="col-1"></div> -->
+						<div class="col-4 mx-auto">
+							<div class="qr-code">
+								<img
+									:src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/api/verify_cert/${schoolId}&amp;size=100x100`"
+									alt="img logo"
+									height="150px"
+									width="150px"
+								/>
+							</div>
 						</div>
-						<div
-							class="col- mt-5 "
-						>
+						<!-- <div class="col-1"></div> -->
+						<div class="col-4 mt-5">
 							<div class="signature-line mx-auto"></div>
 							<div class="elegant-script">
 								Signature of Director
@@ -170,12 +173,6 @@ export default {
 };
 </script>
 <style scoped>
-/* body {
-	font-family: "Times New Roman", Times, serif;
-	background-color: #f9f9f9;
-	color: #333;
-	height: 1400px;
-} */
 
 
 .cert-header {
@@ -185,14 +182,26 @@ export default {
 }
 
 .certificate-container {
-	background-image: url("../../../../../../../../../public/assets/web_assets/img/OGUNSTATEGOVERNMENT.png") !important;
-	height: 100%;
-	background-repeat: repeat;
-	/* margin: 30px auto; */
-	padding: 40px;
-	position: relative;
+  position: relative;
+  padding: 40px;
+  height: 100%;
+  z-index: 1; 
 }
 
+.certificate-container::before {
+  content: "";
+  background-image: url("../../../../../../../../../public/assets/web_assets/img/OGUNSTATEGOVERNMENT.png") !important;
+  background-repeat: repeat;
+  background-size: cover;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  filter: blur(0.5px);
+  opacity: 0.4;
+  z-index: -1;
+}
 .certificate-header {
 	text-align: center;
 	margin-bottom: 20px;
@@ -211,7 +220,6 @@ export default {
 	color: #3a5998;
 	font-size: 20px;
 	font-weight: 900 !important;
-	/* margin-bottom: 10px; */
 }
 .certificate-id {
 	position: absolute;
@@ -219,13 +227,13 @@ export default {
 	right: 60px;
 	font-size: 18px;
 	color: #3a5998;
+	font-weight: 700;
 }
 .photo-container {
 	border: 2px solid #000;
 	width: 100px;
 	height: 120px;
 	margin-right: 0px;
-	/* float: left; */
 	background-color: #f0f0f0;
 }
 
@@ -242,7 +250,6 @@ export default {
 }
 
 .student-name {
-	/* font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; */
 	font-family: "Oswald", sans-serif;
 	font-size: 20px;
 	margin: 0px 0;
@@ -261,7 +268,6 @@ export default {
 }
 
 .certificate-text {
-	/* font-family: sans-serif; */
 	font-family: "Great Vibes", cursive;
 	font-size: 20px;
 	margin: 20px 0 0px 0px;
@@ -278,14 +284,12 @@ export default {
 }
 
 .subjects-title {
-	/* font-family: Arial, sans-serif; */
 	font-family: "Oswald", sans-serif;
 	color: #3a5998;
 	font-size: 22px;
 	font-weight: 900;
 	margin: 10px 0 10px;
 	text-align: center;
-	/* text-shadow: 1px 1px 2px rgb(20, 167, 235); */
 }
 
 .subjects-grid {
@@ -304,7 +308,6 @@ export default {
 }
 
 .certificate-footer {
-	/* font-family: "Bebas Neue", sans-serif; */
 	margin-top: 20px;
 	text-align: center;
 	font-size: 14px;
@@ -312,37 +315,24 @@ export default {
 	font-weight: bolder !important;
 }
 
-/* .signature {
-	text-align: center;
-	width: 200px;
-	font-style: italic;
-	font-size: xx-small !important;
-	margin-left: -380px;
-	margin-top: -50px;
-} */
-
 .signature-line {
 	width: 120px;
 	border-top: 1px solid black;
 	margin-bottom: 5px;
-	/* margin: auto ; */
 }
 
-.qr-code {
+/* .qr-code {
 	width: 120px;
 	height: 120px;
-	/* margin-top: 10px; */
-	/* float: left; */
-	/* display: flex; */
 	justify-content: center;
 	align-items: center;
-}
+} */
 
-.qr-code img {
+/* .qr-code img {
 	width: 100%;
 	height: 100%;
 	object-fit: contain;
-}
+} */
 
 .elegant-script {
 	font-family: "Brush Script MT", cursive;
@@ -356,16 +346,6 @@ export default {
 	font-weight: bolder;
 }
 
-/* .direct {
-	position: absolute;
-	top: 940px;
-	bottom: 30px;
-	right: 10px;
-	width: 200px;
-	font-style: italic;
-	text-align: center;
-	margin-top: 100px !important;
-} */
 
 @media screen and (max-width: 767px) {
 	.cert-header {
@@ -374,15 +354,14 @@ export default {
 }
 
 @media print {
-    body {
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-    .certificate-container img{
-        margin: 0px !important;
-        padding: 0 !important;
-        page-break-before: always; 
-    }
+	body {
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+	.certificate-container img {
+		margin: 0px !important;
+		padding: 0 !important;
+		page-break-before: always;
+	}
 }
-
 </style>
