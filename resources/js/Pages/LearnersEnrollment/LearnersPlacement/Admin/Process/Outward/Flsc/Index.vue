@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="card">
-      <div class="card-header">Outgoing Placement</div>
+      <div class="card-header">First School Leaving Certificate</div>
       <div class="card-body">
         <div class="row">
           <div class="col-12">
@@ -68,9 +68,9 @@
                 <span class="input-group-text">Placement Status</span>
               </div>
               <select class="form-control custom-select" v-model="filters.placed_status" @change="getRecords(filters)">
-                <option value="">--select Admission--</option>
-                <option value="placed">Placed</option>
-                <option value="unplaced">Unplaced</option>
+                <option value="">--select--</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
               </select>
             </div>
           </div>
@@ -204,7 +204,7 @@
                           </div>
                         </div>
                       </td>
-                      <td v-else colspan="100%">
+                      <td v-else>
                         <div class="alert alert-success">
                           <b>Complete FSLC Payment fees, then register subject</b>
                         </div>
