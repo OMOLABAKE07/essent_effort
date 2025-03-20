@@ -1215,50 +1215,51 @@ class TrainingCenterController extends Controller
             $type = $request->filters['type'] ?? null;
             $state_id = config('moest.state_id');
 
-            if ($type === 'qualification') {
+            if ($type === 'lga') {
                 $lgas = DB::table('state_lgas as sl')
-                    ->leftJoin('ogsq_training_center_organizations as org', function ($join) {
-                        $join->on('org.lga_id', '=', 'sl.id');
-                    })
+                    ->leftJoin('ogsq_training_center_organizations as org', 'org.lga_id', '=', 'sl.id')
+                    ->leftJoin('ogsq_training_center_trade_selection as center_trade', 'org.id', '=', 'center_trade.organization_id')
+                    ->leftJoin('skill_area_sectors as sa', 'center_trade.sector_id', '=', 'sa.id')
                     ->where('sl.state_id', $state_id)
                     ->select(
                         'sl.lganame',
-                        DB::raw('COALESCE(COUNT(org.id), 0) as total_organizations')
+                        DB::raw('COUNT(DISTINCT sa.id) as total_skill_areas')
                     )
-                    ->groupBy('sl.lganame')
+                    ->groupBy('sl.id', 'sl.lganame')
                     ->orderBy('sl.lganame', 'ASC')
                     ->get();
 
                 $data['LGA'] = array_column($lgas->toArray(), 'lganame');
-                $data['center_data'] = array_column($lgas->toArray(), 'total_organizations');
+                $data['center_data'] = array_column($lgas->toArray(), 'total_skill_areas');
+
+                return response()->json($data);
             } else if ($type === 'certification') {
                 $result = DB::table('skill_area_sectors as sa')
-                    ->leftJoin('ogsq_training_center_trade_selection as center_trade', 'center_trade.sector_id', '=', 'sa.id')
-                    ->leftJoin('ogsq_training_center_organizations as org', 'org.id', '=', 'center_trade.organization_id')
+                    ->leftJoin('ogsq_student_certication_registrations as certification', 'certification.skill_area_id', '=', 'sa.id')
                     ->select(
                         'sa.sector_name as skill_area',
-                        DB::raw('SUM(CASE WHEN center_trade.organization_id IS NULL THEN 0 ELSE 1 END) as total_organizations')
+                        DB::raw('COUNT(DISTINCT certification.id) as certification'),
                     )
                     ->groupBy('sa.id', 'sa.sector_name')
                     ->orderBy('sa.sector_name', 'ASC')
                     ->get();
 
                 $data['skill_area'] = array_column($result->toArray(), 'skill_area');
-                $data['center_data'] = array_column($result->toArray(), 'total_organizations');
-            } else {
+                $data['center_data'] = array_column($result->toArray(), 'certification');
+            } else if ($type === 'qualification') {
                 $result = DB::table('skill_area_sectors as sa')
-                    ->leftJoin('ogsq_training_center_trade_selection as center_trade', 'center_trade.sector_id', '=', 'sa.id')
-                    ->leftJoin('ogsq_training_center_organizations as org', 'org.id', '=', 'center_trade.organization_id')
+                    ->leftJoin('skill_area_qualifications as qualification', 'qualification.skill_area_sector_id', '=', 'sa.id')
+
                     ->select(
                         'sa.sector_name as skill_area',
-                        DB::raw('SUM(CASE WHEN center_trade.organization_id IS NULL THEN 0 ELSE 1 END) as total_organizations')
+                        DB::raw('COUNT(DISTINCT qualification.id) as qualification')
                     )
                     ->groupBy('sa.id', 'sa.sector_name')
                     ->orderBy('sa.sector_name', 'ASC')
                     ->get();
 
                 $data['skill_area'] = array_column($result->toArray(), 'skill_area');
-                $data['center_data'] = array_column($result->toArray(), 'total_organizations');
+                $data['center_data'] = array_column($result->toArray(), 'qualification');
             }
 
             return response()->json([
