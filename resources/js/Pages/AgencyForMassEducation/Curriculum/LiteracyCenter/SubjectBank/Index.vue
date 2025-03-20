@@ -24,7 +24,7 @@
 								</tr>
 							</thead>
 							<tbody>
-								<tr v-for="(subj, index) in subjects" :key="subj.ame_subject_id">
+								<tr v-for="(subj, index) in subjects" :key="subj.subject_id">
 									<td class="text-muted">{{ index + 1 }}</td>
 									<td>{{ subj.subject_name }}</td>
 									<td>
@@ -54,14 +54,14 @@
 			</div>
 		</div>
 		<b-modal id="add-subject-bank" hide-footer title="Add Subject to Bank">
-			<add-subject :my_modal="$bvModal" :center-id="centerId" @subject-bank-created="handleSubjectCreated" />
+			<add-subject :my_modal="$bvModal" :center-id="centerId" @subject_bank_created="fetchSubjects" />
 		</b-modal>
 		<b-modal id="edit-subject" hide-footer title="Edit Subject">
-			<edit v-if="current" :my_modal="$bvModal" :subject-data="current" @edit-subject="handleSubjectUpdate" />
+			<edit v-if="current" :my_modal="$bvModal" :subject-data="current" :center-id="centerId"
+				@edit-subject="handleSubjectUpdate" />
 		</b-modal>
 	</div>
 </template>
-
 
 <script>
 import toastr from "toastr";
@@ -70,7 +70,6 @@ import VueElementLoading from "vue-element-loading";
 import Edit from '../SubjectBank/Partials/Edit.vue';
 import AddSubject from '../SubjectBank/Partials/AddSubject.vue';
 import { library } from "@fortawesome/fontawesome-svg-core";
-
 import {
 	faCalendarAlt,
 	faAngleDown,
@@ -126,7 +125,6 @@ export default {
 				const response = await axios.get(this.route('ame.subjects'), { params: { center_id: this.centerId } });
 				this.subjects = response.data.data;
 			} catch (error) {
-				console.error('Error fetching subjects:', error);
 				toastr.error("Failed to load subjects");
 			} finally {
 				this.loading = false;
@@ -135,31 +133,24 @@ export default {
 		editCurrent(subject) {
 			this.current = { ...subject };
 		},
-		async handleSubjectUpdate(updatedSubject) {
-			this.loading = true;
-			try {
-				const response = await axios.put(this.route('ame.update_subject', updatedSubject.subject_id), {
-					subject_name: updatedSubject.subject_name,
-					center_id: this.centerId,
-					status: updatedSubject.status,
-				});
-				const index = this.subjects.findIndex(s => s.subject_id === updatedSubject.subject_id);
-				if (index !== -1) {
-					this.$set(this.subjects, index, response.data.data);
-					toastr.success("Subject updated successfully");
-					this.$emit('subject-changed');
-				}
-				this.$bvModal.hide('edit-subject');
-			} catch (error) {
-				console.error('Error updating subject:', error);
-				toastr.error("Failed to update subject");
-			} finally {
-				this.loading = false;
+		handleSubjectUpdate(updatedSubject) {
+			const formattedSubject = {
+				subject_id: updatedSubject.id,
+				subject_name: updatedSubject.subject_name,
+				status: updatedSubject.status,
+				center_id: updatedSubject.center_id,
+			};
+			const index = this.subjects.findIndex(s => s.subject_id === formattedSubject.subject_id);
+			if (index !== -1) {
+				this.$set(this.subjects, index, formattedSubject);
+				toastr.success("Subject updated successfully");
+				this.$emit('subject-changed', formattedSubject);
 			}
+			this.$bvModal.hide('edit-subject');
 		},
 		handleSubjectCreated(newSubject) {
 			const formattedSubject = {
-				subject_id: newSubject.subject_id || newSubject.id,
+				subject_id: newSubject.id,
 				subject_name: newSubject.subject_name,
 				status: newSubject.status,
 				center_id: newSubject.center_id,
@@ -168,8 +159,6 @@ export default {
 			toastr.success("Subject added to bank successfully");
 			this.$emit('subject-changed', formattedSubject);
 		},
-
-
 	},
 	mounted() {
 		this.fetchSubjects();

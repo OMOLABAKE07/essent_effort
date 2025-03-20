@@ -1,12 +1,10 @@
 <template>
 	<div>
 		<page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
-		<tabs :tabs="tabs" :currentTab="currentTab" :wrapper-class="'body-tabs shadow-tabs'" :tab-class="'tab-item'"
-			:tab-active-class="'tab-item-active'" :line-class="'tab-item-line'" @onClick="handleClick" />
+		<div class="col-12">
+			<analytics :analytics="analytics" />
+		</div>
 		<div v-if="currentTab === 'programmes'">
-			<div class="col-12">
-				<analytics :analytics="analytics" />
-			</div>
 			<div class="row" v-if="userTypeId == 1">
 				<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 				<div class="col-lg-12 col-xl-6">
@@ -33,10 +31,8 @@ import Analytics from "./Analytics/Analytics.vue";
 import VueElementLoading from "vue-element-loading";
 
 
-const TABS = [
-	{ title: 'Programmes', value: 'programmes', disabled: false },
-	{ title: 'Curriculum', value: 'curriculum', disabled: false },
-];
+
+
 export default {
 	components: {
 		PageTitle,
@@ -44,7 +40,7 @@ export default {
 		Literacy,
 		Analytics,
 		VueElementLoading,
-		Tabs,
+
 	},
 	data: () => ({
 		heading: "Programme",
@@ -53,8 +49,13 @@ export default {
 		userTypeId: 1,
 		programmes: [],
 		loading: false,
-		analytics: {},
-		tabs: TABS,
+		analytics: {
+			total_literacy_programmes: 0,
+			total_vocational_programmes: 0,
+			total_literacy_levels: 0,
+			total_vocational_levels: 0,
+		},
+
 		currentTab: 'programmes',
 	}),
 
@@ -79,9 +80,22 @@ export default {
 		fetchData() {
 			this.loading = true;
 			Promise.all([
-				axios.get(this.route('ame.ame_programme')).then((res) => { this.programmes = res.data.data; }),
-				axios.get(this.route('ame.programme_analytics')).then((res) => { this.analytics = res.data.data; }),
-			]).finally(() => { this.loading = false; });
+				axios.get(this.route('ame.ame_programme'))
+					.then((res) => {
+						console.log('Fetched programmes:', res.data.data);
+						this.programmes = res.data.data;
+					}),
+				axios.get(this.route('ame.programme_analytics'))
+					.then((res) => {
+						console.log('Fetched analytics:', res.data.data);
+						this.analytics = res.data.data;
+					}),
+			])
+				.catch(err => {
+					console.error('Error fetching data:', err);
+					toastr.error('Failed to fetch data');
+				})
+				.finally(() => { this.loading = false; });
 		},
 	},
 	mounted() {

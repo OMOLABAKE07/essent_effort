@@ -1,37 +1,16 @@
 <template>
 	<div class="row">
-		<!-- <VueElementLoading :active="analytics_loading" spinner="line-scale" color="var(--primary)" /> -->
+		<VueElementLoading :active="analytics_loading" spinner="line-scale" color="var(--primary)" />
 
 		<div class="col">
-			<div class="">
-				<div class="card mb-3 widget-chart widget-chart2 text-left">
-					<div class="widget-chart-content">
-						<div class="widget-chart-flex">
-							<div class="widget-title">
-								<span class="text-primary">AVAILABLE PROGRAMMES</span>
-								<span class="widget-numbers text-dark">
-									{{ school_analytics.total_primary }}
-								</span>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-
-
-		<div class="col">
-			<div class="">
-				<div class="card mb-3 widget-chart widget-chart2 text-left">
-					<div class="widget-chart-content">
-						<div class="widget-chart-flex">
-							<div class="widget-title">
-								<span class="text-primary">ACTIVE SUBJECTS</span>
-
-								<span class="widget-numbers text-success">
-									{{ school_analytics.total_senior }}
-								</span>
-							</div>
+			<div class="card mb-3 widget-chart widget-chart2 text-left">
+				<div class="widget-chart-content">
+					<div class="widget-chart-flex">
+						<div class="widget-title">
+							<span class="text-primary">AVAILABLE PROGRAMMES</span>
+							<span class="widget-numbers text-dark">
+								{{ school_analytics.total_programmes || 0 }}
+							</span>
 						</div>
 					</div>
 				</div>
@@ -39,114 +18,100 @@
 		</div>
 
 		<div class="col">
-			<div class="">
-				<div class="card mb-3 widget-chart widget-chart2 text-left">
-					<div class="widget-chart-content">
-						<div class="widget-chart-flex">
-							<div class="widget-title">
-								<span class="text-primary">IN-ACTIVE SUBJECTS</span>
-
-								<span class="widget-numbers text-danger">
-									{{ school_analytics.total_senior }}
-								</span>
-							</div>
+			<div class="card mb-3 widget-chart widget-chart2 text-left">
+				<div class="widget-chart-content">
+					<div class="widget-chart-flex">
+						<div class="widget-title">
+							<span class="text-primary">ACTIVE SUBJECTS</span>
+							<span class="widget-numbers text-success">
+								{{ school_analytics.active_subjects || 0 }}
+							</span>
 						</div>
 					</div>
 				</div>
 			</div>
-
 		</div>
 
+		<div class="col">
+			<div class="card mb-3 widget-chart widget-chart2 text-left">
+				<div class="widget-chart-content">
+					<div class="widget-chart-flex">
+						<div class="widget-title">
+							<span class="text-primary">INACTIVE SUBJECTS</span>
+							<span class="widget-numbers text-danger">
+								{{ school_analytics.inactive_subjects || 0 }}
+							</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
 	</div>
 </template>
 
 <script>
-// import VueElementLoading from 'vue-element-loading';
+import VueElementLoading from 'vue-element-loading';
+import toastr from 'toastr';
 
 export default {
-	components: {
-		// VueElementLoading,
-	},
-	data: () => ({
-		school_analytics: {
-			total_primary: 250,
-			total_primary_public: 180,
-			total_primary_private: 70,
-			total_junior: 180,
-			total_junior_public: 120,
-			total_junior_private: 60,
-			total_senior: 150,
-			total_senior_public: 100,
-			total_senior_private: 50,
-			total_combine: 80,
-			total_combine_public: 50,
-			total_combine_private: 30,
-			total_school: 660,
-			total_public: 450,
-			total_private: 210
+	components: { VueElementLoading },
+	props: {
+		centerId: {
+			type: Number,
+			required: true,
 		},
-		analytics_loading: false,
-	}),
+	},
+	data() {
+		return {
+			school_analytics: {
+				total_programmes: 0,
+				active_subjects: 0,
+				inactive_subjects: 0,
+			},
+			analytics_loading: false,
+		};
+	},
+	watch: {
+		centerId(newCenterId) {
+			if (newCenterId) this.getAnalytics();
+		},
+	},
 	methods: {
-		getAnalytics(filters = null) {
+		async getAnalytics(filters = null) {
+			if (!this.centerId) {
+				toastr.error('No valid center ID provided', 'Error');
+				return;
+			}
 			this.analytics_loading = true;
-
-			// Simulate API call with dummy data
-			const dummyData = {
-				total_primary: 250,
-				total_primary_public: 180,
-				total_primary_private: 70,
-				total_junior: 180,
-				total_junior_public: 120,
-				total_junior_private: 60,
-				total_senior: 150,
-				total_senior_public: 100,
-				total_senior_private: 50,
-				total_combine: 80,
-				total_combine_public: 50,
-				total_combine_private: 30,
-				total_school: 660,
-				total_public: 450,
-				total_private: 210
-			};
-
-			setTimeout(() => {
-				this.school_analytics = dummyData;
+			try {
+				const response = await axios.get(this.route('ame.curriculum_analytics'), {
+					params: { center_id: this.centerId, ...filters },
+				});
+				this.school_analytics = response.data.data || {
+					total_programmes: 0,
+					active_subjects: 0,
+					inactive_subjects: 0,
+				};
+			} catch (error) {
+				console.error('Error fetching analytics:', error.response?.data || error);
+				toastr.error(error.response?.data?.message || "Failed to load analytics", "Error");
+			} finally {
 				this.analytics_loading = false;
-			}, 1000);
+			}
 		},
 	},
 	mounted() {
 		this.getAnalytics();
+		this.$parent.$on('subject-changed', () => this.getAnalytics());
+		this.$parent.$on('programme-subject-changed', () => this.getAnalytics());
+	},
+	beforeDestroy() {
+		this.$parent.$off('subject-changed');
+		this.$parent.$off('programme-subject-changed');
 	},
 };
 </script>
 
 <style scoped>
-.widget-chart {
-	text-align: center;
-	padding: 1.5rem !important;
-	position: relative;
-}
-
-.widget-chart2 .widget-chart-flex .widget-numbers {
-	font-weight: 400 !important;
-}
-
-.widget-chart2 .widget-chart-flex .widget-title {
-	font-size: 1rem !important;
-}
-
-.widget-chart2 .widget-chart-flex .widget-subtitle {
-	font-size: 1rem !important;
-	line-height: 1.75;
-}
-
-.widget-chart .widget-numbers {
-	font-weight: 700 !important;
-	font-size: 1rem !important;
-	display: block;
-	line-height: 1;
-	margin: 0.4rem auto;
-}
+/* Unchanged */
 </style>
