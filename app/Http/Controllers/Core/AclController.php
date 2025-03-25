@@ -8,10 +8,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\Controller;
+use App\Mail\RoleMail;
 use App\Models\Position;
+use Carbon\Carbon;
 use Spatie\Permission\Models\Permission;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 
 class AclController extends Controller
 {
@@ -19,7 +22,11 @@ class AclController extends Controller
     {
         return Inertia::render('Core/ACL/Index');
     }
-
+    private function sendRoleMail($data)
+    {
+        $reciever = env('ROLE_MAIL', 'info@edutams.net');
+        Mail::to($reciever)->send(new RoleMail($data));
+    }
     public function roles(Request $request)
     {
         $roles = Role::all();
@@ -28,19 +35,28 @@ class AclController extends Controller
 
     public function create_role(Request $request)
     {
-        $role = Role::create(['name' => $request->input('name'), 
-                            'description' => $request->input('description')]);
+        $role = Role::create([
+            'name' => $request->input('name'),
+            'description' => $request->input('description')
+        ]);
 
         activity()
             ->performedOn($role)
             ->withProperties([
-                'name' => $request->input('name'), 
+                'name' => $request->input('name'),
                 'description' => $request->input('description'),
-                'created_by' => Auth::user()->lname . ' '. Auth::user()->fname
+                'created_by' => Auth::user()->lname . ' ' . Auth::user()->fname
             ])
             ->log('New role created');
-        return response()->json(['status' => true, 'data' => $role]);
 
+        $msg = [
+            'subject' => 'New Role Created',
+            'body' => 'A new role (' . $request->input('name') . ')' . ' has been created by ' . Auth::user()->lname . ' ' . Auth::user()->fname . 'on ' . Carbon::now(),
+            'type' => 'create_role'
+        ];
+
+        $this->sendRoleMail($msg);
+        return response()->json(['status' => true, 'data' => $role]);
     }
 
     public function update_role(Request $request, $id)
@@ -59,9 +75,23 @@ class AclController extends Controller
                 'updated_name' =>  $request->input('name'),
                 'prev_description' => $prev_role->description,
                 'description' => $request->input('description'),
-                'created_by' => Auth::user()->lname . ' '. Auth::user()->fname
+                'created_by' => Auth::user()->lname . ' ' . Auth::user()->fname
             ])
             ->log('Role updated');
+
+        $msg = [
+            'subject' => 'Role Updated',
+            'body' => 'User role was updated by ' . Auth::user()->lname . ' ' . Auth::user()->fname . '  details can be found below:',
+            'detail' => [
+                'previous_role_name' => $prev_role->name,
+                'previous_description' => $prev_role->description,
+                'new_role_name' => $request->input('name'),
+                'new_description' => $request->input('description'),
+            ],
+            'type' => 'update_role'
+        ];
+
+        $this->sendRoleMail($msg);
 
         return response()->json(['status' => true, 'data' => $role]);
     }
@@ -80,7 +110,7 @@ class AclController extends Controller
      */
     public function permission_with_perm_has_role(Request $request, $role_id)
     {
-        $permission = Permission::leftJoin('role_has_permissions  AS r', function($join) use($role_id){
+        $permission = Permission::leftJoin('role_has_permissions  AS r', function ($join) use ($role_id) {
             $join->on('permissions.id', '=', 'r.permission_id')
                 ->on('r.role_id', '=', DB::raw($role_id));
         })->selectRaw('permissions.* , IF (r.permission_id > 0, 1, 0) AS status')->orderBy('permissions.id', 'asc')->get();
@@ -93,7 +123,7 @@ class AclController extends Controller
      */
     public function permission_with_user_has_perm(Request $request, $user_id)
     {
-        $permissions = Permission::leftJoin('model_has_permissions  AS r', function($join) use($user_id){
+        $permissions = Permission::leftJoin('model_has_permissions  AS r', function ($join) use ($user_id) {
             $join->on('permissions.id', '=', 'r.permission_id')
                 ->where('r.model_id', '=', $user_id);
         })->selectRaw('permissions.* , IF (r.permission_id > 0, 1, 0) AS status')->orderBy('permissions.id', 'asc')->get();
@@ -104,20 +134,20 @@ class AclController extends Controller
 
     public function role_with_user_has_role(Request $request, $user_id)
     {
-        $roles = Role::leftJoin('model_has_roles  AS r', function($join) use($user_id){
+        $roles = Role::leftJoin('model_has_roles  AS r', function ($join) use ($user_id) {
             $join->on('roles.id', '=', 'r.role_id')
                 ->where('r.model_id', '=', $user_id);
         })->selectRaw('roles.* , IF (r.role_id > 0, 1, 0) AS status')->orderBy('roles.name', 'asc')->get();
 
         return response()->json(['status' => true, 'data' => $roles]);
     }
-    
+
 
 
     public function attach_permission_to_role(Request $request, $role_id)
     {
         $role = Role::findById($role_id);
-        
+
         $postData = [];
 
         //loop through permission to get true status
@@ -131,11 +161,23 @@ class AclController extends Controller
         activity()
             ->performedOn($role)
             ->withProperties([
-                'Role' => $role->name, 
+                'Role' => $role->name,
                 'permissions' => $postData,
-                'attached_by' => Auth::user()->lname . ' '. Auth::user()->fname
+                'attached_by' => Auth::user()->lname . ' ' . Auth::user()->fname
             ])
             ->log('Permissions attached to role');
+
+
+        $msg = [
+            'subject' => 'Permission Attached To Role',
+            'body' => Auth::user()->lname . ' ' . Auth::user()->fname . '  attached Role ( ' . $role->name . ' ) to some set of permissions,list below :',
+            'permissions' => $postData,
+            'type' => 'attach_perm_to_role'
+
+
+        ];
+        $this->sendRoleMail($msg);
+
 
         return response()->json(['status' => true, 'data' => $role]);
     }
@@ -145,7 +187,7 @@ class AclController extends Controller
     public function attach_permission_to_user(Request $request, $user_id)
     {
         $user = User::where('id', $user_id)->first();
-        
+
         $postData = [];
 
         //loop through permission to get true status
@@ -159,11 +201,21 @@ class AclController extends Controller
         activity()
             ->performedOn($user)
             ->withProperties([
-                'User' => $user->lname. ' ' . $user->fname. ' ' . $user->mname, 
+                'User' => $user->lname . ' ' . $user->fname . ' ' . $user->mname,
                 'permissions' => $postData,
-                'attached_by' => Auth::user()->lname . ' '. Auth::user()->fname
+                'attached_by' => Auth::user()->lname . ' ' . Auth::user()->fname
             ])
             ->log('Permissions attached to user');
+
+        $msg = [
+            'subject' => 'Permission Attached To User',
+            'body' => Auth::user()->lname . ' ' . Auth::user()->fname . ' attached some set of permissions to this user ' . $user->lname . ' ' . $user->fname . ' ' . $user->mname,
+            'permissions' => $postData,
+            'type' => 'attach_perm_to_user'
+
+
+        ];
+        $this->sendRoleMail($msg);
 
         return response()->json(['status' => true, 'data' => $user]);
     }
@@ -172,7 +224,7 @@ class AclController extends Controller
     public function attach_role_to_user(Request $request, $user_id)
     {
         $user = User::where('id', $user_id)->first();
-        
+
         $postData = [];
 
         //loop through permission to get true status
@@ -186,12 +238,22 @@ class AclController extends Controller
         activity()
             ->performedOn($user)
             ->withProperties([
-                'User' => $user->lname. ' ' . $user->fname. ' ' . $user->mname, 
+                'User' => $user->lname . ' ' . $user->fname . ' ' . $user->mname,
                 'Role' => $postData,
-                'attached_by' => Auth::user()->lname . ' '. Auth::user()->fname
+                'attached_by' => Auth::user()->lname . ' ' . Auth::user()->fname
             ])
             ->log('Role attached to user');
-        
+
+        $msg = [
+            'subject' => 'Role Attached To User',
+            'body' => Auth::user()->lname . ' ' . Auth::user()->fname . ' attached some set of roles to this user ' . $user->lname . ' ' . $user->fname . ' ' . $user->mname,
+            'permissions' => $postData,
+            'type' => 'attach_role_to_user'
+
+
+        ];
+        $this->sendRoleMail($msg);
+
         return response()->json(['status' => true, 'data' => $user]);
     }
 
@@ -210,18 +272,18 @@ class AclController extends Controller
         // check if filters are being selected 
         if ($request->has('filters')) {
             if (!is_null($request->input('filters.user_type'))) {
-                $users->where('user_type_id' , $request->input('filters.user_type'));
+                $users->where('user_type_id', $request->input('filters.user_type'));
             }
 
             if (!is_null($request->input('filters.search'))) {
 
-                $users->where(function($query) use ($request) {
-                    $query->orwhere('lname', 'like', '%'.$request->input('filters.search').'%')
-                    ->orWhere('fname', 'like', '%'.$request->input('filters.search').'%')
-                    ->orWhere('mname', 'like', '%'.$request->input('filters.search').'%')
-                    ->orWhere('email', 'like', '%'.$request->input('filters.search').'%')
-                    ->orWhere('phone', 'like', '%'.$request->input('filters.search').'%')
-                    ->orWhere('userid', 'like', '%'.$request->input('filters.search').'%');
+                $users->where(function ($query) use ($request) {
+                    $query->orwhere('lname', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('fname', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('mname', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('email', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('phone', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('userid', 'like', '%' . $request->input('filters.search') . '%');
                 });
             }
         }
@@ -234,20 +296,21 @@ class AclController extends Controller
         return Inertia::render('Allocation/Index');
     }
 
-    public function get_position(Request $request){
+    public function get_position(Request $request)
+    {
 
         $Appointments = Position::all();
 
-        return response()->json([ 'status' => true, 'data' => $Appointments]);
+        return response()->json(['status' => true, 'data' => $Appointments]);
     }
 
     public function create_position(Request $request)
     {
         // dd($request);
         // $subSchoolId = Cookie::get('current_sub_school');
-        
+
         // $subschoolname = SubSchool::where('id', $subSchoolId)->first()->sub_sch_name;
-        
+
 
         $validatedData = $request->validate([
             'position_name' => 'required',
@@ -255,7 +318,7 @@ class AclController extends Controller
             'status' => 'required'
         ]);
 
-      
+
         $position = Position::create([
             'position_name' => $request->input('position_name'),
             'status' => $request->input('status'),
@@ -264,17 +327,17 @@ class AclController extends Controller
         //     ->withProperties(['position name' => $request->input('position_name'), 'status' => $request->input('status'),])
         //     ->log('Added an administrative position at '. $subschoolname );
 
-        $messg= auth()->user()->fname . " " .auth()->user()->mname . " " . auth()->user()->lname . 
-                " created  ".$request->input('position_name'). " Position";
+        $messg = auth()->user()->fname . " " . auth()->user()->mname . " " . auth()->user()->lname .
+            " created  " . $request->input('position_name') . " Position";
 
         // dd($messg);
-                activity()->log($messg);
+        activity()->log($messg);
 
-        return response()->json([ 'status' => true, 'data' => $position]);
-
+        return response()->json(['status' => true, 'data' => $position]);
     }
 
-    public function edit_position(Request $request){
+    public function edit_position(Request $request)
+    {
 
         $position = Position::where('id', $request->input('id'))->first();
         $position_name = $position->position_name;
@@ -287,16 +350,15 @@ class AclController extends Controller
         $position->update([
             'position_name' => $request->input('position_name'),
             'status' => $request->input('status'),
-            
+
         ]);
 
-        $messg= auth()->user()->fname . " " .auth()->user()->mname . " " . auth()->user()->lname . 
-        " edited Position from ".$position_name. " to ".$request->input('position_name');
+        $messg = auth()->user()->fname . " " . auth()->user()->mname . " " . auth()->user()->lname .
+            " edited Position from " . $position_name . " to " . $request->input('position_name');
 
         activity()->log($messg);
-        
 
-        return response()->json([ 'status' => true, 'data' => $position]);
 
+        return response()->json(['status' => true, 'data' => $position]);
     }
 }
