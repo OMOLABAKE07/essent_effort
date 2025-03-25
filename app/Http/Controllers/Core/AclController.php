@@ -24,7 +24,7 @@ class AclController extends Controller
     }
     private function sendRoleMail($data)
     {
-        $reciever = env('ROLE_MAIL', 'info@edutams.net');
+        $reciever = config('moest.edutams_notification_email');
         Mail::to($reciever)->send(new RoleMail($data));
     }
     public function roles(Request $request)
