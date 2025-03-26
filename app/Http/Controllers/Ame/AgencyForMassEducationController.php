@@ -16,6 +16,7 @@ use App\Models\User;
 // use App\Models\AmeFacilitator;
 use App\Models\AmeStudent;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
@@ -54,10 +55,16 @@ class AgencyForMassEducationController extends Controller
 	}
 
 
-
 	public function ameProgramme(Request $request)
 	{
 		$filters = $request->input('filters', []);
+		$user = Auth::user();
+
+		if($user->hasRole('ame_center_facilitator')) {
+			$facilitator = AmeFacilitator::with('ame_center')->where('user_id', $user->id)->first();
+			$filters['ame_center_type'] = $facilitator->ame_center->center_type_id;
+		}
+
 
 		$query = AmeProgramme::with('centerType'); // Eager load center type relationship
 
@@ -82,6 +89,22 @@ class AgencyForMassEducationController extends Controller
 		});
 		return response()->json([
 			'data' => $programmes,
+		]);
+	}
+
+	public function getProgrammesByCenterType(Request $request)
+	{
+		$request->validate([
+			'center_type_id' => 'required|integer|exists:ame_programmes,center_type_id',
+		]);
+
+		$centerTypeId = $request->center_type_id;
+
+		$programmes = AmeProgramme::where('center_type_id', $centerTypeId)->get();
+
+		return response()->json([
+			'status' => 'success',
+			'data' => $programmes
 		]);
 	}
 
@@ -222,24 +245,6 @@ class AgencyForMassEducationController extends Controller
 		return response()->json(['data' => $subjects]);
 	}
 
-	public function getProgrammes(Request $request)
-	{
-		$centerType = $request->query('center_type'); // 'Literacy' or 'Vocational'
-		$centerTypeId = DB::table('ame_center_types')->where('name', $centerType)->value('center_type_id');
-		$programmes = AmeProgramme::where('center_type_id', $centerTypeId)->get()->map(function ($programme) {
-			return [
-				'id' => $programme->ame_programme_id,
-				'ame_programme_id' => $programme->ame_programme_id,
-				'center_type_id' => $programme->center_type_id,
-				'ame_center_type' => $programme->centerType->name, // Include for compatibility
-				'ame_programme_name' => $programme->ame_programme_name,
-				'ame_levels' => json_decode($programme->ame_levels, true),
-			];
-		});
-		return response()->json(['data' => $programmes]);
-	}
-
-
 	// Attach subject to programme
 	public function attachSubjectToProgramme(Request $request)
 	{
@@ -350,34 +355,19 @@ class AgencyForMassEducationController extends Controller
 
 	public function getCenterTypes()
 	{
-		$center_types = AmeCenterType::all();
-		// dd($center_types);
-		{
-			$center_types = AmeCenterType::all();
-			// dd($center_types);
+		$user = Auth::user();
+		$center_types = AmeCenterType::select('*');
 
-			if ($center_types->isEmpty()) {
-				return response()->json([
-					'status' => false,
-					'message' => 'No center types found'
-				], 404);
+		if ($user->user_type_id == 15) {
+			$ame_admin = AmeCenter::where('ame_head_id', $user->id)->first();
+			if (!is_null($ame_admin)) {
+				$center_types->where('center_type_id', $ame_admin->center_type_id);
 			}
-			if ($center_types->isEmpty()) {
-				return response()->json([
-					'status' => false,
-					'message' => 'No center types found'
-				], 404);
-			}
-
-			return response()->json([
-				'status' => true,
-				'data' => $center_types,
-				'message' => 'All center types retrieved successfully'
-			]);
 		}
+
 		return response()->json([
 			'status' => true,
-			'data' => $center_types,
+			'data' => $center_types->get(),
 			'message' => 'All center types retrieved successfully'
 		]);
 	}
@@ -409,7 +399,8 @@ class AgencyForMassEducationController extends Controller
 					'phone' => $data['head_phone'],
 					'sex' => $data['sex'],
 					'user_type_id' => 15,
-					'password' => bcrypt('default_password'),
+					'password' => bcrypt('12345678'),
+					'email_verified_at' => now()
 				]);
 				$user->image = ($data['head_image'] == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($data['head_image'] , $path, $user->id);
 				$user->assignRole('ame_center_admin');
@@ -670,7 +661,8 @@ class AgencyForMassEducationController extends Controller
 				'state_id' => $request->input('state_id'),
 				'lga_id' => $request->input('lga_id'),
 				'user_type_id' => 13,
-				'password' => bcrypt('password'),
+				'password' => bcrypt('12345678'),
+				'email_verified_at' => now()
 			]);
 
         $user->image = ($request->image == "undefined")
@@ -811,7 +803,8 @@ class AgencyForMassEducationController extends Controller
 				'state_id' => $request->input('state_id'),
 				'lga_id' => $request->input('lga_id'),
 				'user_type_id' => 14,
-				'password' => bcrypt('password'),
+				'password' => bcrypt('12345678'),
+				'email_verified_at' => now()
 			]);
 
 			$user->image = ($request->image == "undefined")
@@ -836,24 +829,6 @@ class AgencyForMassEducationController extends Controller
 			DB::rollBack();
 			return response()->json(['error' => 'Failed to add student', 'message' => $e->getMessage()], 500);
 		}
-	}
-
-
-
-	public function getProgrammesByCenterType(Request $request)
-	{
-		$request->validate([
-			'center_type_id' => 'required|integer|exists:ame_programmes,center_type_id',
-		]);
-
-		$centerTypeId = $request->center_type_id;
-
-		$programmes = AmeProgramme::where('center_type_id', $centerTypeId)->get();
-
-		return response()->json([
-			'status' => 'success',
-			'data' => $programmes
-		]);
 	}
 
 	public function getLevelsByProgramme(Request $request)
