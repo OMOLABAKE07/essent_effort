@@ -1,10 +1,9 @@
 <template>
     <div class="pt-4">
         <div class="row">
-            <div class="col-md-3"></div>
-            <div class="col-md-3"></div>
-            <div class="col-md-3"></div>
-            <div class="col-md-3"></div>
+            <div class="col-md-12">
+                <Analytic />
+            </div>
             <div class="col-6">
                 <CentreDistributionChart />
             </div>
@@ -26,6 +25,7 @@ import CentreDistributionChart from "./CentreDistributionChart.vue";
 import FacilitatorDistributionChart from "./FacilitatorDistributionChart.vue";
 import EnrolmentGraduationDistributionChart from "./EnrolmentGraduationDistributionChart.vue";
 import GraduationByProgramDistributionChart from "./GraduationByProgramDistributionChart.vue";
+import Analytic from "./Analytic.vue";
 
 
 
@@ -36,7 +36,8 @@ export default {
         CentreDistributionChart,
         FacilitatorDistributionChart,
         GraduationByProgramDistributionChart,
-        EnrolmentGraduationDistributionChart
+        EnrolmentGraduationDistributionChart,
+        Analytic
 
 
 

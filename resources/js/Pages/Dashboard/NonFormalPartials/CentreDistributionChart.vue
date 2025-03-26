@@ -70,7 +70,7 @@ export default {
             labels: ['Abeokuta', 'Ijebu ode', 'Ijebu East', 'Ijebu North', 'Ijebu South'],
             datasets: [
                 {
-                    label: "",
+                    label: "Religion",
                     backgroundColor: "RGBA(37,0,191,0.32)",
                     borderColor: "RGBA(37,0,191,1)",
                     borderWidth: 1,
@@ -99,16 +99,7 @@ export default {
                     borderCapStyle: "round",
                     data: [20, 23, 12, 45, 87],
                 },
-                {
-                    label: "Religion",
-                    backgroundColor: "rgba(208, 224, 39, 1)",
-                    borderColor: "rgba(208, 224, 39, 1)",
-                    borderWidth: 1,
-                    hoverBackgroundColor: "RGBA(112, 58, 157, 0.76)",
-                    hoverBorderColor: "RGBA(142, 247, 27, 0.59)",
-                    borderCapStyle: "round",
-                    data: [65, 12, 80, 12, 30],
-                }
+
             ],
         },
         loading: false,
