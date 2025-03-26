@@ -13,6 +13,5 @@ return [
     */
 
     'state_id' => env('STATE_ID', 27),
-
- 
+    'edutams_notification_email' => env('EDUTAMS_NOTIFICATION_MAIL', 'notifications@edutams.net')
 ];
