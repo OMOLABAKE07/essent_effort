@@ -4,7 +4,14 @@
 		<div class="col-12">
 			<analytics :analytics="analytics" />
 		</div>
-		<div v-if="currentTab === 'programmes'">
+		<div class="row">
+			<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+			<div :class="center_types.length > 1 ? 'col-lg-6' : 'col-lg-12'" v-for="(centerType, i) in center_types"
+				:key="centerType.id">
+				<ProgrammeView :centerType="centerType" />
+			</div>
+		</div>
+		<!-- <div v-if="currentTab === 'programmes'">
 			<div class="row" v-if="userTypeId == 1">
 				<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 				<div class="col-lg-12 col-xl-6">
@@ -14,7 +21,7 @@
 					<vocational :programmes.sync="vocationalProgrammes" @programme-changed="fetchData" />
 				</div>
 			</div>
-		</div>
+		</div> -->
 		<div v-if="currentTab === 'curriculum'">
 			<curriculum />
 		</div>
@@ -25,19 +32,14 @@
 <script>
 import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
-import Literacy from "./Literacy/Literacy.vue";
-import Vocational from "./Vocational/Vocational.vue";
+import ProgrammeView from "./ProgrammeCard/ProgrammeView.vue";
 import Analytics from "./Analytics/Analytics.vue";
 import VueElementLoading from "vue-element-loading";
-
-
-
 
 export default {
 	components: {
 		PageTitle,
-		Vocational,
-		Literacy,
+		ProgrammeView,
 		Analytics,
 		VueElementLoading,
 
@@ -57,6 +59,10 @@ export default {
 		},
 
 		currentTab: 'programmes',
+		center_types: [],
+		selectedCenterType: null,
+		selectedCenterIndex: 0,
+		selectedCenter: null,
 	}),
 
 	computed: {
@@ -97,9 +103,29 @@ export default {
 				})
 				.finally(() => { this.loading = false; });
 		},
+		getAllCenterTypes() {
+			this.loading = true;
+			axios.get(route("ame.center.get_center_types"))
+				.then((res) => {
+					this.center_types = res.data.data || [];
+					if (this.center_types.length > 0) {
+						this.selectedCenterIndex = 0;
+						this.selectedCenterType = this.center_types[0];
+						this.selectedCenter = this.center_types[0];
+					}
+				})
+				.catch((error) => {
+					console.error('Error fetching center types:', error);
+					this.center_types = [];
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
 	},
 	mounted() {
-		this.fetchData();
+		this.getAllCenterTypes()
+
 	},
 	layout: (h, page) => h(Main, [page]),
 };

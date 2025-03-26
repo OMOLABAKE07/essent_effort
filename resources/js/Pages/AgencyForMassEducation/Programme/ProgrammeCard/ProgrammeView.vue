@@ -2,17 +2,17 @@
 	<div class="main-card mb-3 card">
 		<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 		<div class="card-header">
-			<h5 class="card-title mb-0">Literacy Programme</h5>
+			<h5 class="card-title mb-0">{{ this.centerType.name }} Programme</h5>
 			<div class="btn-actions-pane-right text-capitalize actions-icon-btn float-right py-3">
-				<button class="btn btn-success" @click="$bvModal.show('add-literacy-programme')"
+				<button class="btn btn-success" @click="$bvModal.show(`add-programme-${centerType.center_type_id}`)"
 					style="background-color: #118e34 !important" :disabled="loading">
 					<i class="pe-7s-plus mr-2"></i>
 					Add New Programme
 				</button>
 			</div>
 		</div>
-		<div class="card-body">
-			<table class="table table-striped table-hover">
+		<div class="card-body table-responsive">
+			<table class="table table-striped table-hover table-responsive-sm">
 				<thead>
 					<tr>
 						<th>S/N</th>
@@ -22,42 +22,44 @@
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="(programme, index) in programmes" :key="programme.ame_programme_id">
-						<td>{{ index + 1 }}</td>
-						<td>{{ programme.ame_programme_name }}</td>
-						<td>
-							<div class="level-badges">
-								<span v-for="(level, i) in programme.ame_levels" :key="i"
-									:class="['badge', `badge-${badgeColors[i % badgeColors.length]}`]">
-									{{ level }}
-								</span>
-							</div>
-						</td>
-						<td>
-							<div class="btn-actions-pane-right text-capitalize actions-icon-btn">
-								<b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
-									<span slot="button-content">
-										<i class="fa fa-th"></i>
+					<template v-if="programmes.length > 0">
+						<tr v-for="(programme, index) in programmes" :key="programme.ame_programme_id">
+							<td>{{ index + 1 }}</td>
+							<td>{{ programme.ame_programme_name }}</td>
+							<td>
+								<div class="level-badges">
+									<span v-for="(level, i) in programme.ame_levels" :key="i"
+										:class="['badge', `badge-${badgeColors[i % badgeColors.length]}`]">
+										{{ level }}
 									</span>
-									<div>
-										<button type="button" tabindex="0" class="dropdown-item"
-											@click="editProgramme(programme)">
-											<i class="pe-7s-note icon-gradient bg-warning mr-2"></i>
-											<span>Edit</span>
-										</button>
-									</div>
-									<div>
-										<button type="button" tabindex="0" class="dropdown-item"
-											@click="deleteProgramme(programme.id)">
-											<i class="pe-7s-trash icon-gradient bg-danger mr-2"></i>
-											<span>Delete</span>
-										</button>
-									</div>
-								</b-dropdown>
-							</div>
-						</td>
-					</tr>
-					<tr v-if="!programmes.length">
+								</div>
+							</td>
+							<td>
+								<div class="btn-actions-pane-right text-capitalize actions-icon-btn">
+									<b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
+										<span slot="button-content">
+											<i class="fa fa-th"></i>
+										</span>
+										<div>
+											<button type="button" tabindex="0" class="dropdown-item"
+												@click="editProgramme(programme)">
+												<i class="pe-7s-note icon-gradient bg-warning mr-2"></i>
+												<span>Edit</span>
+											</button>
+										</div>
+										<div>
+											<button type="button" tabindex="0" class="dropdown-item"
+												@click="deleteProgramme(programme.id)">
+												<i class="pe-7s-trash icon-gradient bg-danger mr-2"></i>
+												<span>Delete</span>
+											</button>
+										</div>
+									</b-dropdown>
+								</div>
+							</td>
+						</tr>
+					</template>
+					<tr v-else>
 						<td colspan="4" class=" text-center">
 							<div class="alert alert-info p-2">
 								No Literacy Record Found
@@ -67,40 +69,36 @@
 				</tbody>
 			</table>
 		</div>
-		<b-modal id="add-literacy-programme" hide-footer>
-			<add-new-session @submit-programme="handleProgrammeSubmit" @close-modal="showCreateModal = false" />
+		<b-modal :id="`add-programme-${centerType.center_type_id}`" hide-footer>
+			<Create :centerType="centerType" @submit-programme="handleProgrammeSubmit" :my_modal="this.$bvModal" />
 		</b-modal>
 		<b-modal id="edit-programme-modal" hide-footer v-model="showEditModal">
-			<edit-session @edit-submit="handleProgrammeSubmit" :programme="selectedProgramme" />
+			<Edit @edit-submit="handleProgrammeSubmit" :programme="selectedProgramme" />
 		</b-modal>
 
 	</div>
 </template>
 <script>
 import VueElementLoading from "vue-element-loading";
-import AddNewSession from '../Literacy/Partials/AddNewProgramme.vue';
-import EditSession from '../Literacy/Partials/Edit.vue';
+import Create from '../ProgrammeCard/Partials/AddNewProgramme.vue';
+import Edit from '../ProgrammeCard/Partials/Edit.vue';
 import toastr from "toastr";
 
 export default {
 	components: {
-		AddNewSession,
-		EditSession,
+		Create,
+		Edit,
 		VueElementLoading,
 		toastr,
 	},
-	props: {
-		programmes: {
-			type: Array,
-			required: true,
-		},
-	},
+	props: ['centerType'],
 	data() {
 		return {
 			badgeColors: ['primary', 'secondary', 'success', 'info', 'warning'],
 			selectedProgramme: null,
 			loading: false,
 			showEditModal: false,
+			programmes: {}
 		};
 	},
 	methods: {
@@ -124,10 +122,9 @@ export default {
 		},
 		fetchProgrammes() {
 			this.loading = true;
-			axios.get(this.route('ame.get_programmes'), { params: { center_type: 'Literacy' } })
+			axios.get(this.route('ame.programmes_by_center_type', { center_type_id: this.centerType.center_type_id }))
 				.then(response => {
-					console.log('Literacy programmes:', response.data.data);
-					this.$emit('update:programmes', response.data.data);
+					this.programmes =  response.data.data;
 				})
 				.catch(err => {
 					console.error('Error fetching programmes:', err);
@@ -163,11 +160,15 @@ export default {
 					});
 			}
 		},
-		  resetModal() {
+		resetModal() {
             this.selectedProgramme = null;
             this.showEditModal = false;
         },
 	},
+
+	mounted() {
+		this.fetchProgrammes();
+	}
 }
 </script>
 

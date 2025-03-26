@@ -14,6 +14,10 @@ class AmeProgramme extends Model
 	protected $primaryKey = 'ame_programme_id';
 	protected $fillable = ['center_type_id', 'ame_programme_name', 'ame_levels'];
 
+	protected $casts = [
+        'ame_levels' => 'array',
+    ];
+
 	// Relationships
 	public function subjects()
 	{
