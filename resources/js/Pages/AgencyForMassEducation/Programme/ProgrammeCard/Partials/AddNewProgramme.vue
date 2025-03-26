@@ -42,30 +42,25 @@
 		</div>
 	</div>
 </template>
+
 <script>
 import VueElementLoading from "vue-element-loading";
 import toastr from "toastr";
 
 
 export default {
-	name: "AddStudentModal",
+	name: "AddAMEProgrammeModal",
 	components: {
 		VueElementLoading,
 	},
-	props: {
-		programme: {
-			type: Object,
-			default: null,
-		},
-	},
+	props: ['centerType', 'my_modal'],
 	data() {
 		return {
 			loading: false,
 			form: {
-				ameCenterType: "",
 				programmeName: "",
 			},
-			levels: [""],
+			levels: ["",],
 		};
 	},
 	watch: {
@@ -113,7 +108,7 @@ export default {
 					};
 					this.$emit('submit-programme', programme);
 					toastr.success("Programme saved successfully");
-					this.$bvModal.hide('add-vocational-programme');
+					this.$bvModal.hide('add-literacy-programme');
 				})
 				.catch((err) => {
 					console.error('Error saving programme:', err);
