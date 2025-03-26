@@ -51,8 +51,7 @@ export default {
         }
     },
     mounted() {
-        this.getClassTeacher()
-        this.getSubjectTeacher()
+
     },
     methods: {
 

@@ -1,38 +1,86 @@
 <template>
+
     <transition name="fade" mode="out-in">
+
         <div class="row">
+
             <div class="col-md-12 mb-2">
+                <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+
                 <h3 class="text-dark">Registered Centres in the State</h3>
                 <div class="row">
+
                     <div class="col-md-4" v-for="(ana, idx) in report_analytics" :key="idx">
                         <div class="card-shadow-danger mb-3 widget-chart text-left card">
                             <div class="widget-content p-0 w-100">
                                 <div class="widget-content-outer">
                                     <div class="widget-content-left">
                                         <div class="text-dark text-left fsize-2">
-                                            {{ ana.type }}
+                                            {{ ana?.center_type_name + " Centres" }}
                                         </div>
                                     </div>
                                     <div class="text-dark mb-1 fsize-2">
-                                        <b>{{ ana.TOTAL_STUDENTS }}</b>
+                                        <b>{{ ana?.total_centers }}</b>
                                     </div>
-                                    <div v-for="(sub, ind) in ana?.subcategories" :key="ind">
-                                        <span class="text-dark text-sm d-block fsize-1">{{ sub.name }}: ({{ sub.count
-                                        }})</span>
+                                    <!-- public -->
+                                    <div>
+                                        <span class="text-dark text-sm d-block fsize-1">Public: ({{ ana.public_count
+                                            }})</span>
                                         <div class="widget-content-wrapper">
                                             <div class="widget-content-left w-100">
                                                 <div class="progress-bar-xs progress">
                                                     <div class="progress-bar bg-alternate" role="progressbar"
-                                                        :aria-valuenow="sub.percentage + '%'" aria-valuemin="0"
-                                                        aria-valuemax="100" :style="'width:' + sub.percentage + '%'">
+                                                        :aria-valuenow="ana.public_percentage + '%'" aria-valuemin="0"
+                                                        aria-valuemax="100"
+                                                        :style="'width:' + ana.public_percentage + '%'">
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="widget-content-left pl-2 fsize-1">
-                                                <span class="text-success text-sm">{{ sub.percentage }}%</span>
+                                                <span class="text-success text-sm">{{ ana.public_percentage }}%</span>
                                             </div>
                                         </div>
                                     </div>
+                                    <!-- private -->
+                                    <div>
+                                        <span class="text-dark text-sm d-block fsize-1">Private: ({{ ana?.private_count
+                                            }})</span>
+                                        <div class="widget-content-wrapper">
+                                            <div class="widget-content-left w-100">
+                                                <div class="progress-bar-xs progress">
+                                                    <div class="progress-bar bg-alternate" role="progressbar"
+                                                        :aria-valuenow="ana?.private_percentage + '%'" aria-valuemin="0"
+                                                        aria-valuemax="100"
+                                                        :style="'width:' + ana.private_percentage + '%'">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="widget-content-left pl-2 fsize-1">
+                                                <span class="text-success text-sm">{{ ana.private_percentage }}%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- ngo -->
+                                    <div>
+                                        <span class="text-dark text-sm d-block fsize-1">NGO's: ({{
+                                            ana.ngo_count
+                                            }})</span>
+                                        <div class="widget-content-wrapper">
+                                            <div class="widget-content-left w-100">
+                                                <div class="progress-bar-xs progress">
+                                                    <div class="progress-bar bg-alternate" role="progressbar"
+                                                        :aria-valuenow="ana.ngo_percentage + '%'" aria-valuemin="0"
+                                                        aria-valuemax="100"
+                                                        :style="'width:' + ana.ngo_percentage + '%'">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="widget-content-left pl-2 fsize-1">
+                                                <span class="text-success text-sm">{{ ana.ngo_percentage }}%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                 </div>
                             </div>
                         </div>
@@ -40,6 +88,8 @@
                 </div>
             </div>
             <div class="col-md-12">
+                <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+
                 <h3 class="text-dark">Enrollment/Completion Rate Across Centres</h3>
                 <div class="row">
                     <div class="col-md-4" v-for="(ana, idx) in report_analytics2" :key="idx">
@@ -48,7 +98,7 @@
                                 <div class="widget-content-outer">
                                     <div class="widget-content-left">
                                         <div class="text-dark text-left fsize-2">
-                                            {{ ana.type }}
+                                            {{ ana.type + " Centres" }}
                                         </div>
                                     </div>
                                     <div class="d-flex justify-content-between">
@@ -104,138 +154,9 @@ export default {
         VueElementLoading,
     },
     data: () => ({
-        report_analytics: [
-            {
-                type: "Literacy Centres",
-                TOTAL_STUDENTS: 426,
-                subcategories: [
-                    {
-                        name: "Literacy",
-                        count: 125,
-                        percentage: 29
-                    },
-                    {
-                        name: "Vocational",
-                        count: 93,
-                        percentage: 22
-                    },
-                    {
-                        name: "Religious",
-                        count: 93,
-                        percentage: 48
-                    }
-                ]
-            },
-            {
-                type: "Vocational Centres",
-                TOTAL_STUDENTS: 426,
-                subcategories: [
-                    {
-                        name: "Literacy",
-                        count: 125,
-                        percentage: 29
-                    },
-                    {
-                        name: "Vocational",
-                        count: 93,
-                        percentage: 22
-                    },
-                    {
-                        name: "Religious",
-                        count: 93,
-                        percentage: 48
-                    }
-                ]
-            },
-            {
-                type: "Religious Centres",
-                TOTAL_STUDENTS: 426,
-                subcategories: [
-                    {
-                        name: "Literacy",
-                        count: 125,
-                        percentage: 29
-                    },
-                    {
-                        name: "Vocational",
-                        count: 93,
-                        percentage: 22
-                    },
-                    {
-                        name: "Religious",
-                        count: 93,
-                        percentage: 48
-                    }
-                ]
-            },
-
-        ],
-        report_analytics2: [
-            {
-                type: "Literacy Centres",
-                sections: [
-                    {
-                        name: "Enrolled",
-                        TOTAL_STUDENTS: 7350,
-                        subcategories: [
-                            { name: "Male", count: 3308 },
-                            { name: "Female", count: 4043 }
-                        ]
-                    },
-                    {
-                        name: "Graduated",
-                        TOTAL_STUDENTS: 3475,
-                        subcategories: [
-                            { name: "Male", count: 1475 },
-                            { name: "Female", count: 2000 }
-                        ]
-                    }
-                ]
-            },
-            {
-                type: "Vocational Centres",
-                sections: [
-                    {
-                        name: "Enrolled",
-                        TOTAL_STUDENTS: 7350,
-                        subcategories: [
-                            { name: "Male", count: 3308 },
-                            { name: "Female", count: 4043 }
-                        ]
-                    },
-                    {
-                        name: "Graduated",
-                        TOTAL_STUDENTS: 3475,
-                        subcategories: [
-                            { name: "Male", count: 1475 },
-                            { name: "Female", count: 2000 }
-                        ]
-                    }
-                ]
-            },
-            {
-                type: "Religious Centres",
-                sections: [
-                    {
-                        name: "Enrolled",
-                        TOTAL_STUDENTS: 7350,
-                        subcategories: [
-                            { name: "Male", count: 3308 },
-                            { name: "Female", count: 4043 }
-                        ]
-                    },
-                    {
-                        name: "Graduated",
-                        TOTAL_STUDENTS: 3475,
-                        subcategories: [
-                            { name: "Male", count: 1475 },
-                            { name: "Female", count: 2000 }
-                        ]
-                    }
-                ]
-            },
-
-        ]
+        report_analytics: [],
+        report_analytics2: [],
+        loading: false
 
     }),
 
@@ -243,13 +164,41 @@ export default {
         calculatePacentage(total, param) {
             try {
                 var tot = Math.floor(Math.round((100 * param) / total));
-                return tot;
+                return tot || 0;
             } catch (error) {
-                // console.log(error);
             }
-        }
+        },
+        stateReportAnalytic() {
+            this.loading = true;
+            axios
+                .post(route("ame.analytics.overview.state_reg_center_analytic"))
+                .then((res) => {
+
+                    this.report_analytics = res.data.data
+                })
+                .catch((err) => { })
+                .finally(() => {
+                    this.loading = false;
+                });
+
+        },
+        enrollmentCompletionAnalyticAnalytic() {
+            this.loading = true;
+            axios
+                .post(route("ame.analytics.overview.enrollment_completion_analytic"))
+                .then((res) => {
+                    this.report_analytics2 = res.data.data
+                })
+                .catch((err) => { })
+                .finally(() => {
+                    this.loading = false;
+                });
+
+        },
     },
     mounted() {
+        this.stateReportAnalytic();
+        this.enrollmentCompletionAnalyticAnalytic();
     },
 };
 </script>
