@@ -3315,6 +3315,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::post('/enrollment_completion_analytic', [AgencyForMassEducationController::class, 'enrollmentCompletionRateCenterAnalytic'])->name('enrollment_completion_analytic');
             });
             Route::prefix('/distribution_analysis')->name('distribution_analysis.')->group(function () {
+                Route::post('/center_chart_data', [AgencyForMassEducationController::class, 'stateRegCenterChartData'])->name('center_chart_data');
                 Route::post('/overview', [AgencyForMassEducationController::class, 'analysisOverview'])->name('overview');
             });
         });

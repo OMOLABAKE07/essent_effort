@@ -4,16 +4,16 @@
             <div class="col-md-12">
                 <Analytic />
             </div>
-            <div class="col-6">
+            <div class="col-md-6">
                 <CentreDistributionChart />
             </div>
-            <div class="col-6">
+            <div class="col-md-6">
                 <FacilitatorDistributionChart />
             </div>
-            <div class="col-6">
+            <div class="col-md-6">
                 <EnrolmentGraduationDistributionChart />
             </div>
-            <div class="col-6">
+            <div class="col-md-6">
                 <GraduationByProgramDistributionChart />
             </div>
         </div>
