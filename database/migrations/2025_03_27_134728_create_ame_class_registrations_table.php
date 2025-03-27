@@ -20,6 +20,7 @@ class CreateAmeClassRegistrationsTable extends Migration
 						->references('id')->on('ame_students')
 						->onDelete('restrict')
 						->onUpdate('cascade');
+			$table->string('current_level');
             $table->timestamps();
         });
     }
