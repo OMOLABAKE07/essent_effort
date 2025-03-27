@@ -249,6 +249,65 @@ class AgencyForMassEducationController extends Controller
 		}
 	}
 
+	public function centerFacilitatorChartData(Request $request)
+	{
+		$state_id = config('moest.state_id');
+
+		try {
+			$lgas = DB::table('state_lgas')
+				->where('state_id', $state_id)
+				->pluck('lganame')
+				->values()
+				->all();
+
+			$categories = DB::table('ame_center_types')
+				->pluck('name')
+				->values()
+				->all();
+
+			$rawData = DB::table('ame_facilitators as f')
+				->join('ame_centers as center', 'f.center_id', '=', 'center.center_id')
+				->join('ame_center_types as ct', 'center.center_type_id', '=', 'ct.center_type_id')
+				->join('state_lgas as sl', 'sl.id', '=', 'center.lga_id')
+				->where('sl.state_id', $state_id)
+				->groupBy('sl.lganame', 'ct.name')
+				->select(
+					'sl.lganame as lga_name',
+					'ct.name as center_type',
+					DB::raw('COUNT(f.id) as facilitator_count')
+				)
+				->get()
+				->all();
+
+			$series = array_fill_keys(
+				$categories,
+				array_fill(0, count($lgas), 0)
+			);
+
+			foreach ($rawData as $row) {
+				$lgaIndex = array_search($row->lga_name, $lgas);
+				if ($lgaIndex !== false) {
+					$series[$row->center_type][$lgaIndex] = (int) $row->facilitator_count;
+				}
+			}
+
+			return response()->json([
+				'status' => true,
+				'data' => [
+					'LGA' => $lgas,
+					'categories' => $categories,
+					'series' => $series
+				]
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'status' => false,
+				'message' => $th->getMessage()
+			], 500);
+		}
+	}
+
+
 
 
 
