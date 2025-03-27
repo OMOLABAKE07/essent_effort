@@ -1,29 +1,20 @@
 <template>
 	<div>
 		<page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
-		<div class="col-12">
-			<analytics :analytics="analytics" />
+
+		<div class="row">
+			<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+			<div :class="center_types.length > 1 ? 'col-lg-6' : 'col-lg-12'" v-for="centerType in center_types"
+				:key="centerType.id">
+				<analytics :centerType="centerType" />
+			</div>
 		</div>
 		<div class="row">
 			<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-			<div :class="center_types.length > 1 ? 'col-lg-6' : 'col-lg-12'" v-for="(centerType, i) in center_types"
+			<div :class="center_types.length > 1 ? 'col-lg-6' : 'col-lg-12'" v-for="centerType in center_types"
 				:key="centerType.id">
 				<ProgrammeView :centerType="centerType" />
 			</div>
-		</div>
-		<!-- <div v-if="currentTab === 'programmes'">
-			<div class="row" v-if="userTypeId == 1">
-				<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-				<div class="col-lg-12 col-xl-6">
-					<literacy :programmes.sync="literacyProgrammes" @programme-changed="fetchData" />
-				</div>
-				<div class="col-lg-12 col-xl-6">
-					<vocational :programmes.sync="vocationalProgrammes" @programme-changed="fetchData" />
-				</div>
-			</div>
-		</div> -->
-		<div v-if="currentTab === 'curriculum'">
-			<curriculum />
 		</div>
 	</div>
 </template>
@@ -51,58 +42,10 @@ export default {
 		userTypeId: 1,
 		programmes: [],
 		loading: false,
-		analytics: {
-			total_literacy_programmes: 0,
-			total_vocational_programmes: 0,
-			total_literacy_levels: 0,
-			total_vocational_levels: 0,
-		},
-
-		currentTab: 'programmes',
 		center_types: [],
-		selectedCenterType: null,
-		selectedCenterIndex: 0,
-		selectedCenter: null,
 	}),
 
-	computed: {
-		literacyProgrammes: {
-			get() { return this.programmes.filter(p => p.ame_center_type === 'Literacy'); },
-			set(newValue) {
-				this.programmes = [...newValue, ...this.programmes.filter(p => p.ame_center_type !== 'Literacy')];
-			},
-		},
-		vocationalProgrammes: {
-			get() { return this.programmes.filter(p => p.ame_center_type === 'Vocational'); },
-			set(newValue) {
-				this.programmes = [...newValue, ...this.programmes.filter(p => p.ame_center_type !== 'Vocational')];
-			},
-		},
-	},
 	methods: {
-		handleClick(newTab) {
-			this.currentTab = newTab;
-		},
-		fetchData() {
-			this.loading = true;
-			Promise.all([
-				axios.get(this.route('ame.ame_programme'))
-					.then((res) => {
-						console.log('Fetched programmes:', res.data.data);
-						this.programmes = res.data.data;
-					}),
-				axios.get(this.route('ame.programme_analytics'))
-					.then((res) => {
-						console.log('Fetched analytics:', res.data.data);
-						this.analytics = res.data.data;
-					}),
-			])
-				.catch(err => {
-					console.error('Error fetching data:', err);
-					toastr.error('Failed to fetch data');
-				})
-				.finally(() => { this.loading = false; });
-		},
 		getAllCenterTypes() {
 			this.loading = true;
 			axios.get(route("ame.center.get_center_types"))
