@@ -1,6 +1,6 @@
 <template>
 	<div class="main-card card">
-		<form @submit.prevent="updateSession">
+		<form @submit.prevent="updateSubject">
 			<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 			<div class="card-body">
 				<div class="row">
@@ -8,12 +8,12 @@
 						<div class="input-group">
 							<div class="input-group-prepend"><span class="input-group-text">Subject name</span></div>
 							<input type="text" class="form-control" v-model="localSubjectData.subject_name"
-								placeholder="Input subject name here" :disabled="isProgrammeSubject" />
+								placeholder="Enter subject name" disabled />
 						</div>
 					</div>
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
-							<div class="input-group-prepend"><span class="input-group-text">Select status</span></div>
+							<div class="input-group-prepend"><span class="input-group-text">Status</span></div>
 							<select v-model="localSubjectData.status" class="form-control">
 								<option value="Active">Active</option>
 								<option value="Inactive">Inactive</option>
@@ -21,6 +21,7 @@
 						</div>
 					</div>
 					<div class="d-block text-right card-footer col-md-12">
+						<button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">Cancel</button>
 						<button type="submit" class="btn btn-success">Update</button>
 					</div>
 				</div>
@@ -37,14 +38,7 @@ import VueElementLoading from "vue-element-loading";
 export default {
 	props: {
 		my_modal: Object,
-		subjectData: {
-			type: Object,
-			required: true
-		},
-		centerId: {
-			type: Number,
-			default: null
-		},
+		subjectData: { type: Object, required: true },
 	},
 	components: {
 		VuePerfectScrollbar,
@@ -54,14 +48,13 @@ export default {
 		return {
 			loading: false,
 			localSubjectData: { ...this.subjectData },
-			isProgrammeSubject: false,
 		};
 	},
 	methods: {
 		closeMe() {
-			this.my_modal.hide(this.isProgrammeSubject ? "edit-programme-subject" : "edit-subject");
+			this.my_modal.hide("edit-programme-subject");
 		},
-		async updateSession() {
+		async updateSubject() {
 			this.loading = true;
 
 			if (!this.localSubjectData.subject_name) {
@@ -71,19 +64,9 @@ export default {
 			}
 
 			try {
-				let response;
-				if (this.isProgrammeSubject) {
-					response = await axios.put(this.route('ame.update_programme_subject', this.localSubjectData.id), {
-						status: this.localSubjectData.status,
-					});
-				} else {
-					response = await axios.put(this.route('ame.update_subject', this.localSubjectData.subject_id), {
-						subject_name: this.localSubjectData.subject_name,
-						status: this.localSubjectData.status,
-						center_id: this.centerId,
-					});
-				}
-
+				const response = await axios.put(this.route('ame.update_programme_subject', this.localSubjectData.id), {
+					status: this.localSubjectData.status,
+				});
 				toastr.success("Subject updated successfully", "Success");
 				this.$emit("edit-subject", response.data.data);
 				this.closeMe();
@@ -98,14 +81,12 @@ export default {
 		subjectData: {
 			handler(newVal) {
 				this.localSubjectData = { ...newVal };
-				this.isProgrammeSubject = !!newVal.ame_programme_id;
 			},
 			deep: true,
 		},
 	},
 	mounted() {
 		this.localSubjectData = { ...this.subjectData };
-		this.isProgrammeSubject = !!this.subjectData.ame_programme_id;
 	},
 };
 </script>
@@ -114,5 +95,14 @@ export default {
 .btn-success {
 	background-color: #28a745 !important;
 	border-color: #28a745 !important;
+}
+
+.input-group-text {
+	background-color: #f8f9fa;
+	border: 1px solid #ced4da;
+}
+
+.form-control {
+	border: 1px solid #ced4da;
 }
 </style>

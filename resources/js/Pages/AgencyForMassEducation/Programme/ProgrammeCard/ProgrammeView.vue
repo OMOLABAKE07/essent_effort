@@ -3,7 +3,8 @@
 		<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 		<div class="card-header">
 			<h5 class="card-title mb-0">{{ this.centerType.name }} Programme</h5>
-			<div class="btn-actions-pane-right text-capitalize actions-icon-btn float-right py-3">
+			<div class="btn-actions-pane-right text-capitalize actions-icon-btn float-right py-3"
+				v-if="$page.props.auth.user.user_type_id == 1 || $page.props.auth.user.user_type_id == 15">
 				<button class="btn btn-success" @click="$bvModal.show(`add-programme-${centerType.center_type_id}`)"
 					style="background-color: #118e34 !important" :disabled="loading">
 					<i class="pe-7s-plus mr-2"></i>
@@ -40,16 +41,16 @@
 										<span slot="button-content">
 											<i class="fa fa-th"></i>
 										</span>
-										<div>
+										<div v-if="$page.props.auth.user.user_type_id == 1 || $page.props.auth.user.user_type_id == 15">
 											<button type="button" tabindex="0" class="dropdown-item"
 												@click="editProgramme(programme)">
 												<i class="pe-7s-note icon-gradient bg-warning mr-2"></i>
 												<span>Edit</span>
 											</button>
 										</div>
-										<div>
+										<div v-if="$page.props.auth.user.user_type_id == 1 || $page.props.auth.user.user_type_id == 15">
 											<button type="button" tabindex="0" class="dropdown-item"
-												@click="deleteProgramme(programme.id)">
+												@click="deleteProgramme(programme)">
 												<i class="pe-7s-trash icon-gradient bg-danger mr-2"></i>
 												<span>Delete</span>
 											</button>
@@ -69,11 +70,12 @@
 				</tbody>
 			</table>
 		</div>
-		<b-modal :id="`add-programme-${centerType.center_type_id}`" hide-footer>
-			<Create :centerType="centerType" @submit-programme="handleProgrammeSubmit" :my_modal="this.$bvModal" />
+		<b-modal title="Add New Programme" :id="`add-programme-${centerType.center_type_id}`" hide-footer>
+			<Create :centerType="centerType" @programme-created="fetchProgrammes" />
 		</b-modal>
-		<b-modal id="edit-programme-modal" hide-footer v-model="showEditModal">
-			<Edit @edit-submit="handleProgrammeSubmit" :programme="selectedProgramme" />
+		<b-modal :title="`Edit ${selectedProgramme?.ame_programme_name} Programme`"
+			:id="`edit-programme-modal-${centerType.center_type_id}`" hide-footer>
+			<Edit :centerType="centerType" @programme-updated="fetchProgrammes" :currentProgramme="selectedProgramme" />
 		</b-modal>
 
 	</div>
@@ -95,30 +97,19 @@ export default {
 	data() {
 		return {
 			badgeColors: ['primary', 'secondary', 'success', 'info', 'warning'],
-			selectedProgramme: null,
 			loading: false,
-			showEditModal: false,
-			programmes: {}
+			programmes: {},
+			selectedProgramme: null,
 		};
 	},
 	methods: {
-		handleProgrammeSubmit(newProgramme) {
-			if (this.selectedProgramme) {
-				const updatedProgrammes = this.programmes.map(p =>
-					p.ame_programme_id === newProgramme.ame_programme_id ? newProgramme : p
-				);
-				this.$emit('update:programmes', updatedProgrammes);
-			} else {
-				this.$emit('update:programmes', [...this.programmes, newProgramme]);
-			}
-			this.$emit('programme-changed');
-			this.resetModal();
-			this.$bvModal.hide('add-literacy-programme');
-			this.$bvModal.hide('edit-programme-modal');
+		async setSelected(programme) {
+			this.selectedProgramme = programme;
 		},
-        editProgramme(programme) {
-            this.selectedProgramme = { ...programme };
-            this.showEditModal = true;
+
+        async editProgramme(programme) {
+            await this.setSelected(programme);
+			this.$bvModal.show(`edit-programme-modal-${this.centerType.center_type_id}`)
 		},
 		fetchProgrammes() {
 			this.loading = true;
@@ -134,36 +125,37 @@ export default {
 					this.loading = false;
 				});
 		},
-		deleteProgramme(id) {
-			if (confirm('Are you sure you want to delete this programme?')) {
-				this.loading = true;
-				axios.post(this.route('ame.delete_ame_programme', id))
-					.then(() => {
-						this.$emit('update:programmes', this.programmes.filter(p => p.id !== id));
-						this.$emit('programme-changed');
-						toastr.success("Programme deleted successfully", {
-							title: "Success",
-							variant: "success",
-							solid: true,
+		deleteProgramme(programme) {
+			this.$swal({
+				icon: "info",
+				title: `Delete ${programme.ame_programme_name} programme`,
+				text: "Are you sure you want to perform this operation?",
+				showCancelButton: true,
+				confirmButtonText: "Yes Continue!",
+				cancelButtonText: "No, Exit!",
+				cancelButtonColor: "#d92550",
+				showCloseButton: true,
+			}).then((result) => {
+				if (result.value) {
+					this.loading = true;
+					axios.post(this.route('ame.delete_ame_programme', programme.ame_programme_id))
+						.then(() => {
+							toastr.success("Programme deleted successfully");
+							eventBus.$emit('reload-analytics');
+							this.fetchProgrammes()
+						})
+						.catch((err) => {
+							console.error('Error deleting programme:', err);
+							toastr.error("Failed to delete programme");
+						})
+						.finally(() => {
+							this.loading = false;
 						});
-					})
-					.catch((err) => {
-						console.error('Error deleting programme:', err);
-						toastr.error("Failed to delete programme", {
-							title: "Error",
-							variant: "danger",
-							solid: true,
-						});
-					})
-					.finally(() => {
-						this.loading = false;
-					});
-			}
+				} else {
+					this.$swal("Cancelled", "Operation Cancelled", "info");
+				}
+			});
 		},
-		resetModal() {
-            this.selectedProgramme = null;
-            this.showEditModal = false;
-        },
 	},
 
 	mounted() {
