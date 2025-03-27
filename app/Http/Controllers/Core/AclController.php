@@ -62,7 +62,7 @@ class AclController extends Controller
     public function update_role(Request $request, $id)
     {
         $role = Role::where('id', $id)->first();
-        $prev_role = $role;
+        $prev_role = Role::where('id', $id)->first();;
 
         $role->name = $request->input('name');
         $role->description = $request->input('description');
@@ -170,7 +170,7 @@ class AclController extends Controller
 
         $msg = [
             'subject' => 'Permission Attached To Role',
-            'body' => Auth::user()->lname . ' ' . Auth::user()->fname . '  attached Role ( ' . $role->name . ' ) to some set of permissions,list below :',
+            'body' => Auth::user()->lname . ' ' . Auth::user()->fname . '  attached some set of permissions to Role ( ' . $role->name . ' ) :',
             'permissions' => $postData,
             'type' => 'attach_perm_to_role'
 

@@ -2,7 +2,7 @@
   <div>
     <div class="card" v-if="has_permission('core.acl.role.update')">
       <VueElementLoading
-        :active="APloading"
+        :active="loading"
         spinner="line-scale"
         color="var(--primary)"
       />
@@ -101,7 +101,7 @@ export default {
 
   data() {
     return {
-      APloading: false,
+      loading: false,
       search: "",
       permissions: [],
     };
@@ -112,7 +112,7 @@ export default {
       this.my_modal.hide("Attach-Perm");
     },
     getAllPermissions() {
-      this.APloading = true;
+      this.loading = true;
       axios
         .get(
           this.route("core.acl.permission.permission_with_perm_has_role", {
@@ -123,15 +123,16 @@ export default {
           if (res.data.status) {
             this.permissions = res.data.data;
           }
-          this.APloading = false;
+          this.loading = false;
         })
         .catch((err) => {
           swal("Error", "Unable to fetch Data", "error");
-          this.APloading = false;
+          this.loading = false;
         });
     },
 
     attach() {
+      this.loading = true;
       axios({
         method: "put",
         url: this.route("core.acl.role.attach_permission", {
@@ -140,12 +141,12 @@ export default {
         data: this.permissions,
       })
         .then((res) => {
-          this.APloading = false;
+          this.loading = false;
           toastr.success("sucess", "Success");
           this.closeMe();
         })
         .catch((err) => {
-          this.APloading = false;
+          this.loading = false;
         });
     },
   },

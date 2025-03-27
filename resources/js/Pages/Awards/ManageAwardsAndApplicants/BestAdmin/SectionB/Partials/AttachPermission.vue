@@ -1,7 +1,7 @@
 <template>
  <div>
     <div class="card" v-if="has_permission('core.acl.user.manage.permission')">
-    <VueElementLoading :active="APloading" spinner="line-scale" color="var(--primary)" />
+    <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
     <form @submit.prevent="attach">
         <div class="card-body">
             <div class="row">
@@ -69,7 +69,7 @@ export default {
     },
     data() {
         return {
-            APloading: false,  
+            loading: false,  
             search: '',  
             permissions: Array,
             user_permissions: Array       
@@ -83,32 +83,33 @@ export default {
         
         getUserDirectPermission()
         {
-            this.APloading = true;
+            this.loading = true;
             axios
             .get(this.route("core.acl.permission.permission_with_user_has_perm", {user_id: this.user_model.id}))
             .then(res => {   
                 if(res.data.status) {
                     this.permissions = res.data.data;
                 }        
-                this.APloading = false;
+                this.loading = false;
             })
             .catch(err => {
-                this.APloading = false;
+                this.loading = false;
             })
         },
         attach(){
+            this.loading = true;
             axios({
             method: 'put',
             url: this.route('core.acl.user.permission', {user_id : this.user_model.id}),
             data: this.permissions,
             })
             .then((res) => {
-                this.APloading = false;
+                this.loading = false;
                 toastr.success("sucess","Success");
                 this.closeMe()
             })
             .catch((err) => {
-                this.APloading = false;
+                this.loading = false;
             });
         }
     },

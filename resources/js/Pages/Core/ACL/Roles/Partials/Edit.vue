@@ -1,5 +1,6 @@
 <template>
   <div class="main-card card">
+    <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
     <form @submit.prevent="updateRole" v-if="has_permission('core.acl.role.update')">
       <div class="card-body">
         <div class="row"> 
@@ -34,6 +35,7 @@
 </template>
 
 <script>
+import VueElementLoading from "vue-element-loading";
 
 import VueMask from 'v-mask';
 import toastr from "toastr";
@@ -43,23 +45,30 @@ export default {
     current_role: Object,
   },
   components: {
+    VueElementLoading,
     VueMask
   },
   data: () => ({
+    loading: false,  
     errors:null,
   }),
   
   methods: {
     
       updateRole(){
+        this.loading = true;
           axios.put(route('core.acl.role.update', {id: this.current_role.id}), this.current_role)
           .then(res=>{
               if(res.data.status){
                 toastr.success("Role Update ");
                 this.$emit('role-updated', res.data);
                 this.my_modal.hide("edit-role");
+                this.loading = false;
+ 
+
               }
           }).catch(err=>{
+            this.loading = false;
 
           })
       },
