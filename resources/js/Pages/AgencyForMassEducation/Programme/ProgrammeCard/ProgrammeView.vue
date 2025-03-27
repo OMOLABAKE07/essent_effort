@@ -3,7 +3,8 @@
 		<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 		<div class="card-header">
 			<h5 class="card-title mb-0">{{ this.centerType.name }} Programme</h5>
-			<div class="btn-actions-pane-right text-capitalize actions-icon-btn float-right py-3">
+			<div class="btn-actions-pane-right text-capitalize actions-icon-btn float-right py-3"
+				v-if="$page.props.auth.user.user_type_id == 1 || $page.props.auth.user.user_type_id == 15">
 				<button class="btn btn-success" @click="$bvModal.show(`add-programme-${centerType.center_type_id}`)"
 					style="background-color: #118e34 !important" :disabled="loading">
 					<i class="pe-7s-plus mr-2"></i>
@@ -40,14 +41,14 @@
 										<span slot="button-content">
 											<i class="fa fa-th"></i>
 										</span>
-										<div>
+										<div v-if="$page.props.auth.user.user_type_id == 1 || $page.props.auth.user.user_type_id == 15">
 											<button type="button" tabindex="0" class="dropdown-item"
 												@click="editProgramme(programme)">
 												<i class="pe-7s-note icon-gradient bg-warning mr-2"></i>
 												<span>Edit</span>
 											</button>
 										</div>
-										<div>
+										<div v-if="$page.props.auth.user.user_type_id == 1 || $page.props.auth.user.user_type_id == 15">
 											<button type="button" tabindex="0" class="dropdown-item"
 												@click="deleteProgramme(programme)">
 												<i class="pe-7s-trash icon-gradient bg-danger mr-2"></i>
