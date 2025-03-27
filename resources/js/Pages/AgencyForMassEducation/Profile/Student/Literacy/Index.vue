@@ -346,9 +346,13 @@ toggleStudentStatus(student) {
 
 },
 created() {
-    eventBus.$on("student", (data) => {
+    eventBus.$on("student-added", (data) => {
       this.fetchStudents();
     });
+	eventBus.$on("student-updated", (data) => {
+      this.fetchStudents();
+    });
+
   },
 	mounted() {
 		this.filteredStudents = [...this.students];

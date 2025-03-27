@@ -87,7 +87,7 @@
 											<img :src="facilitator?.centre?.image" alt="Centre Image" class="mr-2"
 												style="width: 40px; height: 40px;">
 											<span>{{ facilitator?.ame_center?.center_name }}</span>
-											<div class="badge badge-success ml-2">{{ facilitator?.ame_center?.center_type }}</div>
+											<div class="badge badge-danger ml-2">{{ facilitator?.ame_center?.center_type }}</div>
 										</div>
 									</td>
 									<td>
@@ -345,9 +345,13 @@ toggleFacilitatorStatus(facilitator) {
 
 },
 created() {
-    eventBus.$on("facilitator", (data) => {
+    eventBus.$on("facilitator-added", (data) => {
       this.fetchFacilitators();
     });
+	eventBus.$on("faciliator-updated", (data) => {
+      this.fetchFacilitators();
+    });
+
   },
 
 	mounted() {
