@@ -3,7 +3,7 @@
 		<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 		<div class="card-header mt-2">
 			<div class="card-header-title font-size-lg text-capitalize font-weight-normal">
-				Literacy Center Students Information
+				{{ centerType.name }}  Center Students Information
 			</div>
 			<div class="btn-actions-pane-right text-capitalize actions-icon-btn float-right py-3">
 				<button class="btn btn-success" @click="$bvModal.show('add-student')"
@@ -69,27 +69,40 @@
 								<tr v-for="(student, index) in filteredStudents" :key="student.id">
 									<td class="text-muted">{{ index + 1 }}</td>
 									<td>
-										<div class="d-flex align-items-center student-info-container">
-											<div>
-												<img :src="student?.user?.image" alt="Student Image"
-											style="width: 50px; height: 50px;">
-											</div>
-											<div class="student-details">
-												<div class="student-name">{{ student?.user?.lname }} {{ student?.user?.mname }} {{ student?.user?.fname }}</div>
-												<div class="student-id-badge badge badge-danger">{{
-													student.user.userid }}</div>
+										<div class="widget-content p-0">
+											<div class="widget-content-wrapper">
+												<div class="widget-content-left mr-3">
+													<img :src="student?.user?.image" alt="Student Image"
+														width="50" height="50" class="rounded">
+												</div>
+
+												<div class="widget-content-left">
+													<div class="widget-heading">{{ student?.user?.lname }} {{ student?.user?.mname }} {{ student?.user?.fname }}</div>
+													<div class=" badge badge-danger mt-1">{{ student?.user?.userid }}</div>
+												</div>
 											</div>
 										</div>
 									</td>
+
 									<td>{{ student.user.sex }}</td>
 									<td>
-										<div class="d-flex align-items-center">
-											<img :src="student?.ame_center?.center_logo" alt="Centre Image" class="mr-2"
-												style="width: 40px; height: 40px;">
-											<span>{{ student?.ame_center?.center_name }}</span>
-											<div class="badge badge-success ml-2">{{ student?.ame_center?.center_type }}</div>
+										<div class="widget-content p-0">
+											<div class="widget-content-wrapper">
+												<div class="widget-content-left mr-3">
+													<img :src="student?.ame_center?.center_logo" alt="Centre Image"
+														width="40" height="40" class="rounded">
+												</div>
+
+												<div class="widget-content-left">
+													<div class="widget-heading">{{ student?.ame_center?.center_name }}</div>
+												</div>
+												<div class="widget-content-right">
+													<div class="badge badge-danger ml-2">{{ student?.ame_center?.center_type }}</div>
+												</div>
+											</div>
 										</div>
 									</td>
+
 									<td>
 										<span :class="{
 											'badge badge-success': student.status.toLowerCase() === 'active',
@@ -125,6 +138,16 @@
 																@change="toggleStudentStatus(student)" />
 														</div>
 													</div>
+													<button type="button" class="dropdown-item" @click="editStudent(student)">
+														<i class="dropdown-icon lnr-arrow-up"></i>
+														<span>Promote To Next Level</span>
+													</button>
+													<button type="button" class="dropdown-item" @click="editStudent(student)">
+														<i class="dropdown-icon lnr-graduation-hat"></i>
+														<span>Graduate Student</span>
+													</button>
+
+
 												</div>
 											</b-dropdown>
 										</div>

@@ -3,7 +3,7 @@
 		<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 		<div class="card-header mt-2">
 			<div class="card-header-title font-size-lg text-capitalize font-weight-normal">
-				Vocational Center Facilitators Information
+				{{ centerType.name }}  Center Facilitators Information
 			</div>
 			<div class="btn-actions-pane-right text-capitalize actions-icon-btn float-right py-3">
 				<button class="btn btn-success" @click="$bvModal.show('add-facilitator')"
@@ -69,27 +69,47 @@
 								<tr v-for="(facilitator, index) in filteredFacilitators" :key="index">
 									<td class="text-muted">{{ index + 1 }}</td>
 									<td>
-										<div class="d-flex align-items-center  justify-content-between">
-											<div><img :src="facilitator?.user?.image" alt="Facilitator Image"
-												style="width: 50px; height: 50px;">
-											</div>
-											<div>
-												<div>{{ facilitator?.user?.lname }} {{ facilitator?.user?.mname }} {{ facilitator?.user?.fname }}
+										<div class="widget-content p-0">
+											<div class="widget-content-wrapper">
+												<div class="widget-content-left mr-3">
+													<img :src="facilitator?.user?.image" alt="Facilitator Image"
+													width="42" height="50" class="rounded">
 												</div>
-												<div>{{ facilitator?.user?.email }}</div>
-												<div>{{ facilitator?.user?.phone }}</div>
+												<div class="widget-content-left">
+													<div class="widget-heading">
+														{{ facilitator?.user?.lname }} {{ facilitator?.user?.mname }} {{ facilitator?.user?.fname }}
+													</div>
+														<div class="widget-subheading">
+															{{ facilitator?.user?.email }}
+														</div>
+														<div class="widget-subheading">
+															{{ facilitator?.user?.phone }}
+														</div>
+												</div>
 											</div>
 										</div>
 									</td>
+
 									<td>{{ facilitator?.user?.sex }}</td>
 									<td>
-										<div class="d-flex align-items-center">
-											<img :src="facilitator?.centre?.image" alt="Centre Image" class="mr-2"
-												style="width: 40px; height: 40px;">
-											<span>{{ facilitator?.ame_center?.center_name }}</span>
-											<div class="badge badge-danger ml-2">{{ facilitator?.ame_center?.center_type }}</div>
+										<div class="widget-content p-0">
+											<div class="widget-content-wrapper">
+												<div class="widget-content-left mr-3">
+													<img :src="facilitator?.ame_center?.center_logo" alt="Centre Image"
+														width="40" height="40" class="rounded">
+												</div>
+
+												<div class="widget-content-left">
+													<span class="widget-heading">{{ facilitator?.ame_center?.center_name }}</span>
+												</div>
+
+												<div class="widget-content-right">
+													<div class="badge badge-danger">{{ facilitator?.ame_center?.center_type }}</div>
+												</div>
+											</div>
 										</div>
 									</td>
+
 									<td>
 										<span :class="{
 											'badge badge-success': facilitator.status.toLowerCase() === 'active',

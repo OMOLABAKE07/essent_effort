@@ -73,9 +73,9 @@ export default {
 	data: () => ({
 		loading: false,
 		centerLoading: false,
-		heading: 'Center ',
+		heading: 'Facilitators ',
 		subheading: '',
-		icon: 'pe-7s-date icon-gradient bg-ripe-malin',
+		icon: 'pe-7s-users icon-gradient bg-ripe-malin',
 		center_types: [],
 		selectedCenterType: null,
 		selectedCenterIndex: 0,
@@ -87,7 +87,6 @@ export default {
 			setTimeout(() => {
 				this.selectedCenterIndex = index;
 				this.selectedCenter = centerType;
-				console.log("Updated selectedCenter:", this.selectedCenter);
 				this.centerLoading = false;
 			}, 500);
 		},
