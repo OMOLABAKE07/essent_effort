@@ -1,6 +1,6 @@
 <template>
     <div class="row">
-        <VueElementLoading :active="APloading" spinner="line-scale" color="var(--primary)" />
+        <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
         <div class="col-md-12" v-if="has_permission('core.acl.user.manage.role')">
             <div class="card shadow">             
                 <form @submit.prevent="attachRole">
@@ -74,7 +74,7 @@ export default {
 
     data() {
         return {
-            APloading: false,  
+            loading: false,  
             search: '',
             roles: [],           
         }
@@ -85,34 +85,36 @@ export default {
             this.my_modal.hide("attach-role");
         },
         getAllRoles(){
-            this.APloading = true;
+            this.loading = true;
             axios
             .get(this.route("core.acl.user.roles", this.user_model.id))
             .then(res => {  
                 if(res.data.status){
                     this.roles = res.data.data;
+                this.loading = false;
+
                 }          
             })
             .catch(err => {
             }).finally(r => {
-                this.APloading = false;
+                this.loading = false;
             })
         },
         attachRole(){
-            this.APloading = true;
+            this.loading = true;
             axios({
             method: 'put',
             url: this.route("core.acl.user.role", this.user_model.id),
             data: this.roles,
             })
             .then((res) => {
-                this.APloading = false;
+                this.loading = false;
                 this.$emit("role-attached", );
                 toastr.success("success ", res.data);
                 this.my_modal.hide("attach-role");
             })
             .catch((err) => {
-                this.APloading = false;
+                this.loading = false;
             });
         }
     },

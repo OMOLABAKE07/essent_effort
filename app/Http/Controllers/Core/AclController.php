@@ -62,7 +62,7 @@ class AclController extends Controller
     public function update_role(Request $request, $id)
     {
         $role = Role::where('id', $id)->first();
-        $prev_role = $role;
+        $prev_role = Role::where('id', $id)->first();;
 
         $role->name = $request->input('name');
         $role->description = $request->input('description');

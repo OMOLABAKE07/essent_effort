@@ -130,8 +130,8 @@ export default {
 
     data() {
         return {
+            // loading: false,
             loading: false,
-            APloading: false,
             selected_role: Object,
             permissions: [],
             attachPermissions: [],
@@ -162,20 +162,20 @@ export default {
 
 
         viewRolePerm(id) {
-            this.APloading = true;
+            this.loading = true;
             axios
                 .get(this.$route("app.role.permissions", id))
                 .then(res => {
                     this.permissions = res.data;
-                    this.APloading = false;
+                    this.loading = false;
                 })
                 .catch(err => {
                     swal("Error", "Unable to fetch Data", "error");
-                    this.APloading = false;
+                    this.loading = false;
                 })
         },
         attachRolePerm(id) {
-            this.APloading = true;
+            this.loading = true;
             axios
                 .get(this.$route("app.role.get.attach", id))
                 .then(res => {
@@ -187,11 +187,11 @@ export default {
                             Object.assign(perm, { status: false })
                         }
                     });
-                    this.APloading = false;
+                    this.loading = false;
                 })
                 .catch(err => {
                     swal("Error", "Unable to fetch Data", "error");
-                    this.APloading = false;
+                    this.loading = false;
                 })
         },
 
