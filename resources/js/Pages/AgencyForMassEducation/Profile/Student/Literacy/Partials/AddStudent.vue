@@ -319,7 +319,6 @@ async loadLevels(ameProgramId) {
 	mounted() {
 		this.fetchProgrammes();
 		this.fetchStates();
-		console.log("Received centerType in AddStudent:", this.centerTypeId);
 		this.getCentersByType();
 
 	}

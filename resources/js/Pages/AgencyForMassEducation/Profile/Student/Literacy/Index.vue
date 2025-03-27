@@ -61,6 +61,7 @@
 									<th width="25%">Student's Info</th>
 									<th width="10%">Gender</th>
 									<th width="20%">Centre</th>
+									<th width="10%">Current Level</th>
 									<th width="10%">Status</th>
 									<th width="10%">Action</th>
 								</tr>
@@ -102,15 +103,18 @@
 											</div>
 										</div>
 									</td>
+									<td>{{ student.latest_class_registration?.current_level }}</td>
 
 									<td>
 										<span :class="{
-											'badge badge-success': student.status.toLowerCase() === 'active',
-											'badge badge-danger': student.status.toLowerCase() === 'inactive'
+											'badge badge-success': student.is_graduated.toLowerCase() === 'no' && student.status.toLowerCase() === 'active',
+											'badge badge-danger': student.is_graduated.toLowerCase() === 'no' && student.status.toLowerCase() === 'inactive',
+											'badge badge-primary': student.is_graduated.toLowerCase() === 'yes'
 										}">
-											{{ student.status }}
+											{{ student.is_graduated.toLowerCase() === 'yes' ? 'Graduated' : student.status }}
 										</span>
 									</td>
+
 									<td>
 										<div class="btn-actions-pane-right actions-icon-btn">
 											<b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right
@@ -119,30 +123,31 @@
 													<font-awesome-icon icon="th" />
 												</span>
 												<div>
-													<button type="button" class="dropdown-item"
+													<button v-if="student.is_graduated.toLowerCase() === 'no'" type="button" class="dropdown-item"
 														@click="editStudent(student)">
 														<i class="dropdown-icon lnr-inbox"></i>
 														<span>Edit Student</span>
 													</button>
-													<div class="dropdown-item">
+													<div v-if="student.is_graduated.toLowerCase() === 'no'" class="dropdown-item">
 														<div class="d-flex align-items-center">
 															<span class="mr-2">
-																{{ student.status.toLowerCase() === 'active' ?
-																	'Deactivate Student' : 'Activate Student' }}
+															{{ student.status.toLowerCase() === 'active' ? 'Deactivate Student' : 'Activate Student' }}
 															</span>
 															<ToggleButton
-																:value="student.status.toLowerCase() === 'active'"
-																:sync="true"
-																:labels="{ checked: 'On', unchecked: 'Off' }"
-																:color="{ checked: '#28a745', unchecked: '#dc3545' }"
-																@change="toggleStudentStatus(student)" />
+															:value="student.status.toLowerCase() === 'active'"
+															:sync="true"
+															:labels="{ checked: 'On', unchecked: 'Off' }"
+															:color="{ checked: '#28a745', unchecked: '#dc3545' }"
+															@change="toggleStudentStatus(student)"
+															/>
 														</div>
-													</div>
-													<button type="button" class="dropdown-item" @click="editStudent(student)">
+														</div>
+
+													<button  v-if="!student.is_highest_level" type="button" class="dropdown-item" @click="promoteStudent(student)">
 														<i class="dropdown-icon lnr-arrow-up"></i>
 														<span>Promote To Next Level</span>
 													</button>
-													<button type="button" class="dropdown-item" @click="editStudent(student)">
+													<button  v-if="student.is_highest_level && student.is_graduated === 'no'"   type="button" class="dropdown-item" @click="graduateStudent(student)">
 														<i class="dropdown-icon lnr-graduation-hat"></i>
 														<span>Graduate Student</span>
 													</button>
@@ -156,7 +161,7 @@
 							</tbody>
 							<tbody v-else>
 								<tr>
-									<td colspan="6">
+									<td colspan="7">
 										<div class="alert alert-info text-center">
 											No Record Found
 										</div>
@@ -348,7 +353,79 @@ toggleStudentStatus(student) {
 				this.filterStudents();
 				toastr.success("Students updated successfully");
 			}
-		}
+		},
+		async promoteStudent(student) {
+  this.$swal({
+    icon: "warning",
+    title: `Promote ${student.user.fname} ${student.user.lname}`,
+    text: `Are you sure you want to promote ${student.user.fname} ${student.user.lname} to the next level?`,
+    showCancelButton: true,
+    confirmButtonText: "Yes, Promote!",
+    cancelButtonText: "No, Cancel",
+    cancelButtonColor: "#d92550",
+    showCloseButton: true,
+  }).then(async (result) => {
+    if (result.value) {
+      try {
+        this.loading = true;
+
+        const response = await axios.post(route("ame.profile.promote_student"), {
+          student_id: student.id,
+          current_level: student.latest_class_registration?.current_level,
+          programme_id: student.ame_programme_id,
+        });
+
+        toastr.success('Student was successfully promoted');
+		eventBus.$emit("student_promoted");
+        this.fetchStudents();
+      } catch (error) {
+        console.error("Error promoting student:", error);
+        toastr.error(error.response?.data?.error || "Failed to promote student.");
+      } finally {
+        this.loading = false;
+      }
+    } else {
+      this.$swal("Cancelled", "Promotion operation cancelled", "info");
+    }
+  });
+},
+
+graduateStudent(student) {
+  this.$swal({
+    icon: "warning",
+    title: `Graduate ${student.user.fname} ${student.user.lname}`,
+    text: `Are you sure you want to graduate ${student.user.fname} ${student.user.lname}?`,
+    showCancelButton: true,
+    confirmButtonText: "Yes, Graduate!",
+    cancelButtonText: "No, Cancel",
+    cancelButtonColor: "#d92550",
+    showCloseButton: true,
+  }).then((result) => {
+    if (result.value) {
+      this.loading = true;
+
+      axios
+        .post(route("ame.profile.graduate_student"), {
+          student_id: student.id,
+        })
+        .then((res) => {
+          toastr.success("Student graduated successfully");
+          eventBus.$emit("student_graduated");
+		  this.fetchStudents();
+        })
+        .catch((err) => {
+          this.$swal("Error", "Something went wrong. Please try again.", "error");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    } else {
+      this.$swal("Cancelled", "Graduation operation cancelled", "info");
+    }
+  });
+}
+
+
 	},
 	watch: {
     centerType: {

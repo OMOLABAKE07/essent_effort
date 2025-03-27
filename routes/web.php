@@ -3308,6 +3308,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
             Route::post('/profile/toggle-facilitator-status', [AgencyForMassEducationController::class, 'toggleFacilitatorStatus'])->name('toggle_facilitator_status');
             Route::get('/analytics/facilitators', [AgencyForMassEducationController::class, 'getFacilitatorAnalytics'])->name('get_facilitator_analytics');
             Route::get('/analytics/students', [AgencyForMassEducationController::class, 'getStudentAnalytics'])->name('get_student_analytics');
+			Route::post('/promote-student', [AgencyForMassEducationController::class, 'promoteStudent'])->name('promote_student');
+			Route::post('/graduate-student', [AgencyForMassEducationController::class, 'graduateStudent'])->name('graduate_student');
+
         });
         Route::prefix('/analytics')->name('analytics.')->group(function () {
             Route::prefix('/overview')->name('overview.')->group(function () {
