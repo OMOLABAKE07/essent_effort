@@ -112,31 +112,21 @@ class AgencyForMassEducationController extends Controller
 	public function saveAmeProgramme(Request $request)
 	{
 		$request->validate([
-			'ame_center_type' => 'required|string',
-			'ame_programme_name' => 'required|string|max:100',
-			'ame_levels' => 'required|array',
+			'centerTypeId' => 'required',
+			'programmeName' => 'required|string|max:100',
+			'levels' => 'required|array',
 		]);
 
 		try {
-			$centerType = AmeCenterType::where('name', $request->ame_center_type)->first();
-			if (!$centerType) {
-				return response()->json(['error' => 'Center type not found'], 404);
-			}
-
 			$programme = AmeProgramme::create([
-				'center_type_id' => $centerType->center_type_id,
-				'ame_programme_name' => $request->ame_programme_name,
-				'ame_levels' => json_encode($request->ame_levels),
+				'center_type_id' => $request->centerTypeId,
+				'ame_programme_name' => $request->programmeName,
+				'ame_levels' => $request->levels,
 			]);
 
 			return response()->json([
 				'message' => 'Programme created successfully',
-				'data' => [
-					'ame_programme_id' => $programme->ame_programme_id,
-					'ame_center_type' => $centerType->name,
-					'ame_programme_name' => $programme->ame_programme_name,
-					'ame_levels' => json_decode($programme->ame_levels, true),
-				],
+				'data' => $programme,
 			], 201);
 		} catch (\Exception $e) {
 			return response()->json(['error' => $e->getMessage()], 500);
@@ -145,26 +135,20 @@ class AgencyForMassEducationController extends Controller
 
 	public function updateAmeProgramme(Request $request, $id)
 	{
-		$programme = AmeProgramme::findOrFail($id);
 		$request->validate([
-			'ame_center_type' => 'required|in:Literacy,Vocational',
-			'ame_programme_name' => 'required|string|max:100',
-			'ame_levels' => 'required|array',
+			'programmeName' => 'required|string|max:100',
+			'levels' => 'required|array',
 		]);
 
-		$programme->update([
-			'ame_center_type' => $request->ame_center_type,
-			'ame_programme_name' => $request->ame_programme_name,
-			'ame_levels' => json_encode($request->ame_levels),
+		$programme = AmeProgramme::findOrFail($id);
+
+		$updated_programme = $programme->update([
+			'ame_programme_name' => $request->programmeName,
+			'ame_levels' => $request->levels,
 		]);
 
 		return response()->json([
-			'data' => [
-				'id' => $programme->ame_programme_id,
-				'ame_center_type' => $programme->ame_center_type,
-				'ame_programme_name' => $programme->ame_programme_name,
-				'ame_levels' => json_decode($programme->ame_levels, true),
-			],
+			'data' => $updated_programme,
 			'message' => 'Programme updated successfully',
 		]);
 	}
@@ -179,28 +163,15 @@ class AgencyForMassEducationController extends Controller
 		]);
 	}
 
-	public function ameProgrammeAnalytics(Request $request)
+	public function ameProgrammeAnalytics(Request $request, $center_type_id)
 	{
-		$programmes = AmeProgramme::with('centerType')->get();
-
-		$literacyProgrammes = $programmes->filter(function ($programme) {
-			return $programme->centerType->name === 'Literacy';
-		});
-		$vocationalProgrammes = $programmes->filter(function ($programme) {
-			return $programme->centerType->name === 'Vocational';
-		});
+		$programmes = AmeProgramme::where('center_type_id', $center_type_id)->get();
 
 		$analytics = [
-			'total_literacy_programmes' => $literacyProgrammes->count(),
-			'total_vocational_programmes' => $vocationalProgrammes->count(),
-			'total_literacy_levels' => $literacyProgrammes->sum(function ($programme) {
-				$levels = json_decode($programme->ame_levels, true);
-				return is_array($levels) ? count($levels) : 0;
-			}),
-			'total_vocational_levels' => $vocationalProgrammes->sum(function ($programme) {
-				$levels = json_decode($programme->ame_levels, true);
-				return is_array($levels) ? count($levels) : 0;
-			}),
+			'total_programmes' => $programmes->count(),
+			'total_levels' => $programmes->sum(function ($programme) {
+				return count($programme->ame_levels);
+			})
 		];
 
 		return response()->json(['data' => $analytics]);
