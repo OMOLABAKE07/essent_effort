@@ -249,6 +249,65 @@ class AgencyForMassEducationController extends Controller
 		}
 	}
 
+	public function centerFacilitatorChartData(Request $request)
+	{
+		$state_id = config('moest.state_id');
+
+		try {
+			$lgas = DB::table('state_lgas')
+				->where('state_id', $state_id)
+				->pluck('lganame')
+				->values()
+				->all();
+
+			$categories = DB::table('ame_center_types')
+				->pluck('name')
+				->values()
+				->all();
+
+			$rawData = DB::table('ame_facilitators as f')
+				->join('ame_centers as center', 'f.center_id', '=', 'center.center_id')
+				->join('ame_center_types as ct', 'center.center_type_id', '=', 'ct.center_type_id')
+				->join('state_lgas as sl', 'sl.id', '=', 'center.lga_id')
+				->where('sl.state_id', $state_id)
+				->groupBy('sl.lganame', 'ct.name')
+				->select(
+					'sl.lganame as lga_name',
+					'ct.name as center_type',
+					DB::raw('COUNT(f.id) as facilitator_count')
+				)
+				->get()
+				->all();
+
+			$series = array_fill_keys(
+				$categories,
+				array_fill(0, count($lgas), 0)
+			);
+
+			foreach ($rawData as $row) {
+				$lgaIndex = array_search($row->lga_name, $lgas);
+				if ($lgaIndex !== false) {
+					$series[$row->center_type][$lgaIndex] = (int) $row->facilitator_count;
+				}
+			}
+
+			return response()->json([
+				'status' => true,
+				'data' => [
+					'LGA' => $lgas,
+					'categories' => $categories,
+					'series' => $series
+				]
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'status' => false,
+				'message' => $th->getMessage()
+			], 500);
+		}
+	}
+
+
 
 
 
@@ -348,31 +407,21 @@ class AgencyForMassEducationController extends Controller
 	public function saveAmeProgramme(Request $request)
 	{
 		$request->validate([
-			'ame_center_type' => 'required|string',
-			'ame_programme_name' => 'required|string|max:100',
-			'ame_levels' => 'required|array',
+			'centerTypeId' => 'required',
+			'programmeName' => 'required|string|max:100',
+			'levels' => 'required|array',
 		]);
 
 		try {
-			$centerType = AmeCenterType::where('name', $request->ame_center_type)->first();
-			if (!$centerType) {
-				return response()->json(['error' => 'Center type not found'], 404);
-			}
-
 			$programme = AmeProgramme::create([
-				'center_type_id' => $centerType->center_type_id,
-				'ame_programme_name' => $request->ame_programme_name,
-				'ame_levels' => json_encode($request->ame_levels),
+				'center_type_id' => $request->centerTypeId,
+				'ame_programme_name' => $request->programmeName,
+				'ame_levels' => $request->levels,
 			]);
 
 			return response()->json([
 				'message' => 'Programme created successfully',
-				'data' => [
-					'ame_programme_id' => $programme->ame_programme_id,
-					'ame_center_type' => $centerType->name,
-					'ame_programme_name' => $programme->ame_programme_name,
-					'ame_levels' => json_decode($programme->ame_levels, true),
-				],
+				'data' => $programme,
 			], 201);
 		} catch (\Exception $e) {
 			return response()->json(['error' => $e->getMessage()], 500);
@@ -381,26 +430,20 @@ class AgencyForMassEducationController extends Controller
 
 	public function updateAmeProgramme(Request $request, $id)
 	{
-		$programme = AmeProgramme::findOrFail($id);
 		$request->validate([
-			'ame_center_type' => 'required|in:Literacy,Vocational',
-			'ame_programme_name' => 'required|string|max:100',
-			'ame_levels' => 'required|array',
+			'programmeName' => 'required|string|max:100',
+			'levels' => 'required|array',
 		]);
 
-		$programme->update([
-			'ame_center_type' => $request->ame_center_type,
-			'ame_programme_name' => $request->ame_programme_name,
-			'ame_levels' => json_encode($request->ame_levels),
+		$programme = AmeProgramme::findOrFail($id);
+
+		$updated_programme = $programme->update([
+			'ame_programme_name' => $request->programmeName,
+			'ame_levels' => $request->levels,
 		]);
 
 		return response()->json([
-			'data' => [
-				'id' => $programme->ame_programme_id,
-				'ame_center_type' => $programme->ame_center_type,
-				'ame_programme_name' => $programme->ame_programme_name,
-				'ame_levels' => json_decode($programme->ame_levels, true),
-			],
+			'data' => $updated_programme,
 			'message' => 'Programme updated successfully',
 		]);
 	}
@@ -415,28 +458,15 @@ class AgencyForMassEducationController extends Controller
 		]);
 	}
 
-	public function ameProgrammeAnalytics(Request $request)
+	public function ameProgrammeAnalytics(Request $request, $center_type_id)
 	{
-		$programmes = AmeProgramme::with('centerType')->get();
-
-		$literacyProgrammes = $programmes->filter(function ($programme) {
-			return $programme->centerType->name === 'Literacy';
-		});
-		$vocationalProgrammes = $programmes->filter(function ($programme) {
-			return $programme->centerType->name === 'Vocational';
-		});
+		$programmes = AmeProgramme::where('center_type_id', $center_type_id)->get();
 
 		$analytics = [
-			'total_literacy_programmes' => $literacyProgrammes->count(),
-			'total_vocational_programmes' => $vocationalProgrammes->count(),
-			'total_literacy_levels' => $literacyProgrammes->sum(function ($programme) {
-				$levels = json_decode($programme->ame_levels, true);
-				return is_array($levels) ? count($levels) : 0;
-			}),
-			'total_vocational_levels' => $vocationalProgrammes->sum(function ($programme) {
-				$levels = json_decode($programme->ame_levels, true);
-				return is_array($levels) ? count($levels) : 0;
-			}),
+			'total_programmes' => $programmes->count(),
+			'total_levels' => $programmes->sum(function ($programme) {
+				return count($programme->ame_levels);
+			})
 		];
 
 		return response()->json(['data' => $analytics]);
@@ -445,8 +475,10 @@ class AgencyForMassEducationController extends Controller
 
 	public function getSubjects(Request $request)
 	{
-		$centerId = $request->query('center_id');
-		$subjects = AmeSubjectBank::where('center_id', $centerId)->get()->map(function ($subject) {
+		$centerTypeId = $request->query('center_type_id');
+		$subjects = AmeSubjectBank::whereHas('center', function ($query) use ($centerTypeId) {
+			$query->where('center_type_id', $centerTypeId);
+		})->get()->map(function ($subject) {
 			return [
 				'subject_id' => $subject->subject_id,
 				'subject_name' => $subject->subject_name,
@@ -458,9 +490,7 @@ class AgencyForMassEducationController extends Controller
 	}
 	public function ameProgrammes(Request $request)
 	{
-		$centerType = $request->query('center_type');
-		$centerTypeId = DB::table('ame_center_types')->where('name', $centerType)->value('center_type_id');
-		$programmes = AmeProgramme::where('center_type_id', $centerTypeId)->get();
+		$programmes = AmeProgramme::where('center_type_id', $request->centerTypeId)->get();
 		return response()->json(['data' => $programmes]);
 	}
 
@@ -538,11 +568,17 @@ class AgencyForMassEducationController extends Controller
 	{
 		$request->validate([
 			'subject_name' => 'required|string|max:100',
-			'center_id' => 'required|exists:ame_centers,center_id',
+			'center_type_id' => 'required|exists:ame_center_types,center_type_id', // Changed to center_type_id
 			'status' => 'required|in:Active,Inactive',
 		]);
-
-		$subject = AmeSubjectBank::create($request->only(['subject_name', 'center_id', 'status']));
+		// Find a center with this center_type_id (e.g., first available center)
+		$center = AmeCenter::where('center_type_id', $request->center_type_id)->firstOrFail();
+		$subjectData = [
+			'subject_name' => $request->subject_name,
+			'center_id' => $center->center_id, // Derive center_id
+			'status' => $request->status,
+		];
+		$subject = AmeSubjectBank::create($subjectData);
 
 		return response()->json([
 			'data' => [
@@ -560,11 +596,16 @@ class AgencyForMassEducationController extends Controller
 		$subject = AmeSubjectBank::findOrFail($id);
 		$request->validate([
 			'subject_name' => 'required|string|max:100',
-			'center_id' => 'nullable|exists:ame_centers,center_id',
+			'center_type_id' => 'required|exists:ame_center_types,center_type_id',
 			'status' => 'required|in:Active,Inactive',
 		]);
 
-		$subject->update($request->only(['subject_name', 'center_id', 'status']));
+		$center = AmeCenter::where('center_type_id', $request->center_type_id)->firstOrFail();
+		$subject->update([
+			'subject_name' => $request->subject_name,
+			'center_id' => $center->center_id,
+			'status' => $request->status,
+		]);
 
 		return response()->json([
 			'data' => [
@@ -1340,19 +1381,23 @@ class AgencyForMassEducationController extends Controller
 	}
 
 
-	public function curriculumAnalytics(Request $request)
-	{
-		$centerId = $request->query('center_id');
-		if (!$centerId) {
-			return response()->json(['message' => 'Center ID is required'], 400);
+public function curriculumAnalytics(Request $request){
+	$centerTypeId = $request->query('center_type_id');
+		if (!$centerTypeId) {
+			return response()->json(['message' => 'Center Type ID is required'], 400);
 		}
 
 		try {
-			$totalProgrammes = AmeProgramme::count();
-			$activeSubjects = AmeSubjectBank::where('center_id', $centerId)
+			// Total programmes for this center type
+			$totalProgrammes = AmeProgramme::where('center_type_id', $centerTypeId)->count();
+
+			// Active subjects for this center type
+			$activeSubjects = AmeSubjectBank::where('center_id', $centerTypeId)
 				->where('status', 'Active')
 				->count();
-			$inactiveSubjects = AmeSubjectBank::where('center_id', $centerId)
+
+			// Inactive subjects for this center type
+			$inactiveSubjects = AmeSubjectBank::where('center_id', $centerTypeId)
 				->where('status', 'Inactive')
 				->count();
 
