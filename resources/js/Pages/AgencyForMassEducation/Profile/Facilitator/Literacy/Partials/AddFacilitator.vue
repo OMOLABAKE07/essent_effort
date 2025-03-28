@@ -7,20 +7,37 @@
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
+								<span class="input-group-text">Centre</span>
+							</div>
+							<select v-model="form.center_id" class="form-control">
+								<option value="" disabled>Select Centre</option>
+								<option v-for="center in centers" :key="center.center_id" :value="center.center_id">
+									{{ center.center_name }}
+								</option>
+							</select>
+						</div>
+						<small class="text-danger" v-if="errors.center_id">{{ errors.center_id[0] }}</small>
+					</div>
+
+					<div class="col-md-12 mb-3">
+						<div class="input-group">
+							<div class="input-group-prepend">
 								<span class="input-group-text">First Name</span>
 							</div>
 							<input type="text" class="form-control" v-model="form.fName" placeholder="Enter first name">
 						</div>
+						<small class="text-danger" v-if="errors.fName">{{ errors.fName[0] }}</small>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">Middle Name</span>
 							</div>
-							<input type="text" class="form-control" v-model="form.mName"
-								placeholder="Enter middle name">
+							<input type="text" class="form-control" v-model="form.mName" placeholder="Enter middle name">
 						</div>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
@@ -28,7 +45,9 @@
 							</div>
 							<input type="text" class="form-control" v-model="form.lName" placeholder="Enter last name">
 						</div>
+						<small class="text-danger" v-if="errors.lName">{{ errors.lName[0] }}</small>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
@@ -36,16 +55,19 @@
 							</div>
 							<input type="email" class="form-control" v-model="form.email" placeholder="Enter email">
 						</div>
+						<small class="text-danger" v-if="errors.email">{{ errors.email[0] }}</small>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">Phone Number</span>
 							</div>
-							<input type="tel" class="form-control" v-model="form.phone"  v-mask="'###########'"
-								placeholder="Enter phone number">
+							<input type="tel" class="form-control" v-model="form.phone" v-mask="'###########'" placeholder="Enter phone number">
 						</div>
+						<small class="text-danger" v-if="errors.phone">{{ errors.phone[0] }}</small>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
@@ -57,35 +79,38 @@
 								<option value="Female">Female</option>
 							</select>
 						</div>
+						<small class="text-danger" v-if="errors.gender">{{ errors.gender[0] }}</small>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">ID/OG Number</span>
 							</div>
-							<input type="text" class="form-control" v-model="form.idNumber"
-								placeholder="Enter ID/OG number">
+							<input type="text" class="form-control" v-model="form.idNumber" placeholder="Enter ID/OG number">
 						</div>
+						<small class="text-danger" v-if="errors.idNumber">{{ errors.idNumber[0] }}</small>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">State of Origin</span>
 							</div>
-							<select class="form-control custom-select" v-model="form.state_id" required
-								@change="fetchLgaOrigin(form.state_id)">
+							<select class="form-control custom-select" v-model="form.state_id" required @change="fetchLgaOrigin(form.state_id)">
 								<option value="">-- choose --</option>
 								<option v-for="state in states" :key="state.id" :value="state.id">
 									{{ state.stname }}
 								</option>
 							</select>
-
 						</div>
+						<small class="text-danger" v-if="errors.state_id">{{ errors.state_id[0] }}</small>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
-								<span class="input-group-text" v-if="lgaLoading == true">
+								<span class="input-group-text" v-if="lgaLoading">
 									<i class="fa fa-spinner fa-pulse fa-1x"></i>
 								</span>
 								<span class="input-group-text" v-else>L.G.A Of Origin</span>
@@ -97,30 +122,17 @@
 								</option>
 							</select>
 						</div>
+						<small class="text-danger" v-if="errors.lga_id">{{ errors.lga_id[0] }}</small>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div>
 							<small class="text-danger">Only one file can be selected.</small>
-							<div>
-								<img v-if="form.image" :src="form.image" style="max-width: 100%; max-height: 170px" />
-							</div>
-							<UploadPassport :formTitle="formTitle" :imgType="imgType"
-								v-on:imgData="getImgData($event)" />
+							<UploadPassport :formTitle="formTitle" :imgType="imgType" v-on:imgData="getImgData($event)" />
 						</div>
+						<small class="text-danger" v-if="errors.image">{{ errors.image[0] }}</small>
 					</div>
-					<div class="col-md-12 mb-3">
-						<div class="input-group">
-							<div class="input-group-prepend">
-								<span class="input-group-text">Centre</span>
-							</div>
-							<select v-model="form.center_id" class="form-control">
-								<option value="" disabled>Select Centre</option>
-								<option v-for="center in centers" :key="center.center_id" :value="center.center_id">
-									{{ center.center_name }}
-								</option>
-							</select>
-						</div>
-					</div>
+
 					<div class="d-block text-right card-footer col-md-12">
 						<button type="submit" class="btn btn-success">Add Facilitator</button>
 					</div>
@@ -129,6 +141,7 @@
 		</form>
 	</div>
 </template>
+
 
 <script>
 import toastr from "toastr";
@@ -153,6 +166,8 @@ export default {
 		return {
 			loading: false,
 			lgaLoading: false,
+			error_mssg: "",
+			errors: {},
 			lgaOrigin: {},
 			stOrigin: "",
 			form: {},
@@ -206,18 +221,26 @@ export default {
 
 		},
 		async addFacilitator() {
-			this.loading = true;
-			try {
-				const response = await axios.post(route('ame.profile.add_facilitator'), this.form);
+	this.loading = true;
+	this.errors = {};
 
-				toastr.success(response.data.message);
-				eventBus.$emit('facilitator-added');
-				this.closeMe();
-			} catch (error) {
-			} finally {s
-				this.loading = false;
-			}
-		},
+	try {
+		const response = await axios.post(route('ame.profile.add_facilitator'), this.form);
+
+		toastr.success(response.data.message);
+		eventBus.$emit('facilitator-added');
+		this.closeMe();
+	} catch (error) {
+		if (error.response && error.response.status === 422) {
+			this.errors = error.response.data.errors;
+		} else {
+			toastr.error('Something went wrong! Please try again.');
+		}
+	} finally {
+		this.loading = false;
+	}
+},
+
 		closeMe() {
             this.$bvModal.hide("add-facilitator");
         }

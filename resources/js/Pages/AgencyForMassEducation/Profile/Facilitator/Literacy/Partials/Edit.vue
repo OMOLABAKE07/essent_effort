@@ -76,9 +76,9 @@
 								<span class="input-group-text">State of Origin</span>
 							</div>
 							<select class="form-control" v-model="facilitatorData.user.lga.state.id">
-    <option value="" disabled>Select State</option>
-    <option v-for="state in states" :key="state.id" :value="state.id">{{ state.stname }}</option>
-</select>
+								<option value="" disabled>Select State</option>
+								<option v-for="state in states" :key="state.id" :value="state.id">{{ state.stname }}</option>
+							</select>
 
 						</div>
 					</div>
@@ -88,9 +88,9 @@
 								<span class="input-group-text">LGA of Origin</span>
 							</div>
 							<select class="form-control" v-model="facilitatorData.user.lga_id">
-    <option value="" disabled>Select LGA</option>
-    <option v-for="lga in lgaOrigin" :key="lga.id" :value="lga.id">{{ lga.lganame }}</option>
-</select>
+								<option value="" disabled>Select LGA</option>
+								<option v-for="lga in lgaOrigin" :key="lga.id" :value="lga.id">{{ lga.lganame }}</option>
+							</select>
 
 						</div>
 					</div>
@@ -100,11 +100,11 @@
 								<span class="input-group-text">Image</span>
 							</div>
 							<input type="file" class="form-control file-input-hidden" id="facilitatorImageInput"
-    accept="image/*" @change="handleFileUpload">
+    							accept="image/*" @change="handleFileUpload">
 
-<label class="form-control file-name-display" for="facilitatorImageInput">
-    {{ selectedFileName || 'No file chosen' }}
-</label>
+								<label class="form-control file-name-display" for="facilitatorImageInput">
+    								{{ selectedFileName || 'No file chosen' }}
+								</label>
 						</div>
 						<div class="mt-2">
 							<small class="text-muted">Only one file can be selected.</small>
@@ -120,11 +120,10 @@
 								<span class="input-group-text">Centre</span>
 							</div>
 							<select v-model="facilitatorData.ame_center.center_id" class="form-control">
-	<option value="" disabled>Select Centre</option>
-	<option v-for="center in centers" :key="center.center_id" :value="center.center_id">
-		{{ center.center_name }}
-	</option>
-</select>
+								<option value="" disabled>Select Centre</option>
+								<option v-for="center in centers" :key="center.center_id" :value="center.center_id">
+									{{ center.center_name }}
+								</option></select>
 
 						</div>
 					</div>

@@ -71,6 +71,9 @@ export default {
 		eventBus.$on("stu-status-changed", (data) => {
       this.getStudentAnalytics();
     });
+	eventBus.$on("student-added", (data) => {
+      this.getStudentAnalytics();
+    });
 	},
 };
 </script>

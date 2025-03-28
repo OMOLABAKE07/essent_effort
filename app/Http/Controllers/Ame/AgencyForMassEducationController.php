@@ -10,6 +10,7 @@ use App\Models\AgencyForMassEducation\AmeCenterType;
 use App\Models\AgencyForMassEducation\AmeProgramme;
 use App\Models\AgencyForMassEducation\AmeProgrammeSubject;
 use App\Models\AgencyForMassEducation\AmeSubjectBank;
+use App\Models\AmeClassRegistration;
 use App\Models\AmeFacilitator;
 use App\Models\StateLga;
 use App\Models\User;
@@ -735,7 +736,7 @@ class AgencyForMassEducationController extends Controller
 		$request->validate([
 			'center_name' => 'nullable|string|max:255',
 			'center_type' => 'required|in:public,private',
-			'managed_by' => 'required|in:ngo,private_organization,government',
+			'managed_by' => 'required|in:NGO,Private Organization,Government',
 			'center_logo' => 'nullable|string',
 			'status' => 'required|in:active,inactive',
 			'lga_id' => 'nullable|integer|exists:state_lgas,id',
@@ -1089,12 +1090,17 @@ class AgencyForMassEducationController extends Controller
 			$user->assignRole('ame_center_student');
 			$user->save();
 
-			AmeStudent::create([
+			$student = AmeStudent::create([
 				'user_id' => $user->id,
 				'center_id' => $request->center_id,
 				'ame_programme_id' => $request->program_id,
 				'level' => $request->level,
 				'status' => 'active',
+			]);
+
+			AmeClassRegistration::create([
+				'student_id' => $student->id,
+				'current_level' => $request->level,
 			]);
 
 			DB::commit();
@@ -1105,6 +1111,7 @@ class AgencyForMassEducationController extends Controller
 			return response()->json(['error' => 'Failed to add student', 'message' => $e->getMessage()], 500);
 		}
 	}
+
 
 	public function getLevelsByProgramme(Request $request)
 	{
@@ -1125,7 +1132,7 @@ class AgencyForMassEducationController extends Controller
 
 	public function getStudents(Request $request)
 	{
-		$query = AmeStudent::with(['user', 'ame_center', 'ame_programme'])
+		$query = AmeStudent::with(['user', 'ame_center', 'ame_programme', 'latestClassRegistration'])
 			->whereHas('ame_center', function ($q) use ($request) {
 				if ($request->has('center_type_id')) {
 					$q->where('center_type_id', $request->center_type_id);
@@ -1151,10 +1158,38 @@ class AgencyForMassEducationController extends Controller
 			$query->where('center_id', $request->center_id);
 		}
 
-		$students = $query->get();
+		$students = $query->get()->map(function ($student) {
+			$latestRegistration = $student->latestClassRegistration;
+
+			if (!$latestRegistration) {
+				$student->is_highest_level = false;
+				return $student;
+			}
+
+			$currentLevel = strtolower(trim($latestRegistration->current_level));
+
+			$programme = $student->ame_programme;
+			$levels = $programme ? $programme->ame_levels : [];
+
+			if (!is_array($levels) || empty($levels)) {
+				$student->is_highest_level = false;
+				return $student;
+			}
+
+			$normalizedLevels = array_map(fn($level) => strtolower(trim($level)), $levels);
+			$highestLevel = end($normalizedLevels);
+
+			$student->is_highest_level = ($currentLevel === $highestLevel);
+
+
+			return $student;
+		});
 
 		return response()->json($students);
 	}
+
+
+
 
 	public function updateStudent(Request $request)
 	{
@@ -1415,5 +1450,93 @@ public function curriculumAnalytics(Request $request){
 				'error' => $e->getMessage(),
 			], 500);
 		}
+	}
+
+	public function promoteStudent(Request $request)
+	{
+		$request->validate([
+			'student_id' => 'required|exists:ame_students,id',
+			'current_level' => 'required',
+			'programme_id' => 'required|exists:ame_programmes,ame_programme_id',
+		]);
+
+		$studentId = $request->student_id;
+		$currentLevel = (string) $request->current_level;
+		$programmeId = $request->programme_id;
+
+		$programme = AmeProgramme::find($programmeId);
+
+		if (!$programme || empty($programme->ame_levels)) {
+			return response()->json(['message' => 'Programme levels not found'], 404);
+		}
+
+		$levels = is_array($programme->ame_levels) ? $programme->ame_levels : json_decode($programme->ame_levels, true);
+
+		if (!is_array($levels) || empty($levels)) {
+			return response()->json(['message' => 'Invalid levels format'], 400);
+		}
+
+		$normalizedLevels = array_map(fn($level) => strtolower(trim((string) $level)), $levels);
+		$normalizedCurrentLevel = strtolower(trim((string) $currentLevel));
+
+		$currentLevelIndex = array_search($normalizedCurrentLevel, $normalizedLevels);
+
+		if ($currentLevelIndex === false) {
+			return response()->json(['message' => 'Current level not found in programme levels'], 400);
+		}
+
+		if ($currentLevelIndex >= count($levels) - 1) {
+			return response()->json(['message' => 'Student is already at the highest level'], 400);
+		}
+
+		$nextLevel = $levels[$currentLevelIndex + 1];
+
+		AmeClassRegistration::create([
+			'student_id' => $studentId,
+			'current_level' => $nextLevel,
+		]);
+
+		return response()->json([
+			'message' => 'Student promoted successfully',
+			'new_level' => $nextLevel,
+		], 200);
+	}
+
+
+	public function graduateStudent(Request $request)
+	{
+		$request->validate([
+			'student_id' => 'required|exists:ame_students,id',
+		]);
+
+		$student = AmeStudent::with('latestClassRegistration', 'ame_programme')->find($request->student_id);
+
+		if (!$student) {
+			return response()->json(['message' => 'Student not found'], 404);
+		}
+
+		$programmeLevels = is_array($student->ame_programme->ame_levels)
+			? $student->ame_programme->ame_levels
+			: json_decode($student->ame_programme->ame_levels, true);
+
+		if (!is_array($programmeLevels) || empty($programmeLevels)) {
+			return response()->json(['message' => 'Programme levels not found'], 400);
+		}
+
+		$normalizedLevels = array_map('strtolower', $programmeLevels);
+		$highestLevel = end($normalizedLevels);
+
+		$currentLevel = strtolower(optional($student->latestClassRegistration)->current_level);
+
+		if ($currentLevel !== $highestLevel) {
+			return response()->json(['message' => 'Student has not yet reached the highest level'], 400);
+		}
+
+		$student->update(['is_graduated' => 'yes']);
+
+		return response()->json([
+			'message' => 'Student graduated successfully',
+			'student_id' => $student->id,
+		], 200);
 	}
 }

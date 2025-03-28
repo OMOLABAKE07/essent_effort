@@ -72,9 +72,9 @@
 				</div>
 				<select v-model="form.managed_by" class="form-control">
 				  <option value="" disabled>Select Type</option>
-				  <option value="ngo">NGO</option>
-				  <option value="private_organization">Private</option>
-				  <option value="government">Government</option>
+				  <option value="NGO">NGO</option>
+				  <option value="Private Organization">Private</option>
+				  <option value="Government">Government</option>
 				</select>
 			  </div>
 			  <small class="text-danger" v-if="errors?.managed_by && errors?.managed_by?.length > 0">{{
@@ -207,8 +207,8 @@
 				</div>
 				<select v-model="form.sex" class="form-control">
 				  <option value="" disabled>Select Sex</option>
-				  <option value="Male">Male</option>
-				  <option value="Female">Female</option>
+				  <option value="male">Male</option>
+				  <option value="female">Female</option>
 				</select>
 			  </div>
 			  <small class="text-danger" v-if="errors?.sex && errors?.sex?.length > 0">{{
