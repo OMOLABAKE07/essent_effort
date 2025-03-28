@@ -35,6 +35,7 @@ class AclController extends Controller
 
     public function create_role(Request $request)
     {
+        $user = Auth::user();
         $role = Role::create([
             'name' => $request->input('name'),
             'description' => $request->input('description')
@@ -49,9 +50,11 @@ class AclController extends Controller
             ])
             ->log('New role created');
 
+    
+        $user_info =  "{$user->lname} {$user->fname}  ({$user->email}, {$user->userid}, UserType: {$user->user_type->user_type_name})";
         $msg = [
             'subject' => 'New Role Created',
-            'body' => 'A new role (' . $request->input('name') . ')' . ' has been created by ' . Auth::user()->lname . ' ' . Auth::user()->fname . 'on ' . Carbon::now(),
+            'body' => 'A new role (' . $request->input('name') . ')' . ' has been created by ' . $user_info. ' on ' . Carbon::now(),
             'type' => 'create_role'
         ];
 
@@ -61,6 +64,8 @@ class AclController extends Controller
 
     public function update_role(Request $request, $id)
     {
+        $user =  Auth::user();
+        $user_info =  "{$user->lname} {$user->fname}  ({$user->email}, {$user->userid}, UserType: {$user->user_type->user_type_name})";
         $role = Role::where('id', $id)->first();
         $prev_role = Role::where('id', $id)->first();;
 
@@ -81,7 +86,7 @@ class AclController extends Controller
 
         $msg = [
             'subject' => 'Role Updated',
-            'body' => 'User role was updated by ' . Auth::user()->lname . ' ' . Auth::user()->fname . '  details can be found below:',
+            'body' => 'User role was updated by ' . $user_info . '  details can be found below:',
             'detail' => [
                 'previous_role_name' => $prev_role->name,
                 'previous_description' => $prev_role->description,
@@ -146,6 +151,8 @@ class AclController extends Controller
 
     public function attach_permission_to_role(Request $request, $role_id)
     {
+        $user =  Auth::user();
+        $user_info =  "{$user->lname} {$user->fname}  ({$user->email}, {$user->userid}, UserType: {$user->user_type->user_type_name})";
         $role = Role::findById($role_id);
 
         $postData = [];
@@ -170,7 +177,7 @@ class AclController extends Controller
 
         $msg = [
             'subject' => 'Permission Attached To Role',
-            'body' => Auth::user()->lname . ' ' . Auth::user()->fname . '  attached some set of permissions to Role ( ' . $role->name . ' ) :',
+            'body' => $user_info . '  attached some set of permissions to Role ( ' . $role->name . ' ) :',
             'permissions' => $postData,
             'type' => 'attach_perm_to_role'
 
@@ -187,6 +194,9 @@ class AclController extends Controller
     public function attach_permission_to_user(Request $request, $user_id)
     {
         $user = User::where('id', $user_id)->first();
+        $auth_user =  Auth::user();
+        $user_info =  "{$user->lname} {$user->fname} {$user->mname}  ({$user->email}, {$user->userid}, UserType: {$user->user_type->user_type_name})";
+        $auth_user_info =  "{$auth_user->lname} {$auth_user->fname}  ({$auth_user->email}, {$auth_user->userid}, UserType: {$auth_user->user_type->user_type_name})";
 
         $postData = [];
 
@@ -209,7 +219,7 @@ class AclController extends Controller
 
         $msg = [
             'subject' => 'Permission Attached To User',
-            'body' => Auth::user()->lname . ' ' . Auth::user()->fname . ' attached some set of permissions to this user ' . $user->lname . ' ' . $user->fname . ' ' . $user->mname,
+            'body' => $auth_user_info . ' attached some set of permissions to this user ' . $user_info,
             'permissions' => $postData,
             'type' => 'attach_perm_to_user'
 
@@ -224,6 +234,9 @@ class AclController extends Controller
     public function attach_role_to_user(Request $request, $user_id)
     {
         $user = User::where('id', $user_id)->first();
+        $auth_user =  Auth::user();
+        $user_info =  "{$user->lname} {$user->fname} {$user->mname} ({$user->email}, {$user->userid}, UserType: {$user->user_type->user_type_name})";
+        $auth_user_info =  "{$auth_user->lname} {$auth_user->fname}  ({$auth_user->email}, {$auth_user->userid}, UserType: {$auth_user->user_type->user_type_name})";
 
         $postData = [];
 
@@ -246,7 +259,7 @@ class AclController extends Controller
 
         $msg = [
             'subject' => 'Role Attached To User',
-            'body' => Auth::user()->lname . ' ' . Auth::user()->fname . ' attached some set of roles to this user ' . $user->lname . ' ' . $user->fname . ' ' . $user->mname,
+            'body' => $auth_user_info . ' attached some set of roles to this user ' . $user_info,
             'permissions' => $postData,
             'type' => 'attach_role_to_user'
 
