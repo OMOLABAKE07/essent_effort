@@ -2,22 +2,33 @@
 	<div>
 		<page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
 		<div class="mt-2">
-			<analytics :center-id="currentCenterId" />
+			<analytics :center-type="selectedCenter" />
 		</div>
 		<div class="app-inner-layout">
-			<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 			<div class="pt-4">
-				<tabs :tabs="tabs" :currentTab="currentTab" :wrapper-class="'body-tabs shadow-tabs'"
-					:tab-class="'tab-item'" :tab-active-class="'tab-item-active'" :line-class="'tab-item-line'"
-					@onClick="handleClick" />
-			</div>
-			<div v-if="currentTab === 'tab1'">
-				<literacy-center :center-id="literacyCenterId" @subject-changed="handleSubjectChanged"
-					@programme-subject-changed="handleProgrammeSubjectChanged" />
-			</div>
-			<div v-if="currentTab === 'tab2'">
-				<vocational-center :center-id="vocationalCenterId" @subject-changed="handleSubjectChanged"
-					@programme-subject-changed="handleProgrammeSubjectChanged" />
+				<b-tabs v-if="center_types.length > 0" fill>
+					<b-tab v-for="(centerType, index) in center_types" :key="centerType.center_type_id"
+						:active="index === selectedCenterIndex" @click="handleTabClick(centerType, index)">
+						<template #title>
+							<i class="badge badge-pill badge-primary">{{ index + 1 }}</i>
+							{{ centerType.name || 'Unknown' }} Center
+						</template>
+						<b-card v-if="index === selectedCenterIndex">
+							<CenterCurricullum :centerType="selectedCenter" />
+						</b-card>
+					</b-tab>
+
+				</b-tabs>
+
+				<div class="card card-body" v-else>
+					<div class="row">
+						<div class="col-md-12 text-center">
+							<div class="alert alert-danger">
+								<span>No centers defined.</span>
+							</div>
+						</div>
+					</div>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -28,9 +39,8 @@ import Main from '@/Layout/Wrappers/baseLayout';
 import PageTitle from '@/Layout/Components/PageTitle.vue';
 import VuePerfectScrollbar from 'vue-perfect-scrollbar';
 import Sparkline from 'vue-sparklines';
-import Tabs from 'vue-tabs-with-active-line';
-import LiteracyCenter from './LiteracyCenter/Index.vue';
-import VocationalCenter from './VocationalCenter/Index.vue';
+import { BTabs, BTab, BCard } from 'bootstrap-vue';
+import CenterCurricullum from './CenterCurricullum/Index.vue';
 import Analytics from './Analytics/CurriculumAnalytics.vue';
 import VueElementLoading from 'vue-element-loading';
 import { library } from '@fortawesome/fontawesome-svg-core';
@@ -61,10 +71,7 @@ library.add(
 	faDotCircle,
 );
 
-const TABS = [
-	{ title: '<i class="badge badge-pill badge-primary">1</i> Literacy Center', value: 'tab1', disabled: false },
-	{ title: '<i class="badge badge-pill badge-primary">2</i> Vocational Center', value: 'tab2', disabled: false },
-];
+
 
 export default {
 	components: {
@@ -73,10 +80,11 @@ export default {
 		'font-awesome-icon': FontAwesomeIcon,
 		Sparkline,
 		PageTitle,
-		Tabs,
+		BTabs,
+		BTab,
+		BCard,
 		Analytics,
-		LiteracyCenter,
-		VocationalCenter,
+		CenterCurricullum
 	},
 	layout: (h, page) => h(Main, [page]),
 	data: () => ({
@@ -84,46 +92,49 @@ export default {
 		heading: 'Curriculum',
 		subheading: '',
 		icon: 'pe-7s-date icon-gradient bg-ripe-malin',
-		tabs: TABS,
-		currentTab: 'tab1',
-		literacyCenterId: 1,
-		vocationalCenterId: 2,
+		center_types: [],
+		selectedCenterType: null,
+		selectedCenterIndex: 0,
+		selectedCenter: null,
 	}),
-	computed: {
-		currentCenterId() {
-			const centerId = this.currentTab === 'tab1' ? this.literacyCenterId : this.vocationalCenterId;
-			if (!centerId) {
-				console.error('No valid centerId for current tab:', this.currentTab);
-			}
-			return centerId;
-		},
-	},
+
 	methods: {
-		handleClick(newTab) {
-			this.loading = true;
+		handleTabClick(centerType, index) {
+			this.centerLoading = true;
 			setTimeout(() => {
-				this.currentTab = newTab;
-				this.loading = false;
+				this.selectedCenterIndex = index;
+				this.selectedCenter = centerType;
+				// console.log("Updated selectedCenter:", this.selectedCenter);
+				this.centerLoading = false;
 			}, 500);
 		},
-		handleSubjectChanged(newSubject) {
-			this.$emit('subject-changed', newSubject);
-		},
-		handleProgrammeSubjectChanged(data) {
-			this.$emit('programme-subject-changed', data);
+		getAllCenterTypes() {
+			this.loading = true;
+			axios.get(route("ame.center.get_center_types"))
+				.then((res) => {
+					this.center_types = res.data.data || [];
+					if (this.center_types.length > 0) {
+						this.selectedCenterIndex = 0;
+						this.selectedCenterType = this.center_types[0];
+						this.selectedCenter = this.center_types[0];
+					}
+				})
+				.catch((error) => {
+					console.error('Error fetching center types:', error);
+					this.center_types = [];
+				})
+				.finally(() => {
+					this.loading = false;
+				});
 		},
 	},
 	mounted() {
-		this.$on('subject-changed', this.handleSubjectChanged);
-		this.$on('programme-subject-changed', this.handleProgrammeSubjectChanged);
-	},
-	beforeDestroy() {
-		this.$off('subject-changed', this.handleSubjectChanged);
-		this.$off('programme-subject-changed', this.handleProgrammeSubjectChanged);
+		this.getAllCenterTypes();
+
 	},
 };
 </script>
 
 <style>
-/* Unchanged */
+
 </style>
