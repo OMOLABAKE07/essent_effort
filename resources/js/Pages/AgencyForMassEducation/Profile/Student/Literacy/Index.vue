@@ -15,7 +15,7 @@
 		</div>
 		<div class="card-body">
 			<div class="row mb-3">
-				<div class="col-md-4">
+				<div class="col-md-4 mb-2" v-if="$page.props.auth.user.user_type_id == 1">
 					<div class="input-group">
 						<div class="input-group-prepend">
 							<span class="input-group-text">Local Government</span>
@@ -28,7 +28,7 @@
 						</select>
 					</div>
 				</div>
-				<div class="col-md-4">
+				<div class="col-md-4 mb-2" v-if="$page.props.auth.user.user_type_id == 1">
 					<div class="input-group">
 						<div class="input-group-prepend">
 							<span class="input-group-text">Centre</span>
@@ -41,7 +41,33 @@
 						</select>
 					</div>
 				</div>
-				<div class="col-md-4">
+				<div class="col-md-4 mb-2">
+					<div class="input-group">
+						<div class="input-group-prepend">
+							<span class="input-group-text">Programme</span>
+						</div>
+						<select class="form-control" v-model="filters.ame_programme_id" @change="onProgrammeChange">
+							<option value="">Select Programme</option>
+							<option v-for="prog in programmes" :key="prog.ame_programme_id" :value="prog.ame_programme_id">
+								{{prog?.ame_programme_name}}
+							</option>
+						</select>
+					</div>
+				</div>
+				<div class="col-md-4 mb-2">
+					<div class="input-group">
+						<div class="input-group-prepend">
+							<span class="input-group-text">Level</span>
+						</div>
+						<select class="form-control" v-model="filters.ame_level" @change="filterStudents">
+							<option value=''>Select Level</option>
+							<option v-for="lev in levels" :key="lev" :value="lev">
+								{{lev}}
+							</option>
+						</select>
+					</div>
+				</div>
+				<div class="col-md-4 mb-2">
 					<div class="input-group">
 						<div class="input-group-prepend">
 							<span class="input-group-text">Search by Name</span>
@@ -109,7 +135,7 @@
 										<span :class="{
 											'badge badge-success': student.is_graduated.toLowerCase() === 'no' && student.status.toLowerCase() === 'active',
 											'badge badge-danger': student.is_graduated.toLowerCase() === 'no' && student.status.toLowerCase() === 'inactive',
-											'badge badge-warning': student.is_graduated.toLowerCase() === 'yes'
+											'badge badge-dark': student.is_graduated.toLowerCase() === 'yes'
 										}">
 											{{ student.is_graduated.toLowerCase() === 'yes' ? 'Graduated' : student.status }}
 										</span>
@@ -123,7 +149,7 @@
 													<font-awesome-icon icon="th" />
 												</span>
 												<div>
-													<button v-if="student.is_graduated.toLowerCase() === 'no'" type="button" class="dropdown-item"
+													<button type="button" class="dropdown-item"
 														@click="editStudent(student)">
 														<i class="dropdown-icon lnr-inbox"></i>
 														<span>Edit Student</span>
@@ -219,6 +245,8 @@ export default {
 				lga: '',
 				centre: '',
 				name: '',
+				ame_programme_id: '',
+				ame_level: '',
 			},
 			loading: false,
 			lgas: {},
@@ -227,7 +255,9 @@ export default {
 			centers: [],
 			students: [],
 			filteredStudents: [],
-			currentStudent: null
+			currentStudent: null,
+			programmes: [],
+			levels: [],
 		}
 	},
 	methods: {
@@ -273,18 +303,29 @@ export default {
 
 
 filterStudents() {
-    let filtered = this.students;
+    let filtered = [...this.students];
+
     if (this.filters.lga) {
-    filtered = filtered.filter(student =>
-        student?.ame_center?.lga_id == this.filters.lga
-    );
-}
-
-
+        filtered = filtered.filter(student =>
+            student?.ame_center?.lga_id == this.filters.lga
+        );
+    }
 
     if (this.filters.centre) {
         filtered = filtered.filter(student =>
             student?.ame_center?.center_name === this.filters.centre
+        );
+    }
+
+    if (this.filters.ame_programme_id) {
+        filtered = filtered.filter(student =>
+            student?.ame_programme_id === this.filters.ame_programme_id
+        );
+    }
+
+    if (this.filters.ame_level) {
+        filtered = filtered.filter(student =>
+            student?.latest_class_registration?.current_level === this.filters.ame_level
         );
     }
 
@@ -423,7 +464,54 @@ graduateStudent(student) {
       this.$swal("Cancelled", "Graduation operation cancelled", "info");
     }
   });
-}
+},
+async fetchProgrammes() {
+    if (!this.centerType) return;
+
+    this.loading = true;
+    try {
+        const response = await axios.get(this.route('ame.programmes_by_center_type'), {
+            params: { center_type_id: this.centerType.center_type_id }
+        });
+
+        this.programmes = response.data.data || [];
+    } catch (error) {
+        console.error('Error fetching programmes:', error);
+        toastr.error("Failed to load programmes");
+    } finally {
+        this.loading = false;
+    }
+},
+async loadLevels(ameProgramId) {
+    if (!ameProgramId || !this.centerType) return;
+
+    this.loading = true;
+    try {
+        const response = await axios.get(this.route('ame.profile.levels_by_program'), {
+            params: {
+                ame_program_id: this.filters.ame_programme_id,
+                center_type_id: this.centerType.center_type_id
+            }
+        });
+
+        this.levels = response.data.ame_levels || [];
+    } catch (error) {
+        console.error('Error fetching levels:', error);
+        toastr.error("Failed to load levels");
+    } finally {
+        this.loading = false;
+    }
+},
+
+onProgrammeChange() {
+    if (this.filters.ame_programme_id) {
+        this.loadLevels(this.filters.ame_programme_id);
+        this.filterStudents();
+    } else {
+        this.levels = [];
+        this.fetchStudents();
+    }
+},
 
 
 	},
@@ -457,6 +545,7 @@ created() {
 	mounted() {
 		this.filteredStudents = [...this.students];
 		this.getLgas();
+		this.fetchProgrammes();
 		this.getCentersByType();
 		this.fetchStudents();
 	}

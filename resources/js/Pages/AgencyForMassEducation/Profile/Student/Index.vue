@@ -73,7 +73,7 @@ export default {
 	data: () => ({
 		loading: false,
 		centerLoading: false,
-		heading: 'Students',
+		heading: "Student's Profile",
 		subheading: '',
 		icon: 'pe-7s-users icon-gradient bg-ripe-malin',
 		center_types: [],
