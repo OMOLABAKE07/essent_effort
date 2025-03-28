@@ -109,7 +109,7 @@
 										<span :class="{
 											'badge badge-success': student.is_graduated.toLowerCase() === 'no' && student.status.toLowerCase() === 'active',
 											'badge badge-danger': student.is_graduated.toLowerCase() === 'no' && student.status.toLowerCase() === 'inactive',
-											'badge badge-primary': student.is_graduated.toLowerCase() === 'yes'
+											'badge badge-warning': student.is_graduated.toLowerCase() === 'yes'
 										}">
 											{{ student.is_graduated.toLowerCase() === 'yes' ? 'Graduated' : student.status }}
 										</span>
