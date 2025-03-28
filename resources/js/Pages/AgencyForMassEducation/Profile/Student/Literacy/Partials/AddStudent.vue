@@ -9,29 +9,32 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">First Name</span>
 							</div>
-							<input type="text" class="form-control" v-model="form.fname"
-								placeholder="Enter first name">
+							<input type="text" class="form-control" v-model="form.fname" placeholder="Enter first name">
 						</div>
+						<small class="text-danger" v-if="errors.fname">{{ errors.fname[0] }}</small>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">Middle Name</span>
 							</div>
-							<input type="text" class="form-control" v-model="form.mname"
-								placeholder="Enter middle name">
+							<input type="text" class="form-control" v-model="form.mname" placeholder="Enter middle name">
 						</div>
+						<small class="text-danger" v-if="errors.mname">{{ errors.mname[0] }}</small>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">Last Name</span>
 							</div>
-							<input type="text" class="form-control" v-model="form.lname"
-								placeholder="Enter last name">
+							<input type="text" class="form-control" v-model="form.lname" placeholder="Enter last name">
 						</div>
+						<small class="text-danger" v-if="errors.lname">{{ errors.lname[0] }}</small>
 					</div>
-						<div class="col-md-12 mb-3">
+
+					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">Gender</span>
@@ -42,99 +45,99 @@
 								<option value="Female">Female</option>
 							</select>
 						</div>
+						<small class="text-danger" v-if="errors.gender">{{ errors.gender[0] }}</small>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">State of Origin</span>
 							</div>
-							<select class="form-control custom-select" v-model="form.state_id" required
-								@change="fetchLgaOrigin(form.state_id)">
+							<select class="form-control custom-select" v-model="form.state_id" required @change="fetchLgaOrigin(form.state_id)">
 								<option value="">-- choose --</option>
-								<option v-for="state in states" :key="state.id" :value="state.id">
-									{{ state.stname }}
-								</option>
+								<option v-for="state in states" :key="state.id" :value="state.id">{{ state.stname }}</option>
 							</select>
-
 						</div>
+						<small class="text-danger" v-if="errors.state_id">{{ errors.state_id[0] }}</small>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
-								<span class="input-group-text" v-if="lgaLoading == true">
+								<span class="input-group-text" v-if="lgaLoading">
 									<i class="fa fa-spinner fa-pulse fa-1x"></i>
 								</span>
 								<span class="input-group-text" v-else>L.G.A Of Origin</span>
 							</div>
 							<select class="form-control custom-select" v-model="form.lga_id" required>
 								<option value="">-- choose --</option>
-								<option v-for="lga in lgaOrigin" :key="lga.id" :value="lga.id">
-									{{ lga.lganame }}
-								</option>
+								<option v-for="lga in lgaOrigin" :key="lga.id" :value="lga.id">{{ lga.lganame }}</option>
 							</select>
 						</div>
+						<small class="text-danger" v-if="errors.lga_id">{{ errors.lga_id[0] }}</small>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div>
 							<small class="text-danger">Only one file can be selected.</small>
-							<div>
-								<img v-if="form.image" :src="form.image" style="max-width: 100%; max-height: 170px" />
-							</div>
-							<UploadPassport :formTitle="formTitle" :imgType="imgType"
-								v-on:imgData="getImgData($event)" />
+							<UploadPassport :formTitle="formTitle" :imgType="imgType" v-on:imgData="getImgData($event)" />
 						</div>
+						<small class="text-danger" v-if="errors.passport">{{ errors.passport[0] }}</small>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">ID/OG Number</span>
 							</div>
-							<input type="text" class="form-control" v-model="form.idNumber"
-								placeholder="Enter ID/OG number">
+							<input type="text" class="form-control" v-model="form.idNumber" placeholder="Enter ID/OG number">
 						</div>
+						<small class="text-danger" v-if="errors.idNumber">{{ errors.idNumber[0] }}</small>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">Centre</span>
 							</div>
 							<select v-model="form.center_id" class="form-control">
-
 								<option value="" disabled>Select Centre</option>
 								<option v-for="center in centers" :key="center.center_id" :value="center.center_id">
 									{{ center.center_name }}
 								</option>
 							</select>
 						</div>
+						<small class="text-danger" v-if="errors.center_id">{{ errors.center_id[0] }}</small>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">Programme</span>
 							</div>
 							<select v-model="form.program_id" class="form-control" @change="loadLevels(form.program_id)">
-    <option value="">--- choose ---</option>
-    <option v-for="programme in programmes" :key="programme.ame_programme_id"
-        :value="programme.ame_programme_id">
-        {{ programme.ame_programme_name }}
-    </option>
-</select>
-
+								<option value="">--- choose ---</option>
+								<option v-for="programme in programmes" :key="programme.ame_programme_id" :value="programme.ame_programme_id">
+									{{ programme.ame_programme_name }}
+								</option>
+							</select>
 						</div>
+						<small class="text-danger" v-if="errors.program_id">{{ errors.program_id[0]}}</small>
 					</div>
+
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
 								<span class="input-group-text">Level</span>
 							</div>
 							<select v-model="form.level" class="form-control">
-    <option value="" disabled>Select Level</option>
-    <option v-for="level in levels || []" :key="level" :value="level">
-    {{ level }}
-</option>
-</select>
+								<option value="" disabled>Select Level</option>
+								<option v-for="level in levels || []" :key="level" :value="level">{{ level }}</option>
+							</select>
 						</div>
+						<small class="text-danger" v-if="errors.level">{{ errors.level[0] }}</small>
 					</div>
+
 					<div class="d-block text-right card-footer col-md-12">
 						<button type="submit" class="btn btn-success">Add</button>
 					</div>
@@ -143,6 +146,7 @@
 		</form>
 	</div>
 </template>
+
 
 <script>
 import toastr from "toastr";
@@ -168,6 +172,7 @@ export default {
 		return {
 			loading: false,
 			lgaLoading: false,
+			errors: {},
 			lgaOrigin: {},
 			stOrigin: "",
 			form: {},
@@ -199,7 +204,7 @@ export default {
 
     this.loading = true;
     try {
-        const response = await axios.get(this.route('ame.profile.programmes_by_center_type'), {
+        const response = await axios.get(this.route('ame.programmes_by_center_type'), {
             params: { center_type_id: this.centerTypeId }
         });
 
@@ -275,18 +280,25 @@ async loadLevels(ameProgramId) {
 
 		},
 		async addStudent() {
-			this.loading = true;
-			try {
-				const response = await axios.post(route('ame.profile.add_student'), this.form);
+    this.loading = true;
+    this.errors = {};
+    try {
+        const response = await axios.post(route('ame.profile.add_student'), this.form);
 
-				toastr.success(response.data.message);
-				eventBus.$emit('student-added');
-				this.closeMe();
-			} catch (error) {
-			} finally {
-				this.loading = false;
-			}
-		},
+        toastr.success(response.data.message);
+        eventBus.$emit('student-added');
+        this.closeMe();
+    } catch (error) {
+        if (error.response && error.response.data.errors) {
+            this.errors = error.response.data.errors;
+        } else {
+            toastr.error("An unexpected error occurred. Please try again.");
+        }
+    } finally {
+        this.loading = false;
+    }
+},
+
 		closeMe() {
             this.$bvModal.hide("add-student");
         }
@@ -307,7 +319,6 @@ async loadLevels(ameProgramId) {
 	mounted() {
 		this.fetchProgrammes();
 		this.fetchStates();
-		console.log("Received centerType in AddStudent:", this.centerTypeId);
 		this.getCentersByType();
 
 	}

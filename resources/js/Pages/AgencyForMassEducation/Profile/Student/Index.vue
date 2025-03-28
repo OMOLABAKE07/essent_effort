@@ -73,9 +73,9 @@ export default {
 	data: () => ({
 		loading: false,
 		centerLoading: false,
-		heading: 'Center ',
+		heading: "Student's Profile",
 		subheading: '',
-		icon: 'pe-7s-date icon-gradient bg-ripe-malin',
+		icon: 'pe-7s-users icon-gradient bg-ripe-malin',
 		center_types: [],
 		selectedCenterType: null,
 		selectedCenterIndex: 0,
