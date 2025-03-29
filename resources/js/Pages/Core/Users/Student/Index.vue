@@ -797,7 +797,7 @@
     <!-- END create Application modal -->
     <!-- create Application modal -->
     <b-modal id="edit-student" size="lg" hide-footer title="Edit Student">
-      <EditStudent
+      <EditStudent v-if="1 == 0"
         :my_modal="this.$bvModal"
         :data="edit_student"
         @updated="
@@ -805,6 +805,9 @@
           getAnalytics(filters);
         "
       />
+      <div class="alert alert-warning text-center" v-else>
+        <h4>Service currently unavailable</h4>
+      </div>
     </b-modal>
     <!-- END create Application modal -->
     <b-modal
@@ -814,6 +817,7 @@
       title="Add Multiple Students"
     >
       <UploadStudent
+      v-if="1 == 0"
         :my_modal="this.$bvModal"
         :lgas="lgas"
         :school_type="school_type"
@@ -822,6 +826,9 @@
           getAnalytics(filters);
         "
       />
+      <div class="alert alert-warning text-center" v-else>
+        <h4>Service currently unavailable</h4>
+      </div>
     </b-modal>
     <!-- END create Application modal -->
     <b-modal

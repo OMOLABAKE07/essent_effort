@@ -324,7 +324,10 @@
       hide-footer
       :title="`Approve LIN For ${current.school_name}`"
     >
-      <Approve :my_modal="this.$bvModal" :school="current" :filters="filters" />
+      <Approve v-if="1 == 0" :my_modal="this.$bvModal" :school="current" :filters="filters" />
+      <div class="alert alert-warning text-center" v-else>
+        <h4>Service currently unavailable</h4>
+      </div>
     </b-modal>
     <b-modal
       size="lg"
