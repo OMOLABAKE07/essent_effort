@@ -3,7 +3,7 @@
 		<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 		<div class="card-header mt-2">
 			<div class="card-header-title font-size-lg text-capitalize font-weight-normal">
-				Literacy Center Students Information
+				{{ centerType.name }}  Center Students Information
 			</div>
 			<div class="btn-actions-pane-right text-capitalize actions-icon-btn float-right py-3">
 				<button class="btn btn-success" @click="$bvModal.show('add-student')"
@@ -15,7 +15,7 @@
 		</div>
 		<div class="card-body">
 			<div class="row mb-3">
-				<div class="col-md-4">
+				<div class="col-md-4 mb-2" v-if="$page.props.auth.user.user_type_id == 1">
 					<div class="input-group">
 						<div class="input-group-prepend">
 							<span class="input-group-text">Local Government</span>
@@ -28,7 +28,7 @@
 						</select>
 					</div>
 				</div>
-				<div class="col-md-4">
+				<div class="col-md-4 mb-2" v-if="$page.props.auth.user.user_type_id == 1">
 					<div class="input-group">
 						<div class="input-group-prepend">
 							<span class="input-group-text">Centre</span>
@@ -41,7 +41,33 @@
 						</select>
 					</div>
 				</div>
-				<div class="col-md-4">
+				<div class="col-md-4 mb-2">
+					<div class="input-group">
+						<div class="input-group-prepend">
+							<span class="input-group-text">Programme</span>
+						</div>
+						<select class="form-control" v-model="filters.ame_programme_id" @change="onProgrammeChange">
+							<option value="">Select Programme</option>
+							<option v-for="prog in programmes" :key="prog.ame_programme_id" :value="prog.ame_programme_id">
+								{{prog?.ame_programme_name}}
+							</option>
+						</select>
+					</div>
+				</div>
+				<div class="col-md-4 mb-2">
+					<div class="input-group">
+						<div class="input-group-prepend">
+							<span class="input-group-text">Level</span>
+						</div>
+						<select class="form-control" v-model="filters.ame_level" @change="filterStudents">
+							<option value=''>Select Level</option>
+							<option v-for="lev in levels" :key="lev" :value="lev">
+								{{lev}}
+							</option>
+						</select>
+					</div>
+				</div>
+				<div class="col-md-4 mb-2">
 					<div class="input-group">
 						<div class="input-group-prepend">
 							<span class="input-group-text">Search by Name</span>
@@ -61,6 +87,7 @@
 									<th width="25%">Student's Info</th>
 									<th width="10%">Gender</th>
 									<th width="20%">Centre</th>
+									<th width="10%">Current Level</th>
 									<th width="10%">Status</th>
 									<th width="10%">Action</th>
 								</tr>
@@ -69,35 +96,51 @@
 								<tr v-for="(student, index) in filteredStudents" :key="student.id">
 									<td class="text-muted">{{ index + 1 }}</td>
 									<td>
-										<div class="d-flex align-items-center student-info-container">
-											<div>
-												<img :src="student?.user?.image" alt="Student Image"
-											style="width: 50px; height: 50px;">
-											</div>
-											<div class="student-details">
-												<div class="student-name">{{ student?.user?.lname }} {{ student?.user?.mname }} {{ student?.user?.fname }}</div>
-												<div class="student-id-badge badge badge-danger">{{
-													student.user.userid }}</div>
+										<div class="widget-content p-0">
+											<div class="widget-content-wrapper">
+												<div class="widget-content-left mr-3">
+													<img :src="student?.user?.image" alt="Student Image"
+														width="50" height="50" class="rounded">
+												</div>
+
+												<div class="widget-content-left">
+													<div class="widget-heading">{{ student?.user?.lname }} {{ student?.user?.mname }} {{ student?.user?.fname }}</div>
+													<div class=" badge badge-danger mt-1">{{ student?.user?.userid }}</div>
+												</div>
 											</div>
 										</div>
 									</td>
+
 									<td>{{ student.user.sex }}</td>
 									<td>
-										<div class="d-flex align-items-center">
-											<img :src="student?.ame_center?.center_logo" alt="Centre Image" class="mr-2"
-												style="width: 40px; height: 40px;">
-											<span>{{ student?.ame_center?.center_name }}</span>
-											<div class="badge badge-success ml-2">{{ student?.ame_center?.center_type }}</div>
+										<div class="widget-content p-0">
+											<div class="widget-content-wrapper">
+												<div class="widget-content-left mr-3">
+													<img :src="student?.ame_center?.center_logo" alt="Centre Image"
+														width="40" height="40" class="rounded">
+												</div>
+
+												<div class="widget-content-left">
+													<div class="widget-heading">{{ student?.ame_center?.center_name }}</div>
+												</div>
+												<div class="widget-content-right">
+													<div class="badge badge-danger ml-2">{{ student?.ame_center?.center_type }}</div>
+												</div>
+											</div>
 										</div>
 									</td>
+									<td>{{ student.latest_class_registration?.current_level }}</td>
+
 									<td>
 										<span :class="{
-											'badge badge-success': student.status.toLowerCase() === 'active',
-											'badge badge-danger': student.status.toLowerCase() === 'inactive'
+											'badge badge-success': student.is_graduated.toLowerCase() === 'no' && student.status.toLowerCase() === 'active',
+											'badge badge-danger': student.is_graduated.toLowerCase() === 'no' && student.status.toLowerCase() === 'inactive',
+											'badge badge-dark': student.is_graduated.toLowerCase() === 'yes'
 										}">
-											{{ student.status }}
+											{{ student.is_graduated.toLowerCase() === 'yes' ? 'Graduated' : student.status }}
 										</span>
 									</td>
+
 									<td>
 										<div class="btn-actions-pane-right actions-icon-btn">
 											<b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right
@@ -111,20 +154,31 @@
 														<i class="dropdown-icon lnr-inbox"></i>
 														<span>Edit Student</span>
 													</button>
-													<div class="dropdown-item">
+													<div v-if="student.is_graduated.toLowerCase() === 'no'" class="dropdown-item">
 														<div class="d-flex align-items-center">
 															<span class="mr-2">
-																{{ student.status.toLowerCase() === 'active' ?
-																	'Deactivate Student' : 'Activate Student' }}
+															{{ student.status.toLowerCase() === 'active' ? 'Deactivate Student' : 'Activate Student' }}
 															</span>
 															<ToggleButton
-																:value="student.status.toLowerCase() === 'active'"
-																:sync="true"
-																:labels="{ checked: 'On', unchecked: 'Off' }"
-																:color="{ checked: '#28a745', unchecked: '#dc3545' }"
-																@change="toggleStudentStatus(student)" />
+															:value="student.status.toLowerCase() === 'active'"
+															:sync="true"
+															:labels="{ checked: 'On', unchecked: 'Off' }"
+															:color="{ checked: '#28a745', unchecked: '#dc3545' }"
+															@change="toggleStudentStatus(student)"
+															/>
 														</div>
-													</div>
+														</div>
+
+													<button  v-if="!student.is_highest_level" type="button" class="dropdown-item" @click="promoteStudent(student)">
+														<i class="dropdown-icon lnr-arrow-up"></i>
+														<span>Promote To Next Level</span>
+													</button>
+													<button  v-if="student.is_highest_level && student.is_graduated === 'no'"   type="button" class="dropdown-item" @click="graduateStudent(student)">
+														<i class="dropdown-icon lnr-graduation-hat"></i>
+														<span>Graduate Student</span>
+													</button>
+
+
 												</div>
 											</b-dropdown>
 										</div>
@@ -133,7 +187,7 @@
 							</tbody>
 							<tbody v-else>
 								<tr>
-									<td colspan="6">
+									<td colspan="7">
 										<div class="alert alert-info text-center">
 											No Record Found
 										</div>
@@ -191,6 +245,8 @@ export default {
 				lga: '',
 				centre: '',
 				name: '',
+				ame_programme_id: '',
+				ame_level: '',
 			},
 			loading: false,
 			lgas: {},
@@ -199,7 +255,9 @@ export default {
 			centers: [],
 			students: [],
 			filteredStudents: [],
-			currentStudent: null
+			currentStudent: null,
+			programmes: [],
+			levels: [],
 		}
 	},
 	methods: {
@@ -245,18 +303,29 @@ export default {
 
 
 filterStudents() {
-    let filtered = this.students;
+    let filtered = [...this.students];
+
     if (this.filters.lga) {
-    filtered = filtered.filter(student =>
-        student?.ame_center?.lga_id == this.filters.lga
-    );
-}
-
-
+        filtered = filtered.filter(student =>
+            student?.ame_center?.lga_id == this.filters.lga
+        );
+    }
 
     if (this.filters.centre) {
         filtered = filtered.filter(student =>
             student?.ame_center?.center_name === this.filters.centre
+        );
+    }
+
+    if (this.filters.ame_programme_id) {
+        filtered = filtered.filter(student =>
+            student?.ame_programme_id === this.filters.ame_programme_id
+        );
+    }
+
+    if (this.filters.ame_level) {
+        filtered = filtered.filter(student =>
+            student?.latest_class_registration?.current_level === this.filters.ame_level
         );
     }
 
@@ -325,7 +394,126 @@ toggleStudentStatus(student) {
 				this.filterStudents();
 				toastr.success("Students updated successfully");
 			}
-		}
+		},
+		async promoteStudent(student) {
+  this.$swal({
+    icon: "warning",
+    title: `Promote ${student.user.fname} ${student.user.lname}`,
+    text: `Are you sure you want to promote ${student.user.fname} ${student.user.lname} to the next level?`,
+    showCancelButton: true,
+    confirmButtonText: "Yes, Promote!",
+    cancelButtonText: "No, Cancel",
+    cancelButtonColor: "#d92550",
+    showCloseButton: true,
+  }).then(async (result) => {
+    if (result.value) {
+      try {
+        this.loading = true;
+
+        const response = await axios.post(route("ame.profile.promote_student"), {
+          student_id: student.id,
+          current_level: student.latest_class_registration?.current_level,
+          programme_id: student.ame_programme_id,
+        });
+
+        toastr.success('Student was successfully promoted');
+		eventBus.$emit("student_promoted");
+        this.fetchStudents();
+      } catch (error) {
+        console.error("Error promoting student:", error);
+        toastr.error(error.response?.data?.error || "Failed to promote student.");
+      } finally {
+        this.loading = false;
+      }
+    } else {
+      this.$swal("Cancelled", "Promotion operation cancelled", "info");
+    }
+  });
+},
+
+graduateStudent(student) {
+  this.$swal({
+    icon: "warning",
+    title: `Graduate ${student.user.fname} ${student.user.lname}`,
+    text: `Are you sure you want to graduate ${student.user.fname} ${student.user.lname}?`,
+    showCancelButton: true,
+    confirmButtonText: "Yes, Graduate!",
+    cancelButtonText: "No, Cancel",
+    cancelButtonColor: "#d92550",
+    showCloseButton: true,
+  }).then((result) => {
+    if (result.value) {
+      this.loading = true;
+
+      axios
+        .post(route("ame.profile.graduate_student"), {
+          student_id: student.id,
+        })
+        .then((res) => {
+          toastr.success("Student graduated successfully");
+          eventBus.$emit("student_graduated");
+		  this.fetchStudents();
+        })
+        .catch((err) => {
+          this.$swal("Error", "Something went wrong. Please try again.", "error");
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    } else {
+      this.$swal("Cancelled", "Graduation operation cancelled", "info");
+    }
+  });
+},
+async fetchProgrammes() {
+    if (!this.centerType) return;
+
+    this.loading = true;
+    try {
+        const response = await axios.get(this.route('ame.programmes_by_center_type'), {
+            params: { center_type_id: this.centerType.center_type_id }
+        });
+
+        this.programmes = response.data.data || [];
+    } catch (error) {
+        console.error('Error fetching programmes:', error);
+        toastr.error("Failed to load programmes");
+    } finally {
+        this.loading = false;
+    }
+},
+async loadLevels(ameProgramId) {
+    if (!ameProgramId || !this.centerType) return;
+
+    this.loading = true;
+    try {
+        const response = await axios.get(this.route('ame.profile.levels_by_program'), {
+            params: {
+                ame_program_id: this.filters.ame_programme_id,
+                center_type_id: this.centerType.center_type_id
+            }
+        });
+
+        this.levels = response.data.ame_levels || [];
+    } catch (error) {
+        console.error('Error fetching levels:', error);
+        toastr.error("Failed to load levels");
+    } finally {
+        this.loading = false;
+    }
+},
+
+onProgrammeChange() {
+    if (this.filters.ame_programme_id) {
+        this.loadLevels(this.filters.ame_programme_id);
+        this.filterStudents();
+    } else {
+        this.levels = [];
+        this.fetchStudents();
+    }
+},
+
+
 	},
 	watch: {
     centerType: {
@@ -346,13 +534,18 @@ toggleStudentStatus(student) {
 
 },
 created() {
-    eventBus.$on("student", (data) => {
+    eventBus.$on("student-added", (data) => {
       this.fetchStudents();
     });
+	eventBus.$on("student-updated", (data) => {
+      this.fetchStudents();
+    });
+
   },
 	mounted() {
 		this.filteredStudents = [...this.students];
 		this.getLgas();
+		this.fetchProgrammes();
 		this.getCentersByType();
 		this.fetchStudents();
 	}

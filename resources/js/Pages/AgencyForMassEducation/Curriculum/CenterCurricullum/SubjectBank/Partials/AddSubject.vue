@@ -41,10 +41,10 @@ import VueElementLoading from "vue-element-loading";
 export default {
 	props: {
 		my_modal: Object,
-		centerId: {
-			type: Number,
-			required: true,
-		},
+		 centerType: {
+      	type: Object,
+     	 required: true,
+    },
 	},
 	components: {
 		VuePerfectScrollbar,
@@ -56,10 +56,13 @@ export default {
 			newSubject: {
 				subject_name: '',
 				status: 'Active',
-				center_id: this.centerId,
+				 center_type_id: null,
 			},
 		};
 	},
+	created() {
+    this.newSubject.center_type_id = this.centerType.center_type_id;
+  	},
 	methods: {
 		async addSubject() {
 			this.loading = true;
@@ -68,11 +71,11 @@ export default {
 				this.loading = false;
 				return;
 			}
-			this.newSubject.center_id = this.centerId;
 			try {
 				const response = await axios.post(this.route('ame.create_subject'), this.newSubject);
-				toastr.success("Subject added successfully", "Success");
-				this.$emit("subject_bank_created", response.data.data);
+				toastr.success("Subject added successfully");
+				this.$emit("subject_bank_created");
+				eventBus.$emit('reload-analytics');
 				this.my_modal.hide("add-subject-bank");
 				this.newSubject.subject_name = '';
 				this.newSubject.status = 'Active';

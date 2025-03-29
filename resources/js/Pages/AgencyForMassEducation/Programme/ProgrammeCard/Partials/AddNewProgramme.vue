@@ -1,38 +1,32 @@
 <template>
 	<div class="main-card card">
 		<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-		<div class="card-header">
-			<h5 class="card-title mb-0">{{ programme ? 'Edit Programme' : 'Add New Programme' }}</h5>
-		</div>
 		<div class="card-body">
-			<form @submit.prevent="addSession" enctype="multipart/form-data">
-				<div class="input-group mb-3">
-					<label class="input-group-text" for="ame-center-type">Programme Type</label>
-					<select class="form-control" id="ame-center-type" v-model="form.ameCenterType" required>
-						<option value="" disabled>Select Type</option>
-						<option value="Literacy">Literacy</option>
-						<option value="Vocational">Vocational</option>
-					</select>
-				</div>
-				<label for="programmeName" class="form-label">Input Programme Name</label>
+			<form @submit.prevent="addAMEProgramme" enctype="multipart/form-data">
 				<div class="input-group mb-3">
 					<span class="input-group-text" id="inputGroup-sizing-default">Programme Name</span>
 					<input type="text" class="form-control" id="programmeName" aria-label="Sizing example input"
 						aria-describedby="inputGroup-sizing-default" v-model="form.programmeName" required>
 				</div>
-				<div v-for="(level, index) in levels" :key="index">
-					<label for="formGroupExampleInput" class="form-label">Input Level {{ index + 1 }} Name</label>
+				<div class="d-flex justify-content-between">
+					<span>
+						<h5>Add Level</h5>
+					</span>
+					<span class="text-right mb-2">
+						<button type="button" class="btn btn-sm btn-alternate" @click="addLevel">Add More</button>
+					</span>
+				</div>
+				<div v-for="(level, index) in form.levels" :key="index">
 					<div class="input-group mb-3" :class="{ 'delete-enabled': index > 0 }">
-						<span class="input-group-text" id="inputGroup-sizing-default">Level {{ index + 1 }} Name</span>
+						<span class="input-group-text" id="inputGroup-sizing-default">Level Name</span>
 						<input type="text" class="form-control" aria-label="Sizing example input"
-							aria-describedby="inputGroup-sizing-default" v-model="levels[index]" required>
+							aria-describedby="inputGroup-sizing-default" v-model="form.levels[index]" required>
 						<button v-if="index > 0" type="button" class="btn btn-danger" @click="removeLevel(index)">
 							<i class="fa fa-trash"></i>
 						</button>
 					</div>
 				</div>
 				<div class="text-right">
-					<button type="button" class="btn btn-primary" @click="addLevel">Add More</button>
 					<button type="submit" class="btn btn-success" :disabled="loading"
 						style="background-color: #118e34 !important; border: none;">
 						Submit
@@ -53,32 +47,33 @@ export default {
 	components: {
 		VueElementLoading,
 	},
-	props: ['centerType', 'my_modal'],
+	props: ['centerType'],
 	data() {
 		return {
 			loading: false,
 			form: {
 				programmeName: "",
+				levels: ["",],
+				centerTypeId: this.centerType.center_type_id,
 			},
-			levels: ["",],
 		};
 	},
-	watch: {
-		programme(newVal) {
-			if (newVal) {
-				this.form.ameCenterType = newVal.ame_center_type;
-				this.form.programmeName = newVal.ame_programme_name;
-				this.levels = [...newVal.ame_levels];
-			} else {
-				this.form.ameCenterType = "";
-				this.form.programmeName = "";
-				this.levels = [""];
-			}
-		},
-	},
+	// watch: {
+	// 	programme(newVal) {
+	// 		if (newVal) {
+	// 			this.form.ameCenterType = newVal.ame_center_type;
+	// 			this.form.programmeName = newVal.ame_programme_name;
+	// 			this.levels = [...newVal.ame_levels];
+	// 		} else {
+	// 			this.form.ameCenterType = "";
+	// 			this.form.programmeName = "";
+	// 			this.levels = [""];
+	// 		}
+	// 	},
+	// },
 	methods: {
-		addSession() {
-			if (!this.form.ameCenterType || !this.form.programmeName || this.levels.includes("")) {
+		addAMEProgramme() {
+			if (!this.form.programmeName || this.form.levels.includes("")) {
 				this.$bvToast.toast("Please fill in all fields", {
 					title: "Validation Error",
 					variant: "danger",
@@ -88,27 +83,13 @@ export default {
 			}
 
 			this.loading = true;
-			const programmeData = {
-				id: this.programme ? this.programme.id : null,
-				ame_center_type: this.form.ameCenterType,
-				ame_programme_name: this.form.programmeName,
-				ame_levels: this.levels.filter(level => level !== ""),
-			};
-			const url = this.programme
-				? this.route('ame.update_ame_programme', this.programme.id)
-				: this.route('ame.save_ame_programme');
 
-			axios.post(url, programmeData)
+			axios.post(this.route('ame.save_ame_programme'), this.form)
 				.then((res) => {
-					const programme = {
-						ame_programme_id: res.data.data.ame_programme_id,
-						ame_center_type: this.form.ameCenterType,
-						ame_programme_name: res.data.data.ame_programme_name,
-						ame_levels: res.data.data.ame_levels,
-					};
-					this.$emit('submit-programme', programme);
-					toastr.success("Programme saved successfully");
-					this.$bvModal.hide('add-literacy-programme');
+					toastr.success("Programme created successfully");
+					this.$emit('programme-created');
+					eventBus.$emit('reload-analytics');
+					this.$bvModal.hide(`add-programme-${this.centerType.center_type_id}`);
 				})
 				.catch((err) => {
 					console.error('Error saving programme:', err);
@@ -119,10 +100,10 @@ export default {
 				});
 		},
 		addLevel() {
-			this.levels.push("");
+			this.form.levels.push("");
 		},
 		removeLevel(index) {
-			this.levels.splice(index, 1);
+			this.form.levels.splice(index, 1);
 		},
 	},
 };

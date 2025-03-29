@@ -56,10 +56,10 @@ import toastr from 'toastr';
 export default {
 	components: { VueElementLoading },
 	props: {
-		centerId: {
-			type: Number,
-			required: true,
-		},
+		 centerType: {
+            type: Object,
+            default: null,
+        },
 	},
 	data() {
 		return {
@@ -72,46 +72,49 @@ export default {
 		};
 	},
 	watch: {
-		centerId(newCenterId) {
-			if (newCenterId) this.getAnalytics();
-		},
+		 'centerType.center_type_id'(newCenterTypeId) {
+            if (newCenterTypeId) {
+                this.getAnalytics();
+            } else {
+                this.resetAnalytics();
+            }
+        },
 	},
 	methods: {
 		async getAnalytics(filters = null) {
-			if (!this.centerId) {
-				toastr.error('No valid center ID provided', 'Error');
-				return;
-			}
-			this.analytics_loading = true;
-			try {
-				const response = await axios.get(this.route('ame.curriculum_analytics'), {
-					params: { center_id: this.centerId, ...filters },
-				});
-				this.school_analytics = response.data.data || {
-					total_programmes: 0,
-					active_subjects: 0,
-					inactive_subjects: 0,
-				};
-			} catch (error) {
-				console.error('Error fetching analytics:', error.response?.data || error);
-				toastr.error(error.response?.data?.message || "Failed to load analytics", "Error");
-			} finally {
-				this.analytics_loading = false;
-			}
-		},
+            if (!this.centerType?.center_type_id) {
+            //     toastr.error('No valid center type ID provided', 'Error');
+                return;
+            }
+            this.analytics_loading = true;
+            try {
+                const response = await axios.get(this.route('ame.curriculum_analytics'), {
+                    params: { center_type_id: this.centerType.center_type_id, ...filters },
+                });
+                this.school_analytics = response.data.data || {
+                    total_programmes: 0,
+                    active_subjects: 0,
+                    inactive_subjects: 0,
+                };
+            } catch (error) {
+                console.error('Error fetching analytics:', error.response?.data || error);
+                // toastr.error(error.response?.data?.message || "Failed to load analytics", "Error");
+            } finally {
+                this.analytics_loading = false;
+            }
+        },
 	},
 	mounted() {
 		this.getAnalytics();
-		this.$parent.$on('subject-changed', () => this.getAnalytics());
-		this.$parent.$on('programme-subject-changed', () => this.getAnalytics());
+
 	},
-	beforeDestroy() {
-		this.$parent.$off('subject-changed');
-		this.$parent.$off('programme-subject-changed');
-	},
+	created() {
+		eventBus.$on('reload-analytics', () => {
+			this.getAnalytics();
+		});
+	}
 };
 </script>
 
 <style scoped>
-/* Unchanged */
 </style>

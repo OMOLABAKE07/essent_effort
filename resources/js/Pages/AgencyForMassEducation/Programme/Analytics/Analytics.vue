@@ -1,66 +1,31 @@
 <template>
-	<div class="row">
-		<div class="col">
-			<p>LITERACY</p>
-			<div class="row literacy">
-				<div class="col">
-					<div class="card mb-3 widget-chart widget-chart2 text-left">
-						<div class="widget-chart-content">
-							<div class="widget-chart-flex">
-								<div class="widget-title">
-									<span class="text-primary">Available Programmes</span>
-									<span class="widget-numbers text-success">
-										{{ analytics.total_literacy_programmes }}
-									</span>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-				<div class="col">
-					<div class="card mb-3 widget-chart widget-chart2 text-left">
-						<div class="widget-chart-content">
-							<div class="widget-chart-flex">
-								<div class="widget-title">
-									<span class="text-primary">Levels</span>
-									<span class="widget-numbers text-danger">
-										{{ analytics.total_literacy_levels }}
-									</span>
-								</div>
+	<div>
+		<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+		<p>{{centerType?.name}}</p>
+		<div class="row literacy">
+			<div class="col">
+				<div class="card mb-3 widget-chart widget-chart2 text-left">
+					<div class="widget-chart-content">
+						<div class="widget-chart-flex">
+							<div class="widget-title">
+								<span class="text-primary">Available Programmes</span>
+								<span class="widget-numbers text-success">
+									{{ analyticsData?.total_programmes }}
+								</span>
 							</div>
 						</div>
 					</div>
 				</div>
 			</div>
-		</div>
-
-		<div class="col">
-			<p>VOCATIONAL</p>
-			<div class="row vocational">
-				<div class="col">
-					<div class="card mb-3 widget-chart widget-chart2 text-left">
-						<div class="widget-chart-content">
-							<div class="widget-chart-flex">
-								<div class="widget-title">
-									<span class="text-primary">Available Programmes</span>
-									<span class="widget-numbers text-success">
-										{{ analytics.total_vocational_programmes }}
-									</span>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-				<div class="col">
-					<div class="card mb-3 widget-chart widget-chart2 text-left">
-						<div class="widget-chart-content">
-							<div class="widget-chart-flex">
-								<div class="widget-title">
-									<span class="text-primary">Levels</span>
-									<span class="widget-numbers text-danger">
-										{{ analytics.total_vocational_levels }}
-									</span>
-								</div>
+			<div class="col">
+				<div class="card mb-3 widget-chart widget-chart2 text-left">
+					<div class="widget-chart-content">
+						<div class="widget-chart-flex">
+							<div class="widget-title">
+								<span class="text-primary">Levels</span>
+								<span class="widget-numbers text-danger">
+									{{ analyticsData?.total_levels }}
+								</span>
 							</div>
 						</div>
 					</div>
@@ -77,18 +42,37 @@ export default {
 	components: {
 		VueElementLoading,
 	},
-	props: {
-		analytics: {
-			type: Object,
-			required: true,
-			default: () => ({
-				total_literacy_programmes: 0,
-				total_vocational_programmes: 0,
-				total_literacy_levels: 0,
-				total_vocational_levels: 0,
-			}),
-		},
+	props: ['centerType'],
+	data() {
+		return {
+			loading: false,
+			analyticsData: {}
+		}
 	},
+	methods: {
+		fetchProgrammeAnalytics() {
+			this.loading = true;
+			axios.get(route("ame.programme_analytics", this.centerType.center_type_id))
+				.then((res) => {
+					this.analyticsData = res.data.data
+				})
+				.catch((error) => {
+					console.error('Error fetching center types:', error);
+					this.center_types = [];
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		}
+	},
+
+	mounted() {
+		this.fetchProgrammeAnalytics();
+
+		eventBus.$on('reload-analytics', () => {
+			this.fetchProgrammeAnalytics();
+		});
+	}
 };
 </script>
 

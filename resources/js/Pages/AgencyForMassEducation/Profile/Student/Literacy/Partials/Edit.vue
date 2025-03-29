@@ -49,9 +49,9 @@
 								<span class="input-group-text">State of Origin</span>
 							</div>
 							<select class="form-control" v-model="studentData.user.lga.state.id">
-    <option value="" disabled>Select State</option>
-    <option v-for="state in states" :key="state.id" :value="state.id">{{ state.stname }}</option>
-</select>
+    							<option value="" disabled>Select State</option>
+    							<option v-for="state in states" :key="state.id" :value="state.id">{{ state.stname }}</option>
+							</select>
 						</div>
 					</div>
 					<div class="col-md-12 mb-3">
@@ -60,9 +60,9 @@
 								<span class="input-group-text">LGA of Origin</span>
 							</div>
 							<select class="form-control" v-model="studentData.user.lga_id">
-    <option value="" disabled>Select LGA</option>
-    <option v-for="lga in lgaOrigin" :key="lga.id" :value="lga.id">{{ lga.lganame }}</option>
-</select>
+    							<option value="" disabled>Select LGA</option>
+    							<option v-for="lga in lgaOrigin" :key="lga.id" :value="lga.id">{{ lga.lganame }}</option>
+							</select>
 
 						</div>
 					</div>
@@ -72,11 +72,10 @@
 								<span class="input-group-text">Image</span>
 							</div>
 							<input type="file" class="form-control file-input-hidden" id="studentImageInput"
-    accept="image/*" @change="handleFileUpload">
-
-<label class="form-control file-name-display" for="studentImageInput">
-    {{ selectedFileName || 'No file chosen' }}
-</label>
+							accept="image/*" @change="handleFileUpload">
+							<label class="form-control file-name-display" for="studentImageInput">
+								{{ selectedFileName || 'No file chosen' }}
+							</label>
 						</div>
 						<div class="mt-2">
 							<small class="text-muted">Only one file can be selected.</small>
@@ -101,29 +100,29 @@
 								<span class="input-group-text">Centre</span>
 							</div>
 							<select v-model="studentData.ame_center.center_id" class="form-control">
-	<option value="" disabled>Select Centre</option>
-	<option v-for="center in centers" :key="center.center_id" :value="center.center_id">
-		{{ center.center_name }}
-	</option>
-</select>
+								<option value="" disabled>Select Centre</option>
+								<option v-for="center in centers" :key="center.center_id" :value="center.center_id">
+									{{ center.center_name }}
+								</option>
+							</select>
 
 						</div>
 					</div>
 					<div class="col-md-12 mb-3">
-    <div class="input-group">
-        <div class="input-group-prepend">
-            <span class="input-group-text">Programme</span>
-        </div>
-        <select v-model="studentData.ame_programme.ame_programme_id" class="form-control"
-    @change="loadLevels(studentData.ame_programme.ame_programme_id)">
-            <option value="">--- choose ---</option>
-            <option v-for="programme in programmes" :key="programme.ame_programme_id"
-                :value="programme.ame_programme_id">
-                {{ programme.ame_programme_name }}
-            </option>
-        </select>
-    </div>
-</div>
+						<div class="input-group">
+							<div class="input-group-prepend">
+								<span class="input-group-text">Programme</span>
+							</div>
+							<select v-model="studentData.ame_programme.ame_programme_id" class="form-control"
+							@change="loadLevels(studentData.ame_programme.ame_programme_id)">
+								<option value="">--- choose ---</option>
+								<option v-for="programme in programmes" :key="programme.ame_programme_id"
+									:value="programme.ame_programme_id">
+									{{ programme.ame_programme_name }}
+								</option>
+							</select>
+						</div>
+					</div>
 
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
@@ -131,11 +130,11 @@
 								<span class="input-group-text">Level</span>
 							</div>
 							<select v-model="studentData.level" class="form-control">
-    <option value="">Select Level</option>
-    <option v-for="level in ameLevels" :key="level" :value="level">
-        {{ level }}
-    </option>
-</select>
+								<option value="">Select Level</option>
+								<option v-for="level in ameLevels" :key="level" :value="level">
+									{{ level }}
+								</option>
+							</select>
 
 						</div>
 					</div>
@@ -254,7 +253,7 @@ export default {
 
     this.loading = true;
     try {
-        const response = await axios.get(this.route('ame.profile.programmes_by_center_type'), {
+        const response = await axios.get(this.route('ame.programmes_by_center_type'), {
             params: { center_type_id: this.centerTypeId }
         });
 
