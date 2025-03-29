@@ -856,11 +856,16 @@
       title="Add Student to Class"
     >
       <AddToClass
+        v-if="1 == 0"
         :my_modal="this.$bvModal"
         :school_id="school_id"
         :programmes="school_programmes"
         @students-added="getRegisteredStudents(filters)"
       />
+      <div class="alert alert-warning text-center" v-else>
+        <h4>Service currently unavailable</h4>
+      </div>
+      
     </b-modal>
     <!-- END Add student to  class -->
     <!-- Add student to  class -->
@@ -871,6 +876,7 @@
       title="Change Students Class"
     >
       <ChangeClass
+        v-if="1 == 0"
         :my_modal="this.$bvModal"
         :school_id="school_id"
         :programmes="school_programmes"
@@ -878,6 +884,9 @@
         :sessTerm="filters.session_term_id"
         @students-class-changed="getRegisteredStudents(filters)"
       />
+      <div class="alert alert-warning text-center" v-else>
+        <h4>Service currently unavailable</h4>
+      </div>
     </b-modal>
     <b-modal
       id="change-class-arm"
@@ -1195,6 +1204,10 @@ export default {
       });
     },
     removeFromClass(user_id) {
+    if(1 == 1) {
+      alert("Service currently unavailable")
+      return
+    }
       this.$swal({
         icon: "warning",
         title: "Remove Student From Class",
@@ -1250,49 +1263,6 @@ export default {
         .catch((err) => {
           this.getClassesLoading = false;
         });
-    },
-    removeFromClass(user_id) {
-      this.$swal({
-        icon: "warning",
-        title: "Remove Student From Class",
-        text: "Are you sure you want to Perform this action ?",
-        type: "warning",
-        showCancelButton: true,
-        confirmButtonText: "Yes Continue!",
-        cancelButtonText: "No, Exit!",
-        cancelButtonColor: "#d92550",
-        showCloseButton: true,
-        showLoaderOnConfirm: true,
-      }).then((result) => {
-        if (result.value) {
-          this.loading = true;
-          axios({
-            method: "post",
-            url: this.route("core.users.students.remove_from_class"),
-            data: { user_id: user_id },
-          })
-            .then((res) => {
-              if (res.data.status) {
-                toastr.success("Operation Successful", "success");
-                this.loading = false;
-                this.getRegisteredStudents(this.filters);
-              } else {
-                this.$swal("Error", res.data.message, "error");
-              }
-            })
-            .catch((err) => {
-              this.loading = false;
-              // toastr.error('Error Removing Students Record', "error");
-            })
-            .finally(() => {
-              this.loading = false;
-              this.getRegisteredStudents(this.filters);
-            });
-        } else {
-          this.$swal("Cancelled", "Operation Cancelled", "info");
-          this.loading = false;
-        }
-      });
     },
 
     getSchoolClass() {
@@ -1383,49 +1353,6 @@ export default {
     // method to get the next page of items
     getNextPage(k) {
       this.getRegisteredStudents(this.filters, k);
-    },
-    removeFromClass(user_id) {
-      this.$swal({
-        icon: "warning",
-        title: "Remove Student From Class",
-        text: "Are you sure you want to Perform this action ?",
-        type: "warning",
-        showCancelButton: true,
-        confirmButtonText: "Yes Continue!",
-        cancelButtonText: "No, Exit!",
-        cancelButtonColor: "#d92550",
-        showCloseButton: true,
-        showLoaderOnConfirm: true,
-      }).then((result) => {
-        if (result.value) {
-          this.loading = true;
-          axios({
-            method: "post",
-            url: this.route("core.users.students.remove_from_class"),
-            data: { user_id: user_id },
-          })
-            .then((res) => {
-              if (res.data.status) {
-                toastr.success("Operation Successful", "success");
-                this.loading = false;
-                this.getRegisteredStudents(this.filters);
-              } else {
-                this.$swal("Error", res.data.message, "error");
-              }
-            })
-            .catch((err) => {
-              this.loading = false;
-              // toastr.error('Error Removing Students Record', "error");
-            })
-            .finally(() => {
-              this.loading = false;
-              this.getRegisteredStudents(this.filters);
-            });
-        } else {
-          this.$swal("Cancelled", "Operation Cancelled", "info");
-          this.loading = false;
-        }
-      });
     },
   },
   computed: {
