@@ -350,8 +350,6 @@ export default {
         .get(this.route("ogun_teach.get-batch-status"))
         .then((res) => {
           this.batchSatus = res.data
-          console.log(this.batchSatus);
-
         })
         .catch((err) => {
           toastr.error("Unable to fetch status, try again later");
