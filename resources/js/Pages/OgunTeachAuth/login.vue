@@ -179,7 +179,7 @@
                       No account?
                       <inertia-link
                         class="text-primary"
-                        :href="route('ogun_teach.index')"
+                        :href="route('ogun_teach.ogun_teach.index')"
                         >Create New Account</inertia-link
                       >
                     </h6>
