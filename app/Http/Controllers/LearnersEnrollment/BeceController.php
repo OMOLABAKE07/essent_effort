@@ -720,6 +720,7 @@ class BeceController extends Controller
                 'users.sex as sex',
                 'users.userid as userid',
                 'new_transactions.*',
+                'ps.amount as schedule_amount',
                 'new_transactions.amount_paid as amount',
                 DB::raw('SUM(amount_paid) as calculated_amount'),
                 'expected_amount',

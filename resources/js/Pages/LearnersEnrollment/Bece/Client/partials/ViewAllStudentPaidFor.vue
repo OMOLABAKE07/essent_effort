@@ -67,10 +67,10 @@
                         </th>
                         <td>{{ his.batch_id }}</td>
                         <td>
-                          <span v-if="his.amount_paid == ''"
+                          <span v-if="his.schedule_amount == ''"
                             >No Amount Made Yet</span
                           >
-                          <span v-else>{{ his.amount_paid }}</span>
+                          <span v-else>{{ his.schedule_amount }}</span>
                         </td>
                         <td>{{ his.transaction_date }}</td>
                         <td>
