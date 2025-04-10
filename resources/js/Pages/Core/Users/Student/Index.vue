@@ -545,7 +545,8 @@
     </b-modal>
     <!-- END create Application modal -->
     <!-- create Application modal -->
-    <!-- v-if="1== 0" -->
+    <!-- v-if="1== 0" -->    
+     
     <b-modal id="edit-student" size="lg" hide-footer title="Edit Student">
       <EditStudent :my_modal="this.$bvModal" :data="edit_student" @updated="
           getPaginatedStudents(filters, currentpg);
