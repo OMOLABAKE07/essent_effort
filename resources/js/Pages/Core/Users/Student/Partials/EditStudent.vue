@@ -181,7 +181,7 @@
       </div>
       <div class="d-block text-right card-footer">
         <button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">Cancel</button>
-        <button type="submit" class="btn btn-primary btn-sm" >Update Student</button>
+        <button type="submit" class="btn btn-primary btn-sm">Update Student</button>
       </div>
     </form>
 </div>

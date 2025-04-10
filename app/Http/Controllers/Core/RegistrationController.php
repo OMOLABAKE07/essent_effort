@@ -778,7 +778,7 @@ class RegistrationController extends Controller
             );
 
         if ($request->user()->teacher && $request->user()->teacher->school_id > 0) {
-            $data->where('registrations.school_id', $request->user()->teacher->school_id);
+            $data->where('stu.school_id', $request->user()->teacher->school_id);
         }
 
         if ($request->has('filters') && !is_null($request->input('filters.session_term_id'))) {
