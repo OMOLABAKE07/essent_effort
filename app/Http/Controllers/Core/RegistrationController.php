@@ -1012,7 +1012,7 @@ class RegistrationController extends Controller
                         'user_id' => $value->user_id,
                         'session_term_id' => $session_term_id,
                         'school_id' => $value->school_id,
-                        'class_school_id' => $request->class_school_id,
+                        'class_school_id' => $newClassId,
                     ]
 
                 );
