@@ -1001,12 +1001,21 @@ class RegistrationController extends Controller
                     'promotion_recommendation' => 'promoted',
                     'next_class_school' => $newClassId,
                 ]);
-                Registration::insert([
-                    'user_id' => $value->user_id,
-                    'school_id' => $value->school_id,
-                    'class_school_id' => $newClassId,
-                    'session_term_id' => $session_term_id,
-                ]);
+                // Registration::insert([
+                //     'user_id' => $value->user_id,
+                //     'school_id' => $value->school_id,
+                //     'class_school_id' => $newClassId,
+                //     'session_term_id' => $session_term_id,
+                // ]);
+                Registration::updateOrCreate(
+                    [
+                        'user_id' => $value->user_id,
+                        'session_term_id' => $session_term_id,
+                        'school_id' => $value->school_id,
+                        'class_school_id' => $request->class_school_id,
+                    ]
+
+                );
             };
 
             $unchecked_students = Registration::whereIn('user_id', $uncheckedUserIds)
@@ -1022,12 +1031,21 @@ class RegistrationController extends Controller
                     'next_class_school' =>  $request->class_school_id,
 
                 ]);
-                Registration::insert([
-                    'user_id' => $value->user_id,
-                    'school_id' => $value->school_id,
-                    'class_school_id' => $request->class_school_id,
-                    'session_term_id' => $session_term_id,
-                ]);
+                // Registration::insert([
+                //     'user_id' => $value->user_id,
+                //     'school_id' => $value->school_id,
+                //     'class_school_id' => $request->class_school_id,
+                //     'session_term_id' => $session_term_id,
+                // ]);
+                Registration::updateOrCreate(
+                    [
+                        'user_id' => $value->user_id,
+                        'session_term_id' => $session_term_id,
+                        'school_id' => $value->school_id,
+                        'class_school_id' => $request->class_school_id,
+                    ]
+                    
+                );
             };
         } catch (\Exception $e) {
             return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
