@@ -1,19 +1,18 @@
 <template>
 	<transition name="fade" mode="out-in">
-		<VueElementLoading
-			:active="loading"
-			spinner="line-scale"
-			color="var(--primary)"
-		/>
-
 		<div class="row">
 			<div class="col-md-12 mb-2">
+				<VueElementLoading
+					:active="loading"
+					spinner="line-scale"
+					color="var(--primary)"
+				/>
 				<h3 class="text-dark">
 					Ogun State Technical Vocational Education Board
 				</h3>
 
 				<div class="row">
-					<div class="col-md-4 mb-2">
+					<div class="col-md-4 mb-3">
 						<div
 							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
 							style="
@@ -41,44 +40,161 @@
 											font-weight: bold;
 										"
 									>
-										<b>18</b>
+										<b>{{
+											technical_analytic
+												?.technical_schools
+												?.total_technical || 0
+										}}</b>
 									</div>
+									<!-- public -->
 									<div
-										class="progress mb-4"
-										style="height: 16px"
+										style="
+											display: flex;
+											align-items: center;
+										"
 									>
-										<div
-											class="progress-bar bg-primary"
-											role="progressbar"
+										<span
 											style="
-												width: 44.44%;
-												font-size: 10px;
+												width: 80px;
+												display: inline-block;
+												margin-right: 10px;
+												font-size: 1.1rem;
+												color: #495057;
 											"
-											aria-valuenow="8"
-											aria-valuemin="0"
-											aria-valuemax="18"
+											>Public:</span
 										>
-											Public: 8
+										<div
+											class="progress-container"
+											style="
+												background-color: #eee;
+												border-radius: 5px;
+												overflow: hidden;
+												height: 10px;
+												width: 220px;
+											"
+										>
+											<div
+												class="progress-bar primary"
+												:style="{
+													width: `${technical_analytic?.technical_schools?.public_percentage}%`,
+													backgroundColor: '#007bff',
+													color: 'white',
+													height: '10px',
+													display: 'flex',
+													alignItems: 'center',
+													justifyContent: 'center',
+													fontSize: '0.8rem',
+												}"
+											>
+												{{
+													technical_analytic
+														?.technical_schools
+														?.public_percentage
+												}}%
+											</div>
 										</div>
-										<div
-											class="progress-bar bg-success"
-											role="progressbar"
+									</div>
+									<!-- aprivate -->
+									<div
+										style="
+											display: flex;
+											align-items: center;
+										"
+									>
+										<span
 											style="
-												width: 55.56%;
-												font-size: 10px;
+												width: 80px;
+												display: inline-block;
+												margin-right: 10px;
+												font-size: 1.1rem;
+												color: #495057;
 											"
-											aria-valuenow="10"
-											aria-valuemin="0"
-											aria-valuemax="18"
+											>APrivate:</span
 										>
-											Private: 10
+										<div
+											class="progress-container"
+											style="
+												background-color: #eee;
+												border-radius: 5px;
+												overflow: hidden;
+												height: 10px;
+												width: 220px;
+											"
+										>
+											<div
+												class="progress-bar success"
+												:style="{
+													width: `${technical_analytic?.technical_schools?.aprivate_percentage}%`,
+													backgroundColor: '#28a745',
+													color: 'white',
+													height: '10px',
+													display: 'flex',
+													alignItems: 'center',
+													justifyContent: 'center',
+													fontSize: '0.8rem',
+												}"
+											>
+												{{
+													technical_analytic
+														?.technical_schools
+														?.aprivate_percentage
+												}}%
+											</div>
+										</div>
+									</div>
+									<!-- uprivate -->
+									<div
+										style="
+											display: flex;
+											align-items: center;
+										"
+									>
+										<span
+											style="
+												width: 80px;
+												display: inline-block;
+												margin-right: 10px;
+												font-size: 1.1rem;
+												color: #495057;
+											"
+											>UPrivate:</span
+										>
+										<div
+											class="progress-container"
+											style="
+												background-color: #eee;
+												border-radius: 5px;
+												overflow: hidden;
+												height: 10px;
+												width: 220px;
+											"
+										>
+											<div
+												class="progress-bar success"
+												:style="{
+													width: `${technical_analytic?.technical_schools?.uprivate_percentage}%`,
+													backgroundColor: '#28a745',
+													color: 'white',
+													height: '10px',
+													display: 'flex',
+													alignItems: 'center',
+													justifyContent: 'center',
+													fontSize: '0.8rem',
+												}"
+											>
+												{{
+													technical_analytic
+														?.technical_schools
+														?.uprivate_percentage
+												}}%
+											</div>
 										</div>
 									</div>
 								</div>
 							</div>
 						</div>
 					</div>
-					<div class="col-md-4 mb-2">
+					<div class="col-md-4 mb-3">
 						<div
 							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
 							style="
@@ -108,42 +224,155 @@
 									>
 										<b>18</b>
 									</div>
+									<!-- public -->
 									<div
-										class="progress mb-4"
-										style="height: 16px"
+										style="
+											display: flex;
+											align-items: center;
+										"
 									>
-										<div
-											class="progress-bar bg-primary"
-											role="progressbar"
+										<span
 											style="
-												width: 44.44%;
-												font-size: 10px;
+												width: 80px;
+												display: inline-block;
+												margin-right: 10px;
+												font-size: 1.1rem;
+												color: #495057;
 											"
-											aria-valuenow="8"
-											aria-valuemin="0"
-											aria-valuemax="18"
+											>Public:</span
 										>
-											Public: 8
+										<div
+											class="progress-container"
+											style="
+												background-color: #eee;
+												border-radius: 5px;
+												overflow: hidden;
+												height: 10px;
+												width: 220px;
+											"
+										>
+											<div
+												class="progress-bar primary"
+												:style="{
+													width: `${technical_analytic?.technical_schools?.public_percentage}%`,
+													backgroundColor: '#007bff',
+													color: 'white',
+													height: '10px',
+													display: 'flex',
+													alignItems: 'center',
+													justifyContent: 'center',
+													fontSize: '0.8rem',
+												}"
+											>
+												{{
+													technical_analytic
+														?.technical_schools
+														?.public_percentage
+												}}%
+											</div>
 										</div>
-										<div
-											class="progress-bar bg-success"
-											role="progressbar"
+									</div>
+									<!-- aprivate -->
+									<div
+										style="
+											display: flex;
+											align-items: center;
+										"
+									>
+										<span
 											style="
-												width: 55.56%;
-												font-size: 10px;
+												width: 80px;
+												display: inline-block;
+												margin-right: 10px;
+												font-size: 1.1rem;
+												color: #495057;
 											"
-											aria-valuenow="10"
-											aria-valuemin="0"
-											aria-valuemax="18"
+											>APrivate:</span
 										>
-											Private: 10
+										<div
+											class="progress-container"
+											style="
+												background-color: #eee;
+												border-radius: 5px;
+												overflow: hidden;
+												height: 10px;
+												width: 220px;
+											"
+										>
+											<div
+												class="progress-bar success"
+												:style="{
+													width: `${technical_analytic?.technical_schools?.aprivate_percentage}%`,
+													backgroundColor: '#28a745',
+													color: 'white',
+													height: '10px',
+													display: 'flex',
+													alignItems: 'center',
+													justifyContent: 'center',
+													fontSize: '0.8rem',
+												}"
+											>
+												{{
+													technical_analytic
+														?.technical_schools
+														?.aprivate_percentage
+												}}%
+											</div>
+										</div>
+									</div>
+									<!-- uprivate -->
+									<div
+										style="
+											display: flex;
+											align-items: center;
+										"
+									>
+										<span
+											style="
+												width: 80px;
+												display: inline-block;
+												margin-right: 10px;
+												font-size: 1.1rem;
+												color: #495057;
+											"
+											>UPrivate:</span
+										>
+										<div
+											class="progress-container"
+											style="
+												background-color: #eee;
+												border-radius: 5px;
+												overflow: hidden;
+												height: 10px;
+												width: 220px;
+											"
+										>
+											<div
+												class="progress-bar success"
+												:style="{
+													width: `${technical_analytic?.technical_schools?.uprivate_percentage}%`,
+													backgroundColor: '#28a745',
+													color: 'white',
+													height: '10px',
+													display: 'flex',
+													alignItems: 'center',
+													justifyContent: 'center',
+													fontSize: '0.8rem',
+												}"
+											>
+												{{
+													technical_analytic
+														?.technical_schools
+														?.uprivate_percentage
+												}}%
+											</div>
 										</div>
 									</div>
 								</div>
 							</div>
 						</div>
 					</div>
-					<div class="col-md-4 mb-2">
+					<div class="col-md-4 mb-3">
 						<div
 							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
 							style="
@@ -173,42 +402,155 @@
 									>
 										<b>18</b>
 									</div>
+									<!-- public -->
 									<div
-										class="progress mb-4"
-										style="height: 16px"
+										style="
+											display: flex;
+											align-items: center;
+										"
 									>
-										<div
-											class="progress-bar bg-primary"
-											role="progressbar"
+										<span
 											style="
-												width: 44.44%;
-												font-size: 10px;
+												width: 80px;
+												display: inline-block;
+												margin-right: 10px;
+												font-size: 1.1rem;
+												color: #495057;
 											"
-											aria-valuenow="8"
-											aria-valuemin="0"
-											aria-valuemax="18"
+											>Public:</span
 										>
-											Public: 8
+										<div
+											class="progress-container"
+											style="
+												background-color: #eee;
+												border-radius: 5px;
+												overflow: hidden;
+												height: 10px;
+												width: 220px;
+											"
+										>
+											<div
+												class="progress-bar primary"
+												:style="{
+													width: `${technical_analytic?.technical_schools?.public_percentage}%`,
+													backgroundColor: '#007bff',
+													color: 'white',
+													height: '10px',
+													display: 'flex',
+													alignItems: 'center',
+													justifyContent: 'center',
+													fontSize: '0.8rem',
+												}"
+											>
+												{{
+													technical_analytic
+														?.technical_schools
+														?.public_percentage
+												}}%
+											</div>
 										</div>
-										<div
-											class="progress-bar bg-success"
-											role="progressbar"
+									</div>
+									<!-- aprivate -->
+									<div
+										style="
+											display: flex;
+											align-items: center;
+										"
+									>
+										<span
 											style="
-												width: 55.56%;
-												font-size: 10px;
+												width: 80px;
+												display: inline-block;
+												margin-right: 10px;
+												font-size: 1.1rem;
+												color: #495057;
 											"
-											aria-valuenow="10"
-											aria-valuemin="0"
-											aria-valuemax="18"
+											>APrivate:</span
 										>
-											Private: 10
+										<div
+											class="progress-container"
+											style="
+												background-color: #eee;
+												border-radius: 5px;
+												overflow: hidden;
+												height: 10px;
+												width: 220px;
+											"
+										>
+											<div
+												class="progress-bar success"
+												:style="{
+													width: `${technical_analytic?.technical_schools?.aprivate_percentage}%`,
+													backgroundColor: '#28a745',
+													color: 'white',
+													height: '10px',
+													display: 'flex',
+													alignItems: 'center',
+													justifyContent: 'center',
+													fontSize: '0.8rem',
+												}"
+											>
+												{{
+													technical_analytic
+														?.technical_schools
+														?.aprivate_percentage
+												}}%
+											</div>
+										</div>
+									</div>
+									<!-- uprivate -->
+									<div
+										style="
+											display: flex;
+											align-items: center;
+										"
+									>
+										<span
+											style="
+												width: 80px;
+												display: inline-block;
+												margin-right: 10px;
+												font-size: 1.1rem;
+												color: #495057;
+											"
+											>UPrivate:</span
+										>
+										<div
+											class="progress-container"
+											style="
+												background-color: #eee;
+												border-radius: 5px;
+												overflow: hidden;
+												height: 10px;
+												width: 220px;
+											"
+										>
+											<div
+												class="progress-bar success"
+												:style="{
+													width: `${technical_analytic?.technical_schools?.uprivate_percentage}%`,
+													backgroundColor: '#28a745',
+													color: 'white',
+													height: '10px',
+													display: 'flex',
+													alignItems: 'center',
+													justifyContent: 'center',
+													fontSize: '0.8rem',
+												}"
+											>
+												{{
+													technical_analytic
+														?.technical_schools
+														?.uprivate_percentage
+												}}%
+											</div>
 										</div>
 									</div>
 								</div>
 							</div>
 						</div>
 					</div>
-					<div class="col-md-4 mb-2">
+					<div class="col-md-4 mb-3">
 						<div
 							style="
 								background-color: #fff;
@@ -277,7 +619,10 @@
 											margin: 0;
 										"
 									>
-										5550
+										{{
+											technical_analytic
+												?.technical_learners?.enrolled
+										}}
 									</p>
 								</div>
 								<div>
@@ -299,11 +644,11 @@
 										"
 									>
 										<div
-											style="
-												background-color: #a87838;
-												height: 100%;
-												width: 60%;
-											"
+											:style="{
+												backgroundColor: '#a87838',
+												height: '100%',
+												width: `${technical_analytic?.technical_learners?.percentage}%`,
+											}"
 										></div>
 									</div>
 									<div
@@ -321,21 +666,36 @@
 												margin: 0;
 											"
 										>
-											3330 graduated out of 5550 enrolled
+											{{
+												technical_analytic
+													?.technical_learners
+													?.graduated
+											}}
+											graduated out of
+											{{
+												technical_analytic
+													?.technical_learners
+													?.enrolled
+											}}
+											enrolled
 										</p>
 										<b
 											style="
 												color: #28a745;
 												font-size: 0.9rem;
 											"
-											>60%</b
+											>{{
+												technical_analytic
+													?.technical_learners
+													?.percentage
+											}}%</b
 										>
 									</div>
 								</div>
 							</div>
 						</div>
 					</div>
-					<div class="col-md-4 mb-2">
+					<div class="col-md-4 mb-3">
 						<div
 							style="
 								background-color: #fff;
@@ -463,9 +823,15 @@
 							</div>
 						</div>
 					</div>
-					<div class="col-md-4 mb-2">
+					<div
+						class="col-md-4 mb-3"
+						style="
+							display: flex !important;
+							align-items: center !important;
+						"
+					>
 						<div
-							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
+							class="card card-body border-success card-shadow mb-3 widget-chart text-left h-80"
 							style="
 								background-color: #fff;
 								border: 1px solid #ddd;
@@ -477,56 +843,80 @@
 						>
 							<div class="widget-content p-0 w-100">
 								<div class="widget-content-outer">
-									<div class="widget-content-left">
+									<div
+										style="
+											display: flex;
+											justify-content: space-between;
+											align-items: center;
+											margin-bottom: 12px;
+										"
+									>
 										<h5
 											style="
-												color: #495057;
-												font-size: 1.1rem;
-												margin-bottom: 0.5rem;
+												color: #333;
+												font-size: 1.2rem;
+												margin: 0;
 											"
 										>
 											Graduate Engagement
 										</h5>
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width="24"
+											height="24"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="#777"
+											stroke-width="2"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+										>
+											<path
+												d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
+											></path>
+											<circle
+												cx="9"
+												cy="7"
+												r="4"
+											></circle>
+											<path
+												d="M23 21v-2a4 4 0 0 0-3-3.87"
+											></path>
+											<path
+												d="M16 3.13a4 4 0 0 1 0 7.75"
+											></path>
+										</svg>
+									</div>
+								</div>
+								<div
+									class="text-dark mb-1 mt-4"
+									style="font-size: 1.5rem; font-weight: bold"
+								>
+									<b>1205</b>
+								</div>
+								<div
+									class="progress mb-4 mt-4"
+									style="height: 16px"
+								>
+									<div
+										class="progress-bar bg-primary"
+										role="progressbar"
+										style="width: 44.44%; font-size: 10px"
+										aria-valuenow="8"
+										aria-valuemin="0"
+										aria-valuemax="18"
+									>
+										Employed: 666
 									</div>
 									<div
-										class="text-dark mb-1"
-										style="
-											font-size: 1.5rem;
-											font-weight: bold;
-										"
+										class="progress-bar bg-success"
+										role="progressbar"
+										style="width: 55.56%; font-size: 10px"
+										aria-valuenow="10"
+										aria-valuemin="0"
+										aria-valuemax="18"
 									>
-										<b>1205</b>
-									</div>
-									<div
-										class="progress mb-4"
-										style="height: 16px"
-									>
-										<div
-											class="progress-bar bg-primary"
-											role="progressbar"
-											style="
-												width: 44.44%;
-												font-size: 10px;
-											"
-											aria-valuenow="8"
-											aria-valuemin="0"
-											aria-valuemax="18"
-										>
-											Employed: 666
-										</div>
-										<div
-											class="progress-bar bg-success"
-											role="progressbar"
-											style="
-												width: 55.56%;
-												font-size: 10px;
-											"
-											aria-valuenow="10"
-											aria-valuemin="0"
-											aria-valuemax="18"
-										>
-											Self Employed: 02
-										</div>
+										Self Employed: 02
 									</div>
 								</div>
 							</div>
@@ -535,10 +925,10 @@
 				</div>
 
 				<h3 class="text-dark mt-4">Ogun State Skills Qualification</h3>
-				<div class="row">
-					<div class="col-md-4">
+				<div class="row align-items-stretch">
+					<div class="col-md-4 mb-3">
 						<div
-							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
+							class="card card-body border-success card-shadow mb-3 widget-chart text-left h-80"
 							style="
 								border: 1px solid #28a745;
 								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
@@ -574,9 +964,9 @@
 						</div>
 					</div>
 
-					<div class="col-md-4">
+					<div class="col-md-4 mb-3">
 						<div
-							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
+							class="card card-body border-success card-shadow mb-3 widget-chart text-left h-80"
 							style="
 								border: 1px solid #28a745;
 								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
@@ -612,9 +1002,9 @@
 						</div>
 					</div>
 
-					<div class="col-md-4">
+					<div class="col-md-4 mb-3">
 						<div
-							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
+							class="card card-body border-success card-shadow mb-3 widget-chart text-left h-80"
 							style="
 								border: 1px solid #28a745;
 								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
@@ -720,10 +1110,10 @@
 				</div>
 
 				<h3 class="text-dark mt-4">Ogun State Skills Fund</h3>
-				<div class="row">
-					<div class="col-md-4">
+				<div class="row align-items-stretch">
+					<div class="col-md-4 mb-3">
 						<div
-							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
+							class="card card-body border-success card-shadow mb-3 widget-chart text-left h-80"
 							style="
 								border: 1px solid #28a745;
 								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
@@ -806,7 +1196,7 @@
 
 					<div class="col-md-4 mb-3">
 						<div
-							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
+							class="card card-body border-success card-shadow mb-3 widget-chart text-left h-80"
 							style="
 								border: 1px solid #28a745;
 								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
@@ -916,7 +1306,7 @@
 
 					<div class="col-md-4 mb-3">
 						<div
-							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
+							class="card card-body border-success card-shadow mb-3 widget-chart text-left h-80"
 							style="
 								border: 1px solid #28a745;
 								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
@@ -1038,6 +1428,7 @@ export default {
 	},
 	data: () => ({
 		report_analytics: [],
+		technical_analytic: [],
 		report_analytics2: [],
 		loading: false,
 	}),
@@ -1059,9 +1450,27 @@ export default {
 					this.loading = false;
 				});
 		},
+		technicalAnalytic() {
+			this.loading = true;
+			axios
+				.post(
+					route(
+						"ogsq.analytics.overview.technical_education_analytic"
+					)
+				)
+				.then((res) => {
+					this.technical_analytic = res.data.data;
+					console.log(this.technical_analytic, 7363);
+				})
+				.catch((err) => {})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
 	},
 	mounted() {
 		this.stateReportAnalytic();
+		this.technicalAnalytic();
 	},
 };
 </script>

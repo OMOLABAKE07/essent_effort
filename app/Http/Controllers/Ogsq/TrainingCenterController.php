@@ -1320,6 +1320,56 @@ class TrainingCenterController extends Controller
 		}
 	}
 
+	// informal technical analytics
+
+	public function technical_education_analytic(Request $request)
+	{
+		try {
+			$technical_schools = DB::table('schools as sch')
+				->where('school_type_id', 5)
+				->where('status', 'active')
+				->selectRaw('
+        SUM(CASE WHEN sch.school_category = "public" THEN 1 ELSE 0 END) as public_count,
+        SUM(CASE WHEN sch.school_category = "aprivate" THEN 1 ELSE 0 END) as aprivate_count,
+        SUM(CASE WHEN sch.school_category = "uprivate" THEN 1 ELSE 0 END) as uprivate_count,
+        COUNT(*) as total_technical,
+        ROUND((SUM(CASE WHEN sch.school_category = "public" THEN 1 ELSE 0 END) / COUNT(*) * 100), 2) as public_percentage,
+        ROUND((SUM(CASE WHEN sch.school_category = "aprivate" THEN 1 ELSE 0 END) / COUNT(*) * 100), 2) as aprivate_percentage,
+        ROUND((SUM(CASE WHEN sch.school_category = "uprivate" THEN 1 ELSE 0 END) / COUNT(*) * 100), 2) as uprivate_percentage
+    ')
+				->first();
+
+			// learners
+			$technical_learners = DB::table('schools as sch')
+				->join('students as std', 'std.school_id', '=', 'sch.id')
+				->join('users as u', 'u.id', '=', 'std.user_id')
+				->join('registrations as reg', 'reg.user_id', '=', 'u.id')
+				->where('sch.school_type_id', 5)
+				->where('sch.status', 'active')
+				->selectRaw('
+						COUNT(*) as enrolled,
+						COUNT(CASE WHEN reg.promotion_recommendation = "graduated" THEN 1 END) as graduated,
+						ROUND(
+							(COUNT(CASE WHEN reg.promotion_recommendation = "graduated" THEN 1 END) / COUNT(*)) * 100, 2
+						) as percentage
+					')
+				->first();
+
+			$data = [
+				'technical_schools' => $technical_schools,
+				'technical_learners' => $technical_learners,
+			];
+			return response()->json([
+				'message' => 'Admin Dashboard Analytic Overview',
+				'status' => true,
+				'data' => $data,
+			], 200);
+		} catch (\Throwable $th) {
+			return $th->getMessage();
+		}
+	}
+
+
 
 
 

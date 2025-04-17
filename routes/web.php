@@ -3251,7 +3251,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::prefix('/overview')->name('overview.')->group(function () {
 				// informal anaytic section
 				Route::post('/skill_qualification_analytic', [TrainingCenterController::class, 'skill_qualification_analytic'])->name('skill_qualification_analytic');
-				Route::post('/enrollment_completion_analytic', [AgencyForMassEducationController::class, 'enrollmentCompletionRateCenterAnalytic'])->name('enrollment_completion_analytic');
+				Route::post('/technical_education_analytic', [TrainingCenterController::class, 'technical_education_analytic'])->name('technical_education_analytic');
 			});
 			Route::prefix('/distribution_analysis')->name('distribution_analysis.')->group(function () {
 				Route::post('/facilitator_chart_data', [AgencyForMassEducationController::class, 'centerFacilitatorChartData'])->name('facilitator_chart_data');

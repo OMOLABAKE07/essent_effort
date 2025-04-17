@@ -12,7 +12,7 @@
 			/>
 		</div>
 		<Overview v-if="currentTab === 'tab1'" />
-		<DistributionAnalysis v-if="currentTab === 'tab2'" />
+		<!-- <DistributionAnalysis v-if="currentTab === 'tab2'" /> -->
 	</div>
 </template>
 <script>
@@ -57,11 +57,11 @@ export default {
 				value: "tab1",
 				disabled: false,
 			},
-			{
-				title: '<i class="badge badge-pill badge-primary">2</i> Distribution Analysis.',
-				value: "tab2",
-				disabled: false,
-			},
+			// {
+			// 	title: '<i class="badge badge-pill badge-primary">2</i> Distribution Analysis.',
+			// 	value: "tab2",
+			// 	disabled: false,
+			// },
 		],
 		currentTab: "tab1",
 	}),
@@ -71,9 +71,9 @@ export default {
 			if (tab == "1") {
 				this.currentTab = newTab;
 			}
-			if (tab == "2") {
-				this.currentTab = newTab;
-			}
+			// if (tab == "2") {
+			// 	this.currentTab = newTab;
+			// }
 		},
 	},
 };
