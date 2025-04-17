@@ -1,210 +1,1080 @@
 <template>
+	<transition name="fade" mode="out-in">
+		<VueElementLoading
+			:active="loading"
+			spinner="line-scale"
+			color="var(--primary)"
+		/>
 
-    <transition name="fade" mode="out-in">
+		<div class="row">
+			<div class="col-md-12 mb-2">
+				<h3 class="text-dark">
+					Ogun State Technical Vocational Education Board
+				</h3>
 
-        <div class="row">
+				<div class="row">
+					<div class="col-md-4 mb-2">
+						<div
+							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
+							style="
+								border: 1px solid #28a745;
+								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+							"
+						>
+							<div class="widget-content p-0 w-100">
+								<div class="widget-content-outer">
+									<div class="widget-content-left">
+										<h5
+											style="
+												color: #495057;
+												font-size: 1.1rem;
+												margin-bottom: 0.5rem;
+											"
+										>
+											Technical Schools
+										</h5>
+									</div>
+									<div
+										class="text-dark mb-1"
+										style="
+											font-size: 1.5rem;
+											font-weight: bold;
+										"
+									>
+										<b>18</b>
+									</div>
+									<div
+										class="progress mb-4"
+										style="height: 16px"
+									>
+										<div
+											class="progress-bar bg-primary"
+											role="progressbar"
+											style="
+												width: 44.44%;
+												font-size: 10px;
+											"
+											aria-valuenow="8"
+											aria-valuemin="0"
+											aria-valuemax="18"
+										>
+											Public: 8
+										</div>
+										<div
+											class="progress-bar bg-success"
+											role="progressbar"
+											style="
+												width: 55.56%;
+												font-size: 10px;
+											"
+											aria-valuenow="10"
+											aria-valuemin="0"
+											aria-valuemax="18"
+										>
+											Private: 10
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4 mb-2">
+						<div
+							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
+							style="
+								border: 1px solid #28a745;
+								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+							"
+						>
+							<div class="widget-content p-0 w-100">
+								<div class="widget-content-outer">
+									<div class="widget-content-left">
+										<h5
+											style="
+												color: #495057;
+												font-size: 1.1rem;
+												margin-bottom: 0.5rem;
+											"
+										>
+											Vocational Schools
+										</h5>
+									</div>
+									<div
+										class="text-dark mb-1"
+										style="
+											font-size: 1.5rem;
+											font-weight: bold;
+										"
+									>
+										<b>18</b>
+									</div>
+									<div
+										class="progress mb-4"
+										style="height: 16px"
+									>
+										<div
+											class="progress-bar bg-primary"
+											role="progressbar"
+											style="
+												width: 44.44%;
+												font-size: 10px;
+											"
+											aria-valuenow="8"
+											aria-valuemin="0"
+											aria-valuemax="18"
+										>
+											Public: 8
+										</div>
+										<div
+											class="progress-bar bg-success"
+											role="progressbar"
+											style="
+												width: 55.56%;
+												font-size: 10px;
+											"
+											aria-valuenow="10"
+											aria-valuemin="0"
+											aria-valuemax="18"
+										>
+											Private: 10
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4 mb-2">
+						<div
+							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
+							style="
+								border: 1px solid #28a745;
+								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+							"
+						>
+							<div class="widget-content p-0 w-100">
+								<div class="widget-content-outer">
+									<div class="widget-content-left">
+										<h5
+											style="
+												color: #495057;
+												font-size: 1.1rem;
+												margin-bottom: 0.5rem;
+											"
+										>
+											Instructors
+										</h5>
+									</div>
+									<div
+										class="text-dark mb-1"
+										style="
+											font-size: 1.5rem;
+											font-weight: bold;
+										"
+									>
+										<b>18</b>
+									</div>
+									<div
+										class="progress mb-4"
+										style="height: 16px"
+									>
+										<div
+											class="progress-bar bg-primary"
+											role="progressbar"
+											style="
+												width: 44.44%;
+												font-size: 10px;
+											"
+											aria-valuenow="8"
+											aria-valuemin="0"
+											aria-valuemax="18"
+										>
+											Public: 8
+										</div>
+										<div
+											class="progress-bar bg-success"
+											role="progressbar"
+											style="
+												width: 55.56%;
+												font-size: 10px;
+											"
+											aria-valuenow="10"
+											aria-valuemin="0"
+											aria-valuemax="18"
+										>
+											Private: 10
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4 mb-2">
+						<div
+							style="
+								background-color: #fff;
+								border: 1px solid #ddd;
+								border: 1px solid #28a745;
+								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+								border-radius: 4px;
+							"
+						>
+							<div style="padding: 16px">
+								<div
+									style="
+										display: flex;
+										justify-content: space-between;
+										align-items: center;
+										margin-bottom: 12px;
+									"
+								>
+									<h5
+										style="
+											color: #333;
+											font-size: 1.2rem;
+											margin: 0;
+										"
+									>
+										Technical Learners
+									</h5>
+									<svg
+										xmlns="http://www.w3.org/2000/svg"
+										width="24"
+										height="24"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="#777"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+									>
+										<path
+											d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
+										></path>
+										<circle cx="9" cy="7" r="4"></circle>
+										<path
+											d="M23 21v-2a4 4 0 0 0-3-3.87"
+										></path>
+										<path
+											d="M16 3.13a4 4 0 0 1 0 7.75"
+										></path>
+									</svg>
+								</div>
+								<div style="margin-bottom: 8px">
+									<h6
+										style="
+											color: #777;
+											font-size: 0.9rem;
+											margin: 0;
+										"
+									>
+										Enrolled
+									</h6>
+									<p
+										style="
+											color: #333;
+											font-size: 1.8rem;
+											font-weight: bold;
+											margin: 0;
+										"
+									>
+										5550
+									</p>
+								</div>
+								<div>
+									<h6
+										style="
+											color: #777;
+											font-size: 0.9rem;
+											margin-bottom: 4px;
+										"
+									>
+										Graduated :
+									</h6>
+									<div
+										style="
+											background-color: #eee;
+											border-radius: 4px;
+											overflow: hidden;
+											height: 10px;
+										"
+									>
+										<div
+											style="
+												background-color: #a87838;
+												height: 100%;
+												width: 60%;
+											"
+										></div>
+									</div>
+									<div
+										style="
+											display: flex;
+											justify-content: space-between;
+											align-items: center;
+											margin-top: 4px;
+										"
+									>
+										<p
+											style="
+												color: #777;
+												font-size: 0.8rem;
+												margin: 0;
+											"
+										>
+											3330 graduated out of 5550 enrolled
+										</p>
+										<b
+											style="
+												color: #28a745;
+												font-size: 0.9rem;
+											"
+											>60%</b
+										>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4 mb-2">
+						<div
+							style="
+								background-color: #fff;
+								border: 1px solid #ddd;
+								border-radius: 4px;
+								box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+								border: 1px solid #28a745;
+								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+							"
+						>
+							<div style="padding: 16px">
+								<div
+									style="
+										display: flex;
+										justify-content: space-between;
+										align-items: center;
+										margin-bottom: 12px;
+									"
+								>
+									<h5
+										style="
+											color: #333;
+											font-size: 1.2rem;
+											margin: 0;
+										"
+									>
+										Vocational Learners
+									</h5>
+									<svg
+										xmlns="http://www.w3.org/2000/svg"
+										width="24"
+										height="24"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="#777"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+									>
+										<path
+											d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
+										></path>
+										<circle cx="9" cy="7" r="4"></circle>
+										<path
+											d="M23 21v-2a4 4 0 0 0-3-3.87"
+										></path>
+										<path
+											d="M16 3.13a4 4 0 0 1 0 7.75"
+										></path>
+									</svg>
+								</div>
+								<div style="margin-bottom: 8px">
+									<h6
+										style="
+											color: #777;
+											font-size: 0.9rem;
+											margin: 0;
+										"
+									>
+										Enrolled
+									</h6>
+									<p
+										style="
+											color: #333;
+											font-size: 1.8rem;
+											font-weight: bold;
+											margin: 0;
+										"
+									>
+										5550
+									</p>
+								</div>
+								<div>
+									<h6
+										style="
+											color: #777;
+											font-size: 0.9rem;
+											margin-bottom: 4px;
+										"
+									>
+										Graduated :
+									</h6>
+									<div
+										style="
+											background-color: #eee;
+											border-radius: 4px;
+											overflow: hidden;
+											height: 10px;
+										"
+									>
+										<div
+											style="
+												background-color: #a87838;
+												height: 100%;
+												width: 60%;
+											"
+										></div>
+									</div>
+									<div
+										style="
+											display: flex;
+											justify-content: space-between;
+											align-items: center;
+											margin-top: 4px;
+										"
+									>
+										<p
+											style="
+												color: #777;
+												font-size: 0.8rem;
+												margin: 0;
+											"
+										>
+											3330 graduated out of 5550 enrolled
+										</p>
+										<b
+											style="
+												color: #28a745;
+												font-size: 0.9rem;
+											"
+											>60%</b
+										>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4 mb-2">
+						<div
+							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
+							style="
+								background-color: #fff;
+								border: 1px solid #ddd;
+								border-radius: 4px;
+								box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+								border: 1px solid #28a745;
+								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+							"
+						>
+							<div class="widget-content p-0 w-100">
+								<div class="widget-content-outer">
+									<div class="widget-content-left">
+										<h5
+											style="
+												color: #495057;
+												font-size: 1.1rem;
+												margin-bottom: 0.5rem;
+											"
+										>
+											Graduate Engagement
+										</h5>
+									</div>
+									<div
+										class="text-dark mb-1"
+										style="
+											font-size: 1.5rem;
+											font-weight: bold;
+										"
+									>
+										<b>1205</b>
+									</div>
+									<div
+										class="progress mb-4"
+										style="height: 16px"
+									>
+										<div
+											class="progress-bar bg-primary"
+											role="progressbar"
+											style="
+												width: 44.44%;
+												font-size: 10px;
+											"
+											aria-valuenow="8"
+											aria-valuemin="0"
+											aria-valuemax="18"
+										>
+											Employed: 666
+										</div>
+										<div
+											class="progress-bar bg-success"
+											role="progressbar"
+											style="
+												width: 55.56%;
+												font-size: 10px;
+											"
+											aria-valuenow="10"
+											aria-valuemin="0"
+											aria-valuemax="18"
+										>
+											Self Employed: 02
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
 
-            <div class="col-md-12 mb-2">
-                <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+				<h3 class="text-dark mt-4">Ogun State Skills Qualification</h3>
+				<div class="row">
+					<div class="col-md-4">
+						<div
+							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
+							style="
+								border: 1px solid #28a745;
+								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+							"
+						>
+							<div class="widget-content p-0 w-100">
+								<div class="widget-content-outer">
+									<div class="widget-content-left">
+										<h5
+											style="
+												color: #495057;
+												font-size: 1rem;
+												margin-bottom: 0.5rem;
+											"
+										>
+											Approved Training Centres
+										</h5>
+									</div>
+									<div
+										class="text-dark mb-1"
+										style="
+											font-size: 1.8rem;
+											font-weight: bold;
+										"
+									>
+										<b>{{
+											report_analytics &&
+											report_analytics?.approved_center
+										}}</b>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
 
-                <h3 class="text-dark">Registered Centres in the State</h3>
-                <div class="row">
+					<div class="col-md-4">
+						<div
+							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
+							style="
+								border: 1px solid #28a745;
+								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+							"
+						>
+							<div class="widget-content p-0 w-100">
+								<div class="widget-content-outer">
+									<div class="widget-content-left">
+										<h5
+											style="
+												color: #495057;
+												font-size: 1rem;
+												margin-bottom: 0.5rem;
+											"
+										>
+											Available Qualifications
+										</h5>
+									</div>
+									<div
+										class="text-dark mb-1"
+										style="
+											font-size: 1.8rem;
+											font-weight: bold;
+										"
+									>
+										<b>{{
+											report_analytics &&
+											report_analytics?.qualifications
+										}}</b>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
 
-                    <div class="col-md-4" v-for="(ana, idx) in report_analytics" :key="idx">
-                        <div class="card-shadow-danger mb-3 widget-chart text-left card">
-                            <div class="widget-content p-0 w-100">
-                                <div class="widget-content-outer">
-                                    <div class="widget-content-left">
-                                        <div class="text-dark text-left fsize-2">
-                                            {{ ana?.center_type_name + " Centres" }}
-                                        </div>
-                                    </div>
-                                    <div class="text-dark mb-1 fsize-2">
-                                        <b>{{ ana?.total_centers }}</b>
-                                    </div>
-                                    <!-- public -->
-                                    <div>
-                                        <span class="text-dark text-sm d-block fsize-1">Public: ({{ ana.public_count
-                                            }})</span>
-                                        <div class="widget-content-wrapper">
-                                            <div class="widget-content-left w-100">
-                                                <div class="progress-bar-xs progress">
-                                                    <div class="progress-bar bg-alternate" role="progressbar"
-                                                        :aria-valuenow="ana.public_percentage + '%'" aria-valuemin="0"
-                                                        aria-valuemax="100"
-                                                        :style="'width:' + ana.public_percentage + '%'">
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="widget-content-left pl-2 fsize-1">
-                                                <span class="text-success text-sm">{{ ana.public_percentage }}%</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- private -->
-                                    <div>
-                                        <span class="text-dark text-sm d-block fsize-1">Private: ({{ ana?.private_count
-                                            }})</span>
-                                        <div class="widget-content-wrapper">
-                                            <div class="widget-content-left w-100">
-                                                <div class="progress-bar-xs progress">
-                                                    <div class="progress-bar bg-alternate" role="progressbar"
-                                                        :aria-valuenow="ana?.private_percentage + '%'" aria-valuemin="0"
-                                                        aria-valuemax="100"
-                                                        :style="'width:' + ana.private_percentage + '%'">
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="widget-content-left pl-2 fsize-1">
-                                                <span class="text-success text-sm">{{ ana.private_percentage }}%</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- ngo -->
-                                    <div>
-                                        <span class="text-dark text-sm d-block fsize-1">NGO's: ({{
-                                            ana.ngo_count
-                                            }})</span>
-                                        <div class="widget-content-wrapper">
-                                            <div class="widget-content-left w-100">
-                                                <div class="progress-bar-xs progress">
-                                                    <div class="progress-bar bg-alternate" role="progressbar"
-                                                        :aria-valuenow="ana.ngo_percentage + '%'" aria-valuemin="0"
-                                                        aria-valuemax="100"
-                                                        :style="'width:' + ana.ngo_percentage + '%'">
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="widget-content-left pl-2 fsize-1">
-                                                <span class="text-success text-sm">{{ ana.ngo_percentage }}%</span>
-                                            </div>
-                                        </div>
-                                    </div>
+					<div class="col-md-4">
+						<div
+							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
+							style="
+								border: 1px solid #28a745;
+								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+							"
+						>
+							<div class="widget-content p-0 w-100">
+								<div class="widget-content-outer">
+									<div class="widget-content-left">
+										<h5
+											style="
+												color: #495057;
+												font-size: 1rem;
+												margin-bottom: 0.5rem;
+											"
+										>
+											Certification Issues
+										</h5>
+									</div>
+									<div
+										class="text-dark mb-1"
+										style="
+											font-size: 1.8rem;
+											font-weight: bold;
+											margin-bottom: 8px;
+										"
+									>
+										<b>
+											{{
+												report_analytics &&
+												report_analytics?.certificate_issued
+											}}
+										</b>
+									</div>
+									<div
+										class="progress"
+										style="
+											height: 14px;
+											border-radius: 4px;
+											overflow: hidden;
+										"
+									>
+										<div
+											class="progress-bar bg-primary"
+											role="progressbar"
+											:style="{
+												width: `${report_analytics?.certificateData?.male_percentage}%`,
+												fontSize: '0.7rem',
+												textAlign: 'left',
+												paddingLeft: '5px',
+											}"
+											:aria-valuenow="
+												report_analytics
+													?.certificateData
+													?.male_count
+											"
+											:aria-valuemin="0"
+											:aria-valuemax="
+												report_analytics
+													?.certificateData
+													?.total_generated
+											"
+										>
+											Male:
+											{{
+												report_analytics
+													?.certificateData
+													?.male_count
+											}}
+										</div>
+										<div
+											class="progress-bar bg-success"
+											role="progressbar"
+											:style="{
+												width: `${report_analytics?.certificateData?.female_percentage}%`,
+												fontSize: '0.7rem',
+												textAlign: 'left',
+												paddingLeft: '5px',
+											}"
+											:aria-valuenow="
+												report_analytics
+													?.certificateData
+													?.female_count
+											"
+											:aria-valuemin="0"
+											:aria-valuemax="
+												report_analytics
+													?.certificateData
+													?.total_generated
+											"
+										>
+											Female:
+											{{
+												report_analytics
+													?.certificateData
+													?.female_count
+											}}
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
 
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-12">
-                <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+				<h3 class="text-dark mt-4">Ogun State Skills Fund</h3>
+				<div class="row">
+					<div class="col-md-4">
+						<div
+							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
+							style="
+								border: 1px solid #28a745;
+								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+							"
+						>
+							<div class="widget-content p-0 w-100">
+								<div class="widget-content-outer">
+									<div
+										class="widget-content-left"
+										style="
+											display: flex;
+											justify-content: space-between;
+											align-items: center;
+										"
+									>
+										<h5
+											style="
+												color: #495057;
+												font-size: 1rem;
+												margin-bottom: 0;
+											"
+										>
+											Funded Training Centres
+										</h5>
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width="20"
+											height="20"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="#777"
+											stroke-width="2"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+										>
+											<rect
+												x="3"
+												y="3"
+												width="18"
+												height="18"
+												rx="2"
+												ry="2"
+											></rect>
+											<line
+												x1="9"
+												y1="3"
+												x2="9"
+												y2="21"
+											></line>
+											<line
+												x1="21"
+												y1="3"
+												x2="21"
+												y2="21"
+											></line>
+											<line
+												x1="3"
+												y1="9"
+												x2="21"
+												y2="9"
+											></line>
+										</svg>
+									</div>
+									<div
+										class="text-dark mb-1"
+										style="
+											font-size: 1.8rem;
+											font-weight: bold;
+										"
+									>
+										<b>{{
+											report_analytics.funded_training_centres ||
+											53
+										}}</b>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
 
-                <h3 class="text-dark">Enrollment/Completion Rate Across Centres</h3>
-                <div class="row">
-                    <div class="col-md-4" v-for="(ana, idx) in report_analytics2" :key="idx">
-                        <div class="card-shadow-danger mb-3 widget-chart text-left card">
-                            <div class="widget-content p-0 w-100">
-                                <div class="widget-content-outer">
-                                    <div class="widget-content-left">
-                                        <div class="text-dark text-left fsize-2">
-                                            {{ ana.type + " Centres" }}
-                                        </div>
-                                    </div>
-                                    <div class="d-flex justify-content-between">
-                                        <div v-for="(section, idx) in ana.sections" :key="idx" class="p-2"
-                                            style="flex: 1;">
-                                            <div class="text-dark mb-1 fsize-2">
-                                                {{ section.name }}
-                                            </div>
-                                            <div class="text-dark mb-1 fsize-2">
-                                                <b>{{ section.TOTAL_STUDENTS }}</b>
-                                            </div>
-                                            <div v-for="(sub, ind) in section.subcategories" :key="ind">
-                                                <span class="text-dark text-sm d-block fsize-1">
-                                                    {{ sub.name }}: ({{ sub.count }})
-                                                </span>
-                                                <div class="widget-content-wrapper">
-                                                    <div class="widget-content-left w-100">
-                                                        <div class="progress-bar-xs progress">
-                                                            <div class="progress-bar"
-                                                                :class="sub.name === 'Male' ? 'bg-success' : 'bg-primary'"
-                                                                role="progressbar"
-                                                                :aria-valuenow="calculatePacentage(section.TOTAL_STUDENTS, sub.count) + '%'"
-                                                                aria-valuemin="0" aria-valuemax="100"
-                                                                :style="'width:' + calculatePacentage(section.TOTAL_STUDENTS, sub.count) + '%'">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="widget-content-left pl-2 fsize-1">
-                                                        <span class="text-success text-sm">
-                                                            {{ calculatePacentage(section.TOTAL_STUDENTS, sub.count) }}%
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </transition>
+					<div class="col-md-4 mb-3">
+						<div
+							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
+							style="
+								border: 1px solid #28a745;
+								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+							"
+						>
+							<div class="widget-content p-0 w-100">
+								<div class="widget-content-outer">
+									<div
+										class="widget-content-left"
+										style="
+											display: flex;
+											justify-content: space-between;
+											align-items: center;
+										"
+									>
+										<h5
+											style="
+												color: #495057;
+												font-size: 1rem;
+												margin-bottom: 0;
+											"
+										>
+											Successfully Trained
+										</h5>
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width="20"
+											height="20"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="#777"
+											stroke-width="2"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+										>
+											<path
+												d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
+											></path>
+											<circle
+												cx="9"
+												cy="7"
+												r="4"
+											></circle>
+											<path
+												d="M23 21v-2a4 4 0 0 0-3-3.87"
+											></path>
+											<path
+												d="M16 3.13a4 4 0 0 1 0 7.75"
+											></path>
+										</svg>
+									</div>
+									<div
+										class="text-dark mb-1"
+										style="
+											font-size: 1.8rem;
+											font-weight: bold;
+										"
+									>
+										<b>{{
+											report_analytics2.successfully_trained ||
+											3105
+										}}</b>
+									</div>
+									<div
+										class="progress mb-2"
+										style="
+											height: 14px;
+											border-radius: 4px;
+											overflow: hidden;
+										"
+									>
+										<div
+											class="progress-bar bg-primary"
+											role="progressbar"
+											style="
+												width: 76.95%;
+												font-size: 0.7rem;
+												text-align: left;
+												padding-left: 5px;
+											"
+											aria-valuenow="207"
+											aria-valuemin="0"
+											aria-valuemax="269"
+										>
+											Male: 207
+										</div>
+										<div
+											class="progress-bar bg-success"
+											role="progressbar"
+											style="
+												width: 23.05%;
+												font-size: 0.7rem;
+												text-align: left;
+												padding-left: 5px;
+											"
+											aria-valuenow="62"
+											aria-valuemin="0"
+											aria-valuemax="269"
+										>
+											Female: 62
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-md-4 mb-3">
+						<div
+							class="card card-body border-success card-shadow mb-3 widget-chart text-left"
+							style="
+								border: 1px solid #28a745;
+								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+							"
+						>
+							<div class="widget-content p-0 w-100">
+								<div class="widget-content-outer">
+									<div
+										class="widget-content-left"
+										style="
+											display: flex;
+											justify-content: space-between;
+											align-items: center;
+										"
+									>
+										<h5
+											style="
+												color: #495057;
+												font-size: 1rem;
+												margin-bottom: 0;
+											"
+										>
+											Current Trainees
+										</h5>
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width="20"
+											height="20"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="#777"
+											stroke-width="2"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+										>
+											<path
+												d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
+											></path>
+											<circle
+												cx="9"
+												cy="7"
+												r="4"
+											></circle>
+											<path
+												d="M23 21v-2a4 4 0 0 0-3-3.87"
+											></path>
+											<path
+												d="M16 3.13a4 4 0 0 1 0 7.75"
+											></path>
+										</svg>
+									</div>
+									<div
+										class="text-dark mb-1"
+										style="
+											font-size: 1.8rem;
+											font-weight: bold;
+										"
+									>
+										<b>{{
+											report_analytics2.current_trainees ||
+											1012
+										}}</b>
+									</div>
+									<div
+										class="progress mb-2"
+										style="
+											height: 14px;
+											border-radius: 4px;
+											overflow: hidden;
+										"
+									>
+										<div
+											class="progress-bar bg-primary"
+											role="progressbar"
+											style="
+												width: 60.08%;
+												font-size: 0.7rem;
+												text-align: left;
+												padding-left: 5px;
+											"
+											aria-valuenow="607"
+											aria-valuemin="0"
+											aria-valuemax="1012"
+										>
+											Male: 607
+										</div>
+										<div
+											class="progress-bar bg-success"
+											role="progressbar"
+											style="
+												width: 39.92%;
+												font-size: 0.7rem;
+												text-align: left;
+												padding-left: 5px;
+											"
+											aria-valuenow="405"
+											aria-valuemin="0"
+											aria-valuemax="1012"
+										>
+											Female: 405
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</transition>
 </template>
 
 <script>
 import VueElementLoading from "vue-element-loading";
 
-
 export default {
-    components: {
-        VueElementLoading,
-    },
-    data: () => ({
-        report_analytics: [],
-        report_analytics2: [],
-        loading: false
+	components: {
+		VueElementLoading,
+	},
+	data: () => ({
+		report_analytics: [],
+		report_analytics2: [],
+		loading: false,
+	}),
 
-    }),
-
-    methods: {
-        calculatePacentage(total, param) {
-            try {
-                var tot = Math.floor(Math.round((100 * param) / total));
-                return tot || 0;
-            } catch (error) {
-            }
-        },
-        stateReportAnalytic() {
-            this.loading = true;
-            axios
-                .post(route("ame.analytics.overview.state_reg_center_analytic"))
-                .then((res) => {
-
-                    this.report_analytics = res.data.data
-                })
-                .catch((err) => { })
-                .finally(() => {
-                    this.loading = false;
-                });
-
-        },
-        enrollmentCompletionAnalyticAnalytic() {
-            this.loading = true;
-            axios
-                .post(route("ame.analytics.overview.enrollment_completion_analytic"))
-                .then((res) => {
-                    this.report_analytics2 = res.data.data
-                })
-                .catch((err) => { })
-                .finally(() => {
-                    this.loading = false;
-                });
-
-        },
-    },
-    mounted() {
-        this.stateReportAnalytic();
-        this.enrollmentCompletionAnalyticAnalytic();
-    },
+	methods: {
+		stateReportAnalytic() {
+			this.loading = true;
+			axios
+				.post(
+					route(
+						"ogsq.analytics.overview.skill_qualification_analytic"
+					)
+				)
+				.then((res) => {
+					this.report_analytics = res.data.data;
+				})
+				.catch((err) => {})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+	},
+	mounted() {
+		this.stateReportAnalytic();
+	},
 };
 </script>
+
 <style>
 .widget-chart {
-    padding: 1em !important;
-    font-size: large;
+	padding: 1em !important;
+	font-size: large;
+}
+.card-shadow {
+	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.fsize-2 {
+	font-size: 2rem;
 }
 </style>

@@ -23,8 +23,8 @@ import VueCircle from "vue2-circle-progress";
 import VueElementLoading from "vue-element-loading";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import Tabs from "vue-tabs-with-active-line";
-import Overview from "./NonFormalPartials/Overview";
-import DistributionAnalysis from "./NonFormalPartials/DistributionAnalysis";
+import Overview from "./InFormalPartials/Overview";
+import DistributionAnalysis from "./InFormalPartials/DistributionAnalysis";
 import {
 	faAngleDown,
 	faArrowLeft,
@@ -41,6 +41,8 @@ export default {
 		VueCircle,
 		Sparkline,
 		Tabs,
+		DistributionAnalysis,
+		Overview,
 	},
 	data: () => ({
 		heading: "",
