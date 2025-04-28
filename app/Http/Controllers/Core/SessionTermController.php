@@ -156,6 +156,20 @@ class SessionTermController extends Controller
         return response()->json(['status' => true, 'data' => $data]);
     }
 
+    public function get_active_session_term(Request $request)
+    {
+        $data = SessionTerm::join('sessions as s', 's.id', 'session_terms.session_id')
+            ->join('terms as t', 't.id', 'session_terms.term_id')
+            ->select('*', 'session_terms.id as id', 'session_terms.status as status')
+            ->where('s.status','active')
+            ->where('session_terms.term_id','!=', 1)
+            ->orderBy('s.id', 'desc')
+            ->orderBy('t.id', 'asc')
+            ->get();
+
+        return response()->json(['status' => true, 'data' => $data]);
+    }
+
     public function get_sessions()
     {
         return response()->json(Session::where('status', 'active')->orderBy('created_at', 'desc')->get(), 200);

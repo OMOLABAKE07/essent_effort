@@ -1583,6 +1583,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::get('/programme-subject/{programme_id}', [ProgrammeSubjectController::class, 'getProgrammeSubject'])->name('getProgrammeSubject');
 		Route::get('/school-programme-subject/{programme_id}', [ProgrammeSubjectController::class, 'getSchoolProgrammeSubject'])->name('getSchoolProgrammeSubject');
 		Route::get('/session-term', [SessionTermController::class, 'get_session_term'])->name('get_session_term')->withoutMiddleware(['ensure_school_allocation_is_set']);
+		Route::get('/get-active-session-term', [SessionTermController::class, 'get_active_session_term'])->name('get_active_session_terms')->withoutMiddleware(['ensure_school_allocation_is_set']);
+		
 		Route::get('/term', [SessionTermController::class, 'get_all_term'])->name('get_term');
 		Route::get('/sessions', [SessionTermController::class, 'get_sessions'])->name('sessions');
 		Route::get('/all-sessions', [SessionTermController::class, 'get_all_sessions'])->name('all_sessions');
@@ -1727,6 +1729,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::post('get_lin_student', [StudentsController::class, 'get_lin_student'])->name('get_lin_student');
 					Route::post('/get_sch_class_to_add_student', [StudentsController::class, 'get_sch_class_to_add_student'])->name('get_sch_class_to_add_student');
 					Route::post('/add_class', [StudentsController::class, 'add_class'])->name('add_class');
+					Route::post('/migrate_students', [StudentsController::class, 'migrate_students'])->name('migrate_students');
 				});
 
 				Route::post('/update-student', [StudentsController::class, 'edit'])->withoutMiddleware('restrict_private_school_admin')->name('update_student')->middleware('ensure_user_has_permission:core.users.students.edit');
