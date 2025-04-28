@@ -618,7 +618,6 @@ class AdminController extends Controller
 		$applicant = Applicant::where('id', $data->applicant_id)->update([
 			'form_submit_status' => 'pending',
 			'is_completed' => 'no',
-			'status' => 'pending',
 		]);
 
 		if ($data->delete()) return response('Action successful', 200);
