@@ -222,11 +222,11 @@
                           <span>Generate Learners ID </span>
                         </button>
 
-                        <button type="button" tabindex="0" class="dropdown-item"
+                        <!-- <button type="button" tabindex="0" class="dropdown-item"
                           @click="$bvModal.show('migrate-student')">
                           <i class="pe-7s-trash icon-gradient bg-grow-early mr-2"></i>
                           <span>Migrate Student(s) </span>
-                        </button>
+                        </button> -->
                         <!-- <button
                           type="button"
                           tabindex="0"
