@@ -83,38 +83,14 @@ class MigrateStudentsJob implements ShouldQueue
                     } catch (\Exception $e) {
                         DB::rollBack();
                         Log::error("Chunk migration failed: " . $e->getMessage() . " | Trace: " . $e->getTraceAsString());
-                        throw $e; // Re-throw to trigger job retry or failure
+                        throw $e; 
                     }
                 });
 
-            // Log completion
             Log::info("Migration completed: $migratedCount students migrated, $skippedCount duplicates skipped.");
-
-            // Optional: Notify user or store result
-            // Example: Store result in a migrations_log table
-            DB::table('migrations_log')->insert([
-                'old_session_term_id' => $this->oldSessionTermId,
-                'new_session_term_id' => $this->newSessionTermId,
-                'migrated_count' => $migratedCount,
-                'skipped_count' => $skippedCount,
-                'status' => 'completed',
-                'completed_at' => now(),
-            ]);
         } catch (\Exception $e) {
             Log::error("Migration job failed: " . $e->getMessage() . " | Trace: " . $e->getTraceAsString());
-
-            // Optional: Log failure in migrations_log
-            DB::table('migrations_log')->insert([
-                'old_session_term_id' => $this->oldSessionTermId,
-                'new_session_term_id' => $this->newSessionTermId,
-                'migrated_count' => $migratedCount,
-                'skipped_count' => $skippedCount,
-                'status' => 'failed',
-                'error_message' => $e->getMessage(),
-                'completed_at' => now(),
-            ]);
-
-            throw $e; // Re-throw to allow Laravel to handle retries or mark as failed
+            throw $e; 
         }
     }
 }
