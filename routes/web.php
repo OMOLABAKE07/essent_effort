@@ -207,7 +207,7 @@ Route::match(['get', 'post'], '/learners_enrollment/learner_placement/admin/proc
 	//neco open route
 	Route::get('/neco-list/{school_id}/{session_term_id}', [NecoController::class, 'necoList'])
     ->name('student_registration_neco_list');
-
+	Route::get('/neco-list-certificate/{school_id}/{session_term_id}', [NecoController::class, 'neco_list_cert']);
 
 Route::prefix('flagship')->name('flagship.')->group(function () {
     Route::get('/', [FlagShipController::class, 'flagship'])->name('flagship');
