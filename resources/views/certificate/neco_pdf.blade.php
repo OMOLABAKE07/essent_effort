@@ -213,10 +213,10 @@
                     <p style="font-size: 16px; margin: 0">For: Permanent Secretary</p>
                 </div>
             </div>
-            {{-- <div class="qr-code">
-                <!-- <img src="https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/wassce-list-certificate/{{$data[0]['lga_id']}}/{{$data[0]['school_category']}}/{{$data[0]['school_type_id']}}/{{$data[0]['sch_id']}}/{{$data[0]['session_term_id']}}&amp;size=100x100" alt="img logo" height="200px" width="200px"> -->
+			<div class="qr-code">
+                <!-- <img src="https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/neco-list-certificate/{{$data['students'][0]->school_id}}/{{{$data['students'][0]->session_term->id}}}&amp;size=100x100" alt="img logo" height="200px" width="200px"> -->
                 <div style="height: 110px;"></div>
-            </div> --}}
+            </div>
 
 
 
