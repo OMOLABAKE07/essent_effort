@@ -41,7 +41,6 @@ class MigrateStudentsJob implements ShouldQueue
                 ->select('user_id', 'school_id', 'class_school_id')
                 ->orderBy('user_id')
                 ->chunk($batchSize, function ($students) use (&$migratedCount, &$skippedCount) {
-                    // Start a transaction for each chunk
                     DB::beginTransaction();
 
                     try {
@@ -53,10 +52,10 @@ class MigrateStudentsJob implements ShouldQueue
                                 ->where('user_id', $student->user_id)
                                 ->where('session_term_id', $this->newSessionTermId)
                                 ->exists();
-                            Log::info("Duplicate check for user_id {$student->user_id}: " . ($exists ? 'Found' : 'Not found'));
+                            // Log::info("Duplicate check for user_id {$student->user_id}: " . ($exists ? 'Found' : 'Not found'));
 
                             if ($exists) {
-                                Log::warning("Skipping duplicate registration for user_id: {$student->user_id}");
+                                // Log::warning("Skipping duplicate registration for user_id: {$student->user_id}");
                                 $skippedCount++;
                                 continue;
                             }
@@ -73,10 +72,10 @@ class MigrateStudentsJob implements ShouldQueue
                         }
 
                         if (!empty($insertData)) {
-                            Log::info('Inserting batch of ' . count($insertData) . ' records', $insertData[0]);
+                            // Log::info('Inserting batch of ' . count($insertData) . ' records', $insertData[0]);
                             DB::table('registrations')->insertOrIgnore($insertData);
                             $migratedCount += count($insertData);
-                            Log::info("Migrated batch of " . count($insertData) . " students.");
+                            // Log::info("Migrated batch of " . count($insertData) . " students.");
                         }
 
                         DB::commit();
