@@ -32,88 +32,88 @@ use PDF;
 
 class RegistrationController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-        $status = false;
-        $ses_term = getActiveSessionTerm();
-        $all_session_term = SessionTerm::orderBy('session_id', 'asc')->orderBy('term_id', 'asc')->get()->toArray();
-        $cur_index = 0;
-        foreach ($all_session_term as $key => $value) {
-            if ($value['session_id'] == $ses_term->session_id && $value['term_id'] == $ses_term->term_id) {
-                $cur_index = $key;
-                break;
-            }
-        }
-        if ($cur_index > 0) {
-            $cur_index = $cur_index - 1;
-        }
+	/**
+	 * Display a listing of the resource.
+	 *
+	 * @return \Illuminate\Http\Response
+	 */
+	public function index()
+	{
+		$status = false;
+		$ses_term = getActiveSessionTerm();
+		$all_session_term = SessionTerm::orderBy('session_id', 'asc')->orderBy('term_id', 'asc')->get()->toArray();
+		$cur_index = 0;
+		foreach ($all_session_term as $key => $value) {
+			if ($value['session_id'] == $ses_term->session_id && $value['term_id'] == $ses_term->term_id) {
+				$cur_index = $key;
+				break;
+			}
+		}
+		if ($cur_index > 0) {
+			$cur_index = $cur_index - 1;
+		}
 
-        $prevSesTermDetails = SessionTerm::with('session', 'term')
-            ->where('id', $all_session_term[$cur_index]['id'])
-            ->first();
+		$prevSesTermDetails = SessionTerm::with('session', 'term')
+			->where('id', $all_session_term[$cur_index]['id'])
+			->first();
 
-        // Get 50% of student in previous term;
-        $prevRegistrations = Registration::where([
-            'school_id' => auth()->user()->teacher->school_id,
-            'session_term_id' => $prevSesTermDetails->id
-        ])->count();
-        // Get All records of student for current session term;
-        $currentRegistration = Registration::where([
-            'school_id' => auth()->user()->teacher->school_id,
-            'session_term_id' => $ses_term->id
-        ])->count();
-        $fiftyPercentOfRecords = (int)round(($prevRegistrations / 100) * 50);
+		// Get 50% of student in previous term;
+		$prevRegistrations = Registration::where([
+			'school_id' => auth()->user()->teacher->school_id,
+			'session_term_id' => $prevSesTermDetails->id
+		])->count();
+		// Get All records of student for current session term;
+		$currentRegistration = Registration::where([
+			'school_id' => auth()->user()->teacher->school_id,
+			'session_term_id' => $ses_term->id
+		])->count();
+		$fiftyPercentOfRecords = (int)round(($prevRegistrations / 100) * 50);
 
-        if ($fiftyPercentOfRecords > $currentRegistration &&  $ses_term->term_id != 1) {
-            $status = true;
-        }
+		if ($fiftyPercentOfRecords > $currentRegistration &&  $ses_term->term_id != 1) {
+			$status = true;
+		}
 
 
 
-        return Inertia::render('Core/Registration/Index', ['migrate' => $status, 'prev_ses_term' => $prevSesTermDetails->id]);
-    }
+		return Inertia::render('Core/Registration/Index', ['migrate' => $status, 'prev_ses_term' => $prevSesTermDetails->id]);
+	}
 
-    public function getClassesArm($class_id, $school_id)
-    {
-        $class_arm = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
-            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-            ->join('programmes as p', 'p.id', 'cp.programme_id')
-            ->join('classes as cl', 'cp.classes_id', 'cl.id')
-            ->select('p.name as progname', 'p.prog_code as p_code', 'class_schools.id as class_school_id', 'class_schools.id', 'cd.name as class_desc_name', 'cd.id as class_desc_id', 'cl.name')
-            ->where(
-                [
-                    'school_id' => $school_id,
-                    'cl.id' => $class_id,
-                ]
-            )->get();
-        return response()->json($class_arm);
-    }
+	public function getClassesArm($class_id, $school_id)
+	{
+		$class_arm = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
+			->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+			->join('programmes as p', 'p.id', 'cp.programme_id')
+			->join('classes as cl', 'cp.classes_id', 'cl.id')
+			->select('p.name as progname', 'p.prog_code as p_code', 'class_schools.id as class_school_id', 'class_schools.id', 'cd.name as class_desc_name', 'cd.id as class_desc_id', 'cl.name')
+			->where(
+				[
+					'school_id' => $school_id,
+					'cl.id' => $class_id,
+				]
+			)->get();
+		return response()->json($class_arm);
+	}
 
-    public function ChangeClassArm(Request $request)
-    {
-        $session_term =  SessionTerm::where(['session_id' => $request->session_id, 'term_id' => $request->term_id])->first();
+	public function ChangeClassArm(Request $request)
+	{
+		$session_term =  SessionTerm::where(['session_id' => $request->session_id, 'term_id' => $request->term_id])->first();
 
-        $registration =  Registration::where(['session_term_id' => $session_term->id, 'user_id' => $request->user_id])->first();
-        $registration->class_school_id = $request->class_school_id;
-        $registration->save();
-        return response('Action successfull', 200);
-    }
+		$registration =  Registration::where(['session_term_id' => $session_term->id, 'user_id' => $request->user_id])->first();
+		$registration->class_school_id = $request->class_school_id;
+		$registration->save();
+		return response('Action successfull', 200);
+	}
 
-    public function migrate_students()
-    {
-        $school_id = request()->school_id;
-        $prev_ses_term = request()->prev_ses_term;
-        $active_ses_term = getActiveSessionTerm();
-        $prev_ses = SessionTerm::where('id', $prev_ses_term)->first();
+	public function migrate_students()
+	{
+		$school_id = request()->school_id;
+		$prev_ses_term = request()->prev_ses_term;
+		$active_ses_term = getActiveSessionTerm();
+		$prev_ses = SessionTerm::where('id', $prev_ses_term)->first();
 
-        if ($prev_ses->term_id != 3) {
-            if ($active_ses_term->term_id == 1) return response('Action successfull', 200);
-            $migrateStudent = DB::statement("
+		if ($prev_ses->term_id != 3) {
+			if ($active_ses_term->term_id == 1) return response('Action successfull', 200);
+			$migrateStudent = DB::statement("
                INSERT  INTO registrations SELECT 0,r1.user_id, r1.school_id, r1.class_school_id, $prev_ses_term, NOW(), NOW(),
                 NULL, NULL,NULL,NULL, NULL, NULL,NULL,NULL
                 FROM registrations r1 where r1.school_id = $school_id
@@ -121,319 +121,319 @@ class RegistrationController extends Controller
                 and user_id NOT IN (SELECT user_id FROM registrations WHERE school_id = $school_id and session_term_id = $prev_ses_term)
             ");
 
-            if ($migrateStudent) return response('Action successfull', 200);
-        } else {
-            return response('Action successfull', 200);
-        }
-    }
+			if ($migrateStudent) return response('Action successfull', 200);
+		} else {
+			return response('Action successfull', 200);
+		}
+	}
 
 
-    public function admin_student_registration_index()
-    {
-        return Inertia::render('Core/Registration/AdminStudentRegistration');
-    }
-
-
-
-    public function wassce_list_cert(Request $request, $lga, $school_category, $school_type, $school_id, $session_term_id)
-    {
-        $data =  Registration::without(['user', 'subjects', 'school', 'next_class', 'class_school'])->join('users as u', 'u.id', 'registrations.user_id')
-            ->join('schools as s', 's.id', 'registrations.school_id')
-            ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
-            ->join('state_lgas as sl', 'sl.id', 's.state_lga_id')
-            ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
-            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-            ->join('programmes as p', 'p.id', 'cp.programme_id')
-            ->join('classes as c', 'c.id', 'cp.classes_id')
-            ->join('students as stu', 'stu.user_id', 'u.id')
-            ->select(
-                's.school_code',
-                's.school_name',
-                's.school_logo',
-                's.id as sch_id',
-                'sl.lganame',
-                's.address',
-                's.state_lga_id',
-                'registrations.user_id',
-                'registrations.school_id',
-                'registrations.session_term_id',
-                'u.id',
-                'u.image',
-                'u.userid',
-                'u.fname',
-                'u.lname',
-                'u.mname',
-                'u.sex',
-                'u.dob',
-                'u.lga_id',
-                'registrations.id as reg_id',
-                's.school_category',
-                's.school_type_id'
-            )
-
-            ->where('s.state_lga_id', $lga)
-            ->where('s.school_category',  $school_category)
-            ->where('s.school_type_id', $school_type)
-            // ->where('registrations.class_school_id', $class_school_id)
-            // ->where('p.id', $programme_id)   
-            ->where('registrations.school_id', $school_id)
-            ->where('registrations.session_term_id', $session_term_id)
-            ->where('c.name', 'SSS 3')
-            ->whereRaw("userid NOT LIKE '2024%'")
-            ->orderBy('lname', 'asc')->orderBy('c.name', 'asc')->get()->toArray();
+	public function admin_student_registration_index()
+	{
+		return Inertia::render('Core/Registration/AdminStudentRegistration');
+	}
 
 
 
-        // dd($data);
+	public function wassce_list_cert(Request $request, $lga, $school_category, $school_type, $school_id, $session_term_id)
+	{
+		$data =  Registration::without(['user', 'subjects', 'school', 'next_class', 'class_school'])->join('users as u', 'u.id', 'registrations.user_id')
+			->join('schools as s', 's.id', 'registrations.school_id')
+			->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+			->join('state_lgas as sl', 'sl.id', 's.state_lga_id')
+			->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+			->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+			->join('programmes as p', 'p.id', 'cp.programme_id')
+			->join('classes as c', 'c.id', 'cp.classes_id')
+			->join('students as stu', 'stu.user_id', 'u.id')
+			->select(
+				's.school_code',
+				's.school_name',
+				's.school_logo',
+				's.id as sch_id',
+				'sl.lganame',
+				's.address',
+				's.state_lga_id',
+				'registrations.user_id',
+				'registrations.school_id',
+				'registrations.session_term_id',
+				'u.id',
+				'u.image',
+				'u.userid',
+				'u.fname',
+				'u.lname',
+				'u.mname',
+				'u.sex',
+				'u.dob',
+				'u.lga_id',
+				'registrations.id as reg_id',
+				's.school_category',
+				's.school_type_id'
+			)
 
-        if (count($data) === 0) {
-            dd('No Registered Student for the selected Session and  Term');
-        }
-
-        $session = $data[0]['session_term']['session']['session_name'];
-        $data[0]['session_term']['session']['session_name'] = explode('/', $session)[1];
-
-        $previousTwoAndCurrentSessions = Session::where('session_name', '<=', $session)
-            ->orderBy('session_name', 'desc')
-            ->limit(3)
-            ->select('id', 'session_name')
-            ->get();
-
-        foreach ($data as &$student) {
-            $student_session_record = $this->getPreviousRegistrationSessionClass($student, $previousTwoAndCurrentSessions);
-            $student['reg_count'] = $student_session_record['regCount'];
-        }
-
-        // return $data;
-
-        return  PDF::chunkLoadView('<html-separator/>', 'certificate.wassce_pdf', ['data' => $data])
-            ->stream('document.pdf');
-    }
-
-    public function admin_student_registration_wassce_list(Request $request, $lga, $school_category, $school_type, $school_id, $session_term_id)
-    {
-        $data =  Registration::without(['user', 'subjects', 'school', 'next_class', 'class_school'])->join('users as u', 'u.id', 'registrations.user_id')
-            ->join('schools as s', 's.id', 'registrations.school_id')
-            ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
-            ->join('state_lgas as sl', 'sl.id', 's.state_lga_id')
-            ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
-            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-            ->join('programmes as p', 'p.id', 'cp.programme_id')
-            ->join('classes as c', 'c.id', 'cp.classes_id')
-            ->join('students as stu', 'stu.user_id', 'u.id')
-            ->select(
-                's.school_code',
-                's.school_name',
-                's.school_logo',
-                's.id as sch_id',
-                'registrations.user_id',
-                'registrations.school_id',
-                'registrations.session_term_id',
-                'u.id',
-                'u.image',
-                'u.userid',
-                'u.fname',
-                'u.lname',
-                'u.mname',
-                'u.sex',
-                'u.dob',
-                'u.lga_id',
-                'registrations.id as reg_id'
-            )
-            ->where('s.state_lga_id', $lga)
-            ->where('s.school_category',  $school_category)
-            ->where('s.school_type_id', $school_type)
-            // ->where('registrations.class_school_id', $class_school_id)
-            // ->where('p.id', $programme_id)   
-            ->where('registrations.school_id', $school_id)
-            ->where('registrations.session_term_id', $session_term_id)
-            ->where('c.name', 'SSS 3')
-            ->orderBy('lname', 'asc')->orderBy('c.name', 'asc')->get()->toArray();
-
-        if (count($data) === 0) {
-            dd('No Registered Student for the selected Session and  Term');
-        }
-
-        $session = $data[0]['session_term']['session']['session_name'];
-
-        $previousTwoAndCurrentSessions = Session::where('session_name', '<=', $session)
-            ->orderBy('session_name', 'desc')
-            ->limit(3)
-            ->select('id', 'session_name')
-            ->get();
-
-        foreach ($data as &$student) {
-            $student_session_record = $this->getPreviousRegistrationSessionClass($student, $previousTwoAndCurrentSessions);
-            $student['prev_class_session'] = $student_session_record['session_class'];
-            $student['reg_count'] = $student_session_record['regCount'];
-        }
-
-
-        $appointment = Appointment::where(['session_term_id' => $data[0]['session_term_id'], 'school_id' => $data[0]['sch_id']])
-            ->join('users', 'users.id', 'appointments.user_id')
-            ->select('users.fname', 'users.lname', 'users.mname')->first();
-
-
-        $data[0]['school_head'] =  $appointment ? $appointment->fname . ' ' . $appointment->lname . ' ' . $appointment->mname : '';
-
-        $data[0]['session_name'] = $data[0]['session_term']['session']['session_name'];
-
-        return Inertia::render('Core/Registration/WassceList', ['wassce_data' => $data]);
-
-
-        // $dataChunks = array_chunk($data, 500);
-
-        // foreach ($dataChunks as $chunk) {
-        //     PDF::chunkLoadView('<html-separator/>', 'wassce_list', ['data' => $chunk])
-        //         ->stream('document_part.pdf');
-        // }
-    }
-
-    public function getPreviousRegistrationSessionClass($reg, $previousTwoAndCurrentSessions)
-    {
-        $sessionClasses = [];
-
-        $reg_count = 0;
-
-        foreach ($previousTwoAndCurrentSessions as $session) {
-
-            $userIds = $reg["user_id"];
-            $schoolIds = $reg['school_id'];
-
-            $registrations = Registration::without(['user', 'subjects', 'school', 'next_class', 'session_term', 'class_school'])
-                ->join('session_terms as st', 'st.id', 'registrations.session_term_id')
-                ->join('users as u', 'u.id', 'registrations.user_id')
-                ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
-                ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
-                ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-                ->join('classes as cls', 'cls.id', 'cp.classes_id')
-                ->select('registrations.class_school_id', 'cls.name as class_name', 'cls.division_id', 'u.userid')
-                ->where('registrations.user_id', $userIds)
-                // ->where('registrations.school_id', $schoolIds)
-                ->where('st.session_id', $session->id)
-                ->first();
-            if ($registrations && $registrations->division_id == 5) {
-                $class = $registrations->class_name ?? null;
-                if(substr($registrations->userid, 0, 4) != '2024') {
-                    $reg_count += 1;
-                }
-            } else {
-                $class = '--';
-            }
-            $sessionClasses[$session->session_name] = $class;
-        }
-        $data = ['session_class' => $sessionClasses, 'regCount' => $reg_count];
-        return $data;
-    }
+			->where('s.state_lga_id', $lga)
+			->where('s.school_category',  $school_category)
+			->where('s.school_type_id', $school_type)
+			// ->where('registrations.class_school_id', $class_school_id)
+			// ->where('p.id', $programme_id)
+			->where('registrations.school_id', $school_id)
+			->where('registrations.session_term_id', $session_term_id)
+			->where('c.name', 'SSS 3')
+			->whereRaw("userid NOT LIKE '2024%'")
+			->orderBy('lname', 'asc')->orderBy('c.name', 'asc')->get()->toArray();
 
 
 
+		// dd($data);
 
-    public function admin_student_registration_paginated(Request $request)
-    {
-        $registrations = Registration::with(['subjects', 'session_term'])->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
-            ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
-            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-            ->join('programmes as p', 'p.id', 'cp.programme_id')
-            ->join('classes as c', 'c.id', 'cp.classes_id')
-            ->select(
-                'registrations.*',
-                'p.name as progname',
-                'c.name as class_name',
-                'cd.name as class_desc_name',
+		if (count($data) === 0) {
+			dd('No Registered Student for the selected Session and  Term');
+		}
 
-            );
+		$session = $data[0]['session_term']['session']['session_name'];
+		$data[0]['session_term']['session']['session_name'] = explode('/', $session)[1];
 
+		$previousTwoAndCurrentSessions = Session::where('session_name', '<=', $session)
+			->orderBy('session_name', 'desc')
+			->limit(3)
+			->select('id', 'session_name')
+			->get();
 
-        if ($request->has('filters')) {
+		foreach ($data as &$student) {
+			$student_session_record = $this->getPreviousRegistrationSessionClass($student, $previousTwoAndCurrentSessions);
+			$student['reg_count'] = $student_session_record['regCount'];
+		}
 
-            if (!is_null($request->input('filters.lga'))) {
-                $registrations->whereHas('school', function ($q) use ($request) {
-                    $q->where('state_lga_id', $request->input('filters.lga'));
-                });
-            }
-            if (!is_null($request->input('filters.school_category'))) {
-                $registrations->whereHas('school', function ($q) use ($request) {
-                    $q->where('school_category', $request->input('filters.school_category'));
-                });
-            }
-            if (!is_null($request->input('filters.school_category'))) {
-                $registrations->whereHas('school', function ($q) use ($request) {
-                    $q->where('school_category', $request->input('filters.school_category'));
-                });
-            }
-            if (!is_null($request->input('filters.school_type'))) {
-                $registrations->whereHas('school', function ($q) use ($request) {
-                    $q->where('school_type_id', $request->input('filters.school_type'));
-                });
-            }
-            if (!is_null($request->input('filters.school_id'))) {
-                $registrations->where('registrations.school_id', $request->input('filters.school_id'));
-            }
-            if (!is_null($request->input('filters.session_term_id'))) {
-                $registrations->where('registrations.session_term_id', $request->input('filters.session_term_id'));
-            }
-            if (!is_null($request->input('filters.class_school_id'))) {
-                $registrations->where('registrations.class_school_id', $request->input('filters.class_school_id'));
-            }
+		// return $data;
 
-            if (!is_null($request->input('filters.programme_id'))) {
-                $registrations->where('p.id', $request->input('filters.programme_id'));
-            }
+		return  PDF::chunkLoadView('<html-separator/>', 'certificate.wassce_pdf', ['data' => $data])
+			->stream('document.pdf');
+	}
 
-            // if (!is_null($request->input('filters.search'))) {
-            //     $registrations->where(function($query) use($request){
-            //         $query->where('lname', 'like', '%' . $request->input('filters.search') . '%')
-            //             ->orWhere('fname', 'like', '%' . $request->input('filters.search') . '%')
-            //             ->orWhere('mname', 'like', '%' . $request->input('filters.search') . '%')
-            //             ->orWhere('email', 'like', '%' . $request->input('filters.search') . '%')
-            //             ->orWhere('phone', 'like', '%' . $request->input('filters.search') . '%')
-            //             ->orWhere('userid', 'like', '%' . $request->input('filters.search') . '%');
-            //     });
-            // }
-        }
-        return response()->json($registrations->orderBy('created_at', 'desc')->paginate(40));
-    }
+	public function admin_student_registration_wassce_list(Request $request, $lga, $school_category, $school_type, $school_id, $session_term_id)
+	{
+		$data =  Registration::without(['user', 'subjects', 'school', 'next_class', 'class_school'])->join('users as u', 'u.id', 'registrations.user_id')
+			->join('schools as s', 's.id', 'registrations.school_id')
+			->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+			->join('state_lgas as sl', 'sl.id', 's.state_lga_id')
+			->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+			->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+			->join('programmes as p', 'p.id', 'cp.programme_id')
+			->join('classes as c', 'c.id', 'cp.classes_id')
+			->join('students as stu', 'stu.user_id', 'u.id')
+			->select(
+				's.school_code',
+				's.school_name',
+				's.school_logo',
+				's.id as sch_id',
+				'registrations.user_id',
+				'registrations.school_id',
+				'registrations.session_term_id',
+				'u.id',
+				'u.image',
+				'u.userid',
+				'u.fname',
+				'u.lname',
+				'u.mname',
+				'u.sex',
+				'u.dob',
+				'u.lga_id',
+				'registrations.id as reg_id'
+			)
+			->where('s.state_lga_id', $lga)
+			->where('s.school_category',  $school_category)
+			->where('s.school_type_id', $school_type)
+			// ->where('registrations.class_school_id', $class_school_id)
+			// ->where('p.id', $programme_id)
+			->where('registrations.school_id', $school_id)
+			->where('registrations.session_term_id', $session_term_id)
+			->where('c.name', 'SSS 3')
+			->orderBy('lname', 'asc')->orderBy('c.name', 'asc')->get()->toArray();
 
-    public function updateSubjectForStudent(Request $request)
-    {
+		if (count($data) === 0) {
+			dd('No Registered Student for the selected Session and  Term');
+		}
 
-        $active_ses_term = getActiveSessionTerm();
+		$session = $data[0]['session_term']['session']['session_name'];
 
-        $student = user::where('id', $request->UserId)->get();
-        $subject_name = Subject::where('id', $request->subjId)->pluck('subject_name')->first();
+		$previousTwoAndCurrentSessions = Session::where('session_name', '<=', $session)
+			->orderBy('session_name', 'desc')
+			->limit(3)
+			->select('id', 'session_name')
+			->get();
 
-
-        if (count($request->deletedRecord) > 0) {
-            foreach ($request->deletedRecord as $key => $deleted_record) {
-                CourseRegistration::where('id', $deleted_record['id'])->delete();
-            }
-        }
-
-        $messg = auth()->user()->fname . " " . auth()->user()->mname . " " . auth()->user()->lname .
-            " deleted Registered Subject  " . $subject_name . " for " . $student[0]['fname'] . ' ' . $student[0]['mname'] . ' ' . $student[0]['lname']
-            . " in " . $request->className;
+		foreach ($data as &$student) {
+			$student_session_record = $this->getPreviousRegistrationSessionClass($student, $previousTwoAndCurrentSessions);
+			$student['prev_class_session'] = $student_session_record['session_class'];
+			$student['reg_count'] = $student_session_record['regCount'];
+		}
 
 
-        activity()->log($messg);
-
-        if ($messg) {
-            return response('Action successful', 200);
-        }
-        return response('Something went wrong, please try again later', 500);
-    }
+		$appointment = Appointment::where(['session_term_id' => $data[0]['session_term_id'], 'school_id' => $data[0]['sch_id']])
+			->join('users', 'users.id', 'appointments.user_id')
+			->select('users.fname', 'users.lname', 'users.mname')->first();
 
 
-    public function reg_analytics(Request $request)
-    {
-        $analytics = Registration::join('users', 'registrations.user_id', '=', 'users.id')
-            ->join('students', 'users.id', '=', 'students.user_id')
-            ->join('class_schools', 'class_schools.id', '=', 'registrations.class_school_id')
-            ->join('class_descriptions', 'class_descriptions.id', '=', 'class_schools.class_description_id')
-            ->join('class_programmes', 'class_programmes.id', '=', 'class_descriptions.class_programme_id')
-            ->join('programmes', 'programmes.id', '=', 'class_programmes.programme_id')
-            ->join('schools', 'students.school_id', '=', 'schools.id')
-            ->select(DB::raw("COUNT(students.user_id) AS total,
+		$data[0]['school_head'] =  $appointment ? $appointment->fname . ' ' . $appointment->lname . ' ' . $appointment->mname : '';
+
+		$data[0]['session_name'] = $data[0]['session_term']['session']['session_name'];
+
+		return Inertia::render('Core/Registration/WassceList', ['wassce_data' => $data]);
+
+
+		// $dataChunks = array_chunk($data, 500);
+
+		// foreach ($dataChunks as $chunk) {
+		//     PDF::chunkLoadView('<html-separator/>', 'wassce_list', ['data' => $chunk])
+		//         ->stream('document_part.pdf');
+		// }
+	}
+
+	public function getPreviousRegistrationSessionClass($reg, $previousTwoAndCurrentSessions)
+	{
+		$sessionClasses = [];
+
+		$reg_count = 0;
+
+		foreach ($previousTwoAndCurrentSessions as $session) {
+
+			$userIds = $reg["user_id"];
+			$schoolIds = $reg['school_id'];
+
+			$registrations = Registration::without(['user', 'subjects', 'school', 'next_class', 'session_term', 'class_school'])
+				->join('session_terms as st', 'st.id', 'registrations.session_term_id')
+				->join('users as u', 'u.id', 'registrations.user_id')
+				->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+				->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+				->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+				->join('classes as cls', 'cls.id', 'cp.classes_id')
+				->select('registrations.class_school_id', 'cls.name as class_name', 'cls.division_id', 'u.userid')
+				->where('registrations.user_id', $userIds)
+				// ->where('registrations.school_id', $schoolIds)
+				->where('st.session_id', $session->id)
+				->first();
+			if ($registrations && $registrations->division_id == 5) {
+				$class = $registrations->class_name ?? null;
+				if (substr($registrations->userid, 0, 4) != '2024') {
+					$reg_count += 1;
+				}
+			} else {
+				$class = '--';
+			}
+			$sessionClasses[$session->session_name] = $class;
+		}
+		$data = ['session_class' => $sessionClasses, 'regCount' => $reg_count];
+		return $data;
+	}
+
+
+
+
+	public function admin_student_registration_paginated(Request $request)
+	{
+		$registrations = Registration::with(['subjects', 'session_term'])->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+			->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+			->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+			->join('programmes as p', 'p.id', 'cp.programme_id')
+			->join('classes as c', 'c.id', 'cp.classes_id')
+			->select(
+				'registrations.*',
+				'p.name as progname',
+				'c.name as class_name',
+				'cd.name as class_desc_name',
+
+			);
+
+
+		if ($request->has('filters')) {
+
+			if (!is_null($request->input('filters.lga'))) {
+				$registrations->whereHas('school', function ($q) use ($request) {
+					$q->where('state_lga_id', $request->input('filters.lga'));
+				});
+			}
+			if (!is_null($request->input('filters.school_category'))) {
+				$registrations->whereHas('school', function ($q) use ($request) {
+					$q->where('school_category', $request->input('filters.school_category'));
+				});
+			}
+			if (!is_null($request->input('filters.school_category'))) {
+				$registrations->whereHas('school', function ($q) use ($request) {
+					$q->where('school_category', $request->input('filters.school_category'));
+				});
+			}
+			if (!is_null($request->input('filters.school_type'))) {
+				$registrations->whereHas('school', function ($q) use ($request) {
+					$q->where('school_type_id', $request->input('filters.school_type'));
+				});
+			}
+			if (!is_null($request->input('filters.school_id'))) {
+				$registrations->where('registrations.school_id', $request->input('filters.school_id'));
+			}
+			if (!is_null($request->input('filters.session_term_id'))) {
+				$registrations->where('registrations.session_term_id', $request->input('filters.session_term_id'));
+			}
+			if (!is_null($request->input('filters.class_school_id'))) {
+				$registrations->where('registrations.class_school_id', $request->input('filters.class_school_id'));
+			}
+
+			if (!is_null($request->input('filters.programme_id'))) {
+				$registrations->where('p.id', $request->input('filters.programme_id'));
+			}
+
+			// if (!is_null($request->input('filters.search'))) {
+			//     $registrations->where(function($query) use($request){
+			//         $query->where('lname', 'like', '%' . $request->input('filters.search') . '%')
+			//             ->orWhere('fname', 'like', '%' . $request->input('filters.search') . '%')
+			//             ->orWhere('mname', 'like', '%' . $request->input('filters.search') . '%')
+			//             ->orWhere('email', 'like', '%' . $request->input('filters.search') . '%')
+			//             ->orWhere('phone', 'like', '%' . $request->input('filters.search') . '%')
+			//             ->orWhere('userid', 'like', '%' . $request->input('filters.search') . '%');
+			//     });
+			// }
+		}
+		return response()->json($registrations->orderBy('created_at', 'desc')->paginate(40));
+	}
+
+	public function updateSubjectForStudent(Request $request)
+	{
+
+		$active_ses_term = getActiveSessionTerm();
+
+		$student = user::where('id', $request->UserId)->get();
+		$subject_name = Subject::where('id', $request->subjId)->pluck('subject_name')->first();
+
+
+		if (count($request->deletedRecord) > 0) {
+			foreach ($request->deletedRecord as $key => $deleted_record) {
+				CourseRegistration::where('id', $deleted_record['id'])->delete();
+			}
+		}
+
+		$messg = auth()->user()->fname . " " . auth()->user()->mname . " " . auth()->user()->lname .
+			" deleted Registered Subject  " . $subject_name . " for " . $student[0]['fname'] . ' ' . $student[0]['mname'] . ' ' . $student[0]['lname']
+			. " in " . $request->className;
+
+
+		activity()->log($messg);
+
+		if ($messg) {
+			return response('Action successful', 200);
+		}
+		return response('Something went wrong, please try again later', 500);
+	}
+
+
+	public function reg_analytics(Request $request)
+	{
+		$analytics = Registration::join('users', 'registrations.user_id', '=', 'users.id')
+			->join('students', 'users.id', '=', 'students.user_id')
+			->join('class_schools', 'class_schools.id', '=', 'registrations.class_school_id')
+			->join('class_descriptions', 'class_descriptions.id', '=', 'class_schools.class_description_id')
+			->join('class_programmes', 'class_programmes.id', '=', 'class_descriptions.class_programme_id')
+			->join('programmes', 'programmes.id', '=', 'class_programmes.programme_id')
+			->join('schools', 'students.school_id', '=', 'schools.id')
+			->select(DB::raw("COUNT(students.user_id) AS total,
                             SUM(users.sex = 'male') AS total_male,
                             SUM(users.sex = 'female') AS total_female,
                             SUM(schools.school_type_id = 1) AS total_primary,
@@ -450,279 +450,279 @@ class RegistrationController extends Controller
                             SUM(schools.school_type_id = 4 AND users.sex = 'female') AS total_combine_female"));
 
 
-        if ($request->has('filters')) {
-            if (!is_null($request->input('filters.lga'))) {
-                $analytics->where('schools.state_lga_id', $request->input('filters.lga'));
-            }
-            if (!is_null($request->input('filters.session_term_id'))) {
-                $analytics->where('registrations.session_term_id', $request->input('filters.session_term_id'));
-            }
+		if ($request->has('filters')) {
+			if (!is_null($request->input('filters.lga'))) {
+				$analytics->where('schools.state_lga_id', $request->input('filters.lga'));
+			}
+			if (!is_null($request->input('filters.session_term_id'))) {
+				$analytics->where('registrations.session_term_id', $request->input('filters.session_term_id'));
+			}
 
-            if (!is_null($request->input('filters.school_type')) && $request->user()->ministry_staff->ministry_staff_category = 'all') {
-                $analytics->where('schools.school_type_id', $request->input('filters.school_type'));
-            }
+			if (!is_null($request->input('filters.school_type')) && $request->user()->ministry_staff->ministry_staff_category = 'all') {
+				$analytics->where('schools.school_type_id', $request->input('filters.school_type'));
+			}
 
-            if (!is_null($request->input('filters.programme_id'))) {
-                $analytics->where('programmes.id', $request->input('filters.programme_id'));
-            }
+			if (!is_null($request->input('filters.programme_id'))) {
+				$analytics->where('programmes.id', $request->input('filters.programme_id'));
+			}
 
-            if (!is_null($request->input('filters.school_category'))) {
-                $analytics->where('schools.school_category', $request->input('filters.school_category'));
-            }
+			if (!is_null($request->input('filters.school_category'))) {
+				$analytics->where('schools.school_category', $request->input('filters.school_category'));
+			}
 
-            if (!is_null($request->input('filters.school_id'))) {
-                $analytics->where('schools.id', $request->input('filters.school_id'));
-            }
-        }
-        return response()->json(['status' => true, 'data' => $analytics->first()]);
-    }
+			if (!is_null($request->input('filters.school_id'))) {
+				$analytics->where('schools.id', $request->input('filters.school_id'));
+			}
+		}
+		return response()->json(['status' => true, 'data' => $analytics->first()]);
+	}
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create(Request $request)
-    {
-        $request->validate([
-            'userid' => 'required',
-            'lname' => 'required',
-            'fname' => 'required',
-            'mname' => 'required',
-            'email' => 'required',
-            'sex' => 'required',
-            'staff_type' => 'required',
-            'zonal_lga_id' => 'required',
-            'school_id' => 'required',
-            'image' => 'required',
-        ]);
-        // $zonal_id = ($request->zonal_lga_id !== "undefined") ? $request->zonal_lga_id : 0;
+	/**
+	 * Show the form for creating a new resource.
+	 *
+	 * @return \Illuminate\Http\Response
+	 */
+	public function create(Request $request)
+	{
+		$request->validate([
+			'userid' => 'required',
+			'lname' => 'required',
+			'fname' => 'required',
+			'mname' => 'required',
+			'email' => 'required',
+			'sex' => 'required',
+			'staff_type' => 'required',
+			'zonal_lga_id' => 'required',
+			'school_id' => 'required',
+			'image' => 'required',
+		]);
+		// $zonal_id = ($request->zonal_lga_id !== "undefined") ? $request->zonal_lga_id : 0;
 
-        $check_img = explode(':', $request->image);
-        if ($check_img[0] == 'http' || $check_img[0] == 'https') {
-            $image = $request->image;
-        } else {
-            //  get the uploaded file from the base64 encoded format and store in variable
-            if (strpos($request->image, ',') !== false) {
-                $data = explode(',', $request->image)[1];
-            }
+		$check_img = explode(':', $request->image);
+		if ($check_img[0] == 'http' || $check_img[0] == 'https') {
+			$image = $request->image;
+		} else {
+			//  get the uploaded file from the base64 encoded format and store in variable
+			if (strpos($request->image, ',') !== false) {
+				$data = explode(',', $request->image)[1];
+			}
 
-            $data = base64_decode($data);                                                   //   decode base64 encoded file and store in variable
-            $path = storage_path('app/public/Users/images/ministryStaff');         //   define the file storage path to store the file
-            $filename = time() . '.png';                                                      //   define a default file name
+			$data = base64_decode($data);                                                   //   decode base64 encoded file and store in variable
+			$path = storage_path('app/public/Users/images/ministryStaff');         //   define the file storage path to store the file
+			$filename = time() . '.png';                                                      //   define a default file name
 
-            //  check if file storage path already exists. If No, create a new one
-            if (!File::isDirectory($path)) {
-                File::makeDirectory($path, 0777, true, true);
-            }
+			//  check if file storage path already exists. If No, create a new one
+			if (!File::isDirectory($path)) {
+				File::makeDirectory($path, 0777, true, true);
+			}
 
-            //  save file in file storage path
-            file_put_contents($path . $filename, $data);
-            $image = asset('storage/images/ministryStaff' . $filename);
-        }
+			//  save file in file storage path
+			file_put_contents($path . $filename, $data);
+			$image = asset('storage/images/ministryStaff' . $filename);
+		}
 
-        DB::transaction(function () use ($request, $image) {
-            $user = User::create([
-                'fname' => $request->fname,
-                'userid' => $request->userid,
-                'lname' => $request->lname,
-                'mname' => $request->mname,
-                'sex' => $request->sex,
-                'email' => $request->email,
-                'image' => $image,
-                'password' => Hash::make($request->lname),
-                'user_type_id' => 1,
-            ]);
-            if ($request->zonal_lga_id !== "undefined") {
-                $min_staff = MinistryStaff::create([
-                    'user_id' => $user->id,
-                    'staff_type' => $request->staff_type,
-                    'zonal_lga_id' => $request->zonal_lga_id,
-                    'school_id' => $request->school_id,
-                ]);
-            } else {
-                $min_staff = MinistryStaff::create([
-                    'user_id' => $user->id,
-                    'staff_type' => $request->staff_type,
-                    'school_id' => $request->school_id,
-                ]);
-            }
-        });
-        return response()->json(['message' => "Ministry staff created Successfully"], 200);
-    }
-
-
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\MinistryStaff  $ministryStaff
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Request $request)
-    {
-        $mins_staff = MinistryStaff::with(['user', function ($query) {
-            $query->select('id', 'userid', 'lname', 'fname', 'mname', 'email', 'phone');
-        }]);
-
-        // check if filters are being selected
-        if ($request->has('filters')) {
-            if (!is_null($request->input('filters.staff_type'))) {
-                $mins_staff->where('staff_type', $request->input('filters.staff_type'));
-            }
-            if (!is_null($request->input('filters.school_id'))) {
-                $mins_staff->where('school_id', $request->input('filters.school_id'));
-            }
-
-            if (!is_null($request->input('filters.search'))) {
-                $mins_staff->where(function ($query) use ($request) {
-                    $query->orwhere('user.lname', 'like', '%' . $request->input('filters.search') . '%')
-                        ->orWhere('user.fname', 'like', '%' . $request->input('filters.search') . '%')
-                        ->orWhere('user.mname', 'like', '%' . $request->input('filters.search') . '%')
-                        ->orWhere('user.email', 'like', '%' . $request->input('filters.search') . '%')
-                        ->orWhere('user.phone', 'like', '%' . $request->input('filters.search') . '%')
-                        ->orWhere('user.user_id', 'like', '%' . $request->input('filters.search') . '%');
-                });
-            }
-        }
-
-        return response()->json(['status' => true, 'data' => $mins_staff->paginate(40)]);
-    }
+		DB::transaction(function () use ($request, $image) {
+			$user = User::create([
+				'fname' => $request->fname,
+				'userid' => $request->userid,
+				'lname' => $request->lname,
+				'mname' => $request->mname,
+				'sex' => $request->sex,
+				'email' => $request->email,
+				'image' => $image,
+				'password' => Hash::make($request->lname),
+				'user_type_id' => 1,
+			]);
+			if ($request->zonal_lga_id !== "undefined") {
+				$min_staff = MinistryStaff::create([
+					'user_id' => $user->id,
+					'staff_type' => $request->staff_type,
+					'zonal_lga_id' => $request->zonal_lga_id,
+					'school_id' => $request->school_id,
+				]);
+			} else {
+				$min_staff = MinistryStaff::create([
+					'user_id' => $user->id,
+					'staff_type' => $request->staff_type,
+					'school_id' => $request->school_id,
+				]);
+			}
+		});
+		return response()->json(['message' => "Ministry staff created Successfully"], 200);
+	}
 
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\MinistryStaff  $ministryStaff
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Request $request)
-    {
-        DB::transaction(function () use ($request) {
-            $user = User::where('id', $request->user_id)->update([
-                'userid' => $request->staff_id,
-                'fname' => $request->fname,
-                'lname' => $request->lname,
-                'mname' => $request->mname,
-                'email' => $request->email,
-                'sex' => $request->sex,
-            ]);
-            $min_staff = MinistryStaff::where('user_id', $request->user_id)->update([
-                'user_id' => $request->user_id,
-                'staff_type' => $request->staff_type,
-                'school_id' => $request->school_id
-            ]);
-        });
-        return response()->json(['message' => "Ministry Staff updated Successfully"], 200);
-    }
+
+	/**
+	 * Display the specified resource.
+	 *
+	 * @param  \App\Models\MinistryStaff  $ministryStaff
+	 * @return \Illuminate\Http\Response
+	 */
+	public function show(Request $request)
+	{
+		$mins_staff = MinistryStaff::with(['user', function ($query) {
+			$query->select('id', 'userid', 'lname', 'fname', 'mname', 'email', 'phone');
+		}]);
+
+		// check if filters are being selected
+		if ($request->has('filters')) {
+			if (!is_null($request->input('filters.staff_type'))) {
+				$mins_staff->where('staff_type', $request->input('filters.staff_type'));
+			}
+			if (!is_null($request->input('filters.school_id'))) {
+				$mins_staff->where('school_id', $request->input('filters.school_id'));
+			}
+
+			if (!is_null($request->input('filters.search'))) {
+				$mins_staff->where(function ($query) use ($request) {
+					$query->orwhere('user.lname', 'like', '%' . $request->input('filters.search') . '%')
+						->orWhere('user.fname', 'like', '%' . $request->input('filters.search') . '%')
+						->orWhere('user.mname', 'like', '%' . $request->input('filters.search') . '%')
+						->orWhere('user.email', 'like', '%' . $request->input('filters.search') . '%')
+						->orWhere('user.phone', 'like', '%' . $request->input('filters.search') . '%')
+						->orWhere('user.user_id', 'like', '%' . $request->input('filters.search') . '%');
+				});
+			}
+		}
+
+		return response()->json(['status' => true, 'data' => $mins_staff->paginate(40)]);
+	}
 
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\MinistryStaff  $ministryStaff
-     * @return \Illuminate\Http\Response
-     */
-    public function search_student(Request $request)
-    {
-        // dd($request->all());
-        $registeredStudent = Registration::without(['user', 'subjects', 'school'])
-            ->where(['session_term_id' => $request->sessTermID, 'school_id' => $request->school_id])
-            ->pluck('user_id');
-
-        $search = $request->filters;
-
-        $result =  Student::join('users as u', 'u.id', 'students.user_id')
-            ->where('students.school_id', $request->school_id)
-            ->whereNotIn('students.user_id', $registeredStudent)
-            ->where(function ($query) use ($search) {
-                $query->orWhere('u.fname', 'LIKE', '%' . $search . '%');
-                $query->orWhere('u.lname', 'LIKE', '%' . $search . '%');
-                $query->orWhere('u.mname', 'LIKE', '%' . $search . '%');
-                $query->orWhere('u.userid', 'LIKE', '%' . $search . '%');
-            })->limit(5)->get();
-
-        return $result;
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\MinistryStaff  $ministryStaff
-     * @return \Illuminate\Http\Response
-     */
-    public function register_student(Request $request)
-    {
-        DB::transaction(function () use ($request) {
-            foreach ($request->data as $key => $value) {
-
-                Registration::updateOrCreate(
-                    ['user_id' => $value['user_id'], 'session_term_id' => $request->session_term_id],
-                    [
-                        'school_id' => $request->school_id,
-                        'class_school_id' => $request->classSchId,
-                    ]
-                );
-            }
-        });
-        return true;
-    }
+	/**
+	 * Show the form for editing the specified resource.
+	 *
+	 * @param  \App\Models\MinistryStaff  $ministryStaff
+	 * @return \Illuminate\Http\Response
+	 */
+	public function edit(Request $request)
+	{
+		DB::transaction(function () use ($request) {
+			$user = User::where('id', $request->user_id)->update([
+				'userid' => $request->staff_id,
+				'fname' => $request->fname,
+				'lname' => $request->lname,
+				'mname' => $request->mname,
+				'email' => $request->email,
+				'sex' => $request->sex,
+			]);
+			$min_staff = MinistryStaff::where('user_id', $request->user_id)->update([
+				'user_id' => $request->user_id,
+				'staff_type' => $request->staff_type,
+				'school_id' => $request->school_id
+			]);
+		});
+		return response()->json(['message' => "Ministry Staff updated Successfully"], 200);
+	}
 
 
-    public function change_student_class(Request $request)
-    {
-        $active_session_term = $request->sessTerm ? $request->sessTerm : getActiveSessionTerm()->id;
+	/**
+	 * Update the specified resource in storage.
+	 *
+	 * @param  \Illuminate\Http\Request  $request
+	 * @param  \App\Models\MinistryStaff  $ministryStaff
+	 * @return \Illuminate\Http\Response
+	 */
+	public function search_student(Request $request)
+	{
+		// dd($request->all());
+		$registeredStudent = Registration::without(['user', 'subjects', 'school'])
+			->where(['session_term_id' => $request->sessTermID, 'school_id' => $request->school_id])
+			->pluck('user_id');
 
-        // dd($request->school_id);
-        $reg = Registration::updateOrCreate(
-            [
-                'user_id' => $request->data,
-                'session_term_id' => $active_session_term,
-                'school_id' => $request->school_id
-            ],
-            [
-                'class_school_id' => $request->classSchId,
-                'promotion_recommendation' => NULL
-            ]
-        );
+		$search = $request->filters;
+
+		$result =  Student::join('users as u', 'u.id', 'students.user_id')
+			->where('students.school_id', $request->school_id)
+			->whereNotIn('students.user_id', $registeredStudent)
+			->where(function ($query) use ($search) {
+				$query->orWhere('u.fname', 'LIKE', '%' . $search . '%');
+				$query->orWhere('u.lname', 'LIKE', '%' . $search . '%');
+				$query->orWhere('u.mname', 'LIKE', '%' . $search . '%');
+				$query->orWhere('u.userid', 'LIKE', '%' . $search . '%');
+			})->limit(5)->get();
+
+		return $result;
+	}
+
+	/**
+	 * Remove the specified resource from storage.
+	 *
+	 * @param  \App\Models\MinistryStaff  $ministryStaff
+	 * @return \Illuminate\Http\Response
+	 */
+	public function register_student(Request $request)
+	{
+		DB::transaction(function () use ($request) {
+			foreach ($request->data as $key => $value) {
+
+				Registration::updateOrCreate(
+					['user_id' => $value['user_id'], 'session_term_id' => $request->session_term_id],
+					[
+						'school_id' => $request->school_id,
+						'class_school_id' => $request->classSchId,
+					]
+				);
+			}
+		});
+		return true;
+	}
 
 
-        return true;
-    }
+	public function change_student_class(Request $request)
+	{
+		$active_session_term = $request->sessTerm ? $request->sessTerm : getActiveSessionTerm()->id;
 
-    public function getAnalytics(Request $request)
-    {
-
-        // $programme, $classes, $session;
-        $data = [];
-
-        $where = "";
-
-        $session_term_id = getActiveSessionTerm()->id;
-        if ($request->has('filters')) {
-            if (!is_null($request->input('filters.programme_id'))) {
-                $where .= " AND cp.programme_id = " . $request->filters['programme_id'];
-            }
-
-            if (!is_null($request->input('filters.class_school_id'))) {
-                $where .= " AND cs.id = " . $request->filters['class_school_id'];
-            }
-
-            if (!is_null($request->input('filters.session_term_id'))) {
-                $session_term_id = $request->input('filters.session_term_id');
-            }
-        }
-
-        if ($request->user()->teacher && $request->user()->teacher->school_id > 0) {
-            $school_id = $request->user()->teacher->school_id;
-        }
-
-        $classes = ClassSchool::where('school_id', $school_id)->count();
+		// dd($request->school_id);
+		$reg = Registration::updateOrCreate(
+			[
+				'user_id' => $request->data,
+				'session_term_id' => $active_session_term,
+				'school_id' => $request->school_id
+			],
+			[
+				'class_school_id' => $request->classSchId,
+				'promotion_recommendation' => NULL
+			]
+		);
 
 
-        $students = DB::select(
-            "SELECT COUNT(*) as allStudent,
+		return true;
+	}
+
+	public function getAnalytics(Request $request)
+	{
+
+		// $programme, $classes, $session;
+		$data = [];
+
+		$where = "";
+
+		$session_term_id = getActiveSessionTerm()->id;
+		if ($request->has('filters')) {
+			if (!is_null($request->input('filters.programme_id'))) {
+				$where .= " AND cp.programme_id = " . $request->filters['programme_id'];
+			}
+
+			if (!is_null($request->input('filters.class_school_id'))) {
+				$where .= " AND cs.id = " . $request->filters['class_school_id'];
+			}
+
+			if (!is_null($request->input('filters.session_term_id'))) {
+				$session_term_id = $request->input('filters.session_term_id');
+			}
+		}
+
+		if ($request->user()->teacher && $request->user()->teacher->school_id > 0) {
+			$school_id = $request->user()->teacher->school_id;
+		}
+
+		$classes = ClassSchool::where('school_id', $school_id)->count();
+
+
+		$students = DB::select(
+			"SELECT COUNT(*) as allStudent,
                     COUNT(IF(users.sex='male', 1, NULL)) as male,
                     COUNT(IF(users.sex='female', 1, NULL)) as female
                     FROM registrations r JOIN users ON r.user_id = users.id
