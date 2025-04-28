@@ -1581,6 +1581,36 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::get('/get-school-classes/{programme_id}/{school_id?}', [ProgrammeController::class, 'getSchoolClasses'])->name('get_school_classes');
         Route::get('/get-school-class/{programme_id}/{class_id}', [ProgrammeController::class, 'getSchoolClass'])->name('get_school_class');
 
+<<<<<<< HEAD
+		Route::get('/get-higher-classes', [ProgrammeController::class, 'getHigherClass'])->name('get_high_class');
+		Route::get('/school-classes/{programme_id}', [ProgrammeController::class, 'getSchoolClasses'])->name('school_classes');
+		Route::get('/all-school-classes/{school_id}', [ProgrammeController::class, 'getAllSchoolClasses'])->name('all_school_classes');
+		Route::get('/programme-subject/{programme_id}', [ProgrammeSubjectController::class, 'getProgrammeSubject'])->name('getProgrammeSubject');
+		Route::get('/school-programme-subject/{programme_id}', [ProgrammeSubjectController::class, 'getSchoolProgrammeSubject'])->name('getSchoolProgrammeSubject');
+		Route::get('/session-term', [SessionTermController::class, 'get_session_term'])->name('get_session_term')->withoutMiddleware(['ensure_school_allocation_is_set']);
+		Route::get('/get-active-session-term', [SessionTermController::class, 'get_active_session_term'])->name('get_active_session_terms')->withoutMiddleware(['ensure_school_allocation_is_set']);
+		
+		Route::get('/term', [SessionTermController::class, 'get_all_term'])->name('get_term');
+		Route::get('/sessions', [SessionTermController::class, 'get_sessions'])->name('sessions');
+		Route::get('/all-sessions', [SessionTermController::class, 'get_all_sessions'])->name('all_sessions');
+		Route::get('/prev_session/{cur_ses_id}', [SessionTermController::class, 'prev_session'])->name('prev_session');
+		Route::get('/active-session-term', [SessionTermController::class, 'getActiveSessionTerm'])->name('get_active_term')->withoutMiddleware(['ensure_school_allocation_is_set']);
+		Route::get('/divisions', [ResultSettingsController::class, 'get_all_divisions'])->name('divisions');
+		Route::get('/get-analytics/{school_type_id?}', [SchoolController::class, 'get_analytics'])->name('get_analytics');
+		Route::get('/get-teacher-analytics/{school_type_id?}', [SchoolController::class, 'get_teacher_analytics'])->name('get_teacher_analytics');
+		Route::get('/get_school_type', [SchoolController::class, 'get_school_type'])->name('get_school_type');
+		Route::get('/searchUser', [UserController::class, 'searchUser'])->name('search_user');
+		Route::get('/classes/{programme_id}', [ProgrammeController::class, 'get_classes_only'])->name('classes');
+		Route::get('/division/{division_id}', [ClassesController::class, 'get_classes_division_id'])->name('division');
+		Route::get('/school_classes/{school_id}', [ClassesController::class, 'getSchoolClasses'])->name('school_classes_new');
+		Route::get('/school_class_arm/{class_school_id}', [ClassesController::class, 'getSchoolClassArm'])->name('school_class_arms');
+		Route::get('/get-student-class-analytics/{school_id}', [StudentsController::class, 'get_student_class_analytics'])->name('get_stdent_class_analytics');
+		Route::get('/get_all_subjects', [BestTeachersController::class, 'get_all_subjects'])->name('get_all_subjects');
+		Route::get('/get_all_classes', [BestTeachersController::class, 'get_all_classes'])->name('get_all_classes');
+		Route::get('/trade_subjects/{class_id}', [SubjectController::class, 'get_class_trade_subjects'])->name('trade_subjects');
+		Route::get('/subjects/{division_id}', [SubjectController::class, 'get_division_subjects'])->name('subjects.division');
+	});
+=======
         Route::get('/get-higher-classes', [ProgrammeController::class, 'getHigherClass'])->name('get_high_class');
         Route::get('/school-classes/{programme_id}', [ProgrammeController::class, 'getSchoolClasses'])->name('school_classes');
         Route::get('/all-school-classes/{school_id}', [ProgrammeController::class, 'getAllSchoolClasses'])->name('all_school_classes');
@@ -1607,6 +1637,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
         Route::get('/trade_subjects/{class_id}', [SubjectController::class, 'get_class_trade_subjects'])->name('trade_subjects');
         Route::get('/subjects/{division_id}', [SubjectController::class, 'get_division_subjects'])->name('subjects.division');
     });
+>>>>>>> 59f3dc6ea103f0aa13b7eb4f7f42bf805e8efe80
 
 
     Route::prefix('core')->name('core.')->group(function () {
@@ -1731,6 +1762,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                     Route::post('get_lin_student', [StudentsController::class, 'get_lin_student'])->name('get_lin_student');
                     Route::post('/get_sch_class_to_add_student', [StudentsController::class, 'get_sch_class_to_add_student'])->name('get_sch_class_to_add_student');
                     Route::post('/add_class', [StudentsController::class, 'add_class'])->name('add_class');
+					Route::post('/migrate_students', [StudentsController::class, 'migrate_students'])->name('migrate_students');
                 });
 
                 Route::post('/update-student', [StudentsController::class, 'edit'])->withoutMiddleware('restrict_private_school_admin')->name('update_student')->middleware('ensure_user_has_permission:core.users.students.edit');

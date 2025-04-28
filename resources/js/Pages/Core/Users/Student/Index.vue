@@ -221,6 +221,12 @@
                           <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                           <span>Generate Learners ID </span>
                         </button>
+
+                        <!-- <button type="button" tabindex="0" class="dropdown-item"
+                          @click="$bvModal.show('migrate-student')">
+                          <i class="pe-7s-trash icon-gradient bg-grow-early mr-2"></i>
+                          <span>Migrate Student(s) </span>
+                        </button> -->
                         <!-- <button
                           type="button"
                           tabindex="0"
@@ -543,10 +549,16 @@
           getAnalytics(filters);
         " />
     </b-modal>
+    <b-modal id="migrate-student" size="lg" hide-footer title="Migrate Students to New Term">
+      <StudentMigration :my_modal="this.$bvModal" @student_migrated="
+        getPaginatedStudents(filters, currentpg);
+      getAnalytics(filters);
+      " />
+    </b-modal>
     <!-- END create Application modal -->
     <!-- create Application modal -->
-    <!-- v-if="1== 0" -->    
-     
+    <!-- v-if="1== 0" -->
+
     <b-modal id="edit-student" size="lg" hide-footer title="Edit Student">
       <EditStudent :my_modal="this.$bvModal" :data="edit_student" @updated="
           getPaginatedStudents(filters, currentpg);
@@ -647,6 +659,7 @@ import {
   faQrcode,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+import StudentMigration from "./Partials/StudentMigration.vue";
 library.add(
   faTrashAlt,
   faCheck,
@@ -669,6 +682,7 @@ export default {
     ChangeImage,
     Change,
     AddStudentToClass,
+    StudentMigration,
   },
   data() {
     return {
