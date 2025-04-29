@@ -208,6 +208,8 @@ Route::match(['get', 'post'], '/learners_enrollment/learner_placement/admin/proc
 	Route::get('/neco-list/{school_id}/{session_term_id}', [NecoController::class, 'necoList'])
     ->name('student_registration_neco_list');
 	Route::get('/neco-list-certificate/{school_id}/{session_term_id}', [NecoController::class, 'neco_list_cert']);
+	Route::get('/neco-students', [NecoController::class, 'getRegisteredNecoStudents'])->name('learners_enrollment.neco.client.neco_students');
+
 
 Route::prefix('flagship')->name('flagship.')->group(function () {
     Route::get('/', [FlagShipController::class, 'flagship'])->name('flagship');
@@ -1588,7 +1590,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::get('/school-programme-subject/{programme_id}', [ProgrammeSubjectController::class, 'getSchoolProgrammeSubject'])->name('getSchoolProgrammeSubject');
 		Route::get('/session-term', [SessionTermController::class, 'get_session_term'])->name('get_session_term')->withoutMiddleware(['ensure_school_allocation_is_set']);
 		Route::get('/get-active-session-term', [SessionTermController::class, 'get_active_session_term'])->name('get_active_session_terms')->withoutMiddleware(['ensure_school_allocation_is_set']);
-		
+
 		Route::get('/term', [SessionTermController::class, 'get_all_term'])->name('get_term');
 		Route::get('/sessions', [SessionTermController::class, 'get_sessions'])->name('sessions');
 		Route::get('/all-sessions', [SessionTermController::class, 'get_all_sessions'])->name('all_sessions');
@@ -3023,7 +3025,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::get('/', [NecoController::class, 'index'])->name('index');
 				Route::get('/all-sss3-students', [NecoController::class, 'getAllSS3Students'])->name('all_sss3_students');
 				Route::post('/save-studennts', [NecoController::class, 'saveStudents'])->name('save-students');
-				Route::get('/neco-students', [NecoController::class, 'getRegisteredNecoStudents'])->name('neco_students');
+				// Route::get('/neco-students', [NecoController::class, 'getRegisteredNecoStudents'])->name('neco_students');
 				Route::post('/delete-student/{id}', [NecoController::class, 'deleteStudent'])->name('delete_student');
 
 			});
