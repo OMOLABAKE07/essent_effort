@@ -76,7 +76,7 @@ public function getRegisteredNecoStudents(Request $request)
 					->without(['next_class', 'subjects', 'school'])
 					->with([
 						'user' => function ($query) {
-							$query->select('id', 'lname', 'mname', 'sex', 'dob', 'image', 'userid')
+							$query->select('id', 'lname', 'mname', 'sex', 'dob', 'image', 'userid', 'fname')
 								->without(['ogun_teaches', 'teach_qualification', 'centre','user_type','lga','teacher']);
 						},
 						'class_school' => function ($query) {
