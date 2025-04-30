@@ -12,29 +12,28 @@
 		</div>
 		<div v-else-if="necoStudents.length" class="row">
 		  <div class="col-md-12">
-			<!-- Header content for the first page -->
 			<div class="header-content">
 			  <div class="text-center">
 				<img
 				  src="/assets/web_assets/img/OgunLogo1.jpg"
 				  alt="Ogun State Logo"
-				  style="height: 100px; width: 100px"
+				  style="height: 100px; width: 100px" class="state-logo"
 				/>
 			  </div>
-			  <h3 class="text-center">
+			  <h3 class="text-center ministry-text">
 				MINISTRY OF EDUCATION, SCIENCE & TECHNOLOGY
 			  </h3>
-			  <p class="text-center">
+			  <p class="text-center department-text">
 				DEPARTMENT OF SECONDARY AND HIGHER EDUCATION
 			  </p>
 			  <br />
-			  <p class="text-left">
+			  <p class="text-left school-name">
 				SCHOOL NAME: <strong>{{ school_name }}</strong>
 			  </p>
-			  <p class="text-left">
+			  <p class="text-left school-code">
 				SCHOOL CODE: <strong>{{ school_code }}</strong>
 			  </p>
-			  <p class="text-left">
+			  <p class="text-left principal-name">
 				NAME OF PRINCIPAL: <strong>{{ school_head }}</strong>
 			  </p>
 			  <br />
@@ -42,11 +41,11 @@
 		  </div>
 
 		  <div class="col-md-12">
-			<h4 class="text-center">
+			<h4 class="text-center table-title">
 			  {{ session }} NECO-SSCE INTERNAL CANDIDATES
 			</h4>
 
-			<table class="table table-striped table-bordered">
+			<table class="table table-striped table-bordered table-responsive-sm">
 			  <thead class="thead">
 				<tr>
 				  <th width="5%">S/N</th>
@@ -68,6 +67,8 @@
 					  alt="Student Passport"
 					  width="40"
 					  height="40"
+					   class="student-passport"
+                    	@error="handleImageError($event)"
 					/>
 				  </td>
 				  <td>{{ student.registration?.user?.userid ?? 'N/A' }}</td>
@@ -77,8 +78,8 @@
 				  <td class="text-capitalize">{{ student.registration?.user?.sex }}</td>
 				  <td>
 					{{  student.registration?.class_school?.class_description[0]?.class_programme[0]?.classess[0]?.name ?? 'N/A' }}  {{
-		student.registration?.class_school?.class_description[0]?.name || ''
-    }}
+						student.registration?.class_school?.class_description[0]?.name || ''
+					}}
 				  </td>
 				</tr>
 			  </tbody>
@@ -163,6 +164,9 @@
 		  this.loading = false;
 		}
 	  },
+	  handleImageError(event) {
+      	event.target.src = this.defaultImage;
+    },
 	},
   };
   </script>
@@ -199,4 +203,90 @@
 	  display: none;
 	}
   }
+  @media (max-width: 768px) {
+  .ministry-text {
+    font-size: 1.2rem;
+  }
+
+  .department-text {
+    font-size: 1rem;
+  }
+
+  .school-name,
+  .school-code,
+  .principal-name {
+    font-size: 0.9rem;
+  }
+
+  .table-title {
+    font-size: 1.1rem;
+  }
+
+  .table {
+    font-size: 0.8rem;
+  }
+
+  .table th,
+  .table td {
+    padding: 6px;
+    font-size: 0.8rem;
+  }
+
+  .table img {
+    width: 30px;
+    height: 30px;
+  }
+
+  .table-responsive-sm {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Media query for mobile phones (max-width: 576px) */
+@media (max-width: 576px) {
+  .ministry-text {
+    font-size: 0.85rem;
+  }
+
+  .department-text {
+    font-size: 0.75rem;
+  }
+
+  .school-name,
+  .school-code,
+  .principal-name {
+    font-size: 0.75rem;
+  }
+
+  .table-title {
+    font-size: 0.85rem;
+  }
+
+  .table {
+    font-size: 0.75rem;
+  }
+
+  .table th,
+  .table td {
+    padding: 5px;
+    font-size: 0.65rem;
+  }
+
+  .table img {
+    width: 25px;
+    height: 25px;
+  }
+
+  .state-logo {
+    height: 80px !important;
+    width: 80px !important;
+  }
+
+  .header-content {
+    text-align: center;
+  }
+}
   </style>
