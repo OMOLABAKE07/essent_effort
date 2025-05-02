@@ -2565,7 +2565,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::post('/history/fetch-school-students/{school_id}/{batch_id}', [LearnersEnrollmentPlacementController::class, 'fetch_flsc_school_payment_history_students'])->name('fetch_flsc_school_payment_history_students');
 
 
-					Route::get('/print-flsc-certificate/{admission_id}/{school_id}/{user_id?}', [LearnersEnrollmentPlacementController::class, 'printCertificate'])->name('print_flsc_certificate')->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active']);
+					Route::get('/print-flsc-certificate/{admission_id}/{school_id}/{user_id?}', [LearnersEnrollmentPlacementController::class, 'printCertificate'])->name('print_flsc_certificate');//->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active']);
 
 					Route::post('/setCertificateToPrinted', [LearnersEnrollmentPlacementController::class, 'setStudentCertificateToPrinted'])->name('print');
 
