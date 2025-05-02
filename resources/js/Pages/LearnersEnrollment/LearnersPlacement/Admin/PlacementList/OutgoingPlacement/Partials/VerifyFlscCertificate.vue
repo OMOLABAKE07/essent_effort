@@ -86,7 +86,7 @@
 						<!-- <div class="col-1"></div> -->
 						<div class="col-4 mx-auto">
 							<div class="qr-code">
-								<img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/learner_placement/admin/process/print-flsc-certificate/${admissionId}/${schoolId}/${userId}&amp;size=100x100`"
+								<img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/${admissionId}/${schoolId}/${userId}&amp;size=100x100`"
 									alt="img logo" height="150px" width="150px" />
 							</div>
 						</div>
