@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Core;
 
 use Carbon\Carbon;
 use App\Models\User;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use App\Models\School;
 use App\Models\Teacher;
@@ -644,105 +645,111 @@ class TeacherController extends Controller
 	 */
 
 	public function edit(Request $request)
-	{
-		try {
-			DB::transaction(function () use ($request) {
-				$validated = $request->validate([
-					'id' => 'required|exists:users,id',
-					'staff_id' => 'required|string|max:255',
-					'fname' => 'required|string|max:255',
-					'lname' => 'required|string|max:255',
-					'mname' => 'nullable|string|max:255',
-					'lga_id' => 'nullable|integer|exists:state_lgas,id',
-					'sex' => 'required|in:male,female',
-					'dob' => 'required|date',
-					'religion' => 'nullable|string|max:255',
-					'email' => 'required|email|max:255',
-					'phone' => 'required|string|max:255',
-					'address' => 'nullable|string',
-					'type' => 'required|in:teaching,non_teaching',
-					'date_of_first_appointment' => 'required|date',
-					'current_position' => 'nullable|string|max:255',
-					'employment_status_id' => 'nullable|integer|exists:employment_statuses,id',
-					'specialization_id' => 'nullable|integer|exists:teachers_specializations,id',
-					'grade_id' => 'nullable|exists:teachers_grades,id',
-					'major_subject' => 'nullable|exists:subjects,id',
-					'staff_status' => 'nullable|string|max:255',
-					'date_posted_to_school' => 'required|date',
-					'qualifications' => 'required|json',
-				]);
+{
+    try {
+        DB::transaction(function () use ($request) {
+            $validated = $request->validate([
+                'id' => 'required|exists:users,id',
+                'staff_id' => 'required|string|max:255',
+                'fname' => 'required|string|max:255',
+                'lname' => 'required|string|max:255',
+                'mname' => 'nullable|string|max:255',
+                'lga_id' => 'nullable|integer|exists:state_lgas,id',
+                'sex' => 'required|in:male,female',
+                'dob' => 'required|date',
+                'religion' => 'nullable|string|max:255',
+                'email' => [
+                    'required',
+                    'email',
+                    'max:255',
+                    Rule::unique('users', 'email')->ignore($request->id),
+                ],
+                'phone' => 'required|string|max:255',
+                'address' => 'nullable|string',
+                'type' => 'required|in:teaching,non_teaching',
+                'date_of_first_appointment' => 'required|date',
+                'current_position' => 'nullable|string|max:255',
+                'employment_status_id' => 'nullable|integer|exists:employment_statuses,id',
+                'specialization_id' => 'nullable|integer|exists:teachers_specializations,id',
+                'grade_id' => 'nullable|exists:teachers_grades,id',
+                'major_subject' => 'nullable|exists:subjects,id',
+                'staff_status' => 'nullable|string|max:255',
+                'date_posted_to_school' => 'required|date',
+                'qualifications' => 'required|json',
+            ]);
 
-				$user = User::with('teacher')->where('id', $request->id)->firstOrFail();
-				$user->userid = str_replace(' ', '', $request->staff_id);
-				$user->address = $request->address;
-				$user->fname = $request->fname;
-				$user->lname = $request->lname;
-				$user->mname = $request->mname;
-				$user->lga_id = $request->lga_id;
-				$user->sex = $request->sex;
-				$user->dob = $request->dob;
-				$user->religion = $request->religion;
-				$user->email = $request->email;
-				$user->phone = $request->phone;
-				$user->save();
+            $user = User::with('teacher')->where('id', $request->id)->firstOrFail();
+            $user->userid = str_replace(' ', '', $request->staff_id);
+            $user->address = $request->address;
+            $user->fname = $request->fname;
+            $user->lname = $request->lname;
+            $user->mname = $request->mname;
+            $user->lga_id = $request->lga_id;
+            $user->sex = $request->sex;
+            $user->dob = $request->dob;
+            $user->religion = $request->religion;
+            $user->email = $request->email;
+            $user->phone = $request->phone;
+            $user->save();
 
-				$teacher = Teacher::where('user_id', $request->id)->firstOrFail();
-				$teacher->type = $request->type;
-				$teacher->date_of_first_appointment = $request->date_of_first_appointment;
-				$teacher->current_position = $request->current_position;
-				$teacher->profile_completed = 'yes';
-				$teacher->employment_status_id = $request->employment_status_id ?? null;
-				$teacher->specialization_id = $request->specialization_id ?? null;
-				$teacher->grade_id = $request->grade_id ?? null;
-				$teacher->major_subject_id = $request->major_subject ?? null;
-				$teacher->staff_status = $request->staff_status ?? null;
-				$teacher->date_posted_to_school = $request->date_posted_to_school;
-				$teacher->save();
+            $teacher = Teacher::where('user_id', $request->id)->firstOrFail();
+            $teacher->type = $request->type;
+            $teacher->date_of_first_appointment = $request->date_of_first_appointment;
+            $teacher->current_position = $request->current_position;
+            $teacher->profile_completed = 'yes';
+            $teacher->employment_status_id = $request->employment_status_id ?? null;
+            $teacher->specialization_id = $request->specialization_id ?? null;
+            $teacher->grade_id = $request->grade_id ?? null;
+            $teacher->major_subject_id = $request->major_subject ?? null;
+            $teacher->staff_status = $request->staff_status ?? null;
+            $teacher->date_posted_to_school = $request->date_posted_to_school;
+            $teacher->save();
 
-				TeacherQualification::where('user_id', $request->id)->delete();
-				$qualifications = json_decode($request->qualifications, true);
-				if (!is_array($qualifications)) {
-					throw new \Exception('Invalid qualifications format');
-				}
-				foreach ($qualifications as $qualification) {
-					TeacherQualification::create([
-						'user_id' => $request->id,
-						'qualification_id' => $qualification['qualification'],
-						'institution_name' => $qualification['institution_name'],
-						'year' => $qualification['qualification_date'],
-						'is_highest' => $qualification['is_highest'] ? 'yes' : 'no',
-					]);
-				}
+            TeacherQualification::where('user_id', $request->id)->delete();
+            $qualifications = json_decode($request->qualifications, true);
+            if (!is_array($qualifications)) {
+                throw new \Exception('Invalid qualifications format');
+            }
+            foreach ($qualifications as $qualification) {
+                TeacherQualification::create([
+                    'user_id' => $request->id,
+                    'qualification_id' => $qualification['qualification'],
+                    'institution_name' => $qualification['institution_name'],
+                    'year' => $qualification['qualification_date'],
+                    'is_highest' => $qualification['is_highest'] ? 'yes' : 'no',
+                ]);
+            }
 
-				if ($user->teacher->school->school_category === 'private' && $user->wasChanged('email')) {
-					$response = Http::withHeaders([
-						'access-control-allow-credentials' => 'false',
-						'access-control-allow-headers' => 'status,content-type,server,x-powered-by,access-control-allow-origin,date',
-						'access-control-allow-methods' => 'GET, HEAD, POST, PUT, DELETE, CONNECT, OPTIONS, TRACE, PATCH',
-						'access-control-allow-origin' => '*',
-					])->post('https://edutams.net/api/edutams/update_admin_email', [
-						'adminEmail' => $request->email,
-						'schoolAbbreviation' => $user->teacher->school->school_abbreviation,
-					]);
+            if ($user->teacher->school->school_category === 'private' && $user->wasChanged('email')) {
+                $response = Http::withHeaders([
+                    'access-control-allow-credentials' => 'false',
+                    'access-control-allow-headers' => 'status,content-type,server,x-powered-by,access-control-allow-origin,date',
+                    'access-control-allow-methods' => 'GET, HEAD, POST, PUT, DELETE, CONNECT, OPTIONS, TRACE, PATCH',
+                    'access-control-allow-origin' => '*',
+                ])->post('https://edutams.net/api/edutams/update_admin_email', [
+                    'adminEmail' => $request->email,
+                    'schoolAbbreviation' => $user->teacher->school->school_abbreviation,
+                ]);
 
+                if ($response->failed()) {
+                    throw new \Exception('Failed to update admin email on external API: ' . $response->body());
+                }
+            }
+        });
 
-					if ($response->failed()) {
-						throw new \Exception('Failed to update admin email on external API: ' . $response->body());
-					}
-				}
-			});
-
-			return response()->json(['message' => 'Teacher updated successfully'], 200);
-		} catch (\Illuminate\Validation\ValidationException $e) {
-			return response()->json(['errors' => $e->errors()], 422);
-		} catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-			return response()->json(['message' => 'User or teacher not found'], 404);
-		} catch (\Exception $e) {
-			\Log::error('Error updating teacher: ' . $e->getMessage());
-			return response()->json(['message' => 'An error occurred while updating the teacher',
-		'error' => $e->getMessage()], 500);
-		}
-	}
+        return response()->json(['message' => 'Teacher updated successfully'], 200);
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        return response()->json(['errors' => $e->errors()], 422);
+    } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        return response()->json(['message' => 'User or teacher not found'], 404);
+    } catch (\Exception $e) {
+        \Log::error('Error updating teacher: ' . $e->getMessage());
+        return response()->json([
+            'message' => 'An error occurred while updating the teacher',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
 	public function verify_profile(Request $request)
 	{
 		// dd($request->all());

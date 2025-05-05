@@ -200,7 +200,7 @@
 								v-if="errors.email && errors.email[0]"
 								class="invalid-feedback"
 							>
-								{{ errors.email }}
+								{{ errors.email[0] }}
 							</div>
 						</div>
 					</div>
@@ -219,7 +219,7 @@
 								v-if="errors.phone && errors.phone[0]"
 								class="invalid-feedback"
 							>
-								{{ errors.phone }}
+								{{ errors.phone[0] }}
 							</div>
 						</div>
 					</div>
