@@ -79,7 +79,7 @@
 						<div class="col-4 mt-5">
 							<div class="signature">
 								<div class="signature-line mx-auto">
-									<img :src="certificateDate?.director_signature" width="50" />
+									<img :src="certificateDate?.headteacher_signature" width="50" />
 								</div>
 								<div class="elegant-script">
 									<b>HEADTEACHER</b>
