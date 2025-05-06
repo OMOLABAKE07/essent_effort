@@ -10,7 +10,7 @@
 					<div class="certificate-subtitle">OGUN STATE, NIGERIA</div>
 					<div class="text-center mb-4">
 						<h1 class="certificate-subtitle" style="font-weight: 900">
-							OGSME
+							OGMOEST
 						</h1>
 					</div>
 					<div class="certificate-id">
@@ -45,7 +45,7 @@
 					</h3>
 
 					<div class="mt-2" style="color: #3a5998; font-weight: 700">
-						IN THE YEAR <b style="border-bottom: 1px dotted black;">
+						IN THE YEAR <b>
 							{{ admission?.session?.session_name.split("/")[0] }}
 						</b>
 					</div>
@@ -56,12 +56,12 @@
 
 					<div class="subjects-grid">
 						<div class="subject">ENGLISH LANGUAGE</div>
-						<div class="subject">ELEMENTARY SCIENCE</div>
+						<div class="subject">BASIC SCIENCE & TECHNOLOGY</div>
 						<div class="subject">MATHEMATICS</div>
 						<div class="subject">YORUBA</div>
-						<div class="subject">SOCIAL STUDIES</div>
+						<div class="subject">NATIONAL VALUE EDUCATION</div>
+						<div class="subject">{{ student?.subject_name }}</div>
 					</div>
-					<div class="subject mt-1 text-center">{{ student?.subject_name }}</div>
 
 					<div class="certificate-footer mt-4">
 						THIS CERTIFICATE OF COMPLETION IS HEREBY ISSUED BY
@@ -70,18 +70,19 @@
 						STATE
 					</div>
 
-					<div class="my-2">this <b style="border-bottom: 1px dotted black;">
-							{{ certificateDate | moment("Do") }}</b> day of <b
-							style="border-bottom: 1px dotted black;">{{ certificateDate | moment("MMMM YYYY") }}</b>
+					<div class="my-2">this
+							{{ certificateDate.certificate_date | moment("Do") }} day of {{ certificateDate.certificate_date | moment("MMMM YYYY") }}
 					</div>
 
 
 					<div class="row mt-4">
-						<div class="col-4 mt-2">
+						<div class="col-4 mt-5">
 							<div class="signature">
-								<div class="signature-line mx-auto"></div>
+								<div class="signature-line mx-auto">
+									<img :src="certificateDate?.director_signature" width="50" />
+								</div>
 								<div class="elegant-script">
-									Signature and Stamp of the Headteacher
+									<b>HEADTEACHER</b>
 								</div>
 							</div>
 						</div>
@@ -92,10 +93,12 @@
 									alt="img logo" height="100px" width="95px" />
 							</div>
 						</div>
-						<div class="col-4 mt-4">
-							<div class="signature-line mx-auto"></div>
+						<div class="col-4 mt-5">
+							<div class="signature-line mx-auto">
+								<img :src="certificateDate?.director_signature" width="50" />
+							</div>
 							<div class="elegant-script">
-								Signature of Director
+								<b>DIRECTOR</b>
 							</div>
 						</div>
 					</div>
@@ -161,13 +164,10 @@ export default {
 			axios
 				.get(`/get-certificate-date/${this.admissionId}`)
 				.then((response) => {
-					if (response.data.success) {
-						this.certificateDate = response.data.certificate_date;
-					}
+					this.certificateDate = response.data;
 				})
 				.catch((err) => {
 					console.error("Error fetching certificate date:", err);
-					this.certificateDate = null;
 				});
 		},
 		formatCertificateDate(date) {
@@ -345,7 +345,7 @@ export default {
 	grid-template-columns: 1fr 1fr;
 	gap: 5px;
 	justify-content: center;
-	max-width: 90%;
+	max-width: 100%;
 	font-weight: 500;
 	margin: 0 auto;
 }
@@ -355,7 +355,7 @@ export default {
 	font-weight: bold !important;
 	text-align: left;
 	font-size: 11px;
-	margin-left: 40px;
+	margin-left: 30px;
 }
 
 .certificate-footer {
@@ -368,8 +368,8 @@ export default {
 
 .signature-line {
 	width: 80px;
-	border-top: 1px solid black;
-	margin-bottom: 3px;
+	border-bottom: 1px solid black;
+	margin-bottom: 8px;
 	margin-top: 25px;
 }
 
@@ -385,8 +385,8 @@ export default {
 }
 
 .elegant-script {
-	font-family: "Brush Script MT", cursive;
-	font-size: 9px;
+	/* font-family: "Brush Script MT", cursive; */
+	font-size: 10px;
 	color: #3a5998;
 }
 
