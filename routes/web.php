@@ -3280,6 +3280,22 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::post('/skill_area_distribution', [TrainingCenterController::class, 'skill_area_distribution'])->name('skill_area_distribution');
 				});
 			});
+
+		});
+						// TO REMOVE OPEN MIDDLEWARE
+
+		Route::prefix('/analytics')
+		->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->name('analytics.')->group(function () {
+			Route::prefix('/overview')->name('overview.')->group(function () {
+				// informal anaytic section
+				Route::post('/skill_qualification_analytic', [TrainingCenterController::class, 'skill_qualification_analytic'])->name('skill_qualification_analytic');
+				Route::post('/technical_education_analytic', [TrainingCenterController::class, 'technical_education_analytic'])->name('technical_education_analytic');
+			});
+			Route::prefix('/distribution_analysis')->name('distribution_analysis.')->group(function () {
+				Route::post('/facilitator_chart_data', [AgencyForMassEducationController::class, 'centerFacilitatorChartData'])->name('facilitator_chart_data');
+				Route::post('/center_chart_data', [AgencyForMassEducationController::class, 'stateRegCenterChartData'])->name('center_chart_data');
+				Route::post('/overview', [AgencyForMassEducationController::class, 'analysisOverview'])->name('overview');
+			});
 		});
 	});
 
