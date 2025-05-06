@@ -1059,19 +1059,21 @@ class PlacementController extends Controller
 
 	public function getCertificateDate($admission_id)
 	{
-		$certificate = GenerateFlscCertificateDate::where('admission_id', $admission_id)->first();
+		$certificate_date = GenerateFlscCertificateDate::where('admission_id', $admission_id)->first();
 
-		if ($certificate) {
-			return response()->json([
-				'success' => true,
-				'certificate_date' => $certificate->certificate_date,
-			]);
-		}
+        return $certificate_date;
 
-		return response()->json([
-			'success' => false,
-			'message' => 'No certificate date found for this admission.',
-		]);
+		// if ($certificate) {
+		// 	return response()->json([
+		// 		'success' => true,
+		// 		'certificate_date' => $certificate->certificate_date,
+		// 	]);
+		// }
+
+		// return response()->json([
+		// 	'success' => false,
+		// 	'message' => 'No certificate date found for this admission.',
+		// ]);
 	}
 
     public function setStudentCertificateToPrinted(Request $request)
