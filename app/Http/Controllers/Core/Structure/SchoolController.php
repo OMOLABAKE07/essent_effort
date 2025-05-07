@@ -931,7 +931,7 @@ class SchoolController extends Controller
     public function get_school_type(Request $request)
     {
         $data = SchoolType::query();
-        if ($request->user()->ministry_staff) {
+        if (!is_null($request->user()) && $request->user()->ministry_staff) {
             switch ($request->user()->ministry_staff->ministry_staff_category) {
                 case 'subeb':
                     $data->where('id',  1);
@@ -965,7 +965,7 @@ class SchoolController extends Controller
         //     $where .= " AND s.school_type_id = $school_type_id ";
         // }
 
-        if ($request->user()->ministry_staff) {
+        if (!is_null($request->user()) && $request->user()->ministry_staff) {
 
             switch ($request->user()->ministry_staff->ministry_staff_category) {
                 case 'subeb':
@@ -1071,7 +1071,7 @@ class SchoolController extends Controller
                         SUM(is_model = 'yes') AS total_model,
                         SUM(is_model = 'no') AS total_non_model"));
         $analytics->where('schools.status', 'active');
-        if ($request->user()->ministry_staff) {
+        if (!is_null($request->user())  && $request->user()->ministry_staff) {
 
             switch ($request->user()->ministry_staff->ministry_staff_category) {
                 case 'subeb':
@@ -1997,7 +1997,7 @@ class SchoolController extends Controller
         }
 
 
-        if ($request->user()->ministry_staff) {
+        if (!is_null($request->user()) && $request->user()->ministry_staff) {
 
             switch ($request->user()->ministry_staff->ministry_staff_category) {
                 case 'subeb':
@@ -2050,7 +2050,7 @@ class SchoolController extends Controller
             $where .= " AND s.school_category = '$request->school_category' ";
         }
 
-        if ($request->user()->ministry_staff) {
+        if (!is_null($request->user()) && $request->user()->ministry_staff) {
 
             switch ($request->user()->ministry_staff->ministry_staff_category) {
                 case 'subeb':

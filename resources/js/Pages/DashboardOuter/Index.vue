@@ -1,0 +1,201 @@
+<template>
+	<div class="container-fluid">
+		<!-- <page-title
+			:heading="heading"
+			:subheading="subheading"
+			:icon="icon"
+		></page-title> -->
+
+		<!-- tab -->
+		<div>
+			<div class="pt-4">
+				<tabs
+					:tabs="tabs"
+					:currentTab="currentTab"
+					:wrapper-class="'body-tabs shadow-tabs'"
+					:tab-class="'tab-item'"
+					:tab-active-class="'tab-item-active'"
+					:line-class="'tab-item-line'"
+					@onClick="handleClick"
+				/>
+			</div>
+			<Formal v-if="currentTab === 'tab1'" />
+			<InFormal v-if="currentTab === 'tab2'" />
+			<NonFormal v-if="currentTab === 'tab3'" />
+		</div>
+	</div>
+</template>
+
+<script>
+import Main from "@/Layout/Wrappers/baseLayout";
+import PageTitle from "@/Layout/Components/PageTitle";
+import Sparkline from "vue-sparklines";
+import LgaStudentGraph from "./Partials/LgaStudentGraph";
+import Formal from "./Formal.vue";
+import InFormal from "./Informal.vue";
+import NonFormal from "./NonFormal.vue";
+import ClassStudentGraph from "./Partials/ClassStudentGraph";
+import SchoolInfo from "./Partials/SchoolInfo";
+import TeacherDashboard from "./Partials/TeacherDashboard";
+import StudentTeacherDoughnutGraph from "./Partials/StudentTeachersDoughnutGraph.vue";
+import StudentTeacherRatioGraph from "./Partials/StudentTeacherRatioGraph";
+import VueCircle from "vue2-circle-progress";
+import VueElementLoading from "vue-element-loading";
+import QuickLinks from "./Partials/QuickLinks";
+import TeachersQuickLinks from "./Partials/TeachersQuickLinks.vue";
+import StudentSubjectRegistration from "./Partials/StudentSubjectRegistration.vue";
+import ActivityLogWidget from "../Core/ActivityLog/widget.vue";
+import AgentAdmission from "./Partials/AgentAdmission";
+import OgunTeachDashboard from "./Partials/OgunTeachDashboard";
+import ClassStudentRatio from "../Analytics/StateWild/ClassStudentRatio";
+import TrainCenterDasboard from "../Ogsq/Client/TrainService/Index.vue";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import Tabs from "vue-tabs-with-active-line";
+
+import {
+	faAngleDown,
+	faArrowLeft,
+	faArrowRight,
+	faAngleUp,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+library.add(faAngleDown, faArrowLeft, faArrowRight, faAngleUp);
+export default {
+	components: {
+		PageTitle,
+		VueElementLoading,
+		SchoolInfo,
+		"font-awesome-icon": FontAwesomeIcon,
+		VueCircle,
+		LgaStudentGraph,
+		StudentTeacherDoughnutGraph,
+		ClassStudentGraph,
+		Sparkline,
+		StudentTeacherRatioGraph,
+		// SchoolLgaAnalyticsGraph,
+		QuickLinks,
+		TeacherDashboard,
+		TeachersQuickLinks,
+		StudentSubjectRegistration,
+		ActivityLogWidget,
+		AgentAdmission,
+		ClassStudentRatio,
+		// SearchUser,
+		// SearchSchool,
+		OgunTeachDashboard,
+		TrainCenterDasboard,
+		Tabs,
+		Formal,
+		InFormal,
+		NonFormal,
+	},
+	data: () => ({
+		heading: "",
+		subheading: "",
+		icon: "pe-7s-graph icon-gradient bg-ripe-malin",
+		current: {},
+		check_staff_transfer: {},
+		currentTab: {},
+		tabs: [
+			{
+				title: '<i class="badge badge-pill badge-primary">1</i>  Basic Education.',
+				value: "tab1",
+				disabled: false,
+			},
+			{
+				title: '<i class="badge badge-pill badge-primary">2</i>  Technical Education.',
+				value: "tab2",
+				disabled: false,
+			},
+			{
+				title: '<i class="badge badge-pill badge-primary">3</i>  Agency for Mass Education.',
+				value: "tab3",
+				disabled: false,
+			},
+		],
+		currentTab: "tab1",
+	}),
+	methods: {
+		checkStaffTransfer() {
+			axios
+				.get(this.route("staff_transfer.check_staff_transfer"))
+				.then((res) => {
+					this.check_staff_transfer = res.data;
+				})
+				.catch((err) => {})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+
+		printPostingLetter() {
+			axios
+				.get(this.route(""))
+				.then((res) => {})
+				.catch((err) => {})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+
+		// checkIfSchoolRecordIsComplete(){
+		//   var isSchoolAdmin = this.$page.props.auth.roles.includes("school_admin");
+		//   var check = this.$page.props.auth.school
+		//     if(isSchoolAdmin && (!check.longitude || !check.latitude || !check.	wards)){
+		//       this.$bvModal.show('add-school-info');
+		//     }
+		// }
+		handleClick(newTab) {
+			var tab = newTab.replace("tab", "");
+			if (tab == "1") {
+				this.currentTab = newTab;
+			}
+			if (tab == "2") {
+				this.currentTab = newTab;
+			}
+			if (tab == "3") {
+				this.currentTab = newTab;
+			}
+		},
+	},
+	mounted() {
+		// this.heading = "Dashboard";
+		// 	this.$page.props.auth.user.user_type_id != 9
+		// 		? "Dashboard"
+		// 		: this.$page?.props?.auth?.ogsq_org_info?.org_name;
+		// this.checkStaffTransfer();
+	},
+	// layout: (h, page) => h(Main, [page]),
+};
+</script>
+
+<style scope>
+.analytics-circle {
+	width: 78px;
+	border-radius: 50%;
+	background: gray;
+	height: 76px;
+}
+
+/* .btn-primary {
+    background: blue;
+  } */
+
+.fixed_height {
+	height: 360px;
+}
+
+.card-big {
+	background: rgba(0, 0, 255, 0.801);
+}
+
+@media screen and (max-width: 700px) {
+	.fixed_height {
+		height: auto;
+	}
+
+	.analytics-circle {
+		margin: 0 auto;
+	}
+}
+</style>

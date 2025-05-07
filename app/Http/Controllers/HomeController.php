@@ -30,7 +30,7 @@ use PhpOffice\PhpSpreadsheet\Style\Protection;
 
 class HomeController extends Controller
 {
-    // method to render DownloadList page 
+    // method to render DownloadList page
     function DownloadList(Request $request)
     {
         return inertia('DownloadList/Index');
@@ -154,7 +154,7 @@ class HomeController extends Controller
 
             $sheet->setCellValue('I4', 'SCHOOL CODE');
             $sheet->getColumnDimension('I')->setWidth(25);
-            // 
+            //
 
 
             $number = 0;
@@ -210,7 +210,7 @@ class HomeController extends Controller
             $session_term_name =  ' ' . $session_term->session_name . ' ' . $session_term->term_name;
 
             $hos_list = DB::select("SELECT sch.school_code, sch.school_name, sch.school_category, lga.lganame as school_LGA, CONCAT(u.lname, ' ', u.fname, ' ', u.mname) AS HOS_name, u.email as HOS_email, u.phone as HOS_phone , u.sex as HOS_gender , u.userid as HOS_OGNUMBER
-                                    FROM appointments ap 
+                                    FROM appointments ap
                                     JOIN schools sch ON sch.id = ap.school_id
                                     JOIN users u on u.id = ap.user_id
                                     JOIN state_lgas lga ON lga.id = sch.state_lga_id
@@ -317,7 +317,7 @@ class HomeController extends Controller
 
             $sheet->setCellValue('I4', 'SCHOOL CODE');
             $sheet->getColumnDimension('I')->setWidth(25);
-            // 
+            //
 
             $number = 0;
             for ($cell = 7; $cell <= $row_number; $cell++) {
@@ -373,15 +373,15 @@ class HomeController extends Controller
             $session_term_name =  ' ' . $session_term->session_name . ' ' . $session_term->term_name;
             // dd($session_term_name);
 
-            $enrollment_list = DB::select("SELECT  s.id, 
-                s.school_name, 
-                s.school_code, 
-                sl.lganame, 
-                st.type AS school_type, 
+            $enrollment_list = DB::select("SELECT  s.id,
+                s.school_name,
+                s.school_code,
+                sl.lganame,
+                st.type AS school_type,
                 s.school_category,
-                SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 1 THEN 1 ELSE 0 END) AS tot_kg1, 
-                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 1 THEN 1 ELSE 0 END) AS tot_male_kg1, 
-                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 1 THEN 1 ELSE 0 END) AS tot_female_kg1, 
+                SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 1 THEN 1 ELSE 0 END) AS tot_kg1,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 1 THEN 1 ELSE 0 END) AS tot_male_kg1,
+                SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 1 THEN 1 ELSE 0 END) AS tot_female_kg1,
                 SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 3 THEN 1 ELSE 0 END) AS tot_nur1,
                 SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 3 THEN 1 ELSE 0 END) AS tot_male_nur1,
                 SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 3 THEN 1 ELSE 0 END) AS tot_female_nur1,
@@ -424,22 +424,22 @@ class HomeController extends Controller
                 SUM(CASE WHEN r.user_id IS NOT NULL AND c.id = 16 THEN 1 ELSE 0 END) AS tot_sss3,
                 SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'male' AND c.id = 16 THEN 1 ELSE 0 END) AS tot_male_sss3,
                 SUM(CASE WHEN r.user_id IS NOT NULL AND u.sex = 'female' AND c.id = 16 THEN 1 ELSE 0 END) AS tot_female_sss3
-            FROM 
+            FROM
                 schools s
                 JOIN state_lgas sl ON s.state_lga_id = sl.id
-                JOIN registrations r ON r.school_id = s.id 
-                JOIN users u ON r.user_id = u.id 
+                JOIN registrations r ON r.school_id = s.id
+                JOIN users u ON r.user_id = u.id
                 JOIN class_schools cs ON r.class_school_id = cs.id
                 JOIN class_descriptions cd ON cs.class_description_id = cd.id
                 JOIN class_programmes cp ON cd.class_programme_id = cp.id
                 JOIN classes c ON cp.classes_id = c.id
                 JOIN school_types st ON st.id = s.school_type_id
-            WHERE  
-                s.school_type_id > 1 
+            WHERE
+                s.school_type_id > 1
                 AND r.session_term_id = $session_term_id
-            GROUP BY 
+            GROUP BY
                 s.id
-            ORDER BY 
+            ORDER BY
                 s.school_name;
         ");
 
@@ -820,23 +820,23 @@ class HomeController extends Controller
         try {
             // Fetch data from database
             $moest_list = DB::select("
-                SELECT 
-                    ms.staff_type AS STAFF_TYPE, 
+                SELECT
+                    ms.staff_type AS STAFF_TYPE,
                     ms.status AS `STATUS`,
                     ms.ministry_staff_category AS CATEGORY,
-                    lga.lganame AS LGANAME, 
-                    CONCAT(u.lname, ' ', u.fname, ' ', u.mname) AS FULLNAME, 
-                    u.email AS EMAIL, 
-                    u.phone AS PHONE, 
-                    u.sex AS GENDER, 
+                    lga.lganame AS LGANAME,
+                    CONCAT(u.lname, ' ', u.fname, ' ', u.mname) AS FULLNAME,
+                    u.email AS EMAIL,
+                    u.phone AS PHONE,
+                    u.sex AS GENDER,
                     u.userid AS OGNUMBER
-                FROM 
-                    ministry_staff ms 
-                JOIN 
+                FROM
+                    ministry_staff ms
+                JOIN
                     users u ON u.id = ms.user_id
-                LEFT JOIN 
+                LEFT JOIN
                     state_lgas lga ON lga.id = ms.zonal_lga_id
-                WHERE 
+                WHERE
                     ms.staff_type = 'administrative' OR ms.staff_type = 'zonal'
             ");
 
@@ -1151,7 +1151,8 @@ class HomeController extends Controller
 
     public function eduAnaytics(Request $request)
     {
-        return Inertia::render('ApprovedSchools/EducationalAnalytics');
+        return Inertia::render('DashboardOuter/Index');
+        // return Inertia::render('ApprovedSchools/EducationalAnalytics');
     }
 
     function web(Request $request)
