@@ -125,6 +125,7 @@ use App\Http\Controllers\ScriptDistribution\SpreadAdmissionBeceResultScriptContr
 use App\Http\Controllers\LearnersEnrollment\PlacementController as LearnersEnrollmentPlacementController;
 use App\Http\Controllers\Admissions\TransferPlacement\AdminController as TransferPlacementAdminController;
 use App\Http\Controllers\Ame\AgencyForMassEducationController;
+use App\Http\Controllers\ResolveIncorrectSchool\ResolveIncorrectSchoolController;
 use App\Http\Controllers\EResourcesController;
 use App\Http\Controllers\DigitalClass\ForumChatController;
 use App\Http\Controllers\BeceApplicantPlacementController;
@@ -3340,6 +3341,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::post('/overview', [AgencyForMassEducationController::class, 'analysisOverview'])->name('overview');
 			});
 		});
+	});
+
+	Route::prefix('resolve_incorrect_school')->name('resolve_incorrect_school.')->group(function () {
+			Route::get('/', [ResolveIncorrectSchoolController::class, 'index'])->name('index');
 	});
 });
 
