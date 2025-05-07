@@ -1968,6 +1968,77 @@ class SchoolController extends Controller
         });
     }
 
+	// onboarding
+
+	public function dettach_school_onboard($school)
+{
+    // Find the school admin with their user
+    $schoolAdmin = Teacher::with('user')
+        ->where(['school_id' => $school, 'is_school_admin' => 'yes'])
+        ->first();
+
+
+    if (!$schoolAdmin) {
+        return response()->json([
+            'message' => 'No School Admin found',
+            'status' => false
+        ], 404);
+    }
+
+    // Find the School Onboarding role
+    $role = Role::where('name', 'School Onboarding')->first();
+
+    if (!$role) {
+        return response()->json([
+            'message' => 'School Onboarding role not found',
+            'status' => false
+        ], 404);
+    }
+
+    // Detach the role from the user
+    $schoolAdmin->user->roles()->detach($role);
+
+    return response()->json([
+        'message' => 'School Onboarding role detached successfully',
+        'status' => true
+    ], 200);
+}
+
+   public function attach_school_onboard($school)
+{
+    // Find the school admin with their user
+    $schoolAdmin = Teacher::with('user')
+        ->where(['school_id' => $school, 'is_school_admin' => 'yes'])
+        ->first();
+
+    if (!$schoolAdmin) {
+        return response()->json([
+            'message' => 'No School Admin found',
+            'status' => false
+        ], 404);
+    }
+
+    // Find the School Onboarding role
+    $role = Role::where('name', 'School Onboarding')->first();
+
+    if (!$role) {
+        return response()->json([
+            'message' => 'School Onboarding role not found',
+            'status' => false
+        ], 404);
+    }
+
+    // Attach the role to the user (if not already attached)
+    $schoolAdmin->user->roles()->syncWithoutDetaching($role->id);
+
+    return response()->json([
+        'message' => 'School Onboarding role attached successfully',
+        'status' => true
+    ], 200);
+}
+
+	// end
+
 
 
     public function generate_school_keys(School $school)
