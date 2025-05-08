@@ -125,6 +125,7 @@ use App\Http\Controllers\ScriptDistribution\SpreadAdmissionBeceResultScriptContr
 use App\Http\Controllers\LearnersEnrollment\PlacementController as LearnersEnrollmentPlacementController;
 use App\Http\Controllers\Admissions\TransferPlacement\AdminController as TransferPlacementAdminController;
 use App\Http\Controllers\Ame\AgencyForMassEducationController;
+use App\Http\Controllers\ResolveIncorrectSchool\ResolveIncorrectSchoolController;
 use App\Http\Controllers\EResourcesController;
 use App\Http\Controllers\DigitalClass\ForumChatController;
 use App\Http\Controllers\BeceApplicantPlacementController;
@@ -3137,7 +3138,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 	});
 	Route::prefix('lin_manager')->name('lin_manager.')->group(function () {
 		Route::prefix('admin')->name('admin.')->group(function () {
-			Route::match(['get', 'post'], '/', [LinManagerController::class, 'index'])->name('index'); //->middleware('permission:lin_manager.admin');
+			Route::match(['get', 'post'], '/', [LinManagerController::class, 'index'])->name('index')->middleware('permission:lin_manager.admin');
 			Route::post('/analytics', [LinManagerController::class, 'analytics'])->name('analytics');
 			Route::post('/getschools', [LinManagerController::class, 'getSchools'])->name('getschools');
 			Route::post('/getstudents', [LinManagerController::class, 'getStudents'])->name('getstudents');
@@ -3161,7 +3162,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		});
 		// ->withoutMiddleware('restrict_private_school_admin')
 		Route::prefix('client')->withoutMiddleware('restrict_private_school_admin')->name('client.')->group(function () {
-			Route::get('/', [LinManagerController::class, 'client'])->name('index'); //->middleware('permission:lin_manager.client.request_lin');
+			Route::get('/', [LinManagerController::class, 'client'])->name('index')->middleware('permission:lin_manager.client.request_lin');
 			Route::get('/get_sch_class/{sch_code}', [LinManagerController::class, 'get_sch_class'])->name('get_sch_class');
 			Route::post('/create_student', [LinManagerController::class, 'create_student'])->name('create_student');
 			Route::post('/edit_student', [LinManagerController::class, 'edit_student'])->name('edit_student');
@@ -3377,6 +3378,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::post('/overview', [AgencyForMassEducationController::class, 'analysisOverview'])->name('overview');
 			});
 		});
+	});
+
+	Route::prefix('resolve_incorrect_school')->name('resolve_incorrect_school.')->group(function () {
+			Route::get('/', [ResolveIncorrectSchoolController::class, 'index'])->name('index');
 	});
 });
 
