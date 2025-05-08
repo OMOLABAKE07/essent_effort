@@ -1949,6 +1949,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::delete('/delete/{school}', [SchoolController::class, 'delete_school'])->name('delete_school');
 				Route::put('/deactivate/{school}', [SchoolController::class, 'deactivate_school'])->name('deactivate_school');
 				Route::put('/activate/{school}', [SchoolController::class, 'activate_school'])->name('activate_school');
+				// onboarding
+				Route::put('/detach-school-onboard/{school}', [SchoolController::class, 'dettach_school_onboard'])->name('dettach_school_onboard');
+				Route::put('/attach-school-onboard/{school}', [SchoolController::class, 'attach_school_onboard'])->name('attach_school_onboard');
+				// end
 				Route::post('/generate-keys/{school}', [SchoolController::class, 'generate_school_keys'])->name('generate_school_keys');
 				Route::post('/sendkeysToAdmin', [SchoolController::class, 'sendkeysToAdmin'])->name('sendkeysToAdmin');
 				Route::get('/generate_code', [SchoolCodeManagerController::class, 'generate_school_code'])->name('generate_code');
