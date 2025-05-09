@@ -1996,12 +1996,11 @@ class StudentsController extends Controller
         if ($newSessionTerm->term_id == 1) {
             return response()->json(['message' => 'Cannot migrate into First Term'], 400);
         }
-
-        // Find previous session term
+        $old_term_id = $newSessionTerm->term_id - 1;
         $oldSessionTerm = DB::table('session_terms')
             ->select('id', 'session_id', 'term_id')
             ->where('session_id', $newSessionTerm->session_id)
-            ->where('term_id', $newSessionTerm->term_id - 1)
+            ->where('term_id', $old_term_id)
             ->first();
         if (!$oldSessionTerm) {
             return response()->json(['message' => 'Previous Session Term not found.'], 404);
@@ -2023,9 +2022,7 @@ class StudentsController extends Controller
             return response()->json(['message' => 'No students to migrate.'], 404);
         }
 
-        // Dispatch the migration job
         try {
-            // \App\Jobs\MigrateStudentsJob::dispatch($oldSessionTermId, $newSessionTermId);
             dispatch(new MigrateStudentsJob($oldSessionTermId, $newSessionTermId));
 
             return response()->json(['message' => 'Migration queued successfully. You will be notified upon completion.']);
