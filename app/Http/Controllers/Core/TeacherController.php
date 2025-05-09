@@ -13,6 +13,8 @@ use Illuminate\Http\Request;
 use App\Models\SubjectTeacher;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Jobs\MigrateSubjectTeachersJob;
+use App\Jobs\MigrateTeachersJob;
 use App\Models\EmploymentStatus;
 use App\Models\Qualification;
 use App\Models\Session;
@@ -1125,5 +1127,101 @@ class TeacherController extends Controller
         $teacher = DigitalContentTeacher::where('user_id', $user_id)->delete();
 
         return true;
+    }
+
+    public function migrate_teacher(Request $request)
+    {
+        $newSessionTermId = $request->session_term_id;
+
+        $newSessionTerm = DB::table('session_terms')->where('id', $newSessionTermId)->first();
+        if (!$newSessionTerm) {
+            return response()->json(['message' => 'New Session Term not found.'], 404);
+        }
+
+        if ($newSessionTerm->term_id == 1) {
+            return response()->json(['message' => 'Cannot migrate into First Term'], 400);
+        }
+        $old_term_id = $newSessionTerm->term_id - 1;
+        $oldSessionTerm = DB::table('session_terms')
+            ->select('id', 'session_id', 'term_id')
+            ->where('session_id', $newSessionTerm->session_id)
+            ->where('term_id', $old_term_id)
+            ->first();
+        if (!$oldSessionTerm) {
+            return response()->json(['message' => 'Previous Session Term not found.'], 404);
+        }
+
+        if (!isset($oldSessionTerm->id)) {
+            \Log::error('Old session term missing id', (array)$oldSessionTerm);
+            return response()->json(['message' => 'Invalid session term data.'], 500);
+        }
+
+        $oldSessionTermId = $oldSessionTerm->id;
+        \Log::info("Old Session Term ID: $oldSessionTermId");
+
+        // Check if teachers exist
+        $teacherCount = DB::table('teacher_schools')
+            ->where('session_term_id', $oldSessionTermId)
+            ->count();
+        if ($teacherCount === 0) {
+            return response()->json(['message' => 'No teachers to migrate.'], 404);
+        }
+
+        try {
+            dispatch(new MigrateTeachersJob($oldSessionTermId, $newSessionTermId));
+
+            return response()->json(['message' => 'Migration queued successfully. You will be notified upon completion.']);
+        } catch (\Exception $e) {
+            \Log::error("Failed to queue migration: " . $e->getMessage());
+            return response()->json(['message' => 'Failed to queue migration: ' . $e->getMessage()], 500);
+        }
+    }
+
+    public function migrate_subject_teacher(Request $request)
+    {
+        $newSessionTermId = $request->session_term_id;
+
+        $newSessionTerm = DB::table('session_terms')->where('id', $newSessionTermId)->first();
+        if (!$newSessionTerm) {
+            return response()->json(['message' => 'New Session Term not found.'], 404);
+        }
+
+        if ($newSessionTerm->term_id == 1) {
+            return response()->json(['message' => 'Cannot migrate into First Term'], 400);
+        }
+        $old_term_id = $newSessionTerm->term_id - 1;
+        $oldSessionTerm = DB::table('session_terms')
+            ->select('id', 'session_id', 'term_id')
+            ->where('session_id', $newSessionTerm->session_id)
+            ->where('term_id', $old_term_id)
+            ->first();
+        if (!$oldSessionTerm) {
+            return response()->json(['message' => 'Previous Session Term not found.'], 404);
+        }
+
+        if (!isset($oldSessionTerm->id)) {
+            \Log::error('Old session term missing id', (array)$oldSessionTerm);
+            return response()->json(['message' => 'Invalid session term data.'], 500);
+        }
+
+        $oldSessionTermId = $oldSessionTerm->id;
+        \Log::info("Old Session Term ID: $oldSessionTermId");
+// dd($oldSessionTermId);
+        // Check if subject teachers exist
+        $teacherCount = DB::table('subject_teachers')
+            ->where('session_term_id', $oldSessionTermId)
+            ->count();
+        if ($teacherCount === 0) {
+            return response()->json(['message' => 'No subject teachers to migrate.'], 404);
+        }
+
+        try {
+            dispatch(new MigrateSubjectTeachersJob($oldSessionTermId, $newSessionTermId));
+
+            return response()->json(['message' => 'Migration queued successfully. You will be notified upon completion.']);
+        } catch (\Exception $e) {
+            \Log::error("Failed to queue migration: " . $e->getMessage());
+            return response()->json(['message' => 'Failed to queue migration: ' . $e->getMessage()], 500);
+        }
     }
 }

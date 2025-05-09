@@ -1693,6 +1693,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
                 Route::post('/change-school', [TeacherController::class, 'change_school'])->name('change_school')->middleware('ensure_user_has_permission:core.users.teachers.change_school');
                 Route::post('/purge', [TeacherController::class, 'purge_teacher_data'])->name('purge')->middleware('ensure_user_has_permission:core.user.teacher.purge_allocation');
                 Route::post('/purge_all/{school_id}', [TeacherController::class, 'purge_teacher_data_all'])->name('purge_all');
+				Route::post('/migrate_teachers', [TeacherController::class, 'migrate_teacher'])->name('migrate_teachers');
+				Route::post('/migrate_subject_teachers', [TeacherController::class, 'migrate_subject_teacher'])->name('migrate_subject_teachers');
+				
 
 
                 Route::post('/getSubjectTeachingHistory/{user_id}', [TeacherController::class, 'getSubjectTeachingHistory'])->name('getSubjectTeachingHistory');
