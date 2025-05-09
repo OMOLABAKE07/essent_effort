@@ -668,24 +668,24 @@ import MigrateSubjectTeacher from "./Partials/MigrateSubjectTeacher";
 import ChangeImage from "../../../Auth/Profile/ChangeImage";
 import vSelect from "vue-select";
 import {
-  faTrashAlt,
-  faCheck,
-  faCalendarAlt,
-  faAngleDown,
-  faAngleUp,
-  faTh,
-  faQrcode,
+	faTrashAlt,
+	faCheck,
+	faCalendarAlt,
+	faAngleDown,
+	faAngleUp,
+	faTh,
+	faQrcode,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 
 library.add(
-  faTrashAlt,
-  faCheck,
-  faAngleDown,
-  faAngleUp,
-  faTh,
-  faCalendarAlt,
-  faQrcode
+	faTrashAlt,
+	faCheck,
+	faAngleDown,
+	faAngleUp,
+	faTh,
+	faCalendarAlt,
+	faQrcode
 );
 
 export default {
@@ -943,166 +943,171 @@ export default {
       });
     },
 
-    getSchool(filters = null) {
-      this.loading = true;
-      let uri = this.route("core.structure.school.get");
-      axios
-        .post(uri, { filters: filters })
-        .then((res) => {
-          this.schools = res.data.data;
-        })
-        .catch((err) => {})
-        .finally(() => {
-          this.loading = false;
-        });
-    },
-    getAnalytics(filters = null) {
-      this.analytics_loading = true;
-      axios
-        .post(this.route("core.users.teachers.analytics"), { filters: filters })
-        .then((res) => {
-          this.teacher_analytics = res.data.data;
-          this.report_analytics = res.data.profile;
-        })
-        .catch((err) => {
-          // this.$swal("Error", "Network Issue.Pls try again ", "error");
-        })
-        .finally(() => {
-          this.loading = false;
-          this.analytics_loading = false;
-        });
-    },
-    calculatePacentage(total, param) {
-      try {
-        var tot = Math.floor(Math.round((100 * param) / total));
-        return tot;
-      } catch (error) {
-        // console.log(error);
-      }
-    },
-    profileLink(id) {
-      let profile_link = this.route("profile", { user_id: id });
-      return profile_link;
-    },
-    getNextPage(k) {
-      this.getPaginatedTeachers(this.filters, k);
-    },
-    purgeTeacher(user_id) {
-      this.$swal({
-        icon: "warning",
-        title: "Remove Teacher Record",
-        text: "Are you sure you want to Perform this operation ?",
-        type: "warning",
-        showCancelButton: true,
-        confirmButtonText: "Yes Continue!",
-        cancelButtonText: "No, Exit!",
-        cancelButtonColor: "#d92550",
-        showCloseButton: true,
-        showLoaderOnConfirm: true,
-      }).then((result) => {
-        if (result.value) {
-          this.loading = true;
-          axios({
-            method: "post",
-            url: this.route("core.users.teachers.purge"),
-            data: { user_id: user_id },
-          })
-            .then((res) => {
-              toastr.success("Operation Successful", "success");
-              this.loading = false;
-              this.getPaginatedTeachers(this.filters);
-            })
-            .catch((err) => {
-              this.loading = false;
-              toastr.error("Error Deleting Teacher", "error");
-            })
-            .finally(() => {
-              this.loading = false;
-            });
-        } else {
-          this.$swal("Cancelled", "Operation Cancelled", "info");
-          this.loading = false;
-        }
-      });
-    },
-    set_showable() {
-      switch (this.filters.school_type) {
-        case 1:
-          this.show_primary = true;
-          this.show_junior = false;
-          this.show_senior = false;
-          // console.log('filters is here',this.filters.school_type_id)
-          this.col_span = 12;
-          break;
-        case 2:
-          this.show_primary = false;
-          this.show_junior = true;
-          this.show_senior = false;
-          this.col_span = 6;
-          break;
-        case 3:
-          this.show_primary = false;
-          this.show_junior = false;
-          this.show_senior = true;
-          this.col_span = 6;
-          break;
-        case 4:
-          this.show_primary = false;
-          this.show_junior = true;
-          this.show_senior = true;
-          this.col_span = 9;
-          break;
+		getSchool(filters = null) {
+			this.loading = true;
+			let uri = this.route("core.structure.school.get");
+			axios
+				.post(uri, { filters: filters })
+				.then((res) => {
+					this.schools = res.data.data;
+				})
+				.catch((err) => {})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+		getAnalytics(filters = null) {
+			this.analytics_loading = true;
+			axios
+				.post(this.route("core.users.teachers.analytics"), {
+					filters: filters,
+				})
+				.then((res) => {
+					this.teacher_analytics = res.data.data;
+					this.report_analytics = res.data.profile;
+				})
+				.catch((err) => {
+					// this.$swal("Error", "Network Issue.Pls try again ", "error");
+				})
+				.finally(() => {
+					this.loading = false;
+					this.analytics_loading = false;
+				});
+		},
+		calculatePacentage(total, param) {
+			try {
+				var tot = Math.floor(Math.round((100 * param) / total));
+				return tot;
+			} catch (error) {
+				// console.log(error);
+			}
+		},
+		profileLink(id) {
+			let profile_link = this.route("profile", { user_id: id });
+			return profile_link;
+		},
+		getNextPage(k) {
+			this.getPaginatedTeachers(this.filters, k);
+		},
+		purgeTeacher(user_id) {
+			this.$swal({
+				icon: "warning",
+				title: "Remove Teacher Record",
+				text: "Are you sure you want to Perform this operation ?",
+				type: "warning",
+				showCancelButton: true,
+				confirmButtonText: "Yes Continue!",
+				cancelButtonText: "No, Exit!",
+				cancelButtonColor: "#d92550",
+				showCloseButton: true,
+				showLoaderOnConfirm: true,
+			}).then((result) => {
+				if (result.value) {
+					this.loading = true;
+					axios({
+						method: "post",
+						url: this.route("core.users.teachers.purge"),
+						data: { user_id: user_id },
+					})
+						.then((res) => {
+							toastr.success("Operation Successful", "success");
+							this.loading = false;
+							this.getPaginatedTeachers(this.filters);
+						})
+						.catch((err) => {
+							this.loading = false;
+							toastr.error("Error Deleting Teacher", "error");
+						})
+						.finally(() => {
+							this.loading = false;
+						});
+				} else {
+					this.$swal("Cancelled", "Operation Cancelled", "info");
+					this.loading = false;
+				}
+			});
+		},
+		set_showable() {
+			switch (this.filters.school_type) {
+				case 1:
+					this.show_primary = true;
+					this.show_junior = false;
+					this.show_senior = false;
+					// console.log('filters is here',this.filters.school_type_id)
+					this.col_span = 12;
+					break;
+				case 2:
+					this.show_primary = false;
+					this.show_junior = true;
+					this.show_senior = false;
+					this.col_span = 6;
+					break;
+				case 3:
+					this.show_primary = false;
+					this.show_junior = false;
+					this.show_senior = true;
+					this.col_span = 6;
+					break;
+				case 4:
+					this.show_primary = false;
+					this.show_junior = true;
+					this.show_senior = true;
+					this.col_span = 9;
+					break;
 
-        default:
-          this.show_primary = true;
-          this.show_junior = true;
-          this.show_senior = true;
-          this.col_span = 18;
-          break;
-      }
-    },
+				default:
+					this.show_primary = true;
+					this.show_junior = true;
+					this.show_senior = true;
+					this.col_span = 18;
+					break;
+			}
+		},
 
-    excelExport(filters) {
-      this.loading = true;
-      axios
-        .get(
-          this.route("core.users.teachers.export_to_excel", {
-            filters: filters,
-          }),
-          {
-            headers: {
-              "Content-Disposition": "attachment; filename=template.xlsx",
-              "Content-Type":
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            },
-            responseType: "arraybuffer",
-          }
-        )
-        .then((response) => {
-          const url = window.URL.createObjectURL(new Blob([response.data]));
-          const link = document.createElement("a");
-          link.href = url;
-          link.setAttribute("download", "Teachers_List" + ".xlsx");
-          document.body.appendChild(link);
-          link.click();
-        })
-        .catch((err) => {
-          this.loading = false;
-        })
-        .finally(() => {
-          this.loading = false;
-        });
-    },
-  },
-  computed: {},
-  mounted() {
-    this.getSchoolType();
-    this.getUserType();
-    this.getPaginatedTeachers();
-    this.fetchMoestLgas();
-    this.getAnalytics();
-  },
-  layout: (h, page) => h(Main, [page]),
+		excelExport(filters) {
+			this.loading = true;
+			axios
+				.get(
+					this.route("core.users.teachers.export_to_excel", {
+						filters: filters,
+					}),
+					{
+						headers: {
+							"Content-Disposition":
+								"attachment; filename=template.xlsx",
+							"Content-Type":
+								"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+						},
+						responseType: "arraybuffer",
+					}
+				)
+				.then((response) => {
+					const url = window.URL.createObjectURL(
+						new Blob([response.data])
+					);
+					const link = document.createElement("a");
+					link.href = url;
+					link.setAttribute("download", "Teachers_List" + ".xlsx");
+					document.body.appendChild(link);
+					link.click();
+				})
+				.catch((err) => {
+					this.loading = false;
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+	},
+	computed: {},
+	mounted() {
+		this.getSchoolType();
+		this.getUserType();
+		this.getPaginatedTeachers();
+		this.fetchMoestLgas();
+		this.getAnalytics();
+	},
+	layout: (h, page) => h(Main, [page]),
 };
 </script>
 

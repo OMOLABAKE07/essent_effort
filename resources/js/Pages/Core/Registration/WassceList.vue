@@ -36,10 +36,10 @@
 
         <div class="col-md-12">
           <h4 class="text-center">
-            {{ data[0]?.session_name }} NECO CLEARANCE FOR SCHOOL CANDIDATES
+            {{ data[0]?.session_name }} WASSCE CLEARANCE FOR SCHOOL CANDIDATES
           </h4>
 
-          <table class="table table-striped table-bordered">
+          <table class="table table-striped table-bordered ">
             <thead class="thead">
               <tr>
                 <th>#</th>
@@ -143,4 +143,5 @@ tr {
   z-index: 0;
   user-select: none;
 }
+
 </style>

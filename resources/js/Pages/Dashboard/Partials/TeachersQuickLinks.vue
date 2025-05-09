@@ -244,6 +244,24 @@
                   <!-- what i want to do is that if it is primray school and is school admin it should display "mySchool placement" -->
                 </div>
               </div>
+			  <div
+                class="col-6"
+                v-if="
+                  $page?.props?.auth?.school?.school_type_id == 3 ||
+                  $page?.props?.auth?.school?.school_type_id == 4
+                "
+              >
+                <div class="card-body">
+                  <a
+                    class="btn btn-block btn-alternate text-white"
+                    style="font-size: 12px; line-height: 1.5"
+                    target="_blank"
+                    :href="`/neco-list-certificate/${$page?.props?.auth?.school?.id}/${$page?.props?.active_session?.id}`"
+                  >
+                    NECO Certificate
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>

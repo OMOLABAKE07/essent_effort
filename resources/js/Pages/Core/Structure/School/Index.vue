@@ -809,6 +809,65 @@
 																>
 															</button>
 														</div>
+														<!-- detach onboarding role -->
+														<div
+															v-if="
+																has_permission(
+																	'core.structure.school.onboarding'
+																)
+															"
+														>
+															<button
+																type="button"
+																tabindex="5"
+																class="dropdown-item"
+																@click="
+																	detachOnboard(
+																		dt.schid,
+																		dt
+																	)
+																"
+															>
+																<i
+																	class="dropdown-icon lnr-inbox"
+																></i>
+																<span
+																	>Withdraw
+																	Onboarding
+																	Role</span
+																>
+															</button>
+														</div>
+														<!-- attach onboarding role -->
+
+														<div
+															v-if="
+																has_permission(
+																	'core.structure.school.onboarding'
+																)
+															"
+														>
+															<button
+																type="button"
+																tabindex="5"
+																class="dropdown-item"
+																@click="
+																	attachOnboard(
+																		dt.schid,
+																		dt
+																	)
+																"
+															>
+																<i
+																	class="dropdown-icon lnr-inbox"
+																></i>
+																<span
+																	>Attach
+																	Onboarding
+																	Role
+																</span>
+															</button>
+														</div>
 
 														<div
 															v-if="
@@ -1576,6 +1635,91 @@ export default {
 				}
 			});
 		},
+
+		// onboarding roles function
+		detachOnboard(id, data) {
+			this.$swal({
+				icon: "warning",
+				title: `Detach Onboarding Role for ${data.school_name}`,
+				text: "Are you sure you want to remove the School Onboarding role for this school's admin?",
+				showCancelButton: true,
+				confirmButtonText: "Yes, Detach",
+				cancelButtonText: "No, Cancel",
+				cancelButtonColor: "#d92550",
+				showCloseButton: true,
+				showLoaderOnConfirm: true,
+			}).then((result) => {
+				if (result.isConfirmed) {
+					this.loading = true;
+					axios
+						.put(`../structure/school/detach-school-onboard/${id}`)
+						.then((res) => {
+							toastr.success(
+								"School Onboarding role detached successfully"
+							);
+							this.getPaginatedSchools(this.filters);
+						})
+						.catch((err) => {
+							this.$swal({
+								icon: "error",
+								title: "Error",
+								text:
+									err.response?.data?.message ||
+									"Failed to detach the role. Please try again.",
+							});
+						})
+						.finally(() => {
+							this.loading = false;
+						});
+				} else {
+					this.$swal({
+						icon: "info",
+						title: "Cancelled",
+						text: "Operation cancelled",
+					});
+				}
+			});
+		},
+
+		attachOnboard(id, data) {
+			this.$swal({
+				icon: "warning",
+				title: `Attach School Admin Onboarding Role ${data.school_name}`,
+				text: "Are you sure you want to Perform this operation ? ",
+				type: "warning",
+				position: "top-end",
+				showCancelButton: true,
+				confirmButtonText: "Yes Continue!",
+				cancelButtonText: "No, Exit!",
+				cancelButtonColor: "#d92550",
+				showCloseButton: true,
+				showLoaderOnConfirm: true,
+			}).then((result) => {
+				if (result.value) {
+					axios
+						.put(
+							"../structure/school/attach-school-onboard/" + id,
+							data
+						)
+						.then((res) => {
+							toastr.success(
+								"School Onboarding Role Attached Successfully"
+							);
+							this.getPaginatedSchools(this.filters);
+						})
+						.catch((err) => {
+							// this.$swal("Error", "Network Issue.Pls try again ", "error");
+						})
+						.finally(() => {
+							this.loading = false;
+						});
+				} else {
+					this.$swal("Cancelled", "Operation Cancelled", "info");
+					this.loading = false;
+				}
+			});
+		},
+		// end
 		changeStatus(id, status) {
 			this.$swal({
 				icon: "warning",
