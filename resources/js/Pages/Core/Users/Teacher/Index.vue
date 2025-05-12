@@ -196,12 +196,13 @@
                       <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                       <span>Upload Multiple Teachers</span>
                     </button>
-                    <!-- v-if="has_permission('core.user.teachers.termly_migrate')" -->
-                    <button type="button" tabindex="0" class="dropdown-item" @click="$bvModal.show('migrate-teacher')">
+                    
+                    <button type="button" tabindex="0" class="dropdown-item" v-if="has_permission('core.user.teachers.termly_migrate')" @click="$bvModal.show('migrate-teacher')">
                       <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                       <span>Migrate Teacher(s)</span>
                     </button>
                     <button type="button" tabindex="0" class="dropdown-item"
+                    v-if="has_permission('core.user.teachers.termly_migrate')"
                       @click="$bvModal.show('migrate-subject-teacher')">
                       <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                       <span>Migrate Subject Teacher(s)</span>
