@@ -2981,6 +2981,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					// 'jss3_profile_completed',
 					// 'jss3_profile_completed',
 					->middleware(['ensure_user_has_permission:admission.client.bece.index']);
+					// remigrate jss3
+					Route::post('/remigrate', [NewBeceController::class, 'remigrate'])->name('remigrate');
+
+
 				Route::match(['get', 'post'], '/getApplicants/{admission_id}/{school_id}', [NewBeceController::class, 'get_applicant'])->name('get_applicant');
 				Route::match(['get', 'post'], '/get-qualified-applicants/{admission_id}/{school_id}', [NewBeceController::class, 'get_qualified_applicant'])->name('get_qualified_applicant');
 				Route::get('/getApprovedStd/{admission_id}/{school_id}', [NewBeceController::class, 'get_approved_payment'])->name('get_approved_payment');
@@ -3137,7 +3141,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 	});
 	Route::prefix('lin_manager')->name('lin_manager.')->group(function () {
 		Route::prefix('admin')->name('admin.')->group(function () {
-			Route::match(['get', 'post'], '/', [LinManagerController::class, 'index'])->name('index'); //->middleware('permission:lin_manager.admin');
+			Route::match(['get', 'post'], '/', [LinManagerController::class, 'index'])->name('index')->middleware('permission:lin_manager.admin');
 			Route::post('/analytics', [LinManagerController::class, 'analytics'])->name('analytics');
 			Route::post('/getschools', [LinManagerController::class, 'getSchools'])->name('getschools');
 			Route::post('/getstudents', [LinManagerController::class, 'getStudents'])->name('getstudents');
