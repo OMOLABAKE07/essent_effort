@@ -41,7 +41,7 @@ class ResolveIncorrectSchoolController extends Controller
 				'ss.school_name as student_school_name'
 			);
 
-			$student = $students->paginate(100);
+			$student = $students->paginate(50);
 
 		return response()->json($student);
 	}
