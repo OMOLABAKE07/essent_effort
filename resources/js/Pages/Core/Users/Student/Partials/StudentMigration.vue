@@ -84,8 +84,6 @@ export default {
                     this.closeMe();
                 })
                 .catch((err) => {
-                    this.loading = false;
-                    toastr.error('error in migration');
                 })
                 .finally(() => {
                     this.loading = false;

@@ -125,6 +125,7 @@ use App\Http\Controllers\ScriptDistribution\SpreadAdmissionBeceResultScriptContr
 use App\Http\Controllers\LearnersEnrollment\PlacementController as LearnersEnrollmentPlacementController;
 use App\Http\Controllers\Admissions\TransferPlacement\AdminController as TransferPlacementAdminController;
 use App\Http\Controllers\Ame\AgencyForMassEducationController;
+use App\Http\Controllers\ResolveIncorrectSchool\ResolveIncorrectSchoolController;
 use App\Http\Controllers\EResourcesController;
 use App\Http\Controllers\DigitalClass\ForumChatController;
 use App\Http\Controllers\BeceApplicantPlacementController;
@@ -1207,7 +1208,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 	Route::post('/dologin', [UserController::class, 'doLoginAs'])->name('dologin')->middleware('permission:core.users.teachers.login_as');
 	Route::post('/dologinback', [UserController::class, 'dologinback'])->name('dologinback')->withoutMiddleware('ensure_school_allocation_is_set');
 	Route::get('/previousLoggedUser', [UserController::class, 'previousLoggedUser'])->withoutMiddleware('ensure_school_allocation_is_set')->name('previousLoggedUser');
-				// TO REMOVE OPEN MIDDLEWARE
+	// TO REMOVE OPEN MIDDLEWARE
 	Route::prefix('info')->name('info.')->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->group(function () {
 		Route::get('/class-teacher', [DashboardController::class, 'classTeacher'])->name('classTeacher');
 		Route::get('/subject-teacher/{user_id?}', [DashboardController::class, 'subjectTeacher'])->name('subjectTeacher');
@@ -1567,7 +1568,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 	});
 
 
-	Route::prefix('api')->name('api.')->withoutMiddleware(['restrict_private_school_admin','auth'])->group(function () {
+	Route::prefix('api')->name('api.')->withoutMiddleware(['restrict_private_school_admin', 'auth'])->group(function () {
 		Route::get('/states', [StatesController::class, 'states'])->name('states')->withoutMiddleware(['auth', 'verified']);
 		Route::get('/states_without_ogun', [StatesController::class, 'states_without_ogun'])->name('states_without_ogun')->withoutMiddleware(['auth', 'verified']);
 		Route::get('/state/lgas/{id}', [StatesController::class, 'lgas'])->name('lgas')->withoutMiddleware(['auth', 'verified']);
@@ -1577,10 +1578,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::get('/state/school_type', [StatesController::class, 'school_type'])->name('school_type')->withoutMiddleware(['auth', 'verified']);
 		Route::get('/state/lgas', [StatesController::class, 'getMyLga'])->name('get_my_lga');
 		Route::get('/get_active_placement_admission', [PlacementController::class, 'get_active_placement_admission'])->name('get_active_placement_admission');
-						// TO REMOVE OPEN MIDDLEWARE
+		// TO REMOVE OPEN MIDDLEWARE
 
 		Route::get('/moest/lgas', [StatesController::class, 'moest_lgas'])
-		  ->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->name('get_moest_lga');
+			->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->name('get_moest_lga');
 		Route::get('/all-programme', [ProgrammeController::class, 'getAllProgrammes'])->name('getAllProgrammes');
 		Route::get('/school-programme/{school_id}', [ProgrammeController::class, 'getSchoolProgrammes'])->name('school_programme');
 		Route::get('/get-school-classes/{programme_id}/{school_id?}', [ProgrammeController::class, 'getSchoolClasses'])->name('get_school_classes');
@@ -1602,12 +1603,12 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::get('/divisions', [ResultSettingsController::class, 'get_all_divisions'])->name('divisions');
 		// TO REMOVE OPEN MIDDLEWARE
 		Route::get('/get-analytics/{school_type_id?}', [SchoolController::class, 'get_analytics'])
-		 ->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->name('get_analytics');
+			->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->name('get_analytics');
 		Route::get('/get-teacher-analytics/{school_type_id?}', [SchoolController::class, 'get_teacher_analytics'])
-		 ->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->name('get_teacher_analytics');
+			->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->name('get_teacher_analytics');
 		// TO REMOVE OPEN MIDDLEWARE
 		Route::get('/get_school_type', [SchoolController::class, 'get_school_type'])
-		 ->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->name('get_school_type');
+			->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->name('get_school_type');
 		Route::get('/searchUser', [UserController::class, 'searchUser'])->name('search_user');
 		Route::get('/classes/{programme_id}', [ProgrammeController::class, 'get_classes_only'])->name('classes');
 		Route::get('/division/{division_id}', [ClassesController::class, 'get_classes_division_id'])->name('division');
@@ -1624,9 +1625,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 	Route::prefix('core')->name('core.')->group(function () {
 		Route::prefix('analytics')->name('analytics.')->withoutMiddleware('restrict_private_school_admin')->group(function () {
 			Route::prefix('state_wide')->name('state_wide.')->group(function () {
-								// TO REMOVE OPEN MIDDLEWARE
+				// TO REMOVE OPEN MIDDLEWARE
 				Route::get('/student_class_registration/{session_term?}', [AnalyticsController::class, 'student_class_registration'])
-				 ->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->name('student_class_registration');
+					->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->name('student_class_registration');
 			});
 		});
 
@@ -1705,6 +1706,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::post('/change-school', [TeacherController::class, 'change_school'])->name('change_school')->middleware('ensure_user_has_permission:core.users.teachers.change_school');
 				Route::post('/purge', [TeacherController::class, 'purge_teacher_data'])->name('purge')->middleware('ensure_user_has_permission:core.user.teacher.purge_allocation');
 				Route::post('/purge_all/{school_id}', [TeacherController::class, 'purge_teacher_data_all'])->name('purge_all');
+				Route::post('/migrate_teachers', [TeacherController::class, 'migrate_teacher'])->name('migrate_teachers');
+				Route::post('/migrate_subject_teachers', [TeacherController::class, 'migrate_subject_teacher'])->name('migrate_subject_teachers');
+
 
 
 				Route::post('/getSubjectTeachingHistory/{user_id}', [TeacherController::class, 'getSubjectTeachingHistory'])->name('getSubjectTeachingHistory');
@@ -1919,7 +1923,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::post('/uploadSchool', [SchoolController::class, 'uploadMultipleSchool'])->name('uploadMultipleSchool');
 				Route::post('/multiple', [SchoolController::class, 'downloadCsv'])->name('downloadCsv');
 				Route::post('/analytics', [SchoolController::class, 'get_school_analytics'])->name('analytics')
-				->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active']);
+					->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active']);
 				Route::put('/change_approval_status', [SchoolController::class, 'change_approval_status'])->name('change_approval_status');
 				Route::put('/clear_cert_record', [SchoolController::class, 'clear_cert_record'])->name('clear_cert_record');
 				Route::put('/change_certificate_status', [SchoolController::class, 'change_certificate_status'])->name('change_certificate_status');
@@ -1943,7 +1947,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::match(['get', 'post'], '/get_bece_school', [SchoolController::class, 'get_bece_school'])->name('get_bece_school');
 				// TO REMOVE OPEN MIDDLEWARE
 				Route::get('/get-school-type', [SchoolController::class, 'get_school_type'])->name('type')
-				->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active']);
+					->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active']);
 				Route::get('/get-school-admission-category', [SchoolController::class, 'get_school_admission_category'])->name('get_school_admission_category');
 				Route::delete('/delete/{school}', [SchoolController::class, 'delete_school'])->name('delete_school');
 				Route::put('/deactivate/{school}', [SchoolController::class, 'deactivate_school'])->name('deactivate_school');
@@ -2583,7 +2587,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::post('/history/fetch-school-students/{school_id}/{batch_id}', [LearnersEnrollmentPlacementController::class, 'fetch_flsc_school_payment_history_students'])->name('fetch_flsc_school_payment_history_students');
 
 
-					Route::get('/print-flsc-certificate/{admission_id}/{school_id}/{user_id?}', [LearnersEnrollmentPlacementController::class, 'printCertificate'])->name('print_flsc_certificate');//->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active']);
+					Route::get('/print-flsc-certificate/{admission_id}/{school_id}/{user_id?}', [LearnersEnrollmentPlacementController::class, 'printCertificate'])->name('print_flsc_certificate'); //->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active']);
 
 					Route::post('/setCertificateToPrinted', [LearnersEnrollmentPlacementController::class, 'setStudentCertificateToPrinted'])->name('print');
 
@@ -3165,7 +3169,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		});
 		// ->withoutMiddleware('restrict_private_school_admin')
 		Route::prefix('client')->withoutMiddleware('restrict_private_school_admin')->name('client.')->group(function () {
-			Route::get('/', [LinManagerController::class, 'client'])->name('index'); //->middleware('permission:lin_manager.client.request_lin');
+			Route::get('/', [LinManagerController::class, 'client'])->name('index')->middleware('permission:lin_manager.client.request_lin');
 			Route::get('/get_sch_class/{sch_code}', [LinManagerController::class, 'get_sch_class'])->name('get_sch_class');
 			Route::post('/create_student', [LinManagerController::class, 'create_student'])->name('create_student');
 			Route::post('/edit_student', [LinManagerController::class, 'edit_student'])->name('edit_student');
@@ -3278,33 +3282,32 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				});
 
 				Route::prefix('dashboard')->name('dashboard.')
-				->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->group(function () {
-					Route::get('/', [TrainingCenterController::class, 'dashboard'])->name('index');
-					Route::post('/top_train_center_by_certification_obtained', [TrainingCenterController::class, 'top_train_center_by_certification_obtained'])->name('top_train_center_by_certification_obtained');
-					Route::post('/top_Qualification_by_certification_obtained', [TrainingCenterController::class, 'top_Qualification_by_certification_obtained'])->name('top_Qualification_by_certification_obtained');
-					Route::post('/admin_dashboard_analytic_overview', [TrainingCenterController::class, 'admin_dashboard_analytic_overview'])->name('admin_dashboard_analytic_overview');
-					Route::post('/train_center_by_distribution', [TrainingCenterController::class, 'train_center_by_distribution'])
-					->name('train_center_by_distribution');
-					Route::post('/skill_area_distribution', [TrainingCenterController::class, 'skill_area_distribution'])->name('skill_area_distribution');
-				});
+					->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->group(function () {
+						Route::get('/', [TrainingCenterController::class, 'dashboard'])->name('index');
+						Route::post('/top_train_center_by_certification_obtained', [TrainingCenterController::class, 'top_train_center_by_certification_obtained'])->name('top_train_center_by_certification_obtained');
+						Route::post('/top_Qualification_by_certification_obtained', [TrainingCenterController::class, 'top_Qualification_by_certification_obtained'])->name('top_Qualification_by_certification_obtained');
+						Route::post('/admin_dashboard_analytic_overview', [TrainingCenterController::class, 'admin_dashboard_analytic_overview'])->name('admin_dashboard_analytic_overview');
+						Route::post('/train_center_by_distribution', [TrainingCenterController::class, 'train_center_by_distribution'])
+							->name('train_center_by_distribution');
+						Route::post('/skill_area_distribution', [TrainingCenterController::class, 'skill_area_distribution'])->name('skill_area_distribution');
+					});
 			});
-
 		});
-						// TO REMOVE OPEN MIDDLEWARE
+		// TO REMOVE OPEN MIDDLEWARE
 
 		Route::prefix('/analytics')
-		->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->name('analytics.')->group(function () {
-			Route::prefix('/overview')->name('overview.')->group(function () {
-				// informal anaytic section
-				Route::post('/skill_qualification_analytic', [TrainingCenterController::class, 'skill_qualification_analytic'])->name('skill_qualification_analytic');
-				Route::post('/technical_education_analytic', [TrainingCenterController::class, 'technical_education_analytic'])->name('technical_education_analytic');
+			->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->name('analytics.')->group(function () {
+				Route::prefix('/overview')->name('overview.')->group(function () {
+					// informal anaytic section
+					Route::post('/skill_qualification_analytic', [TrainingCenterController::class, 'skill_qualification_analytic'])->name('skill_qualification_analytic');
+					Route::post('/technical_education_analytic', [TrainingCenterController::class, 'technical_education_analytic'])->name('technical_education_analytic');
+				});
+				Route::prefix('/distribution_analysis')->name('distribution_analysis.')->group(function () {
+					Route::post('/facilitator_chart_data', [AgencyForMassEducationController::class, 'centerFacilitatorChartData'])->name('facilitator_chart_data');
+					Route::post('/center_chart_data', [AgencyForMassEducationController::class, 'stateRegCenterChartData'])->name('center_chart_data');
+					Route::post('/overview', [AgencyForMassEducationController::class, 'analysisOverview'])->name('overview');
+				});
 			});
-			Route::prefix('/distribution_analysis')->name('distribution_analysis.')->group(function () {
-				Route::post('/facilitator_chart_data', [AgencyForMassEducationController::class, 'centerFacilitatorChartData'])->name('facilitator_chart_data');
-				Route::post('/center_chart_data', [AgencyForMassEducationController::class, 'stateRegCenterChartData'])->name('center_chart_data');
-				Route::post('/overview', [AgencyForMassEducationController::class, 'analysisOverview'])->name('overview');
-			});
-		});
 	});
 
 	Route::prefix('ame')->name('ame.')->group(function () {
@@ -3370,17 +3373,24 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::post('/graduate-student', [AgencyForMassEducationController::class, 'graduateStudent'])->name('graduate_student');
 		});
 		Route::prefix('/analytics')->name('analytics.')
-		->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->group(function () {
-			Route::prefix('/overview')->name('overview.')->group(function () {
-				Route::post('/state_reg_center_analytic', [AgencyForMassEducationController::class, 'stateRegCenterAnalytic'])->name('state_reg_center_analytic');
-				Route::post('/enrollment_completion_analytic', [AgencyForMassEducationController::class, 'enrollmentCompletionRateCenterAnalytic'])->name('enrollment_completion_analytic');
+			->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active'])->group(function () {
+				Route::prefix('/overview')->name('overview.')->group(function () {
+					Route::post('/state_reg_center_analytic', [AgencyForMassEducationController::class, 'stateRegCenterAnalytic'])->name('state_reg_center_analytic');
+					Route::post('/enrollment_completion_analytic', [AgencyForMassEducationController::class, 'enrollmentCompletionRateCenterAnalytic'])->name('enrollment_completion_analytic');
+				});
+				Route::prefix('/distribution_analysis')->name('distribution_analysis.')->group(function () {
+					Route::post('/facilitator_chart_data', [AgencyForMassEducationController::class, 'centerFacilitatorChartData'])->name('facilitator_chart_data');
+					Route::post('/center_chart_data', [AgencyForMassEducationController::class, 'stateRegCenterChartData'])->name('center_chart_data');
+					Route::post('/overview', [AgencyForMassEducationController::class, 'analysisOverview'])->name('overview');
+				});
 			});
-			Route::prefix('/distribution_analysis')->name('distribution_analysis.')->group(function () {
-				Route::post('/facilitator_chart_data', [AgencyForMassEducationController::class, 'centerFacilitatorChartData'])->name('facilitator_chart_data');
-				Route::post('/center_chart_data', [AgencyForMassEducationController::class, 'stateRegCenterChartData'])->name('center_chart_data');
-				Route::post('/overview', [AgencyForMassEducationController::class, 'analysisOverview'])->name('overview');
-			});
-		});
+	});
+
+	Route::prefix('resolve_incorrect_school')->name('resolve_incorrect_school.')->group(function () {
+		Route::get('/', [ResolveIncorrectSchoolController::class, 'index'])->name('index');
+		Route::get('/get_school_classes/{school_id}', [ResolveIncorrectSchoolController::class, 'getSchoolClassesBySchoolId'])->name('get_school_classes');
+		Route::post('/fetch_student', [ResolveIncorrectSchoolController::class, 'fetchAllStudent'])->name('fetch_student');
+		Route::post('/submit', [ResolveIncorrectSchoolController::class, 'updateRegistration'])->name('submit');
 	});
 });
 

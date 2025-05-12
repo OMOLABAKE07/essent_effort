@@ -9,12 +9,16 @@
 							<i class="header-icon lnr-apartment mr-3 text-muted opacity-6"></i>
 							Final School Leaving Certificate
 							<span class="position-absolute" style="right: 1%"
-								v-if="has_permission('fslc.print_certificate') && students_data.data && students_data.data.length > 0">
+							>
+							<!-- v-if="has_permission('fslc.print_certificate') && students_data.data && students_data.data.length > 0" -->
 								<a :href="`/learners_enrollment/learner_placement/admin/process/print-flsc-certificate/${filters.admission_id}/${filters.school_id}`"
 									target="_blank" class="btn btn-warning" @click="printBulk()">
 									<i class="fa fa-print"></i> Print Certificate
 								</a>
-								<button class="btn btn-info ml-2" style="right: 1%" @click="generateDate()">
+								<!-- <button class="btn btn-info ml-2" style="right: 1%" @click="generateDate()">
+									<i class="fa fa-calendar"></i> Set Certificate Date
+								</button> -->
+								<button class="btn btn-info ml-2" style="right: 1%" @click="showDateModal()">
 									<i class="fa fa-calendar"></i> Set Certificate Date
 								</button>
 							</span>
@@ -27,11 +31,12 @@
 									<div class="input-group-prepend">
 										<span class="input-group-text">Admissions</span>
 									</div>
-									<select class="form-control custom-select" v-model="filters.admission_id">
+									<select class="form-control custom-select" v-model="filters.admission_id"
+										@change="fetchCertificateDate">
 										<option value="">--select Admission--</option>
 										<option v-for="adm in admissions" :value="adm.id" :key="adm.id">
 											{{ adm.session && adm.session.session_name + " " + adm.apptype.apptype_name
-											+ " " + adm.admission_name }}
+												+ " " + adm.admission_name }}
 										</option>
 									</select>
 								</div>
@@ -134,11 +139,11 @@
 														<div class="widget-content-left">
 															<div class="widget-heading">
 																{{
-																student.user.lname +
-																" " +
-																student.user.fname +
-																" " +
-																student.user.mname
+																	student.user.lname +
+																	" " +
+																	student.user.fname +
+																	" " +
+																	student.user.mname
 																}}
 															</div>
 															<div class="widget-subheading">
@@ -158,14 +163,14 @@
 												<span
 													:class="`badge badge-pill ${student.is_registered && student.is_registered == 'yes' ? 'badge-success' : 'badge-danger'}`">
 													{{ student.is_registered && student.is_registered == 'yes' ? 'Yes' :
-													'No' }}
+														'No' }}
 												</span>
 											</td>
 											<td>
 												<span
 													:class="`badge badge-pill ${student.is_printed && student.is_printed == 'yes' ? 'badge-alternate' : 'badge-danger'}`">
 													{{ student.is_printed && student.is_printed == 'yes' ? 'Yes' :
-													'No' }}
+														'No' }}
 												</span>
 											</td>
 											<td>
@@ -181,8 +186,8 @@
 																type="button" v-if="student.is_printed" tabindex="0"
 																class="dropdown-item" target="_blank">
 																<i class="fa fa-print mr-3"></i>
-																<span>{{student.is_printed == 'yes' ? 'Re-print' :
-																	'Print'}}</span>
+																<span>{{ student.is_printed == 'yes' ? 'Re-print' :
+																	'Print' }}</span>
 															</a>
 															<button type="button" v-else tabindex="0"
 																class="dropdown-item">
@@ -208,6 +213,17 @@
 				</div>
 			</div>
 		</div>
+		<!-- Date Input Modal -->
+		<b-modal id="set-certificate-date" size="md" hide-footer title="Set Certificate Date">
+			<div class="form-group">
+				<label for="certificateDate">Certificate Date</label>
+				<input type="date" id="certificateDate" v-model="certificateDate" class="form-control" required />
+			</div>
+			<div class="d-flex justify-content-end">
+				<button type="button" class="btn btn-danger btn-sm mr-2" @click="closeMe">Cancel</button>
+				<button type="submit" class="btn btn-primary btn-sm" @click="saveCertificateDate">Confirm</button>
+			</div>
+		</b-modal>
 	</div>
 </template>
 
@@ -218,6 +234,7 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import { faTh, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import axios from "axios";
+import toastr from 'toastr'
 
 library.add(faTh, faSearch);
 
@@ -249,7 +266,8 @@ export default {
 			errorMessage: null,
 			schools: {},
 			school_type: {},
-			generatedDate: null
+			generatedDate: null,
+			certificateDate: "",
 		};
 	},
 	methods: {
@@ -272,7 +290,7 @@ export default {
 				.catch((err) => { })
 		},
 		getSchools() {
-		this.filters.school_id = ''
+			this.filters.school_id = ''
 			this.getSchoolLoading = true;
 			var url = this.route('core.structure.school.get')
 			axios
@@ -341,40 +359,158 @@ export default {
 			this.current_data = student;
 		},
 
-		generateDate() {
-			console.log('admission_id:', this.filters.admission_id);
-
+		fetchCertificateDate() {
 			if (!this.filters.admission_id) {
-				console.error('admission_id is not set');
-				this.$toasted.error('Please select an admission first');
+				this.generatedDate = null;
+				this.certificateDate = "";
 				return;
 			}
 
 			const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
 			if (!csrfToken) {
-				console.error('CSRF token not found');
-				this.$toasted.error('CSRF token not found');
+				toastr.error("CSRF token not found");
 				return;
 			}
 
-			axios.post('/generate-certificate-date', {
-				admission_id: this.filters.admission_id,
-				_token: csrfToken
-			})
-				.then(response => {
-					console.log('Response:', response.data);
-					if (response.data.success) {
+			axios
+				.get(`/get-certificate-date/${this.filters.admission_id}`, {
+					headers: {
+						"X-CSRF-TOKEN": csrfToken,
+					},
+				})
+				.then((response) => {
+					console.log("Fetch certificate date response:", response.data);
+					if (response.data && response.data.certificate_date) {
+						// Use YYYY-MM-DD format for <input type="date">
 						this.generatedDate = response.data.certificate_date;
-						this.$emit('date-generated', this.generatedDate);
-						this.$toasted.success('Date generated successfully!');
+						this.certificateDate = response.data.certificate_date; // e.g., "2025-05-22"
+					} else {
+						this.generatedDate = null;
+						this.certificateDate = "";
 					}
 				})
-				.catch(error => {
-					console.error('Error:', error.response?.data || error.message);
-					this.$toasted.error('Failed to generate date: ' +
-						(error.response?.data?.message || error.message));
+				.catch((error) => {
+					console.error("Error fetching certificate date:", error.response?.data || error.message);
+					toastr.error(
+						"Failed to fetch certificate date: " +
+						(error.response?.data?.message || error.message)
+					);
+					this.generatedDate = null;
+					this.certificateDate = "";
 				});
 		},
+		showDateModal() {
+			if (!this.filters.admission_id) {
+				toastr.error("Please select an admission first");
+				return;
+			}
+			this.fetchCertificateDate();
+			this.$bvModal.show("set-certificate-date");
+		},
+		closeMe() {
+			this.$bvModal.hide("set-certificate-date");
+		},
+		saveCertificateDate() {
+			this.loading = true;
+			if (!this.certificateDate) {
+				toastr.error("Please select a certificate date");
+				this.loading = false;
+				return;
+			}
+
+			// Validate YYYY-MM-DD format from <input type="date">
+			const dateParts = this.certificateDate.split("-");
+			if (dateParts.length !== 3) {
+				toastr.error("Please select a valid date");
+				this.loading = false;
+				return;
+			}
+
+			const [year, month, day] = dateParts;
+			const date = new Date(`${year}-${month}-${day}`);
+			if (isNaN(date.getTime())) {
+				toastr.error("Invalid date");
+				this.loading = false;
+				return;
+			}
+
+			const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+			if (!csrfToken) {
+				toastr.error("CSRF token not found");
+				this.loading = false;
+				return;
+			}
+
+			// Use YYYY-MM-DD format for storage
+			const certificateDateISO = this.certificateDate;
+
+			axios
+				.post(
+					"/generate-certificate-date",
+					{
+						admission_id: this.filters.admission_id,
+						certificate_date: certificateDateISO,
+						_token: csrfToken,
+					}
+				)
+				.then((response) => {
+					console.log("Save certificate date response:", response.data);
+					if (response.data.success) {
+						this.generatedDate = response.data.certificate_date;
+						this.certificateDate = response.data.certificate_date; // Keep YYYY-MM-DD
+						toastr.success("Certificate date saved successfully!");
+						this.$bvModal.hide("set-certificate-date");
+					} else {
+						toastr.error(
+							response.data.message || "Failed to save certificate date"
+						);
+					}
+				})
+				.catch((error) => {
+					console.error("Error saving certificate date:", error.response?.data || error.message);
+					toastr.error(
+						"Failed to save certificate date: " +
+						(error.response?.data?.message || error.message)
+					);
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+		// generateDate() {
+		// 	console.log('admission_id:', this.filters.admission_id);
+
+		// 	if (!this.filters.admission_id) {
+		// 		console.error('admission_id is not set');
+		// 		toastr.error('Please select an admission first');
+		// 		return;
+		// 	}
+
+		// 	const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+		// 	if (!csrfToken) {
+		// 		console.error('CSRF token not found');
+		// 		toastr.error('CSRF token not found');
+		// 		return;
+		// 	}
+
+		// 	axios.post('/generate-certificate-date', {
+		// 		admission_id: this.filters.admission_id,
+		// 		_token: csrfToken
+		// 	})
+		// 		.then(response => {
+		// 			console.log('Response:', response.data);
+		// 			if (response.data.success) {
+		// 				this.generatedDate = response.data.certificate_date;
+		// 				this.$emit('date-generated', this.generatedDate);
+		// 				toastr.success('Date generated successfully!');
+		// 			}
+		// 		})
+		// 		.catch(error => {
+		// 			console.error('Error:', error.response?.data || error.message);
+		// 			toastr.error('Failed to generate date: ' +
+		// 				(error.response?.data?.message || error.message));
+		// 		});
+		// },
 	},
 	mounted() {
 		this.getAllNormalPlacementAdmission();
@@ -404,5 +540,9 @@ export default {
 
 .card {
 	width: 100%;
+}
+
+.btn-sm {
+	max-width: 70px;
 }
 </style>

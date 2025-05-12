@@ -1042,12 +1042,13 @@ class PlacementController extends Controller
 	public function generateCertificateDate(Request $request)
 	{
 		$request->validate([
-			'admission_id' => 'required|exists:admissions,id'
+			'admission_id' => 'required|exists:admissions,id',
+			'certificate_date' => 'required|date_format:Y-m-d',
 		]);
 
 		$certificate = GenerateFlscCertificateDate::updateOrCreate(
 			['admission_id' => $request->admission_id],
-			['certificate_date' => now()->toDateString()]
+			['certificate_date' => $request->certificate_date]
 		);
 
 		return response()->json([

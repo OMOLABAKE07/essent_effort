@@ -223,8 +223,9 @@
                         </button>
 
                         <button type="button" tabindex="0" class="dropdown-item"
-                          @click="$bvModal.show('migrate-student')">
-                          <i class="pe-7s-trash icon-gradient bg-grow-early mr-2"></i>
+                          @click="$bvModal.show('migrate-student')" v-if="
+                            has_permission('core.user.student.termly_migration')" >
+                          <i class=" pe-7s-trash icon-gradient bg-grow-early mr-2"></i>
                           <span>Migrate Student(s) </span>
                         </button>
                         <!-- <button
