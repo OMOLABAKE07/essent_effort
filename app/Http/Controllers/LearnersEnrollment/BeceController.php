@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\LearnersEnrollment;
 
+use App\Models\Session;
+use App\Models\SessionTerm;
 use Inertia\Inertia;
 use App\Models\Admission;
 use Illuminate\Http\Request;
@@ -127,6 +129,85 @@ class BeceController extends Controller
 
         return response()->json(['status' => true, 'data' => $admission->paginate(20)]);
     }
+
+
+
+		// this method is to remigrate all jss3 learners that doenst participate/or resit for the bece exam
+		public function remigrate(Request $request)
+		{
+			try {
+				$session_term = getActiveSessionTerm();
+				$active_session = $session_term['session']['session_name'];
+
+				$previousSession = Session::where('session_name', '<', $active_session)
+					->orderBy('session_name', 'desc')
+					->select('id', 'session_name')
+					->first();
+
+				if (!$previousSession) {
+					return response()->json(['message' => 'No previous session found'], 404);
+				}
+
+				// Get SS1 user_ids for the current session
+				$ss1_user_ids = Registration::join('session_terms as st', 'st.id', 'registrations.session_term_id')
+					->join('sessions as ss', 'ss.id', 'st.session_id')
+					->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+					->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+					->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+					->join('classes as c', 'c.id', 'cp.classes_id')
+					->where('registrations.school_id', $request->school_id)
+					->where('ss.id', $session_term['session']['id'])
+					->where('c.name', $request->currentClass)
+					->distinct()
+					->pluck('registrations.user_id')
+					->toArray();
+
+				// Create a lookup set for fast checking
+				$ss1_user_set = array_flip($ss1_user_ids);
+
+				$migrated_users = [];
+
+				// Chunk JSS3 users to avoid memory overload
+				Registration::join('session_terms as st', 'st.id', 'registrations.session_term_id')
+					->join('sessions as ss', 'ss.id', 'st.session_id')
+					->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+					->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+					->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+					->join('classes as c', 'c.id', 'cp.classes_id')
+					->where('registrations.school_id', $request->school_id)
+					->where('ss.id', $previousSession->id)
+					->where('c.name', $request->previousClass)
+					->distinct()
+					->select('registrations.user_id', 'cs.id as class_school_id')
+					->orderBy('registrations.user_id')
+					->chunk(100, function ($records) use ($request, $session_term, &$migrated_users, $ss1_user_set) {
+						foreach ($records as $record) {
+							if (!isset($ss1_user_set[$record->user_id])) {
+								Registration::updateOrCreate([
+									'user_id' => $record->user_id,
+									'school_id' => $request->school_id,
+									'session_term_id' => $session_term->id,
+								], [
+									'class_school_id' => $record->class_school_id,
+									'created_at' => now(),
+									'updated_at' => now(),
+								]);
+
+								$migrated_users[] = $record->user_id;
+							}
+						}
+					});
+
+				return response()->json([
+					'message' => 'JSS 3 migration completed successfully.',
+					'migrated_users' => $migrated_users,
+					'count' => count($migrated_users),
+				], 200);
+
+			} catch (\Throwable $th) {
+				return response()->json(['error' => $th->getMessage()], 500);
+			}
+		}
 
 
 
