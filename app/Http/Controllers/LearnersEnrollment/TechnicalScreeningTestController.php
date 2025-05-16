@@ -64,11 +64,11 @@ class TechnicalScreeningTestController extends Controller
             $admission_id = $request->admission_id;
             $school_id = $request->school_id;
 
-            $cs_student_score_list = DB::select("SELECT u.fname AS 'First Name', u.mname AS 'Middle Name', u.lname AS 'Last Name', 
+            $cs_student_score_list = DB::select("SELECT u.fname AS 'First Name', u.mname AS 'Middle Name', u.lname AS 'Last Name',
                                                 sc.form_number AS 'Form Number', sc.ce_score AS 'CE Score'
-                                                FROM screening_test_applicants sc 
-                                                JOIN users u ON u.id = sc.user_id 
-                                                JOIN schools sch ON sch.id = sc.admitted_school_id 
+                                                FROM screening_test_applicants sc
+                                                JOIN users u ON u.id = sc.user_id
+                                                JOIN schools sch ON sch.id = sc.admitted_school_id
                                                 WHERE sc.admission_id = ? AND  sc.admitted_school_id  = ? AND sc.ce_score IS NULL", [$admission_id, $school_id]);
 
 
@@ -1037,8 +1037,37 @@ class TechnicalScreeningTestController extends Controller
 
         $my_transaction_count = NewTransaction::join('payment_schedules', 'payment_schedules.id', 'new_transactions.payment_schedule_id')
             ->join('admissions', 'admissions.session_id', 'payment_schedules.session_id')
-            ->where(['paid_for' => $applicant->user->id, 'admissions.apptype_id' => 1, 'payment_schedules.session_id' =>  $session_id])
-            ->select('new_transactions.*')
+            ->where(['paid_for' => $applicant->user->id, 'admissions.apptype_id' => 1, 'payment_schedules.session_id' =>  $session_id]);
+
+			// Filter by status
+				if ($request->has('filters') && isset($request->filters['status'])) {
+					$my_transaction_count->where('new_transactions.status', $request->filters['status']);
+				}
+
+				// Filter by search
+				if ($request->has('filters') && isset($request->filters['search'])) {
+					$searchData = $request->filters['search'];
+					$my_transaction_count->where(function ($query) use ($searchData) {
+						$query->where('new_transactions.transaction_description', 'LIKE', "%$searchData%")
+							->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
+					});
+				}
+
+				// Filter by date range
+				if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
+					$to = $request->filters['to'] ?? null;
+					$from = $request->filters['from'] ?? null;
+
+					$my_transaction_count->where(function ($query) use ($to, $from) {
+						if ($from) {
+							$query->where('new_transactions.transaction_date', '>=', $from);
+						}
+						if ($to) {
+							$query->where('new_transactions.transaction_date', '<=', $to);
+						}
+					});
+				}
+            $my_transaction_count =$my_transaction_count->select('new_transactions.*')
             ->get();
 
         return response()->json(['status' => true, 'data' => $my_transaction_count]);
@@ -1844,7 +1873,7 @@ class TechnicalScreeningTestController extends Controller
         JOIN users u ON stap.user_id = u.id
         LEFT JOIN schools s ON s.id = stap.prev_sch_id
         WHERE stap.admission_id = $admission_id GROUP BY stap.admission_id");
-        // WHERE stap.form_submit_status = 'submitted' AND 
+        // WHERE stap.form_submit_status = 'submitted' AND
 
 
         return response()->json(['status' => true, 'data' => $data[0]]);

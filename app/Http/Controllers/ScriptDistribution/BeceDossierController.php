@@ -1004,7 +1004,37 @@ class BeceDossierController extends Controller
         if (empty($applicant_id)) {
             return response()->json(['message' => "Invalid Applicant Number supplied"], 500);
         };
-        $history = NewTransaction::where('paid_for', $applicant_id->user_id)->orderBy('created_at', 'desc')
+        $history = NewTransaction::where('paid_for', $applicant_id->user_id);
+		  // Filter by status
+		if ($request->has('filters') && isset($request->filters['status'])) {
+			$history->where('new_transactions.status', $request->filters['status']);
+		}
+
+		// Filter by search
+		if ($request->has('filters') && isset($request->filters['search'])) {
+			$searchData = $request->filters['search'];
+			$history->where(function ($query) use ($searchData) {
+				$query->where('pn.name', 'LIKE', "%$searchData%")
+					->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
+			});
+		}
+
+		// Filter by date range
+		if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
+			$to = $request->filters['to'] ?? null;
+			$from = $request->filters['from'] ?? null;
+
+			$history->where(function ($query) use ($to, $from) {
+				if ($from) {
+					$query->where('new_transactions.transaction_date', '>=', $from);
+				}
+				if ($to) {
+					$query->where('new_transactions.transaction_date', '<=', $to);
+				}
+			});
+		}
+
+		$history =$history->orderBy('created_at', 'desc')
             ->get()->toArray();
         return response()->json(['data' => $history]);
     }
