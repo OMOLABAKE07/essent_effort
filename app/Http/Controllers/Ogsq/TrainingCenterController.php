@@ -1491,8 +1491,37 @@ class TrainingCenterController extends Controller
 		try {
 			$user_id = Auth::user()->id;
 			$data = NewTransaction::join('ogsq_training_center_organizations as org', 'org.coordinator_id', 'new_transactions.user_id')
-				->where(['org.coordinator_id' => $user_id])
-				->groupBy('new_transactions.batch_id')
+				->where(['org.coordinator_id' => $user_id]);
+
+					// Filter by status
+				if ($request->has('filters') && isset($request->filters['status'])) {
+					$history->where('new_transactions.status', $request->filters['status']);
+				}
+
+				// Filter by search
+				if ($request->has('filters') && isset($request->filters['search'])) {
+					$searchData = $request->filters['search'];
+					$history->where(function ($query) use ($searchData) {
+						$query->where('new_transactions.transaction_description', 'LIKE', "%$searchData%")
+							->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
+					});
+				}
+
+				// Filter by date range
+				if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
+					$to = $request->filters['to'] ?? null;
+					$from = $request->filters['from'] ?? null;
+
+					$history->where(function ($query) use ($to, $from) {
+						if ($from) {
+							$query->where('new_transactions.transaction_date', '>=', $from);
+						}
+						if ($to) {
+							$query->where('new_transactions.transaction_date', '<=', $to);
+						}
+					});
+				}
+				$data = $data->groupBy('new_transactions.batch_id')
 				->select(
 					'new_transactions.batch_id',
 					'new_transactions.status',

@@ -765,14 +765,46 @@ class BeceController extends Controller
     }
 
 
-    public function fetch_bece_school_payment_history(Request $request, $school_id)
-    {
-        $history = NewTransaction::join('teachers as t', 't.user_id', 'new_transactions.user_id')
-            ->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
-            ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
-            ->where(['t.school_id' => $school_id])
-            ->whereIn('pn.id', [1, 3])
-            ->select(
+   public function fetch_bece_school_payment_history(Request $request, $school_id)
+{
+    $history = NewTransaction::join('teachers as t', 't.user_id', 'new_transactions.user_id')
+        ->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+        ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+        ->where('t.school_id', $school_id)
+        ->whereIn('pn.id', [1, 3]);
+
+    // Filter by status
+    if ($request->has('filters') && isset($request->filters['status'])) {
+        $history->where('new_transactions.status', $request->filters['status']);
+    }
+
+    // Filter by search
+    if ($request->has('filters') && isset($request->filters['search'])) {
+        $searchData = $request->filters['search'];
+        $history->where(function ($query) use ($searchData) {
+            $query->where('pn.name', 'LIKE', "%$searchData%")
+                ->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
+        });
+    }
+
+    // Filter by date range
+    if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
+        $to = $request->filters['to'] ?? null;
+        $from = $request->filters['from'] ?? null;
+
+        $history->where(function ($query) use ($to, $from) {
+            if ($from) {
+                $query->where('new_transactions.transaction_date', '>=', $from);
+            }
+            if ($to) {
+                $query->where('new_transactions.transaction_date', '<=', $to);
+            }
+        });
+    }
+
+    // Final select and group
+    $history = $history
+        ->select(
                 'new_transactions.*',
                 'new_transactions.amount_paid as amount',
                 DB::raw('SUM(amount_paid) as calculated_amount'),
@@ -780,11 +812,11 @@ class BeceController extends Controller
                 DB::raw('COUNT(paid_for) as no_of_student'),
                 'pn.name'
             )
-            ->groupBy('new_transactions.batch_id')->get();
-        // $history = Transaction::where('transactionable_id', $user_id)->get();
+       ->groupBy('new_transactions.batch_id')->get();
 
-        return $history;
-    }
+    return $history;
+}
+
     public function fetch_bece_school_payment_history_students(Request $request, $school_id, $batch_id)
     {
         $history = NewTransaction::join('teachers as t', 't.user_id', 'new_transactions.user_id')
