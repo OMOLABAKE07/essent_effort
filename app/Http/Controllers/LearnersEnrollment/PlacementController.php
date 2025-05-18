@@ -1194,8 +1194,8 @@ class PlacementController extends Controller
                 $data = [];
 
                 foreach ($request->selectedApplicant as $key => $value) {
-
                     $transaction_reference_id = Str::random(12) . time();
+
                     $data[] = [
                         'transaction_reference_id' => $transaction_reference_id,
                         'user_id' => Auth::id(),
@@ -1316,6 +1316,7 @@ class PlacementController extends Controller
                     . "&customer_first_name={$data['customer_lname']}"
                     . "&public-key={$data['public_key']}";
                 $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+				return ['data' => $data];
 
                 return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
             }
