@@ -93,6 +93,34 @@ class ReportSheetController extends Controller
         return Inertia::render('Auth/Profile/ScoreSheet/Index', ['subject_teacher_id' => $subject_teacher_id]);
     }
 
+	 public function student_list_paidfor(Request $request, $school_id, $batch_id)
+    {
+        $history = NewTransaction::join('teachers as t', 't.user_id', 'new_transactions.user_id')
+            ->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+            ->join('users', 'users.id', 'new_transactions.paid_for')
+            ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+            ->where(['t.school_id' => $school_id, 'batch_id' => $batch_id])
+            ->whereIn('pn.code', ['res_pay_fee_student', 'res_pay_fee_spa'])
+            ->select(
+                'users.fname as fname',
+                'users.lname as lname',
+                'users.mname as mname',
+                'users.image as image',
+                'users.sex as sex',
+                'users.userid as userid',
+                'new_transactions.*',
+                'new_transactions.amount_paid as amount',
+                DB::raw('SUM(amount_paid) as calculated_amount'),
+                'expected_amount',
+                DB::raw('COUNT(paid_for) as no_of_student'),
+                'pn.name'
+            )
+            ->groupBy('users.id')->get();
+        // $history = Transaction::where('transactionable_id', $user_id)->get();
+
+        return $history;
+    }
+
 
     /*
     |=========================================

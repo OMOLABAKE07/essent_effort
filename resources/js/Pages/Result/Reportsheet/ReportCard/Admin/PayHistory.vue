@@ -215,6 +215,29 @@
 																	Status</span
 																>
 															</button>
+															<button
+																type="button"
+																tabindex="0"
+																class="dropdown-item"
+																@click="
+																	$bvModal.show(
+																		'view-student'
+																	);
+																	ViewPayment(
+																		his.batch_id
+																	);
+																"
+															>
+																<i
+																	class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
+																></i>
+																<span
+																	>View
+																	Learners
+																	Paid
+																	For</span
+																>
+															</button>
 														</div>
 													</b-dropdown>
 												</div>
@@ -228,6 +251,17 @@
 				</div>
 			</div>
 		</transition>
+		<b-modal
+			id="view-student"
+			size="xl"
+			hide-footer
+			title=" Learners Paid For"
+		>
+			<ViewAllStudentPaidFor
+				:my_modal="this.$bvModal"
+				:students_history="students_history"
+			/>
+		</b-modal>
 		<!-- create Application modal -->
 		<!-- <b-modal
       id="pos-proof"
@@ -244,6 +278,8 @@
 <script>
 import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
+import ViewAllStudentPaidFor from "./ViewAllStudentPaidFor.vue";
+
 // import POS from "./partials/POS";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import {
@@ -275,6 +311,7 @@ export default {
 		// POS,
 		"font-awesome-icon": FontAwesomeIcon,
 		VueElementLoading,
+		ViewAllStudentPaidFor,
 	},
 	data() {
 		return {
@@ -284,6 +321,7 @@ export default {
 			loading: false,
 			history: {},
 			current_transaction: {},
+			students_history: {},
 		};
 	},
 	methods: {
@@ -334,6 +372,29 @@ export default {
 				.finally(() => {
 					this.loading = false;
 					this.fetchPayHistory();
+				});
+		},
+		ViewPayment(data) {
+			this.loading = true;
+			axios
+				.post(
+					route("result.client.dossier.student_list_paidfor", {
+						school_id: this.$page?.props?.auth?.school?.id,
+						batch_id: data,
+					})
+				)
+				.then((res) => {
+					this.students_history = res.data;
+				})
+				.catch((err) => {
+					this.$swal(
+						"Error",
+						"Network Issue.Pls try again ",
+						"error"
+					);
+				})
+				.finally(() => {
+					this.loading = false;
 				});
 		},
 	},
