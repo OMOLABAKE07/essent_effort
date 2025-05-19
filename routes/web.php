@@ -2322,6 +2322,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::post('/make_report_payment_bulk', [ReportSheetController::class, 'make_report_payment_bulk'])->name('make_report_payment_bulk');
 				Route::post('/get_my_pay_history/{user_id}/{session_term_id}', [ReportSheetController::class, 'myPaymentHistory'])->name('get_my_pay_history');
 				Route::post('/list_get_my_pay_history/{session_term_id}', [ReportSheetController::class, 'allListPaymentHistory'])->name('list_get_my_pay_history');
+				Route::post('/history/paylist/{school_id}/{batch_id}', [ReportSheetController::class, 'student_list_paidfor'])->name('student_list_paidfor');
 			});
 		});
 
