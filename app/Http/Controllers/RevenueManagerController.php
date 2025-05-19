@@ -7,6 +7,8 @@ use Inertia\Inertia;
 use Illuminate\Http\Request;
 use App\Models\NewTransaction;
 use Illuminate\Support\Facades\DB;
+use App\Models\PaymentGateway;
+
 
 class RevenueManagerController extends Controller
 {
@@ -26,6 +28,16 @@ class RevenueManagerController extends Controller
     {
         return Inertia::render("RevenueManager/Report/Index");
     }
+
+
+
+	public function allgateways()
+    {
+        $data=  PaymentGateway::all();
+		return response()->json(['data' => $data],200);
+    }
+
+
 
 
     public function getAllTransactions(Request $request)
