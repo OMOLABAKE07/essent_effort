@@ -32,7 +32,9 @@ class RevenueManagerController extends Controller
     {
         $all_transactions = NewTransaction::query();
         if ($request->has('filters.from_date') && $request->has('filters.to_date') && !empty($request->input('filters.from_date')) && !empty($request->input('filters.to_date'))) {
-            $all_transactions->whereDate('transaction_date', '>=', date($request->input('filters.from_date')))->whereDate('transaction_date', '<=', date($request->input('filters.to_date')));
+			$from = $request->input('filters.from_date');
+			$to = $request->input('filters.to_date');
+            $all_transactions->whereBetween('transaction_date', [$from, $to]);
         }
 
         if (!is_null($request->input('filters.status'))) {
@@ -43,9 +45,17 @@ class RevenueManagerController extends Controller
             }
         }
 
+		 if (!is_null($request->input('filters.paymentGateway'))) {
+			$paymentGateway = $request->input('filters.paymentGateway');
+            $all_transactions->whereHas('payment_schedule',function ($query) use($paymentGateway) {
+				$query->where('payment_gateway_id',$paymentGateway);
+			});
+        }
+
+
         if (!is_null($request->input('filters.search'))) {
             $all_transactions->where(function ($query) use ($request) {
-                $query->where('transaction_refrence_id', 'like', '%' . $request->input('filters.search') . '%')
+                $query->where('transaction_reference_id', 'like', '%' . $request->input('filters.search') . '%')
                     ->orWhere('ogun_pay_code', 'like', '%' . $request->input('filters.search') . '%')
                     ->orWhere('batch_id', 'like', '%' . $request->input('filters.search') . '%');
                 //     ->orWhere('customer_first_name', 'like', '%' . $request->input('filters.search') . '%')
