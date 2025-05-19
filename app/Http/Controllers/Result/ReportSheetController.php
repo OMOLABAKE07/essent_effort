@@ -834,8 +834,36 @@ class ReportSheetController extends Controller
                 'rp.session_term_id' =>  $session_term_id,
                 'pn.code' => 'res_pay_fee_student'
 
-            ])
-            ->distinct()
+			]);
+			// Filter by status
+			if ($request->has('filters') && isset($request->filters['status'])) {
+				$history->where('new_transactions.status', $request->filters['status']);
+			}
+
+			// Filter by search
+			if ($request->has('filters') && isset($request->filters['search'])) {
+				$searchData = $request->filters['search'];
+				$history->where(function ($query) use ($searchData) {
+					$query->where('pn.name', 'LIKE', "%$searchData%")
+						->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
+				});
+			}
+
+			// Filter by date range
+			if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
+				$to = $request->filters['to'] ?? null;
+				$from = $request->filters['from'] ?? null;
+
+				$history->where(function ($query) use ($to, $from) {
+					if ($from) {
+						$query->where('new_transactions.transaction_date', '>=', $from);
+					}
+					if ($to) {
+						$query->where('new_transactions.transaction_date', '<=', $to);
+					}
+				});
+			}
+            $my_transaction_count = $my_transaction_count->distinct()
             ->select('new_transactions.*')
             ->get();
 
@@ -857,8 +885,36 @@ class ReportSheetController extends Controller
                     'rp.session_term_id' => $session_term_id,
                     'pn.code' => 'res_pay_fee_spa',
                     'std.school_id' => $school_id
-                ])
-                ->select(
+				]);
+				// Filter by status
+				if ($request->has('filters') && isset($request->filters['status'])) {
+					$history->where('new_transactions.status', $request->filters['status']);
+				}
+
+				// Filter by search
+				if ($request->has('filters') && isset($request->filters['search'])) {
+					$searchData = $request->filters['search'];
+					$history->where(function ($query) use ($searchData) {
+						$query->where('pn.name', 'LIKE', "%$searchData%")
+							->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
+					});
+				}
+
+				// Filter by date range
+				if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
+					$to = $request->filters['to'] ?? null;
+					$from = $request->filters['from'] ?? null;
+
+					$history->where(function ($query) use ($to, $from) {
+						if ($from) {
+							$query->where('new_transactions.transaction_date', '>=', $from);
+						}
+						if ($to) {
+							$query->where('new_transactions.transaction_date', '<=', $to);
+						}
+					});
+				}
+              $history = $history->select(
                     'new_transactions.*',
                     'new_transactions.amount_paid as amount',
                     DB::raw('SUM(new_transactions.amount_paid) as calculated_amount'),

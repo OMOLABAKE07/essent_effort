@@ -41,16 +41,88 @@
 								spinner="line-scale"
 								color="var(--primary)"
 							/>
-							<!-- <div class="row mb-3">
-                <div class="col-md-3 mb-2">
-                  <div class="input-group">
-                    <div class="input-group-prepend">
-                      <span class="input-group-text">Name Filter</span>
-                    </div>
-                    <input type="text" v-model="search" class="form-control" />
-                  </div>
-                </div>
-              </div> -->
+							<div class="row mb-3">
+								<div class="col-md-3 mb-2">
+									<div class="input-group">
+										<div class="input-group-prepend">
+											<span class="input-group-text"
+												>Search</span
+											>
+										</div>
+										<input
+											type="text"
+											placeholder="Search..."
+											class="form-control"
+											v-model="filters.search"
+										/>
+									</div>
+								</div>
+								<div class="col-md-3 mb-2">
+									<div class="input-group">
+										<div class="input-group-prepend">
+											<span class="input-group-text"
+												>Status</span
+											>
+										</div>
+										<select
+											class="form-control custom"
+											v-model="filters.status"
+										>
+											<option value="">
+												--select status--
+											</option>
+											<option value="pending">
+												PENDING
+											</option>
+											<option value="approved">
+												APPROVED
+											</option>
+											<option value="declined">
+												DECLINED
+											</option>
+										</select>
+									</div>
+								</div>
+								<div class="col-md-2 mb-2">
+									<div class="input-group">
+										<div class="input-group-prepend">
+											<span class="input-group-text"
+												>From</span
+											>
+										</div>
+										<input
+											type="date"
+											class="form-control"
+											v-model="filters.from"
+											required
+										/>
+									</div>
+								</div>
+								<div class="col-md-2 mb-2">
+									<div class="input-group">
+										<div class="input-group-prepend">
+											<span class="input-group-text"
+												>To</span
+											>
+										</div>
+										<input
+											type="date"
+											class="form-control"
+											v-model="filters.to"
+											required
+										/>
+									</div>
+								</div>
+								<div class="col-md-2">
+									<button
+										type="button"
+										class="btn btn-alternate"
+										@click="fetchPayHistory()"
+									>
+										Search
+									</button>
+								</div>
+							</div>
 							<div class="scroll-area-lg">
 								<table
 									class="table table-sm table-striped table-bordered table-hover"
@@ -259,7 +331,8 @@ export default {
 				.post(
 					route("result.client.dossier.list_get_my_pay_history", {
 						session_term_id: this.session_term_id,
-					})
+					}),
+					{ filters: this.filters }
 				)
 				.then((res) => {
 					this.history = res.data.data;
