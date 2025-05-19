@@ -460,6 +460,14 @@ export default {
 	},
 	mounted() {
 		this.fetchPayHistory();
+		eventBus.$on("PaymentSuccessful", () => {
+			toastr["success"]("Payment Successful", "Success");
+			this.fetchPayHistory();
+		});
+
+		eventBus.$on("PaymentFailed", () => {
+			this.$swal("Error", "Payment not Successful", "error");
+		});
 	},
 	layout: (h, page) => h(Main, [page]),
 };
