@@ -1327,8 +1327,9 @@ class PlacementController extends Controller
 
     public function redirect(Request $request)
     {
-        return Inertia::render('LearnersEnrollment/Pay', ['data' => $request->data]);
+        return Inertia::render('LearnersEnrollment/Pay', ['data' => $request->data['data']]);
     }
+
     public function getEligibleLearnerForPlacement(Request $request)
     {
         $active_session = getActiveSessionTerm();
