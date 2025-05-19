@@ -1543,20 +1543,21 @@ export default {
 								} else {
 									this.$inertia
 										.post(
-											"/learners_enrollment/bece/client/payment/" +
-												id,
+											route(
+												"learners_enrollment.learner_placement.admin.process.redirect"
+											),
 											{
-												selectedApplicant:
-													this.selected,
-												admission: this.admissions,
-												status: status,
+												data: res?.data,
 											}
 										)
-										.then((res) => {
-											//  this.payWithAutocredit(res.data)
+										.then(() => {
+											this.fetchParentApplicants();
 										})
-										.catch((err) => {
-											// this.$swal("Error", err.response.data.message, "error");
+										.catch(() => {
+											toastr["error"](
+												"Payment processing failed",
+												"Error"
+											);
 										})
 										.finally(() => {
 											this.loading = false;
