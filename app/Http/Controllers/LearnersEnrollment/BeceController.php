@@ -972,12 +972,9 @@ class BeceController extends Controller
     private function verifyPaymentTicrms($batch_id)
     {
 
-        $paymentInfo =  NewTransaction::join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
-            ->join('payment_gateways as pg', 'pg.id', 'ps.payment_gateway_id')
-            ->where('batch_id', $batch_id);
+        $paymentInfo =  NewTransaction::where('batch_id', $batch_id)
+		->first()->toArray();
 
-        $countStudent = $paymentInfo->count();
-        $paymentInfo = $paymentInfo->first()->toArray();
 
         $post_data = [
             'public_key' => $paymentInfo['payment_schedule']['payment_gateway']['public_key'],
@@ -989,6 +986,7 @@ class BeceController extends Controller
             ->post(config('bpms.url.edutams_bpms') . '/checkout/re-query');
 
         $payment =  $response->json();
+
         if (
             isset($payment['amount'])
             && $payment['amount'] >= $paymentInfo['expected_amount']
@@ -1000,7 +998,7 @@ class BeceController extends Controller
                 ->update([
                     'new_transactions.status' => $payment['status'],
                     'new_transactions.raw_response' => $payment,
-                    'new_transactions.amount_paid' => $payment['amount'] / $countStudent,
+                    'new_transactions.amount_paid' =>  $paymentInfo['payment_schedule']['amount'],
                     'new_transactions.ogun_pay_code' => $payment['payment_code'],
                     'new_transactions.ogun_pay_url' => $payment['payment_url'],
                     'new_transactions.transaction_reference_number' => $payment['transaction_reference_number'],
