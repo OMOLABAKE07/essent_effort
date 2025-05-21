@@ -3078,6 +3078,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::match(['GET', 'POST'], '/this_year', [RevenueManagerController::class, 'this_year_transactions'])->name('this_year');
 				Route::match(['get', 'post'], '/revenue', [RevenueManagerController::class, 'revenueReport'])->name('revenue_report');
 				Route::match(['get', 'post'], '/payhead', [RevenueManagerController::class, 'paymentHeadReport'])->name('payhead_report');
+				Route::match(['get', 'post'], '/allgateways', [RevenueManagerController::class, 'allgateways'])->name('allgateways');
 			});
 		});
 

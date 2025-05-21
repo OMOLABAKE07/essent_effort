@@ -189,7 +189,6 @@ class MakePaymentController extends Controller
 
     private function verifyPaymentTicrms($batch_id)
     {
-
         $paymentInfo =  NewTransaction::join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
             ->join('payment_gateways as pg', 'pg.id', 'ps.payment_gateway_id')
             ->where('batch_id', $batch_id);
