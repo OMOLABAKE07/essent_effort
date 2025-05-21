@@ -982,8 +982,11 @@ class BeceController extends Controller
             'request_id' => $batch_id,
         ];
 
+        // $response = Http::withBody(json_encode($post_data), 'application/json')
+        //     ->post(config('bpms.url.edutams_bpms') . '/checkout/re-query');
+
         $response = Http::withBody(json_encode($post_data), 'application/json')
-            ->post(config('bpms.url.edutams_bpms') . '/checkout/re-query');
+            ->post('https://ticrms.edutams.net/checkout/re-query');
 
         $payment =  $response->json();
 
