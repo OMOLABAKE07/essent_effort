@@ -347,7 +347,7 @@ export default {
 			icon: "pe-7s-plane icon-gradient bg-tempting-azure",
 			loading: false,
 			history: {},
-			filter,
+			filter: {},
 		};
 	},
 	methods: {
