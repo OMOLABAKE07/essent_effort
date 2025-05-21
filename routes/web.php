@@ -2322,7 +2322,6 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::post('/make_report_payment_bulk', [ReportSheetController::class, 'make_report_payment_bulk'])->name('make_report_payment_bulk');
 				Route::post('/get_my_pay_history/{user_id}/{session_term_id}', [ReportSheetController::class, 'myPaymentHistory'])->name('get_my_pay_history');
 				Route::post('/list_get_my_pay_history/{session_term_id}', [ReportSheetController::class, 'allListPaymentHistory'])->name('list_get_my_pay_history');
-				Route::post('/history/paylist/{school_id}/{batch_id}', [ReportSheetController::class, 'student_list_paidfor'])->name('student_list_paidfor');
 			});
 		});
 
@@ -2986,10 +2985,6 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					// 'jss3_profile_completed',
 					// 'jss3_profile_completed',
 					->middleware(['ensure_user_has_permission:admission.client.bece.index']);
-					// remigrate jss3
-					Route::post('/remigrate', [NewBeceController::class, 'remigrate'])->name('remigrate');
-
-
 				Route::match(['get', 'post'], '/getApplicants/{admission_id}/{school_id}', [NewBeceController::class, 'get_applicant'])->name('get_applicant');
 				Route::match(['get', 'post'], '/get-qualified-applicants/{admission_id}/{school_id}', [NewBeceController::class, 'get_qualified_applicant'])->name('get_qualified_applicant');
 				Route::get('/getApprovedStd/{admission_id}/{school_id}', [NewBeceController::class, 'get_approved_payment'])->name('get_approved_payment');
@@ -3170,7 +3165,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		});
 		// ->withoutMiddleware('restrict_private_school_admin')
 		Route::prefix('client')->withoutMiddleware('restrict_private_school_admin')->name('client.')->group(function () {
-			Route::get('/', [LinManagerController::class, 'client'])->name('index');//->middleware('permission:lin_manager.client.request_lin');
+			Route::get('/', [LinManagerController::class, 'client'])->name('index')->middleware('permission:lin_manager.client.request_lin');
 			Route::get('/get_sch_class/{sch_code}', [LinManagerController::class, 'get_sch_class'])->name('get_sch_class');
 			Route::post('/create_student', [LinManagerController::class, 'create_student'])->name('create_student');
 			Route::post('/edit_student', [LinManagerController::class, 'edit_student'])->name('edit_student');
@@ -3268,7 +3263,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::post('/analytic', [TrainingCenterController::class, 'analytic'])->name('analytic');
 				Route::post('/create_transaction', [TrainingCenterController::class, 'create_transaction'])->name('create_transaction');
 				Route::post('/redirect', [TrainingCenterController::class, 'redirect'])->name('redirect');
-				Route::post('/pay_history', [TrainingCenterController::class, 'pay_history'])->name('pay_history');
+				Route::get('/pay_history', [TrainingCenterController::class, 'pay_history'])->name('pay_history');
 			});
 
 			Route::prefix('admin')->name('admin.')->group(function () {

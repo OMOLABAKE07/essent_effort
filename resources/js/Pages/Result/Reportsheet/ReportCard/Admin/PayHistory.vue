@@ -322,6 +322,7 @@ export default {
 			history: {},
 			current_transaction: {},
 			students_history: {},
+			filters:{},
 		};
 	},
 	methods: {
