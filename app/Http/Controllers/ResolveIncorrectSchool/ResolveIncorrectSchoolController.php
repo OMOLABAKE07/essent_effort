@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
 
 class ResolveIncorrectSchoolController extends Controller
 {
@@ -21,6 +22,7 @@ class ResolveIncorrectSchoolController extends Controller
 
 	public function fetchAllStudent(Request $request)
 	{
+		$school_id = Auth::user()->teacher->school->id;
 		$activeSesTerm = getActiveSessionTerm()->id;
 
 		$students = DB::table('registrations as r')
@@ -29,6 +31,7 @@ class ResolveIncorrectSchoolController extends Controller
 			->join('schools as rs', 'rs.id', '=', 'r.school_id')
 			->join('schools as ss', 'ss.id', '=', 's.school_id')
 			->where('r.session_term_id', $activeSesTerm)
+			->where('ss.id', $school_id)
 			->whereColumn('r.school_id', '!=', 's.school_id')
 			->select(
 				DB::raw("CONCAT(u.lname, ' ', u.fname, ' ', u.mname) as full_name"),
