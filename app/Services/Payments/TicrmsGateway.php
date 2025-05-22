@@ -79,8 +79,8 @@ class TicrmsGateway implements GatewayInterface
         $transaction->raw_response = $re_query_response;
 
         if (isset($re_query_response['raw_response']['data'])) {
-            if (count($re_query_response['raw_response']['data']['payments_transactions']) > 0) {
-                $to = end($re_query_response['raw_response']['data']['payments_transactions']);
+            if (count($re_query_response['raw_response']['data']) > 0) {
+                $to = end($re_query_response['raw_response']['data']);
 
                 if (isset($to['transaction_reference_number']) && isset($to['transaction_date'])) {
                     $transaction->transaction_reference_number = $to['transaction_reference_number'];

@@ -1194,8 +1194,8 @@ class PlacementController extends Controller
                 $data = [];
 
                 foreach ($request->selectedApplicant as $key => $value) {
-
                     $transaction_reference_id = Str::random(12) . time();
+
                     $data[] = [
                         'transaction_reference_id' => $transaction_reference_id,
                         'user_id' => Auth::id(),
@@ -1302,7 +1302,10 @@ class PlacementController extends Controller
                     "item_revenue_code" => $payment_schedule['payment_name']['revenue_code']
                 ];
                 $data['application_id'] = $request->id;
-                $data['callback_url'] = config('bpms.url.ogmoest_callback') . "/learners_enrollment/learner_placement/admin/process";
+                // $data['callback_url'] = config('bpms.url.ogmoest_callback') . "/learners_enrollment/learner_placement/admin/process";
+
+				$data['callback_url'] = route('revenue_manager.client.callback');
+
                 $data['hash_type'] = 'sha256';
                 $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
 
@@ -1316,6 +1319,7 @@ class PlacementController extends Controller
                     . "&customer_first_name={$data['customer_lname']}"
                     . "&public-key={$data['public_key']}";
                 $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+				return ['data' => $data];
 
                 return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
             }
@@ -1326,8 +1330,9 @@ class PlacementController extends Controller
 
     public function redirect(Request $request)
     {
-        return Inertia::render('LearnersEnrollment/Pay', ['data' => $request->data]);
+        return Inertia::render('LearnersEnrollment/Pay', ['data' => $request->data['data']]);
     }
+
     public function getEligibleLearnerForPlacement(Request $request)
     {
         $active_session = getActiveSessionTerm();
@@ -1891,8 +1896,36 @@ class PlacementController extends Controller
             ->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
             ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
             ->whereIn('pn.code', ['flsc_app_fee', 'flsc_sub_reg_fee_private', 'flsc_sub_reg_fee_public'])
-            ->where(['t.school_id' => $school_id])
-            ->select(
+            ->where(['t.school_id' => $school_id]);
+			// Filter by status
+				if ($request->has('filters') && isset($request->filters['status'])) {
+					$history->where('new_transactions.status', $request->filters['status']);
+				}
+
+				// Filter by search
+				if ($request->has('filters') && isset($request->filters['search'])) {
+					$searchData = $request->filters['search'];
+					$history->where(function ($query) use ($searchData) {
+						$query->where('pn.name', 'LIKE', "%$searchData%")
+							->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
+					});
+				}
+
+				// Filter by date range
+				if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
+					$to = $request->filters['to'] ?? null;
+					$from = $request->filters['from'] ?? null;
+
+					$history->where(function ($query) use ($to, $from) {
+						if ($from) {
+							$query->where('new_transactions.transaction_date', '>=', $from);
+						}
+						if ($to) {
+							$query->where('new_transactions.transaction_date', '<=', $to);
+						}
+					});
+				}
+            $history = $history->select(
                 'new_transactions.*',
                 'new_transactions.amount_paid as amount',
                 DB::raw('SUM(amount_paid) as calculated_amount'),

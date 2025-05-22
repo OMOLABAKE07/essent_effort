@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\Admissions\CommonEntranceController;
@@ -160,6 +159,7 @@ Route::prefix('lin_manager')->name('lin_manager.')->group(function () {
     // Route::post('/get_all_students_requests', [LinManagerController::class, 'api_getAllStudentsRequests'])->name('get_all_students_requests');
     // Route::post('/request_lin_status', [LinManagerController::class, 'request_lin_status'])->name('request_lin_status');
     Route::post('/get_Lin', [LinManagerController::class, 'getLinApi'])->name('get_Lin');
+	Route::post('/get_name_resemblance_request', [LinManagerController::class, 'getNameResemblanceStudentRequest'])->name('getNameResemblanceStudentRequest');
 });
 Route::prefix('transfer')->name('transfer.')->group(function () {
     Route::get('/getDetails/{leaners_id}', [QuickTransferController::class, 'getApplicantDetails'])->name('getApplicantDetails');
