@@ -184,7 +184,6 @@ class BeceController extends Controller
 					->chunk(20, function ($records) use ($request, $session_term, &$migrated_users) {
 						foreach ($records as $record) {
 							// if (!isset($ss1_user_set[$record->user_id])) {
-								dd($record);
 								$check = DB::table('registrations')->join('session_terms as st', 'st.id', 'registrations.session_term_id')
 								->join('sessions as ss', 'ss.id', 'st.session_id')
 								->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
