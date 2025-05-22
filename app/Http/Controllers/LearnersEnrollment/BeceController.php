@@ -181,7 +181,7 @@ class BeceController extends Controller
 					->distinct()
 					->select('registrations.user_id', 'cs.id as class_school_id')
 					->orderBy('registrations.user_id')
-					->chunk(20, function ($records) use ($request, $session_term, &$migrated_users) {
+					->chunk(20, function ($records) use ($request, $session_term, &$migrated_users,$previousSession) {
 						foreach ($records as $record) {
 							// if (!isset($ss1_user_set[$record->user_id])) {
 								$check = DB::table('registrations')->join('session_terms as st', 'st.id', 'registrations.session_term_id')
