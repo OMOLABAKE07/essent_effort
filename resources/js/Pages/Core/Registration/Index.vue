@@ -865,7 +865,7 @@
       <div class="alert alert-warning text-center" v-else>
         <h4>Service currently unavailable</h4>
       </div>
-      
+
     </b-modal>
     <!-- END Add student to  class -->
     <!-- Add student to  class -->
@@ -987,10 +987,21 @@ export default {
       calculateSelected: [],
       repeater: [],
       check_term: {},
+	  previousUser: {}
     };
   },
 
-  methods: {
+	methods: {
+	getPreviousLoggedUser() {
+		axios
+			.get("/previousLoggedUser")
+			.then((res) => {
+				this.previousUser = res.data;
+				console.log(this.previousUser);
+
+			})
+			.catch((err) => { });
+	},
     calcSelected() {
       this.calculateSelected = this.filters.promote_setting;
     },
@@ -1412,7 +1423,8 @@ export default {
   //   },
   // },
 
-  mounted() {
+	mounted() {
+	this.getPreviousLoggedUser()
     this.getNonPaginatedRegisteredStudents(this.filters);
     this.getSchoolProgrammes();
     this.getRegisteredStudents(this.filters);
