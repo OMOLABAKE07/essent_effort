@@ -2985,6 +2985,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					// 'jss3_profile_completed',
 					// 'jss3_profile_completed',
 					->middleware(['ensure_user_has_permission:admission.client.bece.index']);
+				Route::post('/remigrate', [NewBeceController::class, 'remigrate'])->name('remigrate');
+
 				Route::match(['get', 'post'], '/getApplicants/{admission_id}/{school_id}', [NewBeceController::class, 'get_applicant'])->name('get_applicant');
 				Route::match(['get', 'post'], '/get-qualified-applicants/{admission_id}/{school_id}', [NewBeceController::class, 'get_qualified_applicant'])->name('get_qualified_applicant');
 				Route::get('/getApprovedStd/{admission_id}/{school_id}', [NewBeceController::class, 'get_approved_payment'])->name('get_approved_payment');
