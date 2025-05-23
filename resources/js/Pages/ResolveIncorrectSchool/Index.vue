@@ -269,6 +269,7 @@ export default {
 		},
 
 		submitFilters() {
+			this.loading = true
 			const payload = this.student_data.data
 				.map((student, index) => ({
 					student_id: student.id,
@@ -288,8 +289,11 @@ export default {
 				.post(this.route('resolve_incorrect_school.submit'), { data: payload })
 				.then((res) => {
 					this.getPaginatedStudents();
+					this.loading = false
+
 				})
 				.catch((err) => {
+					this.loading = false
 					console.error(err);
 				});
 		}
