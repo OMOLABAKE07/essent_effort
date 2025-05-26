@@ -107,7 +107,7 @@
                     <button
                     v-if="(has_permission(
                       'core.structure.school.manage.add_student_to_class'
-                    )) || previousUser?.user_type_id == 1"
+                    )) || previousUser?.id == 'b6ba326a-06c6-406c-b309-1445823a4f49'"
                       type="button"
                       tabindex="0"
                       class="dropdown-item"
@@ -856,7 +856,7 @@
       title="Add Student to Class"
     >
       <AddToClass
-        v-if="previousUser?.user_type_id == 1"
+        v-if="previousUser?.id == 'b6ba326a-06c6-406c-b309-1445823a4f49'"
         :my_modal="this.$bvModal"
         :school_id="school_id"
         :programmes="school_programmes"
