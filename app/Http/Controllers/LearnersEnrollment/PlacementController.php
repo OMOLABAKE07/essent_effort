@@ -1318,7 +1318,7 @@ class PlacementController extends Controller
                 $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
 				return ['data' => $data];
 
-                return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
+                return Inertia::render('LearnersEnrollment/Pay', ['data' => $data['data']]);
             }
         } catch (\Throwable $th) {
             return $th->getMessage();
@@ -1327,7 +1327,7 @@ class PlacementController extends Controller
 
     public function redirect(Request $request)
     {
-        return Inertia::render('LearnersEnrollment/Pay', ['data' => $request->data]);
+        return Inertia::render('LearnersEnrollment/Pay', ['data' => $request->data['data']]);
     }
     public function getEligibleLearnerForPlacement(Request $request)
     {
