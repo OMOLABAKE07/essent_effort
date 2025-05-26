@@ -59,9 +59,13 @@
 						<div class="subject">BASIC SCIENCE & TECHNOLOGY</div>
 						<div class="subject">MATHEMATICS</div>
 						<div class="subject">YORUBA</div>
-						<div class="subject">NATIONAL VALUE EDUCATION</div>
+						<div class="subject">NATIONAL VALUES EDUCATION</div>
 						<div class="subject">{{ student?.subject_name }}</div>
+						<div class="subject">PRE-VOCATIONAL</div>
+						<div class="subject">HISTORY</div>
 					</div>
+					<div class="subjects">CULTURAL AND CREATIVE ARTS</div>
+
 
 					<div class="certificate-footer mt-4">
 						THIS CERTIFICATE OF COMPLETION IS HEREBY ISSUED BY
@@ -348,6 +352,14 @@ export default {
 	max-width: 100%;
 	font-weight: 500;
 	margin: 0 auto;
+}
+.subjects {
+	color: #3a5998;
+	font-size: 11px;
+	font-weight: bold !important;
+	/* margin-top: 8px; */
+	margin-left: -30px;
+	text-align: center;
 }
 
 .subject {
