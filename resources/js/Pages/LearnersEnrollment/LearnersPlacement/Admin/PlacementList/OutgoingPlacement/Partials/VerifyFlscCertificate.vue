@@ -59,12 +59,14 @@
 						<div class="subject">BASIC SCIENCE & TECHNOLOGY</div>
 						<div class="subject">MATHEMATICS</div>
 						<div class="subject">YORUBA</div>
-						<div class="subject">NATIONAL VALUE EDUCATION</div>
-						<div class="subject">{{ student?.subject_name }}</div>
+						<div class="subject">NATIONAL VALUES EDUCATION</div>
 						<div class="subject">PRE-VOCATIONAL</div>
 						<div class="subject">HISTORY</div>
+					<div class="subject">CULTURAL AND CREATIVE ARTS</div>
+
 					</div>
-					<div class="subjects">CULTURAL AND CREATIVE ARTS</div>
+					<div class="subjects">{{ student?.subject_name }}</div>
+
 
 
 
