@@ -61,7 +61,12 @@
 						<div class="subject">YORUBA</div>
 						<div class="subject">NATIONAL VALUE EDUCATION</div>
 						<div class="subject">{{ student?.subject_name }}</div>
+						<div class="subject">PRE-VOCATIONAL</div>
+						<div class="subject">HISTORY</div>
 					</div>
+					<div class="subjects">CULTURAL AND CREATIVE ARTS</div>
+
+
 
 					<div class="certificate-footer mt-4">
 						THIS CERTIFICATE OF COMPLETION IS HEREBY ISSUED BY
@@ -320,7 +325,26 @@ export default {
 	border-bottom: 1px solid black;
 	display: inline-block;
 }
+.cul{
 
+  /* text-align: center;
+  margin-left: 0;   
+  margin-right: 0;     
+  display: flex;
+  justify-content: center;
+  align-items: center; */
+
+  grid-column: span 2;
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  color: #3a5998;
+  font-size: 11px;
+
+
+}
 .completion-text {
 	font-family: Arial, sans-serif;
 	margin: 10px 0;
@@ -335,6 +359,15 @@ export default {
 	font-size: 14px;
 	font-weight: 900;
 	margin-top: 8px;
+	margin-left: -30px;
+	text-align: center;
+}
+
+.subjects {
+	color: #3a5998;
+	font-size: 11px;
+	font-weight: 700;
+	/* margin-top: 8px; */
 	margin-left: -30px;
 	text-align: center;
 }
