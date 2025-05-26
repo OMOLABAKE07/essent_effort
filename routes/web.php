@@ -3403,4 +3403,5 @@ Route::prefix('ogun_teach')->name('ogun_teach.')->group(function () {
 	Route::post('/get-ognumber', [OgunTeachController::class, 'getOgNumber'])->name('get_ognumber');
 	Route::post('/get-email', [OgunTeachController::class, 'getEmail'])->name('get_email');
 	Route::post('/reset-password', [OgunTeachController::class, 'ResetPasswordToDefault'])->name('reset_pass');
+	// test
 });
