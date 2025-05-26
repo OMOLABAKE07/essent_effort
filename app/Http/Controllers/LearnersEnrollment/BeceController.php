@@ -591,7 +591,7 @@ class BeceController extends Controller
 
 								return ['data' => $data];
 
-                return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
+                return Inertia::render('LearnersEnrollment/Pay', ['data' => $data['data']]);
             }
         } catch (\Throwable $th) {
             return $th->getMessage();
