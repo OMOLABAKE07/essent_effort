@@ -1483,7 +1483,7 @@ class TrainingCenterController extends Controller
 
 	public function redirect(Request $request)
 	{
-		return Inertia::render('LearnersEnrollment/Pay', ['data' => $request->data]);
+		return Inertia::render('LearnersEnrollment/Pay', ['data' => $request->data['data']]);
 	}
 
 	public function pay_history(Request $request)

@@ -1292,7 +1292,7 @@ class ScreeningTestController extends Controller
                 . "&customer_first_name={$data['customer_lname']}"
                 . "&public-key={$data['public_key']}";
             $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
-            return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
+            return Inertia::render('LearnersEnrollment/Pay', ['data' => $data['data']]);
             dd('Student is yet to pay for result!!!');
         }
 
