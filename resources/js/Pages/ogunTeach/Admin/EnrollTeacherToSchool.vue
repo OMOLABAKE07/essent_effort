@@ -7,11 +7,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">School LGA</span>
             </div>
-            <select
-              class="form-control custom-select"
-              v-model="filters.lga"
-              @change="getSchool(filters)"
-            >
+            <select class="form-control custom-select" v-model="filters.lga" @change="getSchool(filters)">
               <!-- v-if="$page.props.auth.user.user_type_id == 1" -->
 
               <option value="">--Choose LGA--</option>
@@ -21,47 +17,29 @@
             </select>
           </div>
         </div>
-        <div
-          class="col-md-12 mb-3"
-          v-if="$page.props.auth.user.user_type_id == 1"
-        >
+        <div class="col-md-12 mb-3" v-if="$page.props.auth.user.user_type_id == 1">
           <div class="input-group">
             <div class="input-group-prepend">
               <span class="input-group-text">School category</span>
             </div>
-            <select
-              class="form-control custom-select"
-              v-model="filters.school_category"
-              @change="getSchool(filters)"
-            >
+            <select class="form-control custom-select" v-model="filters.school_category" @change="getSchool(filters)">
               <option value="">--Choose--</option>
               <option value="public">Public</option>
-              <option value="aprivate">A.Private</option>
+              <option value="aprivate">Approved Private</option>
               <option value="uprivate">U.Private</option>
             </select>
           </div>
         </div>
-        <div
-          class="col-md-12 mb-3"
-          v-if="$page.props.auth.user.user_type_id == 1"
-        >
+        <div class="col-md-12 mb-3" v-if="$page.props.auth.user.user_type_id == 1">
           <div class="input-group">
             <div class="input-group-prepend">
               <span class="input-group-text">School type</span>
             </div>
-            <select
-              class="form-control custom-select"
-              v-model="filters.school_type"
-              @change="getSchool(filters)"
-            >
+            <select class="form-control custom-select" v-model="filters.school_type" @change="getSchool(filters)">
               <!-- set_showable(); -->
 
               <option value="">--Choose LGA--</option>
-              <option
-                v-for="sch_t in school_type"
-                :value="sch_t.id"
-                :key="sch_t.id"
-              >
+              <option v-for="sch_t in school_type" :value="sch_t.id" :key="sch_t.id">
                 {{ sch_t.type }}
               </option>
             </select>
@@ -69,11 +47,7 @@
         </div>
 
         <div class="col-md-12 mb-3">
-          <v-select
-            label="school_name"
-            v-model="filters.school_id"
-            :options="schools"
-          ></v-select>
+          <v-select label="school_name" v-model="filters.school_id" :options="schools"></v-select>
         </div>
       </div>
 
@@ -140,7 +114,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     enroll() {
       //   return console.log(this.current, this.filters);
@@ -191,7 +165,7 @@ export default {
           .then((res) => {
             this.schools = res.data.data;
           })
-          .catch((err) => {})
+          .catch((err) => { })
           .finally(() => {
             this.loading = false;
           });

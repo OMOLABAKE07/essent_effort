@@ -1,28 +1,18 @@
 <template>
   <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
+    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
     <transition name="fade" mode="out-in">
       <div class="row">
         <div class="col-sm-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div
-                class="card-header-title font-size-lg text-capitalize font-weight-normal"
-              >
+              <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"> </i>
                 Form
               </div>
             </div>
             <div class="card-body">
-              <VueElementLoading
-                :active="loading"
-                spinner="line-scale"
-                color="var(--primary)"
-              />
+              <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
               <section>
                 <h5>A. GENERAL INFROMATION</h5>
                 <p>
@@ -51,33 +41,21 @@
                   <h5>B. CANDIDATE’S PERSONAL INFORMATION</h5>
                   <div class="card">
                     <div class="card-header">
-                      <div
-                        class="card-header-title font-size-lg text-capitalize font-weight-normal"
-                      >
-                        <i
-                          class="header-icon lnr-dice mr-3 text-muted opacity-6"
-                        >
+                      <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+                        <i class="header-icon lnr-dice mr-3 text-muted opacity-6">
                         </i>
                         Personal Information
                       </div>
                     </div>
                     <div class="card-body">
-                      <div
-                        class="alert alert-warning alert-dismissible fade show px-3"
-                        role="alert"
-                        v-if="hideFormStatus"
-                      >
+                      <div class="alert alert-warning alert-dismissible fade show px-3" role="alert"
+                        v-if="hideFormStatus">
                         <strong>Sorry!</strong>
                         We Noticed that you are already a student in Ogun State,
                         You do not have the liberty to alter some of your
                         information.
                         <strong>({{ form.learner_id }})</strong>
-                        <button
-                          type="button"
-                          class="close"
-                          data-dismiss="alert"
-                          aria-label="Close"
-                        >
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                           <span aria-hidden="true">&times;</span>
                         </button>
                       </div>
@@ -85,18 +63,10 @@
                         <div class="col-sm-3">
                           <h5>Passport</h5>
                           <div class="mb-3">
-                            <img
-                              v-if="form.image"
-                              :src="form.image"
-                              style="max-width: 100%; max-height: 170px"
-                            />
+                            <img v-if="form.image" :src="form.image" style="max-width: 100%; max-height: 170px" />
                           </div>
 
-                          <UploadPassport
-                            :formTitle="formTitle"
-                            :imgType="imgType"
-                            v-on:imgData="getImgData($event)"
-                          />
+                          <UploadPassport :formTitle="formTitle" :imgType="imgType" v-on:imgData="getImgData($event)" />
                         </div>
                         <div class="col-sm-9">
                           <div class="row">
@@ -105,45 +75,26 @@
                                 <div class="input-group-prepend">
                                   <span class="input-group-text">Surname</span>
                                 </div>
-                                <input
-                                  type="text"
-                                  class="form-control"
-                                  v-model="form.lname"
-                                  required
-                                  :readonly="hideFormStatus"
-                                />
+                                <input type="text" class="form-control" v-model="form.lname" required
+                                  :readonly="hideFormStatus" />
                               </div>
                             </div>
                             <div class="col-sm-6 mb-3">
                               <div class="input-group">
                                 <div class="input-group-prepend">
-                                  <span class="input-group-text"
-                                    >First Name</span
-                                  >
+                                  <span class="input-group-text">First Name</span>
                                 </div>
-                                <input
-                                  type="text"
-                                  class="form-control"
-                                  v-model="form.fname"
-                                  required
-                                  :readonly="hideFormStatus"
-                                />
+                                <input type="text" class="form-control" v-model="form.fname" required
+                                  :readonly="hideFormStatus" />
                               </div>
                             </div>
                             <div class="col-sm-6 mb-3">
                               <div class="input-group">
                                 <div class="input-group-prepend">
-                                  <span class="input-group-text"
-                                    >Middle Name</span
-                                  >
+                                  <span class="input-group-text">Middle Name</span>
                                 </div>
-                                <input
-                                  type="text"
-                                  class="form-control"
-                                  v-model="form.mname"
-                                  required
-                                  :readonly="hideFormStatus"
-                                />
+                                <input type="text" class="form-control" v-model="form.mname" required
+                                  :readonly="hideFormStatus" />
                               </div>
                             </div>
                             <div class="col-md-6 mb-3">
@@ -151,11 +102,7 @@
                                 <div class="input-group-prepend">
                                   <span class="input-group-text">Gender</span>
                                 </div>
-                                <select
-                                  class="form-control custom-select"
-                                  v-model="form.gender"
-                                  required
-                                >
+                                <select class="form-control custom-select" v-model="form.gender" required>
                                   <option value="">-- choose --</option>
                                   <option value="Male">Male</option>
                                   <option value="Female">Female</option>
@@ -165,54 +112,27 @@
                             <div class="col-sm-6 mb-3">
                               <div class="input-group">
                                 <div class="input-group-prepend">
-                                  <span class="input-group-text"
-                                    >Date of Birth</span
-                                  >
+                                  <span class="input-group-text">Date of Birth</span>
                                 </div>
-                                <input
-                                  type="date"
-                                  class="form-control"
-                                  v-model="form.dob"
-                                  required
-                                />
+                                <input type="date" class="form-control" v-model="form.dob" required />
                               </div>
                             </div>
                             <div class="col-md-6 mb-3">
                               <div class="input-group">
                                 <div class="input-group-prepend">
-                                  <span class="input-group-text"
-                                    >State of Origin</span
-                                  >
+                                  <span class="input-group-text">State of Origin</span>
                                 </div>
-                                <select
-                                  v-if="form.lgas == null"
-                                  class="form-control custom-select"
-                                  v-model="stOrigin"
-                                  required
-                                  @change="fetchLgaOrigin(stOrigin)"
-                                >
+                                <select v-if="form.lgas == null" class="form-control custom-select" v-model="stOrigin"
+                                  required @change="fetchLgaOrigin(stOrigin)">
                                   <option value="">-- choose --</option>
-                                  <option
-                                    v-for="state in states"
-                                    :key="state.id"
-                                    :value="state.id"
-                                  >
+                                  <option v-for="state in states" :key="state.id" :value="state.id">
                                     {{ state.stname }}
                                   </option>
                                 </select>
-                                <select
-                                  v-if="form.lgas != null"
-                                  class="form-control custom-select"
-                                  v-model="form.lgas.state_id"
-                                  required
-                                  @change="fetchLgaOrigin(form.lgas.state_id)"
-                                >
+                                <select v-if="form.lgas != null" class="form-control custom-select"
+                                  v-model="form.lgas.state_id" required @change="fetchLgaOrigin(form.lgas.state_id)">
                                   <option value="">-- choose --</option>
-                                  <option
-                                    v-for="state in states"
-                                    :key="state.id"
-                                    :value="state.id"
-                                  >
+                                  <option v-for="state in states" :key="state.id" :value="state.id">
                                     {{ state.stname }}
                                   </option>
                                 </select>
@@ -221,27 +141,14 @@
                             <div class="col-md-6 mb-3">
                               <div class="input-group">
                                 <div class="input-group-prepend">
-                                  <span
-                                    class="input-group-text"
-                                    v-if="lgaLoading == true"
-                                  >
+                                  <span class="input-group-text" v-if="lgaLoading == true">
                                     <i class="fa fa-spinner fa-pulse fa-1x"></i>
                                   </span>
-                                  <span class="input-group-text" v-else
-                                    >L.G.A Of Origin</span
-                                  >
+                                  <span class="input-group-text" v-else>L.G.A Of Origin</span>
                                 </div>
-                                <select
-                                  class="form-control custom-select"
-                                  v-model="form.lga_id"
-                                  required
-                                >
+                                <select class="form-control custom-select" v-model="form.lga_id" required>
                                   <option value="">-- choose --</option>
-                                  <option
-                                    v-for="lga in lgaOrigin"
-                                    :key="lga.id"
-                                    :value="lga.id"
-                                  >
+                                  <option v-for="lga in lgaOrigin" :key="lga.id" :value="lga.id">
                                     {{ lga.lganame }}
                                   </option>
                                 </select>
@@ -250,16 +157,9 @@
                             <div class="col-sm-6 mb-3">
                               <div class="input-group">
                                 <div class="input-group-prepend">
-                                  <span class="input-group-text"
-                                    >Residential Address</span
-                                  >
+                                  <span class="input-group-text">Residential Address</span>
                                 </div>
-                                <textarea
-                                  type="text"
-                                  class="form-control"
-                                  v-model="form.address"
-                                  required
-                                ></textarea>
+                                <textarea type="text" class="form-control" v-model="form.address" required></textarea>
                               </div>
                             </div>
                           </div>
@@ -269,12 +169,8 @@
                   </div>
                   <div class="card">
                     <div class="card-header">
-                      <div
-                        class="card-header-title font-size-lg text-capitalize font-weight-normal"
-                      >
-                        <i
-                          class="header-icon lnr-dice mr-3 text-muted opacity-6"
-                        >
+                      <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+                        <i class="header-icon lnr-dice mr-3 text-muted opacity-6">
                         </i>
                         Parent/Guardian Information
                       </div>
@@ -286,12 +182,7 @@
                             <div class="input-group-prepend">
                               <span class="input-group-text">Full Name</span>
                             </div>
-                            <input
-                              type="text"
-                              class="form-control"
-                              v-model="form.p_full_name"
-                              required
-                            />
+                            <input type="text" class="form-control" v-model="form.p_full_name" required />
                           </div>
                         </div>
                         <div class="col-sm-6 mb-3">
@@ -299,13 +190,8 @@
                             <div class="input-group-prepend">
                               <span class="input-group-text">Phone No.</span>
                             </div>
-                            <input
-                              type="text"
-                              class="form-control"
-                              v-mask="'###########'"
-                              v-model="form.p_phone"
-                              required
-                            />
+                            <input type="text" class="form-control" v-mask="'###########'" v-model="form.p_phone"
+                              required />
                           </div>
                         </div>
                         <div class="col-sm-6 mb-3">
@@ -313,12 +199,7 @@
                             <div class="input-group-prepend">
                               <span class="input-group-text">Address</span>
                             </div>
-                            <textarea
-                              type="text"
-                              class="form-control"
-                              v-model="form.p_address"
-                              required
-                            ></textarea>
+                            <textarea type="text" class="form-control" v-model="form.p_address" required></textarea>
                           </div>
                         </div>
                       </div>
@@ -326,12 +207,8 @@
                   </div>
                   <div class="card">
                     <div class="card-header">
-                      <div
-                        class="card-header-title font-size-lg text-capitalize font-weight-normal"
-                      >
-                        <i
-                          class="header-icon lnr-dice mr-3 text-muted opacity-6"
-                        >
+                      <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+                        <i class="header-icon lnr-dice mr-3 text-muted opacity-6">
                         </i>
                         PRESENT SCHOOL
                       </div>
@@ -343,29 +220,18 @@
                             <div class="input-group-prepend">
                               <span class="input-group-text">School Name</span>
                             </div>
-                            <input
-                              type="text"
-                              class="form-control"
-                              v-model="form.prev_sch_name"
-                              required
-                            />
+                            <input type="text" class="form-control" v-model="form.prev_sch_name" required />
                           </div>
                         </div>
                         <div class="col-sm-4 mb-3">
                           <div class="input-group">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
-                                >School Category</span
-                              >
+                              <span class="input-group-text">School Category</span>
                             </div>
-                            <select
-                              class="form-control custom-select"
-                              v-model="form.prev_sch_category"
-                              required
-                            >
+                            <select class="form-control custom-select" v-model="form.prev_sch_category" required>
                               <option value="">-- choose --</option>
                               <option value="public">Public</option>
-                              <option value="aprivate">A.Private</option>
+                              <option value="aprivate">Approved Private</option>
                               <option value="uprivate">U.Private</option>
                             </select>
                           </div>
@@ -375,12 +241,8 @@
                             <div class="input-group-prepend">
                               <span class="input-group-text">Address</span>
                             </div>
-                            <textarea
-                              type="text"
-                              class="form-control"
-                              v-model="form.prev_sch_address"
-                              required
-                            ></textarea>
+                            <textarea type="text" class="form-control" v-model="form.prev_sch_address"
+                              required></textarea>
                           </div>
                         </div>
                         <div class="col-sm-4 mb-3">
@@ -388,37 +250,19 @@
                             <div class="input-group-prepend">
                               <span class="input-group-text">State</span>
                             </div>
-                            <select
-                              @change="fetchPrevSchoolLga(prev_school_state)"
-                              v-if="form.prev_sch_lgas == null"
-                              class="form-control custom-select"
-                              v-model="prev_school_state"
-                              required
-                            >
+                            <select @change="fetchPrevSchoolLga(prev_school_state)" v-if="form.prev_sch_lgas == null"
+                              class="form-control custom-select" v-model="prev_school_state" required>
                               <option value="">-- choose --</option>
-                              <option
-                                v-for="state in states"
-                                :key="state.id"
-                                :value="state.id"
-                              >
+                              <option v-for="state in states" :key="state.id" :value="state.id">
                                 {{ state.stname }}
                               </option>
                             </select>
-                            <select
-                              @change="
-                                fetchPrevSchoolLga(form.prev_sch_lgas.state_id)
-                              "
-                              v-if="form.prev_sch_lgas != null"
-                              class="form-control custom-select"
-                              v-model="form.prev_sch_lgas.state_id"
-                              required
-                            >
+                            <select @change="
+                              fetchPrevSchoolLga(form.prev_sch_lgas.state_id)
+                              " v-if="form.prev_sch_lgas != null" class="form-control custom-select"
+                              v-model="form.prev_sch_lgas.state_id" required>
                               <option value="">-- choose --</option>
-                              <option
-                                v-for="state in states"
-                                :key="state.id"
-                                :value="state.id"
-                              >
+                              <option v-for="state in states" :key="state.id" :value="state.id">
                                 {{ state.stname }}
                               </option>
                             </select>
@@ -427,25 +271,14 @@
                         <div class="col-sm-4 mb-3">
                           <div class="input-group">
                             <div class="input-group-prepend">
-                              <span
-                                class="input-group-text"
-                                v-if="lgaLoading == true"
-                              >
+                              <span class="input-group-text" v-if="lgaLoading == true">
                                 <i class="fa fa-spinner fa-pulse fa-1x"></i>
                               </span>
                               <span class="input-group-text" v-else>LGA</span>
                             </div>
-                            <select
-                              class="form-control custom-select"
-                              v-model="form.prev_sch_lga_id"
-                              required
-                            >
+                            <select class="form-control custom-select" v-model="form.prev_sch_lga_id" required>
                               <option value="">-- choose --</option>
-                              <option
-                                v-for="prevLga in prevSchoolLga"
-                                :key="prevLga.id"
-                                :value="prevLga.id"
-                              >
+                              <option v-for="prevLga in prevSchoolLga" :key="prevLga.id" :value="prevLga.id">
                                 {{ prevLga.lganame }}
                               </option>
                             </select>
@@ -455,32 +288,19 @@
                         <div class="col-sm-4 mb-3">
                           <div class="input-group">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
-                                >Year Admitted to Primary One</span
-                              >
+                              <span class="input-group-text">Year Admitted to Primary One</span>
                             </div>
-                            <input
-                              type="text"
-                              class="form-control"
-                              v-mask="'####'"
-                              v-model="form.prev_sch_year_one"
-                              required
-                            />
+                            <input type="text" class="form-control" v-mask="'####'" v-model="form.prev_sch_year_one"
+                              required />
                           </div>
                         </div>
 
                         <div class="col-sm-4 mb-3">
                           <div class="input-group">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
-                                >Present Class</span
-                              >
+                              <span class="input-group-text">Present Class</span>
                             </div>
-                            <select
-                              class="form-control custom-select"
-                              v-model="form.prev_sch_cur_class"
-                              required
-                            >
+                            <select class="form-control custom-select" v-model="form.prev_sch_cur_class" required>
                               <option value="">-- choose --</option>
                               <option value="Primary 1">Primary 1</option>
                               <option value="Primary 2">Primary 2</option>
@@ -495,16 +315,9 @@
                         <div class="col-sm-4 mb-3">
                           <div class="input-group">
                             <div class="input-group-prepend">
-                              <span class="input-group-text"
-                                >Name of Head Teacher</span
-                              >
+                              <span class="input-group-text">Name of Head Teacher</span>
                             </div>
-                            <input
-                              type="text"
-                              class="form-control"
-                              v-model="form.prev_sch_head_teacher"
-                              required
-                            />
+                            <input type="text" class="form-control" v-model="form.prev_sch_head_teacher" required />
                           </div>
                         </div>
                       </div>
@@ -699,7 +512,7 @@ export default {
         .then((res) => {
           this.states = res.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     fetchLgaOrigin(state_id) {
       this.lgaLoading = true;
@@ -708,7 +521,7 @@ export default {
         .then((res) => {
           this.lgaOrigin = res.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.lgaLoading = false;
         });
@@ -720,7 +533,7 @@ export default {
         .then((res) => {
           this.prevSchoolLga = res.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.lgaLoading = false;
         });
@@ -731,7 +544,7 @@ export default {
         .then((res) => {
           this.ogunLgas = res.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     submitApplication() {
       this.$swal({
@@ -799,5 +612,4 @@ export default {
 };
 </script>
 
-<style>
-</style>
+<style></style>

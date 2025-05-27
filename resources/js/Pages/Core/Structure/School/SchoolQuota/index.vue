@@ -1,11 +1,7 @@
 <template>
   <div>
     <div class="app-inner-layout">
-      <page-title
-        :heading="heading"
-        :subheading="subheading"
-        :icon="icon"
-      ></page-title>
+      <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
       <!-- <div class="row">
         <VueElementLoading
           :active="analytics_loading"
@@ -212,18 +208,10 @@
         <div class="col-md-12 col-lg-12 col-xl-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div
-                class="card-header-title font-size-lg text-capitalize font-weight-normal"
-              >
-                <i
-                  class="header-icon lnr-apartment mr-3 text-muted opacity-6"
-                ></i>
+              <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+                <i class="header-icon lnr-apartment mr-3 text-muted opacity-6"></i>
                 School Information
-                <span
-                  class="position-absolute"
-                  style="right: 10%"
-                  v-if="generatingCode"
-                >
+                <span class="position-absolute" style="right: 10%" v-if="generatingCode">
                   Generating Code
                   <span class="text-danger fa fa-spinner fa-spin"></span>
                 </span>
@@ -236,16 +224,9 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Session Term</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.ses_term_id"
-                    >
+                    <select class="form-control custom-select" v-model="filters.ses_term_id">
                       <option value="">-- Select Term --</option>
-                      <option
-                        v-for="ses_term in sesTermAll"
-                        :key="ses_term.id"
-                        :value="ses_term.id"
-                      >
+                      <option v-for="ses_term in sesTermAll" :key="ses_term.id" :value="ses_term.id">
                         {{ ses_term.session_name + " - " + ses_term.term_name }}
                       </option>
                     </select>
@@ -256,20 +237,12 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">LGA</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.lga"
-                      @change="
-                        getPaginatedSchools(filters);
-                        getAnalytics(filters);
-                      "
-                    >
+                    <select class="form-control custom-select" v-model="filters.lga" @change="
+                      getPaginatedSchools(filters);
+                    getAnalytics(filters);
+                    ">
                       <option value="">-- choose one --</option>
-                      <option
-                        v-for="(lg, index) in localGovt"
-                        :key="index"
-                        :value="lg.id"
-                      >
+                      <option v-for="(lg, index) in localGovt" :key="index" :value="lg.id">
                         {{ lg.lganame }}
                       </option>
                     </select>
@@ -280,20 +253,12 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">School Type</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.school_type_id"
-                      @change="
-                        getPaginatedSchools(filters);
-                        getAnalytics(filters);
-                      "
-                    >
+                    <select class="form-control custom-select" v-model="filters.school_type_id" @change="
+                      getPaginatedSchools(filters);
+                    getAnalytics(filters);
+                    ">
                       <option value="">-- choose type --</option>
-                      <option
-                        v-for="(typ, index) in school_type"
-                        :key="index"
-                        :value="typ.id"
-                      >
+                      <option v-for="(typ, index) in school_type" :key="index" :value="typ.id">
                         {{ typ.type }}
                       </option>
                     </select>
@@ -304,17 +269,13 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">School Cat.</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.school_category"
-                      @change="
-                        getPaginatedSchools(filters);
-                        getAnalytics(filters);
-                      "
-                    >
+                    <select class="form-control custom-select" v-model="filters.school_category" @change="
+                      getPaginatedSchools(filters);
+                    getAnalytics(filters);
+                    ">
                       <option value="">-- choose type --</option>
                       <option value="public">Public</option>
-                      <option value="aprivate">A.Private</option>
+                      <option value="aprivate">Approved Private</option>
                       <option value="uprivate">U.Private</option>
                     </select>
                   </div>
@@ -324,23 +285,12 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Search School</span>
                     </div>
-                    <input
-                      type="text"
-                      v-model="filters.search"
-                      class="form-control"
-                      id=""
-                      @keyup="getPaginatedSchools(filters)"
-                      placeholder="Search by school name"
-                    />
+                    <input type="text" v-model="filters.search" class="form-control" id=""
+                      @keyup="getPaginatedSchools(filters)" placeholder="Search by school name" />
                   </div>
                 </div>
                 <div class="col-md-2 my-3">
-                  <b-dropdown
-                    no-flip
-                    text="Export Data"
-                    class="mb-2 mr-2"
-                    variant="primary"
-                  >
+                  <b-dropdown no-flip text="Export Data" class="mb-2 mr-2" variant="primary">
                     <button type="button" tabindex="0" class="dropdown-item">
                       As PDF
                     </button>
@@ -351,14 +301,8 @@
                 </div>
               </div>
               <div class="table-responsive-sm">
-                <VueElementLoading
-                  :active="loading"
-                  spinner="line-scale"
-                  color="var(--primary)"
-                />
-                <table
-                  class="align-middle my-3 table table-borderless table-striped table-hover m-2"
-                >
+                <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+                <table class="align-middle my-3 table table-borderless table-striped table-hover m-2">
                   <thead>
                     <tr>
                       <th width="5%">#</th>
@@ -376,13 +320,7 @@
                         <div class="widget-content p-0">
                           <div class="widget-content-wrapper">
                             <div class="widget-content-left mr-3">
-                              <img
-                                width="42"
-                                height="50"
-                                :src="dt.school_logo"
-                                alt=""
-                                class="rounded"
-                              />
+                              <img width="42" height="50" :src="dt.school_logo" alt="" class="rounded" />
                             </div>
                             <div class="widget-content-left">
                               <div class="widget-heading">
@@ -413,36 +351,24 @@
                       </td>
 
                       <td class="">
-                        <div
-                          class="ml-1 badge badge-pill badge-success badge-success"
-                          :class="{
-                            'badge-success': dt.status == 'active',
-                            'badge-danger': dt.status == 'inactive',
-                          }"
-                        >
+                        <div class="ml-1 badge badge-pill badge-success badge-success" :class="{
+                          'badge-success': dt.status == 'active',
+                          'badge-danger': dt.status == 'inactive',
+                        }">
                           {{ dt.status }}
                         </div>
                       </td>
                       <td class="">
                         <div class="btn-actions-pane-right actions-icon-btn">
-                          <b-dropdown
-                            toggle-class="btn-icon btn-icon-only"
-                            variant="link"
-                            right
-                          >
+                          <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                             <span slot="button-content">
                               <font-awesome-icon icon="th" />
                             </span>
                             <div>
-                              <button
-                                type="button"
-                                tabindex="0"
-                                class="dropdown-item"
-                                @click="
-                                  setCurrent(dt);
-                                  $bvModal.show('set-quota');
-                                "
-                              >
+                              <button type="button" tabindex="0" class="dropdown-item" @click="
+                                setCurrent(dt);
+                              $bvModal.show('set-quota');
+                              ">
                                 <i class="dropdown-icon lnr-inbox"></i>
                                 <span>Set Quota</span>
                               </button>
@@ -457,26 +383,15 @@
             </div>
 
             <div class="card-footer table-responsive">
-              <pagination
-                :links="schools.links"
-                v-on:fetchDataFrom="getNextPage($event)"
-              ></pagination>
+              <pagination :links="schools.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Manage School Admin -->
-      <b-modal
-        id="set-quota"
-        hide-footer
-        title="Set School Quota and Cut-Off-Mark"
-      >
-        <SetQuota
-          :my_modal="this.$bvModal"
-          :school="current"
-          @school-logo-uploaded="getPaginatedSchools(filters)"
-        />
+      <b-modal id="set-quota" hide-footer title="Set School Quota and Cut-Off-Mark">
+        <SetQuota :my_modal="this.$bvModal" :school="current" @school-logo-uploaded="getPaginatedSchools(filters)" />
       </b-modal>
     </div>
   </div>
@@ -575,7 +490,7 @@ export default {
             this.schools = res.data.data;
           }
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
@@ -587,7 +502,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     getSchoolAdmissionCategory() {
       var url = this.route(
@@ -598,7 +513,7 @@ export default {
         .then((res) => {
           this.school_adm_cat = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     fetchMoestLgas() {
       let url = this.route("api.get_moest_lga");
@@ -780,6 +695,7 @@ export default {
   padding: 1.5rem !important;
   position: relative;
 }
+
 .widget-chart2 .widget-chart-flex .widget-numbers {
   font-weight: 400 !important;
 }

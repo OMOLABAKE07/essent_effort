@@ -2,16 +2,10 @@
   <div>
     <div class="col-12">
       <div class="row">
-        <VueElementLoading
-          :active="analyticsLoading"
-          spinner="line-scale"
-          color="var(--primary)"
-        />
+        <VueElementLoading :active="analyticsLoading" spinner="line-scale" color="var(--primary)" />
 
         <div class="col-md-4">
-          <div
-            class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card"
-          >
+          <div class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card">
             <div class="widget-content p-0 w-100">
               <div class="widget-content-outer">
                 <div class="widget-content-left fsize-1 mb-3">
@@ -37,9 +31,7 @@
           </div>
         </div>
         <div class="col-md-4">
-          <div
-            class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card"
-          >
+          <div class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card">
             <div class="widget-content p-0 w-100">
               <div class="widget-content-outer">
                 <div class="widget-content-left fsize-1 mb-3">
@@ -47,13 +39,10 @@
                     <strong class="text-dark h4">Placement</strong>
                   </div>
                 </div>
-                <span class="text-dark"
-                  >Learners Placed: (
-                  <strong
-                    >{{ Number(analytics.learners_placed).toLocaleString() }}
+                <span class="text-dark">Learners Placed: (
+                  <strong>{{ Number(analytics.learners_placed).toLocaleString() }}
                   </strong>
-                  )</span
-                >
+                  )</span>
                 <div class="widget-content-wrapper">
                   <div class="widget-content-left pr-2 fsize-1">
                     <div class="widget-numbers mt-0 fsize-3 text-success">
@@ -62,14 +51,9 @@
                   </div>
                   <div class="widget-content-right w-100">
                     <div class="progress-bar-xs progress">
-                      <div
-                        class="progress-bar bg-success"
-                        role="progressbar"
-                        :aria-valuenow="analytics.learners_percentage + '%'"
-                        aria-valuemin="0"
-                        aria-valuemax="100"
-                        :style="'width:' + analytics.learners_percentage + '%'"
-                      ></div>
+                      <div class="progress-bar bg-success" role="progressbar"
+                        :aria-valuenow="analytics.learners_percentage + '%'" aria-valuemin="0" aria-valuemax="100"
+                        :style="'width:' + analytics.learners_percentage + '%'"></div>
                     </div>
                   </div>
                 </div>
@@ -89,9 +73,7 @@
           </div>
         </div>
         <div class="col-md-4">
-          <div
-            class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card"
-          >
+          <div class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card">
             <div class="widget-content p-0 w-100">
               <div class="widget-content-outer">
                 <div class="widget-content-left fsize-1 mb-3">
@@ -118,17 +100,11 @@
     </div>
     <div class="mb-3 card">
       <div class="card-header-tab card-header">
-        <div
-          class="card-header-title font-size-lg text-capitalize font-weight-normal"
-        >
+        <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
           <i class="header-icon lnr-apartment mr-3 text-muted opacity-6"></i>
           School Quota Information
 
-          <span
-            class="position-absolute"
-            style="right: 1%"
-            v-if="$page.props.auth.user.user_type_id == 1"
-          >
+          <span class="position-absolute" style="right: 1%" v-if="$page.props.auth.user.user_type_id == 1">
             <button class="btn btn-info ml-2" @click="downloadCSV()">
               Download CSV
             </button>
@@ -145,11 +121,7 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Sessions</span>
               </div>
-              <select
-                class="form-control custom-select"
-                v-model="filters.session_id"
-                @change="getRecords(filters)"
-              >
+              <select class="form-control custom-select" v-model="filters.session_id" @change="getRecords(filters)">
                 <option value="">--Choose Session--</option>
                 <option v-for="se in sessions" :value="se.id" :key="se.id">
                   {{ se.session_name }}
@@ -162,11 +134,7 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">LGA</span>
               </div>
-              <select
-                class="form-control custom-select"
-                v-model="filters.lga"
-                @change="getRecords(filters)"
-              >
+              <select class="form-control custom-select" v-model="filters.lga" @change="getRecords(filters)">
                 <option value="">-- choose one --</option>
                 <option v-for="(lg, index) in lgas" :key="index" :value="lg.id">
                   {{ lg.lganame }}
@@ -180,14 +148,11 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">School Cat.</span>
               </div>
-              <select
-                class="form-control custom-select"
-                v-model="filters.school_category"
-                @change="getRecords(filters)"
-              >
+              <select class="form-control custom-select" v-model="filters.school_category"
+                @change="getRecords(filters)">
                 <option value="">-- choose type --</option>
                 <option value="public">Public</option>
-                <option value="aprivate">A.Private</option>
+                <option value="aprivate">Approved Private</option>
                 <option value="uprivate">U.Private</option>
               </select>
             </div>
@@ -198,29 +163,15 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Search School</span>
               </div>
-              <input
-                type="text"
-                v-model="filters.search"
-                class="form-control"
-                id=""
-                @keyup="getRecords(filters)"
-                placeholder="Search by school name"
-              />
+              <input type="text" v-model="filters.search" class="form-control" id="" @keyup="getRecords(filters)"
+                placeholder="Search by school name" />
             </div>
           </div>
         </div>
 
         <div class="col-md-12">
-          <VueElementLoading
-            :active="loading"
-            :text="loading_text"
-            spinner="line-scale"
-            color="var(--primary)"
-          />
-          <div
-            class="table-responsive-sm"
-            v-if="schools_data.data && schools_data.data.length > 0"
-          >
+          <VueElementLoading :active="loading" :text="loading_text" spinner="line-scale" color="var(--primary)" />
+          <div class="table-responsive-sm" v-if="schools_data.data && schools_data.data.length > 0">
             <table class="table table-bordered table-striped table-hover m-2">
               <thead>
                 <tr>
@@ -239,13 +190,7 @@
                     <div class="widget-content p-0">
                       <div class="widget-content-wrapper">
                         <div class="widget-content-left mr-3">
-                          <img
-                            width="42"
-                            height="50"
-                            :src="sch.school_logo"
-                            alt=""
-                            class="rounded"
-                          />
+                          <img width="42" height="50" :src="sch.school_logo" alt="" class="rounded" />
                         </div>
                         <div class="widget-content-left">
                           <div class="widget-heading">
@@ -261,15 +206,9 @@
                           <div class="badge badge-danger">
                             {{ sch.school_code }}
                           </div>
-                          <div
-                            class="widget-content-left"
-                            v-if="sch.longitude && sch.latitude"
-                          >
+                          <div class="widget-content-left" v-if="sch.longitude && sch.latitude">
                             <inertia-link :href="'/location/' + sch.schid">
-                              <span
-                                class="fa fa-map-marker fa-2x"
-                                title="View Location Google Map"
-                              ></span>
+                              <span class="fa fa-map-marker fa-2x" title="View Location Google Map"></span>
                             </inertia-link>
                           </div>
                         </div>
@@ -285,24 +224,15 @@
                   </th>
                   <td>
                     <div class="btn-actions-pane-right actions-icon-btn">
-                      <b-dropdown
-                        toggle-class="btn-icon btn-icon-only"
-                        variant="link"
-                        right
-                      >
+                      <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                         <span slot="button-content">
                           <font-awesome-icon icon="th" />
                         </span>
                         <div v-if="Number(sch.tot_placed) > 0">
-                          <button
-                            type="button"
-                            tabindex="0"
-                            class="dropdown-item"
-                            @click="
-                              setCurrent(sch);
-                              $bvModal.show('placed-learner');
-                            "
-                          >
+                          <button type="button" tabindex="0" class="dropdown-item" @click="
+                            setCurrent(sch);
+                          $bvModal.show('placed-learner');
+                          ">
                             <i class="dropdown-icon lnr-inbox"></i>
                             <span>View students </span>
                           </button>
@@ -313,11 +243,7 @@
                 </tr>
               </tbody>
             </table>
-            <vue-easy-print
-              tableShow
-              ref="easyPrint"
-              v-if="schools_data_print.length"
-            >
+            <vue-easy-print tableShow ref="easyPrint" v-if="schools_data_print.length">
               <table class="table table-bordered table-striped table-hover m-2">
                 <thead>
                   <tr>
@@ -335,13 +261,7 @@
                       <div class="widget-content p-0">
                         <div class="widget-content-wrapper">
                           <div class="widget-content-left mr-3">
-                            <img
-                              width="42"
-                              height="50"
-                              :src="sch.school_logo"
-                              alt=""
-                              class="rounded"
-                            />
+                            <img width="42" height="50" :src="sch.school_logo" alt="" class="rounded" />
                           </div>
                           <div class="widget-content-left">
                             <div class="widget-heading">
@@ -357,15 +277,9 @@
                             <div class="badge badge-danger">
                               {{ sch.school_code }}
                             </div>
-                            <div
-                              class="widget-content-left"
-                              v-if="sch.longitude && sch.latitude"
-                            >
+                            <div class="widget-content-left" v-if="sch.longitude && sch.latitude">
                               <inertia-link :href="'/location/' + sch.schid">
-                                <span
-                                  class="fa fa-map-marker fa-2x"
-                                  title="View Location Google Map"
-                                ></span>
+                                <span class="fa fa-map-marker fa-2x" title="View Location Google Map"></span>
                               </inertia-link>
                             </div>
                           </div>
@@ -391,18 +305,10 @@
       </div>
 
       <div class="card-footer">
-        <pagination
-          :links="schools_data.links"
-          v-on:fetchDataFrom="getNextPage($event)"
-        ></pagination>
+        <pagination :links="schools_data.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
       </div>
     </div>
-    <b-modal
-      id="placed-learner"
-      size="xl"
-      hide-footer
-      title="All Placed Learner"
-    >
+    <b-modal id="placed-learner" size="xl" hide-footer title="All Placed Learner">
       <LearnerList :my_modal="this.$bvModal" :selected_data="current_data" />
     </b-modal>
   </div>
@@ -522,7 +428,7 @@ export default {
 
           fileLink.click();
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
           this.loading_text = "";
@@ -544,7 +450,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
 
     getAllInwardPlacedSchools(filters = null, url = false) {
@@ -553,8 +459,8 @@ export default {
       let uri = url
         ? url
         : this.route(
-            "learners_enrollment.learner_placement.admin.placement_list.inward_placement_schools"
-          );
+          "learners_enrollment.learner_placement.admin.placement_list.inward_placement_schools"
+        );
       axios
         .post(uri, { filters: filters })
         .then((res) => {
@@ -573,8 +479,8 @@ export default {
       let uri = url
         ? url
         : this.route(
-            "learners_enrollment.learner_placement.admin.placement_list.outward_placement_analytics"
-          );
+          "learners_enrollment.learner_placement.admin.placement_list.outward_placement_analytics"
+        );
       axios
         .post(uri, { filters: filters })
         .then((res) => {
@@ -604,7 +510,7 @@ export default {
         .then((res) => {
           this.analytics = res.data.analytics;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.analyticsLoading = false;
         });
@@ -622,7 +528,7 @@ export default {
           this.filters.session_id = activeSes[0] && activeSes[0].id;
           this.getRecords();
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
 
     changeStudentSchool(changed_school) {
@@ -689,7 +595,7 @@ export default {
         Math.round(
           ((total_placed ? total_placed : 0) /
             (total_quota == 0 ? 1 : total_quota)) *
-            100
+          100
         )
       );
       return tot;
@@ -707,13 +613,16 @@ export default {
 .mySpin {
   display: none;
 }
+
 .hover-style:hover {
   color: black !important;
   background-color: rgba(0, 128, 0, 0.765) !important;
 }
+
 .pointer {
   cursor: pointer !important;
 }
+
 .underline:hover {
   text-decoration: underline !important;
 }
