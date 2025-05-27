@@ -15,7 +15,7 @@
 							<div class="p-0 text-center">
 								<div class="hero-title">
 									<h1 class="brand-text font-weight-bold">OG<span class="text-warning">SQ</span></h1>
-									<p>Ogun State Skills Qualification</p>
+									<p>Ogun State Skills Qualification Board</p>
 								</div>
 								<h5 class="hero-text text-white mx-auto">
 									Empower your career with industry-recognized certifications that validate your
@@ -237,8 +237,9 @@
 									</div>
 								</div>
 
-								<CustomButton variant="success" label="Register as TSP" icon="bi bi-arrow-right"
-									:href="route('registration')" class="pe-5 custom-button px-5 py-1" />
+								<CustomButton variant="success" label="Register as NSQ Training Center"
+									icon="bi bi-arrow-right" :href="route('registration')"
+									class="pe-5 custom-button px-5 py-1" />
 							</div>
 						</div>
 					</div>
@@ -375,34 +376,48 @@ export default {
 .landing-page {
 	font-family: 'Poppins', sans-serif;
 }
+
 /* Base text size for mobile */
-body, p, .hero-text, .testimonial-text, .feature-card > p, .stat-card > p {
-    font-size: 16px; /* or whatever size you prefer for mobile */
+body,
+p,
+.hero-text,
+.testimonial-text,
+.feature-card>p,
+.stat-card>p {
+	font-size: 16px;
+	/* or whatever size you prefer for mobile */
 }
 
 /* Base heading sizes for mobile */
-h1, .brand-text {
-    font-size: 30px; /* Uniform size for h1 and brand text on mobile */
+h1,
+.brand-text {
+	font-size: 30px;
+	/* Uniform size for h1 and brand text on mobile */
 }
 
-h2, .boosts > h2 {
-    font-size: 24px; /* Uniform size for h2 */
+h2,
+.boosts>h2 {
+	font-size: 24px;
+	/* Uniform size for h2 */
 }
 
 h3 {
-    font-size: 20px;
+	font-size: 20px;
 }
 
-h4, h5, .testimonial-author-info > h5 {
-    font-size: 18px; /* Uniform size for h4, h5, and similar headings */
+h4,
+h5,
+.testimonial-author-info>h5 {
+	font-size: 18px;
+	/* Uniform size for h4, h5, and similar headings */
 }
 
 h6 {
-    font-size: 16px;
+	font-size: 16px;
 }
 
 .container {
-max-width: 90%;
+	max-width: 90%;
 }
 
 .hero {
@@ -606,6 +621,7 @@ html {
 	font-size: 18px;
 	/* padding: 8px 16px !important; */
 }
+
 @media (max-width: 767px) {
 
 	/* Hero and General Layout */
@@ -618,6 +634,7 @@ html {
 		font-size: 1.5rem !important;
 		letter-spacing: -0.5px;
 	}
+
 	/* .hero-title {
 		width: 300px;
 		margin-left: -70px;
@@ -750,7 +767,8 @@ html {
 		font-size: 14px;
 		padding: 8px 16px !important;
 	}
-	.what{
+
+	.what {
 		font-size: 18px !important;
 	}
 

@@ -1,131 +1,111 @@
 <template>
-  <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
-    <transition name="fade" mode="out-in">
-      <div class="row">
-        <VueElementLoading
-          :active="analytics_loading"
-          spinner="line-scale"
-          color="var(--primary)"
-        />
-        <div class="col">
-          <div class="card mb-3 widget-chart widget-chart2 text-left">
-            <div class="widget-chart-content">
-              <div class="">
-                <div class="widget-title text-center">
-                  <span class="widget-numbers text-dark">{{
-                    analytics.total_school
-                      ? analytics.total_school.toLocaleString()
-                      : 0
-                  }}</span>
-                  <span class="text-primary text-center"
-                    >Total <br />
-                    School</span
-                  >
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col">
-          <div class="card mb-3 widget-chart widget-chart2 text-left">
-            <div class="widget-chart-content">
-              <div class="">
-                <div class="widget-title text-center">
-                  <span class="widget-numbers text-dark">{{
-                    analytics.public_school
-                      ? analytics.public_school.toLocaleString()
-                      : 0
-                  }}</span>
-                  <span class="text-primary text-center"
-                    >School <br />
-                    (Public)</span
-                  >
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col">
-          <div class="card mb-3 widget-chart widget-chart2 text-left">
-            <div class="widget-chart-content">
-              <div class="">
-                <div class="widget-title text-center">
-                  <span class="widget-numbers text-dark">{{
-                    analytics.private_school
-                      ? analytics.private_school.toLocaleString()
-                      : 0
-                  }}</span>
-                  <span class="text-primary text-center"
-                    >School <br />(Private)</span
-                  >
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col">
-          <div class="card mb-3 widget-chart widget-chart2 text-left">
-            <div class="widget-chart-content">
-              <div class="">
-                <div class="widget-title text-center">
-                  <span class="widget-numbers text-dark">{{
-                    analytics.total_student
-                      ? analytics.total_student.toLocaleString()
-                      : 0
-                  }}</span>
-                  <span class="text-primary text-center"
-                    >Total <br />
-                    Students</span
-                  >
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col">
-          <div class="card mb-3 widget-chart widget-chart2 text-left">
-            <div class="widget-chart-content">
-              <div class="">
-                <div class="widget-title text-center">
-                  <span class="widget-numbers text-dark">{{
-                    analytics.public_student
-                      ? analytics.public_student.toLocaleString()
-                      : 0
-                  }}</span>
-                  <span class="text-primary text-center"
-                    >Student <br />
-                    (Public)</span
-                  >
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col">
-          <div class="card mb-3 widget-chart widget-chart2 text-left">
-            <div class="widget-chart-content">
-              <div class="">
-                <div class="widget-title text-center">
-                  <span class="widget-numbers text-dark">{{
-                    analytics.private_student
-                      ? analytics.private_student.toLocaleString()
-                      : 0
-                  }}</span>
-                  <span class="text-primary text-center"
-                    >Student <br />
-                    (Private)</span
-                  >
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- <div class="col">
+	<div>
+		<page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
+		<transition name="fade" mode="out-in">
+			<div class="row">
+				<VueElementLoading :active="analytics_loading" spinner="line-scale" color="var(--primary)" />
+				<div class="col">
+					<div class="card mb-3 widget-chart widget-chart2 text-left">
+						<div class="widget-chart-content">
+							<div class="">
+								<div class="widget-title text-center">
+									<span class="widget-numbers text-dark">{{
+										analytics.total_school
+											? analytics.total_school.toLocaleString()
+											: 0
+									}}</span>
+									<span class="text-primary text-center">Total <br />
+										School</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col">
+					<div class="card mb-3 widget-chart widget-chart2 text-left">
+						<div class="widget-chart-content">
+							<div class="">
+								<div class="widget-title text-center">
+									<span class="widget-numbers text-dark">{{
+										analytics.public_school
+											? analytics.public_school.toLocaleString()
+											: 0
+									}}</span>
+									<span class="text-primary text-center">School <br />
+										(Public)</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col">
+					<div class="card mb-3 widget-chart widget-chart2 text-left">
+						<div class="widget-chart-content">
+							<div class="">
+								<div class="widget-title text-center">
+									<span class="widget-numbers text-dark">{{
+										analytics.private_school
+											? analytics.private_school.toLocaleString()
+											: 0
+									}}</span>
+									<span class="text-primary text-center">School <br />(Private)</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col">
+					<div class="card mb-3 widget-chart widget-chart2 text-left">
+						<div class="widget-chart-content">
+							<div class="">
+								<div class="widget-title text-center">
+									<span class="widget-numbers text-dark">{{
+										analytics.total_student
+											? analytics.total_student.toLocaleString()
+											: 0
+									}}</span>
+									<span class="text-primary text-center">Total <br />
+										Students</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col">
+					<div class="card mb-3 widget-chart widget-chart2 text-left">
+						<div class="widget-chart-content">
+							<div class="">
+								<div class="widget-title text-center">
+									<span class="widget-numbers text-dark">{{
+										analytics.public_student
+											? analytics.public_student.toLocaleString()
+											: 0
+									}}</span>
+									<span class="text-primary text-center">Student <br />
+										(Public)</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col">
+					<div class="card mb-3 widget-chart widget-chart2 text-left">
+						<div class="widget-chart-content">
+							<div class="">
+								<div class="widget-title text-center">
+									<span class="widget-numbers text-dark">{{
+										analytics.private_student
+											? analytics.private_student.toLocaleString()
+											: 0
+									}}</span>
+									<span class="text-primary text-center">Student <br />
+										(Private)</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- <div class="col">
           <div class="card mb-3 widget-chart widget-chart2 text-left">
             <div class="widget-chart-content">
               <div class="">
@@ -139,246 +119,194 @@
             </div>
           </div>
         </div> -->
-      </div>
-    </transition>
+			</div>
+		</transition>
 
-    <transition name="fade" mode="out-in">
-      <div>
-        <div class="row">
-          <div class="col-sm-12">
-            <div class="mb-3 card">
-              <div class="card-header-tab card-header">
-                <div
-                  class="card-header-title font-size-lg text-capitalize font-weight-normal"
-                >
-                  <i class="header-icon lnr-dice mr-3 text-muted opacity-6">
-                  </i>
-                  Admissions
-                </div>
-                <div class="btn-actions-pane-right actions-icon-btn">
-                  <div class="col-md-12 my-4">
-                    <div class="input-group">
-                      <div class="input-group-prepend">
-                        <span class="input-group-text">Admissions</span>
-                      </div>
-                      <select
-                        class="form-control custom"
-                        v-model="form.admission"
-                        @change="getAdmissionAnalytics"
-                      >
-                        <option value="">--select admission--</option>
-                        <option
-                          v-for="adm in admissions"
-                          :value="adm.id"
-                          :key="adm.id"
-                        >
-                          {{ adm.admission_name }}
-                        </option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="card-body">
-                <div class="row mb-3">
-                  <div class="col-md-4 mb-2">
-                    <div class="input-group">
-                      <div class="input-group-prepend">
-                        <span class="input-group-text">LGA.</span>
-                      </div>
-                      <select
-                        class="form-control custom-select"
-                        v-model="filter.lga"
-                        :disabled="!form.admission"
-                        @change="
-                          getBeceSchools(filter);
-                          getAdmissionAnalytics();
-                        "
-                      >
-                        <option value="" v-if="!form.admission">
-                          Please select an admission
-                        </option>
-                        <option value="" v-else>-- choose one --</option>
-                        <option
-                          v-for="(lg, index) in localGovt"
-                          :key="index"
-                          :value="lg.id"
-                        >
-                          {{ lg.lganame }}
-                        </option>
-                      </select>
-                    </div>
-                  </div>
-                  <div class="col-md-4 mb-2">
-                    <div class="input-group">
-                      <div class="input-group-prepend">
-                        <span class="input-group-text">School Category.</span>
-                      </div>
-                      <select
-                        :disabled="!form.admission"
-                        class="form-control custom-select"
-                        v-model="filter.school_category"
-                        @change="
-                          getBeceSchools(filter);
-                          getAdmissionAnalytics();
-                        "
-                      >
-                        <option value="" v-if="!form.admission">
-                          Please select an admission
-                        </option>
-                        <option value="" v-else>-- choose one --</option>
-                        <option value="public">Public</option>
-                        <option value="aprivate">A.Private</option>
-                        <option value="uprivate">U.Private</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div class="col-md-4 mb-2">
-                    <div class="input-group">
-                      <div class="input-group-prepend">
-                        <span class="input-group-text">Schools</span>
-                      </div>
-                      <select
-                        class="form-control custom-select"
-                        v-model="filter.school_id"
-                        :disabled="!form.admission"
-                        @change="getAdmissionAnalytics()"
-                      >
-                        <option value="" v-if="!form.admission">
-                          Please select an admission
-                        </option>
-                        <option value="" v-else>-- choose one --</option>
-                        <option
-                          v-for="(sch, index) in schools"
-                          :key="index"
-                          :value="sch.id"
-                        >
-                          {{ sch.school_name }}
-                        </option>
-                      </select>
-                    </div>
-                  </div>
-                  <div class="col-md-4 mb-2">
-                    <div class="input-group">
-                      <div class="input-group-prepend">
-                        <span class="input-group-text">Search</span>
-                      </div>
-                      <input
-                        type="text"
-                        placeholder="Search..."
-                        class="form-control"
-                        v-model="filter.search"
-                      />
-                      <div class="input-group-append">
-                        <button
-                          @click="getRegStudents()"
-                          class="btn btn-success"
-                        >
-                          Fetch
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="h2" v-if="!form.admission">
-                  <div class="alert alert-info text-center">
-                    Please Select an Admission
-                  </div>
-                </div>
-                <div class="scroll-area-lg" v-if="form.admission">
-                  <VueElementLoading
-                    :active="loading"
-                    spinner="line-scale"
-                    color="var(--primary)"
-                  />
-                  <table
-                    v-if="applicants.data.length"
-                    class="table-responsive-sm table table-sm table-striped table-bordered table-hover"
-                  >
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th>Applicant's Info</th>
-                        <th>Amount Paid (₦)</th>
-                        <th>IS Paid</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="(dt, i) in applicants.data" :key="i">
-                        <td>{{ i + 1 }}</td>
-                        <td>
-                          <div class="widget-content p-0">
-                            <div class="widget-content-wrapper">
-                              <div class="widget-content-left mr-3">
-                                <img
-                                  width="42"
-                                  height="50"
-                                  :src="dt.image"
-                                  alt=""
-                                  class="rounded"
-                                />
-                              </div>
-                              <div class="widget-content-left">
-                                <div class="widget-heading text-capitalize">
-                                  {{
-                                    dt.lname + " " + dt.fname + " " + dt.mname
-                                  }}
-                                </div>
-                                <div class="widget-subheading">
-                                  {{ dt.email }}
-                                </div>
-                                <div class="widget-subheading">
-                                  {{ dt.dob }}
-                                </div>
-                              </div>
-                              <div class="widget-content-right">
-                                <div class="badge badge-danger">
-                                  {{ dt.applicant_number }}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-                        <td>
-                          {{ Number(dt.amount).toLocaleString() }}
-                        </td>
-                        <td>
-                          <span
-                            class="badge"
-                            :class="{
-                              'badge-success': dt.is_paid == 'yes',
-                              'badge-danger': dt.is_paid == 'no',
-                            }"
-                          >
-                            {{ dt.is_paid }}
-                          </span>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <div class="alert alert-info text-center" v-else>
-                    <h3>No record found</h3>
-                  </div>
-                  <div class="card-footer border-0">
-                    <pagination
-                      :links="applicants.links"
-                      v-on:fetchDataFrom="getNextPage($event)"
-                    ></pagination>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </transition>
-    <!-- create Application modal -->
-    <!-- <b-modal id="create-card" size="lg" hide-footer title="Create Admission">
+		<transition name="fade" mode="out-in">
+			<div>
+				<div class="row">
+					<div class="col-sm-12">
+						<div class="mb-3 card">
+							<div class="card-header-tab card-header">
+								<div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+									<i class="header-icon lnr-dice mr-3 text-muted opacity-6">
+									</i>
+									Admissions
+								</div>
+								<div class="btn-actions-pane-right actions-icon-btn">
+									<div class="col-md-12 my-4">
+										<div class="input-group">
+											<div class="input-group-prepend">
+												<span class="input-group-text">Admissions</span>
+											</div>
+											<select class="form-control custom" v-model="form.admission"
+												@change="getAdmissionAnalytics">
+												<option value="">--select admission--</option>
+												<option v-for="adm in admissions" :value="adm.id" :key="adm.id">
+													{{ adm.admission_name }}
+												</option>
+											</select>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="card-body">
+								<div class="row mb-3">
+									<div class="col-md-4 mb-2">
+										<div class="input-group">
+											<div class="input-group-prepend">
+												<span class="input-group-text">LGA.</span>
+											</div>
+											<select class="form-control custom-select" v-model="filter.lga"
+												:disabled="!form.admission" @change="
+													getBeceSchools(filter);
+												getAdmissionAnalytics();
+												">
+												<option value="" v-if="!form.admission">
+													Please select an admission
+												</option>
+												<option value="" v-else>-- choose one --</option>
+												<option v-for="(lg, index) in localGovt" :key="index" :value="lg.id">
+													{{ lg.lganame }}
+												</option>
+											</select>
+										</div>
+									</div>
+									<div class="col-md-4 mb-2">
+										<div class="input-group">
+											<div class="input-group-prepend">
+												<span class="input-group-text">School Category.</span>
+											</div>
+											<select :disabled="!form.admission" class="form-control custom-select"
+												v-model="filter.school_category" @change="
+													getBeceSchools(filter);
+												getAdmissionAnalytics();
+												">
+												<option value="" v-if="!form.admission">
+													Please select an admission
+												</option>
+												<option value="" v-else>-- choose one --</option>
+												<option value="public">Public</option>
+												<option value="aprivate">Approved Private</option>
+												<option value="uprivate">Unapproved Private</option>
+											</select>
+										</div>
+									</div>
+									<div class="col-md-4 mb-2">
+										<div class="input-group">
+											<div class="input-group-prepend">
+												<span class="input-group-text">Schools</span>
+											</div>
+											<select class="form-control custom-select" v-model="filter.school_id"
+												:disabled="!form.admission" @change="getAdmissionAnalytics()">
+												<option value="" v-if="!form.admission">
+													Please select an admission
+												</option>
+												<option value="" v-else>-- choose one --</option>
+												<option v-for="(sch, index) in schools" :key="index" :value="sch.id">
+													{{ sch.school_name }}
+												</option>
+											</select>
+										</div>
+									</div>
+									<div class="col-md-4 mb-2">
+										<div class="input-group">
+											<div class="input-group-prepend">
+												<span class="input-group-text">Search</span>
+											</div>
+											<input type="text" placeholder="Search..." class="form-control"
+												v-model="filter.search" />
+											<div class="input-group-append">
+												<button @click="getRegStudents()" class="btn btn-success">
+													Fetch
+												</button>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="h2" v-if="!form.admission">
+									<div class="alert alert-info text-center">
+										Please Select an Admission
+									</div>
+								</div>
+								<div class="scroll-area-lg" v-if="form.admission">
+									<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+									<table v-if="applicants.data.length"
+										class="table-responsive-sm table table-sm table-striped table-bordered table-hover">
+										<thead>
+											<tr>
+												<th>#</th>
+												<th>Applicant's Info</th>
+												<th>Amount Paid (₦)</th>
+												<th>IS Paid</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr v-for="(dt, i) in applicants.data" :key="i">
+												<td>{{ i + 1 }}</td>
+												<td>
+													<div class="widget-content p-0">
+														<div class="widget-content-wrapper">
+															<div class="widget-content-left mr-3">
+																<img width="42" height="50" :src="dt.image" alt=""
+																	class="rounded" />
+															</div>
+															<div class="widget-content-left">
+																<div class="widget-heading text-capitalize">
+																	{{
+																		dt.lname + " " + dt.fname + " " + dt.mname
+																	}}
+																</div>
+																<div class="widget-subheading">
+																	{{ dt.email }}
+																</div>
+																<div class="widget-subheading">
+																	{{ dt.dob }}
+																</div>
+															</div>
+															<div class="widget-content-right">
+																<div class="badge badge-danger">
+																	{{ dt.applicant_number }}
+																</div>
+															</div>
+														</div>
+													</div>
+												</td>
+												<td>
+													{{ Number(dt.amount).toLocaleString() }}
+												</td>
+												<td>
+													<span class="badge" :class="{
+														'badge-success': dt.is_paid == 'yes',
+														'badge-danger': dt.is_paid == 'no',
+													}">
+														{{ dt.is_paid }}
+													</span>
+												</td>
+											</tr>
+										</tbody>
+									</table>
+									<div class="alert alert-info text-center" v-else>
+										<h3>No record found</h3>
+									</div>
+									<div class="card-footer border-0">
+										<pagination :links="applicants.links" v-on:fetchDataFrom="getNextPage($event)">
+										</pagination>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</transition>
+		<!-- create Application modal -->
+		<!-- <b-modal id="create-card" size="lg" hide-footer title="Create Admission">
       <create :my_modal="this.$bvModal" :sessions="sessions" />
     </b-modal> -->
-    <!-- END create Application modal -->
-    <!-- create Application modal -->
-    <!-- <b-modal id="edit-session" size="lg" hide-footer title="Edit Session">
+		<!-- END create Application modal -->
+		<!-- create Application modal -->
+		<!-- <b-modal id="edit-session" size="lg" hide-footer title="Edit Session">
       <edit :my_modal="this.$bvModal" :sessions="sessions" :current_sess="current_session"  />
     </b-modal>
      <b-modal
@@ -389,8 +317,8 @@
     >
       <ChangeSchool :my_modal="this.$bvModal"  :applicant_id ="current_applicant_id" :id="current_id" @schoolChanged = "schoolChanged" />
     </b-modal> -->
-    <!-- END create Application modal -->
-  </div>
+		<!-- END create Application modal -->
+	</div>
 </template>
 
 <script>
@@ -402,129 +330,130 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import create from "./partials/Create";
 import edit from "./partials/Edit";
 import {
-  faTrashAlt,
-  faCheck,
-  faCalendarAlt,
-  faAngleDown,
-  faAngleUp,
-  faTh,
-  faQrcode,
+	faTrashAlt,
+	faCheck,
+	faCalendarAlt,
+	faAngleDown,
+	faAngleUp,
+	faTh,
+	faQrcode,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import Pagination from "@/Layout/Components/Pagination";
 
 library.add(
-  faTrashAlt,
-  faCheck,
-  faAngleDown,
-  faAngleUp,
-  faTh,
-  faCalendarAlt,
-  faQrcode
+	faTrashAlt,
+	faCheck,
+	faAngleDown,
+	faAngleUp,
+	faTh,
+	faCalendarAlt,
+	faQrcode
 );
 
 export default {
-  components: {
-    PageTitle,
-    Pagination,
-    "font-awesome-icon": FontAwesomeIcon,
-    VueElementLoading,
-  },
-  data() {
-    return {
-      heading: "BECE",
-      subheading: "Registration Report",
-      icon: "pe-7s-plane icon-gradient bg-tempting-azure",
-      current_session: null,
-      loading: false,
-      applicants: { data: [] },
-      filter: {
-        lga: "",
-        school_category: "",
-        school_id: "",
-      },
-      analytics: {},
-      localGovt: {},
-      schools: {},
-      form: {},
-      admissions: {},
-      analytics_loading: false,
-    };
-  },
-  methods: {
-    getNextPage(k) {
-      this.getRegStudents(k);
-    },
+	components: {
+		PageTitle,
+		Pagination,
+		"font-awesome-icon": FontAwesomeIcon,
+		VueElementLoading,
+	},
+	data() {
+		return {
+			heading: "BECE",
+			subheading: "Registration Report",
+			icon: "pe-7s-plane icon-gradient bg-tempting-azure",
+			current_session: null,
+			loading: false,
+			applicants: { data: [] },
+			filter: {
+				lga: "",
+				school_category: "",
+				school_id: "",
+			},
+			analytics: {},
+			localGovt: {},
+			schools: {},
+			form: {},
+			admissions: {},
+			analytics_loading: false,
+		};
+	},
+	methods: {
+		getNextPage(k) {
+			this.getRegStudents(k);
+		},
 
-    fetchMoestLgas() {
-      let url = this.route("api.get_moest_lga");
-      axios.get(url).then((res) => {
-        this.localGovt = res.data;
-      });
-    },
+		fetchMoestLgas() {
+			let url = this.route("api.get_moest_lga");
+			axios.get(url).then((res) => {
+				this.localGovt = res.data;
+			});
+		},
 
-    getBeceSchools(filters = null) {
-      let url = this.route("bece_reg_schools");
-      axios.post(url, { filters: filters }).then((res) => {
-        this.schools = res.data.data;
-      });
-    },
+		getBeceSchools(filters = null) {
+			let url = this.route("bece_reg_schools");
+			axios.post(url, { filters: filters }).then((res) => {
+				this.schools = res.data.data;
+			});
+		},
 
-    getActiveAdmissions() {
-      let url = this.route("admission.getActiveAdmissions");
-      axios.get(url).then((res) => {
-        this.admissions = res.data;
-      });
-    },
+		getActiveAdmissions() {
+			let url = this.route("admission.getActiveAdmissions");
+			axios.get(url).then((res) => {
+				this.admissions = res.data;
+			});
+		},
 
-    getAdmissionAnalytics() {
-      this.analytics_loading = true;
-      let url = this.route("admission.getAdmissionAnalytics", {
-        admission_id: this.form.admission,
-      });
-      axios
-        .post(url, { filters: this.filter })
-        .then((res) => {
-          this.analytics = res.data.data;
-          this.analytics_loading = false;
-        })
-        .catch((err) => {
-          this.analytics_loading = false;
-        });
-    },
-    getRegStudents(url = false) {
-      this.loading = true;
-      this.filter.admission_id = this.form.admission;
-      let uri = url ? url : this.route("bece_registered_student_web");
-      axios
-        .post(uri, { filters: this.filter, admission_id: this.form.admission })
-        .then((res) => {
-          this.applicants = res.data.data;
-          this.loading = false;
-        })
-        .catch((er) => {
-          this.loading = false;
-        })
-        .finally(() => {
-          this.loading = false;
-        });
-    },
-  },
+		getAdmissionAnalytics() {
+			this.analytics_loading = true;
+			let url = this.route("admission.getAdmissionAnalytics", {
+				admission_id: this.form.admission,
+			});
+			axios
+				.post(url, { filters: this.filter })
+				.then((res) => {
+					this.analytics = res.data.data;
+					this.analytics_loading = false;
+				})
+				.catch((err) => {
+					this.analytics_loading = false;
+				});
+		},
+		getRegStudents(url = false) {
+			this.loading = true;
+			this.filter.admission_id = this.form.admission;
+			let uri = url ? url : this.route("bece_registered_student_web");
+			axios
+				.post(uri, { filters: this.filter, admission_id: this.form.admission })
+				.then((res) => {
+					this.applicants = res.data.data;
+					this.loading = false;
+				})
+				.catch((er) => {
+					this.loading = false;
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+	},
 
-  mounted() {
-    this.fetchMoestLgas();
-    this.getActiveAdmissions();
-  },
-  layout: (h, page) => h(Main, [page]),
+	mounted() {
+		this.fetchMoestLgas();
+		this.getActiveAdmissions();
+	},
+	layout: (h, page) => h(Main, [page]),
 };
 </script>
 
 <style scoped>
 .widget-numbers {
-  font-size: 16px !important;
-  display: block;
+	font-size: 16px !important;
+	display: block;
 }
+
 .h2 {
-  font-size: 24px !important;
+	font-size: 24px !important;
 }
 </style>

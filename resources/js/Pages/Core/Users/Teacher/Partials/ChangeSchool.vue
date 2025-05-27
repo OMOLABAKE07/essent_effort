@@ -1,14 +1,7 @@
 <template>
   <div class="main-card card">
-    <VueElementLoading
-      :active="loading"
-      spinner="line-scale"
-      color="var(--primary)"
-    />
-    <form
-      @submit.prevent="changeSchool"
-      v-if="has_permission('core.users.teachers.change_school')"
-    >
+    <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+    <form @submit.prevent="changeSchool" v-if="has_permission('core.users.teachers.change_school')">
       <div class="card-body">
         <div class="row">
           <div class="col-md-12 mt-3">
@@ -24,11 +17,8 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">School LGA</span>
                   </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="school_select.lga"
-                    @change="getSchool(school_select)"
-                  >
+                  <select class="form-control custom-select" v-model="school_select.lga"
+                    @change="getSchool(school_select)">
                     <option value="">--Choose LGA--</option>
                     <option v-for="lga in lgas" :value="lga.id" :key="lga.id">
                       {{ lga.lganame }}
@@ -41,14 +31,11 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">School Category</span>
                   </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="school_select.school_category"
-                    @change="getSchool(school_select)"
-                  >
+                  <select class="form-control custom-select" v-model="school_select.school_category"
+                    @change="getSchool(school_select)">
                     <option value="">--Choose --</option>
                     <option value="public">Public</option>
-                    <option value="aprivate">A.Private</option>
+                    <option value="aprivate">Approved Private</option>
                     <option value="uprivate">U.Private</option>
                   </select>
                 </div>
@@ -58,17 +45,10 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">School Type</span>
                   </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="school_select.school_type"
-                    @change="getSchool(school_select)"
-                  >
+                  <select class="form-control custom-select" v-model="school_select.school_type"
+                    @change="getSchool(school_select)">
                     <option value="">--Choose --</option>
-                    <option
-                      v-for="sch_t in school_type"
-                      :value="sch_t.id"
-                      :key="sch_t.id"
-                    >
+                    <option v-for="sch_t in school_type" :value="sch_t.id" :key="sch_t.id">
                       {{ sch_t.type }}
                     </option>
                   </select>
@@ -76,12 +56,8 @@
               </div>
 
               <div class="col-md-12 my-3">
-                <v-select
-                  label="school_name"
-                  v-model="school_select.school_id"
-                  :options="schools"
-                  :required="true"
-                ></v-select>
+                <v-select label="school_name" v-model="school_select.school_id" :options="schools"
+                  :required="true"></v-select>
               </div>
             </div>
           </div>
@@ -172,7 +148,7 @@ export default {
         .then((res) => {
           this.schools = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });

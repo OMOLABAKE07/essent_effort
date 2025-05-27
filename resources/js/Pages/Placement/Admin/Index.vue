@@ -1,18 +1,12 @@
 <template>
   <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
+    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
     <transition name="fade" mode="out-in">
       <div class="row">
         <div class="col-sm-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div
-                class="card-header-title font-size-lg text-capitalize font-weight-normal"
-              >
+              <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"></i>
                 Placement Registration for Primary Schools
               </div>
@@ -24,11 +18,8 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">School LGA</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.lga"
-                      @change="getPaginatedSchools(filters)"
-                    >
+                    <select class="form-control custom-select" v-model="filters.lga"
+                      @change="getPaginatedSchools(filters)">
                       <option value="">--Choose LGA--</option>
                       <option v-for="lga in lgas" :value="lga.id" :key="lga.id">
                         {{ lga.lganame }}
@@ -41,14 +32,11 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">School category</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.school_category"
-                      @change="getPaginatedSchools(filters)"
-                    >
+                    <select class="form-control custom-select" v-model="filters.school_category"
+                      @change="getPaginatedSchools(filters)">
                       <option value="">--Choose--</option>
                       <option value="public">Public</option>
-                      <option value="aprivate">A.Private</option>
+                      <option value="aprivate">Approved Private</option>
                       <option value="uprivate">U.Private</option>
                     </select>
                   </div>
@@ -58,36 +46,19 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Search</span>
                     </div>
-                    <input
-                      type="text"
-                      v-model="filters.search"
-                      class="form-control"
-                    />
+                    <input type="text" v-model="filters.search" class="form-control" />
                   </div>
                 </div>
                 <div class="col-md-3 mb-2">
-                  <button
-                    @click="getPaginatedSchools(filters)"
-                    type="button"
-                    class="btn btn-success"
-                  >
+                  <button @click="getPaginatedSchools(filters)" type="button" class="btn btn-success">
                     Search
                   </button>
                 </div>
               </div>
               <div class="">
-                <VueElementLoading
-                  :active="loading"
-                  spinner="line-scale"
-                  color="var(--primary)"
-                />
-                <div
-                  class="table-responsive"
-                  v-if="all_pry_schools.data.length"
-                >
-                  <table
-                    class="table table-sm table-striped table-bordered table-hover"
-                  >
+                <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+                <div class="table-responsive" v-if="all_pry_schools.data.length">
+                  <table class="table table-sm table-striped table-bordered table-hover">
                     <thead>
                       <tr>
                         <th width="5%">#</th>
@@ -97,22 +68,13 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr
-                        v-for="(data, index) in all_pry_schools.data"
-                        :key="index"
-                      >
+                      <tr v-for="(data, index) in all_pry_schools.data" :key="index">
                         <td>{{ index + 1 }}</td>
                         <td>
                           <div class="widget-content p-0">
                             <div class="widget-content-wrapper">
                               <div class="widget-content-left mr-3">
-                                <img
-                                  width="42"
-                                  height="50"
-                                  :src="data.school_logo"
-                                  alt=""
-                                  class="rounded"
-                                />
+                                <img width="42" height="50" :src="data.school_logo" alt="" class="rounded" />
                               </div>
                               <div class="widget-content-left">
                                 <div class="widget-heading">
@@ -134,11 +96,7 @@
                         </td>
                         <td>
                           <div v-if="data.cachment_areas.length">
-                            <span
-                              class="badge badge-dark m-1"
-                              v-for="(sc, i) in data.cachment_areas"
-                              :key="i"
-                            >
+                            <span class="badge badge-dark m-1" v-for="(sc, i) in data.cachment_areas" :key="i">
                               {{ sc.school.school_name }}
                               <!-- <i @click="removeSubject(sc.id, data.id)" style="cursor:pointer" class="ml-2 fa fa-trash"></i> -->
                             </span>
@@ -149,38 +107,24 @@
                         </td>
                         <td>
                           <div class="btn-actions-pane-right actions-icon-btn">
-                            <b-dropdown
-                              toggle-class="btn-icon btn-icon-only"
-                              variant="link"
-                              right
-                            >
+                            <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                               <span slot="button-content">
                                 <font-awesome-icon icon="th" />
                               </span>
                               <div v-if="data.is_special == 'no'">
-                                <button
-                                  type="button"
-                                  tabindex="0"
-                                  class="dropdown-item"
-                                  @click="
-                                    $bvModal.show('add');
-                                    current = data;
-                                  "
-                                >
+                                <button type="button" tabindex="0" class="dropdown-item" @click="
+                                  $bvModal.show('add');
+                                current = data;
+                                ">
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Set Cachment Areas</span>
                                 </button>
                               </div>
                               <div v-if="data.is_special == 'yes'">
-                                <button
-                                  type="button"
-                                  tabindex="0"
-                                  class="dropdown-item"
-                                  @click="
-                                    $bvModal.show('add-special');
-                                    current = data;
-                                  "
-                                >
+                                <button type="button" tabindex="0" class="dropdown-item" @click="
+                                  $bvModal.show('add-special');
+                                current = data;
+                                ">
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Special School Cachment</span>
                                 </button>
@@ -198,10 +142,7 @@
               </div>
             </div>
             <div class="card-footer">
-              <pagination
-                :links="all_pry_schools.links"
-                v-on:fetchDataFrom="getNextPage($event)"
-              ></pagination>
+              <pagination :links="all_pry_schools.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
             </div>
           </div>
         </div>
@@ -209,29 +150,16 @@
     </transition>
     <!-- MODAL -->
     <b-modal id="add" size="lg" hide-footer title="Add Secondary School">
-      <Create
-        :my_modal="this.$bvModal"
-        :current="current"
-        :lgas="lgas"
-        @created="getPaginatedSchools(filters)"
-      />
+      <Create :my_modal="this.$bvModal" :current="current" :lgas="lgas" @created="getPaginatedSchools(filters)" />
     </b-modal>
     <!-- Special cachment -->
     <b-modal id="add-special" size="lg" hide-footer title="Add Flagship School">
-      <SpecialPlacement
-        :my_modal="this.$bvModal"
-        :current="current"
-        :lgas="lgas"
-        @created="getPaginatedSchools(filters)"
-      />
+      <SpecialPlacement :my_modal="this.$bvModal" :current="current" :lgas="lgas"
+        @created="getPaginatedSchools(filters)" />
     </b-modal>
 
     <b-modal id="edit" size="md" hide-footer title="Edit Secondary school">
-      <Edit
-        :my_modal="this.$bvModal"
-        :current="current"
-        @edited="getPaginatedSchools(filters)"
-      />
+      <Edit :my_modal="this.$bvModal" :current="current" @edited="getPaginatedSchools(filters)" />
     </b-modal>
   </div>
 </template>

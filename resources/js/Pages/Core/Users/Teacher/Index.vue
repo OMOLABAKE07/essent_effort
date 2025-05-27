@@ -11,7 +11,7 @@
                   <span class="text-primary">Pry.</span>
                   <span class="widget-numbers text-dark">{{
                     teacher_analytics.total_primary
-                    }}</span>
+                  }}</span>
                 </div>
                 <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                   <span>Male
@@ -33,7 +33,7 @@
                   <span class="text-primary">Jnr.</span>
                   <span class="widget-numbers text-dark">{{
                     teacher_analytics.total_junior
-                    }}</span>
+                  }}</span>
                 </div>
                 <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                   <span>Male
@@ -55,7 +55,7 @@
                   <span class="text-primary">Snr.</span>
                   <span class="widget-numbers text-dark">{{
                     teacher_analytics.total_senior
-                    }}</span>
+                  }}</span>
                 </div>
                 <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                   <span>Male
@@ -77,7 +77,7 @@
                   <span class="text-primary">Cmb.</span>
                   <span class="widget-numbers text-dark">{{
                     teacher_analytics.total_combine
-                    }}</span>
+                  }}</span>
                 </div>
                 <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                   <span>Male
@@ -99,7 +99,7 @@
                   <span class="text-primary">Total</span>
                   <span class="widget-numbers text-dark">{{
                     teacher_analytics.total
-                    }}</span>
+                  }}</span>
                 </div>
                 <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                   <span>Male
@@ -130,28 +130,26 @@
                   <div class="widget-content-left pr-2 fsize-1">
                     <div class="widget-numbers mt-0 fsize-1 text-alternate">
                       {{
-                      calculatePacentage(
-                      ana.TOTAL_TEACHERS,
-                      ana.TOTAL_COMPL
-                      ) + "%"
+                        calculatePacentage(
+                          ana.TOTAL_TEACHERS,
+                          ana.TOTAL_COMPL
+                        ) + "%"
                       }}
                     </div>
                   </div>
                   <div class="widget-content-right w-100">
                     <div class="progress-bar-xs progress">
-                      <div class="progress-bar bg-alternate" role="progressbar" :aria-valuenow="
-                          calculatePacentage(
-                            ana.TOTAL_TEACHERS,
-                            ana.TOTAL_COMPL
-                          ) + '%'
-                        " aria-valuemin="0" aria-valuemax="100" :style="
-                          'width:' +
+                      <div class="progress-bar bg-alternate" role="progressbar" :aria-valuenow="calculatePacentage(
+                        ana.TOTAL_TEACHERS,
+                        ana.TOTAL_COMPL
+                      ) + '%'
+                        " aria-valuemin="0" aria-valuemax="100" :style="'width:' +
                           calculatePacentage(
                             ana.TOTAL_TEACHERS,
                             ana.TOTAL_COMPL
                           ) +
                           '%'
-                        "></div>
+                          "></div>
                     </div>
                   </div>
                 </div>
@@ -196,13 +194,15 @@
                       <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                       <span>Upload Multiple Teachers</span>
                     </button>
-                    
-                    <button type="button" tabindex="0" class="dropdown-item" v-if="has_permission('core.user.teachers.termly_migrate')" @click="$bvModal.show('migrate-teacher')">
+
+                    <button type="button" tabindex="0" class="dropdown-item"
+                      v-if="has_permission('core.user.teachers.termly_migrate')"
+                      @click="$bvModal.show('migrate-teacher')">
                       <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                       <span>Migrate Teacher(s)</span>
                     </button>
                     <button type="button" tabindex="0" class="dropdown-item"
-                    v-if="has_permission('core.user.teachers.termly_migrate')"
+                      v-if="has_permission('core.user.teachers.termly_migrate')"
                       @click="$bvModal.show('migrate-subject-teacher')">
                       <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                       <span>Migrate Subject Teacher(s)</span>
@@ -224,9 +224,9 @@
                       <span class="input-group-text">Staff Type Filter</span>
                     </div>
                     <select class="form-control custom-select" v-model="filters.user_type" @change="
-                        getAnalytics(filters);
-                        getPaginatedTeachers(filters);
-                      ">
+                      getAnalytics(filters);
+                    getPaginatedTeachers(filters);
+                    ">
                       <option value="">--select--</option>
                       <option value="non_teaching">Non teaching</option>
                       <option value="teaching">Teaching</option>
@@ -239,10 +239,10 @@
                       <span class="input-group-text">School LGA</span>
                     </div>
                     <select class="form-control custom-select" v-model="filters.lga" @change="
-                        getAnalytics(filters);
-                        getSchool(filters);
-                        getPaginatedTeachers(filters);
-                      ">
+                      getAnalytics(filters);
+                    getSchool(filters);
+                    getPaginatedTeachers(filters);
+                    ">
                       <option value="">--Choose LGA--</option>
                       <option v-for="lga in lgas" :value="lga.id" :key="lga.id">
                         {{ lga.lganame }}
@@ -256,25 +256,25 @@
                       <span class="input-group-text">School category</span>
                     </div>
                     <select class="form-control custom-select" v-model="filters.school_category" @change="
-                        getSchool(filters);
-                        getPaginatedTeachers(filters);
-                      ">
+                      getSchool(filters);
+                    getPaginatedTeachers(filters);
+                    ">
                       <option value="">--Choose--</option>
                       <option value="public">Public</option>
                       <option value="aprivate" v-if="
-                          $page.props.auth.user.ministry_staff
-                            .ministry_staff_category != 'tescom' &&
-                          $page.props.auth.user.ministry_staff
-                            .ministry_staff_category != 'subeb'
-                        ">
-                        A.Private
+                        $page.props.auth.user.ministry_staff
+                          .ministry_staff_category != 'tescom' &&
+                        $page.props.auth.user.ministry_staff
+                          .ministry_staff_category != 'subeb'
+                      ">
+                        Approved Private
                       </option>
                       <option value="uprivate" v-if="
-                          $page.props.auth.user.ministry_staff
-                            .ministry_staff_category != 'tescom' &&
-                          $page.props.auth.user.ministry_staff
-                            .ministry_staff_category != 'subeb'
-                        ">
+                        $page.props.auth.user.ministry_staff
+                          .ministry_staff_category != 'tescom' &&
+                        $page.props.auth.user.ministry_staff
+                          .ministry_staff_category != 'subeb'
+                      ">
                         U.Private
                       </option>
                     </select>
@@ -286,11 +286,11 @@
                       <span class="input-group-text">School type</span>
                     </div>
                     <select class="form-control custom-select" v-model="filters.school_type" @change="
-                        getAnalytics(filters);
-                        set_showable();
-                        getSchool(filters);
-                        getPaginatedTeachers(filters);
-                      ">
+                      getAnalytics(filters);
+                    set_showable();
+                    getSchool(filters);
+                    getPaginatedTeachers(filters);
+                    ">
                       <option value="">--Choose LGA--</option>
                       <option v-for="sch_t in school_type" :value="sch_t.id" :key="sch_t.id">
                         {{ sch_t.type }}
@@ -347,11 +347,11 @@
                               <div class="widget-content-left">
                                 <div class="widget-heading">
                                   {{
-                                  tch.lname +
-                                  " " +
-                                  tch.fname +
-                                  " " +
-                                  tch.mname
+                                    tch.lname +
+                                    " " +
+                                    tch.fname +
+                                    " " +
+                                    tch.mname
                                   }}
                                 </div>
                                 <div class="widget-subheading">
@@ -373,15 +373,14 @@
                                         : "Profile not completed"
                                     }}
                                   </span> -->
-                                  <span class="badge" :class="
-                                      tch.is_verified == 'yes'
-                                        ? 'badge-success'
-                                        : 'badge-secondary'
+                                  <span class="badge" :class="tch.is_verified == 'yes'
+                                      ? 'badge-success'
+                                      : 'badge-secondary'
                                     ">
                                     {{
-                                    tch.is_verified == "yes"
-                                    ? "Profile Verified"
-                                    : "Pending Verification"
+                                      tch.is_verified == "yes"
+                                        ? "Profile Verified"
+                                        : "Pending Verification"
                                     }}
                                   </span>
                                 </div>
@@ -438,9 +437,9 @@
                               </div>
                               <div>
                                 <button type="button" tabindex="0" class="dropdown-item" @click="
-                                    $bvModal.show('edit-teacher');
-                                    getCurrent(tch);
-                                  ">
+                                  $bvModal.show('edit-teacher');
+                                getCurrent(tch);
+                                ">
                                   <!-- v-if="
                                       has_permission('core.users.teachers.edit')
                                                                           " -->
@@ -450,9 +449,9 @@
                               </div>
                               <div>
                                 <button type="button" tabindex="0" class="dropdown-item" @click="
-                                    $bvModal.show('change-pic');
-                                    getCurrent(tch);
-                                  " v-if="
+                                  $bvModal.show('change-pic');
+                                getCurrent(tch);
+                                " v-if="
                                     has_permission('core.users.teachers.edit')
                                   ">
                                   <i class="dropdown-icon lnr-inbox"></i>
@@ -470,10 +469,10 @@
                               </div>
                               <div>
                                 <button type="button" tabindex="0" class="dropdown-item" @click="doLoginAs(tch)" v-if="
-                                    has_permission(
-                                      'core.users.teachers.login_as'
-                                    )
-                                  ">
+                                  has_permission(
+                                    'core.users.teachers.login_as'
+                                  )
+                                ">
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Login in as</span>
                                 </button>
@@ -505,8 +504,8 @@
                                 </button>
                               </div>
                               <template v-if="
-                                  has_permission('digital_content.add_teacher')
-                                ">
+                                has_permission('digital_content.add_teacher')
+                              ">
                                 <div v-if="!tch.digital_content">
                                   <button type="button" tabindex="0" class="dropdown-item" @click="selectTeacher(tch)">
                                     <i class="dropdown-icon lnr-inbox"></i>
@@ -515,12 +514,12 @@
                                 </div>
 
                                 <div v-if="
-                                    tch.is_verified == 'yes' &&
-                                    $page.props.auth.user.user_type_id == 1 &&
-                                    $page.props.auth.user.ministry_staff
-                                      .staff_type == 'zonal' &&
-                                    $page.props.auth.user.user_type_id == 1
-                                  ">
+                                  tch.is_verified == 'yes' &&
+                                  $page.props.auth.user.user_type_id == 1 &&
+                                  $page.props.auth.user.ministry_staff
+                                    .staff_type == 'zonal' &&
+                                  $page.props.auth.user.user_type_id == 1
+                                ">
                                   <button type="button" tabindex="0" class="dropdown-item"
                                     @click="reverseTeacherProfile(tch)">
                                     <i class="dropdown-icon lnr-inbox"></i>
@@ -556,33 +555,33 @@
     <!-- create Application modal -->
     <b-modal id="create-teacher" size="xl" hide-footer title="Create Teacher">
       <CreateTeacher :my_modal="this.$bvModal" :school_type="school_type" @teacher_created="
-          getPaginatedTeachers(filters);
-          getAnalytics(filters);
-        " />
+        getPaginatedTeachers(filters);
+      getAnalytics(filters);
+      " />
     </b-modal>
     <!-- END create Application modal -->
     <!-- create Application modal -->
     <b-modal id="edit-teacher" size="xl" hide-footer title="Edit Teacher">
       <EditTeacher :my_modal="this.$bvModal" :data="edit_teacher" @updated="
-          getPaginatedTeachers(filters);
-          getAnalytics(filters);
-        " />
+        getPaginatedTeachers(filters);
+      getAnalytics(filters);
+      " />
     </b-modal>
     <!-- END create Application modal -->
     <!-- END create Application modal -->
     <b-modal id="upload-teacher" size="lg" hide-footer title="Add Multiple Teacher">
       <UploadTeacher :my_modal="this.$bvModal" :school_type="school_type" @multiple-teacher-created="
-          getPaginatedTeachers(filters);
-          getAnalytics(filters);
-        " />
+        getPaginatedTeachers(filters);
+      getAnalytics(filters);
+      " />
     </b-modal>
     <!-- Filter by school -->
     <!-- END create Application modal -->
     <b-modal id="change-school" size="md" hide-footer title="Change Teacher's School">
       <ChangeSchool :my_modal="this.$bvModal" :data="edit_teacher" :school_type="school_type" @school-changed="
-          getPaginatedTeachers(filters);
-          getAnalytics(filters);
-        " />
+        getPaginatedTeachers(filters);
+      getAnalytics(filters);
+      " />
     </b-modal>
     <b-modal id="migrate-teacher" size="lg" hide-footer title="Migrate Teachers">
       <MigrateTeacher :my_modal="this.$bvModal" @teacher_migrated="
@@ -600,10 +599,10 @@
     <!-- Edit Profile  picture modal  -->
     <b-modal id="change-pic" size="md" hide-footer title="Change profile picture">
       <ChangeImage :my_modal="this.$bvModal" :user="{
-          id: edit_teacher.user_id,
-          img: edit_teacher.image,
-          type: 'Teachers',
-        }" @update-image="getPaginatedTeachers(filters)" />
+        id: edit_teacher.user_id,
+        img: edit_teacher.image,
+        type: 'Teachers',
+      }" @update-image="getPaginatedTeachers(filters)" />
     </b-modal>
 
     <b-modal id="delete-allocation" size="md" hide-footer title="Delete All Teachers' Records">
@@ -669,24 +668,24 @@ import MigrateSubjectTeacher from "./Partials/MigrateSubjectTeacher";
 import ChangeImage from "../../../Auth/Profile/ChangeImage";
 import vSelect from "vue-select";
 import {
-	faTrashAlt,
-	faCheck,
-	faCalendarAlt,
-	faAngleDown,
-	faAngleUp,
-	faTh,
-	faQrcode,
+  faTrashAlt,
+  faCheck,
+  faCalendarAlt,
+  faAngleDown,
+  faAngleUp,
+  faTh,
+  faQrcode,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 
 library.add(
-	faTrashAlt,
-	faCheck,
-	faAngleDown,
-	faAngleUp,
-	faTh,
-	faCalendarAlt,
-	faQrcode
+  faTrashAlt,
+  faCheck,
+  faAngleDown,
+  faAngleUp,
+  faTh,
+  faCalendarAlt,
+  faQrcode
 );
 
 export default {
@@ -799,7 +798,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     purgeAllocation() {
       if (this.password != "") {
@@ -854,7 +853,7 @@ export default {
         .then((res) => {
           this.teachers = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
@@ -869,7 +868,7 @@ export default {
         .then((res) => {
           this.user_types = res.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
@@ -937,178 +936,178 @@ export default {
             .then((res) => {
               toastr.success("Password Updated Succesfully", "success");
             })
-            .catch((err) => {});
+            .catch((err) => { });
         } else {
           this.$swal("Cancelled", "Operation Cancelled", "info");
         }
       });
     },
 
-		getSchool(filters = null) {
-			this.loading = true;
-			let uri = this.route("core.structure.school.get");
-			axios
-				.post(uri, { filters: filters })
-				.then((res) => {
-					this.schools = res.data.data;
-				})
-				.catch((err) => {})
-				.finally(() => {
-					this.loading = false;
-				});
-		},
-		getAnalytics(filters = null) {
-			this.analytics_loading = true;
-			axios
-				.post(this.route("core.users.teachers.analytics"), {
-					filters: filters,
-				})
-				.then((res) => {
-					this.teacher_analytics = res.data.data;
-					this.report_analytics = res.data.profile;
-				})
-				.catch((err) => {
-					// this.$swal("Error", "Network Issue.Pls try again ", "error");
-				})
-				.finally(() => {
-					this.loading = false;
-					this.analytics_loading = false;
-				});
-		},
-		calculatePacentage(total, param) {
-			try {
-				var tot = Math.floor(Math.round((100 * param) / total));
-				return tot;
-			} catch (error) {
-				// console.log(error);
-			}
-		},
-		profileLink(id) {
-			let profile_link = this.route("profile", { user_id: id });
-			return profile_link;
-		},
-		getNextPage(k) {
-			this.getPaginatedTeachers(this.filters, k);
-		},
-		purgeTeacher(user_id) {
-			this.$swal({
-				icon: "warning",
-				title: "Remove Teacher Record",
-				text: "Are you sure you want to Perform this operation ?",
-				type: "warning",
-				showCancelButton: true,
-				confirmButtonText: "Yes Continue!",
-				cancelButtonText: "No, Exit!",
-				cancelButtonColor: "#d92550",
-				showCloseButton: true,
-				showLoaderOnConfirm: true,
-			}).then((result) => {
-				if (result.value) {
-					this.loading = true;
-					axios({
-						method: "post",
-						url: this.route("core.users.teachers.purge"),
-						data: { user_id: user_id },
-					})
-						.then((res) => {
-							toastr.success("Operation Successful", "success");
-							this.loading = false;
-							this.getPaginatedTeachers(this.filters);
-						})
-						.catch((err) => {
-							this.loading = false;
-							toastr.error("Error Deleting Teacher", "error");
-						})
-						.finally(() => {
-							this.loading = false;
-						});
-				} else {
-					this.$swal("Cancelled", "Operation Cancelled", "info");
-					this.loading = false;
-				}
-			});
-		},
-		set_showable() {
-			switch (this.filters.school_type) {
-				case 1:
-					this.show_primary = true;
-					this.show_junior = false;
-					this.show_senior = false;
-					// console.log('filters is here',this.filters.school_type_id)
-					this.col_span = 12;
-					break;
-				case 2:
-					this.show_primary = false;
-					this.show_junior = true;
-					this.show_senior = false;
-					this.col_span = 6;
-					break;
-				case 3:
-					this.show_primary = false;
-					this.show_junior = false;
-					this.show_senior = true;
-					this.col_span = 6;
-					break;
-				case 4:
-					this.show_primary = false;
-					this.show_junior = true;
-					this.show_senior = true;
-					this.col_span = 9;
-					break;
+    getSchool(filters = null) {
+      this.loading = true;
+      let uri = this.route("core.structure.school.get");
+      axios
+        .post(uri, { filters: filters })
+        .then((res) => {
+          this.schools = res.data.data;
+        })
+        .catch((err) => { })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+    getAnalytics(filters = null) {
+      this.analytics_loading = true;
+      axios
+        .post(this.route("core.users.teachers.analytics"), {
+          filters: filters,
+        })
+        .then((res) => {
+          this.teacher_analytics = res.data.data;
+          this.report_analytics = res.data.profile;
+        })
+        .catch((err) => {
+          // this.$swal("Error", "Network Issue.Pls try again ", "error");
+        })
+        .finally(() => {
+          this.loading = false;
+          this.analytics_loading = false;
+        });
+    },
+    calculatePacentage(total, param) {
+      try {
+        var tot = Math.floor(Math.round((100 * param) / total));
+        return tot;
+      } catch (error) {
+        // console.log(error);
+      }
+    },
+    profileLink(id) {
+      let profile_link = this.route("profile", { user_id: id });
+      return profile_link;
+    },
+    getNextPage(k) {
+      this.getPaginatedTeachers(this.filters, k);
+    },
+    purgeTeacher(user_id) {
+      this.$swal({
+        icon: "warning",
+        title: "Remove Teacher Record",
+        text: "Are you sure you want to Perform this operation ?",
+        type: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes Continue!",
+        cancelButtonText: "No, Exit!",
+        cancelButtonColor: "#d92550",
+        showCloseButton: true,
+        showLoaderOnConfirm: true,
+      }).then((result) => {
+        if (result.value) {
+          this.loading = true;
+          axios({
+            method: "post",
+            url: this.route("core.users.teachers.purge"),
+            data: { user_id: user_id },
+          })
+            .then((res) => {
+              toastr.success("Operation Successful", "success");
+              this.loading = false;
+              this.getPaginatedTeachers(this.filters);
+            })
+            .catch((err) => {
+              this.loading = false;
+              toastr.error("Error Deleting Teacher", "error");
+            })
+            .finally(() => {
+              this.loading = false;
+            });
+        } else {
+          this.$swal("Cancelled", "Operation Cancelled", "info");
+          this.loading = false;
+        }
+      });
+    },
+    set_showable() {
+      switch (this.filters.school_type) {
+        case 1:
+          this.show_primary = true;
+          this.show_junior = false;
+          this.show_senior = false;
+          // console.log('filters is here',this.filters.school_type_id)
+          this.col_span = 12;
+          break;
+        case 2:
+          this.show_primary = false;
+          this.show_junior = true;
+          this.show_senior = false;
+          this.col_span = 6;
+          break;
+        case 3:
+          this.show_primary = false;
+          this.show_junior = false;
+          this.show_senior = true;
+          this.col_span = 6;
+          break;
+        case 4:
+          this.show_primary = false;
+          this.show_junior = true;
+          this.show_senior = true;
+          this.col_span = 9;
+          break;
 
-				default:
-					this.show_primary = true;
-					this.show_junior = true;
-					this.show_senior = true;
-					this.col_span = 18;
-					break;
-			}
-		},
+        default:
+          this.show_primary = true;
+          this.show_junior = true;
+          this.show_senior = true;
+          this.col_span = 18;
+          break;
+      }
+    },
 
-		excelExport(filters) {
-			this.loading = true;
-			axios
-				.get(
-					this.route("core.users.teachers.export_to_excel", {
-						filters: filters,
-					}),
-					{
-						headers: {
-							"Content-Disposition":
-								"attachment; filename=template.xlsx",
-							"Content-Type":
-								"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-						},
-						responseType: "arraybuffer",
-					}
-				)
-				.then((response) => {
-					const url = window.URL.createObjectURL(
-						new Blob([response.data])
-					);
-					const link = document.createElement("a");
-					link.href = url;
-					link.setAttribute("download", "Teachers_List" + ".xlsx");
-					document.body.appendChild(link);
-					link.click();
-				})
-				.catch((err) => {
-					this.loading = false;
-				})
-				.finally(() => {
-					this.loading = false;
-				});
-		},
-	},
-	computed: {},
-	mounted() {
-		this.getSchoolType();
-		this.getUserType();
-		this.getPaginatedTeachers();
-		this.fetchMoestLgas();
-		this.getAnalytics();
-	},
-	layout: (h, page) => h(Main, [page]),
+    excelExport(filters) {
+      this.loading = true;
+      axios
+        .get(
+          this.route("core.users.teachers.export_to_excel", {
+            filters: filters,
+          }),
+          {
+            headers: {
+              "Content-Disposition":
+                "attachment; filename=template.xlsx",
+              "Content-Type":
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            },
+            responseType: "arraybuffer",
+          }
+        )
+        .then((response) => {
+          const url = window.URL.createObjectURL(
+            new Blob([response.data])
+          );
+          const link = document.createElement("a");
+          link.href = url;
+          link.setAttribute("download", "Teachers_List" + ".xlsx");
+          document.body.appendChild(link);
+          link.click();
+        })
+        .catch((err) => {
+          this.loading = false;
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+  },
+  computed: {},
+  mounted() {
+    this.getSchoolType();
+    this.getUserType();
+    this.getPaginatedTeachers();
+    this.fetchMoestLgas();
+    this.getAnalytics();
+  },
+  layout: (h, page) => h(Main, [page]),
 };
 </script>
 
