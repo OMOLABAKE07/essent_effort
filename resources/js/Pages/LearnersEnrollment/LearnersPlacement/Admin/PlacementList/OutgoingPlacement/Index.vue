@@ -44,7 +44,7 @@
 									Number(
 										analytics.learners_placed
 									).toLocaleString()
-								}}</strong>)</span>
+										}}</strong>)</span>
 								<div class="widget-content-wrapper">
 									<div class="widget-content-left pr-2 fsize-1">
 										<div class="widget-numbers mt-0 fsize-3 text-success">
@@ -68,7 +68,7 @@
 											Number(
 												analytics.learners
 											).toLocaleString()
-										}})</strong></span>
+												}})</strong></span>
 									</div>
 								</div>
 							</div>
@@ -162,7 +162,7 @@
 									@change="getRecords(filters)">
 									<option value="">-- choose type --</option>
 									<option value="public">Public</option>
-									<option value="aprivate">A.Private</option>
+									<option value="aprivate">Approved Private</option>
 									<option value="uprivate">U.Private</option>
 								</select>
 							</div>

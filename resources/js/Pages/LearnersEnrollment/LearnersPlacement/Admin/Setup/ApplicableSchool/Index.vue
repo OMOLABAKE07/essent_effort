@@ -4,19 +4,13 @@
       <div class="col-sm-12">
         <div class="mb-3 card">
           <div class="card-header-tab card-header">
-            <div
-              class="card-header-title font-size-lg text-capitalize font-weight-normal"
-            >
+            <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
               <i class="header-icon lnr-dice mr-3 text-muted opacity-6"> </i>
               Manage Applicable Schools for
             </div>
           </div>
           <div class="card-body">
-            <VueElementLoading
-              :active="loading"
-              spinner="line-scale"
-              color="var(--primary)"
-            />
+            <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 
             <div class="row my-3">
               <div class="col-md-4">
@@ -24,17 +18,10 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">LGA</span>
                   </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="filters.lga"
-                    @change="getAllApplicableSchool(filters)"
-                  >
+                  <select class="form-control custom-select" v-model="filters.lga"
+                    @change="getAllApplicableSchool(filters)">
                     <option value="">-- choose one --</option>
-                    <option
-                      v-for="(lg, index) in localGovt"
-                      :key="index"
-                      :value="lg.id"
-                    >
+                    <option v-for="(lg, index) in localGovt" :key="index" :value="lg.id">
                       {{ lg.lganame }}
                     </option>
                   </select>
@@ -61,14 +48,11 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">School Cat.</span>
                   </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="filters.school_category"
-                    @change="getAllApplicableSchool(filters)"
-                  >
+                  <select class="form-control custom-select" v-model="filters.school_category"
+                    @change="getAllApplicableSchool(filters)">
                     <option value="">-- choose type --</option>
                     <option value="public">Public</option>
-                    <option value="aprivate">A.Private</option>
+                    <option value="aprivate">Approved Private</option>
                     <option value="uprivate">U.Private</option>
                   </select>
                 </div>
@@ -78,18 +62,10 @@
                   <!-- <div class="input-group-prepend">
                     <span class="input-group-text">Search School</span>
                   </div> -->
-                  <input
-                    type="text"
-                    v-model="filters.search"
-                    class="form-control"
-                    id=""
-                    placeholder="Search by school name, school code"
-                  />
+                  <input type="text" v-model="filters.search" class="form-control" id=""
+                    placeholder="Search by school name, school code" />
                   <div class="input-group-append">
-                    <button
-                      class="btn btn-primary"
-                      @click="getAllApplicableSchool(filters)"
-                    >
+                    <button class="btn btn-primary" @click="getAllApplicableSchool(filters)">
                       search
                     </button>
                   </div>
@@ -117,29 +93,16 @@
               <div class="col-md-12">
                 <div class="text-right my-3" v-if="filters.lga">
                   Select All
-                  <input
-                    type="checkbox"
-                    v-model="selectAll"
-                    ref="rolesSelected"
-                    @change="calcSelected"
-                  />
+                  <input type="checkbox" v-model="selectAll" ref="rolesSelected" @change="calcSelected" />
 
-                  <button
-                    class="btn btn-primary btn-sm mx-3"
-                    @click="SubmitAllSchools"
-                  >
+                  <button class="btn btn-primary btn-sm mx-3" @click="SubmitAllSchools">
                     Enable
                   </button>
-                  <button
-                    class="btn btn-danger btn-sm mx-3"
-                    @click="removeAllSchools"
-                  >
+                  <button class="btn btn-danger btn-sm mx-3" @click="removeAllSchools">
                     Disable
                   </button>
                 </div>
-                <table
-                  class="table table-sm table-striped table-bordered table-hover"
-                >
+                <table class="table table-sm table-striped table-bordered table-hover">
                   <thead>
                     <tr>
                       <th width="5%">#</th>
@@ -150,23 +113,14 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr
-                      v-for="(dt, index) in schools.data"
-                      :key="index"
-                      :class="{ 'table-success': dt.asco_id && dt.asco_id > 0 }"
-                    >
+                    <tr v-for="(dt, index) in schools.data" :key="index"
+                      :class="{ 'table-success': dt.asco_id && dt.asco_id > 0 }">
                       <td class="text-muted">{{ index + 1 }}</td>
                       <td>
                         <div class="widget-content p-0">
                           <div class="widget-content-wrapper">
                             <div class="widget-content-left mr-3">
-                              <img
-                                width="42"
-                                height="50"
-                                :src="dt.school_logo"
-                                alt=""
-                                class="rounded"
-                              />
+                              <img width="42" height="50" :src="dt.school_logo" alt="" class="rounded" />
                             </div>
                             <div class="widget-content-left">
                               <div class="widget-heading">
@@ -175,16 +129,10 @@
                               <div class="widget-subheading">
                                 {{ dt.type }} ({{ dt.school_category }})
                               </div>
-                              <div
-                                class="widget-subheading"
-                                v-if="dt.school_category == 'private'"
-                              ></div>
+                              <div class="widget-subheading" v-if="dt.school_category == 'private'"></div>
                             </div>
                             <div class="widget-content-right">
-                              <div
-                                class="badge badge-danger"
-                                v-if="dt.school_code"
-                              >
+                              <div class="badge badge-danger" v-if="dt.school_code">
                                 {{ dt.school_code }}
                               </div>
                               <br />
@@ -216,51 +164,25 @@
                         </div>
                       </td>
                       <td>
-                        <input
-                          type="checkbox"
-                          v-model="selected"
-                          :value="dt.id"
-                          number
-                          :name="'check' + index"
-                          :checked="dt.asco_id"
-                          @change="calcSelected"
-                        />
+                        <input type="checkbox" v-model="selected" :value="dt.id" number :name="'check' + index"
+                          :checked="dt.asco_id" @change="calcSelected" />
                       </td>
                       <td>
-                        <div
-                          class="badge badge-success"
-                          v-if="dt.asco_id && dt.asco_id > 0"
-                        >
+                        <div class="badge badge-success" v-if="dt.asco_id && dt.asco_id > 0">
                           Enabled
                         </div>
                         <div class="badge badge-danger" v-else>Disabled</div>
                       </td>
                       <td>
-                        <div
-                          class="btn-actions-pane-right text-capitalize actions-icon-btn"
-                        >
-                          <button
-                            type="button"
-                            tabindex="0"
-                            class="btn btn-sm btn-primary"
-                            v-if="!dt.asco_id"
-                            @click="enable(dt.id)"
-                          >
-                            <i
-                              class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                            ></i>
+                        <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
+                          <button type="button" tabindex="0" class="btn btn-sm btn-primary" v-if="!dt.asco_id"
+                            @click="enable(dt.id)">
+                            <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                             <span>Enable School</span>
                           </button>
-                          <button
-                            v-else
-                            type="button"
-                            tabindex="0"
-                            class="btn btn-sm btn-danger"
-                            @click="disable(dt.id)"
-                          >
-                            <i
-                              class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                            ></i>
+                          <button v-else type="button" tabindex="0" class="btn btn-sm btn-danger"
+                            @click="disable(dt.id)">
+                            <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                             <span>Disable School</span>
                           </button>
                         </div>
@@ -272,10 +194,7 @@
             </div>
           </div>
           <div class="card-footer table-responsive">
-            <pagination
-              :links="schools.links"
-              v-on:fetchDataFrom="getNextPage($event)"
-            ></pagination>
+            <pagination :links="schools.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
           </div>
           <!-- <div class="d-block text-right card-footer">
             <button
@@ -350,15 +269,15 @@ export default {
       let uri = url
         ? url
         : this.route(
-            "learners_enrollment.learner_placement.admin.setup.applicable_schools.all_schools",
-            { admission_id: this.admission_id }
-          );
+          "learners_enrollment.learner_placement.admin.setup.applicable_schools.all_schools",
+          { admission_id: this.admission_id }
+        );
       axios
         .post(uri, { filter: this.filters })
         .then((res) => {
           this.schools = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
           this.loading_text = "";
@@ -381,7 +300,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     getSchoolAdmissionCategory() {
       var url = this.route(
@@ -392,7 +311,7 @@ export default {
         .then((res) => {
           this.school_adm_cat = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     calcSelected() {
       this.calculateSelected = this.selected;
@@ -561,5 +480,4 @@ export default {
 };
 </script>
 
-<style>
-</style>
+<style></style>

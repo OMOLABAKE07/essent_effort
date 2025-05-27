@@ -51,7 +51,7 @@
                     @change="getAllApplicableSchool(filters)">
                     <option value="">-- choose type --</option>
                     <option value="public">Public</option>
-                    <option value="aprivate">A.Private</option>
+                    <option value="aprivate">Approved Private</option>
                     <option value="uprivate">U.Private</option>
                   </select>
                 </div>
@@ -131,13 +131,13 @@
                                 <span v-if="dt.school_abbreviation !== null">
                                   <a target="_blank"
                                     :href="`http://${dt.school_abbreviation}.moest.ogunstate.gov.ng/`">{{
-                                    dt.school_abbreviation
+                                      dt.school_abbreviation
                                     }}.moest.ogunstate.gov.ng</a>
                                 </span>
                                 <button @click="
-                                    current = dt;
-                                    $bvModal.show('abbreviation_form');
-                                  " v-else class="badge badge-dark" style="background-color: #000000 !important">
+                                  current = dt;
+                                $bvModal.show('abbreviation_form');
+                                " v-else class="badge badge-dark" style="background-color: #000000 !important">
                                   Create Moest Profile
                                 </button>
                               </div>
@@ -148,18 +148,18 @@
                               </div>
                               <br />
                               <div v-if="
-                                  dt.school_category == 'private' &&
-                                  dt.school_type_id == 1
-                                " class="mt-2 badge" :class="{
+                                dt.school_category == 'private' &&
+                                dt.school_type_id == 1
+                              " class="mt-2 badge" :class="{
                                   'badge-warning':
                                     dt.approval_status == 'ineligible',
                                   'badge-success':
                                     dt.approval_status == 'eligible',
                                 }">
                                 {{
-                                dt.approval_status == "eligible"
-                                ? "Eligible for placement"
-                                : "Not eligible for placement"
+                                  dt.approval_status == "eligible"
+                                    ? "Eligible for placement"
+                                    : "Not eligible for placement"
                                 }}
                               </div>
                               <div class="widget-content-left" v-if="dt.longitude && dt.latitude"></div>
@@ -267,15 +267,15 @@ export default {
       let uri = url
         ? url
         : this.route(
-            "learners_enrollment.bece.admin.setup.applicable_schools.all_schools",
-            { admission_id: this.admission_id }
-          );
+          "learners_enrollment.bece.admin.setup.applicable_schools.all_schools",
+          { admission_id: this.admission_id }
+        );
       axios
         .post(uri, { filter: this.filters })
         .then((res) => {
           this.schools = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
           this.loading_text = "";
@@ -298,7 +298,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     getSchoolAdmissionCategory() {
       var url = this.route(
@@ -309,7 +309,7 @@ export default {
         .then((res) => {
           this.school_adm_cat = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     calcSelected() {
       this.calculateSelected = this.selected;
@@ -478,5 +478,4 @@ export default {
 };
 </script>
 
-<style>
-</style>
+<style></style>

@@ -20,6 +20,7 @@ use App\Models\DataUpdaterequest;
 use App\Models\NewBece;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use PDF;
 
@@ -489,7 +490,7 @@ class EdutamsDataUpdateRequestController extends Controller
 			->leftJoin('classes', 'classes.id', 'class_programmes.classes_id')
 			->where('users.userid', $request->lin)
 			->where('sch.id', $school_id)
-			->select('users.id as user_id', 'classes.id as class_id', 'sch.address as school_address', 'sch.*', 'users.*', 's.*', 'r.*', 'classes.name as class_name', 'class_descriptions.name as class_desc')
+			->select('classes.id as class_id', 'sch.address as school_address', 'sch.*', 'users.*', 's.*', 'r.*', 'classes.name as class_name', 'class_descriptions.name as class_desc', 'users.id as user_id')
 			->first();
 
 		if (is_null($student)) {
@@ -582,7 +583,7 @@ class EdutamsDataUpdateRequestController extends Controller
 
 		$user = User::with('student', 'registration')
 			->where('id', $record->paid_for)->first();
-		$userRegistration = Registration::join('class_schools', 'class_schools.id', 'registrations.class_school_id')
+		$userRegistration = DB::table('registrations')->join('class_schools', 'class_schools.id', 'registrations.class_school_id')
 			->join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
 			->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
 			->join('programmes as p', 'p.id', 'cp.programme_id')

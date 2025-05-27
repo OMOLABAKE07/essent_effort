@@ -28,11 +28,9 @@
                   </div>
                   <div class="widget-content-right w-100">
                     <div class="progress-bar-xs progress">
-                      <div class="progress-bar bg-success" role="progressbar" :aria-valuenow="
-                          analytics.tot_approved_lin_percentage + '%'
-                        " aria-valuemin="0" aria-valuemax="100" :style="
-                          'width:' + analytics.tot_approved_lin_percentage + '%'
-                        "></div>
+                      <div class="progress-bar bg-success" role="progressbar" :aria-valuenow="analytics.tot_approved_lin_percentage + '%'
+                        " aria-valuemin="0" aria-valuemax="100" :style="'width:' + analytics.tot_approved_lin_percentage + '%'
+                          "></div>
                     </div>
                   </div>
                 </div>
@@ -64,11 +62,9 @@
                   </div>
                   <div class="widget-content-right w-100">
                     <div class="progress-bar-xs progress">
-                      <div class="progress-bar bg-success" role="progressbar" :aria-valuenow="
-                          analytics.tot_pending_lin_percentage + '%'
-                        " aria-valuemin="0" aria-valuemax="100" :style="
-                          'width:' + analytics.tot_pending_lin_percentage + '%'
-                        "></div>
+                      <div class="progress-bar bg-success" role="progressbar" :aria-valuenow="analytics.tot_pending_lin_percentage + '%'
+                        " aria-valuemin="0" aria-valuemax="100" :style="'width:' + analytics.tot_pending_lin_percentage + '%'
+                          "></div>
                     </div>
                   </div>
                 </div>
@@ -100,11 +96,9 @@
                   </div>
                   <div class="widget-content-right w-100">
                     <div class="progress-bar-xs progress">
-                      <div class="progress-bar bg-success" role="progressbar" :aria-valuenow="
-                          analytics.tot_rejected_lin_percentage + '%'
-                        " aria-valuemin="0" aria-valuemax="100" :style="
-                          'width:' + analytics.tot_rejected_lin_percentage + '%'
-                        "></div>
+                      <div class="progress-bar bg-success" role="progressbar" :aria-valuenow="analytics.tot_rejected_lin_percentage + '%'
+                        " aria-valuemin="0" aria-valuemax="100" :style="'width:' + analytics.tot_rejected_lin_percentage + '%'
+                          "></div>
                     </div>
                   </div>
                 </div>
@@ -123,9 +117,9 @@
                   <span class="input-group-text">Filter By Session</span>
                 </div>
                 <select class="form-control custom-select" v-model="filters.session_id" @change="
-                    getSchools(filters);
-                    getAnalytics(filters);
-                  ">
+                  getSchools(filters);
+                getAnalytics(filters);
+                ">
                   <option value="">--select session--</option>
                   <option v-for="s in sessions" :value="s.id" :key="s.id">
                     {{ s.session_name }}
@@ -140,9 +134,9 @@
                   <span class="input-group-text">Lgas</span>
                 </div>
                 <select name="lgas" v-model="filters.lga" id="" @change="
-                    getSchools(filters);
-                    getAnalytics(filters);
-                  " class="form-control custom-select">
+                  getSchools(filters);
+                getAnalytics(filters);
+                " class="form-control custom-select">
                   <option value="">--select--</option>
                   <option v-for="(lg, i) in lgas" :key="i" :value="lg.id">
                     {{ lg.lganame }}
@@ -157,12 +151,12 @@
                   <span class="input-group-text">School Cat.</span>
                 </div>
                 <select name="lgas" v-model="filters.sch_cat" id="" @change="
-                    getSchools(filters);
-                    getAnalytics(filters);
-                  " class="form-control custom-select">
+                  getSchools(filters);
+                getAnalytics(filters);
+                " class="form-control custom-select">
                   <option value="">--select--</option>
                   <option value="public">Public</option>
-                  <option value="aprivate">A.Private</option>
+                  <option value="aprivate">Approved Private</option>
                   <option value="uprivate">U.Private</option>
                 </select>
               </div>
@@ -202,9 +196,9 @@
                         </span>
                         <div>
                           <button type="button" tabindex="0" class="dropdown-item" @click="
-                              $bvModal.show('approve');
-                              current = s;
-                            ">
+                            $bvModal.show('approve');
+                          current = s;
+                          ">
                             <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                             <span>Approve LIN</span>
                           </button>
@@ -430,8 +424,8 @@ export default {
         .then((res) => {
           this.lgas = res.data;
         })
-        .catch((err) => {})
-        .finally(() => {});
+        .catch((err) => { })
+        .finally(() => { });
     },
     getSchools(filters = null, url = false) {
       filters = this.filters ?? filters;
