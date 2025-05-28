@@ -276,17 +276,26 @@ class EdutamsDataUpdateRequestController extends Controller
 			} else {
 				$data = DataUpdaterequest::with(['lga', 'school'])
 					->leftjoin('users as u', 'u.userid', '=', 'data_update_requests.userid')
-					->leftjoin('new_transactions as nt', 'nt.paid_for', '=', 'u.id')
+					->leftjoin('new_transactions as nt', function ($join) {
+						$join->on('nt.paid_for', '=', 'u.id')
+							->where('nt.status', 'approved');
+					})
 					->leftjoin('payment_schedules as ps', 'ps.id', '=', 'nt.payment_schedule_id')
 					->leftjoin('payment_names as pn', 'pn.id', '=', 'ps.payment_name_id')
 					// ->select('data_update_requests.*', 'nt.data_update_field')
-					// ->distinct()
+					->where('pn.code', 'change_of_data_fee')
+					->distinct()
 					// ->join('students as s', 's.school_id', 'data_update_requests.school_id')
-					->where('data_update_requests.school_id', $school_id);
+					->where('data_update_requests.school_id', $school_id)
+					->where('nt.status', 'approved');
 				if ($request->has('filters') && isset($request->filters['status'])) {
 					$data->where('status', $request->filters['status']);
 				}
-				$data = $data->select('data_update_requests.*', 'data_update_requests.id as dup_id', 'nt.data_update_field')->orderBy('data_update_requests.created_at', 'desc')->paginate(40);
+				$data = $data->select('data_update_requests.*', 'data_update_requests.id as dup_id', 'nt.data_update_field as nt_data_update_field', 'nt.id as transaction_id', 'nt.status as new_status')
+					->groupBy('data_update_requests.id')
+					->orderBy('data_update_requests.created_at', 'desc')
+					->paginate(40);
+				// $data = $data->select('data_update_requests.*', 'data_update_requests.id as dup_id', 'nt.data_update_field', 'nt.id as transaction_id', 'nt.status as new_status')->groupBy('data_update_requests.id')->orderBy('data_update_requests.created_at', 'desc')->paginate(40);
 				return response()->json(['data' => $data, 'status' => true], 200);
 			}
 		} catch (\Exception $e) {
