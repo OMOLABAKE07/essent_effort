@@ -281,7 +281,7 @@ export default {
 
 			let url = this.route("data_update_request.client.check_payment");
 			this.form.lin = this.details.userid;
-			this.form.data_update_field = this.details.data_update_field
+			this.form.data_update_field = this.details.nt_data_update_field
 			await axios
 				.post(url, this.form)
 				.then((res) => {
