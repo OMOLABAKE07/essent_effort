@@ -277,23 +277,33 @@ export default {
 			}
 		},
 		async checkPayment() {
+			console.log(this.details, 444);
+
 			let url = this.route("data_update_request.client.check_payment");
 			this.form.lin = this.details.userid;
+			this.form.data_update_field = this.details.data_update_field
 			await axios
 				.post(url, this.form)
 				.then((res) => {
 					this.check_exist_payment_info = res.data.data;
+					// console.log(this.check_exist_payment_info,);
+
 					if (
 						this.check_exist_payment_info
 					) {
 
-						this.allowedFields =
-							this.check_exist_payment_info.data_update_field.split(",");
+						// this.check_exist_payment_info.forEach(element => {
+						// 	this.allowedFields.push(element.data_update_field);
 
-						// this.check_exist_payment_info.forEach(item => {
-						// 	const fields = item.data_update_field.split(",")
-						// 	this.allowedFields = [...new Set([...this.allowedFields, ...fields])];
 						// });
+
+
+
+						this.allowedFields = this.check_exist_payment_info.data_update_field.split(",");
+						// console.log(this.allowedFields, 63663);
+
+
+
 					}
 				})
 				.catch((err) => { })
