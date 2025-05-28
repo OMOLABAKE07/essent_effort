@@ -270,19 +270,23 @@ class EdutamsDataUpdateRequestController extends Controller
 	public function get_paginated_records_client(Request $request)
 	{
 		try {
-
-
 			$school_id = $request->user()->teacher->school->id;
 			if (is_null($school_id)) {
 				return response()->json(['message' => 'Only SPA can Access This Page', 'status' => false], 500);
 			} else {
 				$data = DataUpdaterequest::with(['lga', 'school'])
+					->leftjoin('users as u', 'u.userid', '=', 'data_update_requests.userid')
+					->leftjoin('new_transactions as nt', 'nt.paid_for', '=', 'u.id')
+					->leftjoin('payment_schedules as ps', 'ps.id', '=', 'nt.payment_schedule_id')
+					->leftjoin('payment_names as pn', 'pn.id', '=', 'ps.payment_name_id')
+					// ->select('data_update_requests.*', 'nt.data_update_field')
+					// ->distinct()
 					// ->join('students as s', 's.school_id', 'data_update_requests.school_id')
 					->where('data_update_requests.school_id', $school_id);
 				if ($request->has('filters') && isset($request->filters['status'])) {
 					$data->where('status', $request->filters['status']);
 				}
-				$data = $data->select('data_update_requests.*', 'data_update_requests.id as dup_id')->orderBy('data_update_requests.created_at', 'desc')->paginate(40);
+				$data = $data->select('data_update_requests.*', 'data_update_requests.id as dup_id', 'nt.data_update_field')->orderBy('data_update_requests.created_at', 'desc')->paginate(40);
 				return response()->json(['data' => $data, 'status' => true], 200);
 			}
 		} catch (\Exception $e) {
@@ -370,7 +374,9 @@ class EdutamsDataUpdateRequestController extends Controller
 	public function check_payment(Request $request)
 	{
 		$lin = $request->lin;
-		$record = NewTransaction::join('users as u', 'u.id', '=', 'new_transactions.paid_for')
+		$record = NewTransaction::select('new_transactions.id', 'new_transactions.data_update_field', 'durs.status')
+			->distinct()
+			->join('users as u', 'u.id', '=', 'new_transactions.paid_for')
 			->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
 			->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
 			->join('data_update_requests as durs', 'durs.userid', 'u.userid')
@@ -378,6 +384,7 @@ class EdutamsDataUpdateRequestController extends Controller
 			->where('pn.code', "change_of_data_fee")
 			->where('new_transactions.status', "approved")
 			->where('durs.status', "processing")
+			->where('new_transactions.data_update_field', $request->data_update_field)
 			->first();
 
 		if (empty($record)) {
@@ -618,6 +625,7 @@ class EdutamsDataUpdateRequestController extends Controller
 				'status' => 'approved',
 				'raw_response' => $payment
 			]);
+			$attached_data_update_field = NewTransaction::where('transaction_reference_id', $request->request_id)->first()->data_update_field;
 			$data = DataUpdaterequest::create(
 				[
 					'initial_data' => $data,
@@ -627,7 +635,8 @@ class EdutamsDataUpdateRequestController extends Controller
 					'declination_message' => '',
 					'class_name' => $user->class_name,
 					'class_programme_id' => $user->user_class_programme_id,
-					'session_id' => $activeSesId
+					'session_id' => $activeSesId,
+					'data_update_field' => $attached_data_update_field,
 				]
 			);
 			$data->fresh();
