@@ -1,17 +1,9 @@
 <template>
   <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
+    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
     <transition name="fade" mode="out-in">
       <div class="row">
-        <VueElementLoading
-          :active="analyticsLoading"
-          spinner="line-scale"
-          color="var(--primary)"
-        />
+        <VueElementLoading :active="analyticsLoading" spinner="line-scale" color="var(--primary)" />
         <div class="col">
           <div class="card mb-3 widget-chart widget-chart2 text-left">
             <div class="widget-chart-content">
@@ -20,28 +12,15 @@
                   <span class="text-primary">Primary</span>
                   <span class="widget-numbers text-dark">{{
                     student_analytics.total_primary
-                  }}</span>
+                    }}</span>
                 </div>
-                <div
-                  class="widget-subtitle opacity-7 pl-3"
-                  style="border-left: 1px solid black"
-                >
-                  <span
-                    >Male -
-                    <span
-                      class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px"
-                      >{{ student_analytics.total_primary_male }}</span
-                    ></span
-                  ><br />
-                  <span
-                    >Female
-                    <span
-                      class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px"
-                      >{{ student_analytics.total_primary_female }}</span
-                    ></span
-                  >
+                <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
+                  <span>Male -
+                    <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                      student_analytics.total_primary_male }}</span></span><br />
+                  <span>Female
+                    <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                      student_analytics.total_primary_female }}</span></span>
                 </div>
               </div>
             </div>
@@ -55,28 +34,15 @@
                   <span class="text-primary">Junior</span>
                   <span class="widget-numbers text-dark">{{
                     student_analytics.total_junior
-                  }}</span>
+                    }}</span>
                 </div>
-                <div
-                  class="widget-subtitle opacity-7 pl-3"
-                  style="border-left: 1px solid black"
-                >
-                  <span
-                    >Male
-                    <span
-                      class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px"
-                      >{{ student_analytics.total_junior_male }}</span
-                    ></span
-                  ><br />
-                  <span
-                    >Female
-                    <span
-                      class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px"
-                      >{{ student_analytics.total_junior_female }}</span
-                    ></span
-                  >
+                <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
+                  <span>Male
+                    <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                      student_analytics.total_junior_male }}</span></span><br />
+                  <span>Female
+                    <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                      student_analytics.total_junior_female }}</span></span>
                 </div>
               </div>
             </div>
@@ -90,28 +56,15 @@
                   <span class="text-primary">Senior</span>
                   <span class="widget-numbers text-dark">{{
                     student_analytics.total_senior
-                  }}</span>
+                    }}</span>
                 </div>
-                <div
-                  class="widget-subtitle opacity-7 pl-3"
-                  style="border-left: 1px solid black"
-                >
-                  <span
-                    >Male
-                    <span
-                      class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px"
-                      >{{ student_analytics.total_senior_male }}</span
-                    ></span
-                  ><br />
-                  <span
-                    >Female
-                    <span
-                      class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px"
-                      >{{ student_analytics.total_senior_female }}</span
-                    ></span
-                  >
+                <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
+                  <span>Male
+                    <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                      student_analytics.total_senior_male }}</span></span><br />
+                  <span>Female
+                    <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                      student_analytics.total_senior_female }}</span></span>
                 </div>
               </div>
             </div>
@@ -125,28 +78,15 @@
                   <span class="text-primary">Combined</span>
                   <span class="widget-numbers text-dark">{{
                     student_analytics.total_combine
-                  }}</span>
+                    }}</span>
                 </div>
-                <div
-                  class="widget-subtitle opacity-7 pl-3"
-                  style="border-left: 1px solid black"
-                >
-                  <span
-                    >Male
-                    <span
-                      class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px"
-                      >{{ student_analytics.total_combine_male }}</span
-                    ></span
-                  ><br />
-                  <span
-                    >Female
-                    <span
-                      class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px"
-                      >{{ student_analytics.total_combine_female }}</span
-                    ></span
-                  >
+                <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
+                  <span>Male
+                    <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                      student_analytics.total_combine_male }}</span></span><br />
+                  <span>Female
+                    <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                      student_analytics.total_combine_female }}</span></span>
                 </div>
               </div>
             </div>
@@ -160,28 +100,15 @@
                   <span class="text-primary">Total</span>
                   <span class="widget-numbers text-dark">{{
                     student_analytics.total
-                  }}</span>
+                    }}</span>
                 </div>
-                <div
-                  class="widget-subtitle opacity-7 pl-3"
-                  style="border-left: 1px solid black"
-                >
-                  <span
-                    >Male -
-                    <span
-                      class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px"
-                      >{{ student_analytics.total_male }}</span
-                    ></span
-                  ><br />
-                  <span
-                    >Female
-                    <span
-                      class="ml-3 text-right text-danger"
-                      style="font-weight: 500; font-size: 12px"
-                      >{{ student_analytics.total_female }}</span
-                    ></span
-                  >
+                <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
+                  <span>Male -
+                    <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                      student_analytics.total_male }}</span></span><br />
+                  <span>Female
+                    <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                      student_analytics.total_female }}</span></span>
                 </div>
               </div>
             </div>
@@ -194,36 +121,25 @@
         <div class="col-sm-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div
-                class="card-header-title font-size-lg text-capitalize font-weight-normal"
-                style="position: relative !important"
-              >
+              <div class="card-header-title font-size-lg text-capitalize font-weight-normal"
+                style="position: relative !important">
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"></i>
                 Student Registration
               </div>
-              <div
-                style="position: absolute !important; right: 0px !important"
-                class="col-md-3"
-                v-if="
-                  filters.lga &&
-                  filters.school_category &&
-                  filters.school_id &&
-                  return_to_backend.length
-                "
-              >
+              <div style="position: absolute !important; right: 0px !important" class="col-md-3" v-if="
+                filters.lga &&
+                filters.school_category &&
+                filters.school_id &&
+                return_to_backend.length
+              ">
                 <!-- ||
                 (filters.lga && return_to_backend.length) -->
-                <button
-                  v-if="this.$page.props.auth.user.user_type_id == 1"
-                  @click="downloadExcel"
-                  class="btn btn-primary"
-                >
+                <button v-if="this.$page.props.auth.user.user_type_id == 1" @click="downloadExcel"
+                  class="btn btn-primary">
                   Download Student Details
                 </button>
               </div>
-              <div
-                class="btn-actions-pane-right text-capitalize actions-icon-btn"
-              >
+              <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
                 <!-- <b-dropdown
                   toggle-class="btn-icon btn-icon-only"
                   variant="link"
@@ -242,42 +158,28 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Session Term</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.session_term_id"
-                    >
+                    <select class="form-control custom-select" v-model="filters.session_term_id">
                       <!-- @change="
                         getPaginatedRegistration(filters);
                         getAnalytics(filters);
                       " -->
                       <option value="">--select--</option>
-                      <option
-                        v-for="item in session_term"
-                        :key="item.id"
-                        :value="item.id"
-                      >
+                      <option v-for="item in session_term" :key="item.id" :value="item.id">
                         {{ item.session_name }} {{ item.term_name }}
                       </option>
                     </select>
                   </div>
                 </div>
-                <div
-                  class="col-md-3 mb-2"
-                  v-if="$page.props.auth.user.user_type_id == 1"
-                >
+                <div class="col-md-3 mb-2" v-if="$page.props.auth.user.user_type_id == 1">
                   <div class="input-group">
                     <div class="input-group-prepend">
                       <span class="input-group-text">School LGA</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.lga"
-                      @change="
-                        lgaName = lgas.find(
-                          (el) => el.id == filters.lga
-                        ).lganame
-                      "
-                    >
+                    <select class="form-control custom-select" v-model="filters.lga" @change="
+                      lgaName = lgas.find(
+                        (el) => el.id == filters.lga
+                      ).lganame
+                      ">
                       <!-- @change="
                         lgaName = lgas.find(
                           (el) => el.id == filters.lga
@@ -294,18 +196,12 @@
                     </select>
                   </div>
                 </div>
-                <div
-                  class="col-md-3 mb-2"
-                  v-if="$page.props.auth.user.user_type_id == 1"
-                >
+                <div class="col-md-3 mb-2" v-if="$page.props.auth.user.user_type_id == 1">
                   <div class="input-group">
                     <div class="input-group-prepend">
                       <span class="input-group-text">School category</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.school_category"
-                    >
+                    <select class="form-control custom-select" v-model="filters.school_category">
                       <!-- @change="
                         getSchool(filters);
                         getPaginatedRegistration(filters);
@@ -314,29 +210,22 @@
                       " -->
                       <option value="">--Choose--</option>
                       <option value="public">Public</option>
-                      <option value="aprivate">A.Private</option>
+                      <option value="aprivate">Approved Private</option>
                       <option value="uprivate">U.Private</option>
                     </select>
                   </div>
                 </div>
-                <div
-                  class="col-md-3 mb-2"
-                  v-if="$page.props.auth.user.user_type_id == 1"
-                >
+                <div class="col-md-3 mb-2" v-if="$page.props.auth.user.user_type_id == 1">
                   <div class="input-group">
                     <div class="input-group-prepend">
                       <span class="input-group-text">School type</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.school_type"
-                      @change="
-                        schType = school_type.find(
-                          (el) => el.id == filters.school_type
-                        ).type;
-                        getSchool(filters);
-                      "
-                    >
+                    <select class="form-control custom-select" v-model="filters.school_type" @change="
+                      schType = school_type.find(
+                        (el) => el.id == filters.school_type
+                      ).type;
+                    getSchool(filters);
+                    ">
                       <!-- @change="
                         schType = school_type.find(
                           (el) => el.id == filters.school_type
@@ -347,43 +236,29 @@
                         getNonPaginatedRegisteredStudents(filters);
                       " -->
                       <option value="">--Choose LGA--</option>
-                      <option
-                        v-for="sch_t in school_type"
-                        :value="sch_t.id"
-                        :key="sch_t.id"
-                      >
+                      <option v-for="sch_t in school_type" :value="sch_t.id" :key="sch_t.id">
                         {{ sch_t.type }}
                       </option>
                     </select>
                   </div>
                 </div>
 
-                <div
-                  class="col-md-3 mb-2"
-                  v-if="$page.props.auth.user.user_type_id == 1"
-                >
+                <div class="col-md-3 mb-2" v-if="$page.props.auth.user.user_type_id == 1">
                   <!-- @input="
                       getPaginatedRegistration(filters);
                       getSchoolProgrammes(filters);
                       getAnalytics(filters);
                     " -->
-                  <v-select
-                    label="school_name"
-                    v-model="filters.school_id"
-                    :options="schools"
-                    @input="getSchoolProgrammes(filters)"
-                  ></v-select>
+                  <v-select label="school_name" v-model="filters.school_id" :options="schools"
+                    @input="getSchoolProgrammes(filters)"></v-select>
                 </div>
                 <div class="col-md-4 mb-2">
                   <div class="input-group">
                     <div class="input-group-prepend">
                       <span class="input-group-text">Programme</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.programme_id"
-                      @change="getClasses(filters.programme_id)"
-                    >
+                    <select class="form-control custom-select" v-model="filters.programme_id"
+                      @change="getClasses(filters.programme_id)">
                       <!-- @change="
                         getClasses(filters.programme_id);
                         getNonPaginatedRegisteredStudents(filters);
@@ -391,11 +266,7 @@
                         getAnalytics(filters);
                       " -->
                       <option value="">--Select Programme--</option>
-                      <option
-                        v-for="program in school_programmes"
-                        :key="program.id"
-                        :value="program.id"
-                      >
+                      <option v-for="program in school_programmes" :key="program.id" :value="program.id">
                         {{ program.name }}
                       </option>
                     </select>
@@ -404,72 +275,45 @@
                 <div class="col-md-3 mb-2">
                   <div class="input-group">
                     <div class="input-group-prepend">
-                      <span
-                        class="input-group-text"
-                        v-if="getClassesLoading == true"
-                        ><i class="fa fa-spinner fa-pulse fa-1x"></i
-                      ></span>
+                      <span class="input-group-text" v-if="getClassesLoading == true"><i
+                          class="fa fa-spinner fa-pulse fa-1x"></i></span>
                       <span class="input-group-text" v-else>Class</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.class_school_id"
-                    >
+                    <select class="form-control custom-select" v-model="filters.class_school_id">
                       <!-- @change=" getPaginatedRegistration(filters);
                       getNonPaginatedRegisteredStudents(filters);
                       getAnalytics(filters); " -->
                       <option value="">--Select Class--</option>
-                      <option
-                        v-for="cl_sch in class_school"
-                        :key="cl_sch.id"
-                        :value="cl_sch.id"
-                      >
+                      <option v-for="cl_sch in class_school" :key="cl_sch.id" :value="cl_sch.id">
                         {{ cl_sch.name }}{{ cl_sch.armname }}
                       </option>
                     </select>
                   </div>
                 </div>
-                <div
-                  class="col-md-2 mb-2"
-                  v-if="
-                    userHasPermission(
-                      'core.structure.registration.admin.export'
-                    )
-                  "
-                >
-                  <b-dropdown
-                    no-flip
-                    text="Export Data"
-                    class="mb-2 mr-2"
-                    variant="primary"
-                  >
-                    <button
-                      type="button"
-                      tabindex="0"
-                      class="dropdown-item"
-                      @click="excelExport(filters)"
-                    >
+                <div class="col-md-2 mb-2" v-if="
+                  userHasPermission(
+                    'core.structure.registration.admin.export'
+                  )
+                ">
+                  <b-dropdown no-flip text="Export Data" class="mb-2 mr-2" variant="primary">
+                    <button type="button" tabindex="0" class="dropdown-item" @click="excelExport(filters)">
                       As Excel
                     </button>
                   </b-dropdown>
                 </div>
                 <div class="col-md-2 mb-2">
-                  <button
-                    class="btn btn-alternate"
-                    v-if="
-                      filters.programme_id &&
-                      filters.class_school_id &&
-                      filters.school_type &&
-                      filters.school_category &&
-                      filters.lga
-                    "
-                    @click="
+                  <button class="btn btn-alternate" v-if="
+                    filters.programme_id &&
+                    filters.class_school_id &&
+                    filters.school_type &&
+                    filters.school_category &&
+                    filters.lga
+                  " @click="
                       getNonPaginatedRegisteredStudents(filters);
-                      getPaginatedRegistration(filters);
-                      getAnalytics(filters);
-                      sbtn = true;
-                    "
-                  >
+                    getPaginatedRegistration(filters);
+                    getAnalytics(filters);
+                    sbtn = true;
+                    ">
                     Fetch
                   </button>
                 </div>
@@ -485,30 +329,22 @@
               </div>
 
               <div class="">
-                <button
-                  v-if="
-                    filters.programme_id &&
-                    filters.class_school_id &&
-                    filters.school_type &&
-                    filters.school_category &&
-                    filters.lga
-                  "
-                  @click="printReg"
-                  class="btn btn-success float-right px-3 mb-3"
-                >
+                <button v-if="
+                  filters.programme_id &&
+                  filters.class_school_id &&
+                  filters.school_type &&
+                  filters.school_category &&
+                  filters.lga
+                " @click="printReg" class="btn btn-success float-right px-3 mb-3">
                   Print Class Register
                 </button>
-                <button
-                  v-if="
-                    filters.programme_id &&
-                    filters.class_school_id &&
-                    filters.school_type &&
-                    filters.school_category &&
-                    filters.lga
-                  "
-                  @click="downloadReg"
-                  class="btn btn-alternate float-right px-3 mr-3 mb-3"
-                >
+                <button v-if="
+                  filters.programme_id &&
+                  filters.class_school_id &&
+                  filters.school_type &&
+                  filters.school_category &&
+                  filters.lga
+                " @click="downloadReg" class="btn btn-alternate float-right px-3 mr-3 mb-3">
                   Download Class Register
                 </button>
                 <!-- -->
@@ -516,50 +352,35 @@
                     userHasPermission(
                       'core.structure.registration.admin.view_wassce_list'
                     ) -->
-                <a
-                  v-if="
-                    filters.programme_id &&
-                    filters.class_school_id &&
-                    filters.school_type &&
-                    filters.school_category &&
-                    filters.lga &&
-                    (filters.school_type == 3 ||
-                      filters.school_type == 4 ||
-                      filters.school_type == 5) &&
-                    userHasPermission(
-                      'core.structure.registration.admin.view_wassce_list'
-                    )
-                  "
+                <a v-if="
+                  filters.programme_id &&
+                  filters.class_school_id &&
+                  filters.school_type &&
+                  filters.school_category &&
+                  filters.lga &&
+                  (filters.school_type == 3 ||
+                    filters.school_type == 4 ||
+                    filters.school_type == 5) &&
+                  userHasPermission(
+                    'core.structure.registration.admin.view_wassce_list'
+                  )
+                "
                   :href="`/wassce-list/${filters.lga}/${filters.school_category}/${filters.school_type}/${filters.school_id.id}/${filters.session_term_id}`"
-                  target="_blank"
-                  class="btn btn-primary float-right px-3 mr-3 mb-3"
-                  rel="noopener noreferrer"
-                >
+                  target="_blank" class="btn btn-primary float-right px-3 mr-3 mb-3" rel="noopener noreferrer">
                   View WASSCE List
                 </a>
 
-                <VueElementLoading
-                  :active="loading"
-                  spinner="line-scale"
-                  color="var(--primary)"
-                />
-                <div
-                  v-if="
-                    filters.programme_id &&
-                    filters.class_school_id &&
-                    filters.school_type &&
-                    filters.school_category &&
-                    filters.lga &&
-                    sbtn
-                  "
-                >
-                  <div
-                    class="table-responsive-sm"
-                    v-if="registrations.data.length"
-                  >
-                    <table
-                      class="table table-sm table-striped table-bordered table-hover"
-                    >
+                <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+                <div v-if="
+                  filters.programme_id &&
+                  filters.class_school_id &&
+                  filters.school_type &&
+                  filters.school_category &&
+                  filters.lga &&
+                  sbtn
+                ">
+                  <div class="table-responsive-sm" v-if="registrations.data.length">
+                    <table class="table table-sm table-striped table-bordered table-hover">
                       <thead>
                         <tr>
                           <th width="5%">#</th>
@@ -570,26 +391,16 @@
                         </tr>
                       </thead>
                       <tbody>
-                        <tr
-                          v-for="(rg, index) in registrations.data"
-                          :key="index"
-                        >
+                        <tr v-for="(rg, index) in registrations.data" :key="index">
                           <td>{{ index + 1 }}</td>
                           <td>
                             <div class="widget-content p-0">
                               <div class="widget-content-wrapper">
                                 <div class="widget-content-left mr-3">
-                                  <img
-                                    width="42"
-                                    height="50"
-                                    :src="
-                                      rg.user.image
-                                        ? rg.user.image
-                                        : 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848'
-                                    "
-                                    alt=""
-                                    class="rounded"
-                                  />
+                                  <img width="42" height="50" :src="rg.user.image
+                                      ? rg.user.image
+                                      : 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848'
+                                    " alt="" class="rounded" />
                                 </div>
                                 <div class="widget-content-left">
                                   <div class="widget-heading">
@@ -625,13 +436,7 @@
                             <div class="widget-content p-0">
                               <div class="widget-content-wrapper">
                                 <div class="widget-content-left mr-3">
-                                  <img
-                                    width="42"
-                                    height="50"
-                                    :src="rg.school.school_logo"
-                                    alt=""
-                                    class="rounded"
-                                  />
+                                  <img width="42" height="50" :src="rg.school.school_logo" alt="" class="rounded" />
                                 </div>
                                 <div class="widget-content-left">
                                   <div class="widget-heading">
@@ -653,37 +458,21 @@
                             </div>
                           </td>
                           <td>
-                            <span class="font-weight-bold"
-                              ><a
-                                href="#"
-                                @click="
-                                  $bvModal.show('registered-courses');
-                                  setCurrentStudent(rg);
-                                "
-                              >
+                            <span class="font-weight-bold"><a href="#" @click="
+                              $bvModal.show('registered-courses');
+                            setCurrentStudent(rg);
+                            ">
                                 {{ rg.subjects.length }}
-                              </a></span
-                            >
+                              </a></span>
                           </td>
                           <td>
-                            <div
-                              class="btn-actions-pane-right actions-icon-btn"
-                            >
-                              <b-dropdown
-                                toggle-class="btn-icon btn-icon-only"
-                                variant="link"
-                                right
-                              >
+                            <div class="btn-actions-pane-right actions-icon-btn">
+                              <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                                 <span slot="button-content">
                                   <font-awesome-icon icon="th" />
                                 </span>
                                 <div>
-                                  <button
-                                    type="button"
-                                    tabindex="0"
-                                    class="dropdown-item"
-                                    @click="resetPassword(rg)"
-                                  >
+                                  <button type="button" tabindex="0" class="dropdown-item" @click="resetPassword(rg)">
                                     <i class="dropdown-icon lnr-inbox"></i>
                                     <span>Download</span>
                                   </button>
@@ -706,21 +495,14 @@
               </div>
             </div>
             <div class="card-footer">
-              <pagination
-                :links="registrations.links"
-                v-on:fetchDataFrom="getNextPage($event)"
-              ></pagination>
+              <pagination :links="registrations.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
             </div>
           </div>
         </div>
 
         <!-- EASY PRINT -->
 
-        <vue-easy-print
-          tableShow
-          ref="easyPrint"
-          v-if="filters.lga && filters.school_category && filters.school_type"
-        >
+        <vue-easy-print tableShow ref="easyPrint" v-if="filters.lga && filters.school_category && filters.school_type">
           <div class="reg-table" style="display: none">
             <div class="col-12">
               <div class="container">
@@ -734,17 +516,11 @@
                 <div class="row">
                   <div class="col-sm-12 content-with-logo">
                     <h5 class="text-center">
-                      <span id="span1" style="font-weight: 700"
-                        >MINISTRY OF EDUCATION,</span
-                      >
-                      <img
-                        class="img-flud rounded-circle logo order-sm-1"
+                      <span id="span1" style="font-weight: 700">MINISTRY OF EDUCATION,</span>
+                      <img class="img-flud rounded-circle logo order-sm-1"
                         src="https://res.cloudinary.com/crownbirthltd/image/upload/v1635591356/vuowlqitoazfixtwsbdr.jpg"
-                        alt="image"
-                      />
-                      <span id="span1" style="font-weight: 650"
-                        >SCIENCE & TECHNOLOGY ABEOKUTA.</span
-                      >
+                        alt="image" />
+                      <span id="span1" style="font-weight: 650">SCIENCE & TECHNOLOGY ABEOKUTA.</span>
                     </h5>
                   </div>
                 </div>
@@ -764,9 +540,7 @@
                 </h5>
               </div>
               <div class="table-responsive">
-                <table
-                  class="table table-sm table-striped table-bordered table-hover"
-                >
+                <table class="table table-sm table-striped table-bordered table-hover">
                   <thead>
                     <tr>
                       <th width="5%">#</th>
@@ -785,13 +559,7 @@
                         <div class="widget-content p-0">
                           <div class="widget-content-wrapper">
                             <div class="widget-content-left mr-3">
-                              <img
-                                width="42"
-                                height="50"
-                                :src="stu.image"
-                                alt=""
-                                class="rounded"
-                              />
+                              <img width="42" height="50" :src="stu.image" alt="" class="rounded" />
                             </div>
                           </div>
                         </div>
@@ -823,24 +591,14 @@
         </vue-easy-print>
 
         <!-- view Registered Courses -->
-        <b-modal
-          size="lg"
-          id="registered-courses"
-          hide-footer
-          :title="
-            'Courses Registered For ' +
-            currentStudentFullame +
-            ' ' +
-            '(' +
-            currentStudentUserId +
-            ')'
-          "
-          @deleted="currentStudent"
-        >
-          <registered-courses
-            :my_modal="this.$bvModal"
-            :currentStudent="currentStudent"
-          />
+        <b-modal size="lg" id="registered-courses" hide-footer :title="'Courses Registered For ' +
+          currentStudentFullame +
+          ' ' +
+          '(' +
+          currentStudentUserId +
+          ')'
+          " @deleted="currentStudent">
+          <registered-courses :my_modal="this.$bvModal" :currentStudent="currentStudent" />
         </b-modal>
       </div>
     </transition>
@@ -1011,7 +769,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     getPaginatedRegistration(filters = null, url = false) {
       this.loading = true;
@@ -1021,12 +779,12 @@ export default {
         .then((res) => {
           this.registrations = res.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
     },
-    downloadReg() {},
+    downloadReg() { },
     getClasses() {
       this.getClassesLoading = true;
 
@@ -1077,7 +835,7 @@ export default {
         .then((res) => {
           this.schools = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });

@@ -79,8 +79,8 @@
 														v-model="rowFilters[index].school_category">
 														<option value="">--Choose--</option>
 														<option value="public">Public</option>
-														<option value="aprivate">A.Private</option>
-														<option value="uprivate">U.Private</option>
+														<option value="aprivate">Approved Private</option>
+														<option value="uprivate">Unapproved Private</option>
 													</select>
 												</div>
 												<div class="col-md-7 mb-2">
@@ -269,6 +269,7 @@ export default {
 		},
 
 		submitFilters() {
+			this.loading = true
 			const payload = this.student_data.data
 				.map((student, index) => ({
 					student_id: student.id,
@@ -288,8 +289,11 @@ export default {
 				.post(this.route('resolve_incorrect_school.submit'), { data: payload })
 				.then((res) => {
 					this.getPaginatedStudents();
+					this.loading = false
+
 				})
 				.catch((err) => {
+					this.loading = false
 					console.error(err);
 				});
 		}

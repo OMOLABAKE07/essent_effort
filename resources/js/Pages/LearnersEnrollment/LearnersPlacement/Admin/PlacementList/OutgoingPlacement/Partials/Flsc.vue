@@ -8,9 +8,8 @@
 						<div class="card-header-title font-size-lg text-capitalize font-weight-normal">
 							<i class="header-icon lnr-apartment mr-3 text-muted opacity-6"></i>
 							Final School Leaving Certificate
-							<span class="position-absolute" style="right: 1%"
-							>
-							<!-- v-if="has_permission('fslc.print_certificate') && students_data.data && students_data.data.length > 0" -->
+							<span class="position-absolute" style="right: 1%">
+								<!-- v-if="has_permission('fslc.print_certificate') && students_data.data && students_data.data.length > 0" -->
 								<a :href="`/learners_enrollment/learner_placement/admin/process/print-flsc-certificate/${filters.admission_id}/${filters.school_id}`"
 									target="_blank" class="btn btn-warning" @click="printBulk()">
 									<i class="fa fa-print"></i> Print Certificate
@@ -64,7 +63,7 @@
 										@change="getSchools">
 										<option value="">-- choose type --</option>
 										<option value="public">Public</option>
-										<option value="aprivate">A.Private</option>
+										<option value="aprivate">Approved Private</option>
 										<option value="uprivate">U.Private</option>
 									</select>
 								</div>

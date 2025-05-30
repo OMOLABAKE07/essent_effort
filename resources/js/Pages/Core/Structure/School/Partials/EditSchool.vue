@@ -1,28 +1,14 @@
 <template>
   <div class="main-card card">
-    <VueElementLoading
-      :active="loading"
-      spinner="line-scale"
-      color="var(--primary)"
-    />
-    <form
-      action=""
-      method="post"
-      @submit.prevent="updateSchool"
-      v-if="has_permission('core.structure.school.update')"
-    >
+    <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+    <form action="" method="post" @submit.prevent="updateSchool" v-if="has_permission('core.structure.school.update')">
       <div class="row" v-if="form_visibity">
         <div class="col-md-6 mb-3">
           <div class="input-group">
             <div class="input-group-prepend">
               <span class="input-group-text"> School Name</span>
             </div>
-            <input
-              type="text"
-              class="form-control"
-              v-model="form.school_name"
-              required
-            />
+            <input type="text" class="form-control" v-model="form.school_name" required />
           </div>
         </div>
         <div class="col-md-6 mb-3">
@@ -30,11 +16,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">School Email</span>
             </div>
-            <input
-              type="text"
-              class="form-control"
-              v-model="form.admin_email"
-            />
+            <input type="text" class="form-control" v-model="form.admin_email" />
           </div>
         </div>
         <div class="col-md-6 mb-3">
@@ -42,12 +24,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Phone Number</span>
             </div>
-            <input
-              type="text"
-              class="form-control"
-              v-model="form.phone"
-              required
-            />
+            <input type="text" class="form-control" v-model="form.phone" required />
           </div>
         </div>
         <div class="col-md-6 mb-3">
@@ -55,17 +32,9 @@
             <div class="input-group-prepend">
               <span class="input-group-text">School Type</span>
             </div>
-            <select
-              class="form-control custom-select"
-              v-model="form.school_type_id"
-              :disabled="disable_form"
-            >
+            <select class="form-control custom-select" v-model="form.school_type_id" :disabled="disable_form">
               <option value="">-- choose --</option>
-              <option
-                :value="sch_type.id"
-                v-for="sch_type in school_type"
-                :key="sch_type.id"
-              >
+              <option :value="sch_type.id" v-for="sch_type in school_type" :key="sch_type.id">
                 {{ sch_type.type }}
               </option>
             </select>
@@ -76,17 +45,10 @@
             <div class="input-group-prepend">
               <span class="input-group-text">School Admission Type</span>
             </div>
-            <select
-              class="form-control custom-select"
-              v-model="form.school_admission_category_id"
-              :disabled="disable_form"
-            >
+            <select class="form-control custom-select" v-model="form.school_admission_category_id"
+              :disabled="disable_form">
               <option value="">-- choose --</option>
-              <option
-                :value="sch_cat.id"
-                v-for="sch_cat in school_adm_cat"
-                :key="sch_cat.id"
-              >
+              <option :value="sch_cat.id" v-for="sch_cat in school_adm_cat" :key="sch_cat.id">
                 {{ sch_cat.school_category }}
               </option>
             </select>
@@ -101,11 +63,7 @@
               </span>
               <span class="input-group-text" v-else>School L.G.A</span>
             </div>
-            <select
-              class="form-control custom-select"
-              v-model="form.state_lga_id"
-              :disabled="disable_form"
-            >
+            <select class="form-control custom-select" v-model="form.state_lga_id" :disabled="disable_form">
               <option value="">-- choose --</option>
               <option v-for="lga in lgas" :key="lga.id" :value="lga.id">
                 {{ lga.lganame }}
@@ -118,11 +76,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Status</span>
             </div>
-            <select
-              class="form-control custom-select"
-              v-model="form.status"
-              :disabled="disable_form"
-            >
+            <select class="form-control custom-select" v-model="form.status" :disabled="disable_form">
               <option value="">-- choose --</option>
               <option :value="'active'">Active</option>
               <option :value="'inactive'">Inactive</option>
@@ -135,44 +89,28 @@
             <div class="input-group-prepend">
               <span class="input-group-text">School Category</span>
             </div>
-            <select
-              class="form-control custom-select"
-              v-model="form.school_category"
-              :disabled="disable_form"
-            >
+            <select class="form-control custom-select" v-model="form.school_category" :disabled="disable_form">
               <option value="">-- choose --</option>
               <option value="public">Public</option>
-              <option value="aprivate">A.Private</option>
+              <option value="aprivate">Approved Private</option>
               <option value="uprivate">U.Private</option>
             </select>
           </div>
         </div>
         <div class="col-md-12 mb-3" v-if="form.school_category == 'uprivate'">
-          <div
-            class="row"
-            v-if="
-              school_defined_class_quot &&
-              Object.keys(form.definedQuota).length > 0
-            "
-          >
-            <div
-              class="col-md-6 mb-3 mt-1"
-              v-for="(definClass, i) in school_defined_class_quot"
-              :key="i"
-            >
+          <div class="row" v-if="
+            school_defined_class_quot &&
+            Object.keys(form.definedQuota).length > 0
+          ">
+            <div class="col-md-6 mb-3 mt-1" v-for="(definClass, i) in school_defined_class_quot" :key="i">
               <div class="input-group">
                 <div class="input-group-prepend">
                   <span class="input-group-text">{{
                     definClass?.class_name
-                  }}</span>
+                    }}</span>
                 </div>
-                <input
-                  class="form-control custom-select"
-                  :id="definClass.class_name"
-                  v-model="form.definedQuota[definClass.class_name]"
-                  required
-                  type="number"
-                />
+                <input class="form-control custom-select" :id="definClass.class_name"
+                  v-model="form.definedQuota[definClass.class_name]" required type="number" />
               </div>
               <small class="text-danger">{{ errorMsg.definedQuota }}</small>
             </div>
@@ -204,11 +142,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Is Model ?</span>
             </div>
-            <select
-              class="form-control custom-select"
-              v-model="form.is_model"
-              :disabled="disable_form"
-            >
+            <select class="form-control custom-select" v-model="form.is_model" :disabled="disable_form">
               <option value="">-- choose --</option>
               <option value="yes">Yes</option>
               <option value="no">No</option>
@@ -220,11 +154,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Is Flagship ?</span>
             </div>
-            <select
-              class="form-control custom-select"
-              v-model="form.is_special"
-              :disabled="disable_form"
-            >
+            <select class="form-control custom-select" v-model="form.is_special" :disabled="disable_form">
               <option value="">-- choose --</option>
               <option value="yes">Yes</option>
               <option value="no">No</option>
@@ -238,13 +168,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Ward</span>
             </div>
-            <input
-              type="text"
-              class="form-control"
-              v-model="form.wards"
-              placeholder="5"
-              required
-            />
+            <input type="text" class="form-control" v-model="form.wards" placeholder="5" required />
           </div>
         </div>
         <div class="col-md-6 mt-3">
@@ -252,12 +176,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">School Location</span>
             </div>
-            <select
-              name=""
-              v-model="form.school_location"
-              class="form-control"
-              required
-            >
+            <select name="" v-model="form.school_location" class="form-control" required>
               <option value="">Choose Location</option>
               <option value="rural">Rural</option>
               <option value="urban">Urban</option>
@@ -269,14 +188,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Latitude</span>
             </div>
-            <input
-              type="text"
-              class="form-control"
-              v-model="form.latitude"
-              placeholder="81.90454"
-              id="lat"
-              required
-            />
+            <input type="text" class="form-control" v-model="form.latitude" placeholder="81.90454" id="lat" required />
           </div>
         </div>
         <div class="col-md-6 mt-3">
@@ -284,14 +196,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Longitude</span>
             </div>
-            <input
-              type="text"
-              class="form-control"
-              v-model="form.longitude"
-              placeholder="74.90454"
-              id="lng"
-              required
-            />
+            <input type="text" class="form-control" v-model="form.longitude" placeholder="74.90454" id="lng" required />
           </div>
         </div>
         <div class="col-md-12 mt-3">
@@ -304,11 +209,7 @@
                 it later.
               </div>
               <div class="col-md-2">
-                <button
-                  class="btn btn-secondary"
-                  type="button"
-                  @click="geolocate"
-                >
+                <button class="btn btn-secondary" type="button" @click="geolocate">
                   Get Position
                 </button>
               </div>
@@ -317,11 +218,7 @@
         </div>
 
         <div class="d-block text-right card-footer col-md-12">
-          <button
-            type="button"
-            class="mr-2 btn btn-link btn-sm"
-            @click="closeMe"
-          >
+          <button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">
             Cancel
           </button>
           <button type="submit" class="btn btn-primary btn-sm">
@@ -404,7 +301,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     geolocate: function () {
       navigator.geolocation.getCurrentPosition((position) => {
@@ -450,7 +347,7 @@ export default {
         .then((res) => {
           this.lgas = res.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.lgaLoading = false;
         });
@@ -464,7 +361,7 @@ export default {
         .then((res) => {
           this.school_adm_cat = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     getClassForSchoolType() {
       if (!this.form.school_type_id) return console.log("Select School Type");
@@ -513,5 +410,4 @@ export default {
 };
 </script>
 
-<style>
-</style>
+<style></style>

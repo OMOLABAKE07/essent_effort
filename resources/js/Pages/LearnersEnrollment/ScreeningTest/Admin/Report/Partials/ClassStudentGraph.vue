@@ -3,11 +3,7 @@
     <div class="card-body">
       <h5 class="card-title">Distribution of Applicants by LG of Ogun</h5>
       <div class="widget-chart-wrapper widget-chart-wrapper-lg opacity-10 m-0">
-        <VueElementLoading
-          :active="loading"
-          spinner="line-scale"
-          color="var(--primary)"
-        />
+        <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 
         <div class="row">
           <div class="col-md-6 mt-2 mb-2">
@@ -15,17 +11,10 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Batches</span>
               </div>
-              <select
-                class="form-control custom-select"
-                v-model="filters.bece_admissions"
-                @change="getBeceSchoolDistribution()"
-              >
+              <select class="form-control custom-select" v-model="filters.bece_admissions"
+                @change="getBeceSchoolDistribution()">
                 <option value="">--select--</option>
-                <option
-                  v-for="(adm, i) in bece_admissions"
-                  :key="i"
-                  :value="adm.id"
-                >
+                <option v-for="(adm, i) in bece_admissions" :key="i" :value="adm.id">
                   {{ adm.session.session_name + "|" + adm.admission_name }}
                 </option>
               </select>
@@ -36,25 +25,18 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">School Category</span>
               </div>
-              <select
-                class="form-control custom-select"
-                v-model="filters.school_category"
-                @change="getBeceSchoolDistribution()"
-              >
+              <select class="form-control custom-select" v-model="filters.school_category"
+                @change="getBeceSchoolDistribution()">
                 <option value="">--select--</option>
                 <option value="All">All</option>
-                <option value="aprivate">A.Private</option>
+                <option value="aprivate">Approved Private</option>
                 <option value="uprivate">U.Private</option>
                 <option value="Public">Public</option>
               </select>
             </div>
           </div>
         </div>
-        <BarChat
-          v-if="!loading"
-          :chartdata="chartdata"
-          :options="chatoptions"
-        />
+        <BarChat v-if="!loading" :chartdata="chartdata" :options="chatoptions" />
       </div>
     </div>
   </div>
@@ -176,7 +158,7 @@ export default {
           //   this.chartdata.datasets[1].label = "FEMALE";
           //   this.chartdata.datasets[1].data = res.data.data.FEMALE;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
@@ -233,5 +215,4 @@ export default {
 };
 </script>
 
-<style>
-</style>
+<style></style>

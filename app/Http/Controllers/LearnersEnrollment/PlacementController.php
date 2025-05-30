@@ -1302,10 +1302,7 @@ class PlacementController extends Controller
                     "item_revenue_code" => $payment_schedule['payment_name']['revenue_code']
                 ];
                 $data['application_id'] = $request->id;
-                // $data['callback_url'] = config('bpms.url.ogmoest_callback') . "/learners_enrollment/learner_placement/admin/process";
-
-				$data['callback_url'] = route('revenue_manager.client.callback');
-
+                $data['callback_url'] = config('bpms.url.ogmoest_callback') . "/learners_enrollment/learner_placement/admin/process";
                 $data['hash_type'] = 'sha256';
                 $data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
 
@@ -1321,7 +1318,7 @@ class PlacementController extends Controller
                 $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
 				return ['data' => $data];
 
-                return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
+                return Inertia::render('LearnersEnrollment/Pay', ['data' => $data['data']]);
             }
         } catch (\Throwable $th) {
             return $th->getMessage();
@@ -1332,7 +1329,6 @@ class PlacementController extends Controller
     {
         return Inertia::render('LearnersEnrollment/Pay', ['data' => $request->data['data']]);
     }
-
     public function getEligibleLearnerForPlacement(Request $request)
     {
         $active_session = getActiveSessionTerm();

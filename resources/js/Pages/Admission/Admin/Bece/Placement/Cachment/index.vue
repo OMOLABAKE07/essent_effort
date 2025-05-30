@@ -1,21 +1,12 @@
 <template>
   <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
+    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
     <transition name="fade" mode="out-in">
-      <div
-        class="row"
-        v-if="has_permission('admission.admin.bece.placement.paginated.create')"
-      >
+      <div class="row" v-if="has_permission('admission.admin.bece.placement.paginated.create')">
         <div class="col-sm-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div
-                class="card-header-title font-size-lg text-capitalize font-weight-normal"
-              >
+              <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"></i>
                 Assign Bece Placement Cachment for Junior Secondary Schools
               </div>
@@ -27,11 +18,8 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">School LGA</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.lga"
-                      @change="getPaginatedSchools(filters)"
-                    >
+                    <select class="form-control custom-select" v-model="filters.lga"
+                      @change="getPaginatedSchools(filters)">
                       <option value="">--Choose LGA--</option>
                       <option v-for="lga in lgas" :value="lga.id" :key="lga.id">
                         {{ lga.lganame }}
@@ -51,7 +39,7 @@
                       >
                         <option value="">--Choose--</option>
                         <option value="public">Public</option>
-                       <option value="aprivate">A.Private</option>
+                       <option value="aprivate">Approved Private</option>
                         <option value="uprivate">U.Private</option>
                       </select>
                     </div>
@@ -61,36 +49,19 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Search</span>
                     </div>
-                    <input
-                      type="text"
-                      v-model="filters.search"
-                      class="form-control"
-                    />
+                    <input type="text" v-model="filters.search" class="form-control" />
                   </div>
                 </div>
                 <div class="col-md-3 mb-2">
-                  <button
-                    @click="getPaginatedSchools(filters)"
-                    type="button"
-                    class="btn btn-success"
-                  >
+                  <button @click="getPaginatedSchools(filters)" type="button" class="btn btn-success">
                     Search
                   </button>
                 </div>
               </div>
               <div>
-                <VueElementLoading
-                  :active="loading"
-                  spinner="line-scale"
-                  color="var(--primary)"
-                />
-                <div
-                  class="table-responsive"
-                  v-if="all_sec_schools.data.length"
-                >
-                  <table
-                    class="table table-sm table-striped table-bordered table-hover"
-                  >
+                <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+                <div class="table-responsive" v-if="all_sec_schools.data.length">
+                  <table class="table table-sm table-striped table-bordered table-hover">
                     <thead>
                       <tr class="text-center">
                         <th width="5%">#</th>
@@ -101,22 +72,13 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr
-                        v-for="(data, index) in all_sec_schools.data"
-                        :key="index"
-                      >
+                      <tr v-for="(data, index) in all_sec_schools.data" :key="index">
                         <td>{{ index + 1 }}</td>
                         <td>
                           <div class="widget-content p-0">
                             <div class="widget-content-wrapper">
                               <div class="widget-content-left mr-3">
-                                <img
-                                  width="42"
-                                  height="50"
-                                  :src="data.school_logo"
-                                  alt=""
-                                  class="rounded"
-                                />
+                                <img width="42" height="50" :src="data.school_logo" alt="" class="rounded" />
                               </div>
                               <div class="widget-content-left">
                                 <div class="widget-heading">
@@ -136,64 +98,36 @@
                             </div>
                           </div>
                         </td>
-                        <td
-                          style="
+                        <td style="
                             width: 100px;
                             vertical-align: middle !important;
-                          "
-                          class="text-center"
-                        >
+                          " class="text-center">
                           <!-- <span class="mb-2">
                               <strong>{{session_name}}</strong>
                             </span> -->
-                          <i
-                            v-if="
-                              data.bece_cachment_areas &&
-                              data.bece_cachment_areas.length
-                            "
-                            class="fa fa-arrow-right fa-2x text-primary"
-                            aria-hidden="true"
-                          ></i>
-                          <i
-                            v-else
-                            class="fa fa-arrow-right fa-2x text-danger"
-                            aria-hidden="true"
-                          ></i>
-                          <span
-                            v-if="
-                              data.bece_cachment_areas &&
-                              data.bece_cachment_areas.length
-                            "
-                            class="badge badge-primary mt-2"
-                            >Assigned</span
-                          >
-                          <span v-else class="badge badge-danger mt-2"
-                            >Not Assigned</span
-                          >
+                          <i v-if="
+                            data.bece_cachment_areas &&
+                            data.bece_cachment_areas.length
+                          " class="fa fa-arrow-right fa-2x text-primary" aria-hidden="true"></i>
+                          <i v-else class="fa fa-arrow-right fa-2x text-danger" aria-hidden="true"></i>
+                          <span v-if="
+                            data.bece_cachment_areas &&
+                            data.bece_cachment_areas.length
+                          " class="badge badge-primary mt-2">Assigned</span>
+                          <span v-else class="badge badge-danger mt-2">Not Assigned</span>
                         </td>
                         <td>
-                          <div
-                            v-if="
-                              data.bece_cachment_areas &&
-                              data.bece_cachment_areas.length
-                            "
-                          >
-                            <div
-                              v-for="(sc, i) in data.bece_cachment_areas"
-                              :key="i"
-                            >
+                          <div v-if="
+                            data.bece_cachment_areas &&
+                            data.bece_cachment_areas.length
+                          ">
+                            <div v-for="(sc, i) in data.bece_cachment_areas" :key="i">
                               <!-- {{sc.school.school_name}} -->
                               <!-- <i @click="removeSubject(sc.id, data.id)" style="cursor:pointer" class="ml-2 fa fa-trash"></i> -->
                               <div class="widget-content p-0">
                                 <div class="widget-content-wrapper">
                                   <div class="widget-content-left mr-3">
-                                    <img
-                                      width="42"
-                                      height="50"
-                                      :src="sc.school.school_logo"
-                                      alt=""
-                                      class="rounded"
-                                    />
+                                    <img width="42" height="50" :src="sc.school.school_logo" alt="" class="rounded" />
                                   </div>
                                   <div class="widget-content-left">
                                     <div class="widget-heading">
@@ -218,29 +152,17 @@
                             <p>Secondary School not set</p>
                           </div>
                         </td>
-                        <td
-                          style="vertical-align: middle !important"
-                          class="text-center"
-                        >
+                        <td style="vertical-align: middle !important" class="text-center">
                           <div class="btn-actions-pane-right actions-icon-btn">
-                            <b-dropdown
-                              toggle-class="btn-icon btn-icon-only"
-                              variant="link"
-                              right
-                            >
+                            <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                               <span slot="button-content">
                                 <font-awesome-icon icon="th" />
                               </span>
                               <div v-if="data.is_special == 'no'">
-                                <button
-                                  type="button"
-                                  tabindex="0"
-                                  class="dropdown-item"
-                                  @click="
-                                    $bvModal.show('add');
-                                    current = data;
-                                  "
-                                >
+                                <button type="button" tabindex="0" class="dropdown-item" @click="
+                                  $bvModal.show('add');
+                                current = data;
+                                ">
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Set Cachment Areas</span>
                                 </button>
@@ -272,10 +194,7 @@
               </div>
             </div>
             <div class="card-footer">
-              <pagination
-                :links="all_sec_schools.links"
-                v-on:fetchDataFrom="getNextPage($event)"
-              ></pagination>
+              <pagination :links="all_sec_schools.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
             </div>
           </div>
         </div>
@@ -283,34 +202,21 @@
     </transition>
     <!-- MODAL -->
     <b-modal id="add" size="md" hide-footer title="Add Cachment Area">
-      <Create
-        :my_modal="this.$bvModal"
-        :current="current"
-        :lgas="lgas"
-        @created="getPaginatedSchools(filters)"
-      />
+      <Create :my_modal="this.$bvModal" :current="current" :lgas="lgas" @created="getPaginatedSchools(filters)" />
     </b-modal>
     <!-- Special cachment -->
     <b-modal id="add-special" size="lg" hide-footer title="Add Flagship School">
-      <SpecialPlacement
-        :my_modal="this.$bvModal"
-        :current="current"
-        :lgas="lgas"
-        @created="getPaginatedSchools(filters)"
-      />
+      <SpecialPlacement :my_modal="this.$bvModal" :current="current" :lgas="lgas"
+        @created="getPaginatedSchools(filters)" />
     </b-modal>
 
     <b-modal id="edit" size="md" hide-footer title="Edit Secondary school">
-      <Edit
-        :my_modal="this.$bvModal"
-        :current="current"
-        @edited="getPaginatedSchools(filters)"
-      />
+      <Edit :my_modal="this.$bvModal" :current="current" @edited="getPaginatedSchools(filters)" />
     </b-modal>
   </div>
 </template>
-  
-  <script>
+
+<script>
 import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
 import { library } from "@fortawesome/fontawesome-svg-core";
@@ -438,4 +344,3 @@ export default {
   layout: (h, page) => h(Main, [page]),
 };
 </script>
-  

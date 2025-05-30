@@ -6,7 +6,7 @@
 				<div class="hero-content">
 					<div class="text-content">
 						<h1 class="ogsq">OG<span>SQ</span></h1>
-						<p class="OGSQ-p">Ogun State Skills Qualification</p>
+						<p class="OGSQ-p">Ogun State Skills Qualification Board</p>
 						<h4 class="sub-ogsq">Empowering Ogun State through Skills and Competence</h4>
 					</div>
 				</div>
@@ -48,7 +48,7 @@
 
 		<div class="container-fluid big-box">
 			<div class="key-obj container-fluid">
-				<h1 class="koo-OSQ">Key Objectives of OSQ</h1>
+				<h1 class="koo-OSQ">Key Objectives of OGSQ</h1>
 			</div>
 
 			<!-- Promote Lifelong Learning -->
@@ -71,7 +71,8 @@
 				<div class="text-content">
 					<h2 class="title">Developing & Approving Certification</h2>
 					<ul class="foster">
-						<li>Our Qualifications are designed based on Non-Occupational Standards (NOS) to match industry
+						<li>Our Qualifications are designed based on National Occupational standard (NOS) to match
+							industry
 							needs.</li>
 					</ul>
 				</div>
@@ -131,7 +132,7 @@
 						<div class="card-body">
 							<h5 class="card-title">Pathways for Growth</h5>
 							<ul class="employer">
-								<li>OGSQ-certified qualifications open dooers forcareer progression, lifelong learning,
+								<li>OGSQ-certified qualifications open doors for career progression, lifelong learning,
 									and entrepreneurship.
 									<br><br>
 								</li>
@@ -145,7 +146,7 @@
 							<h5 class="card-title">Quality Assurance
 							</h5>
 							<ul class="employer">
-								<li>We uphold regorous standards, ensuring that all training and assessment are fair,
+								<li>We uphold rigorous standards, ensuring that all training and assessment are fair,
 									transparent, and credible.
 									<br> <br>
 								</li>
@@ -282,9 +283,9 @@ span {
 }
 
 .who-we-are h1 {
-    font-weight: 700;
-    padding: 45px;
-    text-align: left;
+	font-weight: 700;
+	padding: 45px;
+	text-align: left;
 }
 
 .box2 {
@@ -329,11 +330,12 @@ span {
 .box4,
 .box5,
 .box6 {
-padding: 20px;
+	padding: 20px;
 	max-width: 95%;
 	text-align: center;
 	margin: 0 auto;
 }
+
 .box {
 	display: flex;
 	align-items: center;
@@ -464,9 +466,9 @@ ul li {
 
 
 	.box {
-	flex-direction: row;
-	/* Icon and text inline */
-	align-items: center;
+		flex-direction: row;
+		/* Icon and text inline */
+		align-items: center;
 	}
 
 	.box1,
@@ -529,13 +531,13 @@ ul li {
 	}
 
 	.card {
-	min-height: auto;
+		min-height: auto;
 
 	}
 
 	.details {
 		font-size: 16px !important;
-        line-height: 1.5;
+		line-height: 1.5;
 		text-align: left !important;
 		margin-top: -50px;
 	}
@@ -544,12 +546,13 @@ ul li {
 		font-weight: 700;
 		font-size: 23px;
 	}
+
 	.who-we-are h1 {
 		font-weight: 700;
 		padding: 23px;
 		text-align: center;
 		font-size: 23px;
-		margin:none !important;
+		margin: none !important;
 	}
 
 	.f-box {

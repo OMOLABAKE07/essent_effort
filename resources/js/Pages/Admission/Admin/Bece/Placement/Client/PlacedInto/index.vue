@@ -7,17 +7,9 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Session</span>
             </div>
-            <select
-              @change="getPaginatedStudents(filters)"
-              class="form-control custom-select"
-              v-model="filters.ses_id"
-            >
+            <select @change="getPaginatedStudents(filters)" class="form-control custom-select" v-model="filters.ses_id">
               <option value="">-- Select --</option>
-              <option
-                v-for="ses_term in session"
-                :key="ses_term.id"
-                :value="ses_term.id"
-              >
+              <option v-for="ses_term in session" :key="ses_term.id" :value="ses_term.id">
                 {{ ses_term.session_name }}
               </option>
             </select>
@@ -36,7 +28,7 @@
             >
                 <option value="">--Choose--</option>
                 <option value="public">Public</option>
-                <option value="aprivate">A.Private</option>
+                <option value="aprivate">Approved Private</option>
                         <option value="uprivate">U.Private</option>
             </select>
             </div>
@@ -50,11 +42,7 @@
           </div>
         </div>
         <div class="col-md-3 mb-2">
-          <button
-            @click="getPaginatedStudents(filters)"
-            type="button"
-            class="btn btn-success"
-          >
+          <button @click="getPaginatedStudents(filters)" type="button" class="btn btn-success">
             Search
           </button>
         </div>
@@ -65,21 +53,15 @@
               School Cutoff :
               <span class="badge badge-pills badge-primary p-2 cutoff">{{
                 school_info.cutoff
-              }}</span>
+                }}</span>
             </h5>
           </div>
         </div>
       </div>
       <div class="">
-        <VueElementLoading
-          :active="loading"
-          spinner="line-scale"
-          color="var(--primary)"
-        />
+        <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
         <div class="table-responsive-sm" v-if="all_students">
-          <table
-            class="table table-bordered table-sm table-striped table-hover"
-          >
+          <table class="table table-bordered table-sm table-striped table-hover">
             <thead>
               <tr>
                 <th width="2%">#</th>
@@ -96,13 +78,7 @@
                   <div class="widget-content p-0">
                     <div class="widget-content-wrapper">
                       <div class="widget-content-left mr-3">
-                        <img
-                          width="42"
-                          height="50"
-                          :src="stu.image"
-                          alt=""
-                          class="rounded"
-                        />
+                        <img width="42" height="50" :src="stu.image" alt="" class="rounded" />
                       </div>
                       <div class="widget-content-left">
                         <div class="widget-heading">
@@ -123,13 +99,7 @@
                   <div class="widget-content p-0" v-if="stu.pry_school_logo">
                     <div class="widget-content-wrapper">
                       <div class="widget-content-left mr-3">
-                        <img
-                          width="42"
-                          height="50"
-                          :src="stu.pry_school_logo"
-                          alt=""
-                          class="rounded"
-                        />
+                        <img width="42" height="50" :src="stu.pry_school_logo" alt="" class="rounded" />
                       </div>
                       <div class="widget-content-left">
                         <div class="widget-heading">
@@ -160,28 +130,16 @@
                   </div>
                 </td>
                 <td>
-                  <div
-                    class="btn-actions-pane-right actions-icon-btn"
-                    v-if="!stu.class_desc_name"
-                  >
-                    <b-dropdown
-                      toggle-class="btn-icon btn-icon-only"
-                      variant="link"
-                      right
-                    >
+                  <div class="btn-actions-pane-right actions-icon-btn" v-if="!stu.class_desc_name">
+                    <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                       <span slot="button-content">
                         <font-awesome-icon icon="th" />
                       </span>
                       <div>
-                        <button
-                          type="button"
-                          tabindex="0"
-                          class="dropdown-item"
-                          @click="
-                            current = stu;
-                            $bvModal.show('add-placemet-to-class');
-                          "
-                        >
+                        <button type="button" tabindex="0" class="dropdown-item" @click="
+                          current = stu;
+                        $bvModal.show('add-placemet-to-class');
+                        ">
                           <i class="dropdown-icon lnr-inbox"></i>
                           <span>Add to Class</span>
                         </button>
@@ -200,24 +158,12 @@
       </div>
     </div>
     <div class="card-footer">
-      <pagination
-        :links="all_students.links"
-        v-on:fetchDataFrom="getNextPage($event)"
-      ></pagination>
+      <pagination :links="all_students.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
     </div>
     <!-- Modals -->
-    <b-modal
-      size="lg"
-      id="add-placemet-to-class"
-      title="Add Student to Class"
-      hide-footer
-    >
-      <Create
-        :my_modal="$bvModal"
-        @created="getPaginatedStudents(filters, currentLink)"
-        :current="current"
-        :lgas="lgas"
-      />
+    <b-modal size="lg" id="add-placemet-to-class" title="Add Student to Class" hide-footer>
+      <Create :my_modal="$bvModal" @created="getPaginatedStudents(filters, currentLink)" :current="current"
+        :lgas="lgas" />
     </b-modal>
     <!--  -->
 
@@ -241,13 +187,7 @@
               <div class="widget-content p-0">
                 <div class="widget-content-wrapper">
                   <div class="widget-content-left mr-3">
-                    <img
-                      width="42"
-                      height="50"
-                      :src="stu.image"
-                      alt=""
-                      class="rounded"
-                    />
+                    <img width="42" height="50" :src="stu.image" alt="" class="rounded" />
                   </div>
                   <div class="widget-content-left">
                     <div class="widget-heading">
@@ -268,13 +208,7 @@
               <div class="widget-content p-0" v-if="stu.pry_school_logo">
                 <div class="widget-content-wrapper">
                   <div class="widget-content-left mr-3">
-                    <img
-                      width="42"
-                      height="50"
-                      :src="stu.pry_school_logo"
-                      alt=""
-                      class="rounded"
-                    />
+                    <img width="42" height="50" :src="stu.pry_school_logo" alt="" class="rounded" />
                   </div>
                   <div class="widget-content-left">
                     <div class="widget-heading">{{ stu.pry_school_name }}</div>
