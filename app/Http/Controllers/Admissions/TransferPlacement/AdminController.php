@@ -101,12 +101,18 @@ class AdminController extends Controller
 								return ['data' => $data];
 
 
-			// return Inertia::render('Admission/Applicants/Pay', ['data' => $data]);
+            // return Inertia::render('Admission/Applicants/Pay', ['data' => $data]);
+            return Inertia::render('Admission/Applicants/Pay', ['data' => $data]);
 			// return view('test',['data'=> $data]);
 		} catch (\Exception $e) {
 			return $e->getMessage();
 		}
 	}
+
+    public function redirect(Request $request)
+    {
+        return Inertia::render('LearnersEnrollment/Pay', ['data' => $request->data['data']]);
+    }
 
 	public function make_payment_transfer_private(Request $request)
 	{
