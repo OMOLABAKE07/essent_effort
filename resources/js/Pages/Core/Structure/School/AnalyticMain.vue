@@ -1,11 +1,7 @@
 <template>
 	<div>
 		<div class="row">
-			<VueElementLoading
-				:active="analytics_loading"
-				spinner="line-scale"
-				color="var(--primary)"
-			/>
+			<VueElementLoading :active="analytics_loading" spinner="line-scale" color="var(--primary)" />
 			<div class="col">
 				<div class="card mb-3 widget-chart widget-chart2 text-left">
 					<div class="widget-chart-content">
@@ -16,58 +12,43 @@
 									{{ school_analytics.total_school }}
 								</span>
 							</div>
-							<div
-								class="widget-subtitle opacity-7 pl-3"
-								style="border-left: 1px solid black"
-							>
+							<div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
 								<span>
 									Pub. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{ school_analytics.total_public }}
 									</span>
 								</span>
 								<br />
 								<span>
 									A.Priv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{ school_analytics.total_aprivate }}
 									</span>
 								</span>
 								<br />
 								<span>
 									U.Priv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{ school_analytics.total_uprivate }}
 									</span>
 								</span>
 								<br />
 								<span>
 									A.Priv.Actv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_active_aprivate
 										}}
@@ -76,13 +57,10 @@
 								<br />
 								<span>
 									U.Priv.Actv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_active_uprivate
 										}}
@@ -104,19 +82,13 @@
 									{{ school_analytics.total_primary }}
 								</span>
 							</div>
-							<div
-								class="widget-subtitle opacity-7 pl-3"
-								style="border-left: 1px solid black"
-							>
+							<div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
 								<span>
 									Pub. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_primary_public
 										}}
@@ -125,13 +97,10 @@
 								<br />
 								<span>
 									A.Priv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_primary_aprivate
 										}}
@@ -140,13 +109,10 @@
 								<br />
 								<span>
 									U.Priv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_primary_uprivate
 										}}
@@ -155,13 +121,10 @@
 								<br />
 								<span>
 									A.Priv.Actv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_primary_aprivate_active
 										}}
@@ -170,13 +133,10 @@
 								<br />
 								<span>
 									U.Priv.Actv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_primary_uprivate_active
 										}}
@@ -198,19 +158,13 @@
 									{{ school_analytics.total_junior }}
 								</span>
 							</div>
-							<div
-								class="widget-subtitle opacity-7 pl-3"
-								style="border-left: 1px solid black"
-							>
+							<div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
 								<span>
 									Pub. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_junior_public
 										}}
@@ -219,13 +173,10 @@
 								<br />
 								<span>
 									A.Priv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_junior_aprivate
 										}}
@@ -234,13 +185,10 @@
 								<br />
 								<span>
 									U.Priv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_junior_uprivate
 										}}
@@ -249,13 +197,10 @@
 								<br />
 								<span>
 									A.Priv.Actv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_junior_aprivate_active
 										}}
@@ -264,13 +209,10 @@
 								<br />
 								<span>
 									U.Priv.Actv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_junior_uprivate_active
 										}}
@@ -292,19 +234,13 @@
 									{{ school_analytics.total_senior }}
 								</span>
 							</div>
-							<div
-								class="widget-subtitle opacity-7 pl-3"
-								style="border-left: 1px solid black"
-							>
+							<div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
 								<span>
 									Pub. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_senior_public
 										}}
@@ -313,13 +249,10 @@
 								<br />
 								<span>
 									A.Priv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_senior_aprivate
 										}}
@@ -328,13 +261,10 @@
 								<br />
 								<span>
 									U.Priv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_senior_uprivate
 										}}
@@ -343,13 +273,10 @@
 								<br />
 								<span>
 									A.Priv. Actv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_senior_aprivate_active
 										}}
@@ -358,13 +285,10 @@
 								<br />
 								<span>
 									U.Priv. Actv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_senior_uprivate_active
 										}}
@@ -386,19 +310,13 @@
 									{{ school_analytics.total_combine }}
 								</span>
 							</div>
-							<div
-								class="widget-subtitle opacity-7 pl-3"
-								style="border-left: 1px solid black"
-							>
+							<div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
 								<span>
 									Pub. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_combine_public
 										}}
@@ -407,13 +325,10 @@
 								<br />
 								<span>
 									A.Priv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_combine_aprivate
 										}}
@@ -422,13 +337,10 @@
 								<br />
 								<span>
 									U.Priv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_combine_uprivate
 										}}
@@ -437,13 +349,10 @@
 								<br />
 								<span>
 									A.Priv. Actv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_combine_aprivate_active
 										}}
@@ -452,13 +361,10 @@
 								<br />
 								<span>
 									U.Priv.Actv. -
-									<span
-										class="ml-3 text-right text-danger"
-										style="
+									<span class="ml-3 text-right text-danger" style="
 											font-weight: 500;
 											font-size: 12px;
-										"
-									>
+										">
 										{{
 											school_analytics.total_combine_uprivate_active
 										}}
@@ -499,7 +405,7 @@ export default {
 				.then((res) => {
 					this.school_analytics = res.data.data;
 				})
-				.catch((err) => {})
+				.catch((err) => { })
 				.finally(() => {
 					this.loading = false;
 					this.analytics_loading = false;
@@ -517,6 +423,7 @@ export default {
 	padding: 1.5rem !important;
 	position: relative;
 }
+
 .widget-chart2 .widget-chart-flex .widget-numbers {
 	font-weight: 400 !important;
 }

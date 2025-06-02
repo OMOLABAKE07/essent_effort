@@ -1,14 +1,8 @@
 <template>
   <div>
-    <div
-      class="main-card card"
-      v-if="has_permission('core.structure.school.create')"
-    >
+    <div class="main-card card" v-if="has_permission('core.structure.school.create')">
       <div class="card-body">
-        <div
-          v-if="errors.length"
-          class="alert alert-danger alert-dismissible col-md-12"
-        >
+        <div v-if="errors.length" class="alert alert-danger alert-dismissible col-md-12">
           <button type="button" class="close" data-dismiss="alert">
             &times;
           </button>
@@ -18,16 +12,8 @@
             </ul>
           </div>
         </div>
-        <VueElementLoading
-          :active="loading"
-          spinner="line-scale"
-          color="var(--primary)"
-        />
-        <form
-          action=""
-          @submit.prevent="uploadExcel"
-          enctype="multipart/form-data"
-        >
+        <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+        <form action="" @submit.prevent="uploadExcel" enctype="multipart/form-data">
           <h4 class="text-center mb-2">Step 1</h4>
           <h5>Select</h5>
           <div class="border-bottom py-4">
@@ -40,10 +26,7 @@
                                     </span> -->
                     <span class="input-group-text">School L.G.A</span>
                   </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="form.state_lga_id"
-                  >
+                  <select class="form-control custom-select" v-model="form.state_lga_id">
                     <option value="">-- choose --</option>
                     <option v-for="lga in lgas" :key="lga.id" :value="lga.id">
                       {{ lga.lganame }}
@@ -56,13 +39,10 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">School Category</span>
                   </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="form.school_category"
-                  >
+                  <select class="form-control custom-select" v-model="form.school_category">
                     <option value="">-- choose --</option>
                     <option value="public">Public</option>
-                    <option value="aprivate">A.Private</option>
+                    <option value="aprivate">Approved Private</option>
                     <option value="uprivate">U.Private</option>
                   </select>
                 </div>
@@ -72,16 +52,9 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">School Type</span>
                   </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="form.school_type_id"
-                  >
+                  <select class="form-control custom-select" v-model="form.school_type_id">
                     <option value="">-- choose --</option>
-                    <option
-                      :value="sch_type.id"
-                      v-for="sch_type in school_type"
-                      :key="sch_type.id"
-                    >
+                    <option :value="sch_type.id" v-for="sch_type in school_type" :key="sch_type.id">
                       {{ sch_type.type }}
                     </option>
                   </select>
@@ -92,16 +65,9 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">School Admission Type</span>
                   </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="form.school_admission_category_id"
-                  >
+                  <select class="form-control custom-select" v-model="form.school_admission_category_id">
                     <option value="">-- choose --</option>
-                    <option
-                      :value="sch_cat.id"
-                      v-for="sch_cat in school_adm_cat"
-                      :key="sch_cat.id"
-                    >
+                    <option :value="sch_cat.id" v-for="sch_cat in school_adm_cat" :key="sch_cat.id">
                       {{ sch_cat.school_category }}
                     </option>
                   </select>
@@ -114,17 +80,11 @@
               <div class="text-center p-3 col-md-6 border-right">
                 <h4 class="">Step 2</h4>
                 <div class="py-2">
-                  <button
-                    type="button"
-                    class="btn btn-success"
-                    @click.prevent="downloadCsv"
-                    :disabled="
-                      !form.state_lga_id ||
-                      !form.school_category ||
-                      !form.school_type_id ||
-                      !form.school_admission_category_id
-                    "
-                  >
+                  <button type="button" class="btn btn-success" @click.prevent="downloadCsv" :disabled="!form.state_lga_id ||
+                    !form.school_category ||
+                    !form.school_type_id ||
+                    !form.school_admission_category_id
+                    ">
                     <i class="fa fa-download mr-2"></i>
                     Download school template
                   </button>
@@ -132,19 +92,9 @@
               </div>
               <div class="text-center p-3 col-md-6">
                 <div class="custom-file" style="display: none !important">
-                  <input
-                    type="file"
-                    class="custom-file-input"
-                    id="inputGroupFile01"
-                    aria-describedby="inputGroupFileAddon01"
-                    @change="onFileChange"
-                    :accept="fileType"
-                    ref="myFile"
-                  />
-                  <label
-                    class="custom-file-label"
-                    for="inputGroupFile01"
-                  ></label>
+                  <input type="file" class="custom-file-input" id="inputGroupFile01"
+                    aria-describedby="inputGroupFileAddon01" @change="onFileChange" :accept="fileType" ref="myFile" />
+                  <label class="custom-file-label" for="inputGroupFile01"></label>
                 </div>
                 <h4 class="">Step 3</h4>
                 <div class="py-2">
@@ -153,14 +103,11 @@
                     Upload school data
                   </button>
                   <p style="margin-bottom: 2px !important">{{ fileName }}</p>
-                  <p
-                    class="text-danger text-small"
-                    v-if="
-                      fileName != '' &&
-                      fileExt !==
-                        'vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                    "
-                  >
+                  <p class="text-danger text-small" v-if="
+                    fileName != '' &&
+                    fileExt !==
+                    'vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                  ">
                     *Only Excel (.Xslx) files are allowed
                   </p>
                 </div>
@@ -168,15 +115,10 @@
             </div>
             <div class="container py-0 pt-2 text-right">
               <button class="btn text-warning">Cancel</button>
-              <button
-                class="btn text-white btn-warning"
-                :disabled="
-                  fileName == '' ||
-                  fileExt !==
-                    'vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                "
-                type="submit"
-              >
+              <button class="btn text-white btn-warning" :disabled="fileName == '' ||
+                fileExt !==
+                'vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                " type="submit">
                 Upload
               </button>
             </div>
@@ -316,6 +258,6 @@ export default {
       this.my_modal.hide("upload-school");
     },
   },
-  mounted() {},
+  mounted() { },
 };
 </script>

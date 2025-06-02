@@ -95,8 +95,8 @@
 														v-model="rowFilters[index].school_category">
 														<option value="">--Choose--</option>
 														<option value="public">Public</option>
-														<option value="aprivate">A.Private</option>
-														<option value="uprivate">U.Private</option>
+														<option value="aprivate">Approved Private</option>
+														<option value="uprivate">Unapproved Private</option>
 													</select>
 												</div>
 												<div class="col-md-7 mb-2">

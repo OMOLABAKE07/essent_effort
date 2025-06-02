@@ -1,19 +1,13 @@
 <template>
   <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
+    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
     <transition name="fade" mode="out-in">
       <div class="row">
         <div class="col-sm-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div
-                class="card-header-title font-size-lg text-capitalize font-weight-normal"
-                style="position: relative !important"
-              >
+              <div class="card-header-title font-size-lg text-capitalize font-weight-normal"
+                style="position: relative !important">
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"></i>
                 Analytical Report
               </div>
@@ -25,73 +19,50 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Session Term</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.session_term_id"
-                    >
+                    <select class="form-control custom-select" v-model="filters.session_term_id">
                       <option value="">--select--</option>
-                      <option
-                        v-for="item in session_term"
-                        :key="item.id"
-                        :value="item.id"
-                      >
+                      <option v-for="item in session_term" :key="item.id" :value="item.id">
                         {{ item.session_name }} {{ item.term_name }}
                       </option>
                     </select>
                   </div>
                 </div>
-                <div
-                  class="col-md-4 mb-3"
-                  v-if="$page.props.auth.user.user_type_id == 1"
-                >
+                <div class="col-md-4 mb-3" v-if="$page.props.auth.user.user_type_id == 1">
                   <div class="input-group">
                     <div class="input-group-prepend">
                       <span class="input-group-text">School Type</span>
                     </div>
                     <select class="form-control" v-model="school_type_id">
                       <option value="">--Select--</option>
-                      <option
-                        v-for="sch_typ in school_type"
-                        :key="sch_typ.id"
-                        :value="sch_typ.id"
-                      >
+                      <option v-for="sch_typ in school_type" :key="sch_typ.id" :value="sch_typ.id">
                         {{ sch_typ.type }}
                       </option>
                     </select>
                   </div>
                 </div>
-                <div
-                  class="col-md-3 mb-2"
-                  v-if="$page.props.auth.user.user_type_id == 1"
-                >
+                <div class="col-md-3 mb-2" v-if="$page.props.auth.user.user_type_id == 1">
                   <div class="input-group">
                     <div class="input-group-prepend">
                       <span class="input-group-text">School category</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.school_category"
-                    >
+                    <select class="form-control custom-select" v-model="filters.school_category">
                       <option value="">--Choose--</option>
                       <option value="public">Public</option>
-                      <option value="aprivate">A.Private</option>
+                      <option value="aprivate">Approved Private</option>
                       <option value="uprivate">U.Private</option>
                     </select>
                   </div>
                 </div>
                 <div class="col-md-1">
-                  <button
-                    @click="
-                      getChatData(school_type_id, filters.school_category);
-                      getClassDistribution(
-                        filters.school_category,
-                        school_type_id
-                      );
-                      getChatData(school_type_id, filters.school_category);
-                      getLgaClassDistribution();
-                    "
-                    class="btn btn-success"
-                  >
+                  <button @click="
+                    getChatData(school_type_id, filters.school_category);
+                  getClassDistribution(
+                    filters.school_category,
+                    school_type_id
+                  );
+                  getChatData(school_type_id, filters.school_category);
+                  getLgaClassDistribution();
+                  " class="btn btn-success">
                     Fetch
                   </button>
                 </div>
@@ -106,34 +77,16 @@
                                 Search User
                               </span>
                             </div>
-                            <input
-                              type="text"
-                              autocomplete="off"
-                              class="form-control mb-1"
-                              placeholder="User's Name or ID"
-                              v-model="filter.user"
-                            />
+                            <input type="text" autocomplete="off" class="form-control mb-1"
+                              placeholder="User's Name or ID" v-model="filter.user" />
                           </div>
                         </div>
 
                         <div class="col-md-3 col-12">
-                          <b-dropdown
-                            no-flip
-                            text="Search"
-                            class="mb-2 mr-2"
-                            variant="primary"
-                            style="width: 100%"
-                          >
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click="searchUserButton(usertype.id)"
-                              width="40%"
-                              v-for="usertype in user_types"
-                              :key="usertype.id"
-                              :value="usertype.id"
-                            >
+                          <b-dropdown no-flip text="Search" class="mb-2 mr-2" variant="primary" style="width: 100%">
+                            <button type="button" tabindex="0" class="dropdown-item"
+                              @click="searchUserButton(usertype.id)" width="40%" v-for="usertype in user_types"
+                              :key="usertype.id" :value="usertype.id">
                               {{ usertype.user_type_name }}
                             </button>
                           </b-dropdown>
@@ -153,21 +106,10 @@
                   <div class="card-header mb-3">
                     <h5 class="card-title">Learners Distribution</h5>
                   </div>
-                  <div
-                    class="widget-chart-wrapper widget-chart-wrapper-lg opacity-10 m-0"
-                  >
-                    <VueElementLoading
-                      :active="loading1"
-                      spinner="line-scale"
-                      color="var(--primary)"
-                    />
+                  <div class="widget-chart-wrapper widget-chart-wrapper-lg opacity-10 m-0">
+                    <VueElementLoading :active="loading1" spinner="line-scale" color="var(--primary)" />
 
-                    <BarChat
-                      v-if="!loading1"
-                      :chartdata="chartdata"
-                      :options="chatoptions"
-                      :key="chatComponentKey"
-                    />
+                    <BarChat v-if="!loading1" :chartdata="chartdata" :options="chatoptions" :key="chatComponentKey" />
                   </div>
                 </div>
               </div>
@@ -176,20 +118,10 @@
             <div class="col-md-6">
               <div class="card">
                 <div class="card-body">
-                  <VueElementLoading
-                    :active="loading2"
-                    spinner="line-scale"
-                    color="var(--primary)"
-                  />
-                  <VueElementLoading
-                    :active="downloadLoading"
-                    spinner="line-scale"
-                    color="var(--primary)"
-                  />
+                  <VueElementLoading :active="loading2" spinner="line-scale" color="var(--primary)" />
+                  <VueElementLoading :active="downloadLoading" spinner="line-scale" color="var(--primary)" />
                   <div class="table table-responsive">
-                    <table
-                      class="table table-striped table-bordered table-hover"
-                    >
+                    <table class="table table-striped table-bordered table-hover">
                       <thead>
                         <tr class="text-center">
                           <th scope="col">Class</th>
@@ -201,10 +133,7 @@
                       </thead>
 
                       <tbody class="text-center">
-                        <tr
-                          v-for="(data, index) in distr_per_class"
-                          :key="index"
-                        >
+                        <tr v-for="(data, index) in distr_per_class" :key="index">
                           <th scope="row">{{ data.name }}</th>
                           <td class="text-info">
                             <span>
@@ -215,19 +144,15 @@
                               }}
                             </span>
                             &nbsp;
-                            <i
-                              v-if="data.details && data.details['total_male']"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.id;
-                                gender = 'male';
-                                lga_id = 'none';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                sch_type = school_type_id;
-                              "
-                              class="fa fa-download text-success pointer"
-                            >
+                            <i v-if="data.details && data.details['total_male']" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.id;
+                            gender = 'male';
+                            lga_id = 'none';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            sch_type = school_type_id;
+                            " class="fa fa-download text-success pointer">
                             </i>
                           </td>
                           <td class="text-info">
@@ -235,27 +160,23 @@
                               {{
                                 data.details && data.details["total_female"]
                                   ? data.details[
-                                      "total_female"
-                                    ].toLocaleString()
+                                    "total_female"
+                                  ].toLocaleString()
                                   : "-"
                               }}
                             </span>
                             &nbsp;
-                            <i
-                              v-if="
-                                data.details && data.details['total_female']
-                              "
-                              @click.prevent="
+                            <i v-if="
+                              data.details && data.details['total_female']
+                            " @click.prevent="
                                 $bvModal.show('show_data');
-                                id = data.id;
-                                gender = 'female';
-                                lga_id = 'none';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                sch_type = school_type_id;
-                              "
-                              class="fa fa-download text-success pointer"
-                            >
+                              id = data.id;
+                              gender = 'female';
+                              lga_id = 'none';
+                              session = filters.session_term_id;
+                              sch_category = filters.school_category;
+                              sch_type = school_type_id;
+                              " class="fa fa-download text-success pointer">
                             </i>
                           </td>
                           <td class="text-primary">
@@ -267,19 +188,15 @@
                               }}
                             </span>
                             &nbsp;
-                            <i
-                              v-if="data.details && data.details['total']"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.id;
-                                gender = 'total';
-                                lga_id = 'none';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                sch_type = school_type_id;
-                              "
-                              class="fa fa-download text-success pointer"
-                            >
+                            <i v-if="data.details && data.details['total']" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.id;
+                            gender = 'total';
+                            lga_id = 'none';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            sch_type = school_type_id;
+                            " class="fa fa-download text-success pointer">
                             </i>
                           </td>
                           <td class="text-info font-weight-bold">
@@ -305,16 +222,8 @@
             </div>
           </div>
           <div class="mt-4 card">
-            <VueElementLoading
-              :active="loading3"
-              spinner="line-scale"
-              color="var(--primary)"
-            />
-            <VueElementLoading
-              :active="downloadLoading"
-              spinner="line-scale"
-              color="var(--primary)"
-            />
+            <VueElementLoading :active="loading3" spinner="line-scale" color="var(--primary)" />
+            <VueElementLoading :active="downloadLoading" spinner="line-scale" color="var(--primary)" />
             <div class="card-body table-responsive">
               <table class="table table-striped table-bordered">
                 <thead>
@@ -322,12 +231,7 @@
                     <th style="vertical-align: middle" rowspan="2" scope="col">
                       LG NAME
                     </th>
-                    <th
-                      v-for="(data2, index) in distr_per_lga[0].class_details"
-                      :key="index"
-                      colspan="4"
-                      scope="col"
-                    >
+                    <th v-for="(data2, index) in distr_per_lga[0].class_details" :key="index" colspan="4" scope="col">
                       {{ data2.name }}
                     </th>
 
@@ -420,49 +324,35 @@
 
                     <td class="text-info" scope="row">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[0] &&
-                                data.class_details[0].details.total_male
+                                  data.class_details[0].details.total_male
                                   ? data.class_details[0].details.total_male.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'male',
-                                  0
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'male',
+                                0
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[0].id;
-                                gender = 'male';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[0].id;
+                            gender = 'male';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -472,49 +362,35 @@
 
                     <td class="text-info">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[0] &&
-                                data.class_details[0].details.total_female
+                                  data.class_details[0].details.total_female
                                   ? data.class_details[0].details.total_female.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'female',
-                                  0
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'female',
+                                0
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[0].id;
-                                gender = 'female';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[0].id;
+                            gender = 'female';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -524,49 +400,35 @@
 
                     <td class="text-primary">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[0] &&
-                                data.class_details[0].details.total
+                                  data.class_details[0].details.total
                                   ? data.class_details[0].details.total.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'total',
-                                  0
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'total',
+                                0
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[0].id;
-                                gender = 'total';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[0].id;
+                            gender = 'total';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -575,15 +437,12 @@
                     </td>
 
                     <td class="text-info vertical_align">
-                      <span
-                        class="pointer"
-                        @click="
-                          setCurrentLearnerAnalyticsBySchool(data, 'average', 0)
-                        "
-                      >
+                      <span class="pointer" @click="
+                        setCurrentLearnerAnalyticsBySchool(data, 'average', 0)
+                        ">
                         {{
                           data.class_details[0] &&
-                          data.class_details[0].details.av_age
+                            data.class_details[0].details.av_age
                             ? data.class_details[0].details.av_age.toLocaleString()
                             : "-"
                         }}
@@ -592,50 +451,36 @@
 
                     <td class="text-info" scope="row">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[1] &&
-                                data.class_details[1].details.total_male
+                                  data.class_details[1].details.total_male
                                   ? data.class_details[1].details.total_male.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'male',
-                                  1
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'male',
+                                1
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[1].id;
-                                gender = 'male';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[1].id;
+                            gender = 'male';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -645,50 +490,36 @@
 
                     <td class="text-info">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[1] &&
-                                data.class_details[1].details.total_female
+                                  data.class_details[1].details.total_female
                                   ? data.class_details[1].details.total_female.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'female',
-                                  1
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'female',
+                                1
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[1].id;
-                                gender = 'female';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[1].id;
+                            gender = 'female';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -698,49 +529,35 @@
 
                     <td class="text-primary">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[1] &&
-                                data.class_details[1].details.total
+                                  data.class_details[1].details.total
                                   ? data.class_details[1].details.total.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'total',
-                                  1
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'total',
+                                1
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[1].id;
-                                gender = 'total';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[1].id;
+                            gender = 'total';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -749,15 +566,12 @@
                     </td>
 
                     <td class="text-info vertical_align">
-                      <span
-                        class="pointer"
-                        @click="
-                          setCurrentLearnerAnalyticsBySchool(data, 'average', 1)
-                        "
-                      >
+                      <span class="pointer" @click="
+                        setCurrentLearnerAnalyticsBySchool(data, 'average', 1)
+                        ">
                         {{
                           data.class_details[1] &&
-                          data.class_details[1].details.av_age
+                            data.class_details[1].details.av_age
                             ? data.class_details[1].details.av_age.toLocaleString()
                             : "-"
                         }}
@@ -766,49 +580,35 @@
 
                     <td class="text-info" scope="row">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[2] &&
-                                data.class_details[2].details.total_male
+                                  data.class_details[2].details.total_male
                                   ? data.class_details[2].details.total_male.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'male',
-                                  2
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'male',
+                                2
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[2].id;
-                                gender = 'male';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[2].id;
+                            gender = 'male';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -818,50 +618,36 @@
 
                     <td class="text-info">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[2] &&
-                                data.class_details[2].details.total_female
+                                  data.class_details[2].details.total_female
                                   ? data.class_details[2].details.total_female.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'female',
-                                  2
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'female',
+                                2
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[2].id;
-                                gender = 'female';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[2].id;
+                            gender = 'female';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -871,50 +657,36 @@
 
                     <td class="text-primary">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[2] &&
-                                data.class_details[2].details.total
+                                  data.class_details[2].details.total
                                   ? data.class_details[2].details.total
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'total',
-                                  2
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'total',
+                                2
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[2].id;
-                                gender = 'total';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[2].id;
+                            gender = 'total';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -923,15 +695,12 @@
                     </td>
 
                     <td class="text-info vertical_align">
-                      <span
-                        class="pointer"
-                        @click="
-                          setCurrentLearnerAnalyticsBySchool(data, 'average', 2)
-                        "
-                      >
+                      <span class="pointer" @click="
+                        setCurrentLearnerAnalyticsBySchool(data, 'average', 2)
+                        ">
                         {{
                           data.class_details[2] &&
-                          data.class_details[2].details.av_age
+                            data.class_details[2].details.av_age
                             ? data.class_details[2].details.av_age.toLocaleString()
                             : "-"
                         }}
@@ -940,50 +709,36 @@
 
                     <td class="text-info" scope="row">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[3] &&
-                                data.class_details[3].details.total_male
+                                  data.class_details[3].details.total_male
                                   ? data.class_details[3].details.total_male.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'male',
-                                  3
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'male',
+                                3
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[3].id;
-                                gender = 'male';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[3].id;
+                            gender = 'male';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -993,50 +748,36 @@
 
                     <td class="text-info">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[3] &&
-                                data.class_details[3].details.total_female
+                                  data.class_details[3].details.total_female
                                   ? data.class_details[3].details.total_female.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'female',
-                                  3
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'female',
+                                3
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[3].id;
-                                gender = 'female';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[3].id;
+                            gender = 'female';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -1046,50 +787,36 @@
 
                     <td class="text-primary">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[3] &&
-                                data.class_details[3].details.total
+                                  data.class_details[3].details.total
                                   ? data.class_details[3].details.total.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'total',
-                                  3
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'total',
+                                3
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[3].id;
-                                gender = 'total';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[3].id;
+                            gender = 'total';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -1098,15 +825,12 @@
                     </td>
 
                     <td class="text-info vertical_align">
-                      <span
-                        class="pointer"
-                        @click="
-                          setCurrentLearnerAnalyticsBySchool(data, 'average', 3)
-                        "
-                      >
+                      <span class="pointer" @click="
+                        setCurrentLearnerAnalyticsBySchool(data, 'average', 3)
+                        ">
                         {{
                           data.class_details[3] &&
-                          data.class_details[3].details.av_age
+                            data.class_details[3].details.av_age
                             ? data.class_details[3].details.av_age.toLocaleString()
                             : "-"
                         }}
@@ -1115,50 +839,36 @@
 
                     <td class="text-info" scope="row">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[4] &&
-                                data.class_details[4].details.total_male
+                                  data.class_details[4].details.total_male
                                   ? data.class_details[4].details.total_male.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'male',
-                                  4
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'male',
+                                4
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[4].id;
-                                gender = 'male';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[4].id;
+                            gender = 'male';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -1168,50 +878,36 @@
 
                     <td class="text-info">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[4] &&
-                                data.class_details[4].details.total_female
+                                  data.class_details[4].details.total_female
                                   ? data.class_details[4].details.total_female.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'female',
-                                  4
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'female',
+                                4
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[4].id;
-                                gender = 'female';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[4].id;
+                            gender = 'female';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -1221,50 +917,36 @@
 
                     <td class="text-primary">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[4] &&
-                                data.class_details[4].details.total
+                                  data.class_details[4].details.total
                                   ? data.class_details[4].details.total.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'total',
-                                  4
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'total',
+                                4
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[4].id;
-                                gender = 'total';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[4].id;
+                            gender = 'total';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -1273,15 +955,12 @@
                     </td>
 
                     <td class="text-info vertical_align">
-                      <span
-                        class="pointer"
-                        @click="
-                          setCurrentLearnerAnalyticsBySchool(data, 'average', 4)
-                        "
-                      >
+                      <span class="pointer" @click="
+                        setCurrentLearnerAnalyticsBySchool(data, 'average', 4)
+                        ">
                         {{
                           data.class_details[4] &&
-                          data.class_details[4].details.av_age
+                            data.class_details[4].details.av_age
                             ? data.class_details[4].details.av_age.toLocaleString()
                             : "-"
                         }}
@@ -1290,50 +969,36 @@
 
                     <td class="text-info" scope="row">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[5] &&
-                                data.class_details[5].details.total_male
+                                  data.class_details[5].details.total_male
                                   ? data.class_details[5].details.total_male.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'male',
-                                  5
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'male',
+                                5
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[5].id;
-                                gender = 'male';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[5].id;
+                            gender = 'male';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -1343,50 +1008,36 @@
 
                     <td class="text-info">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[5] &&
-                                data.class_details[5].details.total_female
+                                  data.class_details[5].details.total_female
                                   ? data.class_details[5].details.total_female.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'female',
-                                  5
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'female',
+                                5
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[5].id;
-                                gender = 'female';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[5].id;
+                            gender = 'female';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -1396,50 +1047,36 @@
 
                     <td class="text-primary">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[5] &&
-                                data.class_details[5].details.total
+                                  data.class_details[5].details.total
                                   ? data.class_details[5].details.total.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'total',
-                                  5
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'total',
+                                5
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[5].id;
-                                gender = 'total';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[5].id;
+                            gender = 'total';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -1448,15 +1085,12 @@
                     </td>
 
                     <td class="text-info vertical_align">
-                      <span
-                        class="pointer"
-                        @click="
-                          setCurrentLearnerAnalyticsBySchool(data, 'average', 5)
-                        "
-                      >
+                      <span class="pointer" @click="
+                        setCurrentLearnerAnalyticsBySchool(data, 'average', 5)
+                        ">
                         {{
                           data.class_details[5] &&
-                          data.class_details[5].details.av_age
+                            data.class_details[5].details.av_age
                             ? data.class_details[5].details.av_age.toLocaleString()
                             : "-"
                         }}
@@ -1465,50 +1099,36 @@
 
                     <td class="text-info" scope="row">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[6] &&
-                                data.class_details[6].details.total_male
+                                  data.class_details[6].details.total_male
                                   ? data.class_details[6].details.total_male.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'male',
-                                  6
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'male',
+                                6
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[6].id;
-                                gender = 'male';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[6].id;
+                            gender = 'male';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -1518,50 +1138,36 @@
 
                     <td class="text-info">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[6] &&
-                                data.class_details[6].details.total_female
+                                  data.class_details[6].details.total_female
                                   ? data.class_details[6].details.total_female.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'female',
-                                  6
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'female',
+                                6
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[6].id;
-                                gender = 'female';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[6].id;
+                            gender = 'female';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -1571,50 +1177,36 @@
 
                     <td class="text-primary">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[6] &&
-                                data.class_details[6].details.total
+                                  data.class_details[6].details.total
                                   ? data.class_details[6].details.total.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'total',
-                                  6
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'total',
+                                6
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[6].id;
-                                gender = 'total';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[6].id;
+                            gender = 'total';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -1623,15 +1215,12 @@
                     </td>
 
                     <td class="text-info vertical_align">
-                      <span
-                        class="pointer"
-                        @click="
-                          setCurrentLearnerAnalyticsBySchool(data, 'average', 6)
-                        "
-                      >
+                      <span class="pointer" @click="
+                        setCurrentLearnerAnalyticsBySchool(data, 'average', 6)
+                        ">
                         {{
                           data.class_details[6] &&
-                          data.class_details[6].details.av_age
+                            data.class_details[6].details.av_age
                             ? data.class_details[6].details.av_age.toLocaleString()
                             : "-"
                         }}
@@ -1640,50 +1229,36 @@
 
                     <td class="text-info" scope="row">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[7] &&
-                                data.class_details[7].details.total_male
+                                  data.class_details[7].details.total_male
                                   ? data.class_details[7].details.total_male.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'male',
-                                  7
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'male',
+                                7
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[7].id;
-                                gender = 'male';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[7].id;
+                            gender = 'male';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -1693,50 +1268,36 @@
 
                     <td class="text-info">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[7] &&
-                                data.class_details[7].details.total_female
+                                  data.class_details[7].details.total_female
                                   ? data.class_details[7].details.total_female.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'female',
-                                  7
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'female',
+                                7
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[7].id;
-                                gender = 'female';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[7].id;
+                            gender = 'female';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -1746,50 +1307,36 @@
 
                     <td class="text-primary">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[7] &&
-                                data.class_details[7].details.total
+                                  data.class_details[7].details.total
                                   ? data.class_details[7].details.total.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'total',
-                                  7
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'total',
+                                7
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[7].id;
-                                gender = 'total';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[7].id;
+                            gender = 'total';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -1798,15 +1345,12 @@
                     </td>
 
                     <td class="text-info vertical_align">
-                      <span
-                        class="pointer"
-                        @click="
-                          setCurrentLearnerAnalyticsBySchool(data, 'average', 7)
-                        "
-                      >
+                      <span class="pointer" @click="
+                        setCurrentLearnerAnalyticsBySchool(data, 'average', 7)
+                        ">
                         {{
                           data.class_details[7] &&
-                          data.class_details[7].details.av_age
+                            data.class_details[7].details.av_age
                             ? data.class_details[7].details.av_age.toLocaleString()
                             : "-"
                         }}
@@ -1815,50 +1359,36 @@
 
                     <td class="text-info" scope="row">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[8] &&
-                                data.class_details[8].details.total_male
+                                  data.class_details[8].details.total_male
                                   ? data.class_details[8].details.total_male.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'male',
-                                  8
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'male',
+                                8
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[8].id;
-                                gender = 'male';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[8].id;
+                            gender = 'male';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -1868,50 +1398,36 @@
 
                     <td class="text-info">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[8] &&
-                                data.class_details[8].details.total_female
+                                  data.class_details[8].details.total_female
                                   ? data.class_details[8].details.total_female.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'female',
-                                  8
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'female',
+                                8
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[8].id;
-                                gender = 'female';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[8].id;
+                            gender = 'female';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -1921,50 +1437,36 @@
 
                     <td class="text-primary">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[8] &&
-                                data.class_details[8].details.total
+                                  data.class_details[8].details.total
                                   ? data.class_details[8].details.total.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'total',
-                                  8
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'total',
+                                8
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[8].id;
-                                gender = 'total';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[8].id;
+                            gender = 'total';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -1973,15 +1475,12 @@
                     </td>
 
                     <td class="text-info vertical_align">
-                      <span
-                        class="pointer"
-                        @click="
-                          setCurrentLearnerAnalyticsBySchool(data, 'average', 8)
-                        "
-                      >
+                      <span class="pointer" @click="
+                        setCurrentLearnerAnalyticsBySchool(data, 'average', 8)
+                        ">
                         {{
                           data.class_details[8] &&
-                          data.class_details[8].details.av_age
+                            data.class_details[8].details.av_age
                             ? data.class_details[8].details.av_age.toLocaleString()
                             : "-"
                         }}
@@ -1990,50 +1489,36 @@
 
                     <td class="text-info" scope="row">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[9] &&
-                                data.class_details[9].details.total_male
+                                  data.class_details[9].details.total_male
                                   ? data.class_details[9].details.total_male.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'male',
-                                  9
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'male',
+                                9
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[9].id;
-                                gender = 'male';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[9].id;
+                            gender = 'male';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -2043,50 +1528,36 @@
 
                     <td class="text-info">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[9] &&
-                                data.class_details[9].details.total_female
+                                  data.class_details[9].details.total_female
                                   ? data.class_details[9].details.total_female.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'female',
-                                  9
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'female',
+                                9
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[9].id;
-                                gender = 'female';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[9].id;
+                            gender = 'female';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -2096,50 +1567,36 @@
 
                     <td class="text-primary">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[9] &&
-                                data.class_details[9].details.total
+                                  data.class_details[9].details.total
                                   ? data.class_details[9].details.total.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'total',
-                                  9
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'total',
+                                9
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[9].id;
-                                gender = 'total';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[9].id;
+                            gender = 'total';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -2148,15 +1605,12 @@
                     </td>
 
                     <td class="text-info vertical_align">
-                      <span
-                        class="pointer"
-                        @click="
-                          setCurrentLearnerAnalyticsBySchool(data, 'average', 9)
-                        "
-                      >
+                      <span class="pointer" @click="
+                        setCurrentLearnerAnalyticsBySchool(data, 'average', 9)
+                        ">
                         {{
                           data.class_details[9] &&
-                          data.class_details[9].details.av_age
+                            data.class_details[9].details.av_age
                             ? data.class_details[9].details.av_age.toLocaleString()
                             : "-"
                         }}
@@ -2165,50 +1619,36 @@
 
                     <td class="text-info" scope="row">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[10] &&
-                                data.class_details[10].details.total_male
+                                  data.class_details[10].details.total_male
                                   ? data.class_details[10].details.total_male.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'male',
-                                  10
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'male',
+                                10
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[10].id;
-                                gender = 'male';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[10].id;
+                            gender = 'male';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -2218,50 +1658,36 @@
 
                     <td class="text-info">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[10] &&
-                                data.class_details[10].details.total_female
+                                  data.class_details[10].details.total_female
                                   ? data.class_details[10].details.total_female.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'female',
-                                  10
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'female',
+                                10
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[10].id;
-                                gender = 'female';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[10].id;
+                            gender = 'female';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -2271,50 +1697,36 @@
 
                     <td class="text-primary">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[10] &&
-                                data.class_details[10].details.total
+                                  data.class_details[10].details.total
                                   ? data.class_details[10].details.total.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'total',
-                                  10
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'total',
+                                10
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[10].id;
-                                gender = 'total';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[10].id;
+                            gender = 'total';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -2323,19 +1735,16 @@
                     </td>
 
                     <td class="text-info vertical_align">
-                      <span
-                        class="pointer"
-                        @click="
-                          setCurrentLearnerAnalyticsBySchool(
-                            data,
-                            'average',
-                            10
-                          )
-                        "
-                      >
+                      <span class="pointer" @click="
+                        setCurrentLearnerAnalyticsBySchool(
+                          data,
+                          'average',
+                          10
+                        )
+                        ">
                         {{
                           data.class_details[10] &&
-                          data.class_details[10].details.av_age
+                            data.class_details[10].details.av_age
                             ? data.class_details[10].details.av_age.toLocaleString()
                             : "-"
                         }}
@@ -2344,50 +1753,36 @@
 
                     <td class="text-info" scope="row">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[11] &&
-                                data.class_details[11].details.total_male
+                                  data.class_details[11].details.total_male
                                   ? data.class_details[11].details.total_male.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'male',
-                                  11
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'male',
+                                11
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[11].id;
-                                gender = 'male';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[11].id;
+                            gender = 'male';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -2397,50 +1792,36 @@
 
                     <td class="text-info">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[11] &&
-                                data.class_details[11].details.total_female
+                                  data.class_details[11].details.total_female
                                   ? data.class_details[11].details.total_female.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'female',
-                                  11
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'female',
+                                11
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[11].id;
-                                gender = 'female';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[11].id;
+                            gender = 'female';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -2450,50 +1831,36 @@
 
                     <td class="text-primary">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[11] &&
-                                data.class_details[11].details.total
+                                  data.class_details[11].details.total
                                   ? data.class_details[11].details.total.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'total',
-                                  11
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'total',
+                                11
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[11].id;
-                                gender = 'total';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[11].id;
+                            gender = 'total';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -2502,19 +1869,16 @@
                     </td>
 
                     <td class="text-info vertical_align">
-                      <span
-                        class="pointer"
-                        @click="
-                          setCurrentLearnerAnalyticsBySchool(
-                            data,
-                            'average',
-                            11
-                          )
-                        "
-                      >
+                      <span class="pointer" @click="
+                        setCurrentLearnerAnalyticsBySchool(
+                          data,
+                          'average',
+                          11
+                        )
+                        ">
                         {{
                           data.class_details[11] &&
-                          data.class_details[11].details.av_age
+                            data.class_details[11].details.av_age
                             ? data.class_details[11].details.av_age.toLocaleString()
                             : "-"
                         }}
@@ -2523,50 +1887,36 @@
 
                     <td class="text-info" scope="row">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[12] &&
-                                data.class_details[12].details.total_male
+                                  data.class_details[12].details.total_male
                                   ? data.class_details[12].details.total_male.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'male',
-                                  12
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'male',
+                                12
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[12].id;
-                                gender = 'male';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[12].id;
+                            gender = 'male';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -2576,50 +1926,36 @@
 
                     <td class="text-info">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[12] &&
-                                data.class_details[12].details.total_female
+                                  data.class_details[12].details.total_female
                                   ? data.class_details[12].details.total_female.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'female',
-                                  12
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'female',
+                                12
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[12].id;
-                                gender = 'female';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[12].id;
+                            gender = 'female';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -2629,50 +1965,36 @@
 
                     <td class="text-primary">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[12] &&
-                                data.class_details[12].details.total
+                                  data.class_details[12].details.total
                                   ? data.class_details[12].details.total
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'total',
-                                  12
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'total',
+                                12
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[12].id;
-                                gender = 'total';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[12].id;
+                            gender = 'total';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -2681,19 +2003,16 @@
                     </td>
 
                     <td class="text-info vertical_align">
-                      <span
-                        class="pointer"
-                        @click="
-                          setCurrentLearnerAnalyticsBySchool(
-                            data,
-                            'average',
-                            12
-                          )
-                        "
-                      >
+                      <span class="pointer" @click="
+                        setCurrentLearnerAnalyticsBySchool(
+                          data,
+                          'average',
+                          12
+                        )
+                        ">
                         {{
                           data.class_details[12] &&
-                          data.class_details[12].details.av_age
+                            data.class_details[12].details.av_age
                             ? data.class_details[12].details.av_age
                             : "-"
                         }}
@@ -2702,50 +2021,36 @@
 
                     <td class="text-info" scope="row">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[13] &&
-                                data.class_details[13].details.total_male
+                                  data.class_details[13].details.total_male
                                   ? data.class_details[13].details.total_male.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'male',
-                                  13
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'male',
+                                13
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[13].id;
-                                gender = 'male';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[13].id;
+                            gender = 'male';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -2755,50 +2060,36 @@
 
                     <td class="text-info">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[13] &&
-                                data.class_details[13].details.total_female
+                                  data.class_details[13].details.total_female
                                   ? data.class_details[13].details.total_female.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'female',
-                                  13
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'female',
+                                13
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[13].id;
-                                gender = 'female';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[13].id;
+                            gender = 'female';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -2808,50 +2099,36 @@
 
                     <td class="text-primary">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[13] &&
-                                data.class_details[13].details.total
+                                  data.class_details[13].details.total
                                   ? data.class_details[13].details.total
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'total',
-                                  13
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'total',
+                                13
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[13].id;
-                                gender = 'total';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[13].id;
+                            gender = 'total';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -2860,19 +2137,16 @@
                     </td>
 
                     <td class="text-info vertical_align">
-                      <span
-                        class="pointer"
-                        @click="
-                          setCurrentLearnerAnalyticsBySchool(
-                            data,
-                            'average',
-                            13
-                          )
-                        "
-                      >
+                      <span class="pointer" @click="
+                        setCurrentLearnerAnalyticsBySchool(
+                          data,
+                          'average',
+                          13
+                        )
+                        ">
                         {{
                           data.class_details[13] &&
-                          data.class_details[13].details.av_age
+                            data.class_details[13].details.av_age
                             ? data.class_details[13].details.av_age
                             : "-"
                         }}
@@ -2881,50 +2155,36 @@
 
                     <td class="text-info" scope="row">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[14] &&
-                                data.class_details[14].details.total_male
+                                  data.class_details[14].details.total_male
                                   ? data.class_details[14].details.total_male
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'male',
-                                  14
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'male',
+                                14
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[14].id;
-                                gender = 'male';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[14].id;
+                            gender = 'male';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -2934,50 +2194,36 @@
 
                     <td class="text-info">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[14] &&
-                                data.class_details[14].details.total_female
+                                  data.class_details[14].details.total_female
                                   ? data.class_details[14].details.total_female.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'female',
-                                  14
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'female',
+                                14
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[14].id;
-                                gender = 'female';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[14].id;
+                            gender = 'female';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -2987,50 +2233,36 @@
 
                     <td class="text-primary">
                       <div class="action_div text-capitalize actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <span class="pointer">
                               {{
                                 data.class_details[14] &&
-                                data.class_details[14].details.total
+                                  data.class_details[14].details.total
                                   ? data.class_details[14].details.total.toLocaleString()
                                   : "-"
                               }}
                             </span>
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              @click="
-                                setCurrentLearnerAnalyticsBySchool(
-                                  data,
-                                  'total',
-                                  14
-                                )
-                              "
-                              class="dropdown-item"
-                            >
+                            <button type="button" tabindex="0" @click="
+                              setCurrentLearnerAnalyticsBySchool(
+                                data,
+                                'total',
+                                14
+                              )
+                              " class="dropdown-item">
                               <span> View Breakdown</span>
                             </button>
 
-                            <button
-                              type="button"
-                              tabindex="1"
-                              class="dropdown-item"
-                              @click.prevent="
-                                $bvModal.show('show_data');
-                                id = data.class_details[14].id;
-                                gender = 'total';
-                                session = filters.session_term_id;
-                                sch_category = filters.school_category;
-                                lga_id = data.lga_id;
-                              "
-                            >
+                            <button type="button" tabindex="1" class="dropdown-item" @click.prevent="
+                              $bvModal.show('show_data');
+                            id = data.class_details[14].id;
+                            gender = 'total';
+                            session = filters.session_term_id;
+                            sch_category = filters.school_category;
+                            lga_id = data.lga_id;
+                            ">
                               <span> Download as excel </span>
                             </button>
                           </div>
@@ -3039,36 +2271,30 @@
                     </td>
 
                     <td class="text-info vertical_align">
-                      <span
-                        class="pointer"
-                        @click="
-                          setCurrentLearnerAnalyticsBySchool(
-                            data,
-                            'average',
-                            14
-                          )
-                        "
-                      >
+                      <span class="pointer" @click="
+                        setCurrentLearnerAnalyticsBySchool(
+                          data,
+                          'average',
+                          14
+                        )
+                        ">
                         {{
                           data.class_details[14] &&
-                          data.class_details[14].details.av_age
+                            data.class_details[14].details.av_age
                             ? data.class_details[14].details.av_age.toLocaleString()
                             : "-"
                         }}
                       </span>
                     </td>
                     <td class="text-info">
-                      <strong
-                        class="pointer"
-                        @click.prevent="
-                          $bvModal.show('total-school-breakdown');
-                          gender = 'total_male';
-                          session = filters.session_term_id;
-                          sch_category = filters.school_category;
-                          lga_id = data.lga_id;
-                          setData(data, 'Male');
-                        "
-                      >
+                      <strong class="pointer" @click.prevent="
+                        $bvModal.show('total-school-breakdown');
+                      gender = 'total_male';
+                      session = filters.session_term_id;
+                      sch_category = filters.school_category;
+                      lga_id = data.lga_id;
+                      setData(data, 'Male');
+                      ">
                         {{
                           (
                             (data.class_details[0].details.total_male
@@ -3121,17 +2347,14 @@
                       </strong>
                     </td>
                     <td class="text-info">
-                      <strong
-                        class="pointer"
-                        @click.prevent="
-                          $bvModal.show('total-school-breakdown');
-                          gender = 'total_female';
-                          session = filters.session_term_id;
-                          sch_category = filters.school_category;
-                          lga_id = data.lga_id;
-                          setData(data, 'Female');
-                        "
-                      >
+                      <strong class="pointer" @click.prevent="
+                        $bvModal.show('total-school-breakdown');
+                      gender = 'total_female';
+                      session = filters.session_term_id;
+                      sch_category = filters.school_category;
+                      lga_id = data.lga_id;
+                      setData(data, 'Female');
+                      ">
                         {{
                           (
                             (data.class_details[0].details.total_female
@@ -3185,17 +2408,14 @@
                     </td>
 
                     <td class="text-info">
-                      <strong
-                        class="pointer"
-                        @click.prevent="
-                          $bvModal.show('total-school-breakdown');
-                          gender = 'total';
-                          session = filters.session_term_id;
-                          sch_category = filters.school_category;
-                          lga_id = data.lga_id;
-                          setData(data, '');
-                        "
-                      >
+                      <strong class="pointer" @click.prevent="
+                        $bvModal.show('total-school-breakdown');
+                      gender = 'total';
+                      session = filters.session_term_id;
+                      sch_category = filters.school_category;
+                      lga_id = data.lga_id;
+                      setData(data, '');
+                      ">
                         {{
                           (
                             (data.class_details[0].details.total
@@ -3453,60 +2673,26 @@
         <b class="text-capitalize">Total {{ currentData.gender }}</b> Learners
         breakdown by school in <b>{{ currentData.data.lg_name }}</b> L.G.A
       </template>
-      <totalSchoolBreakDown
-        :my_modal="this.$bvModal"
-        :lga_id="lga_id"
-        :sch_category="sch_category"
-        :session="session"
-        :gender="gender"
-        :currentData="currentData"
-      />
+      <totalSchoolBreakDown :my_modal="this.$bvModal" :lga_id="lga_id" :sch_category="sch_category" :session="session"
+        :gender="gender" :currentData="currentData" />
     </b-modal>
 
-    <b-modal
-      id="show_student_search"
-      hide-footer
-      :title="'Student\'s Search Result'"
-    >
-      <showStudentSearch
-        :my_modal="this.$bvModal"
-        :searchFilter="filter"
-        :searchType="userSelected"
-      />
+    <b-modal id="show_student_search" hide-footer :title="'Student\'s Search Result'">
+      <showStudentSearch :my_modal="this.$bvModal" :searchFilter="filter" :searchType="userSelected" />
     </b-modal>
 
-    <b-modal
-      id="show_teachers_search"
-      hide-footer
-      :title="'Teacher\'s Search Result'"
-    >
-      <showTeacherSearch
-        :my_modal="this.$bvModal"
-        :searchFilter="filter"
-        :searchType="userSelected"
-      />
+    <b-modal id="show_teachers_search" hide-footer :title="'Teacher\'s Search Result'">
+      <showTeacherSearch :my_modal="this.$bvModal" :searchFilter="filter" :searchType="userSelected" />
     </b-modal>
 
-    <b-modal
-      id="show_data"
-      size="lg"
-      hide-footer
-      :title="'Download in Batches'"
-    >
-      <showData
-        :my_modal="this.$bvModal"
-        :id="id"
-        :gender="gender"
-        :session="session"
-        :lga_id="lga_id"
-        :sch_category="sch_category"
-        :sch_type="sch_type"
-      />
+    <b-modal id="show_data" size="lg" hide-footer :title="'Download in Batches'">
+      <showData :my_modal="this.$bvModal" :id="id" :gender="gender" :session="session" :lga_id="lga_id"
+        :sch_category="sch_category" :sch_type="sch_type" />
     </b-modal>
   </div>
 </template>
-  
-  <script>
+
+<script>
 import vueEasyPrint from "vue-easy-print";
 import toastr from "toastr";
 import Main from "@/Layout/Wrappers/baseLayout";
@@ -3701,7 +2887,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     getSchoolProgrammes() {
       let url = this.route("api.school_programme", {
@@ -3718,7 +2904,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
@@ -3745,7 +2931,7 @@ export default {
           // this.chartdata.datasets[0].label = "TOTAL";
           // this.chartdata.datasets[0].data = res.data.data.TOTAL;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading1 = false;
           this.chatComponentKey += 1;
@@ -3785,7 +2971,7 @@ export default {
               return val + ac;
             }, 0);
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading2 = false;
         });
@@ -3811,7 +2997,7 @@ export default {
           //   },0)
           //   console.log(this.lgaTotal)
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading3 = false;
         });
@@ -3838,7 +3024,7 @@ export default {
           });
           //  console.log(this.user_types.id);
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
@@ -3907,25 +3093,28 @@ export default {
   layout: (h, page) => h(Main, [page]),
 };
 </script>
-  
-  <style>
+
+<style>
 table th,
 .table td {
   vertical-align: middle !important;
 }
+
 .text-info {
   color: #023cc1 !important;
 }
+
 .text-primary {
   color: #0a160b !important;
 }
+
 .pointer:hover {
   color: rgb(75, 108, 26);
   cursor: pointer;
   text-decoration: underline;
 }
+
 .action_div .dropdown-toggle::after {
   display: none !important;
 }
 </style>
-  
