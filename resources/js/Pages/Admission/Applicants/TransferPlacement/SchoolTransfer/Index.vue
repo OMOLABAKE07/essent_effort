@@ -704,6 +704,44 @@ export default {
         });
     },
 
+
+    // makePayment2(d) {
+    //   d.amount = d.admission.amount;
+    //   this.$inertia
+    //     .post(
+    //       "/admission/transfer_placement/transactions/make_payment_transfer_private",
+    //       d
+    //     )
+    //     .then((res) => {
+    //       this.$inertia
+    //         .post(
+    //           route(
+    //             "learners_enrollment.learner_placement.admin.process.redirect"
+    //           ),
+    //           {
+    //             data: res?.data,
+    //           }
+    //         )
+    //         .then(() => {
+    //           this.fetchParentApplicants();
+    //         })
+    //         .catch(() => {
+    //           toastr["error"](
+    //             "Payment processing failed",
+    //             "Error"
+    //           );
+    //         })
+    //         .finally(() => {
+    //           this.loading = false;
+    //         });
+    //     })
+    //     .catch((err) => {
+    //       // this.$swal("Error", err.response.data.message, "error");
+    //     })
+    //     .finally(() => {
+    //       this.loading = false;
+    //     });
+    // },
     makePayment() {
       this.loading = true;
       axios
@@ -778,7 +816,27 @@ export default {
           d
         )
         .then((res) => {
-          //  this.payWithAutocredit(res.data)
+          this.$inertia
+            .post(
+              route(
+                "learners_enrollment.learner_placement.admin.process.redirect"
+              ),
+              {
+                data: res?.data,
+              }
+            )
+            .then(() => {
+              this.fetchParentApplicants();
+            })
+            .catch(() => {
+              toastr["error"](
+                "Payment processing failed",
+                "Error"
+              );
+            })
+            .finally(() => {
+              this.loading = false;
+            });
         })
         .catch((err) => {
           // this.$swal("Error", err.response.data.message, "error");
