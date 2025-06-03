@@ -656,20 +656,38 @@ class EdutamsDataUpdateRequestController extends Controller
 				'status' => 'approved',
 				'raw_response' => $payment
 			]);
-			$attached_data_update_field = NewTransaction::where('transaction_reference_id', $request->request_id)->first()->data_update_field;
-			$data = DataUpdaterequest::create(
-				[
-					'initial_data' => $data,
-					'school_id' => $school_id,
-					'userid' => $user->userid,
-					'status' => 'processing',
-					'declination_message' => '',
-					'class_name' => $user->class_name,
-					'class_programme_id' => $user->user_class_programme_id,
-					'session_id' => $activeSesId,
-					'data_update_field' => $attached_data_update_field,
-				]
-			);
+
+			$attached_data_update_field = NewTransaction::join('users as u', 'u.id', '=', 'new_transactions.paid_for')
+				->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+				->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+				->where('pn.code', "change_of_data_fee")
+				->where('u.id', $record->user_id)
+				->where('new_transactions.status', "approved")
+				->where('transaction_reference_id', $request->request_id)->first();
+
+			$data_update = DataUpdaterequest::where('userid', $attached_data_update_field->userid)
+				->where('status', 'processing')
+				->whereNull('data_update_field');
+
+			if (is_null($data_update)) {
+				$data = DataUpdaterequest::create(
+					[
+						'initial_data' => $data,
+						'school_id' => $school_id,
+						'userid' => $user->userid,
+						'status' => 'processing',
+						'declination_message' => '',
+						'class_name' => $user->class_name,
+						'class_programme_id' => $user->user_class_programme_id,
+						'session_id' => $activeSesId,
+						'data_update_field' => $attached_data_update_field,
+					]
+				);
+			} else {
+				$data_update->update([
+					'data_update_field' => $attached_data_update_field->data_update_field
+				]);
+			}
 			$data->fresh();
 		} else {
 			NewTransaction::where('transaction_reference_id', $request->request_id)->update([
