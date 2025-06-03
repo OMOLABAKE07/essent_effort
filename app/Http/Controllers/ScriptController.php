@@ -33,35 +33,91 @@ use Spatie\Permission\Models\Role;
 
 class ScriptController extends Controller
 {
+	// migration methods
 	public function exportSchool(Request $request)
 	{
 		try {
 			$limit = 1000;
-			$data = DB::select("
-					SELECT 
-						sch.*, 
-						sch_type.*, 
-						sch_owner.*, 
-						u.*,
-						u.id AS uuid, 
-						sch.id AS sch_id, 
-						sch_owner.id AS sch_owner_id,
-						fs.school_views_images AS school_view,
-						sch.status AS sch_status
-					FROM schools AS sch
-					JOIN school_types AS sch_type ON sch.school_type_id = sch_type.id
-					LEFT JOIN school_owners AS sch_owner ON sch.id = sch_owner.school_id
-					LEFT JOIN users AS u ON u.id = sch_owner.user_id
-					LEFT JOIN flagship_schools AS fs ON fs.school_id = sch.id
-					WHERE is_migrated = 'no'
-					LIMIT $limit
-				");
 
-			return response()->json(['data' => $data, 'status' => true, 'message' => 'ogsera school api'], 200);
+			$schools = DB::select("
+            SELECT 
+                sch.*, 
+                sch_type.*, 
+                sch_owner.*, 
+                u.*,
+                u.id AS uuid, 
+                sch.id AS sch_id, 
+                sch_owner.id AS sch_owner_id,
+                u.lga_id AS sch_owner_lga_id,
+                fs.school_views_images AS school_view,
+                sch.status AS sch_status
+            FROM schools AS sch
+            JOIN school_types AS sch_type ON sch.school_type_id = sch_type.id
+            LEFT JOIN school_owners AS sch_owner ON sch.id = sch_owner.school_id
+            LEFT JOIN users AS u ON u.id = sch_owner.user_id
+            LEFT JOIN flagship_schools AS fs ON fs.school_id = sch.id
+            WHERE is_migrated = 'no'
+            LIMIT $limit
+        ");
+
+			foreach ($schools as &$school) {
+				$school->school_classes_detail = $this->get_all_classes_with_description($school->sch_id);
+			}
+
+			return response()->json([
+				'data' => $schools,
+				'status' => true,
+				'message' => 'ogsera school api'
+			], 200);
 		} catch (\Throwable $th) {
-			return $th->getMessage();
+			return response()->json(['error' => $th->getMessage()], 500);
 		}
 	}
+
+	public function get_all_classes_with_description($school_id)
+	{
+		$school = DB::table('schools')->where('id', $school_id)->first();
+		if (!$school) {
+			return [];
+		}
+
+		$code = match ($school->school_type_id) {
+			1 => ['PRY'],
+			2 => ['J_SEC'],
+			3 => ['S_SEC'],
+			4 => ['J_SEC', 'S_SEC'],
+			5 => ['J_SEC', 'S_SEC', 'TECH'],
+			default => []
+		};
+
+		$data = DB::table('class_programmes')
+			->join('classes as cl', 'cl.id', '=', 'class_programmes.classes_id')
+			->join('programmes as p', 'p.id', '=', 'class_programmes.programme_id')
+			->select('*', 'p.name as prog_name', 'cl.name as class_name', 'class_programmes.id as class_programme_id')
+			->whereIn('school_type_code', $code)
+			->orderBy('cl.id', 'asc')
+			->get();
+
+		foreach ($data as $key => $value) {
+			$querySchoolClass = DB::table('class_schools')
+				->join('class_descriptions as cd', 'cd.id', '=', 'class_schools.class_description_id')
+				->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
+				->join('programmes as p', 'p.id', '=', 'cp.programme_id')
+				->select('p.name as progname', 'p.prog_code as p_code', 'cd.*', 'class_schools.id as class_school_id', 'cd.name as class_desc_name', 'cd.id as class_desc_id')
+				->where([
+					'school_id' => $school_id,
+					'cp.classes_id' => $value->classes_id,
+					'programme_id' => $value->programme_id,
+				])
+				->get();
+
+			$data[$key]->class_desc = $querySchoolClass;
+		}
+
+		return $data;
+	}
+
+
 	public function schoolMigrationProgress(Request $request)
 	{
 		try {
@@ -76,6 +132,11 @@ class ScriptController extends Controller
 		}
 	}
 
+
+
+
+
+	// 
 	public function updateDataUpdateEmptyName(Request $request)
 	{
 		try {
