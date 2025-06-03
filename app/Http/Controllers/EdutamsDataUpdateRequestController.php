@@ -661,7 +661,7 @@ class EdutamsDataUpdateRequestController extends Controller
 				->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
 				->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
 				->where('pn.code', "change_of_data_fee")
-				->where('u.id', $record->user_id)
+				->where('u.id', $record->paid_for)
 				->where('new_transactions.status', "approved")
 				->where('transaction_reference_id', $request->request_id)->first();
 
@@ -683,12 +683,12 @@ class EdutamsDataUpdateRequestController extends Controller
 						'data_update_field' => $attached_data_update_field,
 					]
 				);
+				$data->fresh();
 			} else {
 				$data_update->update([
 					'data_update_field' => $attached_data_update_field->data_update_field
 				]);
 			}
-			$data->fresh();
 		} else {
 			NewTransaction::where('transaction_reference_id', $request->request_id)->update([
 				'status' => 'declined',
