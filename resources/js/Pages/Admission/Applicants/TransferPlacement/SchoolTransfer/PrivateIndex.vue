@@ -1,17 +1,10 @@
 <template>
 	<div>
-		<page-title
-			:heading="heading"
-			:subheading="subheading"
-			:icon="icon"
-		></page-title>
+		<page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
 		<transition name="fade" mode="out-in">
 			<div class="row">
 				<div class="col-sm-2" v-if="admission_status">
-					<button
-						@click="$bvModal.show('apply')"
-						class="widget-link-tag"
-					>
+					<button @click="$bvModal.show('apply')" class="widget-link-tag">
 						<div class="card mb-3 widget-chart">
 							<div class="icon-wrapper rounded-circle">
 								<div class="icon-wrapper-bg bg-primary"></div>
@@ -20,14 +13,11 @@
 							<div class="widget-numbers">Create Account</div>
 						</div>
 					</button>
-					<button
-						@click="
-							$bvModal.show('transaction_history');
-							filter_id = null;
-							applicant_props = null;
-						"
-						class="widget-link-tag"
-					>
+					<button @click="
+						$bvModal.show('transaction_history');
+					filter_id = null;
+					applicant_props = null;
+					" class="widget-link-tag">
 						<div class="card mb-3 widget-chart">
 							<div class="icon-wrapper rounded-circle">
 								<div class="icon-wrapper-bg bg-primary"></div>
@@ -80,18 +70,10 @@
 					</div>
 
 					<div class="mb-3 card">
-						<VueElementLoading
-							:active="loading"
-							spinner="line-scale"
-							color="var(--primary)"
-						/>
+						<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 						<div class="card-header-tab card-header">
-							<div
-								class="card-header-title font-size-lg text-capitalize font-weight-normal"
-							>
-								<i
-									class="header-icon lnr-dice mr-3 text-muted opacity-6"
-								>
+							<div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+								<i class="header-icon lnr-dice mr-3 text-muted opacity-6">
 								</i>
 								Applicants
 							</div>
@@ -100,21 +82,15 @@
 									<div class="col-md-12">
 										<div class="input-group">
 											<div class="input-group-prepend">
-												<span class="input-group-text"
-													>Payment slot
+												<span class="input-group-text">Payment slot
 												</span>
 											</div>
-											<select
-												name=""
-												id=""
-												class="form-control custom-select"
-												v-model="filter.slot"
-												@change="
+											<select name="" id="" class="form-control custom-select"
+												v-model="filter.slot" @change="
 													fetchParentApplicants(
 														admissions.id
 													)
-												"
-											>
+													">
 												<option value="">
 													--Select--
 												</option>
@@ -135,29 +111,19 @@
 								<div class="col-md-6">
 									<div class="input-group">
 										<div class="input-group-prepend">
-											<span class="input-group-text"
-												>All Tranfer
+											<span class="input-group-text">All Tranfer
 											</span>
 										</div>
-										<select
-											name=""
-											id=""
-											class="form-control custom-select"
-											v-model="filter.admission_transfer"
-											@change="
+										<select name="" id="" class="form-control custom-select"
+											v-model="filter.admission_transfer" @change="
 												fetchParentApplicants(
 													filter.admission_transfer
 												)
-											"
-										>
+												">
 											<option value="">--Select--</option>
-											<option
-												v-for="(
+											<option v-for="(
 													adt, i
-												) in admission_transfer"
-												:value="adt.id"
-												:key="i"
-											>
+												) in admission_transfer" :value="adt.id" :key="i">
 												{{ adt.admission_name }}
 											</option>
 										</select>
@@ -165,71 +131,42 @@
 								</div>
 							</div>
 							<div class="row mt-4" v-if="applicants != ''">
-								<div
-									class="col-md-4"
-									v-for="app in applicants"
-									:key="app.id"
-								>
-									<div
-										class="card-shadow-primary card-border mb-3 card"
-										v-if="
-											app.status == 'approved' &&
-											app.applicants
-										"
-									>
-										<p
-											v-if="
-												$page.props.auth.user
-													.user_type_id != 6
-											"
-											class="text-center pt-2"
-										>
+								<div class="col-md-4" v-for="app in applicants" :key="app.id">
+									<div class="card-shadow-primary card-border mb-3 card" v-if="
+										app.status == 'approved' &&
+										app.applicants
+									">
+										<p v-if="
+											$page.props.auth.user
+												.user_type_id != 6
+										" class="text-center pt-2">
 											{{ determineAgent(app) }}
 										</p>
 										<div class="dropdown-menu-header">
-											<div
-												class="dropdown-menu-header-inner bg-dark"
-											>
-												<div
-													class="menu-header-content"
-												>
-													<div
-														class="avatar-icon-wrapper mb-3 avatar-icon-xl"
-													>
-														<div
-															class="avatar-icon"
-															v-if="
-																app.applicants
-															"
-														>
-															<img
-																:src="
-																	app
-																		.applicants
-																		.image
-																"
-																alt="Avatar 5"
-															/>
+											<div class="dropdown-menu-header-inner bg-dark">
+												<div class="menu-header-content">
+													<div class="avatar-icon-wrapper mb-3 avatar-icon-xl">
+														<div class="avatar-icon" v-if="
+															app.applicants
+														">
+															<img :src="app
+																	.applicants
+																	.image
+																" alt="Avatar 5" />
 														</div>
 													</div>
 													<div>
-														<h5
-															class="menu-header-title"
-														>
-															<span
-																v-if="
-																	app.applicants
-																"
-																style="
+														<h5 class="menu-header-title">
+															<span v-if="
+																app.applicants
+															" style="
 																	font-size: 11px;
-																"
-															>
+																">
 																{{
 																	app
 																		.applicants
 																		.learner_id
-																}}</span
-															><br />
+																}}</span><br />
 															{{
 																app.applicants
 																	.lname
@@ -243,82 +180,61 @@
 																	.mname
 															}}
 														</h5>
-														<h6
-															v-if="
-																app.applicants
-															"
-															class="menu-header-subtitle"
-														>
+														<h6 v-if="
+															app.applicants
+														" class="menu-header-subtitle">
 															{{
 																app.applicants
 																	.form_number
 															}}
 														</h6>
-														<h6
-															v-if="
-																app.applicants
-															"
-															class="menu-header-subtitle"
-														>
+														<h6 v-if="
+															app.applicants
+														" class="menu-header-subtitle">
 															{{
 																app.applicants
 																	.gender
 															}}
 														</h6>
 													</div>
-													<div
-														class="menu-header-btn-pane pt-1"
-														v-if="
-															app.applicants &&
-															app.applicants
-																.form_submit_status ==
-																'pending'
-														"
-													>
-														<div
-															class="badge badge-danger"
-														>
+													<div class="menu-header-btn-pane pt-1" v-if="
+														app.applicants &&
+														app.applicants
+															.form_submit_status ==
+														'pending'
+													">
+														<div class="badge badge-danger">
 															Application Not
 															Completed
 														</div>
 													</div>
-													<div
-														class="menu-header-btn-pane pt-1"
-														v-if="
-															app.applicants &&
-															app.applicants
-																.form_submit_status ==
-																'completed'
-														"
-													>
-														<div
-															class="badge badge-success mb-2"
-														>
+													<div class="menu-header-btn-pane pt-1" v-if="
+														app.applicants &&
+														app.applicants
+															.form_submit_status ==
+														'completed'
+													">
+														<div class="badge badge-success mb-2">
 															Application
 															Completed
 														</div>
-														<p
-															v-if="
-																app.applicants &&
-																app.applicants
-																	.form_submit_status ==
-																	'completed' &&
-																app.applicants &&
-																app.applicants
-																	.is_completed ==
-																	'yes'
-															"
-														>
+														<p v-if="
+															app.applicants &&
+															app.applicants
+																.form_submit_status ==
+															'completed' &&
+															app.applicants &&
+															app.applicants
+																.is_completed ==
+															'yes'
+														">
 															Approval status
-															<span
-																class="badge"
-																v-if="
-																	app.applicants &&
-																	app
-																		.applicants
-																		.transfer_placement
-																"
-																:class="{
+															<span class="badge" v-if="
+																app.applicants &&
+																app
+																	.applicants
+																	.transfer_placement
+															" :class="{
 																	'badge-warning':
 																		app
 																			.applicants
@@ -337,8 +253,7 @@
 																			.transfer_placement
 																			.status ==
 																		'declined',
-																}"
-															>
+																}">
 																{{
 																	app
 																		.applicants
@@ -353,42 +268,31 @@
 													</div>
 													<div class="row">
 														<div class="col-6">
-															<div
-																v-if="
-																	app.applicants &&
-																	app
-																		.applicants
-																		.ce_score &&
-																	app.applicants &&
-																	app
-																		.applicants
-																		.admitted_school_id >
-																		0
-																"
-															>
-																<div
-																	class="badge badge-success mb-2"
-																>
+															<div v-if="
+																app.applicants &&
+																app
+																	.applicants
+																	.ce_score &&
+																app.applicants &&
+																app
+																	.applicants
+																	.admitted_school_id >
+																0
+															">
+																<div class="badge badge-success mb-2">
 																	Admitted
 																</div>
 															</div>
 														</div>
 														<div class="col-6">
-															<div
-																v-if="
-																	app.applicants &&
-																	app
-																		.applicants
-																		.ce_score
-																"
-															>
-																<b
-																	class="text-uppercase"
-																	>Score:</b
-																>
-																<div
-																	class="badge badge-primary mb-2"
-																>
+															<div v-if="
+																app.applicants &&
+																app
+																	.applicants
+																	.ce_score
+															">
+																<b class="text-uppercase">Score:</b>
+																<div class="badge badge-primary mb-2">
 																	{{
 																		app
 																			.applicants
@@ -402,26 +306,19 @@
 											</div>
 										</div>
 										<!-- app.applicants.is_paid == 'yes' && -->
-										<div
-											class="text-center d-block card-footer"
-											v-if="
-												app.applicants &&
-												app.applicants
-													.form_submit_status ==
-													'pending' &&
-												app.applicants &&
-												app.applicants.is_paid ==
-													'yes' &&
-												form_process_status
-											"
-										>
-											<inertia-link
-												class="btn-shadow btn-wide btn-pill btn btn-warning"
-												:href="
-													'/admission/transfer_placement/school_transfer/form-private/' +
-													app.applicants.id
-												"
-											>
+										<div class="text-center d-block card-footer" v-if="
+											app.applicants &&
+											app.applicants
+												.form_submit_status ==
+											'pending' &&
+											app.applicants &&
+											app.applicants.is_paid ==
+											'yes' &&
+											form_process_status
+										">
+											<inertia-link class="btn-shadow btn-wide btn-pill btn btn-warning" :href="'/admission/transfer_placement/school_transfer/form-private/' +
+												app.applicants.id
+												">
 												Complete Application
 											</inertia-link>
 										</div>
@@ -442,75 +339,53 @@
                         Make Payment
                       </button>
                     </div> -->
-										<div
-											class="text-center d-block card-footer"
-										>
+										<div class="text-center d-block card-footer">
 											<div class="row">
-												<div
-													class="col-6"
-													v-if="
-														app.applicants &&
-														form_process_status
-													"
-												>
-													<button
-														class="btn-shadow btn-sm btn-block btn btn-info"
-														@click="
-															$bvModal.show(
-																'transaction_history'
-															);
-															passData(
-																app.applicants
-															);
-														"
-													>
+												<div class="col-6" v-if="
+													app.applicants &&
+													form_process_status
+												">
+													<button class="btn-shadow btn-sm btn-block btn btn-info" @click="
+														$bvModal.show(
+															'transaction_history'
+														);
+													passData(
+														app.applicants
+													);
+													">
 														Pay. History
 													</button>
 												</div>
-												<div
-													class="col-6"
-													v-if="
-														app.applicants &&
+												<div class="col-6" v-if="
+													app.applicants &&
+													app.applicants
+														.form_submit_status ==
+													'completed'
+												">
+													<a v-if="
 														app.applicants
-															.form_submit_status ==
-															'completed'
-													"
-												>
-													<a
-														v-if="
-															app.applicants
-																.transfer_placement
-																.status ==
-															'approved'
-														"
-														class="btn-shadow btn-sm btn-block btn btn-dark"
-														:href="
-															'/admission/transfer_placement/school_transfer/print-private-form?id=' +
+															.transfer_placement
+															.status ==
+														'approved'
+													" class="btn-shadow btn-sm btn-block btn btn-dark" :href="'/admission/transfer_placement/school_transfer/print-private-form?id=' +
 															app.applicants.id
-														"
-														target="tabs"
-													>
+															" target="tabs">
 														Print Form
 													</a>
-													<inertia-link
-														v-if="
-															form_process_status &&
-															app.applicants
-																.form_submit_status ==
-																'completed' &&
-															app.applicants
-																.transfer_placement &&
-															app.applicants
-																.transfer_placement
-																.status ==
-																'pending'
-														"
-														class="btn-shadow btn-wide btn-pisll btn-block btn btn-info mt-2"
-														:href="
-															'/admission/transfer_placement/school_transfer/form-private/' +
+													<inertia-link v-if="
+														form_process_status &&
+														app.applicants
+															.form_submit_status ==
+														'completed' &&
+														app.applicants
+															.transfer_placement &&
+														app.applicants
+															.transfer_placement
+															.status ==
+														'pending'
+													" class="btn-shadow btn-wide btn-pisll btn-block btn btn-info mt-2" :href="'/admission/transfer_placement/school_transfer/form-private/' +
 															app.applicants.id
-														"
-													>
+															">
 														Edit Form
 													</inertia-link>
 												</div>
@@ -518,100 +393,73 @@
 										</div>
 									</div>
 									<div class="mt-2" v-else>
-										<div
-											class="card"
-											:class="{
-												'bg-success':
-													app.status == 'approved',
-												'bg-dark':
-													app.status != 'approved',
-											}"
-										>
+										<div class="card" :class="{
+											'bg-success':
+												app.status == 'approved',
+											'bg-dark':
+												app.status != 'approved',
+										}">
 											<!-- <p class="mb-0 pr-1 text-right">
                       <span @click="removeSlot(app)" style="float:right !important" v-if="app.status!='approved'"  aria-label="Close" class="close text-white">×</span>
 
                     </p> -->
 
-											<div
-												class="card-body py-5 text-center"
-											>
-												<button
-													v-if="
-														app.status ==
-															'approved' &&
-														admission_status
-													"
-													@click="
+											<div class="card-body py-5 text-center">
+												<button v-if="
+													app.status ==
+													'approved' &&
+													admission_status
+												" @click="
 														$bvModal.show(
 															'create-card'
 														);
-														cur_id = app.id;
-													"
-													class="btn-lg btn-block text-center text-white"
-												>
+													cur_id = app.id;
+													" class="btn-lg btn-block text-center text-white">
 													Click to Apply
 												</button>
 												<h5 v-if="!admission_status">
 													Admission not open
 												</h5>
 
-												<h5
-													v-if="
-														app.status != 'approved'
-													"
-													class="text-center text-white"
-												>
+												<h5 v-if="
+													app.status != 'approved'
+												" class="text-center text-white">
 													Please complete payment to
 													continue
 												</h5>
 											</div>
 											<div class="bg-white p-3">
 												<div class="row">
-													<div
-														class="col-6"
-														v-if="
-															form_process_status
-														"
-													>
-														<button
-															class="btn-shadow btn-sm btn-block btn btn-info"
-															@click="
-																$bvModal.show(
-																	'transaction_history'
-																);
-																filter_id =
-																	app.id;
-																applicant_props =
-																	null;
-															"
-														>
+													<div class="col-6" v-if="
+														form_process_status
+													">
+														<button class="btn-shadow btn-sm btn-block btn btn-info" @click="
+															$bvModal.show(
+																'transaction_history'
+															);
+														filter_id =
+															app.id;
+														applicant_props =
+															null;
+														">
 															Pay. History
 														</button>
 													</div>
-													<div
-														class="col-6"
-														v-if="
-															app.applicants &&
+													<div class="col-6" v-if="
+														app.applicants &&
+														app.applicants
+															.form_submit_status ==
+														'completed'
+													">
+														<a v-if="
 															app.applicants
-																.form_submit_status ==
-																'completed'
-														"
-													>
-														<a
-															v-if="
-																app.applicants
-																	.transfer_placement
-																	.status ==
-																'approved'
-															"
-															class="btn-shadow btn-sm btn-block btn btn-dark"
-															:href="
-																'/admission/transfer_placement/school_transfer/print-private-form?id=' +
+																.transfer_placement
+																.status ==
+															'approved'
+														" class="btn-shadow btn-sm btn-block btn btn-dark" :href="'/admission/transfer_placement/school_transfer/print-private-form?id=' +
 																app.applicants
 																	.id
-															"
-															target="tabs"
-														>
+																" target="tabs">
 															Print Form
 														</a>
 														<!-- <inertia-link
@@ -630,9 +478,7 @@
 								</div>
 							</div>
 							<div class="row mt-4" v-else>
-								<div
-									class="col-12 alert alert-info text-center"
-								>
+								<div class="col-12 alert alert-info text-center">
 									<h5>You have no Application created yet</h5>
 								</div>
 							</div>
@@ -645,28 +491,14 @@
 			</div>
 		</transition>
 		<!-- create Application modal -->
-		<b-modal
-			id="create-card"
-			size="lg"
-			hide-footer
-			title="Create Application for School Transfer(Private)."
-		>
-			<createAcct
-				:paymentSlotId="cur_id"
-				:my_modal="this.$bvModal"
-				:admission="admissions"
-				@applicant-created="fetchParentApplicants(admissions.id)"
-			/>
+		<b-modal id="create-card" size="lg" hide-footer title="Create Application for School Transfer(Private).">
+			<createAcct :paymentSlotId="cur_id" :my_modal="this.$bvModal" :admission="admissions"
+				@applicant-created="fetchParentApplicants(admissions.id)" />
 		</b-modal>
 		<!-- END create Application modal -->
 		<!-- create Application modal -->
 
-		<b-modal
-			id="apply"
-			size="md"
-			hide-footer
-			title="Apply for School Transfer for Private"
-		>
+		<b-modal id="apply" size="md" hide-footer title="Apply for School Transfer for Private">
 			<form @submit.prevent="makePayment">
 				<div class="card">
 					<div class="card-body">
@@ -677,14 +509,12 @@
 								</h5>
 								<p>
 									You are required to pay a sum
-									<strong
-										>₦{{
-											transfer_admission.admission_payments &&
-											transfer_admission
-												.admission_payments[0]
-												.payment_schedule.amount
-										}}</strong
-									>
+									<strong>₦{{
+										transfer_admission.admission_payments &&
+										transfer_admission
+											.admission_payments[0]
+											.payment_schedule.amount
+									}}</strong>
 									per applicant.
 								</p>
 								<p>
@@ -700,11 +530,7 @@
 							Proceed to Payment
 						</button>
 						<div class="d-block text-right card-footer col-md-12">
-							<button
-								type="button"
-								class="mr-2 btn btn-link btn-sm"
-								@click="closeMe2"
-							>
+							<button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe2">
 								Cancel
 							</button>
 						</div>
@@ -713,19 +539,11 @@
 			</form>
 		</b-modal>
 		<!-- END create Application modal -->
-		<b-modal
-			id="transaction_history"
-			size="lg"
-			hide-footer
-			title="Your transaction histories School Transfer(Private) ."
-		>
-			<TransactionHistory
-				:admission_id="this.admissions.id"
-				:filter_id="filter_id"
-				:applicant_props="applicant_props"
-				:my_modal="$bvModal"
-				@historyUpdated="getActiveSchoolTransferAdmission"
-			/>
+		<b-modal id="transaction_history" size="lg" hide-footer
+			title="Your transaction histories School Transfer(Private) .">
+			<TransactionHistory :admission_id="this.admissions.id" :filter_id="filter_id"
+				:applicant_props="applicant_props" :my_modal="$bvModal"
+				@historyUpdated="getActiveSchoolTransferAdmission" />
 		</b-modal>
 	</div>
 </template>
@@ -856,10 +674,10 @@ export default {
 			return (
 				app.user &&
 				"Applied by agent (" +
-					app.user.fname +
-					" " +
-					app.user.lname +
-					")"
+				app.user.fname +
+				" " +
+				app.user.lname +
+				")"
 			);
 		},
 
@@ -973,7 +791,7 @@ export default {
 							toastr["success"]("Payment  Successful", "Success");
 							$this.fetchParentApplicants($this.admissions.id);
 						})
-						.catch((err) => {})
+						.catch((err) => { })
 						.finally(() => {
 							$this.loading = false;
 						});
@@ -987,7 +805,7 @@ export default {
 
 		makePayment2(d) {
 			d.amount = d.admission.amount;
-			this.$inertia
+			axios
 				.post(
 					"/admission/transfer_placement/transactions/make_payment_transfer_private",
 					d
@@ -1045,7 +863,7 @@ export default {
 					toastr["success"]("Payment  Successful", "Success");
 					this.fetchParentApplicants(this.admissions.id);
 				})
-				.catch((err) => {})
+				.catch((err) => { })
 				.finally(() => {
 					this.loading = false;
 				});
