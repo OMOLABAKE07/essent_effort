@@ -98,21 +98,21 @@ class AdminController extends Controller
 				. "&customer_first_name={$data['customer_email']}"
 				. "&public-key={$data['public_key']}";
 			$data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
-								return ['data' => $data];
+			return ['data' => $data];
 
 
-            // return Inertia::render('Admission/Applicants/Pay', ['data' => $data]);
-            return Inertia::render('Admission/Applicants/Pay', ['data' => $data]);
+			// return Inertia::render('Admission/Applicants/Pay', ['data' => $data]);
+			return Inertia::render('Admission/Applicants/Pay', ['data' => $data]);
 			// return view('test',['data'=> $data]);
 		} catch (\Exception $e) {
 			return $e->getMessage();
 		}
 	}
 
-    public function redirect(Request $request)
-    {
-        return Inertia::render('LearnersEnrollment/Pay', ['data' => $request->data['data']]);
-    }
+	public function redirect(Request $request)
+	{
+		return Inertia::render('LearnersEnrollment/Pay', ['data' => $request->data['data']]);
+	}
 
 	public function make_payment_transfer_private(Request $request)
 	{
@@ -167,7 +167,7 @@ class AdminController extends Controller
 				. "&customer_first_name={$data['customer_email']}"
 				. "&public-key={$data['public_key']}";
 			$data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
-								return ['data' => $data];
+			return ['data' => $data];
 
 			return Inertia::render('Admission/Applicants/Pay', ['data' => $data]);
 			// return view('test',['data'=> $data]);
