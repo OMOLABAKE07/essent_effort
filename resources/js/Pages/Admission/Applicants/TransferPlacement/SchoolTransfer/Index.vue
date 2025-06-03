@@ -230,7 +230,7 @@
                     ">
                       <button @click="makePayment2(app.applicants)" class="btn-shadow btn-wide btn-pill btn btn-info"
                         :href="'/admission/form?id=' + app.applicants.id">
-                        Make Payment
+                        Make Payment 1
                       </button>
                     </div>
                     <div class="text-center d-block card-footer">
@@ -634,7 +634,7 @@ export default {
 
     makePayment2(d) {
       d.amount = d.admission.amount;
-      this.$inertia
+      axios
         .post(
           "/admission/transfer_placement/transactions/make_payment_transfer",
           d

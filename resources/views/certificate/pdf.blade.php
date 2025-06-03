@@ -51,7 +51,7 @@
 	.all-P p {
 		line-height: 1.5 !important;
 		margin-bottom: 10px !important;
-		margin-top: 10px !important;
+		margin-top: 15px !important;
 		font-size: 18px;
 	}
 
@@ -210,10 +210,10 @@
 					@endif
 				</div>
 
-				<div class="all-p" style="margin-top: 20px">
+				<div class="all-p" style="margin-top: 10px">
 					<p>Many thanks.</p>
 				</div>
-				<div class="all-p" style="margin-top: 10px; margin-bottom: 55px">
+				<div class="all-p" style="margin-top: 5px;">
 					@if($schoolcategory == 'primary')
 					<p style="margin-bottom: 2px !important; font-size: 16px">Akindele, O. S. <br> DE, Primary
 					</p>
