@@ -669,7 +669,7 @@ class EdutamsDataUpdateRequestController extends Controller
 				->where('status', 'processing')
 				->whereNull('data_update_field');
 
-			if (is_null($data_update)) {
+			if (is_null($data_update->first())) {
 				$data = DataUpdaterequest::create(
 					[
 						'initial_data' => $data,
