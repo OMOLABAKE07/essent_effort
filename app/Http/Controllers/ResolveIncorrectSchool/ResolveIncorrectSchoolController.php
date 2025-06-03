@@ -23,14 +23,16 @@ class ResolveIncorrectSchoolController extends Controller
 	public function fetchAllStudent(Request $request)
 	{
 		$school_id = Auth::user()->teacher->school->id;
-		$activeSesTerm = getActiveSessionTerm()->id;
+		// $activeSesTerm = getActiveSessionTerm()->id;
+
+		$session_term_id = $request->session_term_id;
 
 		$students = DB::table('registrations as r')
 			->join('students as s', 's.user_id', '=', 'r.user_id')
 			->join('users as u', 'u.id', '=', 'r.user_id')
 			->join('schools as rs', 'rs.id', '=', 'r.school_id')
 			->join('schools as ss', 'ss.id', '=', 's.school_id')
-			->where('r.session_term_id', $activeSesTerm)
+			->where('r.session_term_id', $session_term_id)
 			->where('ss.id', $school_id)
 			->whereColumn('r.school_id', '!=', 's.school_id')
 			->select(
@@ -81,7 +83,9 @@ class ResolveIncorrectSchoolController extends Controller
 				'errors' => $validator->errors(),
 			], 422);
 		}
-		$sessTermId = getActiveSessionTerm()->id;
+		// $sessTermId = getActiveSessionTerm()->id;
+		$session_term_id = $request->data[0]['session_term_id'];
+
 
 		try {
 			DB::beginTransaction();
@@ -96,7 +100,7 @@ class ResolveIncorrectSchoolController extends Controller
 				$classSchoolId = $filters['class_school_id'];
 
 				$updated = Registration::
-				where(['user_id'=> $studentId, 'session_term_id' => $sessTermId])
+				where(['user_id'=> $studentId, 'session_term_id' => $session_term_id])
 					->update([
 						'school_id' => $schoolId,
 						'class_school_id' => $classSchoolId,

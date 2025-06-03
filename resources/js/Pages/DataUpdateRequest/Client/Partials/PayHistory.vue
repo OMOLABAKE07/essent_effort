@@ -68,12 +68,8 @@
           </div>
          </div> -->
     <div class="scroll-area-lg">
-      <VueElementLoading
-        :active="loading"
-        spinner="line-scale"
-        color="var(--primary)"
-        text="Running transaction requery..."
-      />
+      <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)"
+        text="Running transaction requery..." />
       <table class="table table-sm table-striped table-bordered table-hover">
         <thead>
           <tr>
@@ -87,61 +83,38 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(his, index) in history.data" :key="his.id">
+          <tr v-for="(his, index) in history.data" :key="index">
             <td>{{ index + 1 }}</td>
             <td>{{ his.transaction_reference_id }}</td>
             <td>{{ getPayCode(his.raw_response) }}</td>
             <td>{{ Number(his.expected_amount).toLocaleString() }}</td>
             <td>{{ his.transaction_date }}</td>
             <td>
-              <div
-                class="mb-2 mr-2 badge badge-pill"
-                :class="{
-                  'badge-success': his.status == 'approved',
-                  'badge-danger': his.status == 'declined',
-                  'badge-secondary': his.status == 'pending',
-                }"
-              >
+              <div class="mb-2 mr-2 badge badge-pill" :class="{
+                'badge-success': his.status == 'approved',
+                'badge-danger': his.status == 'declined',
+                'badge-secondary': his.status == 'pending',
+              }">
                 {{ his.status }}
               </div>
             </td>
             <td>
-              <div
-                class="btn-actions-pane-right text-capitalize actions-icon-btn"
-              >
-                <b-dropdown
-                  toggle-class="btn-icon btn-icon-only"
-                  variant="link"
-                  right
-                >
+              <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
+                <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                   <span slot="button-content">
                     <font-awesome-icon icon="th" />
                   </span>
                   <div>
                     <!-- v-if="his.status != 'approved'
                       " -->
-                    <button
-                      type="button"
-                      tabindex="0"
-                      class="dropdown-item"
-                      @click="checkStatus(his.transaction_reference_id)"
-                    >
-                      <i
-                        class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                      ></i>
+                    <button type="button" tabindex="0" class="dropdown-item"
+                      @click="checkStatus(his.transaction_reference_id)">
+                      <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                       <span>Check Status</span>
                     </button>
-                    <a
-                      type="a"
-                      target="_blank"
-                      v-if="his.status == 'approved'"
-                      tabindex="0"
-                      class="dropdown-item"
-                      :href="'print_receipt/' + his.transaction_reference_id"
-                    >
-                      <i
-                        class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                      ></i>
+                    <a type="a" target="_blank" v-if="his.status == 'approved'" tabindex="0" class="dropdown-item"
+                      :href="'print_receipt/' + his.transaction_reference_id">
+                      <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                       <span>Print Receipt</span>
                     </a>
                     <!-- <a
@@ -162,15 +135,12 @@
         </tbody>
       </table>
       <div class="">
-        <pagination
-          :links="history.links"
-          v-on:fetchDataFrom="getNextPage($event)"
-        ></pagination>
+        <pagination :links="history.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
       </div>
     </div>
   </div>
 </template>
-   <script>
+<script>
 import VueElementLoading from "vue-element-loading";
 import toastr from "toastr";
 import Pagination from "@/Layout/Components/Pagination";
@@ -234,7 +204,7 @@ export default {
           // this.getPayHistory();
           // this.check_payment_status();
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.$emit("fetch");
           this.getPayHistory();
@@ -261,7 +231,7 @@ export default {
           this.history = res.data.data;
           // console.log(this.records)
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
@@ -273,17 +243,17 @@ export default {
 };
 </script>
 
-  <style>
+<style>
 .tyle {
   height: 18px !important;
   width: 18px !important;
 }
+
 .b {
   font-size: 18px !important;
 }
+
 .h6 {
   line-height: 23px !important;
 }
 </style>
-
-

@@ -5,6 +5,22 @@
 			<div class="card-header py-3"></div>
 			<div class="card-body">
 				<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+				<div class="col-md-4 mb-2">
+					<div class="input-group">
+						<div class="input-group-prepend">
+							<span class="input-group-text">Session Term</span>
+						</div>
+						<select class="form-control custom-select" v-model="session_term_id" @change="
+							check();
+							getPaginatedStudents();
+						">
+							<option value="">--select--</option>
+							<option v-for="item in session_term" :key="item.id" :value="item.id">
+								{{ item.session_name }} {{ item.term_name }}
+							</option>
+						</select>
+					</div>
+				</div>
 				<div class="row">
 					<div class="col-md-12">
 						<div class="d-block text-right mb-2">
@@ -90,10 +106,12 @@
 															@click="getSchool(index)">
 															fetch
 														</button>
-														<v-select label="school_name" :reduce="school => school.id"
-															v-model="rowFilters[index].school_id"
-															:options="rowSchools[index] || []"
-															@input="schoolId => getClasses(schoolId, index)"></v-select>
+														<div>
+															<v-select label="school_name" :reduce="school => school.id"
+																v-model="rowFilters[index].school_id"
+																:options="rowSchools[index] || []"
+																@input="schoolId => getClasses(schoolId, index)"></v-select>
+														</div>
 													</div>
 												</div>
 
@@ -178,18 +196,50 @@ export default {
 		rowClasses: [],
 		lgas: [],
 		school_type: [],
+		check_term: {},
+		session_term: {},
+		session_term_id:""
+		
 	}),
 
 	methods: {
 		getNextPage(url) {
 			this.getPaginatedStudents(null, url);
 		},
+		check() {
+			var term = this.session_term.filter(
+				(term) => term.id === this.session_term_id
+			);
+
+			this.check_term = term;
+
+			if (
+				term.length &&
+				term[0].term_id == 3 &&
+				(this.$page.props.auth.school.school_category == "aprivate" ||
+					this.$page.props.auth.school.school_category == "uprivate")
+			) {
+				this.showStatus = true;
+			}
+		},
+
+		getSessionTerm() {
+			let url = this.route("api.get_session_term");
+			axios.get(url).then((res) => {
+				this.session_term = res.data.data;
+				res.data.data.forEach((element) => {
+					if (element.status == "active")
+						this.session_term_id = element.id;
+				});
+				this.check();
+			});
+		},
 
 		getPaginatedStudents(filters = null, url = false) {
 			this.loading = true;
 			let uri = url ? url : this.route('resolve_incorrect_school.fetch_student');
 			axios
-				.post(uri, { filters })
+				.post(uri, { filters, session_term_id:this.session_term_id })
 				.then((res) => {
 					this.student_data = res.data;
 					this.rowFilters = res.data.data.map(() => ({
@@ -273,6 +323,7 @@ export default {
 			const payload = this.student_data.data
 				.map((student, index) => ({
 					student_id: student.id,
+					session_term_id: this.session_term_id,
 					filters: {
 						...this.rowFilters[index],
 						school_id: this.rowFilters[index].school_id?.id || this.rowFilters[index].school_id,
@@ -299,8 +350,17 @@ export default {
 		}
 	},
 
+	watch: {
+		"session_term_id": {
+			handler: function (val) {
+				this.getPaginatedStudents();
+			},
+		},
+	},
+
 	mounted() {
-		this.getPaginatedStudents();
+		this.getSessionTerm()
+		// this.getPaginatedStudents();
 		this.getLGA();
 		this.getSchoolType();
 	},
