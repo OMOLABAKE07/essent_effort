@@ -642,42 +642,60 @@ class EdutamsDataUpdateRequestController extends Controller
 		if (empty($user)) {
 			return response()->json(['message' => 'User does not exist', 'status' => false], 500);
 		}
-		// $payment = verifySkoolPayment($record->transaction_reference_id, $record->user_id);
-		// $status = ($payment && $payment['status']) ?? false;
-		// if ($payment['status'] == 'approved') {
-		// if ($payment['amount'] < $record->expected_amount) {
-		// 	NewTransaction::where('transaction_reference_id', $request->request_id)->update([
-		// 		'status' => 'declined',
-		// 	]);
-		// 	return response()->json(['message' => '', 'status' => false], 500);
-		// }
+		$payment = verifySkoolPayment($record->transaction_reference_id, $record->user_id);
+		$status = ($payment && $payment['status']) ?? false;
+		if ($payment['status'] == 'approved') {
+			if ($payment['amount'] < $record->expected_amount) {
+				NewTransaction::where('transaction_reference_id', $request->request_id)->update([
+					'status' => 'declined',
+				]);
+				return response()->json(['message' => '', 'status' => false], 500);
+			}
 
-		// NewTransaction::where('transaction_reference_id', $request->request_id)->update([
-		// 	'status' => 'approved',
-		// 	'raw_response' => $payment
-		// ]);
-		$attached_data_update_field = NewTransaction::where('transaction_reference_id', $request->request_id)->first()->data_update_field;
-		$data = DataUpdaterequest::create(
-			[
-				'initial_data' => $data,
-				'school_id' => $school_id,
-				'userid' => $user->userid,
-				'status' => 'processing',
-				'declination_message' => '',
-				'class_name' => $user->class_name,
-				'class_programme_id' => $user->user_class_programme_id,
-				'session_id' => $activeSesId,
-				'data_update_field' => $attached_data_update_field,
-			]
-		);
-		$data->fresh();
-		// } else {
-		// 	NewTransaction::where('transaction_reference_id', $request->request_id)->update([
-		// 		'status' => 'declined',
-		// 		'raw_response' => $payment
-		// 	]);
-		// 	return response()->json(['message' => 'Payment failed', 'status' => false], 500);
-		// }
+			NewTransaction::where('transaction_reference_id', $request->request_id)->update([
+				'status' => 'approved',
+				'raw_response' => $payment
+			]);
+
+			$attached_data_update_field = NewTransaction::join('users as u', 'u.id', '=', 'new_transactions.paid_for')
+				->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+				->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+				->where('pn.code', "change_of_data_fee")
+				->where('u.id', $record->paid_for)
+				->where('new_transactions.status', "approved")
+				->where('transaction_reference_id', $request->request_id)->first();
+
+			$data_update = DataUpdaterequest::where('userid', $attached_data_update_field->userid)
+				->where('status', 'processing')
+				->whereNull('data_update_field');
+
+			if (is_null($data_update)) {
+				$data = DataUpdaterequest::create(
+					[
+						'initial_data' => $data,
+						'school_id' => $school_id,
+						'userid' => $user->userid,
+						'status' => 'processing',
+						'declination_message' => '',
+						'class_name' => $user->class_name,
+						'class_programme_id' => $user->user_class_programme_id,
+						'session_id' => $activeSesId,
+						'data_update_field' => $attached_data_update_field,
+					]
+				);
+				$data->fresh();
+			} else {
+				$data_update->update([
+					'data_update_field' => $attached_data_update_field->data_update_field
+				]);
+			}
+		} else {
+			NewTransaction::where('transaction_reference_id', $request->request_id)->update([
+				'status' => 'declined',
+				'raw_response' => $payment
+			]);
+			return response()->json(['message' => 'Payment failed', 'status' => false], 500);
+		}
 
 
 		return $record;

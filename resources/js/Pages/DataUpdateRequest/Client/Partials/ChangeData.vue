@@ -36,7 +36,7 @@
 													" " +
 													details.fname +
 													" " +
-													details.lname
+													details.mname
 												}}
 											</th>
 										</tr>
