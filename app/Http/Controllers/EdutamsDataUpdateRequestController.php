@@ -663,8 +663,9 @@ class EdutamsDataUpdateRequestController extends Controller
 				->where('pn.code', "change_of_data_fee")
 				->where('u.id', $record->paid_for)
 				->where('new_transactions.status', "approved")
+				->where('transaction_reference_id', $request->request_id)
 				->select('new_transactions.data_update_field', 'u.userid')
-				->where('transaction_reference_id', $request->request_id)->first();
+				->first();
 
 			$data_update = DB::table('data_update_requests')->where('userid', $attached_data_update_field->userid)
 				->where('status', 'processing')
