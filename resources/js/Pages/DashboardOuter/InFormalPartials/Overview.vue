@@ -31,7 +31,7 @@
 										<b>{{
 											technical_analytic
 												?.technical_schools
-												?.total_technical || 0
+												?.total_technical || 65
 										}}</b>
 									</div>
 									<!-- public -->
@@ -54,7 +54,7 @@
 												width: 220px;
 											">
 											<div class="progress-bar primary" :style="{
-												width: `${technical_analytic?.technical_schools?.public_percentage}%`,
+												width: `${technical_analytic?.technical_schools?.public_percentage ?? 8}%`,
 												backgroundColor: '#007bff',
 												color: 'white',
 												height: '10px',
@@ -66,7 +66,7 @@
 												{{
 													technical_analytic
 														?.technical_schools
-														?.public_percentage
+														?.public_percentage ?? 8
 												}}%
 											</div>
 										</div>
@@ -82,7 +82,7 @@
 												margin-right: 10px;
 												font-size: 1.1rem;
 												color: #495057;
-											">APrivate:</span>
+											">Approved Private:</span>
 										<div class="progress-container" style="
 												background-color: #eee;
 												border-radius: 5px;
@@ -91,7 +91,7 @@
 												width: 220px;
 											">
 											<div class="progress-bar success" :style="{
-												width: `${technical_analytic?.technical_schools?.aprivate_percentage}%`,
+												width: `${technical_analytic?.technical_schools?.aprivate_percentage ?? 57}%`,
 												backgroundColor: '#28a745',
 												color: 'white',
 												height: '10px',
@@ -128,7 +128,7 @@
 												width: 220px;
 											">
 											<div class="progress-bar success" :style="{
-												width: `${technical_analytic?.technical_schools?.uprivate_percentage}%`,
+												width: `${technical_analytic?.technical_schools?.uprivate_percentage ?? 0}%`,
 												backgroundColor: '#28a745',
 												color: 'white',
 												height: '10px',
@@ -140,7 +140,7 @@
 												{{
 													technical_analytic
 														?.technical_schools
-														?.uprivate_percentage
+														?.uprivate_percentage ?? 0
 												}}%
 											</div>
 										</div>
@@ -169,7 +169,7 @@
 											font-size: 1.5rem;
 											font-weight: bold;
 										">
-										<b>18</b>
+										<b>02</b>
 									</div>
 									<!-- public -->
 									<div style="
@@ -191,7 +191,7 @@
 												width: 220px;
 											">
 											<div class="progress-bar primary" :style="{
-												width: `${technical_analytic?.technical_schools?.public_percentage}%`,
+												width: `${technical_analytic?.technical_schools?.public_percentage ?? 0}%`,
 												backgroundColor: '#007bff',
 												color: 'white',
 												height: '10px',
@@ -203,7 +203,7 @@
 												{{
 													technical_analytic
 														?.technical_schools
-														?.public_percentage
+														?.public_percentage ?? 0
 												}}%
 											</div>
 										</div>
@@ -228,7 +228,7 @@
 												width: 220px;
 											">
 											<div class="progress-bar success" :style="{
-												width: `${technical_analytic?.technical_schools?.aprivate_percentage}%`,
+												width: `${technical_analytic?.technical_schools?.aprivate_percentage ?? 0}%`,
 												backgroundColor: '#28a745',
 												color: 'white',
 												height: '10px',
@@ -265,7 +265,7 @@
 												width: 220px;
 											">
 											<div class="progress-bar success" :style="{
-												width: `${technical_analytic?.technical_schools?.uprivate_percentage}%`,
+												width: `${technical_analytic?.technical_schools?.uprivate_percentage ?? 0}%`,
 												backgroundColor: '#28a745',
 												color: 'white',
 												height: '10px',
@@ -277,7 +277,7 @@
 												{{
 													technical_analytic
 														?.technical_schools
-														?.uprivate_percentage
+														?.uprivate_percentage ?? 0
 												}}%
 											</div>
 										</div>
@@ -306,7 +306,7 @@
 											font-size: 1.5rem;
 											font-weight: bold;
 										">
-										<b>18</b>
+										<b>410</b>
 									</div>
 									<!-- public -->
 									<div style="
@@ -328,7 +328,7 @@
 												width: 220px;
 											">
 											<div class="progress-bar primary" :style="{
-												width: `${technical_analytic?.technical_schools?.public_percentage}%`,
+												width: `${technical_analytic?.technical_schools?.public_percentage ?? 410}%`,
 												backgroundColor: '#007bff',
 												color: 'white',
 												height: '10px',
@@ -340,7 +340,7 @@
 												{{
 													technical_analytic
 														?.technical_schools
-														?.public_percentage
+														?.public_percentage ?? 410
 												}}%
 											</div>
 										</div>
@@ -365,7 +365,7 @@
 												width: 220px;
 											">
 											<div class="progress-bar success" :style="{
-												width: `${technical_analytic?.technical_schools?.aprivate_percentage}%`,
+												width: `${technical_analytic?.technical_schools?.aprivate_percentage ?? 0}%`,
 												backgroundColor: '#28a745',
 												color: 'white',
 												height: '10px',
@@ -377,7 +377,7 @@
 												{{
 													technical_analytic
 														?.technical_schools
-														?.aprivate_percentage
+														?.aprivate_percentage ?? 0
 												}}%
 											</div>
 										</div>
@@ -402,7 +402,7 @@
 												width: 220px;
 											">
 											<div class="progress-bar success" :style="{
-												width: `${technical_analytic?.technical_schools?.uprivate_percentage}%`,
+												width: `${technical_analytic?.technical_schools?.uprivate_percentage ?? 0}%`,
 												backgroundColor: '#28a745',
 												color: 'white',
 												height: '10px',
@@ -414,7 +414,7 @@
 												{{
 													technical_analytic
 														?.technical_schools
-														?.uprivate_percentage
+														?.uprivate_percentage ?? 0
 												}}%
 											</div>
 										</div>
@@ -470,7 +470,7 @@
 										">
 										{{
 											technical_analytic
-												?.technical_learners?.enrolled
+												?.technical_learners?.enrolled ?? 3273
 										}}
 									</p>
 								</div>
@@ -491,7 +491,7 @@
 										<div :style="{
 											backgroundColor: '#a87838',
 											height: '100%',
-											width: `${technical_analytic?.technical_learners?.percentage}%`,
+											width: `${technical_analytic?.technical_learners?.percentage ?? 725}%`,
 										}"></div>
 									</div>
 									<div style="
@@ -524,7 +524,7 @@
 											">{{
 												technical_analytic
 													?.technical_learners
-													?.percentage
+													?.percentage ?? 725
 											}}%</b>
 									</div>
 								</div>
@@ -577,7 +577,7 @@
 											font-weight: bold;
 											margin: 0;
 										">
-										5550
+										255
 									</p>
 								</div>
 								<div>
@@ -611,7 +611,7 @@
 												font-size: 0.8rem;
 												margin: 0;
 											">
-											3330 graduated out of 5550 enrolled
+											255 graduated out of 255 enrolled
 										</p>
 										<b style="
 												color: #28a745;
@@ -780,11 +780,11 @@
 											textAlign: 'left',
 											paddingLeft: '5px',
 										}" :aria-valuenow="report_analytics
-													?.certificateData
-													?.male_count
-												" :aria-valuemin="0" :aria-valuemax="report_analytics
-													?.certificateData
-													?.total_generated
+											?.certificateData
+											?.male_count
+											" :aria-valuemin="0" :aria-valuemax="report_analytics
+												?.certificateData
+												?.total_generated
 												">
 											Male:
 											{{
@@ -799,11 +799,11 @@
 											textAlign: 'left',
 											paddingLeft: '5px',
 										}" :aria-valuenow="report_analytics
-													?.certificateData
-													?.female_count
-												" :aria-valuemin="0" :aria-valuemax="report_analytics
-													?.certificateData
-													?.total_generated
+											?.certificateData
+											?.female_count
+											" :aria-valuemin="0" :aria-valuemax="report_analytics
+												?.certificateData
+												?.total_generated
 												">
 											Female:
 											{{
