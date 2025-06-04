@@ -657,15 +657,17 @@ class EdutamsDataUpdateRequestController extends Controller
 				'raw_response' => $payment
 			]);
 
-			$attached_data_update_field = NewTransaction::join('users as u', 'u.id', '=', 'new_transactions.paid_for')
+			$attached_data_update_field = DB::table('new_transactions')->join('users as u', 'u.id', '=', 'new_transactions.paid_for')
 				->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
 				->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
 				->where('pn.code', "change_of_data_fee")
 				->where('u.id', $record->paid_for)
 				->where('new_transactions.status', "approved")
-				->where('transaction_reference_id', $request->request_id)->first();
+				->where('transaction_reference_id', $request->request_id)
+				->select('new_transactions.data_update_field', 'u.userid')
+				->first();
 
-			$data_update = DataUpdaterequest::where('userid', $attached_data_update_field->userid)
+			$data_update = DB::table('data_update_requests')->where('userid', $attached_data_update_field->userid)
 				->where('status', 'processing')
 				->whereNull('data_update_field');
 
@@ -680,10 +682,10 @@ class EdutamsDataUpdateRequestController extends Controller
 						'class_name' => $user->class_name,
 						'class_programme_id' => $user->user_class_programme_id,
 						'session_id' => $activeSesId,
-						'data_update_field' => $attached_data_update_field,
+						'data_update_field' => $attached_data_update_field->data_update_field,
 					]
 				);
-				$data->fresh();
+				// $data->fresh();
 			} else {
 				$data_update->update([
 					'data_update_field' => $attached_data_update_field->data_update_field

@@ -171,19 +171,19 @@
 				<table style="margin:15px 0 30px; font-size: 16px">
 					<tr>
 						<td><b>Name of School:</b></td>
-						<td>{{$data['students'][0]->school_name}}</td>
+						<td>{{$data['school']->school_name}}</td>
 					</tr>
 					<tr>
 						<td><b>LGA:</b></td>
-						<td>{{$data['students'][0]->school_lga}}</td>
+						<td>{{$data['school']->lganame}}</td>
 					</tr>
 					<tr>
 						<td><b>School Address:</b></td>
-						<td>{{$data['students'][0]->school_address}}</td>
+						<td>{{$data['school']->address}}</td>
 					</tr>
 					<tr>
 						<td><b>School Code:</b></td>
-						<td>{{$data['students'][0]->school_code}}</td>
+						<td>{{$data['school']->school_code}}</td>
 					</tr>
 				</table>
 				<p style="font-size: 16px;font-weight:400;">Has been cleared to present candidates for {{$data['students'][0]->session_term->session->session_name}} NECO-SSCE internal Examination.</p>
