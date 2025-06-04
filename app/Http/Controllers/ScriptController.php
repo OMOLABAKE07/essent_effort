@@ -37,7 +37,7 @@ class ScriptController extends Controller
 	public function exportSchool(Request $request)
 	{
 		try {
-			$limit = 1000;
+			$limit = 500;
 
 			$schools = DB::select("
             SELECT 
@@ -72,6 +72,17 @@ class ScriptController extends Controller
 		} catch (\Throwable $th) {
 			return response()->json(['error' => $th->getMessage()], 500);
 		}
+	}
+	public function exportSubject(Request $request)
+	{
+		$all_subject = DB::table('subjects')->get();
+
+
+		return response()->json([
+			'data' => $all_subject,
+			'status' => true,
+			'message' => 'ogsera subject api'
+		], 200);
 	}
 
 	public function get_all_classes_with_description($school_id)
