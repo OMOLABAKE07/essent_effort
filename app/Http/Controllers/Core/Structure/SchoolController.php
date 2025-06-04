@@ -2385,9 +2385,9 @@ class SchoolController extends Controller
         }
         $schoolcategory = "";
         if ($school->school_type_id == 1) {
-            $schoolcategory = "Primary Education Department";
+            $schoolcategory = "primary";
         } else {
-            $schoolcategory = "Secondary Education Department";
+            $schoolcategory = "secondary";
         }
 
         $total_std = Registration::where(['session_term_id' => $activeTerm->id, 'school_id' => $school->id])->count('user_id');

@@ -17,6 +17,7 @@ use App\Http\Controllers\EdutamsDataUpdateController;
 use App\Http\Controllers\LinManager\LinManagerController;
 use App\Http\Controllers\PrivateTransferController;
 use App\Http\Controllers\QuickTransferController;
+use App\Http\Controllers\ScriptController;
 use App\Http\Controllers\ScriptDistribution\BeceDossierController;
 use App\Models\Bece;
 use App\Models\School;
@@ -38,7 +39,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware('auth:api')->get('/user', function (Request $request) {
-    return $request->user();
+	return $request->user();
 });
 
 
@@ -88,61 +89,59 @@ Route::post('/edutams/certificate', [EdutamsRegistrationController::class, 'cert
 
 // API FOR TAMS BASIC PLACEMENTS
 Route::prefix('edutams/placement')->name('edutams.placement.')->group(function () {
-    Route::get('/check_placement_admission/{code}', [EdutamsPlacementController::class, 'check_placement_admission'])->name('check_placement_admission');
+	Route::get('/check_placement_admission/{code}', [EdutamsPlacementController::class, 'check_placement_admission'])->name('check_placement_admission');
 
-    Route::get('/get-quota/{code}', [EdutamsPlacementController::class, 'get_quota'])->name('get_quota');
-    Route::post('/create/{code}', [EdutamsPlacementController::class, 'create_student_placement'])->name('create_student_placement');
-    Route::post('/remove/{code}', [EdutamsPlacementController::class, 'remove_student_placement']);
-    Route::post('/eligible_for_placement/{code}', [EdutamsPlacementController::class, 'eligible_for_placement']);
+	Route::get('/get-quota/{code}', [EdutamsPlacementController::class, 'get_quota'])->name('get_quota');
+	Route::post('/create/{code}', [EdutamsPlacementController::class, 'create_student_placement'])->name('create_student_placement');
+	Route::post('/remove/{code}', [EdutamsPlacementController::class, 'remove_student_placement']);
+	Route::post('/eligible_for_placement/{code}', [EdutamsPlacementController::class, 'eligible_for_placement']);
 });
 // API FOR TAMS DATA UPDATE
 Route::prefix('edutams/data_update')->name('edutams.data_update.')->group(function () {
 
-    Route::post('/student_information/{code}', [EdutamsDataUpdateController::class, 'student_information'])->name('student_information');
-    Route::post('/create/{code}', [EdutamsDataUpdateController::class, 'create_request'])->name('create_request');
-    Route::get('/check_status/{code}/{reference_id}', [EdutamsDataUpdateController::class, 'check_status'])->name('check_status');
-    // Route::post('/remove/{code}', [EdutamsDataUpdateController::class, 'remove_student_placement']);
-    // Route::post('/eligible_for_placement/{code}', [EdutamsDataUpdateController::class, 'eligible_for_placement']);
+	Route::post('/student_information/{code}', [EdutamsDataUpdateController::class, 'student_information'])->name('student_information');
+	Route::post('/create/{code}', [EdutamsDataUpdateController::class, 'create_request'])->name('create_request');
+	Route::get('/check_status/{code}/{reference_id}', [EdutamsDataUpdateController::class, 'check_status'])->name('check_status');
+	// Route::post('/remove/{code}', [EdutamsDataUpdateController::class, 'remove_student_placement']);
+	// Route::post('/eligible_for_placement/{code}', [EdutamsDataUpdateController::class, 'eligible_for_placement']);
 });
 //Award Api Routes FOR TAMS BASIC
 Route::prefix('edutams/awards')->name('awards.')->group(function () {
-    Route::prefix('best_teachers')->name('best_teachers.')->group(function () {
-        Route::get('/check_active_award/{id}', [EdutamsBestTeachersController::class, 'check_active_award'])->name('check_active_award');
-        Route::get('/get_all_states', [EdutamsBestTeachersController::class, 'get_all_states'])->name('get_all_states');
-        Route::get('/get_all_subjects', [EdutamsBestTeachersController::class, 'get_all_subjects'])->name('get_all_subjects');
-        Route::get('/get_all_classes', [EdutamsBestTeachersController::class, 'get_all_classes'])->name('get_all_classes');
-        Route::get('/get_schools/{lga_id}', [EdutamsBestTeachersController::class, 'get_schools'])->name('get_schools');
-        Route::get('/get_origin_state_lgas/{state_of_origin_id}', [EdutamsBestTeachersController::class, 'get_origin_state_lgas'])->name('get_origin_state_lgas');
-        Route::post('/submit_section_a', [EdutamsBestTeachersController::class, 'submit_section_a'])->name('submit_section_a');
-        Route::post('/sych_teacher', [EdutamsBestTeachersController::class, 'sych_teacher'])->name('sych_teacher');
-        Route::post('/check_teacher_sych_status/{staff_id}/{phone_no}', [EdutamsBestTeachersController::class, 'check_teacher_sych_status'])->name('check_teacher_sych_status');
-        Route::post('/get_user_data/{user_id}', [EdutamsBestTeachersController::class, 'get_user_data'])->name('get_user_data');
-        Route::post('/submit_section_b/{user_id}', [EdutamsBestTeachersController::class, 'submit_section_b'])->name('submit_section_b');
-    });
-    Route::prefix('best_admin')->name('best_admin.')->group(function () {
-    });
-    Route::prefix('best_school')->name('best_school.')->group(function () {
-    });
+	Route::prefix('best_teachers')->name('best_teachers.')->group(function () {
+		Route::get('/check_active_award/{id}', [EdutamsBestTeachersController::class, 'check_active_award'])->name('check_active_award');
+		Route::get('/get_all_states', [EdutamsBestTeachersController::class, 'get_all_states'])->name('get_all_states');
+		Route::get('/get_all_subjects', [EdutamsBestTeachersController::class, 'get_all_subjects'])->name('get_all_subjects');
+		Route::get('/get_all_classes', [EdutamsBestTeachersController::class, 'get_all_classes'])->name('get_all_classes');
+		Route::get('/get_schools/{lga_id}', [EdutamsBestTeachersController::class, 'get_schools'])->name('get_schools');
+		Route::get('/get_origin_state_lgas/{state_of_origin_id}', [EdutamsBestTeachersController::class, 'get_origin_state_lgas'])->name('get_origin_state_lgas');
+		Route::post('/submit_section_a', [EdutamsBestTeachersController::class, 'submit_section_a'])->name('submit_section_a');
+		Route::post('/sych_teacher', [EdutamsBestTeachersController::class, 'sych_teacher'])->name('sych_teacher');
+		Route::post('/check_teacher_sych_status/{staff_id}/{phone_no}', [EdutamsBestTeachersController::class, 'check_teacher_sych_status'])->name('check_teacher_sych_status');
+		Route::post('/get_user_data/{user_id}', [EdutamsBestTeachersController::class, 'get_user_data'])->name('get_user_data');
+		Route::post('/submit_section_b/{user_id}', [EdutamsBestTeachersController::class, 'submit_section_b'])->name('submit_section_b');
+	});
+	Route::prefix('best_admin')->name('best_admin.')->group(function () {});
+	Route::prefix('best_school')->name('best_school.')->group(function () {});
 });
 
 //API for Bece CBT upload
 Route::prefix('ogsera/bece')->name('ogsera.bece.')->group(function () {
-    Route::get('/subjects', [BeceCbtUploadController::class, 'subjects'])->name('subjects');
-    Route::get('/activeAdmission', [BeceCbtUploadController::class, 'activeAdmission'])->name('activeAdmission');
-    Route::post('/applicants/{school_code}', [BeceController::class, 'fetch_edutams_applicants'])->name('applicants');
-    Route::post('/applicant/verify', [BeceController::class, 'verify_applicant_lin'])->name('applicant.verify');
-    Route::post('/applicant/update_lin', [BeceController::class, 'update_applicant_lin'])->name('applicant.update_lin');
-    Route::post('/result/broadsheet', [BeceController::class, 'fetch_broadsheet_for_basic'])->name('result.broadsheet');
-    Route::post('/submitObjSCores/{public_key?}', [BeceCbtUploadController::class, 'submitBeceObjSCores'])->name('submitObjSCores');
+	Route::get('/subjects', [BeceCbtUploadController::class, 'subjects'])->name('subjects');
+	Route::get('/activeAdmission', [BeceCbtUploadController::class, 'activeAdmission'])->name('activeAdmission');
+	Route::post('/applicants/{school_code}', [BeceController::class, 'fetch_edutams_applicants'])->name('applicants');
+	Route::post('/applicant/verify', [BeceController::class, 'verify_applicant_lin'])->name('applicant.verify');
+	Route::post('/applicant/update_lin', [BeceController::class, 'update_applicant_lin'])->name('applicant.update_lin');
+	Route::post('/result/broadsheet', [BeceController::class, 'fetch_broadsheet_for_basic'])->name('result.broadsheet');
+	Route::post('/submitObjSCores/{public_key?}', [BeceCbtUploadController::class, 'submitBeceObjSCores'])->name('submitObjSCores');
 });
 //API for CE update
 Route::prefix('ogsera/ce')->name('ogsera.ce.')->group(function () {
-    Route::post('/updateCE', [BeceCbtUploadController::class, 'updateCE'])->name('updateCE');
+	Route::post('/updateCE', [BeceCbtUploadController::class, 'updateCE'])->name('updateCE');
 });
 
 //API to verify bece dossier
 Route::get('/verify_dossier/{applicant_no}', [BeceDossierController::class, 'verify_dossier'])->name('verify_dossier')
-    ->middleware(['auth', 'verified', 'restrict_private_school_admin']);
+	->middleware(['auth', 'verified', 'restrict_private_school_admin']);
 Route::get('/verify_certificate/{applicant_no}', [BeceDossierController::class, 'verify_certificate'])->name('verify_certificate');
 //GetBeceDossier
 Route::post('/ogsera/bece/edutams_bece_dossier', [BeceDossierController::class, 'edutams_bece_dossier'])->name('edutams_bece_dossier');
@@ -155,96 +154,100 @@ Route::post('/webhook/{school_code}', [LinManagerController::class, 'setWebhook'
 //lin request
 
 Route::prefix('lin_manager')->name('lin_manager.')->group(function () {
-    Route::post('/request_lin', [LinManagerController::class, 'api_request_lin'])->name('api_request_lin');
-    // Route::post('/get_all_students_requests', [LinManagerController::class, 'api_getAllStudentsRequests'])->name('get_all_students_requests');
-    // Route::post('/request_lin_status', [LinManagerController::class, 'request_lin_status'])->name('request_lin_status');
-    Route::post('/get_Lin', [LinManagerController::class, 'getLinApi'])->name('get_Lin');
+	Route::post('/request_lin', [LinManagerController::class, 'api_request_lin'])->name('api_request_lin');
+	// Route::post('/get_all_students_requests', [LinManagerController::class, 'api_getAllStudentsRequests'])->name('get_all_students_requests');
+	// Route::post('/request_lin_status', [LinManagerController::class, 'request_lin_status'])->name('request_lin_status');
+	Route::post('/get_Lin', [LinManagerController::class, 'getLinApi'])->name('get_Lin');
 	Route::post('/get_name_resemblance_request', [LinManagerController::class, 'getNameResemblanceStudentRequest'])->name('getNameResemblanceStudentRequest');
 });
 Route::prefix('transfer')->name('transfer.')->group(function () {
-    Route::get('/getDetails/{leaners_id}', [QuickTransferController::class, 'getApplicantDetails'])->name('getApplicantDetails');
-    Route::post('/get_transfer_class', [PrivateTransferController::class, 'api_ogsera_class_school'])->name('api_ogsera_class_school');
-    Route::post('/create_transfer', [PrivateTransferController::class, 'createTransfer'])->name('create_transfer');
-    Route::post('/edit_class_transfer', [PrivateTransferController::class, 'editTransfer'])->name('edit_class_transfer');
-    Route::post('/get_api_transfer/{school_code}', [PrivateTransferController::class, 'get_api_transfer'])->name('get_api_transfer');
-    Route::post('/get_api_transfer_outward_history/{school_code}', [PrivateTransferController::class, 'get_api_transfer_outward_history'])->name('get_api_transfer_outward_history');
-    Route::get('/get_api_transfer_analytic/{school_code}', [PrivateTransferController::class, 'get_api_transfer_analytic'])->name('get_api_transfer_analytic');
-    Route::post('/release_student/{school_id?}', [PrivateTransferController::class, 'release_student'])->name('release_Student');
-    Route::post('/decline_student/{school_id?}', [PrivateTransferController::class, 'decline_student'])->name('decline_Student');
-    Route::post('/add_to_class', [PrivateTransferController::class, 'add_to_class'])->name('add_to_class');
+	Route::get('/getDetails/{leaners_id}', [QuickTransferController::class, 'getApplicantDetails'])->name('getApplicantDetails');
+	Route::post('/get_transfer_class', [PrivateTransferController::class, 'api_ogsera_class_school'])->name('api_ogsera_class_school');
+	Route::post('/create_transfer', [PrivateTransferController::class, 'createTransfer'])->name('create_transfer');
+	Route::post('/edit_class_transfer', [PrivateTransferController::class, 'editTransfer'])->name('edit_class_transfer');
+	Route::post('/get_api_transfer/{school_code}', [PrivateTransferController::class, 'get_api_transfer'])->name('get_api_transfer');
+	Route::post('/get_api_transfer_outward_history/{school_code}', [PrivateTransferController::class, 'get_api_transfer_outward_history'])->name('get_api_transfer_outward_history');
+	Route::get('/get_api_transfer_analytic/{school_code}', [PrivateTransferController::class, 'get_api_transfer_analytic'])->name('get_api_transfer_analytic');
+	Route::post('/release_student/{school_id?}', [PrivateTransferController::class, 'release_student'])->name('release_Student');
+	Route::post('/decline_student/{school_id?}', [PrivateTransferController::class, 'decline_student'])->name('decline_Student');
+	Route::post('/add_to_class', [PrivateTransferController::class, 'add_to_class'])->name('add_to_class');
 });
 Route::get('/all-session-term', [PrivateTransferController::class, 'allSessionTerm'])->name('all-session-term');
 Route::prefix('lms')->name('lms.')->group(function () {
 
-    Route::prefix('lesson_note')->name('lesson_note.')->group(function () {
-        Route::post('/fetch', [LMSController::class, 'fecthLessonNoteForClass'])->name('fetch');
-        Route::post('/subject_assessment_lesson/{subject_id}/{class_prog_id}', [LMSController::class, 'getSubjectLesson'])->name('subject_assessment');
-        Route::post('/lesson_content/{scheme_of_work_id}/{user_id}', [LMSController::class, 'lessonContent'])->name('lesson_content');
-        Route::post('/record-visit', [LMSController::class, 'recordVisit'])->name('quiz.record-visit');
-        Route::post('/save-reading-mode', [LMSController::class, 'saveReadingMode'])->name('quiz.save-reading-mode');
-        Route::post('/student_assessment/{scheme_of_work_id}/{user_id}/{week_id}', [LMSController::class, 'studentAssessment'])->name('student_assessment');
-        Route::post('/endExam', [LMSController::class, 'endExam'])->name('student_lesson_note.endExam');
-        Route::post('/retake_endExam', [LMSController::class, 'retake_endExam'])->name('student_lesson_note.retake_endExam');
-        Route::post('/weekly_endExam', [LMSController::class, 'weekly_endExam'])->name('student_lesson_note.weekly_endExam');
-        Route::get('/completed/{quiz_id}/{user_id}/{week_id?}', [LMSController::class, 'completed'])->name('completed');
-        Route::post('/saveAnswer', [LMSController::class, 'saveAnswer'])->name('quiz.student.saveAnswer');
-        Route::post('/get-quiz/{scheme_of_work_id}', [LMSController::class, 'quizForQuizStarted'])->name('student_lesson_note.get_quiz');
-        Route::post('/record-quiz-visit', [LMSController::class, 'recordQuizVisit'])->name('quiz.record-quiz-visit');
-        Route::post('/saveTIme', [LMSController::class, 'saveTIme'])->name('quiz.student.saveTIme');
-        Route::get('/retake_student_assessment/{scheme_of_work_id}/{user_id}', [LMSController::class, 'retake_student_assessment'])->name('retake_student_assessment');
-        Route::post('/fetch-analytic', [LMSController::class, 'fetchAnalytic'])->name('fetch-analytic');
-        Route::post('/save-rating', [LMSController::class, 'saveRating'])->name('save-rating');
-        Route::post('/get-rating', [LMSController::class, 'getRating'])->name('get-rating');
-        Route::post('/get-intereaction', [LMSController::class, 'getIntereaction'])->name('get-intereaction');
-        Route::get('/attempt/{week_id}', [LMSController::class, 'attemptQuiz'])->name('attempt');
-        Route::get('/random_assessment/{week_id}', [LMSController::class, 'random_assessment'])->name('random_assessment');
-        Route::post('/endExamRandom', [LMSController::class, 'endExamRandom'])->name('lesson_note.endExamRandom');
-        Route::get('/completedRandom/{user_id}', [LMSController::class, 'completedRandom'])->name('completedRandom');
-        Route::get('/get-quiz-random/{week_id}', [LMSController::class, 'quizForQuizRandom'])->name('lesson_note.get_quiz_random');
-        Route::get('/weeks', [LMSController::class, 'fetchWeek'])->name('student_lesson_note.weeks');
+	Route::prefix('lesson_note')->name('lesson_note.')->group(function () {
+		Route::post('/fetch', [LMSController::class, 'fecthLessonNoteForClass'])->name('fetch');
+		Route::post('/subject_assessment_lesson/{subject_id}/{class_prog_id}', [LMSController::class, 'getSubjectLesson'])->name('subject_assessment');
+		Route::post('/lesson_content/{scheme_of_work_id}/{user_id}', [LMSController::class, 'lessonContent'])->name('lesson_content');
+		Route::post('/record-visit', [LMSController::class, 'recordVisit'])->name('quiz.record-visit');
+		Route::post('/save-reading-mode', [LMSController::class, 'saveReadingMode'])->name('quiz.save-reading-mode');
+		Route::post('/student_assessment/{scheme_of_work_id}/{user_id}/{week_id}', [LMSController::class, 'studentAssessment'])->name('student_assessment');
+		Route::post('/endExam', [LMSController::class, 'endExam'])->name('student_lesson_note.endExam');
+		Route::post('/retake_endExam', [LMSController::class, 'retake_endExam'])->name('student_lesson_note.retake_endExam');
+		Route::post('/weekly_endExam', [LMSController::class, 'weekly_endExam'])->name('student_lesson_note.weekly_endExam');
+		Route::get('/completed/{quiz_id}/{user_id}/{week_id?}', [LMSController::class, 'completed'])->name('completed');
+		Route::post('/saveAnswer', [LMSController::class, 'saveAnswer'])->name('quiz.student.saveAnswer');
+		Route::post('/get-quiz/{scheme_of_work_id}', [LMSController::class, 'quizForQuizStarted'])->name('student_lesson_note.get_quiz');
+		Route::post('/record-quiz-visit', [LMSController::class, 'recordQuizVisit'])->name('quiz.record-quiz-visit');
+		Route::post('/saveTIme', [LMSController::class, 'saveTIme'])->name('quiz.student.saveTIme');
+		Route::get('/retake_student_assessment/{scheme_of_work_id}/{user_id}', [LMSController::class, 'retake_student_assessment'])->name('retake_student_assessment');
+		Route::post('/fetch-analytic', [LMSController::class, 'fetchAnalytic'])->name('fetch-analytic');
+		Route::post('/save-rating', [LMSController::class, 'saveRating'])->name('save-rating');
+		Route::post('/get-rating', [LMSController::class, 'getRating'])->name('get-rating');
+		Route::post('/get-intereaction', [LMSController::class, 'getIntereaction'])->name('get-intereaction');
+		Route::get('/attempt/{week_id}', [LMSController::class, 'attemptQuiz'])->name('attempt');
+		Route::get('/random_assessment/{week_id}', [LMSController::class, 'random_assessment'])->name('random_assessment');
+		Route::post('/endExamRandom', [LMSController::class, 'endExamRandom'])->name('lesson_note.endExamRandom');
+		Route::get('/completedRandom/{user_id}', [LMSController::class, 'completedRandom'])->name('completedRandom');
+		Route::get('/get-quiz-random/{week_id}', [LMSController::class, 'quizForQuizRandom'])->name('lesson_note.get_quiz_random');
+		Route::get('/weeks', [LMSController::class, 'fetchWeek'])->name('student_lesson_note.weeks');
 
 
-        Route::prefix('/forum')->name('forum.')->group(function () {
-            Route::post('/messages', [LMSController::class, 'getMessages'])->name('messages');
-            Route::post('/messages/send', [LMSController::class, 'sendMessage'])->name('messages.send');
-            Route::post('/messages/delete', [LMSController::class, 'deleteMessage'])->name('messages.delete');
-            Route::post('/messages/send/file', [LMSController::class, 'sendFile'])->name('messages.send.file');
-        });
+		Route::prefix('/forum')->name('forum.')->group(function () {
+			Route::post('/messages', [LMSController::class, 'getMessages'])->name('messages');
+			Route::post('/messages/send', [LMSController::class, 'sendMessage'])->name('messages.send');
+			Route::post('/messages/delete', [LMSController::class, 'deleteMessage'])->name('messages.delete');
+			Route::post('/messages/send/file', [LMSController::class, 'sendFile'])->name('messages.send.file');
+		});
 
-        // Route::post('/get_all_students_requests', [LinManagerController::class, 'api_getAllStudentsRequests'])->name('get_all_students_requests');
-        // Route::post('/request_lin_status', [LinManagerController::class, 'request_lin_status'])->name('request_lin_status');
-        // Route::post('/request_lin', [LinManagerController::class, 'requestLin'])->name('request_lin');
-    });
+		// Route::post('/get_all_students_requests', [LinManagerController::class, 'api_getAllStudentsRequests'])->name('get_all_students_requests');
+		// Route::post('/request_lin_status', [LinManagerController::class, 'request_lin_status'])->name('request_lin_status');
+		// Route::post('/request_lin', [LinManagerController::class, 'requestLin'])->name('request_lin');
+	});
 
-    // Teacher Lesson Note Route
-    Route::prefix('/teacher_lesson_note')->name('teacher_lesson_note.')->group(function () {
-        Route::get('/get_all_term', [LMSController::class, 'get_all_term'])->name('digital_class.get_all_term');
-        Route::get('/get_programme_subject_api', [LMSController::class, 'getProgrammeSubject'])->name('digital_class.get_programme_subject_api');
-        Route::get('/get_topic_api', [LMSController::class, 'getTopic'])->name('digital_class.get_topic_api');
-        Route::get('/view_content', [LMSController::class, 'viewContent'])->name('view-content');
-        Route::get('/get_quiz_assesment/{week_id}/{topic_reference_id}', [LMSController::class, 'get_quiz_assesment'])->name('get_quiz_assesment');
-        Route::get('/weeks', [LMSController::class, 'fetchWeekForTeacher'])->name('student_lesson_note.weeks');
-
-
-        //     Route::get('/', [LMSController::class, 'index'])->name('index');
-        //     Route::get('/index-two', [LMSController::class, 'indexTwo'])->name('index-two');
-        //     // Route::get('/view-content', [LMSController::class, 'viewContent'])->name('view-content');
-        //     Route::get('/show_quiz_report', [LMSController::class, 'showQuizReport'])->name('show_quiz_report');
-        //     Route::get('/get_quiz_assesment/{week_id}/{topic}', [LMSController::class, 'get_quiz_assesment'])->name('get_quiz_assesment');
-        //     Route::get('/weeks', [LMSController::class, 'fetchWeekForTeacher'])->name('student_lesson_note.weeks');
-
-        //     Route::match(['get', 'post'], '/topic', [LMSController::class, 'topic'])->name('topic');
+	// Teacher Lesson Note Route
+	Route::prefix('/teacher_lesson_note')->name('teacher_lesson_note.')->group(function () {
+		Route::get('/get_all_term', [LMSController::class, 'get_all_term'])->name('digital_class.get_all_term');
+		Route::get('/get_programme_subject_api', [LMSController::class, 'getProgrammeSubject'])->name('digital_class.get_programme_subject_api');
+		Route::get('/get_topic_api', [LMSController::class, 'getTopic'])->name('digital_class.get_topic_api');
+		Route::get('/view_content', [LMSController::class, 'viewContent'])->name('view-content');
+		Route::get('/get_quiz_assesment/{week_id}/{topic_reference_id}', [LMSController::class, 'get_quiz_assesment'])->name('get_quiz_assesment');
+		Route::get('/weeks', [LMSController::class, 'fetchWeekForTeacher'])->name('student_lesson_note.weeks');
 
 
-        //     Route::match(['get', 'post'], '/get_scheme_of_work', [LMSController::class, 'getSchemeOfWork'])->name('digital_class.get_scheme_of_work');
-        //     Route::get('/analytic', [LMSController::class, 'analytic'])->name('digital_class.analytic');
-        //     Route::get('/get_class_subject_only/{class_id}', [LMSController::class, 'getClassSubject'])->name('digital_class.get_class_subject_only');
-        //     Route::post('/fetch_analytic', [LMSController::class, 'teacher_lesson_note'])->name('fetch_analytic');
-        //     //not weekly
-        //     Route::post('/teacher_lesson_note_percentage_concept_understand', [LMSController::class, 'teacher_lesson_note_percentage_concept_understand'])->name('teacher_lesson_note_percentage_concept_understand');
-        //     Route::post('/teacher_lesson_note_graph_concept_understand', [LMSController::class, 'teacher_lesson_note_graph_concept_understand'])->name('teacher_lesson_note_graph_concept_understand');
-        //     // weekly
-        //     Route::post('/teacher_lesson_note_percentage_retention_rate', [LMSController::class, 'teacher_lesson_note_percentage_retention_rate'])->name('teacher_lesson_note_percentage_retention_rate');
-        //     Route::post('/teacher_lesson_note_graph_retention_rate', [LMSController::class, 'teacher_lesson_note_graph_retention_rate'])->name('teacher_lesson_note_graph_retention_rate');
-    });
+		//     Route::get('/', [LMSController::class, 'index'])->name('index');
+		//     Route::get('/index-two', [LMSController::class, 'indexTwo'])->name('index-two');
+		//     // Route::get('/view-content', [LMSController::class, 'viewContent'])->name('view-content');
+		//     Route::get('/show_quiz_report', [LMSController::class, 'showQuizReport'])->name('show_quiz_report');
+		//     Route::get('/get_quiz_assesment/{week_id}/{topic}', [LMSController::class, 'get_quiz_assesment'])->name('get_quiz_assesment');
+		//     Route::get('/weeks', [LMSController::class, 'fetchWeekForTeacher'])->name('student_lesson_note.weeks');
+
+		//     Route::match(['get', 'post'], '/topic', [LMSController::class, 'topic'])->name('topic');
+
+
+		//     Route::match(['get', 'post'], '/get_scheme_of_work', [LMSController::class, 'getSchemeOfWork'])->name('digital_class.get_scheme_of_work');
+		//     Route::get('/analytic', [LMSController::class, 'analytic'])->name('digital_class.analytic');
+		//     Route::get('/get_class_subject_only/{class_id}', [LMSController::class, 'getClassSubject'])->name('digital_class.get_class_subject_only');
+		//     Route::post('/fetch_analytic', [LMSController::class, 'teacher_lesson_note'])->name('fetch_analytic');
+		//     //not weekly
+		//     Route::post('/teacher_lesson_note_percentage_concept_understand', [LMSController::class, 'teacher_lesson_note_percentage_concept_understand'])->name('teacher_lesson_note_percentage_concept_understand');
+		//     Route::post('/teacher_lesson_note_graph_concept_understand', [LMSController::class, 'teacher_lesson_note_graph_concept_understand'])->name('teacher_lesson_note_graph_concept_understand');
+		//     // weekly
+		//     Route::post('/teacher_lesson_note_percentage_retention_rate', [LMSController::class, 'teacher_lesson_note_percentage_retention_rate'])->name('teacher_lesson_note_percentage_retention_rate');
+		//     Route::post('/teacher_lesson_note_graph_retention_rate', [LMSController::class, 'teacher_lesson_note_graph_retention_rate'])->name('teacher_lesson_note_graph_retention_rate');
+	});
+});
+Route::prefix('/update_v2')->name('update_v2.')->group(function () {
+	Route::get('exportSchool', [ScriptController::class, 'exportSchool'])->name('exportSchool');
+	Route::post('webhook/school-migration-progress', [ScriptController::class, 'schoolMigrationProgress'])->name('schoolMigrationProgress');
 });

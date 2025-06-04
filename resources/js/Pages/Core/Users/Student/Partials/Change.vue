@@ -1,11 +1,7 @@
 <template>
   <div class="main-card card">
     <form @submit.prevent="changeSchool">
-      <VueElementLoading
-        :active="loading"
-        spinner="line-scale"
-        color="var(--primary)"
-      />
+      <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
       <div class="card-body">
         <div class="row">
           <div class="col-md-12 mb-3">
@@ -13,11 +9,7 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">School LGA</span>
               </div>
-              <select
-                class="form-control custom-select"
-                v-model="filters.lga"
-                @change="getSchool(filters)"
-              >
+              <select class="form-control custom-select" v-model="filters.lga" @change="getSchool(filters)">
                 <option value="">--Choose LGA--</option>
                 <option v-for="lga in lgas" :value="lga.id" :key="lga.id">
                   {{ lga.lganame }}
@@ -30,14 +22,10 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">School category</span>
               </div>
-              <select
-                class="form-control custom-select"
-                v-model="filters.categories"
-                @change="getSchool(filters)"
-              >
+              <select class="form-control custom-select" v-model="filters.categories" @change="getSchool(filters)">
                 <option value="">--Choose--</option>
                 <option value="public">Public</option>
-                <option value="aprivate">A.Private</option>
+                <option value="aprivate">Approved Private</option>
                 <option value="uprivate">U.Private</option>
               </select>
             </div>
@@ -47,17 +35,9 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">School type</span>
               </div>
-              <select
-                class="form-control custom-select"
-                v-model="filters.school_type"
-                @change="getSchool(filters)"
-              >
+              <select class="form-control custom-select" v-model="filters.school_type" @change="getSchool(filters)">
                 <option value="">--Choose--</option>
-                <option
-                  v-for="sch_t in school_type"
-                  :value="sch_t.id"
-                  :key="sch_t.id"
-                >
+                <option v-for="sch_t in school_type" :value="sch_t.id" :key="sch_t.id">
                   {{ sch_t.type }}
                 </option>
               </select>
@@ -65,20 +45,12 @@
           </div>
           <div class="col-md-12 mb-2">
             <div class="col-md-12 mb-2">
-              <v-select
-                label="school_name"
-                v-model="filters.school_id"
-                :options="schools"
-              ></v-select>
+              <v-select label="school_name" v-model="filters.school_id" :options="schools"></v-select>
             </div>
           </div>
 
           <div class="d-block text-right card-footer col-md-12">
-            <button
-              type="button"
-              class="mr-2 btn btn-link btn-sm"
-              @click="closeMe"
-            >
+            <button type="button" class="mr-2 btn btn-link btn-sm" @click="closeMe">
               Cancel
             </button>
             <button type="submit" class="btn btn-primary btn-sm">
@@ -127,7 +99,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     fetchMoestLgas() {
       axios.get(this.route("api.get_moest_lga")).then((res) => {
@@ -144,7 +116,7 @@ export default {
           .then((res) => {
             this.schools = res.data.data;
           })
-          .catch((err) => {})
+          .catch((err) => { })
           .finally(() => {
             this.loading = false;
           });
@@ -184,5 +156,4 @@ export default {
 };
 </script>
 
-<style>
-</style>
+<style></style>

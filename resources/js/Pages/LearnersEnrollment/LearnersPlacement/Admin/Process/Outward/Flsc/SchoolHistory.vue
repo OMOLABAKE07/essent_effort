@@ -1,27 +1,17 @@
 <template>
 	<div>
-		<page-title
-			:heading="heading"
-			:subheading="subheading"
-			:icon="icon"
-		></page-title>
+		<page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
 		<transition name="fade" mode="out-in">
 			<div class="row">
 				<div class="col-sm-12">
 					<div class="mb-3 card">
 						<div class="card-header-tab card-header">
-							<div
-								class="card-header-title font-size-lg text-capitalize font-weight-normal"
-							>
-								<i
-									class="header-icon lnr-dice mr-3 text-muted opacity-6"
-								>
+							<div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+								<i class="header-icon lnr-dice mr-3 text-muted opacity-6">
 								</i>
 								Transaction History
 							</div>
-							<div
-								class="btn-actions-pane-right text-capitalize actions-icon-btn"
-							>
+							<div class="btn-actions-pane-right text-capitalize actions-icon-btn">
 								<!-- <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                   <span slot="button-content">
                     <font-awesome-icon icon="th" />
@@ -41,11 +31,7 @@
 							</div>
 						</div>
 						<div class="card-body">
-							<VueElementLoading
-								:active="loading"
-								spinner="line-scale"
-								color="var(--primary)"
-							/>
+							<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 							<!-- <div class="row mb-3">
                 <div class="col-md-3 mb-2">
                   <div class="input-group">
@@ -60,29 +46,18 @@
 								<div class="col-md-3 mb-2">
 									<div class="input-group">
 										<div class="input-group-prepend">
-											<span class="input-group-text"
-												>Search</span
-											>
+											<span class="input-group-text">Search</span>
 										</div>
-										<input
-											type="text"
-											placeholder="Search..."
-											class="form-control"
-											v-model="filters.search"
-										/>
+										<input type="text" placeholder="Search..." class="form-control"
+											v-model="filters.search" />
 									</div>
 								</div>
 								<div class="col-md-3 mb-2">
 									<div class="input-group">
 										<div class="input-group-prepend">
-											<span class="input-group-text"
-												>Status</span
-											>
+											<span class="input-group-text">Status</span>
 										</div>
-										<select
-											class="form-control custom"
-											v-model="filters.status"
-										>
+										<select class="form-control custom" v-model="filters.status">
 											<option value="">
 												--select status--
 											</option>
@@ -101,47 +76,27 @@
 								<div class="col-md-2 mb-2">
 									<div class="input-group">
 										<div class="input-group-prepend">
-											<span class="input-group-text"
-												>From</span
-											>
+											<span class="input-group-text">From</span>
 										</div>
-										<input
-											type="date"
-											class="form-control"
-											v-model="filters.from"
-											required
-										/>
+										<input type="date" class="form-control" v-model="filters.from" required />
 									</div>
 								</div>
 								<div class="col-md-2 mb-2">
 									<div class="input-group">
 										<div class="input-group-prepend">
-											<span class="input-group-text"
-												>To</span
-											>
+											<span class="input-group-text">To</span>
 										</div>
-										<input
-											type="date"
-											class="form-control"
-											v-model="filters.to"
-											required
-										/>
+										<input type="date" class="form-control" v-model="filters.to" required />
 									</div>
 								</div>
 								<div class="col-md-2">
-									<button
-										type="button"
-										class="btn btn-alternate"
-										@click="fetchPayHistory()"
-									>
+									<button type="button" class="btn btn-alternate" @click="fetchPayHistory()">
 										Search
 									</button>
 								</div>
 							</div>
 							<div class="scroll-area-lg">
-								<table
-									class="table table-sm table-striped table-bordered table-hover"
-								>
+								<table class="table table-sm table-striped table-bordered table-hover">
 									<thead>
 										<tr>
 											<th width="2%">#</th>
@@ -162,34 +117,29 @@
 										</tr>
 									</thead>
 									<tbody>
-										<tr
-											v-for="(his, index) in history"
-											:key="his.id"
-										>
+										<tr v-for="(his, index) in history" :key="his.id">
 											<td>{{ index + 1 }}</td>
 											<td>{{ his.batch_id }}</td>
 											<td>{{ his.name }}</td>
 											<td>
 												₦{{
-													his.expected_amount.toLocaleString()
+												his.expected_amount.toLocaleString()
 												}}
 											</td>
 											<td v-if="his.amount != ''">
 												₦{{
-													his.amount.toLocaleString()
+												his.amount.toLocaleString()
 												}}
 											</td>
 											<td v-if="his.amount == ''">-</td>
 											<td>
 												{{
-													his.no_of_student.toLocaleString()
+												his.no_of_student.toLocaleString()
 												}}
 											</td>
 											<td>{{ his.transaction_date }}</td>
 											<td>
-												<div
-													class="mb-2 mr-2 badge badge-pill"
-													:class="{
+												<div class="mb-2 mr-2 badge badge-pill" :class="{
 														'badge-success':
 															his.status ==
 															'approved',
@@ -199,55 +149,35 @@
 														'badge-secondary':
 															his.status ==
 															'pending',
-													}"
-												>
+													}">
 													{{ his.status }}
 												</div>
 											</td>
 											<td>
-												<div
-													class="btn-actions-pane-right text-capitalize actions-icon-btn"
-												>
-													<b-dropdown
-														toggle-class="btn-icon btn-icon-only"
-														variant="link"
-														right
-													>
-														<span
-															slot="button-content"
-														>
-															<font-awesome-icon
-																icon="th"
-															/>
+												<div class="btn-actions-pane-right text-capitalize actions-icon-btn">
+													<b-dropdown toggle-class="btn-icon btn-icon-only" variant="link"
+														right>
+														<span slot="button-content">
+															<font-awesome-icon icon="th" />
 														</span>
 														<div>
-															<button
-																type="button"
-																v-if="
-																	his.status !=
-																	'approved'
-																"
-																tabindex="0"
-																class="dropdown-item"
+															<!-- v-if="
+															his.status !=
+															'approved'
+															" -->
+															<button type="button" tabindex="0" class="dropdown-item"
 																@click="
 																	checkStatus(
 																		his.batch_id
 																	)
-																"
-															>
+																">
 																<i
-																	class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-																></i>
-																<span
-																	>Check
-																	Status</span
-																>
+																	class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
+																<span>Check
+																	Status</span>
 															</button>
 
-															<button
-																type="button"
-																tabindex="0"
-																class="dropdown-item"
+															<button type="button" tabindex="0" class="dropdown-item"
 																@click="
 																	$bvModal.show(
 																		'view-student'
@@ -255,17 +185,13 @@
 																	ViewPayment(
 																		his.batch_id
 																	);
-																"
-															>
+																">
 																<i
-																	class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-																></i>
-																<span
-																	>View
+																	class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
+																<span>View
 																	Learners
 																	Paid
-																	For</span
-																>
+																	For</span>
 															</button>
 															<!-- <button
                                 type="button"
@@ -319,16 +245,8 @@
     </b-modal> -->
 		<!-- END create Application modal -->
 		<!-- create Application modal -->
-		<b-modal
-			id="view-student"
-			size="xl"
-			hide-footer
-			title=" Learners Paid For"
-		>
-			<ViewAllStudentPaidFor
-				:my_modal="this.$bvModal"
-				:students_history="students_history"
-			/>
+		<b-modal id="view-student" size="xl" hide-footer title=" Learners Paid For">
+			<ViewAllStudentPaidFor :my_modal="this.$bvModal" :students_history="students_history" />
 		</b-modal>
 		<!-- END create Application modal -->
 	</div>

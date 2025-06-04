@@ -633,9 +633,9 @@ class EdutamsRegistrationController extends Controller
 
         $schoolcategory = "";
         if ($school->school_type_id == 1) {
-            $schoolcategory = "Primary Education Department";
+            $schoolcategory = "primary";
         } else {
-            $schoolcategory = "Secondary Education Department";
+            $schoolcategory = "secondary";
         }
         $data = [
             "school_name" => $school->school_name,

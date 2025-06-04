@@ -1,17 +1,9 @@
 <template>
   <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
+    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
     <transition name="fade" mode="out-in">
       <div>
-        <VueElementLoading
-          :active="loading"
-          spinner="line-scale"
-          color="var(--primary)"
-        />
+        <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
         <div class="row">
           <div class="col" v-for="(ana, ind) in report_analytics" :key="ind">
             <div class="card-shadow-danger mb-3 widget-chart text-left card">
@@ -22,10 +14,8 @@
                       <b>{{ ana.type }}</b>
                     </div>
                   </div>
-                  <span class="text-dark mb-3"
-                    >Class Arm with registered students:
-                    {{ ana.TOTAL_SYNC }}</span
-                  >
+                  <span class="text-dark mb-3">Class Arm with registered students:
+                    {{ ana.TOTAL_SYNC }}</span>
                   <div class="widget-content-wrapper">
                     <div class="widget-content-left pr-2 fsize-1">
                       <div class="widget-numbers mt-0 fsize-1 text-alternate">
@@ -37,21 +27,12 @@
                     </div>
                     <div class="widget-content-right w-100">
                       <div class="progress-bar-xs progress">
-                        <div
-                          class="progress-bar bg-alternate"
-                          role="progressbar"
-                          :aria-valuenow="
+                        <div class="progress-bar bg-alternate" role="progressbar" :aria-valuenow="calculatePacentage(ana.TOTAL_ARMS, ana.TOTAL_SYNC) +
+                          '%'
+                          " aria-valuemin="0" aria-valuemax="100" :style="'width:' +
                             calculatePacentage(ana.TOTAL_ARMS, ana.TOTAL_SYNC) +
                             '%'
-                          "
-                          aria-valuemin="0"
-                          aria-valuemax="100"
-                          :style="
-                            'width:' +
-                            calculatePacentage(ana.TOTAL_ARMS, ana.TOTAL_SYNC) +
-                            '%'
-                          "
-                        ></div>
+                            "></div>
                       </div>
                     </div>
                   </div>
@@ -66,36 +47,22 @@
           </div>
         </div>
         <div class="row">
-          <VueElementLoading
-            :active="downloadLoading"
-            text="Downloading Excel..."
-            spinner="line-scale"
-            color="var(--primary)"
-          />
+          <VueElementLoading :active="downloadLoading" text="Downloading Excel..." spinner="line-scale"
+            color="var(--primary)" />
           <div class="col-sm-12">
             <div class="mb-3 card">
               <div class="card-header-tab card-header">
-                <div
-                  class="card-header-title font-size-lg text-capitalize font-weight-normal"
-                >
+                <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
                   <i class="header-icon lnr-dice mr-3 text-muted opacity-6">
                   </i>
                   Student Registration Analysis
                 </div>
 
                 <div class="btn-actions-pane-right text-capitalize">
-                  <button
-                    v-show="filters.lga"
-                    class="btn btn-primary"
-                    @click="downloadExcel"
-                  >
+                  <button v-show="filters.lga" class="btn btn-primary" @click="downloadExcel">
                     Export to Excel
                   </button>
-                  <button
-                    type="submit"
-                    class="btn btn-alternate mr-3"
-                    @click="$bvModal.show('lga-analysis')"
-                  >
+                  <button type="submit" class="btn btn-alternate mr-3" @click="$bvModal.show('lga-analysis')">
                     <i class="pe-7s-graph mr-2"></i>
                     Registration per LGA
                   </button>
@@ -108,17 +75,10 @@
                       <div class="input-group-prepend">
                         <span class="input-group-text">Session Term</span>
                       </div>
-                      <select
-                        class="form-control custom-select"
-                        v-model="filters.session_term"
-                        @change="get_sync_report_data(filters)"
-                      >
+                      <select class="form-control custom-select" v-model="filters.session_term"
+                        @change="get_sync_report_data(filters)">
                         <option value="">-- choose type --</option>
-                        <option
-                          v-for="ses_term in sesTermAll"
-                          :key="ses_term.id"
-                          :value="ses_term.id"
-                        >
+                        <option v-for="ses_term in sesTermAll" :key="ses_term.id" :value="ses_term.id">
                           {{
                             ses_term.session_name + " - " + ses_term.term_name
                           }}
@@ -131,17 +91,10 @@
                       <div class="input-group-prepend">
                         <span class="input-group-text">LGA</span>
                       </div>
-                      <select
-                        class="form-control custom-select"
-                        v-model="filters.lga"
-                        @change="get_sync_report_data(filters)"
-                      >
+                      <select class="form-control custom-select" v-model="filters.lga"
+                        @change="get_sync_report_data(filters)">
                         <option value="">-- choose LGA --</option>
-                        <option
-                          v-for="(lg, index) in localGovt"
-                          :key="index"
-                          :value="lg.id"
-                        >
+                        <option v-for="(lg, index) in localGovt" :key="index" :value="lg.id">
                           {{ lg.lganame }}
                         </option>
                       </select>
@@ -152,20 +105,12 @@
                       <div class="input-group-prepend">
                         <span class="input-group-text">School Type</span>
                       </div>
-                      <select
-                        class="form-control custom-select"
-                        v-model="filters.school_type_id"
-                        @change="
-                          set_showable();
-                          get_sync_report_data(filters);
-                        "
-                      >
+                      <select class="form-control custom-select" v-model="filters.school_type_id" @change="
+                        set_showable();
+                      get_sync_report_data(filters);
+                      ">
                         <option value="">-- choose type --</option>
-                        <option
-                          v-for="(typ, index) in school_type"
-                          :key="index"
-                          :value="typ.id"
-                        >
+                        <option v-for="(typ, index) in school_type" :key="index" :value="typ.id">
                           {{ typ.type }}
                         </option>
                       </select>
@@ -176,14 +121,11 @@
                       <div class="input-group-prepend">
                         <span class="input-group-text">School Cat.</span>
                       </div>
-                      <select
-                        class="form-control custom-select"
-                        v-model="filters.school_category"
-                        @change="get_sync_report_data(filters)"
-                      >
+                      <select class="form-control custom-select" v-model="filters.school_category"
+                        @change="get_sync_report_data(filters)">
                         <option value="">-- choose type --</option>
                         <option value="public">Public</option>
-                        <option value="aprivate">A.Private</option>
+                        <option value="aprivate">Approved Private</option>
                         <option value="uprivate">U.Private</option>
                       </select>
                     </div>
@@ -193,20 +135,14 @@
                       <div class="input-group-prepend">
                         <span class="input-group-text">Name Filter</span>
                       </div>
-                      <input
-                        @keyup="get_sync_report_data(filters)"
-                        type="text"
-                        v-model="filters.search"
-                        class="form-control"
-                      />
+                      <input @keyup="get_sync_report_data(filters)" type="text" v-model="filters.search"
+                        class="form-control" />
                     </div>
                   </div>
                 </div>
 
                 <div class="table-responsive">
-                  <table
-                    class="table table-striped table-bordered table-hover table-centered"
-                  >
+                  <table class="table table-striped table-bordered table-hover table-centered">
                     <thead>
                       <tr>
                         <th width="5%" rowspan="2">#</th>
@@ -239,27 +175,16 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr
-                        v-for="(rpt, index) in report_data.data"
-                        :key="index"
-                        :class="
-                          rpt.TOTAL_CLASS == rpt.TOTAL_SYNC
-                            ? 'table-success'
-                            : 'table-danger'
-                        "
-                      >
+                      <tr v-for="(rpt, index) in report_data.data" :key="index" :class="rpt.TOTAL_CLASS == rpt.TOTAL_SYNC
+                          ? 'table-success'
+                          : 'table-danger'
+                        ">
                         <td>{{ index + 1 }}</td>
                         <td>
                           <div class="widget-content p-0">
                             <div class="widget-content-wrapper">
                               <div class="widget-content-left mr-3">
-                                <img
-                                  width="42"
-                                  height="50"
-                                  :src="rpt.school_logo"
-                                  alt=""
-                                  class="rounded"
-                                />
+                                <img width="42" height="50" :src="rpt.school_logo" alt="" class="rounded" />
                               </div>
                               <div class="widget-content-left">
                                 <div class="widget-heading">
@@ -288,244 +213,148 @@
                         <th v-if="show_primary">
                           <span v-if="rpt.TOTAL_SYNC_KG1 == 0">{{
                             rpt.TOTAL_SYNC_KG1
-                          }}</span>
-                          <span
-                            class="text-success font-weight-bold"
-                            style="cursor: pointer"
-                            v-else
-                            @click="
-                              getCurrentSchInfo(rpt, 'KG 1');
-                              $bvModal.show('add-class');
-                            "
-                            >{{ rpt.TOTAL_SYNC_KG1 }}</span
-                          >
+                            }}</span>
+                          <span class="text-success font-weight-bold" style="cursor: pointer" v-else @click="
+                            getCurrentSchInfo(rpt, 'KG 1');
+                          $bvModal.show('add-class');
+                          ">{{ rpt.TOTAL_SYNC_KG1 }}</span>
                         </th>
                         <!-- <th v-if="show_primary">{{rpt.TOTAL_SYNC_KG2}}</th> -->
                         <th v-if="show_primary">
                           <span v-if="rpt.TOTAL_SYNC_NUR1 == 0">{{
                             rpt.TOTAL_SYNC_NUR1
-                          }}</span>
-                          <span
-                            class="text-success font-weight-bold"
-                            style="cursor: pointer"
-                            v-else
-                            @click="
-                              getCurrentSchInfo(rpt, 'NUR 1');
-                              $bvModal.show('add-class');
-                            "
-                            >{{ rpt.TOTAL_SYNC_NUR1 }}</span
-                          >
+                            }}</span>
+                          <span class="text-success font-weight-bold" style="cursor: pointer" v-else @click="
+                            getCurrentSchInfo(rpt, 'NUR 1');
+                          $bvModal.show('add-class');
+                          ">{{ rpt.TOTAL_SYNC_NUR1 }}</span>
                         </th>
                         <th v-if="show_primary">
                           <span v-if="rpt.TOTAL_SYNC_NUR2 == 0">{{
                             rpt.TOTAL_SYNC_NUR2
-                          }}</span>
-                          <span
-                            class="text-success font-weight-bold"
-                            style="cursor: pointer"
-                            v-else
-                            @click="
-                              getCurrentSchInfo(rpt, 'NUR 2');
-                              $bvModal.show('add-class');
-                            "
-                            >{{ rpt.TOTAL_SYNC_NUR2 }}</span
-                          >
+                            }}</span>
+                          <span class="text-success font-weight-bold" style="cursor: pointer" v-else @click="
+                            getCurrentSchInfo(rpt, 'NUR 2');
+                          $bvModal.show('add-class');
+                          ">{{ rpt.TOTAL_SYNC_NUR2 }}</span>
                         </th>
                         <th v-if="show_primary">
                           <span v-if="rpt.TOTAL_SYNC_PRY1 == 0">{{
                             rpt.TOTAL_SYNC_PRY1
-                          }}</span>
-                          <span
-                            class="text-success font-weight-bold"
-                            style="cursor: pointer"
-                            v-else
-                            @click="
-                              getCurrentSchInfo(rpt, 'PRY 1');
-                              $bvModal.show('add-class');
-                            "
-                            >{{ rpt.TOTAL_SYNC_PRY1 }}</span
-                          >
+                            }}</span>
+                          <span class="text-success font-weight-bold" style="cursor: pointer" v-else @click="
+                            getCurrentSchInfo(rpt, 'PRY 1');
+                          $bvModal.show('add-class');
+                          ">{{ rpt.TOTAL_SYNC_PRY1 }}</span>
                         </th>
                         <th v-if="show_primary">
                           <span v-if="rpt.TOTAL_SYNC_PRY2 == 0">{{
                             rpt.TOTAL_SYNC_PRY2
-                          }}</span>
-                          <span
-                            class="text-success font-weight-bold"
-                            style="cursor: pointer"
-                            v-else
-                            @click="
-                              getCurrentSchInfo(rpt, 'PRY 2');
-                              $bvModal.show('add-class');
-                            "
-                            >{{ rpt.TOTAL_SYNC_PRY2 }}</span
-                          >
+                            }}</span>
+                          <span class="text-success font-weight-bold" style="cursor: pointer" v-else @click="
+                            getCurrentSchInfo(rpt, 'PRY 2');
+                          $bvModal.show('add-class');
+                          ">{{ rpt.TOTAL_SYNC_PRY2 }}</span>
                         </th>
                         <th v-if="show_primary">
                           <span v-if="rpt.TOTAL_SYNC_PRY3 == 0">{{
                             rpt.TOTAL_SYNC_PRY3
-                          }}</span>
-                          <span
-                            class="text-success font-weight-bold"
-                            style="cursor: pointer"
-                            v-else
-                            @click="
-                              getCurrentSchInfo(rpt, 'PRY 3');
-                              $bvModal.show('add-class');
-                            "
-                            >{{ rpt.TOTAL_SYNC_PRY3 }}</span
-                          >
+                            }}</span>
+                          <span class="text-success font-weight-bold" style="cursor: pointer" v-else @click="
+                            getCurrentSchInfo(rpt, 'PRY 3');
+                          $bvModal.show('add-class');
+                          ">{{ rpt.TOTAL_SYNC_PRY3 }}</span>
                         </th>
                         <th v-if="show_primary">
                           <span v-if="rpt.TOTAL_SYNC_PRY4 == 0">{{
                             rpt.TOTAL_SYNC_PRY4
-                          }}</span>
-                          <span
-                            class="text-success font-weight-bold"
-                            style="cursor: pointer"
-                            v-else
-                            @click="
-                              getCurrentSchInfo(rpt, 'PRY 4');
-                              $bvModal.show('add-class');
-                            "
-                            >{{ rpt.TOTAL_SYNC_PRY4 }}</span
-                          >
+                            }}</span>
+                          <span class="text-success font-weight-bold" style="cursor: pointer" v-else @click="
+                            getCurrentSchInfo(rpt, 'PRY 4');
+                          $bvModal.show('add-class');
+                          ">{{ rpt.TOTAL_SYNC_PRY4 }}</span>
                         </th>
                         <th v-if="show_primary">
                           <span v-if="rpt.TOTAL_SYNC_PRY5 == 0">{{
                             rpt.TOTAL_SYNC_PRY5
-                          }}</span>
-                          <span
-                            class="text-success font-weight-bold"
-                            style="cursor: pointer"
-                            v-else
-                            @click="
-                              getCurrentSchInfo(rpt, 'PRY 5');
-                              $bvModal.show('add-class');
-                            "
-                            >{{ rpt.TOTAL_SYNC_PRY5 }}</span
-                          >
+                            }}</span>
+                          <span class="text-success font-weight-bold" style="cursor: pointer" v-else @click="
+                            getCurrentSchInfo(rpt, 'PRY 5');
+                          $bvModal.show('add-class');
+                          ">{{ rpt.TOTAL_SYNC_PRY5 }}</span>
                         </th>
                         <th v-if="show_primary">
                           <span v-if="rpt.TOTAL_SYNC_PRY6 == 0">{{
                             rpt.TOTAL_SYNC_PRY6
-                          }}</span>
-                          <span
-                            class="text-success font-weight-bold"
-                            style="cursor: pointer"
-                            v-else
-                            @click="
-                              getCurrentSchInfo(rpt, 'PRY 6');
-                              $bvModal.show('add-class');
-                            "
-                            >{{ rpt.TOTAL_SYNC_PRY6 }}</span
-                          >
+                            }}</span>
+                          <span class="text-success font-weight-bold" style="cursor: pointer" v-else @click="
+                            getCurrentSchInfo(rpt, 'PRY 6');
+                          $bvModal.show('add-class');
+                          ">{{ rpt.TOTAL_SYNC_PRY6 }}</span>
                         </th>
                         <th v-if="show_junior">
                           <span v-if="rpt.TOTAL_SYNC_JS1 == 0">{{
                             rpt.TOTAL_SYNC_JS1
-                          }}</span>
-                          <span
-                            class="text-success font-weight-bold"
-                            style="cursor: pointer"
-                            v-else
-                            @click="
-                              getCurrentSchInfo(rpt, 'JSS 1');
-                              $bvModal.show('add-class');
-                            "
-                            >{{ rpt.TOTAL_SYNC_JS1 }}</span
-                          >
+                            }}</span>
+                          <span class="text-success font-weight-bold" style="cursor: pointer" v-else @click="
+                            getCurrentSchInfo(rpt, 'JSS 1');
+                          $bvModal.show('add-class');
+                          ">{{ rpt.TOTAL_SYNC_JS1 }}</span>
                         </th>
                         <th v-if="show_junior">
                           <span v-if="rpt.TOTAL_SYNC_JS2 == 0">{{
                             rpt.TOTAL_SYNC_JS2
-                          }}</span>
-                          <span
-                            class="text-success font-weight-bold"
-                            style="cursor: pointer"
-                            v-else
-                            @click="
-                              getCurrentSchInfo(rpt, 'JSS 2');
-                              $bvModal.show('add-class');
-                            "
-                            >{{ rpt.TOTAL_SYNC_JS2 }}</span
-                          >
+                            }}</span>
+                          <span class="text-success font-weight-bold" style="cursor: pointer" v-else @click="
+                            getCurrentSchInfo(rpt, 'JSS 2');
+                          $bvModal.show('add-class');
+                          ">{{ rpt.TOTAL_SYNC_JS2 }}</span>
                         </th>
                         <th v-if="show_junior">
                           <span v-if="rpt.TOTAL_SYNC_JS3 == 0">{{
                             rpt.TOTAL_SYNC_JS3
-                          }}</span>
-                          <span
-                            class="text-success font-weight-bold"
-                            style="cursor: pointer"
-                            v-else
-                            @click="
-                              getCurrentSchInfo(rpt, 'JSS 3');
-                              $bvModal.show('add-class');
-                            "
-                            >{{ rpt.TOTAL_SYNC_JS3 }}</span
-                          >
+                            }}</span>
+                          <span class="text-success font-weight-bold" style="cursor: pointer" v-else @click="
+                            getCurrentSchInfo(rpt, 'JSS 3');
+                          $bvModal.show('add-class');
+                          ">{{ rpt.TOTAL_SYNC_JS3 }}</span>
                         </th>
                         <th v-if="show_senior">
                           <span v-if="rpt.TOTAL_SYNC_SS1 == 0">{{
                             rpt.TOTAL_SYNC_SS1
-                          }}</span>
-                          <span
-                            class="text-success font-weight-bold"
-                            style="cursor: pointer"
-                            v-else
-                            @click="
-                              getCurrentSchInfo(rpt, 'SSS 1');
-                              $bvModal.show('add-class');
-                            "
-                            >{{ rpt.TOTAL_SYNC_SS1 }}</span
-                          >
+                            }}</span>
+                          <span class="text-success font-weight-bold" style="cursor: pointer" v-else @click="
+                            getCurrentSchInfo(rpt, 'SSS 1');
+                          $bvModal.show('add-class');
+                          ">{{ rpt.TOTAL_SYNC_SS1 }}</span>
                         </th>
                         <th v-if="show_senior">
                           <span v-if="rpt.TOTAL_SYNC_SS2 == 0">{{
                             rpt.TOTAL_SYNC_SS2
-                          }}</span>
-                          <span
-                            class="text-success font-weight-bold"
-                            style="cursor: pointer"
-                            v-else
-                            @click="
-                              getCurrentSchInfo(rpt, 'SSS 2');
-                              $bvModal.show('add-class');
-                            "
-                            >{{ rpt.TOTAL_SYNC_SS2 }}</span
-                          >
+                            }}</span>
+                          <span class="text-success font-weight-bold" style="cursor: pointer" v-else @click="
+                            getCurrentSchInfo(rpt, 'SSS 2');
+                          $bvModal.show('add-class');
+                          ">{{ rpt.TOTAL_SYNC_SS2 }}</span>
                         </th>
                         <th v-if="show_senior">
                           <span v-if="rpt.TOTAL_SYNC_SS3 == 0">{{
                             rpt.TOTAL_SYNC_SS3
-                          }}</span>
-                          <span
-                            class="text-success font-weight-bold"
-                            style="cursor: pointer"
-                            v-else
-                            @click="
-                              getCurrentSchInfo(rpt, 'SSS 3');
-                              $bvModal.show('add-class');
-                            "
-                            >{{ rpt.TOTAL_SYNC_SS3 }}</span
-                          >
+                            }}</span>
+                          <span class="text-success font-weight-bold" style="cursor: pointer" v-else @click="
+                            getCurrentSchInfo(rpt, 'SSS 3');
+                          $bvModal.show('add-class');
+                          ">{{ rpt.TOTAL_SYNC_SS3 }}</span>
                         </th>
                         <th>{{ rpt.TOTAL_SYNCED_CLASSES }}</th>
                         <th>
                           <span v-if="rpt.TOTAL_TEACHERS == 0">{{
                             rpt.TOTAL_TEACHERS
-                          }}</span>
-                          <span
-                            class="text-success font-weight-bold"
-                            style="cursor: pointer"
-                            v-else
-                            @click="
-                              setCurrent(rpt);
-                              $bvModal.show('show-teacher');
-                            "
-                            >{{ rpt.TOTAL_TEACHERS }}</span
-                          >
+                            }}</span>
+                          <span class="text-success font-weight-bold" style="cursor: pointer" v-else @click="
+                            setCurrent(rpt);
+                          $bvModal.show('show-teacher');
+                          ">{{ rpt.TOTAL_TEACHERS }}</span>
                         </th>
                         <!-- <td>
                         dkd
@@ -536,10 +365,7 @@
                 </div>
               </div>
               <div class="card-footer table-responsive">
-                <pagination
-                  :links="report_data.links"
-                  v-on:fetchDataFrom="getNextPage($event)"
-                ></pagination>
+                <pagination :links="report_data.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
               </div>
             </div>
           </div>
@@ -547,35 +373,20 @@
       </div>
     </transition>
     <!-- view students who joined a live class modal  -->
-    <b-modal
-      id="lga-analysis"
-      size="xl"
-      title="Student registration per LGA"
-      hide-footer
-    >
+    <b-modal id="lga-analysis" size="xl" title="Student registration per LGA" hide-footer>
       <RegistrationPerLga :my_modal="this.$bvModal" :filter="this.filters" />
     </b-modal>
 
     <b-modal id="add-class" hide-footer title="View Break Down" size="md">
       <div class="main-card card">
-        <VueElementLoading
-          :active="modalLoading"
-          spinner="line-scale"
-          color="var(--primary)"
-        />
+        <VueElementLoading :active="modalLoading" spinner="line-scale" color="var(--primary)" />
         <div class="grid-menu grid-menu-2col">
           <div class="no-gutters row">
-            <div
-              class="col-sm-6"
-              v-for="(stud, index) in studCount"
-              :key="index"
-            >
+            <div class="col-sm-6" v-for="(stud, index) in studCount" :key="index">
               <div class="p-2">
                 <div class="text-center pt-2 pb-2">
-                  <i
-                    class="text-dark opacity-7 btn-icon-wrapper mb-2"
-                    style="font-size: 22px; font-weight: 600"
-                    >{{ stud.studentCount }}
+                  <i class="text-dark opacity-7 btn-icon-wrapper mb-2" style="font-size: 22px; font-weight: 600">{{
+                    stud.studentCount }}
                   </i>
                   <div style="font-size: 22px; font-weight: 600">
                     {{ stud.class_name }} {{ stud.desc_name }}
@@ -583,11 +394,8 @@
                   <div class="mt-2">
                     <span v-if="stud.teacher">
                       <b>Class Teacher: </b>
-                      <a
-                        target="_blank"
-                        :href="profileLink(stud.teacher.user_id)"
-                        >{{ stud.teacher.lname }} {{ stud.teacher.fname }}</a
-                      >
+                      <a target="_blank" :href="profileLink(stud.teacher.user_id)">{{ stud.teacher.lname }} {{
+                        stud.teacher.fname }}</a>
                     </span>
                     <span v-else>
                       <p class="text-danger">Class teacher Not Set</p>
@@ -601,12 +409,7 @@
       </div>
     </b-modal>
 
-    <b-modal
-      id="show-teacher"
-      hide-footer
-      :title="`Teacher Breakdown for ${current.school_name}`"
-      size="md"
-    >
+    <b-modal id="show-teacher" hide-footer :title="`Teacher Breakdown for ${current.school_name}`" size="md">
       <Teacherbreakdown :filter="this.filters" />
     </b-modal>
   </div>
@@ -764,7 +567,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     fetchMoestLgas() {
       let url = this.route("api.get_moest_lga");
@@ -842,7 +645,7 @@ export default {
           this.studCount = res.data;
           this.modalLoading = false;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.modalLoading = false;
         });
@@ -892,4 +695,3 @@ export default {
   color: #023cc1 !important;
 }
 </style>
-
