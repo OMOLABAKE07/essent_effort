@@ -1,6 +1,10 @@
 <template>
 	<div>
-		<page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
+		<page-title
+			:heading="heading"
+			:subheading="subheading"
+			:icon="icon"
+		></page-title>
 		<transition name="fade" mode="out-in">
 			<div class="row">
 				<div class="col-12" v-if="applicantsCount">
@@ -8,13 +12,18 @@
 						Note! The CAS excel file supports MS-Excel 2016 or
 						higher versions. Otherwise use the open source WPS
 						Application.
-						<a href="https://www.wps.com"><button class="btn btn-primary ml-2">
+						<a href="https://www.wps.com"
+							><button class="btn btn-primary ml-2">
 								Download WPS
-							</button></a>
+							</button></a
+						>
 					</div>
 				</div>
 				<div class="col-sm-2">
-					<button @click="$bvModal.show('create-card')" class="widget-link-tag">
+					<button
+						@click="$bvModal.show('create-card')"
+						class="widget-link-tag"
+					>
 						<div class="card mb-3 widget-chart">
 							<div class="icon-wrapper rounded-circle">
 								<div class="icon-wrapper-bg bg-primary"></div>
@@ -40,74 +49,116 @@
 					</div>
 					<!-- &&
               countIsPaid.length > 0 -->
-					<div class="card bg-secondary widget-chart" v-if="
+					<div
+						class="card bg-secondary widget-chart"
+						v-if="
 							($page.props.auth.school.school_category ==
 								'aprivate' ||
 								$page.props.auth.school.school_category ==
 									'uprivate') &&
 							applicantsCount
-						">
-						<button class="btn btn-success px-0 btn-block" @click="downloadExcel">
+						"
+					>
+						<button
+							class="btn btn-success px-0 btn-block"
+							@click="downloadExcel"
+						>
 							<i class="pe-7s-cloud-download"></i>
-							<span v-if="Dloading" class="fa fa-spinner fa-spin fa-2x"></span>
+							<span
+								v-if="Dloading"
+								class="fa fa-spinner fa-spin fa-2x"
+							></span>
 							<span v-else style="font-size: 12px">
 								Download CASS Template
 							</span>
 						</button>
 						<br />
-						<button class="btn btn-warning btn-block" @click="$bvModal.show('upload-result')">
+						<button
+							class="btn btn-warning btn-block"
+							@click="$bvModal.show('upload-result')"
+						>
 							<i class="pe-7s-cloud-upload"></i>
 							Upload Result
 						</button>
 					</div>
 
-					<div class="card bg-secondary widget-chart" v-if="
+					<div
+						class="card bg-secondary widget-chart"
+						v-if="
 							$page.props.auth.school.school_category !=
 								'aprivate' &&
 							$page.props.auth.school.school_category !=
 								'uprivate'
-						">
-						<button class="btn btn-success px-0 btn-block" @click="downloadExcel">
+						"
+					>
+						<button
+							class="btn btn-success px-0 btn-block"
+							@click="downloadExcel"
+						>
 							<i class="pe-7s-cloud-download"></i>
-							<span v-if="Dloading" class="fa fa-spinner fa-spin fa-2x"></span>
+							<span
+								v-if="Dloading"
+								class="fa fa-spinner fa-spin fa-2x"
+							></span>
 							<span v-else style="font-size: 12px">
 								Download CASS Template
 							</span>
 						</button>
 						<br />
-						<button class="btn btn-warning btn-block" @click="$bvModal.show('upload-result')">
+						<button
+							class="btn btn-warning btn-block"
+							@click="$bvModal.show('upload-result')"
+						>
 							<i class="pe-7s-cloud-upload"></i>
 							Upload Result
 						</button>
 					</div>
 					<!-- attendance button -->
 
-					<div class="card bg-secondary widget-chart" v-if="
+					<div
+						class="card bg-secondary widget-chart"
+						v-if="
 							($page.props.auth.school.school_category ==
 								'uprivate' ||
 								$page.props.auth.school.school_category ==
 									'aprivate') &&
 							applicantsCount &&
 							countIsPaid.length > 0
-						">
-						<button class="btn btn-success px-0 btn-block" @click="downloadExcelAttendance">
+						"
+					>
+						<button
+							class="btn btn-success px-0 btn-block"
+							@click="downloadExcelAttendance"
+						>
 							<i class="pe-7s-cloud-download"></i>
-							<span v-if="D2loading" class="fa fa-spinner fa-spin fa-2x"></span>
+							<span
+								v-if="D2loading"
+								class="fa fa-spinner fa-spin fa-2x"
+							></span>
 							<span v-else style="font-size: 12px">
 								Download Attendance Template
 							</span>
 						</button>
 					</div>
 
-					<div class="card bg-secondary widget-chart" v-if="
+					<div
+						class="card bg-secondary widget-chart"
+						v-if="
 							$page.props.auth.school.school_category !=
 								'aprivate' &&
 							$page.props.auth.school.school_category !=
 								'uprivate'
-						">
-						<button class="btn btn-success px-0 btn-block" @click="downloadExcelAttendance">
+						"
+					>
+						<button
+							class="btn btn-success px-0 btn-block"
+							@click="downloadExcelAttendance"
+						>
 							<i class="pe-7s-cloud-download"></i>
-							<span v-if="D2loading" class="fa fa-spinner fa-spin fa-2x"></span>
+							<span
+								v-if="D2loading"
+								class="fa fa-spinner fa-spin fa-2x"
+							></span>
 							<span v-else style="font-size: 12px">
 								Download Attendance Template
 							</span>
@@ -117,35 +168,55 @@
 				</div>
 				<div class="col-sm-10">
 					<div class="mb-3 card">
-						<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+						<VueElementLoading
+							:active="loading"
+							spinner="line-scale"
+							color="var(--primary)"
+						/>
 						<div class="card-header-tab card-header">
-							<div class="card-header-title font-size-lg text-capitalize font-weight-normal">
-								<i class="header-icon lnr-dice mr-3 text-muted opacity-6">
+							<div
+								class="card-header-title font-size-lg text-capitalize font-weight-normal"
+							>
+								<i
+									class="header-icon lnr-dice mr-3 text-muted opacity-6"
+								>
 								</i>
 								Applicants
 							</div>
-							<div class="btn-actions-pane-right actions-icon-btn">
+							<div
+								class="btn-actions-pane-right actions-icon-btn"
+							>
 								<div class="col-md-12 my-4">
 									<div class="input-group">
 										<div class="input-group-prepend">
-											<span class="input-group-text">Admissions</span>
+											<span class="input-group-text"
+												>Admissions</span
+											>
 										</div>
-										<select class="form-control custom" v-model="admission" @change="
+										<select
+											class="form-control custom"
+											v-model="admission"
+											@change="
 												fetchParentApplicants(
 													admission
 												);
 												approvedPayment(admission);
-											">
+											"
+										>
 											<option value="">
 												--select admission--
 											</option>
-											<option v-for="(
+											<option
+												v-for="(
 													adm, i
-												) in bece_admissions" :key="i" :value="adm.id">
+												) in bece_admissions"
+												:key="i"
+												:value="adm.id"
+											>
 												{{
-												adm.session.session_name +
-												"|" +
-												adm.admission_name
+													adm.session.session_name +
+													"|" +
+													adm.admission_name
 												}}
 											</option>
 										</select>
@@ -155,24 +226,32 @@
 						</div>
 						<div class="card-body">
 							<div class="row">
-								<VueElementLoading :active="BeceStudentloading" spinner="line-scale"
-									color="var(--primary)" />
+								<VueElementLoading
+									:active="BeceStudentloading"
+									spinner="line-scale"
+									color="var(--primary)"
+								/>
 								<div class="col-12">
-									<div class="row" v-if="
+									<div
+										class="row"
+										v-if="
 											$page.props.auth.school
 												.school_category ==
 												'aprivate' ||
 											$page.props.auth.school
 												.school_category == 'uprivate'
-										">
+										"
+									>
 										<div class="col-6">
 											<div class="alert alert-danger">
 												<div class="row">
-													<div class="col-3 text-center">
+													<div
+														class="col-3 text-center"
+													>
 														<h3>
 															{{
-															jss3StudCount ??
-															0
+																jss3StudCount ??
+																0
 															}}
 														</h3>
 														JSS3 Learners <br />
@@ -210,81 +289,115 @@
 										<div class="col-6">
 											<div class="alert alert-info">
 												<p class="text-danger">
-													<strong>Please, ensure that
+													<strong
+														>Please, ensure that
 														only the platform fee is
 														paid to Globus
-														account</strong>
+														account</strong
+													>
 												</p>
-												<div v-if="
+												<div
+													v-if="
 														admissions.apply_status ==
 														'active'
-													">
-													<div class="row my-3" v-for="(
+													"
+												>
+													<div
+														class="row my-3"
+														v-for="(
 															adm, i
-														) in admissions.admission_payments" :key="i">
+														) in admissions.admission_payments"
+														:key="i"
+													>
 														<div class="col-8">
 															<h6>
-																<strong>₦{{
-																	(
-																	adm
-																	.payment_schedule
-																	.amount *
-																	calculateSelected.length
-																	).toLocaleString()
-																	}}</strong>
+																<strong
+																	>₦{{
+																		(
+																			adm
+																				.payment_schedule
+																				.amount *
+																			calculateSelected.length
+																		).toLocaleString()
+																	}}</strong
+																>
 																({{
-																adm
-																.payment_schedule
-																.payment_name
-																.name
+																	adm
+																		.payment_schedule
+																		.payment_name
+																		.name
 																}})
 															</h6>
 														</div>
-														<!-- v-if="
-														i ==
-														admissions
-														.admission_payments
-														.length -
-														1 &&
-														approved_std_payment[1] < applicantsCount "
-																:disabled=" i==admissions .admission_payments .length - 1 && approved_std_payment[0] < applicantsCount " -->
 
-														<div class=" col-4">
-															<button class="btn btn-primary btn-sm" @click="
+														<div class="col-4">
+															<button
+																class="btn btn-primary btn-sm"
+																@click="
 																	fetchApprovedStudentPaymentForBece(
 																		adm
 																			.payment_schedule
 																			.id
 																	)
-																" v-if="
+																"
+																v-if="
 																	i == 0 &&
 																	approved_std_payment[0] <
 																		applicantsCount
-																" :disabled="
+																"
+																:disabled="
 																	!hasEligibleApplicants ||
 																	calculateSelected.length ===
 																		0
-																">
+																"
+															>
 																Make Payment
 															</button>
-															<span class="btn btn-secondary btn-sm" :disabled="true"
+															<span
+																class="btn btn-secondary btn-sm"
+																:disabled="true"
 																v-if="
 																	i == 0 &&
 																	approved_std_payment[0] >=
 																		applicantsCount
-																">paid</span>
+																"
+																>paid</span
+															>
 
-															<button class="btn btn-primary btn-sm" @click="
+															<button
+																class="btn btn-primary btn-sm"
+																@click="
 																	fetchApprovedStudentPaymentForBece(
 																		adm
 																			.payment_schedule
 																			.id,
 																		true
 																	)
-																">
+																"
+																v-if="
+																	i ==
+																		admissions
+																			.admission_payments
+																			.length -
+																			1 &&
+																	approved_std_payment[1] <
+																		applicantsCount
+																"
+																:disabled="
+																	i ==
+																		admissions
+																			.admission_payments
+																			.length -
+																			1 &&
+																	approved_std_payment[0] <
+																		applicantsCount
+																"
+															>
 																Make Payment
 															</button>
-															<span class="btn btn-secondary btn-sm" :disabled="true"
+															<span
+																class="btn btn-secondary btn-sm"
+																:disabled="true"
 																v-if="
 																	i ==
 																		admissions
@@ -293,148 +406,187 @@
 																			1 &&
 																	approved_std_payment[1] >=
 																		applicantsCount
-																">paid</span>
+																"
+																>paid</span
+															>
+														</div>
 													</div>
 												</div>
-											</div>
 
-											<div class="alert alert-info" v-else>
-												You can no longer apply for
-												this admission, meanwhile,
-												you can complete your BECE
-												registration for the applied
-												students
-											</div>
+												<div
+													class="alert alert-info"
+													v-else
+												>
+													You can no longer apply for
+													this admission, meanwhile,
+													you can complete your BECE
+													registration for the applied
+													students
+												</div>
 
-											<div class="">
-												Click on this Button to
-												Generate BECE Code
-												<button class="btn btn-primary mr-3" @click="
+												<div class="">
+													Click on this Button to
+													Generate BECE Code
+													<button
+														class="btn btn-primary mr-3"
+														@click="
 															generateBeceCode()
-														" v-if="
+														"
+														v-if="
 															approved_std_payment[1] >=
 															0
-														">
-													Generate Bece Code
-												</button>
+														"
+													>
+														Generate Bece Code
+													</button>
+												</div>
 											</div>
 										</div>
 									</div>
-								</div>
-								<div v-else>
-									<div class="row">
-										<div class="col-6 alert alert-warning">
-											<div class="row">
-												<div class="col-3 text-center">
-													<h3>
-														{{
-														jss3StudCount ??
-														0
-														}}
-													</h3>
-													JSS3 Learners <br />
-													From OGSERA
-												</div>
-												<div class="col-9">
-													Note: Please ensure you
-													have completely
-													generated bece code for
-													all registered student
-													before attempting to
-													upload there result<br />
+									<div v-else>
+										<div class="row">
+											<div
+												class="col-6 alert alert-warning"
+											>
+												<div class="row">
+													<div
+														class="col-3 text-center"
+													>
+														<h3>
+															{{
+																jss3StudCount ??
+																0
+															}}
+														</h3>
+														JSS3 Learners <br />
+														From OGSERA
+													</div>
+													<div class="col-9">
+														Note: Please ensure you
+														have completely
+														generated bece code for
+														all registered student
+														before attempting to
+														upload there result<br />
+													</div>
 												</div>
 											</div>
-										</div>
-										<div class="col-6">
-											<div class="alert alert-info" v-if="
+											<div class="col-6">
+												<div
+													class="alert alert-info"
+													v-if="
 														admissions.apply_status !=
 														'active'
-													">
-												You can no longer apply for
-												this admission, meanwhile,
-												you can complete your BECE
-												registration for the applied
-											</div>
+													"
+												>
+													You can no longer apply for
+													this admission, meanwhile,
+													you can complete your BECE
+													registration for the applied
+												</div>
 
-											<div class="alert alert-info">
-												<div class="col-12">
-													<div class="">
-														Click on this Button
-														to Generate BECE
-														Code for imported
-														students
-														<button class="btn btn-primary mr-3" @click="
+												<div class="alert alert-info">
+													<div class="col-12">
+														<div class="">
+															Click on this Button
+															to Generate BECE
+															Code for imported
+															students
+															<button
+																class="btn btn-primary mr-3"
+																@click="
 																	generateBeceCode()
-																">
-															Generate Bece
-															Code
-														</button>
+																"
+															>
+																Generate Bece
+																Code
+															</button>
+														</div>
 													</div>
 												</div>
 											</div>
 										</div>
 									</div>
 								</div>
-							</div>
 
-							<div class="col-12">
-								<div class="row" v-if="
+								<div class="col-12">
+									<div
+										class="row"
+										v-if="
 											$page.props.auth.school
 												.school_category ==
 												'aprivate' ||
 											$page.props.auth.school
 												.school_category == 'uprivate'
-										">
-									<div class="col-md-9">
-										<div class="alert alert-info">
-											kindly use the action button to
-											remove the students you are yet
-											to pay for
+										"
+									>
+										<div class="col-md-9">
+											<div class="alert alert-info">
+												kindly use the action button to
+												remove the students you are yet
+												to pay for
+											</div>
+										</div>
+										<div class="col-3 text-rig">
+											<inertia-link
+												:href="'/learners_enrollment/bece/client/school-payment-history'"
+												class="float-right"
+											>
+												<button class="btn btn-warning">
+													View Payment History
+												</button>
+											</inertia-link>
 										</div>
 									</div>
-									<div class="col-3 text-rig">
-										<inertia-link :href="'/learners_enrollment/bece/client/school-payment-history'"
-											class="float-right">
-											<button class="btn btn-warning">
-												View Payment History
-											</button>
-										</inertia-link>
-									</div>
 								</div>
-							</div>
 
-							<div class="col-md-12">
-								<VueElementLoading :active="BeceStudentloading" spinner="line-scale"
-									color="var(--primary)" />
-								<button class="btn btn-primary ml-auto float-right mb-3" @click="remigrateLearner()">
-									Remigrate Last Jss3 Learner
-								</button>
-								<div class="table-responsive-sm mt-3">
-									<table class="table table-bordered">
-										<tr>
-											<th>#</th>
-											<th>
-												<input type="checkbox" v-model="selectAll" ref="rolesSelected"
-													@change="calcSelected" :disabled="
+								<div class="col-md-12">
+									<VueElementLoading
+										:active="BeceStudentloading"
+										spinner="line-scale"
+										color="var(--primary)"
+									/>
+									<button
+										class="btn btn-primary ml-auto float-right mb-3"
+										@click="remigrateLearner()"
+									>
+										Remigrate Last Jss3 Learner
+									</button>
+									<div class="table-responsive-sm mt-3">
+										<table class="table table-bordered">
+											<tr>
+												<th>#</th>
+												<th>
+													<input
+														type="checkbox"
+														v-model="selectAll"
+														ref="rolesSelected"
+														@change="calcSelected"
+														:disabled="
 															!hasEligibleApplicants
-														" />
-											</th>
-											<th>Basic Info</th>
-											<th>BECE NO.</th>
-											<th>Platform Fee</th>
-											<th>Bece Fee</th>
-											<th>Uploaded CAS Subjects</th>
-											<th>Result Upload Status</th>
-											<th>Result Pass Status?</th>
-											<th>Action</th>
-										</tr>
-										<tr v-for="(
+														"
+													/>
+												</th>
+												<th>Basic Info</th>
+												<th>BECE NO.</th>
+												<th>Platform Fee</th>
+												<th>Bece Fee</th>
+												<th>Uploaded CAS Subjects</th>
+												<th>Result Upload Status</th>
+												<th>Result Pass Status?</th>
+												<th>Action</th>
+											</tr>
+											<tr
+												v-for="(
 													app, index
-												) in applicants" :key="app.id">
-											<th>{{ index + 1 }}</th>
-											<!-- " -->
-											<th>
-												<input v-if="
+												) in applicants"
+												:key="app.id"
+											>
+												<th>{{ index + 1 }}</th>
+												<!-- " -->
+												<th>
+													<input
+														v-if="
 															app.bece_result
 																.length >= 9 &&
 															($page.props.auth
@@ -446,139 +598,220 @@
 																	.school_category ==
 																	'uprivate') &&
 															app.is_paid == 0
-														" type="checkbox" v-model="selected" :value="app.user_id" number :name="'check' + index"
-													@change="calcSelected" />
-												<span v-else-if="
+														"
+														type="checkbox"
+														v-model="selected"
+														:value="app.user_id"
+														number
+														:name="'check' + index"
+														@change="calcSelected"
+													/>
+													<span
+														v-else-if="
 															app.bece_result
 																.length >= 9
-														" class="badge badge-success">Paid</span>
-												<span v-else class="text-danger">CASS Upload Not
-													Complete</span>
-											</th>
-											<th>
-												<div class="widget-content p-0">
-													<div class="widget-content-wrapper">
-														<div class="widget-content-left mr-3">
-															<img width="42" height="50" :src="
+														"
+														class="badge badge-success"
+														>Paid</span
+													>
+													<span
+														v-else
+														class="text-danger"
+														>CASS Upload Not
+														Complete</span
+													>
+												</th>
+												<th>
+													<div
+														class="widget-content p-0"
+													>
+														<div
+															class="widget-content-wrapper"
+														>
+															<div
+																class="widget-content-left mr-3"
+															>
+																<img
+																	width="42"
+																	height="50"
+																	:src="
 																		app.image
-																	" alt="" class="rounded" />
-														</div>
-														<div class="widget-content-left">
-															<div class="widget-heading">
-																{{
-																app.lname +
-																" " +
-																app.fname +
-																" " +
-																app.mname
-																}}
+																	"
+																	alt=""
+																	class="rounded"
+																/>
 															</div>
-															<div class="widget-subheading">
-																{{
-																app.sex
-																}},
-																{{
-																app.dob
-																}}
+															<div
+																class="widget-content-left"
+															>
+																<div
+																	class="widget-heading"
+																>
+																	{{
+																		app.lname +
+																		" " +
+																		app.fname +
+																		" " +
+																		app.mname
+																	}}
+																</div>
+																<div
+																	class="widget-subheading"
+																>
+																	{{
+																		app.sex
+																	}},
+																	{{
+																		app.dob
+																	}}
+																</div>
 															</div>
-														</div>
-														<div class="widget-content-right">
-															<div class="badge badge-danger">
-																{{
-																app.userid
-																}}
+															<div
+																class="widget-content-right"
+															>
+																<div
+																	class="badge badge-danger"
+																>
+																	{{
+																		app.userid
+																	}}
+																</div>
 															</div>
 														</div>
 													</div>
-												</div>
-											</th>
-											<th>
-												{{ app.applicant_number }}
-											</th>
-											<th>
-												<div class="badge badge-success pt-1" v-if="
+												</th>
+												<th>
+													{{ app.applicant_number }}
+												</th>
+												<th>
+													<div
+														class="badge badge-success pt-1"
+														v-if="
 															app.platform_fee_paid
-														">
-													paid
-												</div>
-												<div class="badge badge-danger pt-1" v-else>
-													Not Paid
-												</div>
-											</th>
-											<th>
-												<div class="badge badge-success pt-1" v-if="app.is_paid">
-													paid
-												</div>
-												<div class="badge badge-danger pt-1" v-else>
-													Not Paid
-												</div>
-											</th>
+														"
+													>
+														paid
+													</div>
+													<div
+														class="badge badge-danger pt-1"
+														v-else
+													>
+														Not Paid
+													</div>
+												</th>
+												<th>
+													<div
+														class="badge badge-success pt-1"
+														v-if="app.is_paid"
+													>
+														paid
+													</div>
+													<div
+														class="badge badge-danger pt-1"
+														v-else
+													>
+														Not Paid
+													</div>
+												</th>
 
-											<th class="text-center">
-												<div class="menu-header-btn-pane pt-1">
-													<!-- @click="
+												<th class="text-center">
+													<div
+														class="menu-header-btn-pane pt-1"
+													>
+														<!-- @click="
                               viewSubjects(app.bece_result);
                               $bvModal.show('view-result');
                             " -->
 
-													<div class="badge badge-success" v-if="
+														<div
+															class="badge badge-success"
+															v-if="
 																app.bece_result
 																	.length
-															" style="
+															"
+															style="
 																cursor: pointer;
-															">
-														{{
-														app.bece_result
-														.length
-														}}
+															"
+														>
+															{{
+																app.bece_result
+																	.length
+															}}
+														</div>
+														<div
+															class="badge badge-danger"
+															v-else
+														>
+															{{
+																app.bece_result
+																	.length
+															}}
+														</div>
 													</div>
-													<div class="badge badge-danger" v-else>
-														{{
-														app.bece_result
-														.length
-														}}
+												</th>
+												<th>
+													<div
+														class="badge badge-success pt-1"
+														v-if="app.is_uploaded"
+													>
+														Result Uploaded
 													</div>
-												</div>
-											</th>
-											<th>
-												<div class="badge badge-success pt-1" v-if="app.is_uploaded">
-													Result Uploaded
-												</div>
-												<div class="badge badge-danger pt-1" v-else>
-													Result Not Uploaded
-												</div>
-											</th>
-											<th>
-												<div class="badge badge-success pt-1" v-if="
+													<div
+														class="badge badge-danger pt-1"
+														v-else
+													>
+														Result Not Uploaded
+													</div>
+												</th>
+												<th>
+													<div
+														class="badge badge-success pt-1"
+														v-if="
 															app.is_recommended ==
 															'recommended'
-														">
-													Pass
-												</div>
-												<div class="badge badge-danger pt-1" v-else-if="
+														"
+													>
+														Pass
+													</div>
+													<div
+														class="badge badge-danger pt-1"
+														v-else-if="
 															app.is_recommended ==
 															'not-recommended'
-														">
-													Fail
-												</div>
-												<div class="badge badge-info pt-1" v-else>
-													pending
-												</div>
-											</th>
-											<th>
-												<div class="btn-actions-pane-right actions-icon-btn">
-													<b-dropdown toggle-class="btn-icon btn-icon-only" variant="link"
-														right>
-														<span slot="button-content">
-															<font-awesome-icon icon="th" />
-														</span>
-														<!-- <div>
+														"
+													>
+														Fail
+													</div>
+													<div
+														class="badge badge-info pt-1"
+														v-else
+													>
+														pending
+													</div>
+												</th>
+												<th>
+													<div
+														class="btn-actions-pane-right actions-icon-btn"
+													>
+														<b-dropdown
+															toggle-class="btn-icon btn-icon-only"
+															variant="link"
+															right
+														>
+															<span
+																slot="button-content"
+															>
+																<font-awesome-icon
+																	icon="th"
+																/>
+															</span>
+															<!-- <div>
                                         <inertia-link  :href="'/admission/client/bece/payment-history/' + app.id"  tabindex="0"  class="dropdown-item">
                                             <i class="dropdown-icon lnr-inbox"></i> View Payment History
                                         </inertia-link>
                                         </div> -->
-														<div>
-															<!-- <button v-if="app.learner_id == '' || app.learner_id == null"
+															<div>
+																<!-- <button v-if="app.learner_id == '' || app.learner_id == null"
                                             type="button"
                                             tabindex="0"
                                             class="dropdown-item"
@@ -588,38 +821,56 @@
                                             <i class="dropdown-icon lnr-inbox"></i>
                                             <span>Reconcile Learner's Id</span>
                                         </button> -->
-															<!--           v-if="-->
-															<!--  $page.props.auth.school.school_category ==-->
-															<!--  'private'-->
-															<!--"-->
-															<button type="button" tabindex="0" class="dropdown-item"
-																@click="
+																<!--           v-if="-->
+																<!--  $page.props.auth.school.school_category ==-->
+																<!--  'private'-->
+																<!--"-->
+																<button
+																	type="button"
+																	tabindex="0"
+																	class="dropdown-item"
+																	@click="
 																		$bvModal.show(
 																			'upload-image'
 																		);
 																		getCurrentData(
 																			app
 																		);
-																	">
-																<i class="dropdown-icon lnr-inbox"></i>
-																<span>Upload
-																	Passport</span>
-															</button>
+																	"
+																>
+																	<i
+																		class="dropdown-icon lnr-inbox"
+																	></i>
+																	<span
+																		>Upload
+																		Passport</span
+																	>
+																</button>
 
-															<button v-if="
+																<button
+																	v-if="
 																		app.is_uploaded
-																	" type="button" tabindex="0" class="dropdown-item" @click="
+																	"
+																	type="button"
+																	tabindex="0"
+																	class="dropdown-item"
+																	@click="
 																		clearResult(
 																			app.id
 																		)
-																	">
-																<i class="dropdown-icon lnr-inbox"></i>
-																<span>Clear
-																	Result</span>
-															</button>
-														</div>
-														<div>
-															<!-- <button
+																	"
+																>
+																	<i
+																		class="dropdown-icon lnr-inbox"
+																	></i>
+																	<span
+																		>Clear
+																		Result</span
+																	>
+																</button>
+															</div>
+															<div>
+																<!-- <button
                                             v-if="$page.props.auth.school.school_category == 'private'"
                                             type="button"
                                             tabindex="0"
@@ -629,9 +880,10 @@
                                             <i class="dropdown-icon lnr-inbox"></i>
                                             <span>Edit Applicants</span>
                                         </button> -->
-														</div>
+															</div>
 
-														<div v-if="
+															<div
+																v-if="
 																	($page.props
 																		.auth
 																		.school
@@ -644,124 +896,203 @@
 																			.school_category ==
 																			'uprivate') &&
 																	!app.is_paid
-																">
-															<button type="button" tabindex="0" class="dropdown-item"
-																@click="
+																"
+															>
+																<button
+																	type="button"
+																	tabindex="0"
+																	class="dropdown-item"
+																	@click="
 																		remove(
 																			app.id
 																		)
-																	">
-																<i class="dropdown-icon lnr-inbox"></i>
-																<span>Remove
-																	Student</span>
-															</button>
-														</div>
+																	"
+																>
+																	<i
+																		class="dropdown-icon lnr-inbox"
+																	></i>
+																	<span
+																		>Remove
+																		Student</span
+																	>
+																</button>
+															</div>
 
-														<div v-if="
+															<div
+																v-if="
 																	$page.props
 																		.auth
 																		.school
 																		.school_category ==
 																	'public'
-																">
-															<button type="button" tabindex="0" class="dropdown-item"
-																@click="
+																"
+															>
+																<button
+																	type="button"
+																	tabindex="0"
+																	class="dropdown-item"
+																	@click="
 																		remove(
 																			app.id
 																		)
-																	">
-																<i class="dropdown-icon lnr-inbox"></i>
-																<span>Remove
-																	Student</span>
-															</button>
-														</div>
-													</b-dropdown>
-												</div>
-											</th>
-										</tr>
-									</table>
+																	"
+																>
+																	<i
+																		class="dropdown-icon lnr-inbox"
+																	></i>
+																	<span
+																		>Remove
+																		Student</span
+																	>
+																</button>
+															</div>
+														</b-dropdown>
+													</div>
+												</th>
+											</tr>
+										</table>
+									</div>
 								</div>
 							</div>
-						</div>
-						<div class="row" v-if="!applicants.length">
-							<VueElementLoading :active="BeceStudentloading" spinner="line-scale"
-								color="var(--primary)" />
-							<div class="col-12 alert alert-info text-center">
-								<h5>You have no Application created yet</h5>
+							<div class="row" v-if="!applicants.length">
+								<VueElementLoading
+									:active="BeceStudentloading"
+									spinner="line-scale"
+									color="var(--primary)"
+								/>
+								<div
+									class="col-12 alert alert-info text-center"
+								>
+									<h5>You have no Application created yet</h5>
+								</div>
 							</div>
 						</div>
 					</div>
 				</div>
 			</div>
-	</div>
-	</transition>
-	<!-- create Application modal -->
-	<b-modal id="create-card" size="lg" hide-footer title="Create Application BECE.">
-		<createAcct :my_modal="this.$bvModal" :admission="admissions"
-			@student-imported="fetchParentApplicants(admissions.id)" />
-	</b-modal>
-	<!-- END create Application modal -->
-	<b-modal id="upload-image" size="lg" hide-footer title="Upload Application BECE Passport.">
-		<uploadPassport :my_modal="this.$bvModal" :user="{ id: current.id, img: current.img }"
-			@update-image="fetchParentApplicants(admissions.id)" />
-		<!-- <ChangeImage
+		</transition>
+		<!-- create Application modal -->
+		<b-modal
+			id="create-card"
+			size="lg"
+			hide-footer
+			title="Create Application BECE."
+		>
+			<createAcct
+				:my_modal="this.$bvModal"
+				:admission="admissions"
+				@student-imported="fetchParentApplicants(admissions.id)"
+			/>
+		</b-modal>
+		<!-- END create Application modal -->
+		<b-modal
+			id="upload-image"
+			size="lg"
+			hide-footer
+			title="Upload Application BECE Passport."
+		>
+			<uploadPassport
+				:my_modal="this.$bvModal"
+				:user="{ id: current.id, img: current.img }"
+				@update-image="fetchParentApplicants(admissions.id)"
+			/>
+			<!-- <ChangeImage
         :my_modal="this.$bvModal"
         :user="{ id: current.id, img: current.img, type: 'Student' }"
         @update-image="fetchParentApplicants(admissions.id)"
       /> -->
-	</b-modal>
-	<b-modal id="edit" size="lg" hide-footer title="Edit  BECE Application.">
-		<editBece :my_modal="this.$bvModal" :user="current" @update="fetchParentApplicants(admissions.id)" />
-	</b-modal>
-	<!-- create Application modal -->
-	<b-modal id="change-school" size="md" hide-footer title="Change Applicant School.">
-		<ChangeSchool :my_modal="this.$bvModal" :applicant_id="current_applicant_id" :id="current_id"
-			@schoolChanged="schoolChanged" />
-	</b-modal>
-	<!-- END create Application modal -->
+		</b-modal>
+		<b-modal
+			id="edit"
+			size="lg"
+			hide-footer
+			title="Edit  BECE Application."
+		>
+			<editBece
+				:my_modal="this.$bvModal"
+				:user="current"
+				@update="fetchParentApplicants(admissions.id)"
+			/>
+		</b-modal>
+		<!-- create Application modal -->
+		<b-modal
+			id="change-school"
+			size="md"
+			hide-footer
+			title="Change Applicant School."
+		>
+			<ChangeSchool
+				:my_modal="this.$bvModal"
+				:applicant_id="current_applicant_id"
+				:id="current_id"
+				@schoolChanged="schoolChanged"
+			/>
+		</b-modal>
+		<!-- END create Application modal -->
 
-	<!-- upload result modal -->
-	<b-modal id="upload-result" size="md" hide-footer title="Upload Bulk Result for BECE Applicants">
-		<UploadResult :my_modal="this.$bvModal" :admId="admissions.id"
-			@student-imported="fetchParentApplicants(admissions.id)" />
-	</b-modal>
-	<!-- END upload result modal -->
+		<!-- upload result modal -->
+		<b-modal
+			id="upload-result"
+			size="md"
+			hide-footer
+			title="Upload Bulk Result for BECE Applicants"
+		>
+			<UploadResult
+				:my_modal="this.$bvModal"
+				:admId="admissions.id"
+				@student-imported="fetchParentApplicants(admissions.id)"
+			/>
+		</b-modal>
+		<!-- END upload result modal -->
 
-	<!-- upload result modal -->
-	<b-modal id="view-approved-student" size="xl" hide-footer title="All Approved Student Payment Info">
-		<ApprovedStudentPayment :my_modal="this.$bvModal" :existing_paid_student_data="existing_paid_student_data" />
-	</b-modal>
-	<!-- END upload result modal -->
+		<!-- upload result modal -->
+		<b-modal
+			id="view-approved-student"
+			size="xl"
+			hide-footer
+			title="All Approved Student Payment Info"
+		>
+			<ApprovedStudentPayment
+				:my_modal="this.$bvModal"
+				:existing_paid_student_data="existing_paid_student_data"
+			/>
+		</b-modal>
+		<!-- END upload result modal -->
 
-	<b-modal id="view-result" size="lg" hide-footer title="View Uploaded Result">
-		<table class="table">
-			<thead>
-				<th>S/N</th>
-				<th>Subject</th>
-				<th>CA1</th>
-				<th>CA2</th>
-				<th>CA3</th>
-				<th>CAS Total</th>
-				<th>Objective</th>
-				<th>Theory</th>
-				<th>Total Score</th>
-			</thead>
-			<tbody>
-				<tr v-for="(res, i) in results" :key="i">
-					<td>{{ i + 1 }}</td>
-					<td>{{ res.subject && res.subject.subject_name }}</td>
-					<td>{{ res.CA1 }}</td>
-					<td>{{ res.CA2 }}</td>
-					<td>{{ res.CA3 }}</td>
-					<td>{{ res.ca_computed }}</td>
-					<td>{{ res.Exam1 }}</td>
-					<td>{{ res.Exam2 }}</td>
-					<td>{{ res.total_score }}</td>
-				</tr>
-			</tbody>
-		</table>
-	</b-modal>
-	<!-- END upload result modal -->
+		<b-modal
+			id="view-result"
+			size="lg"
+			hide-footer
+			title="View Uploaded Result"
+		>
+			<table class="table">
+				<thead>
+					<th>S/N</th>
+					<th>Subject</th>
+					<th>CA1</th>
+					<th>CA2</th>
+					<th>CA3</th>
+					<th>CAS Total</th>
+					<th>Objective</th>
+					<th>Theory</th>
+					<th>Total Score</th>
+				</thead>
+				<tbody>
+					<tr v-for="(res, i) in results" :key="i">
+						<td>{{ i + 1 }}</td>
+						<td>{{ res.subject && res.subject.subject_name }}</td>
+						<td>{{ res.CA1 }}</td>
+						<td>{{ res.CA2 }}</td>
+						<td>{{ res.CA3 }}</td>
+						<td>{{ res.ca_computed }}</td>
+						<td>{{ res.Exam1 }}</td>
+						<td>{{ res.Exam2 }}</td>
+						<td>{{ res.total_score }}</td>
+					</tr>
+				</tbody>
+			</table>
+		</b-modal>
+		<!-- END upload result modal -->
 	</div>
 </template>
 
