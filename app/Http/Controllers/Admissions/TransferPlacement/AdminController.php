@@ -9,6 +9,7 @@ use App\Models\Applicant;
 use App\Models\Appointment;
 use App\Models\ClassSchool;
 use App\Models\NewTransaction;
+use App\Models\PaymentSchedule;
 use App\Models\PaymentSlot;
 use App\Models\Registration;
 use App\Models\ScreeningTestApplicant;
@@ -56,6 +57,7 @@ class AdminController extends Controller
 			if (!isset($getAdmType->admission_payments[1])) {
 				return response()->json(['message' => "Payment not set"], 500);
 			}
+			$payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $getAdmType->admission_payments[1]->payment_schedule->id)->first()->toArray();
 			$amount = $getAdmType->admission_payments[1]->payment_schedule->amount;
 			$userInfo = Auth::user();
 			$adname = $getAdmType->session->session_name . "|" . $getAdmType->admission_name . "|" . $userInfo->fname . $userInfo->lname . "|" . $getAdmType->amount;
@@ -71,24 +73,33 @@ class AdminController extends Controller
 				'transaction_date' => Carbon::now()
 			]);
 			$transaction->save();
+			$randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
 
 			$data = [];
 			$data['application_id'] = $request->id;
 			$data['request_id'] =  $transaction_reference_id;
 			$data['callback_url'] = config('bpms.url.ogmoest_callback') . "/admission/transfer_placement/transactions/callback_home";
 			$data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
-			$data['customer_phone'] = Auth::user()->phone ?? "08102115556";
-			$data['customer_id'] = $request->id;
+			$data['customer_phone'] = Auth::user()->phone ?? $randNumber;
+			$data['customer_id'] = Auth::user()->id;
 			$data['amount'] = $amount;
-			$data['customer_fname'] = $request->fname;
-			$data['customer_lname'] = $request->lname;
+			$data['customer_fname'] = Auth::user()->fname;
+			$data['customer_lname'] = Auth::user()->lname;
 			$data['pay_type'] = $adname;
+
+
 			$data['public_key'] = config('bpms.keys.public');
 			$data['private_key'] = config('bpms.keys.private');
-			$data['school_key'] = config('bpms.keys.school_key');
 			$data['school_rev_code'] = config('bpms.keys.school_rev_code');
 			$data['hash_type'] = 'sha256';
+			$data['school_key'] = config('bpms.keys.school_key');
+
+			$data['hash_type'] = 'sha256';
 			$data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
+			$data['schedule'] = $payment_schedule;
+			$data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
+			$data['fee_bearer'] = 'client';
+
 
 			$data['hash_string'] = "request_id={$data['request_id']}"
 				. "&callback_url={$data['callback_url']}"
@@ -125,9 +136,12 @@ class AdminController extends Controller
 			if (!isset($getAdmType->admission_payments[0])) {
 				return response()->json(['message' => "Payment not set"], 500);
 			}
+			$payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])->where('id', $getAdmType->admission_payments[0]->payment_schedule->id)->first()->toArray();
+
 			$amount = $getAdmType->admission_payments[0]->payment_schedule->amount;
 			$userInfo = Auth::user();
 			$adname = $getAdmType->session->session_name . "|" . $getAdmType->admission_name . "|" . $userInfo->fname . $userInfo->lname . "|" . $getAdmType->amount;
+			$randNumber = rand(pow(10, 11 - 1) - 1, pow(10, 11) - 1);
 
 			$transaction = new NewTransaction([
 				'transaction_reference_id' => $transaction_reference_id,
@@ -146,18 +160,29 @@ class AdminController extends Controller
 			$data['request_id'] =  $transaction_reference_id;
 			$data['callback_url'] = config('bpms.url.ogmoest_callback') . "/admission/transfer_placement/transactions/callback_home";
 			$data['customer_email'] = Auth::user()->email ?? Auth::user()->id . '@changeyourmail.com';
-			$data['customer_phone'] = Auth::user()->phone ?? "08102115556";
-			$data['customer_id'] = $request->id;
+			$data['customer_phone'] = Auth::user()->phone ?? $randNumber;
+			$data['customer_id'] = Auth::user()->id;
 			$data['amount'] = $amount;
-			$data['customer_fname'] = $request->fname;
-			$data['customer_lname'] = $request->lname;
+
+			$data['customer_fname'] = Auth::user()->fname;
+			$data['customer_lname'] = Auth::user()->lname;
+			$data['amount'] = $amount;
+			$data['customer_fname'] = Auth::user()->fname;
+			$data['customer_lname'] = Auth::user()->lname;
+
 			$data['pay_type'] = $adname;
 			$data['public_key'] = config('bpms.keys.public');
 			$data['private_key'] = config('bpms.keys.private');
 			$data['school_key'] = config('bpms.keys.school_key');
 			$data['school_rev_code'] = config('bpms.keys.school_rev_code');
+			$data['fee_bearer'] = 'client';
 			$data['hash_type'] = 'sha256';
+
 			$data['url'] = config('bpms.url.edutams_bpms') . "/checkout/entry";
+			$data['schedule'] = $payment_schedule;
+			$data['merchant_id'] = $payment_schedule['payment_gateway']['merchant_id'];
+
+
 
 			$data['hash_string'] = "request_id={$data['request_id']}"
 				. "&callback_url={$data['callback_url']}"
@@ -169,7 +194,7 @@ class AdminController extends Controller
 			$data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
 			return ['data' => $data];
 
-			return Inertia::render('Admission/Applicants/Pay', ['data' => $data]);
+			// return Inertia::render('Admission/Applicants/Pay', ['data' => $data]);
 			// return view('test',['data'=> $data]);
 		} catch (\Exception $e) {
 			return $e->getMessage();
