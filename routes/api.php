@@ -251,4 +251,5 @@ Route::prefix('/update_v2')->name('update_v2.')->group(function () {
 	Route::get('exportSchool', [ScriptController::class, 'exportSchool'])->name('exportSchool');
 	Route::post('webhook/school-migration-progress', [ScriptController::class, 'schoolMigrationProgress'])->name('schoolMigrationProgress');
 	Route::get('exportSubject', [ScriptController::class, 'exportSubject'])->name('exportSubject');
+	Route::get('exportProgramSubject', [ScriptController::class, 'exportProgramSubject'])->name('exportProgramSubject');
 });

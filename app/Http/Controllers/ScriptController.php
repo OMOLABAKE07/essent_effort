@@ -57,7 +57,7 @@ class ScriptController extends Controller
             LEFT JOIN users AS u ON u.id = sch_owner.user_id
             LEFT JOIN flagship_schools AS fs ON fs.school_id = sch.id
             WHERE is_migrated = 'no'
-            WHERE sch.status = 'active'
+            AND sch.status = 'active'
             LIMIT $limit
         ");
 
@@ -143,7 +143,25 @@ class ScriptController extends Controller
 			return $th->getMessage();
 		}
 	}
-
+	public function exportProgramSubject(Request $request)
+	{
+		$prog_subject = DB::select("
+            SELECT 
+				ps.* ,
+				sub.*,
+				ps.id AS ps_id,
+				sub.id AS sub_id,
+				sub.status AS sub_status,
+				ps.status AS ps_status
+            FROM programme_subjects AS ps
+            JOIN subjects AS sub ON sub.id = ps.subject_id  
+        ");
+		return response()->json([
+			'data' => $prog_subject,
+			'status' => true,
+			'message' => 'ogsera ministry program subject api'
+		], 200);
+	}
 
 
 

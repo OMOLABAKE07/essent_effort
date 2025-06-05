@@ -640,6 +640,8 @@ export default {
           d
         )
         .then((res) => {
+          // return console.log(res.data.data, 322);
+
           this.$inertia
             .post(
               route(
