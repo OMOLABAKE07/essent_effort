@@ -41,8 +41,9 @@
 						<!-- Display a note and preview if a file is selected -->
 						<div class="mt-2">
 							<div v-if="newCentre.image">
-								<img :src="newCentre.image" alt="Centre Logo Preview"
-									style="max-width: 100px; max-height: 100px;">
+								<!-- <img :src="newCentre.image" alt="Centre Logo Preview"
+									style="max-width: 100px; max-height: 100px;"> -->
+                  					<ImageUpload @imgData="getDataImg($event)" required />
 							</div>
 						</div>
 					</div>
@@ -122,6 +123,7 @@
 import toastr from "toastr";
 import VuePerfectScrollbar from "vue-perfect-scrollbar";
 import VueElementLoading from "vue-element-loading";
+import ImageUpload from "@/Layout/Components/ImageUpload";
 
 export default {
 	props: {
@@ -130,6 +132,7 @@ export default {
 	components: {
 		VuePerfectScrollbar,
 		VueElementLoading,
+		ImageUpload
 	},
 	data() {
 		return {
@@ -157,6 +160,9 @@ export default {
 		};
 	},
 	methods: {
+	 getDataImg(data) {
+      this.newCentre.image = data;
+    },
 		handleFileUpload(event) {
 			const file = event.target.files[0]; // Only take the first file (single file selection)
 			if (file) {

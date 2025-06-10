@@ -429,6 +429,7 @@ class AgencyForMassEducationController extends Controller
 
 				$center->center_logo = ($request->center_logo == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($request->center_logo, $path, $center->center_id);
 				$center->save();
+				DB::commit();
 
 				return response()->json([
 					'status' => true,
@@ -489,10 +490,9 @@ class AgencyForMassEducationController extends Controller
 			if (!$center) {
 				return response()->json([
 					'error' => 'No Center found with the given center id.'
-				], 404); // Not Found error
+				], 404);
 			}
 
-		// $center->center_id = $request->center_id;
 		$center->center_name = $request->center_name;
 		$center->center_type = $request->center_type;
 		$center->status = $request->status;
