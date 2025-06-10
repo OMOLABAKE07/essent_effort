@@ -696,6 +696,7 @@ class AgencyForMassEducationController extends Controller
 
 				$center->center_logo = ($request->center_logo == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($request->center_logo, $path, $center->center_id);
 				$center->save();
+				DB::commit();
 
 				return response()->json([
 					'status' => true,
@@ -736,7 +737,7 @@ class AgencyForMassEducationController extends Controller
 		$request->validate([
 			'center_name' => 'nullable|string|max:255',
 			'center_type' => 'required|in:public,private',
-			'managed_by' => 'required|in:NGO,Private Organization,Government',
+			'managed_by' => 'required|in:ngo,private_organization,government',
 			'center_logo' => 'nullable|string',
 			'status' => 'required|in:active,inactive',
 			'lga_id' => 'nullable|integer|exists:state_lgas,id',
@@ -756,7 +757,7 @@ class AgencyForMassEducationController extends Controller
 			if (!$center) {
 				return response()->json([
 					'error' => 'No Center found with the given center id.'
-				], 404); // Not Found error
+				], 404);
 			}
 
 			// $center->center_id = $request->center_id;
@@ -784,7 +785,7 @@ class AgencyForMassEducationController extends Controller
 				echo "No changes detected for center";
 			}
 			$center->save();
-			$userId = $request->input('user.id');
+			$userId = $request->input('user_id');
 
 			$center_head = User::where('id', $userId)->first();
 

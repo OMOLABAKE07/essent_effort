@@ -37,7 +37,7 @@
                                   </button>
                                 </div>
                             </div>
-                           
+
                             <div class="card-body">
                                 <div class="row">
                                     <div class="col-md-3 mb-3">
@@ -237,11 +237,11 @@
                                                         <tbody>
                                                           <tr v-for="(af, af_i) in  reg.affective" :key="af_i" class="mb-2">
                                                             <td class="">
-                                                              <span  style="font-size: 1rem">
-                                                                {{af.name}}
-                                                              </span>
-                                                               <span :id="'show1'+af_i" style="float:right;background-color:#c0dbb9" class="badge " >{{af.value}}</span>
-                                                                <span  :id="'spin1'+af_i" class=" fa fa-spinner fa-spin mySpinx" style="float:right"></span>
+																<span  style="font-size: 1rem">
+																	{{af.name}}
+																</span>
+																<span :id="'show1'+af_i" style="float:right;background-color:#c0dbb9" class="badge " >{{af.value}}</span>
+																 <span  :id="'spin1'+af_i" class=" fa fa-spinner fa-spin mySpinx" style="float:right"></span>
                                                             </td>
                                                             <td  v-for="(nums, i) in 5" :key="i">
 
@@ -441,7 +441,7 @@ export default {
                 })
                 .catch(err =>{
                   this.$swal("Error", err.response.data.message, "error");
-                }) 
+                })
                 .finally(() => {
                   this.loading = false;
                 })
