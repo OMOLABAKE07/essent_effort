@@ -1,17 +1,9 @@
 <template>
   <div>
     <div class="app-inner-layout">
-      <page-title
-        :heading="heading"
-        :subheading="subheading"
-        :icon="icon"
-      ></page-title>
+      <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
       <div class="row">
-        <VueElementLoading
-          :active="analytics_loading"
-          spinner="line-scale"
-          color="var(--primary)"
-        />
+        <VueElementLoading :active="analytics_loading" spinner="line-scale" color="var(--primary)" />
         <!-- <div class="col">
           <div class="card mb-3 widget-chart widget-chart2 text-left">
             <div class="widget-chart-content">
@@ -262,106 +254,77 @@
         <div class="col-md-12 col-lg-12 col-xl-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div
-                class="
+              <div class="
                   card-header-title
                   font-size-lg
                   text-capitalize
                   font-weight-normal
-                "
-              >
-                <i
-                  class="header-icon lnr-apartment mr-3 text-muted opacity-6"
-                ></i>
+                ">
+                <i class="header-icon lnr-apartment mr-3 text-muted opacity-6"></i>
                 School Information
-               
+
               </div>
             </div>
             <div class="card-body">
               <div class="row mb-3 my-4">
                 <div class="col-md-3 mb-3">
-                    <div class="input-group">
+                  <div class="input-group">
                     <div class="input-group-prepend">
-                        <span class="input-group-text">Admissions</span>
+                      <span class="input-group-text">Admissions</span>
                     </div>
-                        <select class="form-control custom" v-model="filters.admission_id">
-                        <option value="">--select admission--</option>
-                        <option  v-for="(adm, i) in bece_admissions" :key="i" :value="adm.id">{{adm.session.session_name+'|'+adm.admission_name}}</option>
-                        </select>
-                    </div>
+                    <select class="form-control custom" v-model="filters.admission_id">
+                      <option value="">--select admission--</option>
+                      <option v-for="(adm, i) in bece_admissions" :key="i" :value="adm.id">
+                        {{ adm.session.session_name + '|' + adm.admission_name }}</option>
+                    </select>
+                  </div>
                 </div>
                 <div class="col-md-3 mb-3">
                   <div class="input-group">
                     <div class="input-group-prepend">
                       <span class="input-group-text">LGA</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.lga"
-                      @change="
-                        getSchool(filters);
-                      "
-                    >
+                    <select class="form-control custom-select" v-model="filters.lga" @change="
+                      getSchool(filters);
+                    ">
                       <option value="">-- choose one --</option>
-                      <option
-                        v-for="(lg, index) in localGovt"
-                        :key="index"
-                        :value="lg.id"
-                      >
+                      <option v-for="(lg, index) in localGovt" :key="index" :value="lg.id">
                         {{ lg.lganame }}
                       </option>
                     </select>
                   </div>
                 </div>
-                
+
                 <div class="col-md-3 mb-3">
                   <div class="input-group">
                     <div class="input-group-prepend">
                       <span class="input-group-text">School Cat.</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.school_category"
-                      @change="
-                        getSchool(filters);
-                      "
-                    >
+                    <select class="form-control custom-select" v-model="filters.school_category" @change="
+                      getSchool(filters);
+                    ">
                       <option value="">-- choose type --</option>
                       <option value="public">Public</option>
-                      <option value="aprivate">A.Private</option>
-                        <option value="uprivate">U.Private</option>
+                      <option value="aprivate">Approved Private</option>
+                      <option value="uprivate">U.Private</option>
                     </select>
                   </div>
                 </div>
-                 <div class="col-md-3 mb-3">
-                    <div class="input-group">
+                <div class="col-md-3 mb-3">
+                  <div class="input-group">
                     <div class="input-group-prepend">
                       <span class="input-group-text">Search School</span>
                     </div>
-                    <input
-                      type="text"
-                      v-model="filters.search"
-                      class="form-control"
-                      id=""
-                      @keyup="getPaginatedBeceStudents(filters)"
-                      placeholder="Search by school name"
-                    />
+                    <input type="text" v-model="filters.search" class="form-control" id=""
+                      @keyup="getPaginatedBeceStudents(filters)" placeholder="Search by school name" />
                   </div>
                 </div>
-                 <div 
-                    class="col-md-6 mb-2"
-                    >
-                        <div
-                            class="col-md-12 mb-2"
-                        >
-                            <v-select
-                            label="school_name"
-                            v-model="filters.school_id"
-                            :options="schools"
-                            @change="getPaginatedBeceStudents(filters)"
-                            ></v-select>
-                        </div>
-                         <!-- <select
+                <div class="col-md-6 mb-2">
+                  <div class="col-md-12 mb-2">
+                    <v-select label="school_name" v-model="filters.school_id" :options="schools"
+                      @change="getPaginatedBeceStudents(filters)"></v-select>
+                  </div>
+                  <!-- <select
                             class="form-control custom-select"
                             v-model="filters.school_id"
                             @change="getPaginatedBeceStudents(filters)"
@@ -369,154 +332,124 @@
                             <option value="">-- choose school --</option>
                             <option v-for="(school, i) in schools"  :value="school.id" :key="i">{{school.school_name}}</option>
                             </select> -->
-                    </div>
-               
+                </div>
+
                 <div class="col-md-2 mb-3">
-                  <b-dropdown
-                    no-flip
-                    text="Export Data"
-                    class="mb-2 mr-2"
-                    variant="primary"
-                  >
-                    <button
-                      type="button"
-                      tabindex="0"
-                      class="dropdown-item"
-                      @click="excelExport(filters)"
-                    >
+                  <b-dropdown no-flip text="Export Data" class="mb-2 mr-2" variant="primary">
+                    <button type="button" tabindex="0" class="dropdown-item" @click="excelExport(filters)">
                       As Excel
                     </button>
                   </b-dropdown>
                 </div>
               </div>
               <div class="table-responsive">
-                <VueElementLoading
-                  :active="loading"
-                  spinner="line-scale"
-                  color="var(--primary)"
-                />
+                <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
                 <div class="text-right my-2" v-if="filters.school_id && filters.school_id != ''">
-                    <a class="btn btn-primary" 
-                    :href="route('learners_enrollment.bece.client.view_dossier.verify_certificate', 
-                    {   admission_id : filters.admission_id,
-                        school_id : filters.school_id.id, 
+                  <a class="btn btn-primary" :href="route('learners_enrollment.bece.client.view_dossier.verify_certificate',
+                    {
+                      admission_id: filters.admission_id,
+                      school_id: filters.school_id.id,
                     }
-        )"
-                    target="_blank"
-                    > 
+                  )" target="_blank">
                     <i class="fa fa-print"></i> Print Certificate</a>
 
-                      <button class="btn btn-warning" @click="generatePassedStudent">Generate Student</button>
+                  <button class="btn btn-warning" @click="generatePassedStudent">Generate Student</button>
                 </div>
-                 <table class="table table-bordered">
-                            <tr>
-                                <th>#</th>
-                                <th>Basic Info</th>
-                                <th>BECE NO.</th>
+                <table class="table table-bordered">
+                  <tr>
+                    <th>#</th>
+                    <th>Basic Info</th>
+                    <th>BECE NO.</th>
 
-                                <th>Uploaded CAS Subjects</th>
-                                <th>Result Upload Status</th>
-                                <th>Result Pass Status?</th>
-                                <th>Action</th>
-                            </tr>
-                            <tr  v-for="(app, index) in bece_students" :key="app.id">
-                                <th>{{index+1}}</th>
-                                <th>
-                                    <div class="widget-content p-0">
-                                        <div class="widget-content-wrapper">
-                                            <div class="widget-content-left mr-3">
-                                            <img width="42" height="50" :src="app.image" alt="" class="rounded" />
-                                            </div>
-                                            <div class="widget-content-left">
-                                            <div class="widget-heading">{{ app.lname + ' ' + app.fname + ' ' + app.mname }}</div>
-                                            <div class="widget-subheading">
-                                                {{app.sex }},  {{app.dob}}
-                                            </div>
-                                            </div>
-                                            <div class="widget-content-right">
-                                            <div class="badge badge-danger">{{ app.userid }}</div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </th>
-                                <th>{{app.applicant_number}}</th>
+                    <th>Uploaded CAS Subjects</th>
+                    <th>Result Upload Status</th>
+                    <th>Result Pass Status?</th>
+                    <th>Action</th>
+                  </tr>
+                  <tr v-for="(app, index) in bece_students" :key="app.id">
+                    <th>{{ index + 1 }}</th>
+                    <th>
+                      <div class="widget-content p-0">
+                        <div class="widget-content-wrapper">
+                          <div class="widget-content-left mr-3">
+                            <img width="42" height="50" :src="app.image" alt="" class="rounded" />
+                          </div>
+                          <div class="widget-content-left">
+                            <div class="widget-heading">{{ app.lname + ' ' + app.fname + ' ' + app.mname }}</div>
+                            <div class="widget-subheading">
+                              {{ app.sex }}, {{ app.dob }}
+                            </div>
+                          </div>
+                          <div class="widget-content-right">
+                            <div class="badge badge-danger">{{ app.userid }}</div>
+                          </div>
+                        </div>
+                      </div>
+                    </th>
+                    <th>{{ app.applicant_number }}</th>
 
-                                <th class="text-center">
-                                    <div
-                                    class="menu-header-btn-pane pt-1"
-                                    >
-                                    <div class="badge badge-success" v-if="app.bece_result.length" @click="viewSubjects(app.bece_result); $bvModal.show('view-result')"  style="cursor:pointer">
-                                    {{ app.bece_result.length }}
-                                    </div>
-                                    <div class="badge badge-danger" v-else >
-                                    {{ app.bece_result.length }}
-                                    </div>
-                                    </div>
-                                </th>
-                                <th>
-                                    <div class="badge badge-success pt-1" v-if="app.is_uploaded">
-                                        Result Uploaded
-                                    </div>
-                                    <div class="badge badge-danger pt-1" v-else>
-                                        Result Not Uploaded
-                                    </div>
+                    <th class="text-center">
+                      <div class="menu-header-btn-pane pt-1">
+                        <div class="badge badge-success" v-if="app.bece_result.length"
+                          @click="viewSubjects(app.bece_result); $bvModal.show('view-result')" style="cursor:pointer">
+                          {{ app.bece_result.length }}
+                        </div>
+                        <div class="badge badge-danger" v-else>
+                          {{ app.bece_result.length }}
+                        </div>
+                      </div>
+                    </th>
+                    <th>
+                      <div class="badge badge-success pt-1" v-if="app.is_uploaded">
+                        Result Uploaded
+                      </div>
+                      <div class="badge badge-danger pt-1" v-else>
+                        Result Not Uploaded
+                      </div>
 
-                                </th>
-                                <th>
-                                    <div class="badge badge-success pt-1" v-if="app.is_recommended == 'recommended'">
-                                        Pass
-                                    </div>
-                                    <div class="badge badge-danger pt-1" v-else-if="app.is_recommended == 'not-recommended'">
-                                        Fail
-                                    </div>
-                                    <div class="badge badge-info pt-1" v-else>
-                                        pending
-                                    </div>
+                    </th>
+                    <th>
+                      <div class="badge badge-success pt-1" v-if="app.is_recommended == 'recommended'">
+                        Pass
+                      </div>
+                      <div class="badge badge-danger pt-1" v-else-if="app.is_recommended == 'not-recommended'">
+                        Fail
+                      </div>
+                      <div class="badge badge-info pt-1" v-else>
+                        pending
+                      </div>
 
-                                </th>
-                                <th>
-                                    <div class="btn-actions-pane-right actions-icon-btn">
-                                        <b-dropdown
-                                        toggle-class="btn-icon btn-icon-only"
-                                        variant="link"
-                                        right
-                                    >
-                                        <span slot="button-content">
-                                        <font-awesome-icon icon="th" />
-                                        </span>
-                                        <div>
-                                        <a
-                                            type="button"
-                                            tabindex="0"
-                                            class="dropdown-item"
-                                               :href="
-                                               route('learners_enrollment.bece.client.view_dossier.verify_certificate', 
-                                                {   admission_id : filters.admission_id,
-                                                    school_id : filters.school_id.id, 
-                                                    applicant_no : app.applicant_number
-                                                }
-                                            )"
-                                               target="_blank"
-                                            >
-                                            <i class="dropdown-icon lnr-inbox"></i>
-                                            <span>Print Certificate</span>
-                                        </a>
-                                        </div>
+                    </th>
+                    <th>
+                      <div class="btn-actions-pane-right actions-icon-btn">
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
+                          <span slot="button-content">
+                            <font-awesome-icon icon="th" />
+                          </span>
+                          <div>
+                            <a type="button" tabindex="0" class="dropdown-item" :href="route('learners_enrollment.bece.client.view_dossier.verify_certificate',
+                              {
+                                admission_id: filters.admission_id,
+                                school_id: filters.school_id.id,
+                                applicant_no: app.applicant_number
+                              }
+                            )" target="_blank">
+                              <i class="dropdown-icon lnr-inbox"></i>
+                              <span>Print Certificate</span>
+                            </a>
+                          </div>
 
-                                    </b-dropdown>
+                        </b-dropdown>
 
-                                    </div>
-                                </th>
-                            </tr>
-                        </table>
+                      </div>
+                    </th>
+                  </tr>
+                </table>
               </div>
             </div>
 
             <div class="card-footer table-responsive">
-              <pagination
-                :links="schools.links"
-                v-on:fetchDataFrom="getNextPage($event)"
-              ></pagination>
+              <pagination :links="schools.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
             </div>
           </div>
         </div>
@@ -570,7 +503,7 @@ export default {
     PageTitle,
     VueElementLoading,
     Pagination,
-        "v-select": vSelect,
+    "v-select": vSelect,
   },
   layout: (h, page) => h(Main, [page]),
   data: () => ({
@@ -603,36 +536,36 @@ export default {
       this.current = cur;
     },
     getPaginatedBeceStudents(filters = null, url = false) {
-        if(filters.admission_id && filters.school_id){
-            this.loading = true;
-            let uri = url ? url : this.route("learners_enrollment.bece.client.get_qualified_applicant", {admission_id:filters.admission_id, school_id : this.filters.school_id});
-            axios
-                .post(uri, { filters: filters })
-                .then((res) => {
-                    this.bece_students = res.data;
-                })
-                .catch((err) => {})
-                .finally(() => {
-                this.loading = false;
-            });
-        }
-      
+      if (filters.admission_id && filters.school_id) {
+        this.loading = true;
+        let uri = url ? url : this.route("learners_enrollment.bece.client.get_qualified_applicant", { admission_id: filters.admission_id, school_id: this.filters.school_id });
+        axios
+          .post(uri, { filters: filters })
+          .then((res) => {
+            this.bece_students = res.data;
+          })
+          .catch((err) => { })
+          .finally(() => {
+            this.loading = false;
+          });
+      }
+
     },
     getSchool(filters = null) {
-        if(filters.school_category && filters.lga){
-            this.loading = true;
+      if (filters.school_category && filters.lga) {
+        this.loading = true;
         let uri = this.route("core.structure.school.get_bece_school");
         axios
-            .post(uri, { filters: filters })
-            .then((res) => {
+          .post(uri, { filters: filters })
+          .then((res) => {
             this.schools = res.data.data;
-            })
-            .catch((err) => {})
-            .finally(() => {
+          })
+          .catch((err) => { })
+          .finally(() => {
             this.loading = false;
-            });
-        }
-      
+          });
+      }
+
     },
     getSchoolType() {
       var url = this.route("core.structure.school.type");
@@ -641,7 +574,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     getSchoolAdmissionCategory() {
       var url = this.route(
@@ -652,7 +585,7 @@ export default {
         .then((res) => {
           this.school_adm_cat = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     fetchMoestLgas() {
       let url = this.route("api.get_moest_lga");
@@ -806,11 +739,11 @@ export default {
         }
       });
     },
-    getActiveAdmissions(){
+    getActiveAdmissions() {
       let url = this.route('admission.getBeceAdmissions');
-        axios.get(url)
+      axios.get(url)
         .then((res) => {
-            this.bece_admissions = res.data
+          this.bece_admissions = res.data
         })
     },
 
@@ -829,18 +762,18 @@ export default {
         showLoaderOnConfirm: true,
       }).then((result) => {
         if (result.value) {
-            axios
-                .put("../structure/school/activate/" + id)
-                .then((res) => {
-                    toastr.success("School Activated Successfully");
-                    this.getPaginatedBeceStudents(this.filters);
-                })
-                .catch((err) => {
-                    // this.$swal("Error", "Network Issue.Pls try again ", "error");
-                })
-                .finally(() => {
-                    this.loading = false;
-                });
+          axios
+            .put("../structure/school/activate/" + id)
+            .then((res) => {
+              toastr.success("School Activated Successfully");
+              this.getPaginatedBeceStudents(this.filters);
+            })
+            .catch((err) => {
+              // this.$swal("Error", "Network Issue.Pls try again ", "error");
+            })
+            .finally(() => {
+              this.loading = false;
+            });
         } else {
           this.$swal("Cancelled", "Operation Cancelled", "info");
           this.loading = false;
@@ -931,12 +864,12 @@ export default {
       }).then((result) => {
         if (result.value) {
           this.loading = true;
-          let payload ={
+          let payload = {
             id: data.schid,
             status,
           }
           axios
-            .put(this.route("core.structure.school.change_certificate_status"),payload)
+            .put(this.route("core.structure.school.change_certificate_status"), payload)
             .then((res) => {
               toastr.success("School Certificate status changed successfully");
               this.getPaginatedBeceStudents(this.filters);
@@ -1103,53 +1036,54 @@ export default {
           this.loading = false;
         });
     },
-    generatePassedStudent(){
-        this.loading = true
-        this.$swal({
-          icon: "warning",
-          title: "Generate All  Passed Student",
-          text: "Are you sure you want to perform this operation?",
-          type: "warning",
-          showCancelButton: true,
-          confirmButtonText: "Yes Continue!",
-          cancelButtonText: "No, Exit!",
-          cancelButtonColor: "#d92550",
-          showCloseButton: true,
-          showLoaderOnConfirm: true,
-        }).then((result) => {
-          if (result.value) {
-             let uri = this.route('learners_enrollment.bece.admin.setup.result.ProcessStudentResult', 
-             { 
-                admission_id: this.filters.admission_id, 
-                school_id : this.filters.school_id
-             })
-            axios
-              .get(uri, {admission:this.admissions})
-              .then((res) => {
-                this.getPaginatedBeceStudents(this.filters)
-                toastr["success"]("Students updated successfully", "Success");
-                this.closeMe();
-              })
-              .catch((err) => {
-                 this.$swal("Cancelled", err.response.data.message, "info");
-              })
-              .finally(() => {
-                this.loading = false
-              })
-          } else {
-            this.$swal("Cancelled", "Operation Cancelled", "info");
-            this.loading = false;
-          }
-        });
-      },
+    generatePassedStudent() {
+      this.loading = true
+      this.$swal({
+        icon: "warning",
+        title: "Generate All  Passed Student",
+        text: "Are you sure you want to perform this operation?",
+        type: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes Continue!",
+        cancelButtonText: "No, Exit!",
+        cancelButtonColor: "#d92550",
+        showCloseButton: true,
+        showLoaderOnConfirm: true,
+      }).then((result) => {
+        if (result.value) {
+          let uri = this.route('learners_enrollment.bece.admin.setup.result.ProcessStudentResult',
+            {
+              admission_id: this.filters.admission_id,
+              school_id: this.filters.school_id
+            })
+          axios
+            .get(uri, { admission: this.admissions })
+            .then((res) => {
+              this.getPaginatedBeceStudents(this.filters)
+              toastr["success"]("Students updated successfully", "Success");
+              this.closeMe();
+            })
+            .catch((err) => {
+              this.$swal("Cancelled", err.response.data.message, "info");
+            })
+            .finally(() => {
+              this.loading = false
+            })
+        } else {
+          this.$swal("Cancelled", "Operation Cancelled", "info");
+          this.loading = false;
+        }
+      });
+    },
 
-    printCertificate(app_no=null){
-          this.$inertia.visit(route("learners_enrollment.bece.client.view_dossier.verify_certificate", 
-        {   admission_id : this.filters.admission_id,
-            school_id : this.filters.school_id, 
-            applicant_no : app_no
+    printCertificate(app_no = null) {
+      this.$inertia.visit(route("learners_enrollment.bece.client.view_dossier.verify_certificate",
+        {
+          admission_id: this.filters.admission_id,
+          school_id: this.filters.school_id,
+          applicant_no: app_no
         })
-        );
+      );
     }
   },
   mounted() {
@@ -1158,9 +1092,9 @@ export default {
     this.fetchMoestLgas();
     this.getSchoolType();
     this.getSchoolAdmissionCategory();
-    
+
   },
-  watch :{
+  watch: {
     // "filters.school_id" : function(){
     //       this.getPaginatedBeceStudents(this.filters);
     // }
@@ -1173,6 +1107,7 @@ export default {
   padding: 1.5rem !important;
   position: relative;
 }
+
 .widget-chart2 .widget-chart-flex .widget-numbers {
   font-weight: 400 !important;
 }

@@ -70,6 +70,11 @@ export default {
 		this.getFacilitatorAnalytics();
 		eventBus.$on("fas-status-changed", (data) => {
       this.getFacilitatorAnalytics();
+
+    });
+	eventBus.$on("facilitator-added", (data) => {
+      this.getFacilitatorAnalytics();
+
     });
 	},
 };

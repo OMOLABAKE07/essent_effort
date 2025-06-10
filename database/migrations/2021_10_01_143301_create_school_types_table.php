@@ -15,7 +15,7 @@ class CreateSchoolTypesTable extends Migration
     {
         Schema::create('school_types', function (Blueprint $table) {
             $table->id();
-            $table->enum('type', ['Primary School', 'Junior Secondary School', 'Senior Secondary School', 'Combined Secondary School'])->default('Junior Secondary School')->nullable();
+            $table->enum('type', ['Primary School', 'Junior Secondary School', 'Senior Secondary School', 'Combined Secondary School', 'Technical'])->default('Junior Secondary School')->nullable();
             $table->string('desc')->nullable();
             $table->timestamps();
         });

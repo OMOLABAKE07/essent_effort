@@ -71,24 +71,35 @@ class TicrmsGateway implements GatewayInterface
       
         $re_query_response = $response->json();
 
-        $transaction = NewTransaction::where('batch_id', $param->batch_id)->first();
-        $transaction->ogun_pay_code = $re_query_response['payment_code'] ?? NULL;
-        $transaction->ogun_pay_url = $re_query_response['payment_url'] ?? NULL;
-        $transaction->amount_paid = $re_query_response['amount'] ?? 0;
-        $transaction->status = isset($re_query_response['raw_response'])?$re_query_response['status']: 'declined';
-        $transaction->raw_response = $re_query_response;
+        $transaction = NewTransaction::where('batch_id', $param->batch_id);
+
+        $transaction->update([
+            'ogun_pay_code' => $re_query_response['payment_code'] ?? NULL,
+            'ogun_pay_url' => $re_query_response['payment_url'] ?? NULL,
+            'amount_paid' => $re_query_response['amount'] ?? 0,
+            'status' => isset($re_query_response['raw_response'])?$re_query_response['status']: 'declined',
+            'raw_response' => $re_query_response
+        ]);
+
+        // $transaction->ogun_pay_code = $re_query_response['payment_code'] ?? NULL;
+        // $transaction->ogun_pay_url = $re_query_response['payment_url'] ?? NULL;
+        // $transaction->amount_paid = $re_query_response['amount'] ?? 0;
+        // $transaction->status = isset($re_query_response['raw_response'])?$re_query_response['status']: 'declined';
+        // $transaction->raw_response = $re_query_response;
 
         if (isset($re_query_response['raw_response']['data'])) {
-            if (count($re_query_response['raw_response']['data']['payments_transactions']) > 0) {
-                $to = end($re_query_response['raw_response']['data']['payments_transactions']);
+            if (count($re_query_response['raw_response']['data']) > 0) {
+                $to = end($re_query_response['raw_response']['data']);
 
                 if (isset($to['transaction_reference_number']) && isset($to['transaction_date'])) {
-                    $transaction->transaction_reference_number = $to['transaction_reference_number'];
-                    $transaction->transaction_date = $to['transaction_date'];
+                    $transaction->update([
+                        'transaction_reference_number' => $to['transaction_reference_number'],
+                        'transaction_date' => $to['transaction_date'],
+                    ]);
                 }
             }
         }
-        $transaction->save();
+        // $transaction->save();
         if (!request()->expectsJson()) {
             return Inertia::render('Revenue/Gateways/Ticrms/Response', ['data' => [
                 'transaction' => collect($transaction->refresh())->except(['return_response.raw_response'])->all(),

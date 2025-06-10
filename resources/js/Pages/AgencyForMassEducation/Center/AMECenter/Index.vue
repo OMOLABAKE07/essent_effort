@@ -64,37 +64,38 @@
 				  <tr v-for="(centre, index) in allCenters" :key="centre.id">
 					<td class="text-muted">{{ index + 1 }}</td>
 					<td>
-					  <div class="d-flex align-items-center">
-						<div>
-							<img
-							:src="centre?.center_logo"
-							alt="Centre Image"
-							style="width: 60px; height: 40px;"
-							/>
-						</div>
-						<div>
-							<span>{{ centre?.center_name }}</span>
+						<div class="widget-content p-0">
+							<div class="widget-content-wrapper align-items-center">
+								<div class="widget-content-left mr-3">
+									<img :src="centre?.center_logo" alt="Centre Image" width="60" height="40" class="rounded" />
+								</div>
 
+								<div class="widget-content-left">
+									<div class="widget-heading">{{ centre?.center_name }}</div>
+									<span v-if="centre?.center_type" class="badge badge-danger">{{ centre?.center_type }}</span>
+								</div>
+							</div>
 						</div>
-					  </div>
 					</td>
 					<td>{{ centre?.lga?.lganame }}</td>
 					<td>
-					  <div class="d-flex align-items-center">
-						<div>
-							<img
-							  :src="centre?.user?.image"
-							  alt="Head Image"
-							  style="width: 60px; height: 40px; border-radius: 50%;"
-							/>
-						</div>
-						<div>
-						  <div>{{ centre?.user?.lname }} {{ centre?.user?.mname }} {{ centre?.user?.fname }}</div>
-						  <div>{{ centre?.user?.email }}</div>
-						  <div>{{ centre?.user?.phone }}</div>
-						</div>
-					  </div>
-					</td>
+	<div class="widget-content p-0">
+		<div class="widget-content-wrapper align-items-center">
+			<div class="widget-content-left mr-3">
+				<img :src="centre?.user?.image" alt="Head Image" width="60" height="40" class="rounded-circle">
+			</div>
+
+			<div class="widget-content-left">
+				<div class="widget-heading">
+					{{ centre?.user?.lname }} {{ centre?.user?.mname }} {{ centre?.user?.fname }}
+				</div>
+				<div class="widget-subheading">{{ centre?.user?.email }}</div>
+				<div class="widget-subheading">{{ centre?.user?.phone }}</div>
+			</div>
+		</div>
+	</div>
+</td>
+
 					<td>
 					  <span
 						:class="{

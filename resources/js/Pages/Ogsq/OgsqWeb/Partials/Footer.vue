@@ -7,7 +7,7 @@
 					<div class="d-flex align-items-center mb-3">
 						<img src="/assets/images/ogsqimages/ogsq_logo.png" alt="GSQ Logo" class="me-3 footer-img">
 						<div class="mt-2">
-							<h5 class="mb-1 text-dark">Ogun State Skills Qualification</h5>
+							<h5 class="mb-1 text-dark">Ogun State Skills Qualification Board</h5>
 							<p class="mb-0 text-dark">Equipping you with Skills for the Future</p>
 						</div>
 					</div>
@@ -36,7 +36,7 @@
 
 <script>
 export default {
-    name: 'Footer'
+	name: 'Footer'
 }
 </script>
 
@@ -75,7 +75,7 @@ export default {
 	font-size: 18px;
 }
 
-.footer-img{
+.footer-img {
 	width: 200px !important;
 }
 

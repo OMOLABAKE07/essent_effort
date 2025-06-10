@@ -1,10 +1,6 @@
 <template>
   <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
+    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
 
     <transition name="fade" mode="out-in">
       <div class="row">
@@ -18,9 +14,7 @@
         <div class="col-sm-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div
-                class="card-header-title font-size-lg text-capitalize font-weight-normal"
-              >
+              <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"></i>
                 Incomplete JSS3 Student Record Manager
               </div>
@@ -32,14 +26,8 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Filter by Name</span>
                     </div>
-                    <input
-                      type="text"
-                      name=""
-                      id=""
-                      class="form-control"
-                      v-model="filters.search"
-                      @input="getPaginatedStudents(filters)"
-                    />
+                    <input type="text" name="" id="" class="form-control" v-model="filters.search"
+                      @input="getPaginatedStudents(filters)" />
                   </div>
                 </div>
 
@@ -70,19 +58,12 @@
                   </div>
                 </div> -->
 
-                <div
-                  class="col-md-4 mb-2"
-                  v-if="$page.props.auth.user.user_type_id == 1"
-                >
+                <div class="col-md-4 mb-2" v-if="$page.props.auth.user.user_type_id == 1">
                   <div class="input-group">
                     <div class="input-group-prepend">
                       <span class="input-group-text">School LGA</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.lga"
-                      @change="getSchool(filters)"
-                    >
+                    <select class="form-control custom-select" v-model="filters.lga" @change="getSchool(filters)">
                       <option value="">--Choose LGA--</option>
                       <option v-for="lga in lgas" :value="lga.id" :key="lga.id">
                         {{ lga.lganame }}
@@ -91,46 +72,30 @@
                   </div>
                 </div>
 
-                <div
-                  class="col-md-4 mb-2"
-                  v-if="$page.props.auth.user.user_type_id == 1"
-                >
+                <div class="col-md-4 mb-2" v-if="$page.props.auth.user.user_type_id == 1">
                   <div class="input-group">
                     <div class="input-group-prepend">
                       <span class="input-group-text">School category</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.categories"
-                      @change="getSchool(filters)"
-                    >
+                    <select class="form-control custom-select" v-model="filters.categories"
+                      @change="getSchool(filters)">
                       <option value="">--Choose--</option>
                       <option value="public">Public</option>
-                      <option value="aprivate">A.Private</option>
+                      <option value="aprivate">Approved Private</option>
                       <option value="uprivate">U.Private</option>
                     </select>
                   </div>
                 </div>
 
-                <div
-                  class="col-md-4 mb-2"
-                  v-if="$page.props.auth.user.user_type_id == 1"
-                >
+                <div class="col-md-4 mb-2" v-if="$page.props.auth.user.user_type_id == 1">
                   <div class="input-group">
                     <div class="input-group-prepend">
                       <span class="input-group-text">School type</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.school_type"
-                      @change="getSchool(filters)"
-                    >
+                    <select class="form-control custom-select" v-model="filters.school_type"
+                      @change="getSchool(filters)">
                       <option value="">--Choose LGA--</option>
-                      <option
-                        v-for="sch_t in school_type"
-                        :value="sch_t.id"
-                        :key="sch_t.id"
-                      >
+                      <option v-for="sch_t in school_type" :value="sch_t.id" :key="sch_t.id">
                         {{ sch_t.type }}
                       </option>
                     </select>
@@ -139,16 +104,9 @@
               </div>
 
               <div class="">
-                <VueElementLoading
-                  :active="loading"
-                  spinner="line-scale"
-                  color="var(--primary)"
-                />
+                <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
                 <div class="table-responsive" v-if="students.data.length">
-                  <table
-                    class="table table-sm table-striped table-bordered table-hover"
-                    style="width: 1200px"
-                  >
+                  <table class="table table-sm table-striped table-bordered table-hover" style="width: 1200px">
                     <thead>
                       <tr>
                         <th width="3%">#</th>
@@ -169,13 +127,7 @@
                           <div class="widget-content p-0">
                             <div class="widget-content-wrapper">
                               <div class="widget-content-left mr-3">
-                                <img
-                                  width="42"
-                                  height="50"
-                                  :src="stu.image"
-                                  alt=""
-                                  class="rounded"
-                                />
+                                <img width="42" height="50" :src="stu.image" alt="" class="rounded" />
                               </div>
                               <div class="widget-content-left">
                                 <div class="widget-heading">
@@ -187,31 +139,22 @@
                                     stu.mname
                                   }}
                                 </div>
-                                <div
-                                  v-if="stu.userid"
-                                  class="badge badge-danger"
-                                >
+                                <div v-if="stu.userid" class="badge badge-danger">
                                   {{ stu.userid }}
                                 </div>
                               </div>
                               <button class="btn btn-outline-alternate ml-auto">
-                                <span
-                                  class="fa fa-camera"
-                                  @click="
-                                    getCurrent(stu);
-                                    $bvModal.show('change-pic');
-                                  "
-                                ></span>
+                                <span class="fa fa-camera" @click="
+                                  getCurrent(stu);
+                                $bvModal.show('change-pic');
+                                "></span>
                               </button>
                             </div>
                           </div>
                         </td>
                         <td>
                           <div class="input-group">
-                            <select
-                              class="form-control custom-select"
-                              v-model="stu.sex"
-                            >
+                            <select class="form-control custom-select" v-model="stu.sex">
                               <option value="">--Choose Sex--</option>
                               <option value="male">Male</option>
                               <option value="female">Female</option>
@@ -220,14 +163,7 @@
                         </td>
                         <td>
                           <div class="input-group">
-                            <input
-                              type="date"
-                              min="01-01-2005"
-                              name=""
-                              id=""
-                              class="form-control"
-                              v-model="stu.dob"
-                            />
+                            <input type="date" min="01-01-2005" name="" id="" class="form-control" v-model="stu.dob" />
                           </div>
                           <div v-if="dobError == true" class="text-danger">
                             Please enter the student's correct dob!!!
@@ -235,13 +171,7 @@
                         </td>
                         <td>
                           <div class="input-group">
-                            <input
-                              type="text"
-                              name=""
-                              id=""
-                              class="form-control"
-                              v-model="stu.birth_cert_no"
-                            />
+                            <input type="text" name="" id="" class="form-control" v-model="stu.birth_cert_no" />
                           </div>
                         </td>
                         <td>
@@ -251,19 +181,10 @@
                                 <div class="input-group-prepend">
                                   <span class="input-group-text">State</span>
                                 </div>
-                                <select
-                                  name=""
-                                  class="form-control custom-select"
-                                  :id="'or_st_' + stu.id"
-                                  v-model="stu.state_id"
-                                  @change="fetch_state_lga(stu.state_id)"
-                                >
+                                <select name="" class="form-control custom-select" :id="'or_st_' + stu.id"
+                                  v-model="stu.state_id" @change="fetch_state_lga(stu.state_id)">
                                   <option value="">--Select state--</option>
-                                  <option
-                                    v-for="(state, i) in allStates"
-                                    :key="i"
-                                    :value="state.id"
-                                  >
+                                  <option v-for="(state, i) in allStates" :key="i" :value="state.id">
                                     {{ state.stname }}
                                   </option>
                                 </select>
@@ -275,18 +196,10 @@
                                   <!-- <span class="input-group-text" v-if="lgaLoading"><i class="fa fa-1x fa-spinner fa-spin"></i></span> -->
                                   <span class="input-group-text">LGA</span>
                                 </div>
-                                <select
-                                  name=""
-                                  class="form-control custom-select"
-                                  :id="'or_lg_' + stu.id"
-                                  v-model="stu.lga_id"
-                                >
+                                <select name="" class="form-control custom-select" :id="'or_lg_' + stu.id"
+                                  v-model="stu.lga_id">
                                   <option value="">--Select lga--</option>
-                                  <option
-                                    v-for="(lga, i) in state_lgas"
-                                    :key="i"
-                                    :value="lga.id"
-                                  >
+                                  <option v-for="(lga, i) in state_lgas" :key="i" :value="lga.id">
                                     {{ lga.lganame }}
                                   </option>
                                 </select>
@@ -301,21 +214,12 @@
                                 <div class="input-group-prepend">
                                   <span class="input-group-text">State</span>
                                 </div>
-                                <select
-                                  name=""
-                                  class="form-control custom-select"
-                                  :id="'br_st_' + stu.id"
-                                  v-model="stu.birth_state_id"
-                                  @change="
+                                <select name="" class="form-control custom-select" :id="'br_st_' + stu.id"
+                                  v-model="stu.birth_state_id" @change="
                                     fetch_birth_state_lga(stu.birth_state_id)
-                                  "
-                                >
+                                    ">
                                   <option value="">--Select state--</option>
-                                  <option
-                                    v-for="(state, i) in allStates"
-                                    :key="i"
-                                    :value="state.id"
-                                  >
+                                  <option v-for="(state, i) in allStates" :key="i" :value="state.id">
                                     {{ state.stname }}
                                   </option>
                                 </select>
@@ -327,18 +231,10 @@
                                   <!-- <span class="input-group-text" v-if="lgaLoading"><i class="fa fa-1x fa-spinner fa-spin"></i></span> -->
                                   <span class="input-group-text">LGA</span>
                                 </div>
-                                <select
-                                  name=""
-                                  class="form-control custom-select"
-                                  :id="'br_lg_' + stu.id"
-                                  v-model="stu.lga_of_birth_id"
-                                >
+                                <select name="" class="form-control custom-select" :id="'br_lg_' + stu.id"
+                                  v-model="stu.lga_of_birth_id">
                                   <option value="">--Select lga--</option>
-                                  <option
-                                    v-for="(lga, i) in birth_state_lgas"
-                                    :key="i"
-                                    :value="lga.id"
-                                  >
+                                  <option v-for="(lga, i) in birth_state_lgas" :key="i" :value="lga.id">
                                     {{ lga.lganame }}
                                   </option>
                                 </select>
@@ -348,58 +244,23 @@
                         </td>
                         <td>
                           <form>
-                            <div
-                              class="custom-control custom-radio custom-control-inline"
-                            >
-                              <input
-                                v-model="stu.physically_challenged"
-                                type="radio"
-                                class="custom-control-input"
-                                :id="`customRadio${index}`"
-                                name="example"
-                                value="yes"
-                              />
-                              <label
-                                class="custom-control-label"
-                                :for="`customRadio${index}`"
-                                >Yes</label
-                              >
+                            <div class="custom-control custom-radio custom-control-inline">
+                              <input v-model="stu.physically_challenged" type="radio" class="custom-control-input"
+                                :id="`customRadio${index}`" name="example" value="yes" />
+                              <label class="custom-control-label" :for="`customRadio${index}`">Yes</label>
                             </div>
-                            <div
-                              class="custom-control custom-radio custom-control-inline"
-                            >
-                              <input
-                                v-model="stu.physically_challenged"
-                                type="radio"
-                                class="custom-control-input"
-                                :id="`customRadios${index}`"
-                                name="example"
-                                value="no"
-                              />
-                              <label
-                                class="custom-control-label"
-                                :for="`customRadios${index}`"
-                                >No</label
-                              >
+                            <div class="custom-control custom-radio custom-control-inline">
+                              <input v-model="stu.physically_challenged" type="radio" class="custom-control-input"
+                                :id="`customRadios${index}`" name="example" value="no" />
+                              <label class="custom-control-label" :for="`customRadios${index}`">No</label>
                             </div>
                           </form>
-                          <div
-                            v-if="stu.physically_challenged == 'yes'"
-                            class="mt-3"
-                          >
+                          <div v-if="stu.physically_challenged == 'yes'" class="mt-3">
                             <!-- <div class="col-md-6 col-6 mb-2" > -->
                             <b-form-group v-slot="{ ariaDescribedby }">
-                              <b-form-checkbox-group
-                                id="checkbox-group-2"
-                                v-model="stu.challenge_values"
-                                :aria-describedby="ariaDescribedby"
-                                name="flavour-2"
-                              >
-                                <b-form-checkbox
-                                  v-for="chlng in allChallenges"
-                                  :key="chlng.name"
-                                  :value="chlng.id"
-                                >
+                              <b-form-checkbox-group id="checkbox-group-2" v-model="stu.challenge_values"
+                                :aria-describedby="ariaDescribedby" name="flavour-2">
+                                <b-form-checkbox v-for="chlng in allChallenges" :key="chlng.name" :value="chlng.id">
                                   {{ chlng.name }}
                                 </b-form-checkbox>
                               </b-form-checkbox-group>
@@ -414,17 +275,9 @@
                           </div>
                         </td>
                         <td>
-                          <span
-                            class="input-group-text"
-                            v-if="post_loading == stu.user_id"
-                            ><i class="fa fa-spinner fa-pulse fa-1x"></i
-                          ></span>
-                          <button
-                            type="button"
-                            v-else
-                            @click="updateStudent(stu)"
-                            class="btn btn-sm btn-alternate"
-                          >
+                          <span class="input-group-text" v-if="post_loading == stu.user_id"><i
+                              class="fa fa-spinner fa-pulse fa-1x"></i></span>
+                          <button type="button" v-else @click="updateStudent(stu)" class="btn btn-sm btn-alternate">
                             Update
                           </button>
                         </td>
@@ -438,10 +291,7 @@
               </div>
             </div>
             <div class="card-footer">
-              <pagination
-                :links="students.links"
-                v-on:fetchDataFrom="getNextPage($event)"
-              ></pagination>
+              <pagination :links="students.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
             </div>
           </div>
         </div>
@@ -449,62 +299,34 @@
     </transition>
     <!-- create Application modal -->
     <b-modal id="create-student" size="lg" hide-footer title="Create Student">
-      <CreateStudent
-        :my_modal="this.$bvModal"
-        :lgas="lgas"
-        :school_type="school_type"
-        @student_created="
-          getPaginatedStudents(this.filters);
-          getAnalytics(this.filters);
-        "
-      />
+      <CreateStudent :my_modal="this.$bvModal" :lgas="lgas" :school_type="school_type" @student_created="
+        getPaginatedStudents(this.filters);
+      getAnalytics(this.filters);
+      " />
     </b-modal>
     <!-- END create Application modal -->
     <!-- create Application modal -->
     <b-modal id="edit-student" size="lg" hide-footer title="Edit Student">
-      <EditStudent
-        :my_modal="this.$bvModal"
-        :data="edit_student"
-        @updated="
-          getPaginatedStudents(this.filters);
-          getAnalytics(this.filters);
-        "
-      />
+      <EditStudent :my_modal="this.$bvModal" :data="edit_student" @updated="
+        getPaginatedStudents(this.filters);
+      getAnalytics(this.filters);
+      " />
     </b-modal>
     <!-- END create Application modal -->
-    <b-modal
-      id="upload-student"
-      size="lg"
-      hide-footer
-      title="Add Multiple Students"
-    >
-      <UploadStudent
-        :my_modal="this.$bvModal"
-        :lgas="lgas"
-        :school_type="school_type"
-        @student-uploaded="
-          getPaginatedStudents(filters);
-          getAnalytics(filters);
-        "
-      />
+    <b-modal id="upload-student" size="lg" hide-footer title="Add Multiple Students">
+      <UploadStudent :my_modal="this.$bvModal" :lgas="lgas" :school_type="school_type" @student-uploaded="
+        getPaginatedStudents(filters);
+      getAnalytics(filters);
+      " />
     </b-modal>
 
     <!-- Edit Profile  picture modal  -->
-    <b-modal
-      id="change-pic"
-      size="md"
-      hide-footer
-      title="Change profile picture"
-    >
-      <ChangeImage
-        :my_modal="this.$bvModal"
-        :user="{
-          id: edit_student.user_id,
-          img: edit_student.image,
-          type: 'Student',
-        }"
-        @update-image="getPaginatedStudents()"
-      />
+    <b-modal id="change-pic" size="md" hide-footer title="Change profile picture">
+      <ChangeImage :my_modal="this.$bvModal" :user="{
+        id: edit_student.user_id,
+        img: edit_student.image,
+        type: 'Student',
+      }" @update-image="getPaginatedStudents()" />
     </b-modal>
 
     <!-- <b-modal
@@ -623,7 +445,7 @@ export default {
             }
           });
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
@@ -729,7 +551,7 @@ export default {
         .then((res) => {
           this.user_types = res.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
@@ -775,7 +597,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     getSchool(filters = null) {
       this.loading = true;
@@ -785,7 +607,7 @@ export default {
         .then((res) => {
           this.schools = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
@@ -796,7 +618,7 @@ export default {
         .then((res) => {
           this.student_analytics = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
           this.analytics_loading = false;
@@ -879,7 +701,7 @@ export default {
         });
     },
 
-    uploadImage(user_id) {},
+    uploadImage(user_id) { },
   },
   computed: {},
   mounted() {

@@ -26,4 +26,11 @@ class AmeStudent extends Model
     {
         return $this->belongsTo(AmeProgramme::class, 'ame_programme_id', 'ame_programme_id');
     }
+	public function latestClassRegistration()
+	{
+		return $this->hasOne(AmeClassRegistration::class, 'student_id')
+			->latest('id');
+	}
+
+
 }

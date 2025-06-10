@@ -3,13 +3,13 @@
     <div class="logo-src" />
     <div class="app-header__content">
       <div class="app-header-left">
-    
+
           <div class="font-weight-bold mr-4"  v-if="$page.props.auth.school.school_logo">
             <img width="42" height="50" :src="$page.props.auth.school.school_logo" alt="" class="rounded" />
-            {{ $page.props.auth.school.school_name }} 
+            {{ $page.props.auth.school.school_name }}
           </div>
 
-        
+
         <SearchBox v-if="$page.props.auth.user.user_type_id != 4 && $page.props.auth.user.user_type_id != 7" />
 
         <!-- <MegaMenu/> -->
@@ -27,7 +27,7 @@
     </div>
     <div class="app-header__mobile-menu">
       <div>
-    
+
         <button
           type="button"
           class="hamburger close-sidebar-btn hamburger--elastic"
@@ -111,11 +111,13 @@ export default {
       axios
         .get("/previousLoggedUser")
         .then((res) => {
-          this.previousUser = res.data;
+			this.previousUser = res.data;
+		  console.log(this.previousUser);
+
         })
         .catch((err) => {});
     },
-    
+
     doLogin(rec){
       this.$swal({
         icon: "info",
@@ -146,20 +148,20 @@ export default {
       axios
           .get(this.route("core.structure.calendar.week.active"))
           .then(res => {
-          
+
               if (res.data.data.session) {
                   this.show = true
 
                   var data = res.data.data
-                 
+
                   this.session = data.session.session_name
                   this.term = data.term.term_name
                   this.week = "week 1"
                   this.end = "week 12"
-              }                                       
+              }
           });
     },
-   
+
     toggleMobile2(className) {
       const el = document.body;
       this.isOpenMobileMenu = !this.isOpenMobileMenu;

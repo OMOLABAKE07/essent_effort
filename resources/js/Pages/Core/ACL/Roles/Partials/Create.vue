@@ -1,5 +1,6 @@
 <template>
   <div class="main-card card">
+    <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
     <form @submit.prevent="createRole" v-if="has_permission('core.acl.role.create')">
       <div class="card-body">
         <div class="row"> 
@@ -35,6 +36,7 @@
 </template>
 
 <script>
+import VueElementLoading from "vue-element-loading";
 import VueMask from 'v-mask';
 import toastr from "toastr";
 export default {
@@ -42,9 +44,11 @@ export default {
     my_modal: Object
   },
   components: {
+    VueElementLoading,
     VueMask
   },
   data: () => ({
+    loading: false,  
     role_details: {
       name: "",
       description:""
@@ -54,14 +58,19 @@ export default {
   
   methods: {
       createRole(){
+        this.loading = true;
           axios.post(route('core.acl.role.create'), this.role_details)
           .then(res=>{
               if(res.data.status){
                 toastr.success("New Role Created ");
                 this.$emit('role-created', res.data);
                 this.my_modal.hide("create-role");
+            this.loading = false;
+
               }
           }).catch(err=>{
+            this.loading = false;
+
           })
       },
     closeMe() {

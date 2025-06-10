@@ -179,7 +179,7 @@
                       No account?
                       <inertia-link
                         class="text-primary"
-                        :href="route('ogun_teach.index')"
+                        :href="route('ogun_teach.ogun_teach.index')"
                         >Create New Account</inertia-link
                       >
                     </h6>
@@ -350,8 +350,6 @@ export default {
         .get(this.route("ogun_teach.get-batch-status"))
         .then((res) => {
           this.batchSatus = res.data
-          console.log(this.batchSatus);
-
         })
         .catch((err) => {
           toastr.error("Unable to fetch status, try again later");

@@ -1,16 +1,9 @@
 <template>
   <div>
     <div class="main-card card">
-      <VueElementLoading
-        :active="loading"
-        spinner="line-scale"
-        color="var(--primary)"
-      />
+      <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
       <div class="card-body">
-        <div
-          v-if="errors.length"
-          class="alert alert-danger alert-dismissible col-md-12"
-        >
+        <div v-if="errors.length" class="alert alert-danger alert-dismissible col-md-12">
           <button type="button" class="close" data-dismiss="alert">
             &times;
           </button>
@@ -20,30 +13,19 @@
             </ul>
           </div>
         </div>
-        <form
-          action=""
-          @submit.prevent="uploadStudentData"
-          enctype="multipart/form-data"
-        >
+        <form action="" @submit.prevent="uploadStudentData" enctype="multipart/form-data">
           <h4 class="text-center mb-2">Step 1</h4>
           <h5 v-if="this.$page.props.auth.user.user_type_id == 1">
             Select a school
           </h5>
           <div class="border-bottom py-4">
-            <div
-              class="row"
-              v-if="this.$page.props.auth.user.user_type_id == 1"
-            >
+            <div class="row" v-if="this.$page.props.auth.user.user_type_id == 1">
               <div class="col-md-4 mb-2">
                 <div class="input-group">
                   <div class="input-group-prepend">
                     <span class="input-group-text">School LGA</span>
                   </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="filters.lga"
-                    @change="getSchool(filters)"
-                  >
+                  <select class="form-control custom-select" v-model="filters.lga" @change="getSchool(filters)">
                     <option value="">--Choose LGA--</option>
                     <option v-for="lga in lgas" :value="lga.id" :key="lga.id">
                       {{ lga.lganame }}
@@ -56,14 +38,10 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">School Category</span>
                   </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="filters.category"
-                    @change="getSchool(filters)"
-                  >
+                  <select class="form-control custom-select" v-model="filters.category" @change="getSchool(filters)">
                     <option value="">--Choose Category--</option>
                     <option value="public">Public</option>
-                    <option value="aprivate">A.Private</option>
+                    <option value="aprivate">Approved Private</option>
                     <option value="uprivate">U.Private</option>
                   </select>
                 </div>
@@ -73,39 +51,24 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">School Type</span>
                   </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="filters.school_type"
-                    @change="getSchool(filters)"
-                  >
+                  <select class="form-control custom-select" v-model="filters.school_type" @change="getSchool(filters)">
                     <option value="">--Choose Category--</option>
-                    <option
-                      v-for="sch_t in school_type"
-                      :value="sch_t.id"
-                      :key="sch_t.id"
-                    >
+                    <option v-for="sch_t in school_type" :value="sch_t.id" :key="sch_t.id">
                       {{ sch_t.type }}
                     </option>
                   </select>
                 </div>
               </div>
               <div class="col-md-8 mb-2">
-                <v-select
-                  label="school_name"
-                  v-model="filters.school_id"
-                  :options="schools"
-                  @input="showSchoolInfo(filters)"
-                ></v-select>
+                <v-select label="school_name" v-model="filters.school_id" :options="schools"
+                  @input="showSchoolInfo(filters)"></v-select>
               </div>
               <div class="col-md-4">
                 <div class="input-group">
                   <div class="input-group-prepend">
                     <span class="input-group-text">Class</span>
                   </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="form.class_programme"
-                  >
+                  <select class="form-control custom-select" v-model="form.class_programme">
                     <option value="">--Choose--</option>
                     <option v-for="(cl, i) in classess" :key="i" :value="cl">
                       {{ cl.class_name }} ({{ cl.prog_name }})
@@ -120,10 +83,7 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">Class</span>
                   </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="form.class_programme"
-                  >
+                  <select class="form-control custom-select" v-model="form.class_programme">
                     <option value="">--Choose--</option>
                     <option v-for="(cl, i) in classess" :key="i" :value="cl">
                       {{ cl.class_name }} ({{ cl.prog_name }} )
@@ -138,31 +98,17 @@
               <div class="text-center p-3 col-md-6 border-right">
                 <h4 class="">Step 2</h4>
                 <div class="py-2">
-                  <button
-                    type="button"
-                    class="btn btn-success"
-                    :disabled="!form.school_id"
-                    @click.prevent="downloadStudentsTemplate"
-                  >
+                  <button type="button" class="btn btn-success" :disabled="!form.school_id"
+                    @click.prevent="downloadStudentsTemplate">
                     Download sample
                   </button>
                 </div>
               </div>
               <div class="text-center p-3 col-md-6">
                 <div class="custom-file" style="display: none !important">
-                  <input
-                    type="file"
-                    class="custom-file-input"
-                    id="inputGroupFile01"
-                    aria-describedby="inputGroupFileAddon01"
-                    @change="onFileChange"
-                    :accept="fileType"
-                    ref="myFile"
-                  />
-                  <label
-                    class="custom-file-label"
-                    for="inputGroupFile01"
-                  ></label>
+                  <input type="file" class="custom-file-input" id="inputGroupFile01"
+                    aria-describedby="inputGroupFileAddon01" @change="onFileChange" :accept="fileType" ref="myFile" />
+                  <label class="custom-file-label" for="inputGroupFile01"></label>
                 </div>
                 <h4 class="">Step 3</h4>
                 <div class="py-2">
@@ -170,14 +116,11 @@
                     <i class="fa fa-upload mr-2"></i> Upload student data
                   </button>
                   <p style="margin-bottom: 2px !important">{{ fileName }}</p>
-                  <p
-                    class="text-danger text-small"
-                    v-if="
-                      fileName != '' &&
-                      fileExt !==
-                        'vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                    "
-                  >
+                  <p class="text-danger text-small" v-if="
+                    fileName != '' &&
+                    fileExt !==
+                    'vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                  ">
                     *Only Excel (.Xslx) files are allowed
                   </p>
                 </div>
@@ -187,15 +130,10 @@
               <button class="btn text-warning" @click.prevent="closeMe">
                 Cancel
               </button>
-              <button
-                class="btn text-white btn-warning"
-                :disabled="
-                  fileName == '' ||
-                  fileExt !==
-                    'vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                "
-                type="submit"
-              >
+              <button class="btn text-white btn-warning" :disabled="fileName == '' ||
+                fileExt !==
+                'vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                " type="submit">
                 Upload
               </button>
             </div>
@@ -267,7 +205,7 @@ export default {
 
           fileLink.click();
         })
-        .catch(() => {})
+        .catch(() => { })
         .finally(() => (this.loading = false));
     },
     closeMe() {
@@ -281,7 +219,7 @@ export default {
         .then((res) => {
           this.schools = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });

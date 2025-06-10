@@ -931,7 +931,7 @@ class SchoolController extends Controller
     public function get_school_type(Request $request)
     {
         $data = SchoolType::query();
-        if ($request->user()->ministry_staff) {
+        if (!is_null($request->user()) && $request->user()->ministry_staff) {
             switch ($request->user()->ministry_staff->ministry_staff_category) {
                 case 'subeb':
                     $data->where('id',  1);
@@ -965,7 +965,7 @@ class SchoolController extends Controller
         //     $where .= " AND s.school_type_id = $school_type_id ";
         // }
 
-        if ($request->user()->ministry_staff) {
+        if (!is_null($request->user()) && $request->user()->ministry_staff) {
 
             switch ($request->user()->ministry_staff->ministry_staff_category) {
                 case 'subeb':
@@ -1071,7 +1071,7 @@ class SchoolController extends Controller
                         SUM(is_model = 'yes') AS total_model,
                         SUM(is_model = 'no') AS total_non_model"));
         $analytics->where('schools.status', 'active');
-        if ($request->user()->ministry_staff) {
+        if (!is_null($request->user())  && $request->user()->ministry_staff) {
 
             switch ($request->user()->ministry_staff->ministry_staff_category) {
                 case 'subeb':
@@ -1968,6 +1968,77 @@ class SchoolController extends Controller
         });
     }
 
+	// onboarding
+
+	public function dettach_school_onboard($school)
+{
+    // Find the school admin with their user
+    $schoolAdmin = Teacher::with('user')
+        ->where(['school_id' => $school, 'is_school_admin' => 'yes'])
+        ->first();
+
+
+    if (!$schoolAdmin) {
+        return response()->json([
+            'message' => 'No School Admin found',
+            'status' => false
+        ], 404);
+    }
+
+    // Find the School Onboarding role
+    $role = Role::where('name', 'School Onboarding')->first();
+
+    if (!$role) {
+        return response()->json([
+            'message' => 'School Onboarding role not found',
+            'status' => false
+        ], 404);
+    }
+
+    // Detach the role from the user
+    $schoolAdmin->user->roles()->detach($role);
+
+    return response()->json([
+        'message' => 'School Onboarding role detached successfully',
+        'status' => true
+    ], 200);
+}
+
+   public function attach_school_onboard($school)
+{
+    // Find the school admin with their user
+    $schoolAdmin = Teacher::with('user')
+        ->where(['school_id' => $school, 'is_school_admin' => 'yes'])
+        ->first();
+
+    if (!$schoolAdmin) {
+        return response()->json([
+            'message' => 'No School Admin found',
+            'status' => false
+        ], 404);
+    }
+
+    // Find the School Onboarding role
+    $role = Role::where('name', 'School Onboarding')->first();
+
+    if (!$role) {
+        return response()->json([
+            'message' => 'School Onboarding role not found',
+            'status' => false
+        ], 404);
+    }
+
+    // Attach the role to the user (if not already attached)
+    $schoolAdmin->user->roles()->syncWithoutDetaching($role->id);
+
+    return response()->json([
+        'message' => 'School Onboarding role attached successfully',
+        'status' => true
+    ], 200);
+}
+
+	// end
+
 
 
     public function generate_school_keys(School $school)
@@ -1997,7 +2068,7 @@ class SchoolController extends Controller
         }
 
 
-        if ($request->user()->ministry_staff) {
+        if (!is_null($request->user()) && $request->user()->ministry_staff) {
 
             switch ($request->user()->ministry_staff->ministry_staff_category) {
                 case 'subeb':
@@ -2050,7 +2121,7 @@ class SchoolController extends Controller
             $where .= " AND s.school_category = '$request->school_category' ";
         }
 
-        if ($request->user()->ministry_staff) {
+        if (!is_null($request->user()) && $request->user()->ministry_staff) {
 
             switch ($request->user()->ministry_staff->ministry_staff_category) {
                 case 'subeb':
@@ -2314,9 +2385,9 @@ class SchoolController extends Controller
         }
         $schoolcategory = "";
         if ($school->school_type_id == 1) {
-            $schoolcategory = "Primary Education Department";
+            $schoolcategory = "primary";
         } else {
-            $schoolcategory = "Secondary Education Department";
+            $schoolcategory = "secondary";
         }
 
         $total_std = Registration::where(['session_term_id' => $activeTerm->id, 'school_id' => $school->id])->count('user_id');

@@ -1,21 +1,11 @@
 <template>
   <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
+    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
     <div>
-      <VueElementLoading
-        :active="loading"
-        spinner="line-scale"
-        color="var(--primary)"
-      />
+      <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
       <div class="row mb-4">
         <div class="col-md-4">
-          <div
-            class="card-shadow mb-3 widget-chart widget-chart2 text-left card"
-          >
+          <div class="card-shadow mb-3 widget-chart widget-chart2 text-left card">
             <div class="widget-content p-0 w-100">
               <div class="widget-content-outer">
                 <div class="widget-content-left fsize-1 mb-3">
@@ -23,22 +13,14 @@
                     <strong class="text-dark h4">LIN Processed</strong>
                   </div>
                 </div>
-                <span
-                  class="text-dark"
-                  style="cursor: pointer"
-                  @click="$bvModal.show('view-all-student-analytic-approve')"
-                  >Learners : (<strong
-                    >{{ Number(analytics.tot_approved_lin).toLocaleString() }}
+                <span class="text-dark" style="cursor: pointer"
+                  @click="$bvModal.show('view-all-student-analytic-approve')">Learners : (<strong>{{
+                    Number(analytics.tot_approved_lin).toLocaleString() }}
                     out of
                     {{ Number(analytics.tot_lin_request).toLocaleString() }}
-                    Approved</strong
-                  >)</span
-                >
-                <div
-                  class="widget-content-wrapper"
-                  style="cursor: pointer"
-                  @click="$bvModal.show('view-all-student-analytic-approve')"
-                >
+                    Approved</strong>)</span>
+                <div class="widget-content-wrapper" style="cursor: pointer"
+                  @click="$bvModal.show('view-all-student-analytic-approve')">
                   <div class="widget-content-left pr-2 fsize-1">
                     <div class="widget-numbers mt-0 fsize-3 text-success">
                       {{ analytics.tot_approved_lin_percentage }}%
@@ -46,18 +28,9 @@
                   </div>
                   <div class="widget-content-right w-100">
                     <div class="progress-bar-xs progress">
-                      <div
-                        class="progress-bar bg-success"
-                        role="progressbar"
-                        :aria-valuenow="
-                          analytics.tot_approved_lin_percentage + '%'
-                        "
-                        aria-valuemin="0"
-                        aria-valuemax="100"
-                        :style="
-                          'width:' + analytics.tot_approved_lin_percentage + '%'
-                        "
-                      ></div>
+                      <div class="progress-bar bg-success" role="progressbar" :aria-valuenow="analytics.tot_approved_lin_percentage + '%'
+                        " aria-valuemin="0" aria-valuemax="100" :style="'width:' + analytics.tot_approved_lin_percentage + '%'
+                          "></div>
                     </div>
                   </div>
                 </div>
@@ -66,9 +39,7 @@
           </div>
         </div>
         <div class="col-md-4">
-          <div
-            class="card-shadow mb-3 widget-chart widget-chart2 text-left card"
-          >
+          <div class="card-shadow mb-3 widget-chart widget-chart2 text-left card">
             <div class="widget-content p-0 w-100">
               <div class="widget-content-outer">
                 <div class="widget-content-left fsize-1 mb-3">
@@ -76,22 +47,14 @@
                     <strong class="text-dark h4">LIN Processed</strong>
                   </div>
                 </div>
-                <span
-                  class="text-dark"
-                  style="cursor: pointer"
-                  @click="$bvModal.show('view-all-student-analytic-pend')"
-                  >Learners : (<strong
-                    >{{ Number(analytics.tot_pending_lin).toLocaleString() }}
+                <span class="text-dark" style="cursor: pointer"
+                  @click="$bvModal.show('view-all-student-analytic-pend')">Learners : (<strong>{{
+                    Number(analytics.tot_pending_lin).toLocaleString() }}
                     out of
                     {{ Number(analytics.tot_lin_request).toLocaleString() }}
-                    Pending</strong
-                  >)</span
-                >
-                <div
-                  class="widget-content-wrapper"
-                  style="cursor: pointer"
-                  @click="$bvModal.show('view-all-student-analytic-pend')"
-                >
+                    Pending</strong>)</span>
+                <div class="widget-content-wrapper" style="cursor: pointer"
+                  @click="$bvModal.show('view-all-student-analytic-pend')">
                   <div class="widget-content-left pr-2 fsize-1">
                     <div class="widget-numbers mt-0 fsize-3 text-success">
                       {{ analytics.tot_pending_lin_percentage }}%
@@ -99,18 +62,9 @@
                   </div>
                   <div class="widget-content-right w-100">
                     <div class="progress-bar-xs progress">
-                      <div
-                        class="progress-bar bg-success"
-                        role="progressbar"
-                        :aria-valuenow="
-                          analytics.tot_pending_lin_percentage + '%'
-                        "
-                        aria-valuemin="0"
-                        aria-valuemax="100"
-                        :style="
-                          'width:' + analytics.tot_pending_lin_percentage + '%'
-                        "
-                      ></div>
+                      <div class="progress-bar bg-success" role="progressbar" :aria-valuenow="analytics.tot_pending_lin_percentage + '%'
+                        " aria-valuemin="0" aria-valuemax="100" :style="'width:' + analytics.tot_pending_lin_percentage + '%'
+                          "></div>
                     </div>
                   </div>
                 </div>
@@ -119,9 +73,7 @@
           </div>
         </div>
         <div class="col-md-4">
-          <div
-            class="card-shadow mb-3 widget-chart widget-chart2 text-left card"
-          >
+          <div class="card-shadow mb-3 widget-chart widget-chart2 text-left card">
             <div class="widget-content p-0 w-100">
               <div class="widget-content-outer">
                 <div class="widget-content-left fsize-1 mb-3">
@@ -129,22 +81,14 @@
                     <strong class="text-dark h4">LIN Processed</strong>
                   </div>
                 </div>
-                <span
-                  class="text-dark"
-                  style="cursor: pointer"
-                  @click="$bvModal.show('view-all-student-analytic-rej')"
-                  >Learners : (<strong
-                    >{{ Number(analytics.tot_rejected_lin).toLocaleString() }}
+                <span class="text-dark" style="cursor: pointer"
+                  @click="$bvModal.show('view-all-student-analytic-rej')">Learners : (<strong>{{
+                    Number(analytics.tot_rejected_lin).toLocaleString() }}
                     out of
                     {{ Number(analytics.tot_lin_request).toLocaleString() }}
-                    Rejected</strong
-                  >)</span
-                >
-                <div
-                  class="widget-content-wrapper"
-                  style="cursor: pointer"
-                  @click="$bvModal.show('view-all-student-analytic-rej')"
-                >
+                    Rejected</strong>)</span>
+                <div class="widget-content-wrapper" style="cursor: pointer"
+                  @click="$bvModal.show('view-all-student-analytic-rej')">
                   <div class="widget-content-left pr-2 fsize-1">
                     <div class="widget-numbers mt-0 fsize-3 text-success">
                       {{ analytics.tot_rejected_lin_percentage }}%
@@ -152,18 +96,9 @@
                   </div>
                   <div class="widget-content-right w-100">
                     <div class="progress-bar-xs progress">
-                      <div
-                        class="progress-bar bg-success"
-                        role="progressbar"
-                        :aria-valuenow="
-                          analytics.tot_rejected_lin_percentage + '%'
-                        "
-                        aria-valuemin="0"
-                        aria-valuemax="100"
-                        :style="
-                          'width:' + analytics.tot_rejected_lin_percentage + '%'
-                        "
-                      ></div>
+                      <div class="progress-bar bg-success" role="progressbar" :aria-valuenow="analytics.tot_rejected_lin_percentage + '%'
+                        " aria-valuemin="0" aria-valuemax="100" :style="'width:' + analytics.tot_rejected_lin_percentage + '%'
+                          "></div>
                     </div>
                   </div>
                 </div>
@@ -181,14 +116,10 @@
                 <div class="input-group-prepend">
                   <span class="input-group-text">Filter By Session</span>
                 </div>
-                <select
-                  class="form-control custom-select"
-                  v-model="filters.session_id"
-                  @change="
-                    getSchools(filters);
-                    getAnalytics(filters);
-                  "
-                >
+                <select class="form-control custom-select" v-model="filters.session_id" @change="
+                  getSchools(filters);
+                getAnalytics(filters);
+                ">
                   <option value="">--select session--</option>
                   <option v-for="s in sessions" :value="s.id" :key="s.id">
                     {{ s.session_name }}
@@ -202,16 +133,10 @@
                 <div class="input-group-prepend">
                   <span class="input-group-text">Lgas</span>
                 </div>
-                <select
-                  name="lgas"
-                  v-model="filters.lga"
-                  id=""
-                  @change="
-                    getSchools(filters);
-                    getAnalytics(filters);
-                  "
-                  class="form-control custom-select"
-                >
+                <select name="lgas" v-model="filters.lga" id="" @change="
+                  getSchools(filters);
+                getAnalytics(filters);
+                " class="form-control custom-select">
                   <option value="">--select--</option>
                   <option v-for="(lg, i) in lgas" :key="i" :value="lg.id">
                     {{ lg.lganame }}
@@ -225,32 +150,21 @@
                 <div class="input-group-prepend">
                   <span class="input-group-text">School Cat.</span>
                 </div>
-                <select
-                  name="lgas"
-                  v-model="filters.sch_cat"
-                  id=""
-                  @change="
-                    getSchools(filters);
-                    getAnalytics(filters);
-                  "
-                  class="form-control custom-select"
-                >
+                <select name="lgas" v-model="filters.sch_cat" id="" @change="
+                  getSchools(filters);
+                getAnalytics(filters);
+                " class="form-control custom-select">
                   <option value="">--select--</option>
                   <option value="public">Public</option>
-                  <option value="aprivate">A.Private</option>
+                  <option value="aprivate">Approved Private</option>
                   <option value="uprivate">U.Private</option>
                 </select>
               </div>
             </div>
             <div class="col-md-3">
               <div class="input-group">
-                <input
-                  type="text"
-                  v-model="filters.search"
-                  class="form-control"
-                  id=""
-                  placeholder="Search by school code"
-                />
+                <input type="text" v-model="filters.search" class="form-control" id=""
+                  placeholder="Search by school code" />
                 <div class="input-group-append">
                   <button class="btn btn-primary" @click="getSchools(filters)">
                     search
@@ -275,30 +189,17 @@
                   <td>{{ s.school_name }} ( {{ s.school_code }} )</td>
                   <td>{{ s.learners_count }}</td>
                   <td>
-                    <div
-                      class="btn-actions-pane-right text-capitalize actions-icon-btn"
-                    >
-                      <b-dropdown
-                        toggle-class="btn-icon btn-icon-only"
-                        variant="link"
-                        right
-                      >
+                    <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
+                      <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                         <span slot="button-content">
                           <font-awesome-icon icon="th" />
                         </span>
                         <div>
-                          <button
-                            type="button"
-                            tabindex="0"
-                            class="dropdown-item"
-                            @click="
-                              $bvModal.show('approve');
-                              current = s;
-                            "
-                          >
-                            <i
-                              class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                            ></i>
+                          <button type="button" tabindex="0" class="dropdown-item" @click="
+                            $bvModal.show('approve');
+                          current = s;
+                          ">
+                            <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                             <span>Approve LIN</span>
                           </button>
                         </div>
@@ -311,27 +212,18 @@
           </div>
         </div>
         <div class="text-right card-footer">
-          <pagination
-            :links="schools.links"
-            v-on:fetchDataFrom="getNextPage($event)"
-          ></pagination>
+          <pagination :links="schools.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
         </div>
       </div>
     </div>
-    <b-modal
-      id="approve"
-      size="xl"
-      hide-footer
-      :title="`Approve LIN For ${current.school_name}`"
-    >
+    <b-modal id="approve" size="xl" hide-footer :title="`Approve LIN For ${current.school_name}`">
+      <!-- v-if="1 == 0" -->
       <Approve :my_modal="this.$bvModal" :school="current" :filters="filters" />
+      <!-- <div class="alert alert-warning text-center" v-else>
+        <h4>Service currently unavailable</h4>
+      </div> -->
     </b-modal>
-    <b-modal
-      size="lg"
-      id="view-all-student-analytic-approve"
-      hide-footer
-      :title="'Learners with LIN'"
-    >
+    <b-modal size="lg" id="view-all-student-analytic-approve" hide-footer :title="'Learners with LIN'">
       <div>
         <!-- {{ anal_student }} -->
         <div v-if="anal_student_ap.length > 0">
@@ -374,12 +266,7 @@
         </div>
       </div>
     </b-modal>
-    <b-modal
-      size="lg"
-      id="view-all-student-analytic-pend"
-      hide-footer
-      :title="'Learners with No LIN'"
-    >
+    <b-modal size="lg" id="view-all-student-analytic-pend" hide-footer :title="'Learners with No LIN'">
       <div>
         <div v-if="anal_student_pend.length > 0">
           <!-- {{ anal_student_pend }} -->
@@ -421,12 +308,7 @@
         </div>
       </div>
     </b-modal>
-    <b-modal
-      size="lg"
-      id="view-all-student-analytic-rej"
-      hide-footer
-      :title="'Rejected LIN'"
-    >
+    <b-modal size="lg" id="view-all-student-analytic-rej" hide-footer :title="'Rejected LIN'">
       <div>
         <!-- {{ anal_student }} -->
         <div v-if="anal_student_rej.length > 0">
@@ -542,8 +424,8 @@ export default {
         .then((res) => {
           this.lgas = res.data;
         })
-        .catch((err) => {})
-        .finally(() => {});
+        .catch((err) => { })
+        .finally(() => { });
     },
     getSchools(filters = null, url = false) {
       filters = this.filters ?? filters;

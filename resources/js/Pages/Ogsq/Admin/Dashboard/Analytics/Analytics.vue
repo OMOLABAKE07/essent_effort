@@ -73,9 +73,11 @@ export default {
   },
   data: () => ({
     trainCenterAnalytic: {},
+    analytics_loading: false,
   }),
   methods: {
     getAnalytics(filters = null) {
+      this.analytics_loading = true;
       axios
         .post(
           this.route(
@@ -83,6 +85,7 @@ export default {
           )
         )
         .then((res) => {
+          this.analytics_loading = false;
           this.trainCenterAnalytic = res.data.data;
         })
         .catch((err) => {})

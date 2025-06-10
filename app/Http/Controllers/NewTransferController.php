@@ -297,7 +297,7 @@ class NewTransferController extends Controller
             . "&public-key={$data['public_key']}";
         $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
 
-        return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
+        return Inertia::render('LearnersEnrollment/Pay', ['data' => $data['data']]);
     }
 
 

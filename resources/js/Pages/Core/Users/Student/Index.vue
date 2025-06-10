@@ -1,10 +1,6 @@
 <template>
   <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
+    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
     <transition name="fade" mode="out-in">
       <div>
         <div>
@@ -19,26 +15,13 @@
                         student_analytics.total_primary
                       }}</span>
                     </div>
-                    <div
-                      class="widget-subtitle opacity-7 pl-3"
-                      style="border-left: 1px solid black"
-                    >
-                      <span
-                        >Male -
-                        <span
-                          class="ml-3 text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                          >{{ student_analytics.total_primary_male }}</span
-                        ></span
-                      ><br />
-                      <span
-                        >Female
-                        <span
-                          class="ml-3 text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                          >{{ student_analytics.total_primary_female }}</span
-                        ></span
-                      >
+                    <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
+                      <span>Male -
+                        <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                          student_analytics.total_primary_male }}</span></span><br />
+                      <span>Female
+                        <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                          student_analytics.total_primary_female }}</span></span>
                     </div>
                   </div>
                 </div>
@@ -54,26 +37,13 @@
                         student_analytics.total_junior
                       }}</span>
                     </div>
-                    <div
-                      class="widget-subtitle opacity-7 pl-3"
-                      style="border-left: 1px solid black"
-                    >
-                      <span
-                        >Male
-                        <span
-                          class="ml-3 text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                          >{{ student_analytics.total_junior_male }}</span
-                        ></span
-                      ><br />
-                      <span
-                        >Female
-                        <span
-                          class="ml-3 text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                          >{{ student_analytics.total_junior_female }}</span
-                        ></span
-                      >
+                    <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
+                      <span>Male
+                        <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                          student_analytics.total_junior_male }}</span></span><br />
+                      <span>Female
+                        <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                          student_analytics.total_junior_female }}</span></span>
                     </div>
                   </div>
                 </div>
@@ -89,26 +59,13 @@
                         student_analytics.total_senior
                       }}</span>
                     </div>
-                    <div
-                      class="widget-subtitle opacity-7 pl-3"
-                      style="border-left: 1px solid black"
-                    >
-                      <span
-                        >Male
-                        <span
-                          class="ml-3 text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                          >{{ student_analytics.total_senior_male }}</span
-                        ></span
-                      ><br />
-                      <span
-                        >Female
-                        <span
-                          class="ml-3 text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                          >{{ student_analytics.total_senior_female }}</span
-                        ></span
-                      >
+                    <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
+                      <span>Male
+                        <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                          student_analytics.total_senior_male }}</span></span><br />
+                      <span>Female
+                        <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                          student_analytics.total_senior_female }}</span></span>
                     </div>
                   </div>
                 </div>
@@ -124,26 +81,13 @@
                         student_analytics.total_combine
                       }}</span>
                     </div>
-                    <div
-                      class="widget-subtitle opacity-7 pl-3"
-                      style="border-left: 1px solid black"
-                    >
-                      <span
-                        >Male
-                        <span
-                          class="ml-3 text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                          >{{ student_analytics.total_combine_male }}</span
-                        ></span
-                      ><br />
-                      <span
-                        >Female
-                        <span
-                          class="ml-3 text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                          >{{ student_analytics.total_combine_female }}</span
-                        ></span
-                      >
+                    <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
+                      <span>Male
+                        <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                          student_analytics.total_combine_male }}</span></span><br />
+                      <span>Female
+                        <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                          student_analytics.total_combine_female }}</span></span>
                     </div>
                   </div>
                 </div>
@@ -159,26 +103,13 @@
                         student_analytics.total
                       }}</span>
                     </div>
-                    <div
-                      class="widget-subtitle opacity-7 pl-3"
-                      style="border-left: 1px solid black"
-                    >
-                      <span
-                        >Male -
-                        <span
-                          class="ml-3 text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                          >{{ student_analytics.total_male }}</span
-                        ></span
-                      ><br />
-                      <span
-                        >Female
-                        <span
-                          class="ml-3 text-right text-danger"
-                          style="font-weight: 500; font-size: 12px"
-                          >{{ student_analytics.total_female }}</span
-                        ></span
-                      >
+                    <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
+                      <span>Male -
+                        <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                          student_analytics.total_male }}</span></span><br />
+                      <span>Female
+                        <span class="ml-3 text-right text-danger" style="font-weight: 500; font-size: 12px">{{
+                          student_analytics.total_female }}</span></span>
                     </div>
                   </div>
                 </div>
@@ -195,9 +126,7 @@
                         <b>{{ ana.type }}</b>
                       </div>
                     </div>
-                    <span class="text-dark mb-3"
-                      >Total Students: {{ ana.TOTAL_STUDENTS }}</span
-                    >
+                    <span class="text-dark mb-3">Total Students: {{ ana.TOTAL_STUDENTS }}</span>
                     <div class="widget-content-wrapper">
                       <div class="widget-content-left pr-2 fsize-1">
                         <div class="widget-numbers mt-0 fsize-1 text-alternate">
@@ -211,33 +140,23 @@
                       </div>
                       <div class="widget-content-right w-100">
                         <div class="progress-bar-xs progress">
-                          <div
-                            class="progress-bar bg-alternate"
-                            role="progressbar"
-                            :aria-valuenow="
-                              calculatePacentage(
-                                ana.TOTAL_STUDENTS,
-                                ana.TOTAL_COMPL
-                              ) + '%'
-                            "
-                            aria-valuemin="0"
-                            aria-valuemax="100"
-                            :style="
-                              'width:' +
+                          <div class="progress-bar bg-alternate" role="progressbar" :aria-valuenow="calculatePacentage(
+                            ana.TOTAL_STUDENTS,
+                            ana.TOTAL_COMPL
+                          ) + '%'
+                            " aria-valuemin="0" aria-valuemax="100" :style="'width:' +
                               calculatePacentage(
                                 ana.TOTAL_STUDENTS,
                                 ana.TOTAL_COMPL
                               ) +
                               '%'
-                            "
-                          ></div>
+                              "></div>
                         </div>
                       </div>
                     </div>
                     <div class="widget-content-left fsize-1">
                       <div class="text-dark text-center">
-                        <b
-                          >{{ ana.TOTAL_COMPL ? ana.TOTAL_COMPL : 0 }} Completed
+                        <b>{{ ana.TOTAL_COMPL ? ana.TOTAL_COMPL : 0 }} Completed
                           Profile
                         </b>
                       </div>
@@ -252,25 +171,14 @@
           <div class="col-sm-12">
             <div class="mb-3 card">
               <div class="card-header-tab card-header">
-                <div
-                  class="card-header-title font-size-lg text-capitalize font-weight-normal"
-                >
+                <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
                   <i class="header-icon lnr-dice mr-3 text-muted opacity-6"></i>
                   Student Manager
                 </div>
-                <div
-                  class="btn-actions-pane-right text-capitalize actions-icon-btn d-flex"
-                >
-                  <span
-                    class="badge badge-dark mr-3"
-                    style="font-size: 14px"
-                    v-if="totalLin"
-                  >
+                <div class="btn-actions-pane-right text-capitalize actions-icon-btn d-flex">
+                  <span class="badge badge-dark mr-3" style="font-size: 14px" v-if="totalLin">
                     Students with LIN
-                    <span
-                      class="badge badge-light ml-2 text-danger"
-                      style="font-size: 16px; font-weight: 900"
-                    >
+                    <span class="badge badge-light ml-2 text-danger" style="font-size: 16px; font-weight: 900">
                       {{ totalLin.toLocaleString() }}
                     </span>
                   </span>
@@ -280,62 +188,43 @@
                         $page.props.auth.school.school_type.id == 1)
                     " -->
                   <div>
-                    <b-dropdown
-                      toggle-class="btn-icon btn-icon-only"
-                      variant="link"
-                      right
-                    >
+                    <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                       <span slot="button-content">
                         <font-awesome-icon icon="th" />
                       </span>
                       <div>
-                        <button
-                          v-if="$page.props.auth.user.user_type_id == 3"
-                          type="button"
-                          tabindex="0"
-                          class="dropdown-item"
-                          @click="$bvModal.show('add-student')"
-                        >
-                          <i
-                            class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                          ></i>
+                        <button v-if="$page.props.auth.user.user_type_id == 3" type="button" tabindex="0"
+                          class="dropdown-item" @click="$bvModal.show('add-student')">
+                          <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                           <span>Add Learner's with LIN</span>
                         </button>
                         <!-- v-if="has_permission('core.users.students.create')" -->
-                        <button
-                          type="button"
-                          tabindex="0"
-                          class="dropdown-item"
-                          @click="$bvModal.show('upload-student')"
-                          v-if="
+                        <button type="button" tabindex="0" class="dropdown-item"
+                          @click="$bvModal.show('upload-student')" v-if="
                             $page.props.auth.user.user_type_id == 1 &&
                             $page.props.auth.user.ministry_staff.staff_type !=
-                              'zonal' &&
+                            'zonal' &&
                             $page.props.auth.user.user_type_id == 1 &&
                             has_permission('core.users.students.create.multiple')
-                          "
-                        >
+                          ">
                           <!-- && has_permission('core.users.students.create') -->
-                          <i
-                            class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                          ></i>
+                          <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                           <span>Upload Multiple Students</span>
                         </button>
-                        <button
-                          type="button"
-                          tabindex="0"
-                          class="dropdown-item"
-                          @click="generateStudentNumber"
-                          v-if="
-                            $page.props.auth.user.user_type_id == 1 &&
-                            has_permission('core.user.student.generate_id')
-                          "
-                        >
+                        <button type="button" tabindex="0" class="dropdown-item" @click="generateStudentNumber" v-if="
+                          $page.props.auth.user.user_type_id == 1 &&
+                          has_permission('core.user.student.generate_id')
+                        ">
                           <!-- v-if="has_permission('core.user.student.generate_id')" -->
-                          <i
-                            class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                          ></i>
+                          <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                           <span>Generate Learners ID </span>
+                        </button>
+
+                        <button type="button" tabindex="0" class="dropdown-item"
+                          @click="$bvModal.show('migrate-student')" v-if="
+                            has_permission('core.user.student.termly_migration')">
+                          <i class=" pe-7s-trash icon-gradient bg-grow-early mr-2"></i>
+                          <span>Migrate Student(s) </span>
                         </button>
                         <!-- <button
                           type="button"
@@ -359,14 +248,10 @@
                       <div class="input-group-prepend">
                         <span class="input-group-text">Filter by gender</span>
                       </div>
-                      <select
-                        class="form-control custom-select"
-                        v-model="filters.sex"
-                        @change="
-                          getAnalytics(filters);
-                          getPaginatedStudents(filters);
-                        "
-                      >
+                      <select class="form-control custom-select" v-model="filters.sex" @change="
+                        getAnalytics(filters);
+                      getPaginatedStudents(filters);
+                      ">
                         <option value="">--select--</option>
                         <option value="male">Male</option>
                         <option value="female">Female</option>
@@ -378,126 +263,79 @@
                       <div class="input-group-prepend">
                         <span class="input-group-text">Search</span>
                       </div>
-                      <input
-                        type="text"
-                        name=""
-                        id=""
-                        class="form-control"
-                        v-model="filters.search"
-                        @input="
-                          getAnalytics(filters);
-                          getPaginatedStudents(filters);
-                        "
-                      />
+                      <input type="text" name="" id="" class="form-control" v-model="filters.search" @input="
+                        getAnalytics(filters);
+                      getPaginatedStudents(filters);
+                      " />
                     </div>
                   </div>
-                  <div
-                    class="col-md-3 mb-2"
-                    v-if="$page.props.auth.user.user_type_id == 1"
-                  >
+                  <div class="col-md-3 mb-2" v-if="$page.props.auth.user.user_type_id == 1">
                     <div class="input-group">
                       <div class="input-group-prepend">
                         <span class="input-group-text">School LGA</span>
                       </div>
-                      <select
-                        class="form-control custom-select"
-                        v-model="filters.lga"
-                        @change="
-                          getAnalytics(filters);
-                          getSchool(filters);
-                          getPaginatedStudents(filters);
-                        "
-                      >
+                      <select class="form-control custom-select" v-model="filters.lga" @change="
+                        getAnalytics(filters);
+                      getSchool(filters);
+                      getPaginatedStudents(filters);
+                      ">
                         <option value="">--Choose LGA--</option>
-                        <option
-                          v-for="lga in lgas"
-                          :value="lga.id"
-                          :key="lga.id"
-                        >
+                        <option v-for="lga in lgas" :value="lga.id" :key="lga.id">
                           {{ lga.lganame }}
                         </option>
                       </select>
                     </div>
                   </div>
-                  <div
-                    class="col-md-3 mb-2"
-                    v-if="$page.props.auth.user.user_type_id == 1"
-                  >
+                  <div class="col-md-3 mb-2" v-if="$page.props.auth.user.user_type_id == 1">
                     <div class="input-group">
                       <div class="input-group-prepend">
                         <span class="input-group-text">School category</span>
                       </div>
-                      <select
-                        class="form-control custom-select"
-                        v-model="filters.categories"
-                        @change="
-                          getAnalytics(filters);
-                          getSchool(filters);
-                          getPaginatedStudents(filters);
-                        "
-                      >
+                      <select class="form-control custom-select" v-model="filters.categories" @change="
+                        getAnalytics(filters);
+                      getSchool(filters);
+                      getPaginatedStudents(filters);
+                      ">
                         <option value="">--Choose--</option>
                         <option value="public">Public</option>
-                        <option value="aprivate">A.Private</option>
+                        <option value="aprivate">Approved Private</option>
                         <option value="uprivate">U.Private</option>
                       </select>
                     </div>
                   </div>
-                  <div
-                    class="col-md-3 mb-2"
-                    v-if="$page.props.auth.user.user_type_id == 1"
-                  >
+                  <div class="col-md-3 mb-2" v-if="$page.props.auth.user.user_type_id == 1">
                     <div class="input-group">
                       <div class="input-group-prepend">
                         <span class="input-group-text">School type</span>
                       </div>
-                      <select
-                        class="form-control custom-select"
-                        v-model="filters.school_type"
-                        @change="
-                          set_showable();
-                          getAnalytics(filters);
-                          getPaginatedStudents(filters);
-                          getSchool(filters);
-                        "
-                      >
+                      <select class="form-control custom-select" v-model="filters.school_type" @change="
+                        set_showable();
+                      getAnalytics(filters);
+                      getPaginatedStudents(filters);
+                      getSchool(filters);
+                      ">
                         <option value="">--Choose--</option>
-                        <option
-                          v-for="sch_t in school_type"
-                          :value="sch_t.id"
-                          :key="sch_t.id"
-                        >
+                        <option v-for="sch_t in school_type" :value="sch_t.id" :key="sch_t.id">
                           {{ sch_t.type }}
                         </option>
                       </select>
                     </div>
                   </div>
-                  <div
-                    class="col-md-3 mb-2"
-                    v-if="
-                      $page.props.auth.user.user_type_id == 1 &&
-                      (filters.categories != null ||
-                        filters.lga != null ||
-                        filters.school_type != null)
-                    "
-                  >
-                    <v-select
-                      label="school_name"
-                      v-model="filters.school_id"
-                      :options="schools"
-                      @input="showSchoolInfo()"
-                    ></v-select>
+                  <div class="col-md-3 mb-2" v-if="
+                    $page.props.auth.user.user_type_id == 1 &&
+                    (filters.categories != null ||
+                      filters.lga != null ||
+                      filters.school_type != null)
+                  ">
+                    <v-select label="school_name" v-model="filters.school_id" :options="schools"
+                      @input="showSchoolInfo()"></v-select>
                   </div>
                   <!-- <div class="col-md-3" v-if="filters.lga && filters.categories && filters.school_id">
                       <button v-if="this.$page.props.auth.user.user_type_id == 1" @click="downloadExcel" class="btn btn-primary">Download Student Details</button>
                     </div> -->
                 </div>
                 <div class="" :key="componentKey">
-                  <VueElementLoading
-                    :active="loading"
-                    spinner="line-scale"
-                    color="var(--primary)"
-                  />
+                  <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
                   <div class="table-responsive-sm" v-if="students.data.length">
                     <table class="table table-sm table-striped table-hover">
                       <thead>
@@ -509,24 +347,14 @@
                         </tr>
                       </thead>
                       <tbody>
-                        <tr
-                          v-for="(stu, index) in students.data"
-                          :key="`student${index}`"
-                        >
+                        <tr v-for="(stu, index) in students.data" :key="`student${index}`">
                           <td>{{ index + 1 }}</td>
                           <td>
                             <div class="widget-content p-0">
                               <div class="widget-content-wrapper">
                                 <div class="widget-content-left mr-3">
-                                  <img
-                                    :src="
-                                      stu.image + '?timestamp=' + Date.now()
-                                    "
-                                    width="42"
-                                    height="50"
-                                    :alt="`student-img-${index}`"
-                                    class="rounded"
-                                  />
+                                  <img :src="stu.image + '?timestamp=' + Date.now()
+                                    " width="42" height="50" :alt="`student-img-${index}`" class="rounded" />
                                 </div>
                                 <div class="widget-content-left">
                                   <div class="widget-heading">
@@ -541,14 +369,10 @@
                                   <div class="widget-subheading">
                                     {{ stu.sex }} {{ stu.religion }}
                                   </div>
-                                  <span
-                                    class="badge"
-                                    :class="
-                                      stu.profile_completed == 'yes'
-                                        ? 'badge-success'
-                                        : 'badge-secondary'
-                                    "
-                                  >
+                                  <span class="badge" :class="stu.profile_completed == 'yes'
+                                      ? 'badge-success'
+                                      : 'badge-secondary'
+                                    ">
                                     {{
                                       stu.profile_completed == "yes"
                                         ? "Profile completed"
@@ -568,17 +392,10 @@
                             <div class="widget-content p-0">
                               <div class="widget-content-wrapper">
                                 <div class="widget-content-left mr-3">
-                                  <img
-                                    width="42"
-                                    height="50"
-                                    :src="
-                                      stu.school_logo +
-                                      '?timestamp=' +
-                                      Date.now()
-                                    "
-                                    alt=""
-                                    class="rounded"
-                                  />
+                                  <img width="42" height="50" :src="stu.school_logo +
+                                    '?timestamp=' +
+                                    Date.now()
+                                    " alt="" class="rounded" />
                                 </div>
                                 <div class="widget-content-left">
                                   <div class="widget-heading">
@@ -600,56 +417,35 @@
                             </div>
                           </td>
                           <td>
-                            <div
-                              class="btn-actions-pane-right actions-icon-btn"
-                            >
-                              <b-dropdown
-                                toggle-class="btn-icon btn-icon-only"
-                                variant="link"
-                                right
-                              >
+                            <div class="btn-actions-pane-right actions-icon-btn">
+                              <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                                 <span slot="button-content">
                                   <font-awesome-icon icon="th" />
                                 </span>
                                 <div>
-                                  <inertia-link
-                                    :href="profileLink(stu.user_id)"
-                                    tabindex="0"
-                                    class="dropdown-item"
-                                  >
+                                  <inertia-link :href="profileLink(stu.user_id)" tabindex="0" class="dropdown-item">
                                     <i class="dropdown-icon lnr-inbox"></i> View
                                     profile
                                   </inertia-link>
                                 </div>
                                 <div>
-                                  <button
-                                    type="button"
-                                    tabindex="0"
-                                    class="dropdown-item"
-                                    @click="
-                                      $bvModal.show('edit-student');
-                                      getCurrent(stu);
-                                    "
-                                    v-if="
+                                  <button type="button" tabindex="0" class="dropdown-item" @click="
+                                    $bvModal.show('edit-student');
+                                  getCurrent(stu);
+                                  " v-if="
                                       has_permission('core.users.students.edit')
-                                    "
-                                  >
+                                    ">
                                     <i class="dropdown-icon lnr-inbox"></i>
                                     <span>Edit Student</span>
                                   </button>
                                 </div>
                                 <div>
-                                  <button
-                                    type="button"
-                                    tabindex="0"
-                                    class="dropdown-item"
-                                    @click="doLoginAs(stu.user_id, stu.fname)"
-                                    v-if="
+                                  <button type="button" tabindex="0" class="dropdown-item"
+                                    @click="doLoginAs(stu.user_id, stu.fname)" v-if="
                                       has_permission(
                                         'core.users.students.login_as'
                                       )
-                                    "
-                                  >
+                                    ">
                                     <i class="dropdown-icon lnr-inbox"></i>
                                     <span>Login in as</span>
                                   </button>
@@ -660,86 +456,57 @@
                                         'core.users.students.update_bece_school'
                                       )
                                     " -->
-                                  <button
-                                    type="button"
-                                    tabindex="0"
-                                    class="dropdown-item"
-                                    @click="updateBeceSchool(stu.user_id)"
-                                  >
+                                  <button type="button" tabindex="0" class="dropdown-item"
+                                    @click="updateBeceSchool(stu.user_id)">
                                     <i class="dropdown-icon lnr-inbox"></i>
                                     <span>Update Bece School</span>
                                   </button>
                                 </div>
                                 <div>
-                                  <button
-                                    type="button"
-                                    tabindex="0"
-                                    class="dropdown-item"
-                                    @click="
-                                      $bvModal.show('change-pic');
-                                      getCurrent(stu);
-                                    "
-                                    v-if="
+                                  <button type="button" tabindex="0" class="dropdown-item" @click="
+                                    $bvModal.show('change-pic');
+                                  getCurrent(stu);
+                                  " v-if="
                                       has_permission(
                                         'core.users.students.change_picture'
                                       )
-                                    "
-                                  >
+                                    ">
                                     <i class="dropdown-icon lnr-inbox"></i>
                                     <span>Upload Passport</span>
                                   </button>
                                 </div>
-                                <div
-                                  v-if="$page.props.auth.user.user_type_id == 1"
-                                >
-                                  <button
-                                    type="button"
-                                    tabindex="0"
-                                    class="dropdown-item"
-                                    @click="purgeStudent(stu.user_id)"
-                                    v-if="
+                                <div v-if="$page.props.auth.user.user_type_id == 1">
+                                  <button type="button" tabindex="0" class="dropdown-item"
+                                    @click="purgeStudent(stu.user_id)" v-if="
                                       has_permission(
                                         'core.users.students.delete'
                                       )
-                                    "
-                                  >
+                                    ">
                                     <i class="dropdown-icon lnr-inbox"></i>
                                     <span>Delete Student</span>
                                   </button>
                                 </div>
                                 <div>
-                                  <button
-                                    type="button"
-                                    tabindex="0"
-                                    class="dropdown-item"
-                                    @click="resetPassword(stu)"
+                                  <button type="button" tabindex="0" class="dropdown-item" @click="resetPassword(stu)"
                                     v-if="
                                       has_permission(
                                         'core.users.students.reset_password'
                                       )
-                                    "
-                                  >
+                                    ">
                                     <i class="dropdown-icon lnr-inbox"></i>
                                     <span>Reset Password</span>
                                   </button>
                                 </div>
                                 <div></div>
-                                <div
-                                  v-if="
-                                    has_permission(
-                                      'core.users.admin.change_school'
-                                    )
-                                  "
-                                >
-                                  <button
-                                    type="button"
-                                    tabindex="0"
-                                    class="dropdown-item"
-                                    @click="
-                                      pass_data(stu);
-                                      $bvModal.show('change-school');
-                                    "
-                                  >
+                                <div v-if="
+                                  has_permission(
+                                    'core.users.admin.change_school'
+                                  )
+                                ">
+                                  <button type="button" tabindex="0" class="dropdown-item" @click="
+                                    pass_data(stu);
+                                  $bvModal.show('change-school');
+                                  ">
                                     <i class="dropdown-icon lnr-inbox"></i>
                                     <span>Change School</span>
                                   </button>
@@ -758,10 +525,7 @@
                 </div>
               </div>
               <div class="card-footer">
-                <pagination
-                  :links="students.links"
-                  v-on:fetchDataFrom="getNextPage($event)"
-                ></pagination>
+                <pagination :links="students.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
               </div>
             </div>
           </div>
@@ -769,79 +533,53 @@
       </div>
     </transition>
     <b-modal id="create-student" size="lg" hide-footer title="Create Student">
-      <CreateStudent
-        :my_modal="this.$bvModal"
-        :lgas="lgas"
-        :school_type="school_type"
-        @student_created="
-          getPaginatedStudents(filters);
-          getAnalytics(filters);
-        "
-      />
+      <CreateStudent :my_modal="this.$bvModal" :lgas="lgas" :school_type="school_type" @student_created="
+        getPaginatedStudents(filters);
+      getAnalytics(filters);
+      " />
     </b-modal>
     <!-- create Application modal -->
-    <b-modal
-      id="add-student"
-      size="lg"
-      hide-footer
-      title="Add Learner's To Class"
-    >
-      <AddStudentToClass
-        :my_modal="this.$bvModal"
-        @student_added="
-          getPaginatedStudents(filters, currentpg);
-          getAnalytics(filters);
-        "
-      />
+    <b-modal id="add-student" size="lg" hide-footer title="Add Learner's To Class">
+      <AddStudentToClass :my_modal="this.$bvModal" @student_added="
+        getPaginatedStudents(filters, currentpg);
+      getAnalytics(filters);
+      " />
+    </b-modal>
+    <b-modal id="migrate-student" size="lg" hide-footer title="Migrate Students to New Term">
+      <StudentMigration :my_modal="this.$bvModal" @student_migrated="
+        getPaginatedStudents(filters, currentpg);
+      getAnalytics(filters);
+      " />
     </b-modal>
     <!-- END create Application modal -->
     <!-- create Application modal -->
+    <!-- v-if="1== 0" -->
+
     <b-modal id="edit-student" size="lg" hide-footer title="Edit Student">
-      <EditStudent
-        :my_modal="this.$bvModal"
-        :data="edit_student"
-        @updated="
-          getPaginatedStudents(filters, currentpg);
-          getAnalytics(filters);
-        "
-      />
+      <EditStudent :my_modal="this.$bvModal" :data="edit_student" @updated="
+        getPaginatedStudents(filters, currentpg);
+      getAnalytics(filters);
+      " />
+      <!-- <div class="alert alert-warning text-center" v-else>
+        <h4>Service currently unavailable</h4>
+      </div> -->
     </b-modal>
     <!-- END create Application modal -->
-    <b-modal
-      id="upload-student"
-      size="lg"
-      hide-footer
-      title="Add Multiple Students"
-    >
-      <UploadStudent
-        :my_modal="this.$bvModal"
-        :lgas="lgas"
-        :school_type="school_type"
-        @student-uploaded="
-          getPaginatedStudents(filters);
-          getAnalytics(filters);
-        "
-      />
+    <b-modal id="upload-student" size="lg" hide-footer title="Add Multiple Students">
+      <UploadStudent v-if="1 == 0" :my_modal="this.$bvModal" :lgas="lgas" :school_type="school_type" @student-uploaded="
+        getPaginatedStudents(filters);
+      getAnalytics(filters);
+      " />
+      <div class="alert alert-warning text-center" v-else>
+        <h4>Service currently unavailable</h4>
+      </div>
     </b-modal>
     <!-- END create Application modal -->
-    <b-modal
-      id="delete-student"
-      size="md"
-      hide-footer
-      title="Delete All Students' Records"
-    >
+    <b-modal id="delete-student" size="md" hide-footer title="Delete All Students' Records">
       <div class="main-card card">
-        <VueElementLoading
-          :active="loading"
-          spinner="line-scale"
-          color="var(--primary)"
-        />
+        <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
         <div class="card-body alert alert-warning">
-          <form
-            action=""
-            @submit.prevent="purgeAllStudent"
-            enctype="multipart/form-data"
-          >
+          <form action="" @submit.prevent="purgeAllStudent" enctype="multipart/form-data">
             <h5 class="text-center mb-2">
               This action will
               <strong>DELETE ALL STUDENTS' RECORDS</strong> including
@@ -862,14 +600,7 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Enter Password</span>
                     </div>
-                    <input
-                      type="password"
-                      name=""
-                      v-model="password"
-                      required
-                      id=""
-                      class="form-control"
-                    />
+                    <input type="password" name="" v-model="password" required id="" class="form-control" />
                   </div>
                 </div>
               </div>
@@ -886,34 +617,16 @@
         </div>
       </div>
     </b-modal>
-    <b-modal
-      id="change-school"
-      size="md"
-      hide-footer
-      title="Change Student School."
-    >
-      <Change
-        :my_modal="this.$bvModal"
-        :data="current2"
-        @schoolChanged="schoolChanged"
-      />
+    <b-modal id="change-school" size="md" hide-footer title="Change Student School.">
+      <Change :my_modal="this.$bvModal" :data="current2" @schoolChanged="schoolChanged" />
     </b-modal>
     <!-- Edit Profile  picture modal  -->
-    <b-modal
-      id="change-pic"
-      size="md"
-      hide-footer
-      title="Change profile picture"
-    >
-      <ChangeImage
-        :my_modal="this.$bvModal"
-        :user="{
-          id: edit_student.user_id,
-          img: edit_student.image,
-          type: 'Student',
-        }"
-        @update-image="logResult"
-      />
+    <b-modal id="change-pic" size="md" hide-footer title="Change profile picture">
+      <ChangeImage :my_modal="this.$bvModal" :user="{
+        id: edit_student.user_id,
+        img: edit_student.image,
+        type: 'Student',
+      }" @update-image="logResult" />
     </b-modal>
     <!-- End Profile picture modal@update-image="getPaginatedStudents(filters)" -->
   </div>
@@ -942,6 +655,7 @@ import {
   faQrcode,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+import StudentMigration from "./Partials/StudentMigration.vue";
 library.add(
   faTrashAlt,
   faCheck,
@@ -964,6 +678,7 @@ export default {
     ChangeImage,
     Change,
     AddStudentToClass,
+    StudentMigration,
   },
   data() {
     return {
@@ -1166,7 +881,7 @@ export default {
           this.counts.male_count = res.data.male_count;
           this.return_to_backend = res.data.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
           this.componentKey += 1;
@@ -1296,8 +1011,8 @@ export default {
             url: this.route("core.users.students.generate_number", {
               school_id:
                 this.filters.school_id &&
-                this.filters.school_id.id &&
-                this.filters.school_id.id > 0
+                  this.filters.school_id.id &&
+                  this.filters.school_id.id > 0
                   ? this.filters.school_id.id
                   : this.$page.props.auth.school.id,
             }),
@@ -1327,7 +1042,7 @@ export default {
         .then((res) => {
           this.user_types = res.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
@@ -1368,7 +1083,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     getSchool(filters = null) {
       this.loading = true;
@@ -1378,7 +1093,7 @@ export default {
         .then((res) => {
           this.schools = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
@@ -1391,7 +1106,7 @@ export default {
           this.report_analytics = res.data.profile;
           this.totalLin = res.data.total_lin;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
           this.analytics_loading = false;
@@ -1457,7 +1172,7 @@ export default {
             .then((res) => {
               toastr.success("Password Updated Succesfully", "success");
             })
-            .catch((err) => {});
+            .catch((err) => { });
         } else {
           this.$swal("Cancelled", "Operation Cancelled", "info");
         }

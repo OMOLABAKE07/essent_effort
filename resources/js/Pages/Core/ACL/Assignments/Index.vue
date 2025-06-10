@@ -1,5 +1,6 @@
 <template>
   <div>
+    <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
     <transition name="fade" mode="out-in">
       <div class="row">
         <div class="col-sm-12">
@@ -183,6 +184,7 @@
 </template>
 
 <script>
+import VueElementLoading from "vue-element-loading";
 import { library } from '@fortawesome/fontawesome-svg-core'
 import Pagination from '@/Layout/Components/Pagination'
 import AttachUserPermission from './Partials/AttachPermission'
@@ -214,10 +216,12 @@ export default {
     Pagination,
     AttachUserPermission,
     AttachRole,
+    VueElementLoading,
     'font-awesome-icon': FontAwesomeIcon
   },
   data() {
     return {
+      loading: false,  
       current_user: {},
       users: { data: {} },
       user_types: {},
@@ -233,25 +237,30 @@ export default {
         .post(uri, { filters: filters })
         .then((res) => {
           this.users = res.data
+          this.loading = false;
         })
         .catch((err) => {
+          this.loading = false;
         })
         .finally(() => {
-          this.loading = false
+          this.loading = false;
         })
     },
 
     getUserType() {
-      this.loading = true
+      this.loading = true;
       axios
         .get(route('core.users.get_user_type'))
         .then((res) => {
           this.user_types = res.data
+          this.loading = false;
         })
         .catch((err) => {
+          this.loading = false;
         })
         .finally(() => {
-          this.loading = false
+          this.loading = false;
+
         })
     },
     // method to get the next page of items

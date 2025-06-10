@@ -109,7 +109,7 @@
 		  this.selectedCenterIndex = index;
 		  this.selectedCenter = this.allCenters[index];
 		  this.loading = false;
-		}, 1000); // Remove or adjust delay as needed
+		}, 1000);
 	  },
 	  getAllCenters() {
 		this.loading = true;
@@ -118,8 +118,14 @@
 		  .then((res) => {
 			this.allCenters = res.data.data || [];
 			if (this.allCenters.length > 0) {
-			  this.selectedCenterIndex = 0;
-			  this.selectedCenter = this.allCenters[0];
+				if(this.selectedCenterIndex == 0){
+					this.selectedCenterIndex = 0;
+					this.selectedCenter = this.allCenters[0];
+				}else{
+					this.selectedCenterIndex = 1;
+					this.selectedCenter = this.allCenters[1];
+				}
+
 			}
 		  })
 		  .catch((error) => {

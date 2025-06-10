@@ -22,6 +22,7 @@ use App\Models\PhysicalChallenge;
 use App\Models\CourseRegistration;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Jobs\MigrateStudentsJob;
 use App\Models\Admission;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
@@ -1736,6 +1737,298 @@ class StudentsController extends Controller
             return response()->json(['message' => 'Added To Class Successfully'], 200);
         } catch (\Throwable $th) {
             return response()->json(['message' => 'Error Adding Learner to the Class', 'message' => $th->getMessage()], 400);
+        }
+    }
+    // public function migrate_students(Request $request)
+    // {
+    //     $newSessionTermId = $request->session_term_id;
+
+    //     $newSessionTerm = DB::table('session_terms')->where('id', $newSessionTermId)->first();
+
+    //     if (!$newSessionTerm) {
+    //         return response()->json(['message' => 'New Session Term not found.'], 404);
+    //     }
+
+    //     if ($newSessionTerm->term_id == 1) {
+    //         return response()->json(['message' => 'Cannot migrate into First Term'], 400);
+    //     }
+
+    //     $oldSessionTerm = DB::table('session_terms')
+    //         ->where('session_id', $newSessionTerm->session_id)
+    //         ->where('term_id', $newSessionTerm->term_id - 1)
+    //         ->first();
+
+
+    //     if (!$oldSessionTerm) {
+    //         return response()->json(['message' => 'Previous Session Term not found.'], 404);
+    //     }
+
+    //     $oldSessionTermId = $oldSessionTerm->id;
+
+    //     $students = DB::table('registrations')
+    //         ->where('session_term_id', $oldSessionTermId)
+    //         ->get();
+
+    //     if ($students->isEmpty()) {
+    //         return response()->json(['message' => 'No students to migrate.'], 404);
+    //     }
+    //     foreach ($students as $student) {
+    //         $insertData[] = [
+    //             'user_id' => $student->user_id,
+    //             'school_id' => $student->school_id,
+    //             'class_school_id' => $student->class_school_id,
+    //             'session_term_id' => $newSessionTermId,
+    //             'created_at' => now(),
+    //             'updated_at' => now(),
+    //             'status' => 'no',
+    //         ];
+    //     }
+
+    //     DB::table('registrations')->insertOrIgnore($insertData);
+
+
+    //     return response()->json(['message' => 'Students migrated successfully.']);
+    // }
+
+    // public function migrate_students(Request $request)
+    // {
+    //     $newSessionTermId = $request->session_term_id;
+
+    //     // Validate new session term
+    //     $newSessionTerm = DB::table('session_terms')->where('id', $newSessionTermId)->first();
+    //     if (!$newSessionTerm) {
+    //         return response()->json(['message' => 'New Session Term not found.'], 404);
+    //     }
+
+    //     // Prevent migration into first term
+    //     if ($newSessionTerm->term_id == 1) {
+    //         return response()->json(['message' => 'Cannot migrate into First Term'], 400);
+    //     }
+
+    //     // Find previous session term
+    //     $oldSessionTerm = DB::table('session_terms')
+    //         ->where('session_id', $newSessionTerm->session_id)
+    //         ->where('term_id', $newSessionTerm->term_id - 1)
+    //         ->first();
+    //     // dd($oldSessionTerm);
+    //     if (!$oldSessionTerm) {
+    //         return response()->json(['message' => 'Previous Session Term not found.'], 404);
+    //     }
+
+    //     $oldSessionTermId = $oldSessionTerm->id;
+
+    //     // Check if students exist
+    //     $studentCount = DB::table('registrations')
+    //         ->where('session_term_id', $oldSessionTermId)
+    //         ->count();
+    //     if ($studentCount === 0) {
+    //         return response()->json(['message' => 'No students to migrate.'], 404);
+    //     }
+
+    //     // Process students in chunks
+    //     $batchSize = 1000; 
+    //     $migratedCount = 0;
+    //     $skippedCount = 0;
+
+    //     try {
+    //         DB::beginTransaction();
+
+    //         DB::table('registrations')
+    //             ->where('session_term_id', $oldSessionTermId)
+    //             ->select('user_id', 'school_id', 'class_school_id')
+    //             ->chunkById($batchSize, function ($students) use ($newSessionTermId, &$migratedCount, &$skippedCount) {
+
+    //             $insertData = [];
+
+    //                 foreach ($students as $student) {
+    //                     // Check for duplicates
+    //                     $exists = DB::table('registrations')
+    //                         ->where('user_id', $student->user_id)
+    //                         ->where('session_term_id', $newSessionTermId)
+    //                         ->exists();
+    //                     if ($exists) {
+    //                         \Log::warning("Skipping duplicate registration for user_id: {$student->user_id}");
+    //                         $skippedCount++;
+    //                         continue;
+    //                     }
+
+    //                     $insertData[] = [
+    //                         'user_id' => $student->user_id,
+    //                         'school_id' => $student->school_id,
+    //                         'class_school_id' => $student->class_school_id,
+    //                         'session_term_id' => $newSessionTermId,
+    //                         'created_at' => now(),
+    //                         'updated_at' => now(),
+    //                         'is_calculated' => 'no',
+    //                     ];
+    //                 }
+
+    //                 if (!empty($insertData)) {
+    //                     // Insert batch
+    //                     DB::table('registrations')->insertOrIgnore($insertData);
+    //                     $migratedCount += count($insertData);
+    //                     \Log::info("Migrated batch of " . count($insertData) . " students.");
+    //                 }
+    //             });
+
+    //         DB::commit();
+    //         return response()->json([
+    //             'message' => "Successfully migrated $migratedCount students. Skipped $skippedCount duplicates.",
+    //             'migrated' => $migratedCount,
+    //             'skipped' => $skippedCount
+    //         ]);
+    //     } catch (\Exception $e) {
+    //         DB::rollBack();
+    //         \Log::error("Migration failed: " . $e->getMessage() . " | Trace: " . $e->getTraceAsString());
+    //         return response()->json(['message' => 'Migration failed: ' . $e->getMessage()], 500);
+    //     }
+    // }
+
+    // public function migrate_students(Request $request)
+    // {
+    //     $newSessionTermId = $request->session_term_id;
+
+    //     $newSessionTerm = DB::table('session_terms')->where('id', $newSessionTermId)->first();
+    //     if (!$newSessionTerm) {
+    //         return response()->json(['message' => 'New Session Term not found.'], 404);
+    //     }
+
+    //     // Prevent migration into first term
+    //     if ($newSessionTerm->term_id == 1) {
+    //         return response()->json(['message' => 'Cannot migrate into First Term'], 400);
+    //     }
+
+    //     // Find previous session term
+    //     $oldSessionTerm = DB::table('session_terms')
+    //         ->select('id', 'session_id', 'term_id')
+    //         ->where('session_id', $newSessionTerm->session_id)
+    //         ->where('term_id', $newSessionTerm->term_id - 1)
+    //         ->first();
+    //     if (!$oldSessionTerm) {
+    //         return response()->json(['message' => 'Previous Session Term not found.'], 404);
+    //     }
+
+    //     if (!isset($oldSessionTerm->id)) {
+    //         return response()->json(['message' => 'Invalid session term data.'], 500);
+    //     }
+
+    //     $oldSessionTermId = $oldSessionTerm->id;
+
+    //     $studentCount = DB::table('registrations')
+    //         ->where('session_term_id', $oldSessionTermId)
+    //         ->count();
+    //     if ($studentCount === 0) {
+    //         return response()->json(['message' => 'No students to migrate.'], 404);
+    //     }
+
+    //     $batchSize = 1000;
+    //     $migratedCount = 0;
+    //     $skippedCount = 0;
+
+    //     try {
+    //         DB::table('registrations')
+    //             ->where('session_term_id', $oldSessionTermId)
+    //             ->select('user_id', 'school_id', 'class_school_id')
+    //             ->orderBy('user_id')
+    //             ->chunk($batchSize, function ($students) use ($newSessionTermId, &$migratedCount, &$skippedCount) {
+    //                 if ($migratedCount === 0) {
+    //                     \Log::info('First student structure', (array)$students->first());
+    //                 }
+
+    //                 $insertData = [];
+
+    //                 foreach ($students as $student) {
+    //                     // Check for duplicates
+    //                     $exists = DB::table('registrations')
+    //                         ->where('user_id', $student->user_id)
+    //                         ->where('session_term_id', $newSessionTermId)
+    //                         ->exists();
+    //                     \Log::info("Duplicate check for user_id {$student->user_id}: " . ($exists ? 'Found' : 'Not found'));
+
+    //                     if ($exists) {
+    //                         \Log::warning("Skipping duplicate registration for user_id: {$student->user_id}");
+    //                         $skippedCount++;
+    //                         continue;
+    //                     }
+
+    //                     $insertData[] = [
+    //                         'user_id' => $student->user_id,
+    //                         'school_id' => $student->school_id,
+    //                         'class_school_id' => $student->class_school_id,
+    //                         'session_term_id' => $newSessionTermId,
+    //                         'created_at' => now(),
+    //                         'updated_at' => now(),
+    //                         'is_calculated' => 'no',
+    //                     ];
+    //                 }
+
+    //                 if (!empty($insertData)) {
+    //                     \Log::info('Inserting batch of ' . count($insertData) . ' records', $insertData[0]);
+    //                     DB::table('registrations')->insertOrIgnore($insertData);
+    //                     $migratedCount += count($insertData);
+    //                     \Log::info("Migrated batch of " . count($insertData) . " students.");
+    //                 }
+    //             });
+
+    //         // DB::commit();
+    //         return response()->json([
+    //             'message' => "Successfully migrated $migratedCount students. Skipped $skippedCount duplicates.",
+    //             'migrated' => $migratedCount,
+    //             'skipped' => $skippedCount
+    //         ]);
+    //     } catch (\Exception $e) {
+    //         DB::rollBack();
+    //         return response()->json(['message' => 'Migration failed: ' . $e->getMessage()], 500);
+    //     }
+    // }
+
+    public function migrate_students(Request $request)
+    {
+        $newSessionTermId = $request->session_term_id;
+
+        // Validate new session term
+        $newSessionTerm = DB::table('session_terms')->where('id', $newSessionTermId)->first();
+        if (!$newSessionTerm) {
+            return response()->json(['message' => 'New Session Term not found.'], 404);
+        }
+
+        // Prevent migration into first term
+        if ($newSessionTerm->term_id == 1) {
+            return response()->json(['message' => 'Cannot migrate into First Term'], 400);
+        }
+        $old_term_id = $newSessionTerm->term_id - 1;
+        $oldSessionTerm = DB::table('session_terms')
+            ->select('id', 'session_id', 'term_id')
+            ->where('session_id', $newSessionTerm->session_id)
+            ->where('term_id', $old_term_id)
+            ->first();
+        if (!$oldSessionTerm) {
+            return response()->json(['message' => 'Previous Session Term not found.'], 404);
+        }
+
+        if (!isset($oldSessionTerm->id)) {
+            \Log::error('Old session term missing id', (array)$oldSessionTerm);
+            return response()->json(['message' => 'Invalid session term data.'], 500);
+        }
+
+        $oldSessionTermId = $oldSessionTerm->id;
+        \Log::info("Old Session Term ID: $oldSessionTermId");
+
+        // Check if students exist
+        $studentCount = DB::table('registrations')
+            ->where('session_term_id', $oldSessionTermId)
+            ->count();
+        if ($studentCount === 0) {
+            return response()->json(['message' => 'No students to migrate.'], 404);
+        }
+
+        try {
+            dispatch(new MigrateStudentsJob($oldSessionTermId, $newSessionTermId));
+
+            return response()->json(['message' => 'Migration queued successfully. You will be notified upon completion.']);
+        } catch (\Exception $e) {
+            \Log::error("Failed to queue migration: " . $e->getMessage());
+            return response()->json(['message' => 'Failed to queue migration: ' . $e->getMessage()], 500);
         }
     }
 }

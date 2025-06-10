@@ -58,7 +58,8 @@ export default {
 			status: "active",
 			date: "2025-03-03",
 			transferId: "TR123456"
-		}
+		},
+
 	}),
 	methods: {
 		checkStaffTransfer() {
@@ -76,7 +77,8 @@ export default {
 			}).then((res) => {
 				this.check_staff_transfer = res.data;
 			});
-		}
+		},
+
 	},
 	mounted() {
 		this.checkStaffTransfer();

@@ -31,263 +31,263 @@ use Illuminate\Support\Str;
 
 class TrainingCenterController extends Controller
 {
-    public function index()
-    {
-        return Inertia::render('Ogsq/Admin/TrainingCenter/Index');
-    }
+	public function index()
+	{
+		return Inertia::render('Ogsq/Admin/TrainingCenter/Index');
+	}
 
 
-    public function check_train_staff_exist(Request $request)
-    {
+	public function check_train_staff_exist(Request $request)
+	{
 
-        $user = User::where('email', $request->email)->first();
-        if (!is_null($user)) {
-            return response()->json([
-                'error' => 'User with the specific email (' . $request->email . ') already exists, modify above or use !!!',
-                'status' => true
-            ], 200);
-        }
-        return response()->json(['status' => false], 200);
-    }
-    public function create_train_center(Request $request)
-    {
-        DB::beginTransaction();
+		$user = User::where('email', $request->email)->first();
+		if (!is_null($user)) {
+			return response()->json([
+				'error' => 'User with the specific email (' . $request->email . ') already exists, modify above or use !!!',
+				'status' => true
+			], 200);
+		}
+		return response()->json(['status' => false], 200);
+	}
+	public function create_train_center(Request $request)
+	{
+		DB::beginTransaction();
 
-        try {
-
-
-            $facilities = is_string($request->facilities) ? json_decode($request->facilities, true) : $request->facilities;
-
-            if (!is_array($facilities)) {
-                return response()->json(['error' => 'Facilities must be an array'], 400);
-            }
-
-            $organization = OgsqTrainingCenterOrganization::create([
-                'org_name' => $request->organizationName,
-                'phone' => $request->phoneNumber,
-                'email' => $request->emailAddress,
-                'lga_id' => $request->localGovernment,
-                'address' => $request->trainingCenter,
-                'property_status' => $request->isLocationOwned,
-                'facilities' =>  $facilities,
-                'available_classroom' => $request->classroomsAvailable,
-                'available_office' => $request->officesAvailable,
-                'organization_agreement' => $request->organization_agreement,
-            ]);
+		try {
 
 
+			$facilities = is_string($request->facilities) ? json_decode($request->facilities, true) : $request->facilities;
 
-            if ($organization) {
-                $coordinator = User::create([
-                    'fname' => $request->firstName,
-                    'lname' => $request->lastName,
-                    'email' => $request->adminEmail,
-                    'phone' => $request->adminPhone,
-                    'sex' => $request->gender,
-                    'mname' => $request->middleName,
-                    'user_type_id' => 9,
-                    'password' => Hash::make(strtolower($request->lastName)),
-                    'email_verified_at' => Carbon::now(),
+			if (!is_array($facilities)) {
+				return response()->json(['error' => 'Facilities must be an array'], 400);
+			}
 
-                ]);
-                $organization->coordinator_id  = $coordinator->id;
-                $organization->save();
-                $roles = ModelsRole::where('name', 'ogsq_coordinator')->first();
-                $coordinator->roles()->attach($roles);
-            }
+			$organization = OgsqTrainingCenterOrganization::create([
+				'org_name' => $request->organizationName,
+				'phone' => $request->phoneNumber,
+				'email' => $request->emailAddress,
+				'lga_id' => $request->localGovernment,
+				'address' => $request->trainingCenter,
+				'property_status' => $request->isLocationOwned,
+				'facilities' =>  $facilities,
+				'available_classroom' => $request->classroomsAvailable,
+				'available_office' => $request->officesAvailable,
+				'organization_agreement' => $request->organization_agreement,
+			]);
 
 
 
-            if ($organization) {
-                $staffList = is_string($request->staffList) ? json_decode($request->staffList, true) : $request->staffList;
+			if ($organization) {
+				$coordinator = User::create([
+					'fname' => $request->firstName,
+					'lname' => $request->lastName,
+					'email' => $request->adminEmail,
+					'phone' => $request->adminPhone,
+					'sex' => $request->gender,
+					'mname' => $request->middleName,
+					'user_type_id' => 9,
+					'password' => Hash::make(strtolower($request->lastName)),
+					'email_verified_at' => Carbon::now(),
 
-                foreach ($staffList as $index => $staff) {
-                    $user = User::where('email', $staff["email"])->first();
-                    if (is_null($user)) {
-                        $user = User::create([
-                            'fname' => $staff["fname"],
-                            'lname' => $staff["lname"],
-                            'mname' => $staff["mname"],
-                            'email' => $staff["email"],
-                            'phone' => $staff["phone"],
-                            'sex' => $staff["gender"],
-                            'user_type_id' => 10,
-                            'email_verified_at' => Carbon::now(),
-                            'password' => Hash::make(strtolower($staff["lname"]))
-
-                        ]);
-                        $roles = ModelsRole::where('name', 'ogsq_staff')->first();
-                        $user->roles()->attach($roles);
-                    }
-
-                    $cvPath = $request->hasFile("staffList.$index.cv") ? fileConvertToUrl($request->file("staffList.$index.cv"), 'ogsq/uploads/cvs') : null;
-                    $degreePath = $request->hasFile("staffList.$index.degree") ? fileConvertToUrl($request->file("staffList.$index.degree"), 'ogsq/uploads/degree') : null;
-                    $employmentLetterPath = $request->hasFile("staffList.$index.employment") ? $request->file("staffList.$index.employment", 'ogsq/uploads/employment') : null;
-                    $previousExperiencePath = $request->hasFile("staffList.$index.previousExperience") ? $request->file("staffList.$index.previousExperience", 'ogsq/uploads/previousExperience') : null;
-
-                    $staff_record = OgsqTrainingCenterOrganizationStaff::create([
-                        'user_id' => $user->id,
-                        'organization_id' => $organization->id,
-                        'position' => $staff['position'],
-                        'employment_type' => $staff['employmentType'],
-                        'qualification' => $staff['qualification'],
-                        'qualification_date' => $staff['date'],
-                        'cv' => $cvPath,
-                        'highest_degree' => $degreePath,
-                        'employment_letter' => $employmentLetterPath,
-                        'previous_work_exprience' => $previousExperiencePath,
-                    ]);
-                }
-            }
-
-            if ($organization) {
-                $tradeData = is_string($request->tradeData) ? json_decode($request->tradeData, true) : $request->tradeData;
-
-                foreach ($tradeData as $key => $eqp) {
-                    $insert_equipment = OgsqTrainingCenterTradeSelection::create([
-                        'organization_id' => $organization->id,
-                        'sector_id' => $eqp["skill_area"],
-                        'skill_area_qualifications' => $eqp["selectedQualifications"],
-                        'equipment_list' => $eqp["eqp_available"],
-                        'physical_quantity'  => $eqp["physical_quantity"],
-                    ]);
-                }
-            }
-
-
-            DB::commit();
-
-            return response()->json(['status' => true, 'message' => 'Training Center Created Successfully'], 200);
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            DB::rollBack();
-
-            return response()->json([
-                'status' => false,
-                'errors' => $e->errors()
-            ], 422);
-        } catch (\Throwable $th) {
-            DB::rollBack();
-
-            return response()->json([
-                'status' => false,
-                'message' => $th->getMessage()
-            ], 500);
-        }
-    }
-
-
-    public function fetch_train_center(Request $request)
-    {
-        try {
-            $data = OgsqTrainingCenterOrganization::with(['coordinator', 'trade_selection', 'trade_selection.skill_area_sector', 'staff', 'lga'])
-                ->withCount('trade_selection');
-
-            if (isset($request->filters['status']) && $request->filters['status'] === "approve") {
-                $data = $data->where(function ($q) {
-                    $q->where('status', 'approved');
-                });
-            }
-
-            if (isset($request->filters['status']) && $request->filters['status'] === "pend") {
-                $data = $data->where('status', 'pending')
-                    ->orWhere('status', 'rejected');
-            }
-
-            if (isset($request->filters['lga_id'])) {
-                $data = $data->where('lga_id', $request->filters['lga_id']);
-            }
-
-            $data = $data->paginate(30);
-
-            $allQualificationIds = [];
-
-            $data->getCollection()->transform(function ($item) use (&$allQualificationIds) {
-                if ($item->trade_selection->isNotEmpty()) {
-                    // dd($item);
-
-                    $item->trade_selection->transform(function ($trade) use (&$allQualificationIds) {
-                        $qualificationIds = $trade->skill_area_qualifications ?? [];
-                        $trade->qualification = SkillAreaQualification::whereIn('id', $qualificationIds)->get();
-
-                        $allQualificationIds = array_merge($allQualificationIds, $qualificationIds);
-
-                        return $trade;
-                    });
-                }
-                $item->total_qualifications = count(array_unique($allQualificationIds));
-
-                return $item;
-            });
-
-
-            return response()->json([
-                'status' => true,
-                'data' => $data
-            ], 200);
-        } catch (\Throwable $th) {
-            return response()->json(['status' => false, 'error' => $th->getMessage()], 500);
-        }
-    }
-
-
-    public function get_train_center(Request $request)
-    {
-        try {
-            $lgaId = $request->input('lga_id');
-            // return 'Received lga_id parameter: ' . $lgaId;
-
-            $data = OgsqTrainingCenterOrganization::with([
-                'coordinator',
-                'trade_selection',
-                'trade_selection.skill_area_sector',
-                'staff',
-                'lga'
-            ])->withCount('trade_selection');
-
-            // Always filter for approved centers
-            $data->where('status', 'approved');
-
-            // Apply LGA filter if provided
-            if ($lgaId) {
-                $data->where('lga_id', $lgaId);
-            }
-
-            // Paginate results
-            $data = $data->paginate(30);
-
-            // Transform collection to include per-center qualification counts
-            $data->getCollection()->transform(function ($item) {
-                if ($item->trade_selection->isNotEmpty()) {
-                    $qualificationIds = $item->trade_selection
-                        ->pluck('skill_area_qualifications')
-                        ->flatten()
-                        ->filter()
-                        ->unique()
-                        ->values()
-                        ->all();
-                    $item->total_qualifications = count($qualificationIds);
-                    $item->qualifications = SkillAreaQualification::whereIn('id', $qualificationIds)->get();
-                } else {
-                    $item->total_qualifications = 0;
-                    $item->qualifications = [];
-                }
-                return $item;
-            });
-
-            return response()->json([
-                'status' => true,
-                'data' => $data
-            ], 200);
-        } catch (\Throwable $th) {
-            return response()->json(['status' => false, 'error' => $th->getMessage()], 500);
-        }
-    }
+				]);
+				$organization->coordinator_id  = $coordinator->id;
+				$organization->save();
+				$roles = ModelsRole::where('name', 'ogsq_coordinator')->first();
+				$coordinator->roles()->attach($roles);
+			}
 
 
 
-    public function fetch_train_center_analytic(Request $request)
-    {
-        $result = DB::select("
+			if ($organization) {
+				$staffList = is_string($request->staffList) ? json_decode($request->staffList, true) : $request->staffList;
+
+				foreach ($staffList as $index => $staff) {
+					$user = User::where('email', $staff["email"])->first();
+					if (is_null($user)) {
+						$user = User::create([
+							'fname' => $staff["fname"],
+							'lname' => $staff["lname"],
+							'mname' => $staff["mname"],
+							'email' => $staff["email"],
+							'phone' => $staff["phone"],
+							'sex' => $staff["gender"],
+							'user_type_id' => 10,
+							'email_verified_at' => Carbon::now(),
+							'password' => Hash::make(strtolower($staff["lname"]))
+
+						]);
+						$roles = ModelsRole::where('name', 'ogsq_staff')->first();
+						$user->roles()->attach($roles);
+					}
+
+					$cvPath = $request->hasFile("staffList.$index.cv") ? fileConvertToUrl($request->file("staffList.$index.cv"), 'ogsq/uploads/cvs') : null;
+					$degreePath = $request->hasFile("staffList.$index.degree") ? fileConvertToUrl($request->file("staffList.$index.degree"), 'ogsq/uploads/degree') : null;
+					$employmentLetterPath = $request->hasFile("staffList.$index.employment") ? $request->file("staffList.$index.employment", 'ogsq/uploads/employment') : null;
+					$previousExperiencePath = $request->hasFile("staffList.$index.previousExperience") ? $request->file("staffList.$index.previousExperience", 'ogsq/uploads/previousExperience') : null;
+
+					$staff_record = OgsqTrainingCenterOrganizationStaff::create([
+						'user_id' => $user->id,
+						'organization_id' => $organization->id,
+						'position' => $staff['position'],
+						'employment_type' => $staff['employmentType'],
+						'qualification' => $staff['qualification'],
+						'qualification_date' => $staff['date'],
+						'cv' => $cvPath,
+						'highest_degree' => $degreePath,
+						'employment_letter' => $employmentLetterPath,
+						'previous_work_exprience' => $previousExperiencePath,
+					]);
+				}
+			}
+
+			if ($organization) {
+				$tradeData = is_string($request->tradeData) ? json_decode($request->tradeData, true) : $request->tradeData;
+
+				foreach ($tradeData as $key => $eqp) {
+					$insert_equipment = OgsqTrainingCenterTradeSelection::create([
+						'organization_id' => $organization->id,
+						'sector_id' => $eqp["skill_area"],
+						'skill_area_qualifications' => $eqp["selectedQualifications"],
+						'equipment_list' => $eqp["eqp_available"],
+						'physical_quantity'  => $eqp["physical_quantity"],
+					]);
+				}
+			}
+
+
+			DB::commit();
+
+			return response()->json(['status' => true, 'message' => 'Training Center Created Successfully'], 200);
+		} catch (\Illuminate\Validation\ValidationException $e) {
+			DB::rollBack();
+
+			return response()->json([
+				'status' => false,
+				'errors' => $e->errors()
+			], 422);
+		} catch (\Throwable $th) {
+			DB::rollBack();
+
+			return response()->json([
+				'status' => false,
+				'message' => $th->getMessage()
+			], 500);
+		}
+	}
+
+
+	public function fetch_train_center(Request $request)
+	{
+		try {
+			$data = OgsqTrainingCenterOrganization::with(['coordinator', 'trade_selection', 'trade_selection.skill_area_sector', 'staff', 'lga'])
+				->withCount('trade_selection');
+
+			if (isset($request->filters['status']) && $request->filters['status'] === "approve") {
+				$data = $data->where(function ($q) {
+					$q->where('status', 'approved');
+				});
+			}
+
+			if (isset($request->filters['status']) && $request->filters['status'] === "pend") {
+				$data = $data->where('status', 'pending')
+					->orWhere('status', 'rejected');
+			}
+
+			if (isset($request->filters['lga_id'])) {
+				$data = $data->where('lga_id', $request->filters['lga_id']);
+			}
+
+			$data = $data->paginate(30);
+
+			$allQualificationIds = [];
+
+			$data->getCollection()->transform(function ($item) use (&$allQualificationIds) {
+				if ($item->trade_selection->isNotEmpty()) {
+					// dd($item);
+
+					$item->trade_selection->transform(function ($trade) use (&$allQualificationIds) {
+						$qualificationIds = $trade->skill_area_qualifications ?? [];
+						$trade->qualification = SkillAreaQualification::whereIn('id', $qualificationIds)->get();
+
+						$allQualificationIds = array_merge($allQualificationIds, $qualificationIds);
+
+						return $trade;
+					});
+				}
+				$item->total_qualifications = count(array_unique($allQualificationIds));
+
+				return $item;
+			});
+
+
+			return response()->json([
+				'status' => true,
+				'data' => $data
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json(['status' => false, 'error' => $th->getMessage()], 500);
+		}
+	}
+
+
+	public function get_train_center(Request $request)
+	{
+		try {
+			$lgaId = $request->input('lga_id');
+			// return 'Received lga_id parameter: ' . $lgaId;
+
+			$data = OgsqTrainingCenterOrganization::with([
+				'coordinator',
+				'trade_selection',
+				'trade_selection.skill_area_sector',
+				'staff',
+				'lga'
+			])->withCount('trade_selection');
+
+			// Always filter for approved centers
+			$data->where('status', 'approved');
+
+			// Apply LGA filter if provided
+			if ($lgaId) {
+				$data->where('lga_id', $lgaId);
+			}
+
+			// Paginate results
+			$data = $data->paginate(30);
+
+			// Transform collection to include per-center qualification counts
+			$data->getCollection()->transform(function ($item) {
+				if ($item->trade_selection->isNotEmpty()) {
+					$qualificationIds = $item->trade_selection
+						->pluck('skill_area_qualifications')
+						->flatten()
+						->filter()
+						->unique()
+						->values()
+						->all();
+					$item->total_qualifications = count($qualificationIds);
+					$item->qualifications = SkillAreaQualification::whereIn('id', $qualificationIds)->get();
+				} else {
+					$item->total_qualifications = 0;
+					$item->qualifications = [];
+				}
+				return $item;
+			});
+
+			return response()->json([
+				'status' => true,
+				'data' => $data
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json(['status' => false, 'error' => $th->getMessage()], 500);
+		}
+	}
+
+
+
+	public function fetch_train_center_analytic(Request $request)
+	{
+		$result = DB::select("
             SELECT
                 SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending_centers,
                 SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS rejected_centers,
@@ -296,1000 +296,1244 @@ class TrainingCenterController extends Controller
             FROM ogsq_training_center_organizations
         ");
 
-        return response()->json([
-            'status' => true,
-            'data' => $result[0] ?? []
-        ], 200);
-    }
+		return response()->json([
+			'status' => true,
+			'data' => $result[0] ?? []
+		], 200);
+	}
 
 
-    public function update_train_center(Request $request, $id)
-    {
-        try {
-            DB::beginTransaction();
+	public function update_train_center(Request $request, $id)
+	{
+		try {
+			DB::beginTransaction();
 
-            // dd($request->id, $id);
-            // dd(OgsqTrainingCenterOrganization::where('id', $request->id)->first());
-            $organization = OgsqTrainingCenterOrganization::where('id', $request->id)->update([
-                'org_name' => $request->org_name,
-                'phone' => $request->phone,
-                'email' => $request->email,
-                'lga_id' => $request->lga_id,
-                'address' => $request->address,
-                'property_status' => $request->property_status,
-                'facilities' => $request->selectedFacilities,
-                'available_classroom' => $request->available_classroom,
-                'available_office' => $request->available_office,
-                'organization_agreement' => $request->organization_agreement,
+			// dd($request->id, $id);
+			// dd(OgsqTrainingCenterOrganization::where('id', $request->id)->first());
+			$organization = OgsqTrainingCenterOrganization::where('id', $request->id)->update([
+				'org_name' => $request->org_name,
+				'phone' => $request->phone,
+				'email' => $request->email,
+				'lga_id' => $request->lga_id,
+				'address' => $request->address,
+				'property_status' => $request->property_status,
+				'facilities' => $request->selectedFacilities,
+				'available_classroom' => $request->available_classroom,
+				'available_office' => $request->available_office,
+				'organization_agreement' => $request->organization_agreement,
 
-            ]);
+			]);
 
-            foreach ($request->trade_selection as $key => $eqp) {
-                $qualificationIds = array_map(fn($q) => $q['id'], $eqp["qualification"]);
-                $insert_equipment = OgsqTrainingCenterTradeSelection::where(['organization_id' => $id, 'id' => $eqp["id"]])->update([
-                    'sector_id' => $eqp["sector_id"],
-                    'skill_area_qualifications' => $qualificationIds,
-                    'equipment_list' => $eqp["equipment_list"],
-                    // 'skill_area_qualifications' => $eqp["selectedQualifications"],
-                    'physical_quantity' => $eqp["physical_quantity"]
-                ]);
-            }
-            DB::commit();
-            return response()->json(['status' => true, 'message' => 'Training Center Updated Successfully'], 200);
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            DB::rollBack();
+			foreach ($request->trade_selection as $key => $eqp) {
+				$qualificationIds = array_map(fn($q) => $q['id'], $eqp["qualification"]);
+				$insert_equipment = OgsqTrainingCenterTradeSelection::where(['organization_id' => $id, 'id' => $eqp["id"]])->update([
+					'sector_id' => $eqp["sector_id"],
+					'skill_area_qualifications' => $qualificationIds,
+					'equipment_list' => $eqp["equipment_list"],
+					// 'skill_area_qualifications' => $eqp["selectedQualifications"],
+					'physical_quantity' => $eqp["physical_quantity"]
+				]);
+			}
+			DB::commit();
+			return response()->json(['status' => true, 'message' => 'Training Center Updated Successfully'], 200);
+		} catch (\Illuminate\Validation\ValidationException $e) {
+			DB::rollBack();
 
-            return response()->json([
-                'status' => false,
-                'errors' => $e->errors()
-            ], 422);
-        } catch (\Throwable $th) {
-            DB::rollBack();
+			return response()->json([
+				'status' => false,
+				'errors' => $e->errors()
+			], 422);
+		} catch (\Throwable $th) {
+			DB::rollBack();
 
-            return response()->json([
-                'status' => false,
-                'message' => $th->getMessage()
-            ], 500);
-        }
-    }
+			return response()->json([
+				'status' => false,
+				'message' => $th->getMessage()
+			], 500);
+		}
+	}
 
-    public function process_application(Request $request, $id)
-    {
-        try {
-            $org = OgsqTrainingCenterOrganization::where('id', $request->id)->first();
-            if (is_null($org)) {
-                return response()->json(['status' => false, 'message' => 'No record with the id found on the system'], 500);
-            }
+	public function process_application(Request $request, $id)
+	{
+		try {
+			$org = OgsqTrainingCenterOrganization::where('id', $request->id)->first();
+			if (is_null($org)) {
+				return response()->json(['status' => false, 'message' => 'No record with the id found on the system'], 500);
+			}
 
-            if ($request->process_status == 'rejected' || $request->process_status == 'approved') {
-                $org->status = $request->process_status;
-            }
+			if ($request->process_status == 'rejected' || $request->process_status == 'approved') {
+				$org->status = $request->process_status;
+			}
 
-            if ($request->process_status == 'withdrawn') {
-                $org->status = 'pending';
-                $org->withdrawn = 1;
-            }
-            $org->save();
-
-
-            return response()->json([
-                'status' => true,
-                'message' => $request->process_status == 'withdrawn' ? 'Approval Withdrawn Successfully' : 'Application Processed Successfully',
-            ], 200);
-        } catch (\Throwable $th) {
-            return $th->getMessage();
-        }
-    }
-
-    // client section
-    public function clientIndex()
-    {
-        return Inertia::render('Ogsq/Client/TrainService/Index');
-    }
-    public function certificate()
-    {
-        return Inertia::render('Ogsq/Client/TrainService/Certification');
-    }
-
-    public function coordinator_organization_skill_area(Request $request)
-    {
-        try {
-            $coordinator = Auth::user();
-            if (!$coordinator || !$coordinator->id) {
-                return response()->json(['status' => false, 'message' => 'User not authenticated'], 401);
-            }
-
-            $organization = OgsqTrainingCenterOrganization::where('coordinator_id', $coordinator->id)->first();
-            if (!$organization) {
-                return response()->json(['status' => false, 'message' => 'No organization found for this coordinator', 'coordinator_id' => $coordinator->id], 404);
-            }
-
-            $tradeSelections = OgsqTrainingCenterTradeSelection::with(['skill_area_sector', 'skill_area_sector.skill_area_payments'])->where('organization_id', $organization->id)->get();
-
-            return response()->json([
-                'status' => true,
-                'data' => $tradeSelections,
-            ], 200);
-        } catch (\Throwable $th) {
-            return response()->json([
-                'status' => false,
-                'message' => $th->getMessage()
-            ], 500);
-        }
-    }
-
-    public function coordinator_organization_skill_area_qualification(Request $request, $skill_area)
-    {
-        try {
-            $coordinator = Auth::user();
-            if (!$coordinator || !$coordinator->id) {
-                return response()->json(['status' => false, 'message' => 'User not authenticated'], 401);
-            }
-
-            $organization = OgsqTrainingCenterOrganization::where('coordinator_id', $coordinator->id)->first();
-            if (!$organization) {
-                return response()->json(['status' => false, 'message' => 'No organization found for this coordinator', 'coordinator_id' => $coordinator->id], 500);
-            }
-
-            $tradeSelections = OgsqTrainingCenterTradeSelection::with('skill_area_sector')->where([
-                'organization_id' => $organization->id,
-                'sector_id' => $skill_area,
-            ])->get();
-
-            $qualificationIds = $tradeSelections->pluck('skill_area_qualifications')
-                ->flatten()
-                ->filter()
-                ->unique()
-                ->values()
-                ->all();
-
-            $qualifications = SkillAreaQualification::whereIn('id', $qualificationIds)
-                ->orderBy('qualification_name')
-                ->get();
-
-            return response()->json([
-                'status' => true,
-                'data' => $qualifications,
-            ], 200);
-        } catch (\Throwable $th) {
-            return response()->json([
-                'status' => false,
-                'message' => $th->getMessage()
-            ], 500);
-        }
-    }
-    public function check_existing_student(Request $request)
-    {
-        $request->validate([
-            'registration_number' => 'required',
-        ]);
-
-        $data = OgsqStudentCerticationRegistration::where('cert_reg_no', $request->registration_number)
-            ->with('user')->first();
-
-        if (is_null($data)) {
-            return response()->json(['status' => false, 'message' => 'No record found with the given registration number'], 500);
-        }
-        return response()->json([
-            'status' => true,
-            'data' => $data,
-        ], 200);
-    }
-
-    public function check_existing_student_with_mail(Request $request)
-    {
-
-        $request->validate([
-            'email' => 'required',
-        ]);
-
-        $user = User::where('email', $request->email)->first();
-        if (is_null($user)) {
-            return response()->json(['status' => false, 'message' => 'No record found with the given email'], 200);
-        }
-        return response()->json([
-            'status' => true,
-            'message' => 'User with the above email already exist on the system !!!',
-            'data' => $user
-        ], 200);
-    }
-
-    public function register_student_for_cert(Request $request)
-    {
-        try {
-            DB::beginTransaction();
-            $coordinator = Auth::user();
-            if (!$coordinator || !$coordinator->id) {
-                return response()->json(['status' => false, 'message' => 'User not authenticated'], 401);
-            }
-
-            $organization = OgsqTrainingCenterOrganization::where('coordinator_id', $coordinator->id)
-                ->where('status', 'approved')
-                ->first();
-            if (!$organization) {
-                return response()->json(['status' => false, 'message' => 'No organization found for this coordinator', 'coordinator_id' => $coordinator->id], 500);
-            }
-
-            $batchNo = generateBatchId();
-
-            $student_ids = [];
-            if (count($request->students) > 0) {
-                foreach ($request->students as $key => $student) {
-
-                    if (!is_null($student['reg_no'])) {
-                        $std = OgsqStudentCerticationRegistration::where('cert_reg_no', $student['reg_no'])->first();
-                        if (!is_null($std)) {
-                            OgsqStudentCerticationRegistration::create([
-                                'organization_id' => $organization->id,
-                                'ogsq_student_id' => $std['ogsq_student_id'],
-                                'skill_area_id' => $student['skill_area'],
-                                'qualification_id' => $student['skill_qualification'],
-                                'status' => 'pending'
-                            ], [
-                                'cert_reg_no' => $std['cert_reg_no'],
-                                'batch_no' => $batchNo
-                            ]);
-                        }
-                    } else {
-                        $check_user = User::where('email', $student['email'])->first();
-
-                        if (is_null($check_user)) {
-                            $check_user = User::create([
-                                'fname' => $student['fname'],
-                                'lname' => $student['lname'],
-                                'mname' => $student['mname'],
-                                'email' => $student['email'],
-                                'password' => Hash::make(strtolower($student['lname'])),
-                                'dob' => $student['dob'],
-                                'sex' => $student['gender'],
-                                'user_type_id' => 11,
-
-                            ]);
-                            $roles = ModelsRole::where('name', 'ogsq_student')->first();
-                            $check_user->roles()->attach($roles);
-                        }
-
-                        OgsqStudentCerticationRegistration::updateOrCreate([
-                            'organization_id' => $organization->id,
-                            'ogsq_student_id' => $check_user->id,
-                            'skill_area_id' => $student['skill_area'],
-                            'qualification_id' => $student['skill_qualification'],
-                            'status' => 'pending'
-                        ], [
-                            'cert_reg_no' => generateOgsqNumber(),
-                            'batch_no' => $batchNo
-                        ]);
-                    }
-
-                    array_push($student_ids, $check_user->id);
-                }
-
-                DB::commit();
-
-                return response()->json([
-                    'message' => 'Students registered successfully on waitlist,make payment to avoid clear of data',
-                    'status' => true,
-                    'student_user_ids' => $student_ids
-                ]);
-            }
-        } catch (\Throwable $th) {
-            DB::rollBack();
-
-            return response()->json([
-                'error' => $th->getMessage(),
-            ], 500);
-        }
-    }
-    public function fetch_student_cert_request_by_batch(Request $request)
-    {
-        try {
-            $organization = null;
-            if ($request->user()) {
-                $organization = OgsqTrainingCenterOrganization::with([
-                    'coordinator',
-                    'trade_selection',
-                    'trade_selection.skill_area_sector',
-                    'staff',
-                    'lga'
-                ])
-                    ->where('coordinator_id', $request->user()->id)
-                    ->where('status', 'approved')
-
-                    ->first();
-            }
-
-            if (!$organization) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Organization not found',
-                ], 404);
-            }
-
-            $data = OgsqStudentCerticationRegistration::query()
-                ->select([
-                    'batch_no',
-                    'created_at',
-                    DB::raw('COUNT(*) as applied'),
-                    DB::raw('SUM(CASE WHEN status = "approved" THEN 1 ELSE 0 END) as approved'),
-                    DB::raw('SUM(CASE WHEN status = "pending" THEN 1 ELSE 0 END) as outstanding')
-                ])
-                ->where('organization_id', $organization->id)
-                ->groupBy('batch_no');
-
-            $results = $data->paginate(10);
-
-            return response()->json([
-                'status' => true,
-                'message' => 'List of student by batch',
-                'data' => $results
-            ], 200);
-        } catch (\Throwable $th) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Error fetching data',
-                'error' => $th->getMessage()
-            ], 500);
-        }
-    }
-
-    public function fetch_student_cert_request_by_skill_area(Request $request)
-    {
-        try {
-            $organization = null;
-            if ($request->user()) {
-                $organization = OgsqTrainingCenterOrganization::with([
-                    'coordinator',
-                    'trade_selection',
-                    'trade_selection.skill_area_sector',
-                    'staff',
-                    'lga'
-                ])
-                    ->where('status', 'approved')
-                    ->where('coordinator_id', $request->user()->id)
-                    ->first();
-            }
-
-            if (!$organization) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Organization not found',
-                ], 404);
-            }
-
-            $data = OgsqStudentCerticationRegistration::with(['qualification', 'skill_area'])
-                ->where('organization_id', $organization->id)
-                ->select([
-                    'skill_area_id',
-                    'qualification_id',
-                    'created_at',
-                    DB::raw('COUNT(*) as applied'),
-                    DB::raw('SUM(CASE WHEN status = "approved" THEN 1 ELSE 0 END) as approved'),
-                    DB::raw('SUM(CASE WHEN status = "pending" THEN 1 ELSE 0 END) as outstanding')
-                ])
-                ->groupBy('skill_area_id');
+			if ($request->process_status == 'withdrawn') {
+				$org->status = 'pending';
+				$org->withdrawn = 1;
+			}
+			$org->save();
 
 
-            $results = $data->paginate(10);
+			return response()->json([
+				'status' => true,
+				'message' => $request->process_status == 'withdrawn' ? 'Approval Withdrawn Successfully' : 'Application Processed Successfully',
+			], 200);
+		} catch (\Throwable $th) {
+			return $th->getMessage();
+		}
+	}
 
-            return response()->json([
-                'status' => true,
-                'message' => 'List of student by skill area',
-                'data' => $results
-            ], 200);
-        } catch (\Throwable $th) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Error fetching data',
-                'error' => $th->getMessage()
-            ], 500);
-        }
-    }
+	// client section
+	public function clientIndex()
+	{
+		return Inertia::render('Ogsq/Client/TrainService/Index');
+	}
+	public function certificate()
+	{
+		return Inertia::render('Ogsq/Client/TrainService/Certification');
+	}
 
-    public function get_batch_list(Request $request, $batch_no, $type)
-    {
-        try {
-            $query = OgsqStudentCerticationRegistration::with(['user', 'qualification'])
-                ->where('batch_no', $batch_no);
+	public function coordinator_organization_skill_area(Request $request)
+	{
+		try {
+			$coordinator = Auth::user();
+			if (!$coordinator || !$coordinator->id) {
+				return response()->json(['status' => false, 'message' => 'User not authenticated'], 401);
+			}
 
-            if ($type == 'approved') {
-                $query->where('status', 'approved');
-            } elseif ($type == 'pending') {
-                $query->where('status', 'pending');
-            }
+			$organization = OgsqTrainingCenterOrganization::where('coordinator_id', $coordinator->id)->first();
+			if (!$organization) {
+				return response()->json(['status' => false, 'message' => 'No organization found for this coordinator', 'coordinator_id' => $coordinator->id], 404);
+			}
 
-            $results = $query->get();
+			$tradeSelections = OgsqTrainingCenterTradeSelection::with(['skill_area_sector', 'skill_area_sector.skill_area_payments'])->where('organization_id', $organization->id)->get();
 
-            return response()->json([
-                'status' => true,
-                'message' => 'List of students in batch',
-                'data' => $results
-            ], 200);
-        } catch (\Throwable $th) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Error fetching data',
-                'error' => $th->getMessage()
-            ], 500);
-        }
-    }
+			return response()->json([
+				'status' => true,
+				'data' => $tradeSelections,
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'status' => false,
+				'message' => $th->getMessage()
+			], 500);
+		}
+	}
 
-    public function get_qualification_list(Request $request, $skill_area_id, $type)
-    {
-        try {
-            $query = OgsqStudentCerticationRegistration::with(['user', 'qualification'])
-                ->where('skill_area_id', $skill_area_id);
+	public function coordinator_organization_skill_area_qualification(Request $request, $skill_area)
+	{
+		try {
+			$coordinator = Auth::user();
+			if (!$coordinator || !$coordinator->id) {
+				return response()->json(['status' => false, 'message' => 'User not authenticated'], 401);
+			}
 
-            if ($type == 'approved') {
-                $query->where('status', 'approved');
-            } elseif ($type == 'pending') {
-                $query->where('status', 'pending');
-            }
+			$organization = OgsqTrainingCenterOrganization::where('coordinator_id', $coordinator->id)->first();
+			if (!$organization) {
+				return response()->json(['status' => false, 'message' => 'No organization found for this coordinator', 'coordinator_id' => $coordinator->id], 500);
+			}
 
-            $results = $query->get();
+			$tradeSelections = OgsqTrainingCenterTradeSelection::with('skill_area_sector')->where([
+				'organization_id' => $organization->id,
+				'sector_id' => $skill_area,
+			])->get();
 
-            return response()->json([
-                'status' => true,
-                'message' => 'List of students in batch',
-                'data' => $results
-            ], 200);
-        } catch (\Throwable $th) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Error fetching data',
-                'error' => $th->getMessage()
-            ], 500);
-        }
-    }
+			$qualificationIds = $tradeSelections->pluck('skill_area_qualifications')
+				->flatten()
+				->filter()
+				->unique()
+				->values()
+				->all();
 
-    public function analytic(Request $request)
-    {
-        try {
+			$qualifications = SkillAreaQualification::whereIn('id', $qualificationIds)
+				->orderBy('qualification_name')
+				->get();
 
-            $organization = null;
-            if ($request->user()) {
-                $organization = OgsqTrainingCenterOrganization::with([
-                    'coordinator',
-                    'trade_selection',
-                    'trade_selection.skill_area_sector',
-                    'staff',
-                    'lga'
-                ])
-                    ->where('status', 'approved')
-                    ->where('coordinator_id', $request->user()->id)
-                    ->first();
-            }
+			return response()->json([
+				'status' => true,
+				'data' => $qualifications,
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'status' => false,
+				'message' => $th->getMessage()
+			], 500);
+		}
+	}
+	public function check_existing_student(Request $request)
+	{
+		$request->validate([
+			'registration_number' => 'required',
+		]);
 
-            if (!$organization) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Organization not found',
-                ], 404);
-            }
+		$data = OgsqStudentCerticationRegistration::where('cert_reg_no', $request->registration_number)
+			->with('user')->first();
 
-            $data = OgsqStudentCerticationRegistration::query()
-                ->join('users', 'users.id', '=', 'ogsq_student_certication_registrations.ogsq_student_id')
-                ->selectRaw('
+		if (is_null($data)) {
+			return response()->json(['status' => false, 'message' => 'No record found with the given registration number'], 500);
+		}
+		return response()->json([
+			'status' => true,
+			'data' => $data,
+		], 200);
+	}
+
+	public function check_existing_student_with_mail(Request $request)
+	{
+
+		$request->validate([
+			'email' => 'required',
+		]);
+
+		$user = User::where('email', $request->email)->first();
+		if (is_null($user)) {
+			return response()->json(['status' => false, 'message' => 'No record found with the given email'], 200);
+		}
+		return response()->json([
+			'status' => true,
+			'message' => 'User with the above email already exist on the system !!!',
+			'data' => $user
+		], 200);
+	}
+
+	public function register_student_for_cert(Request $request)
+	{
+		try {
+			DB::beginTransaction();
+			$coordinator = Auth::user();
+			if (!$coordinator || !$coordinator->id) {
+				return response()->json(['status' => false, 'message' => 'User not authenticated'], 401);
+			}
+
+			$organization = OgsqTrainingCenterOrganization::where('coordinator_id', $coordinator->id)
+				->where('status', 'approved')
+				->first();
+			if (!$organization) {
+				return response()->json(['status' => false, 'message' => 'No organization found for this coordinator', 'coordinator_id' => $coordinator->id], 500);
+			}
+
+			$batchNo = generateBatchId();
+
+			$student_ids = [];
+			if (count($request->students) > 0) {
+				foreach ($request->students as $key => $student) {
+
+					if (!is_null($student['reg_no'])) {
+						$std = OgsqStudentCerticationRegistration::where('cert_reg_no', $student['reg_no'])->first();
+						if (!is_null($std)) {
+							OgsqStudentCerticationRegistration::create([
+								'organization_id' => $organization->id,
+								'ogsq_student_id' => $std['ogsq_student_id'],
+								'skill_area_id' => $student['skill_area'],
+								'qualification_id' => $student['skill_qualification'],
+								'status' => 'pending'
+							], [
+								'cert_reg_no' => $std['cert_reg_no'],
+								'batch_no' => $batchNo
+							]);
+						}
+					} else {
+						$check_user = User::where('email', $student['email'])->first();
+
+						if (is_null($check_user)) {
+							$check_user = User::create([
+								'fname' => $student['fname'],
+								'lname' => $student['lname'],
+								'mname' => $student['mname'],
+								'email' => $student['email'],
+								'password' => Hash::make(strtolower($student['lname'])),
+								'dob' => $student['dob'],
+								'sex' => $student['gender'],
+								'user_type_id' => 11,
+
+							]);
+							$roles = ModelsRole::where('name', 'ogsq_student')->first();
+							$check_user->roles()->attach($roles);
+						}
+
+						OgsqStudentCerticationRegistration::updateOrCreate([
+							'organization_id' => $organization->id,
+							'ogsq_student_id' => $check_user->id,
+							'skill_area_id' => $student['skill_area'],
+							'qualification_id' => $student['skill_qualification'],
+							'status' => 'pending'
+						], [
+							'cert_reg_no' => generateOgsqNumber(),
+							'batch_no' => $batchNo
+						]);
+					}
+
+					array_push($student_ids, $check_user->id);
+				}
+
+				DB::commit();
+
+				return response()->json([
+					'message' => 'Students registered successfully on waitlist,make payment to avoid clear of data',
+					'status' => true,
+					'student_user_ids' => $student_ids
+				]);
+			}
+		} catch (\Throwable $th) {
+			DB::rollBack();
+
+			return response()->json([
+				'error' => $th->getMessage(),
+			], 500);
+		}
+	}
+	public function fetch_student_cert_request_by_batch(Request $request)
+	{
+		try {
+			$organization = null;
+			if ($request->user()) {
+				$organization = OgsqTrainingCenterOrganization::with([
+					'coordinator',
+					'trade_selection',
+					'trade_selection.skill_area_sector',
+					'staff',
+					'lga'
+				])
+					->where('coordinator_id', $request->user()->id)
+					->where('status', 'approved')
+
+					->first();
+			}
+
+			if (!$organization) {
+				return response()->json([
+					'status' => false,
+					'message' => 'Organization not found',
+				], 404);
+			}
+
+			$data = OgsqStudentCerticationRegistration::query()
+				->select([
+					'batch_no',
+					'created_at',
+					DB::raw('COUNT(*) as applied'),
+					DB::raw('SUM(CASE WHEN status = "approved" THEN 1 ELSE 0 END) as approved'),
+					DB::raw('SUM(CASE WHEN status = "pending" THEN 1 ELSE 0 END) as outstanding')
+				])
+				->where('organization_id', $organization->id)
+				->groupBy('batch_no');
+
+			$results = $data->paginate(10);
+
+			return response()->json([
+				'status' => true,
+				'message' => 'List of student by batch',
+				'data' => $results
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'status' => false,
+				'message' => 'Error fetching data',
+				'error' => $th->getMessage()
+			], 500);
+		}
+	}
+
+	public function fetch_student_cert_request_by_skill_area(Request $request)
+	{
+		try {
+			$organization = null;
+			if ($request->user()) {
+				$organization = OgsqTrainingCenterOrganization::with([
+					'coordinator',
+					'trade_selection',
+					'trade_selection.skill_area_sector',
+					'staff',
+					'lga'
+				])
+					->where('status', 'approved')
+					->where('coordinator_id', $request->user()->id)
+					->first();
+			}
+
+			if (!$organization) {
+				return response()->json([
+					'status' => false,
+					'message' => 'Organization not found',
+				], 404);
+			}
+
+			$data = OgsqStudentCerticationRegistration::with(['qualification', 'skill_area'])
+				->where('organization_id', $organization->id)
+				->select([
+					'skill_area_id',
+					'qualification_id',
+					'created_at',
+					DB::raw('COUNT(*) as applied'),
+					DB::raw('SUM(CASE WHEN status = "approved" THEN 1 ELSE 0 END) as approved'),
+					DB::raw('SUM(CASE WHEN status = "pending" THEN 1 ELSE 0 END) as outstanding')
+				])
+				->groupBy('skill_area_id');
+
+
+			$results = $data->paginate(10);
+
+			return response()->json([
+				'status' => true,
+				'message' => 'List of student by skill area',
+				'data' => $results
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'status' => false,
+				'message' => 'Error fetching data',
+				'error' => $th->getMessage()
+			], 500);
+		}
+	}
+
+	public function get_batch_list(Request $request, $batch_no, $type)
+	{
+		try {
+			$query = OgsqStudentCerticationRegistration::with(['user', 'qualification'])
+				->where('batch_no', $batch_no);
+
+			if ($type == 'approved') {
+				$query->where('status', 'approved');
+			} elseif ($type == 'pending') {
+				$query->where('status', 'pending');
+			}
+
+			$results = $query->get();
+
+			return response()->json([
+				'status' => true,
+				'message' => 'List of students in batch',
+				'data' => $results
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'status' => false,
+				'message' => 'Error fetching data',
+				'error' => $th->getMessage()
+			], 500);
+		}
+	}
+
+	public function get_qualification_list(Request $request, $skill_area_id, $type)
+	{
+		try {
+			$query = OgsqStudentCerticationRegistration::with(['user', 'qualification'])
+				->where('skill_area_id', $skill_area_id);
+
+			if ($type == 'approved') {
+				$query->where('status', 'approved');
+			} elseif ($type == 'pending') {
+				$query->where('status', 'pending');
+			}
+
+			$results = $query->get();
+
+			return response()->json([
+				'status' => true,
+				'message' => 'List of students in batch',
+				'data' => $results
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'status' => false,
+				'message' => 'Error fetching data',
+				'error' => $th->getMessage()
+			], 500);
+		}
+	}
+
+	public function analytic(Request $request)
+	{
+		try {
+
+			$organization = null;
+			if ($request->user()) {
+				$organization = OgsqTrainingCenterOrganization::with([
+					'coordinator',
+					'trade_selection',
+					'trade_selection.skill_area_sector',
+					'staff',
+					'lga'
+				])
+					->where('status', 'approved')
+					->where('coordinator_id', $request->user()->id)
+					->first();
+			}
+
+			if (!$organization) {
+				return response()->json([
+					'status' => false,
+					'message' => 'Organization not found',
+				], 404);
+			}
+
+			$data = OgsqStudentCerticationRegistration::query()
+				->join('users', 'users.id', '=', 'ogsq_student_certication_registrations.ogsq_student_id')
+				->selectRaw('
             COUNT(*) as total_applied,
             SUM(CASE WHEN status = "approved" THEN 1 ELSE 0 END) as total_approved,
             SUM(CASE WHEN status = "pending" THEN 1 ELSE 0 END) as total_pending,
-    
+
             SUM(CASE WHEN users.sex = "male" THEN 1 ELSE 0 END) as male_applied,
             SUM(CASE WHEN users.sex = "female" THEN 1 ELSE 0 END) as female_applied,
-    
+
             SUM(CASE WHEN status = "approved" AND users.sex = "male" THEN 1 ELSE 0 END) as male_approved,
             SUM(CASE WHEN status = "approved" AND users.sex = "female" THEN 1 ELSE 0 END) as female_approved,
-    
+
             SUM(CASE WHEN status = "pending" AND users.sex = "male" THEN 1 ELSE 0 END) as male_pending,
             SUM(CASE WHEN status = "pending" AND users.sex = "female" THEN 1 ELSE 0 END) as female_pending
         ')
-                ->where('organization_id', $organization->id)
-                ->first();
+				->where('organization_id', $organization->id)
+				->first();
 
 
 
-            return response()->json([
-                'status' => true,
-                'message' => 'Analytics',
-                'data' => $data
-            ], 200);
-        } catch (\Throwable $th) {
-            return $th->getMessage();
-        }
-    }
+			return response()->json([
+				'status' => true,
+				'message' => 'Analytics',
+				'data' => $data
+			], 200);
+		} catch (\Throwable $th) {
+			return $th->getMessage();
+		}
+	}
 
-    public function adminCertificateIndex()
-    {
-        return Inertia::render('Ogsq/Admin/Certification/Index');
-    }
-
-
+	public function adminCertificateIndex()
+	{
+		return Inertia::render('Ogsq/Admin/Certification/Index');
+	}
 
 
-    public function fetch_certificate_by_org(Request $request)
-    {
-        try {
-            $data = DB::table('ogsq_student_certication_registrations as r')
-                ->join('ogsq_training_center_organizations as o', 'r.organization_id', '=', 'o.id')
-                ->join('state_lgas as lga', 'lga.id', '=', 'o.lga_id')
-                ->select(
-                    'o.id as organization_id',
-                    'o.org_name as org_name',
-                    'r.status as batch_status',
-                    'lga.id as lga_id',
-                    'lga.lganame as lganame',
-                    DB::raw('COUNT(DISTINCT r.batch_no) as total_applications')
-                )
-                ->where('r.status', $request->filters['status'])
-                ->groupBy('o.id', 'o.org_name');
-
-            if ($request->has('filters')) {
-                if (!is_null($request->input('filters.lga'))) {
-                    $data->where(['o.lga_id' => $request->input('filters.lga')]);
-                }
-            }
-            $data = $data->paginate(20);
-
-            return response()->json(['data' => $data, 'message' => 'Record retrieved successfully', 'status' => true], 200);
-        } catch (\Throwable $th) {
-            return response()->json(['error' => $th->getMessage()], 500);
-        }
-    }
-
-    public function fetch_certificate_by_batch(Request $request)
-    {
-        try {
-            $organizationId = $request->input('organization_id');
-            $status = $request->filters['status'] ?? null;
-
-            $query = DB::table('ogsq_student_certication_registrations as r')
-                ->join('users as u', 'u.id', '=', 'r.ogsq_student_id')
-                ->leftJoin('skill_area_qualifications as q', 'q.id', '=', 'r.qualification_id')
-                ->leftJoin('skill_area_sectors as s', 's.id', '=', 'r.skill_area_id')
-                ->join('ogsq_training_center_organizations as o', 'r.organization_id', '=', 'o.id')
-                ->select(
-                    'r.batch_no',
-                    'r.status as batch_status',
-                    'u.fname',
-                    'u.lname',
-                    'u.mname',
-                    'r.cert_reg_no',
-                    'r.ogsq_student_id',
-                    'r.id as reg_id',
-                    'u.sex',
-                    'u.email',
-                    'u.dob',
-                    'q.qualification_name as qualification_name',
-                    's.sector_name as sector_name',
-                    'o.id as organization_id'
-
-                )
-                ->where('r.organization_id', $organizationId);
-
-            if ($status) {
-                $query->where('r.status', $status);
-            }
-
-            $records = $query->get();
-
-            $grouped = $records->groupBy('batch_no');
-
-            $formattedData = [];
-
-            foreach ($grouped as $batchNo => $students) {
-                $formattedData[] = [
-                    'batch_no' => $batchNo,
-                    'total_in_batch' => $students->count(),
-                    'organization_id' => $organizationId,
-                    'students' => $students->map(function ($student) {
-                        return [
-                            'full_name' => $student->fname . ' ' . $student->lname . ' ' . $student->mname,
-                            'ogsq_number' => $student->cert_reg_no,
-                            'gender' => $student->sex,
-                            'email' => $student->email,
-                            'ogsq_student_id' => $student->ogsq_student_id,
-                            'reg_id' => $student->reg_id,
-                            'batch_status' => $student->batch_status,
-                            'batch_no' => $student->batch_no,
-                            'dob' => $student->dob,
-                            'qualification' => $student->qualification_name ?? 'N/A',
-                            'sector_name' => $student->sector_name ?? 'N/A',
-                            'organization_id' => $student->organization_id
-                        ];
-                    })->values()->toArray(),
-                ];
-            }
-
-            return response()->json(['data' => $formattedData, 'message' => 'Record retrieved successfully'], 200);
-        } catch (\Throwable $th) {
-            return response()->json(['error' => $th->getMessage()], 500);
-        }
-    }
-
-    public function fetch_certificate_in_all_org_together(Request $request)
-    {
-        try {
-            $data = DB::table('ogsq_student_certication_registrations as r')
-                ->join('users as u', 'u.id', '=', 'r.ogsq_student_id')
-                ->join('ogsq_training_center_organizations as o', 'r.organization_id', '=', 'o.id')
-                ->join('state_lgas as lga', 'lga.id', '=', 'o.lga_id')
-                ->leftJoin('skill_area_qualifications as q', 'q.id', '=', 'r.qualification_id')
-                ->leftJoin('skill_area_sectors as s', 's.id', '=', 'r.skill_area_id')
-                ->select(
-                    'o.id as organization_id',
-                    'o.org_name as org_name',
-                    'r.status as batch_status',
-                    'lga.id as lga_id',
-                    'lga.lganame as lganame',
-                    'r.batch_no',
-                    'r.created_at as date_applied',
-                    'u.fname',
-                    'u.lname',
-                    'u.mname',
-                    'r.cert_reg_no',
-                    'u.sex',
-                    'u.email',
-                    'u.dob',
-                    'q.qualification_name as qualification_name',
-                    's.sector_name as sector_name'
-                )
-                ->where('r.status', $request->filters['status']);
-
-            if ($request->has('filters')) {
-                if (!is_null($request->input('filters.lga'))) {
-                    $data->where(['o.lga_id' => $request->input('filters.lga')]);
-                }
-
-                if (!is_null($request->input('filters.skill_area'))) {
-                    $data->where(['r.skill_area_id' => $request->input('filters.skill_area')]);
-                }
-
-                if (!is_null($request->input('filters.qualification_id'))) {
-                    $data->where(['r.qualification_id' => $request->input('filters.qualification_id')]);
-                }
-            }
-            $data = $data->paginate(20);
-
-            return response()->json(['data' => $data, 'message' => 'Record retrieved successfully', 'status' => true], 200);
-        } catch (\Throwable $th) {
-            return response()->json(['error' => $th->getMessage()], 500);
-        }
-    }
-
-    public function treat_status(Request $request)
-    {
-        try {
-            $ogsq_student_id = $request->data['ogsq_student_id'];
-            $batch_no = $request->data['batch_no'];
-            $organization_id = $request->data['organization_id'];
-            $batch_status = $request->data['batch_status'];
-            $reg_id = $request->data['reg_id'];
-
-            $data_check = OgsqStudentCerticationRegistration::where(
-                [
-                    'ogsq_student_id' => $ogsq_student_id,
-                    'batch_no' => $batch_no,
-                    'organization_id' => $organization_id,
-                    'id' => $reg_id
-                ]
-            )->first();
-            if (is_null($data_check)) {
-                return response()->json(['message' => 'No data found', 'error' => true], 500);
-            }
-
-            $data_check->update([
-                'status' => $batch_status
-            ]);
-            return response()->json(['message' => 'Treated Successfully', 'status' => true], 200);
-        } catch (\Throwable $th) {
-            return $th->getMessage();
-        }
-    }
-
-    public function treat_all(Request $request)
-    {
 
 
-        try {
-            $batch_no = $request->data['batch'];
-            $organization_id = $request->data['organization_id'];
-            $batch_status = $request->data['status'];
+	public function fetch_certificate_by_org(Request $request)
+	{
+		try {
+			$data = DB::table('ogsq_student_certication_registrations as r')
+				->join('ogsq_training_center_organizations as o', 'r.organization_id', '=', 'o.id')
+				->join('state_lgas as lga', 'lga.id', '=', 'o.lga_id')
+				->select(
+					'o.id as organization_id',
+					'o.org_name as org_name',
+					'r.status as batch_status',
+					'lga.id as lga_id',
+					'lga.lganame as lganame',
+					DB::raw('COUNT(DISTINCT r.batch_no) as total_applications')
+				)
+				->where('r.status', $request->filters['status'])
+				->groupBy('o.id', 'o.org_name');
+
+			if ($request->has('filters')) {
+				if (!is_null($request->input('filters.lga'))) {
+					$data->where(['o.lga_id' => $request->input('filters.lga')]);
+				}
+			}
+			$data = $data->paginate(20);
+
+			return response()->json(['data' => $data, 'message' => 'Record retrieved successfully', 'status' => true], 200);
+		} catch (\Throwable $th) {
+			return response()->json(['error' => $th->getMessage()], 500);
+		}
+	}
+
+	public function fetch_certificate_by_batch(Request $request)
+	{
+		try {
+			$organizationId = $request->input('organization_id');
+			$status = $request->filters['status'] ?? null;
+
+			$query = DB::table('ogsq_student_certication_registrations as r')
+				->join('users as u', 'u.id', '=', 'r.ogsq_student_id')
+				->leftJoin('skill_area_qualifications as q', 'q.id', '=', 'r.qualification_id')
+				->leftJoin('skill_area_sectors as s', 's.id', '=', 'r.skill_area_id')
+				->join('ogsq_training_center_organizations as o', 'r.organization_id', '=', 'o.id')
+				->select(
+					'r.batch_no',
+					'r.status as batch_status',
+					'u.fname',
+					'u.lname',
+					'u.mname',
+					'r.cert_reg_no',
+					'r.ogsq_student_id',
+					'r.id as reg_id',
+					'u.sex',
+					'u.email',
+					'u.dob',
+					'q.qualification_name as qualification_name',
+					's.sector_name as sector_name',
+					'o.id as organization_id'
+
+				)
+				->where('r.organization_id', $organizationId);
+
+			if ($status) {
+				$query->where('r.status', $status);
+			}
+
+			$records = $query->get();
+
+			$grouped = $records->groupBy('batch_no');
+
+			$formattedData = [];
+
+			foreach ($grouped as $batchNo => $students) {
+				$formattedData[] = [
+					'batch_no' => $batchNo,
+					'total_in_batch' => $students->count(),
+					'organization_id' => $organizationId,
+					'students' => $students->map(function ($student) {
+						return [
+							'full_name' => $student->fname . ' ' . $student->lname . ' ' . $student->mname,
+							'ogsq_number' => $student->cert_reg_no,
+							'gender' => $student->sex,
+							'email' => $student->email,
+							'ogsq_student_id' => $student->ogsq_student_id,
+							'reg_id' => $student->reg_id,
+							'batch_status' => $student->batch_status,
+							'batch_no' => $student->batch_no,
+							'dob' => $student->dob,
+							'qualification' => $student->qualification_name ?? 'N/A',
+							'sector_name' => $student->sector_name ?? 'N/A',
+							'organization_id' => $student->organization_id
+						];
+					})->values()->toArray(),
+				];
+			}
+
+			return response()->json(['data' => $formattedData, 'message' => 'Record retrieved successfully'], 200);
+		} catch (\Throwable $th) {
+			return response()->json(['error' => $th->getMessage()], 500);
+		}
+	}
+
+	public function fetch_certificate_in_all_org_together(Request $request)
+	{
+		try {
+			$data = DB::table('ogsq_student_certication_registrations as r')
+				->join('users as u', 'u.id', '=', 'r.ogsq_student_id')
+				->join('ogsq_training_center_organizations as o', 'r.organization_id', '=', 'o.id')
+				->join('state_lgas as lga', 'lga.id', '=', 'o.lga_id')
+				->leftJoin('skill_area_qualifications as q', 'q.id', '=', 'r.qualification_id')
+				->leftJoin('skill_area_sectors as s', 's.id', '=', 'r.skill_area_id')
+				->select(
+					'o.id as organization_id',
+					'o.org_name as org_name',
+					'r.status as batch_status',
+					'lga.id as lga_id',
+					'lga.lganame as lganame',
+					'r.batch_no',
+					'r.created_at as date_applied',
+					'u.fname',
+					'u.lname',
+					'u.mname',
+					'r.cert_reg_no',
+					'u.sex',
+					'u.email',
+					'u.dob',
+					'q.qualification_name as qualification_name',
+					's.sector_name as sector_name'
+				)
+				->where('r.status', $request->filters['status']);
+
+			if ($request->has('filters')) {
+				if (!is_null($request->input('filters.lga'))) {
+					$data->where(['o.lga_id' => $request->input('filters.lga')]);
+				}
+
+				if (!is_null($request->input('filters.skill_area'))) {
+					$data->where(['r.skill_area_id' => $request->input('filters.skill_area')]);
+				}
+
+				if (!is_null($request->input('filters.qualification_id'))) {
+					$data->where(['r.qualification_id' => $request->input('filters.qualification_id')]);
+				}
+			}
+			$data = $data->paginate(20);
+
+			return response()->json(['data' => $data, 'message' => 'Record retrieved successfully', 'status' => true], 200);
+		} catch (\Throwable $th) {
+			return response()->json(['error' => $th->getMessage()], 500);
+		}
+	}
+
+	public function treat_status(Request $request)
+	{
+		try {
+			$ogsq_student_id = $request->data['ogsq_student_id'];
+			$batch_no = $request->data['batch_no'];
+			$organization_id = $request->data['organization_id'];
+			$batch_status = $request->data['batch_status'];
+			$reg_id = $request->data['reg_id'];
+
+			$data_check = OgsqStudentCerticationRegistration::where(
+				[
+					'ogsq_student_id' => $ogsq_student_id,
+					'batch_no' => $batch_no,
+					'organization_id' => $organization_id,
+					'id' => $reg_id
+				]
+			)->first();
+			if (is_null($data_check)) {
+				return response()->json(['message' => 'No data found', 'error' => true], 500);
+			}
+
+			$data_check->update([
+				'status' => $batch_status
+			]);
+			return response()->json(['message' => 'Treated Successfully', 'status' => true], 200);
+		} catch (\Throwable $th) {
+			return $th->getMessage();
+		}
+	}
+
+	public function treat_all(Request $request)
+	{
 
 
-            $data_check = OgsqStudentCerticationRegistration::where(
-                [
-                    'batch_no' => $batch_no,
-                    'organization_id' => $organization_id,
-                ]
-            )->first();
-            if (is_null($data_check)) {
-                return response()->json(['message' => 'No data found', 'error' => true], 500);
-            }
+		try {
+			$batch_no = $request->data['batch'];
+			$organization_id = $request->data['organization_id'];
+			$batch_status = $request->data['status'];
 
-            $data_check->update([
-                'status' => $batch_status
-            ]);
-            return response()->json(['message' => 'Treated Successfully', 'status' => true], 200);
-        } catch (\Throwable $th) {
-            return $th->getMessage();
-        }
-    }
 
-    public function admin_cert_analytic(Request $request)
-    {
-        try {
-            $data = OgsqStudentCerticationRegistration::query()
-                ->join('users', 'users.id', '=', 'ogsq_student_certication_registrations.ogsq_student_id')
-                ->selectRaw("
+			$data_check = OgsqStudentCerticationRegistration::where(
+				[
+					'batch_no' => $batch_no,
+					'organization_id' => $organization_id,
+				]
+			)->first();
+			if (is_null($data_check)) {
+				return response()->json(['message' => 'No data found', 'error' => true], 500);
+			}
+
+			$data_check->update([
+				'status' => $batch_status
+			]);
+			return response()->json(['message' => 'Treated Successfully', 'status' => true], 200);
+		} catch (\Throwable $th) {
+			return $th->getMessage();
+		}
+	}
+
+	public function admin_cert_analytic(Request $request)
+	{
+		try {
+			$data = OgsqStudentCerticationRegistration::query()
+				->join('users', 'users.id', '=', 'ogsq_student_certication_registrations.ogsq_student_id')
+				->selectRaw("
                     COUNT(ogsq_student_certication_registrations.id) as total_applications,
-                    
+
                     SUM(CASE WHEN users.sex = 'male' THEN 1 ELSE 0 END) as total_male_applied,
                     SUM(CASE WHEN users.sex = 'female' THEN 1 ELSE 0 END) as total_female_applied,
-    
+
                     SUM(CASE WHEN ogsq_student_certication_registrations.status = 'approved' THEN 1 ELSE 0 END) as total_approved,
                     SUM(CASE WHEN ogsq_student_certication_registrations.status = 'approved' AND users.sex = 'male' THEN 1 ELSE 0 END) as total_approved_male,
                     SUM(CASE WHEN ogsq_student_certication_registrations.status = 'approved' AND users.sex = 'female' THEN 1 ELSE 0 END) as total_approved_female,
-    
+
                     SUM(CASE WHEN ogsq_student_certication_registrations.status = 'pending' THEN 1 ELSE 0 END) as total_pending,
                     SUM(CASE WHEN ogsq_student_certication_registrations.status = 'pending' AND users.sex = 'male' THEN 1 ELSE 0 END) as total_pending_male,
                     SUM(CASE WHEN ogsq_student_certication_registrations.status = 'pending' AND users.sex = 'female' THEN 1 ELSE 0 END) as total_pending_female,
-    
+
                     SUM(CASE WHEN ogsq_student_certication_registrations.status = 'declined' THEN 1 ELSE 0 END) as total_declined,
                     SUM(CASE WHEN ogsq_student_certication_registrations.status = 'declined' AND users.sex = 'male' THEN 1 ELSE 0 END) as total_declined_male,
                     SUM(CASE WHEN ogsq_student_certication_registrations.status = 'declined' AND users.sex = 'female' THEN 1 ELSE 0 END) as total_declined_female
                 ")
-                ->first();
+				->first();
 
-            return response()->json([
-                'message' => 'certificate analytics',
-                'status' => true,
-                'data' => $data
-            ], 200);
-        } catch (\Throwable $th) {
-            return response()->json([
-                'message' => 'Error fetching certificate analytics',
-                'status' => false,
-                'error' => $th->getMessage()
-            ], 500);
-        }
-    }
-    // dashboard
-    public function dashboard()
-    {
-        return Inertia::render('Ogsq/Admin/Dashboard/Index');
-    }
+			return response()->json([
+				'message' => 'certificate analytics',
+				'status' => true,
+				'data' => $data
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'message' => 'Error fetching certificate analytics',
+				'status' => false,
+				'error' => $th->getMessage()
+			], 500);
+		}
+	}
+	// dashboard
+	public function dashboard()
+	{
+		return Inertia::render('Ogsq/Admin/Dashboard/Index');
+	}
 
-    public function top_train_center_by_certification_obtained()
-    {
-        try {
-            $query = DB::table('ogsq_student_certication_registrations as r')
-                ->join('ogsq_training_center_organizations as o', 'r.organization_id', '=', 'o.id')
-                ->join('state_lgas as lga', 'lga.id', '=', 'o.lga_id')
-                ->leftJoin('ogsq_training_center_trade_selection as offered_sectors', 'offered_sectors.organization_id', '=', 'o.id')
-                ->selectRaw("
+	public function top_train_center_by_certification_obtained()
+	{
+		try {
+			$query = DB::table('ogsq_student_certication_registrations as r')
+				->join('ogsq_training_center_organizations as o', 'r.organization_id', '=', 'o.id')
+				->join('state_lgas as lga', 'lga.id', '=', 'o.lga_id')
+				->leftJoin('ogsq_training_center_trade_selection as offered_sectors', 'offered_sectors.organization_id', '=', 'o.id')
+				->selectRaw("
                     o.id as organization_id,
                     o.org_name as org_name,
                     lga.lganame as lganame,
                     COUNT(DISTINCT offered_sectors.sector_id) as total_sectors_offered,
                     COUNT(CASE WHEN r.is_generated = 'yes' THEN 1 ELSE NULL END) as total_certifications_obtained
                 ")
-                ->groupBy('o.id', 'o.org_name', 'lga.lganame')
-                ->orderByDesc('total_certifications_obtained')
-                ->get();
+				->groupBy('o.id', 'o.org_name', 'lga.lganame')
+				->orderByDesc('total_certifications_obtained')
+				->get();
 
-            return response()->json([
-                'message' => 'Top training centers by certifications obtained',
-                'status' => true,
-                'data' => $query
-            ], 200);
-        } catch (\Throwable $th) {
-            return response()->json([
-                'message' => $th->getMessage(),
-                'status' => true
-            ], 500);
-        }
-    }
+			return response()->json([
+				'message' => 'Top training centers by certifications obtained',
+				'status' => true,
+				'data' => $query
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'message' => $th->getMessage(),
+				'status' => true
+			], 500);
+		}
+	}
 
-    public function top_Qualification_by_certification_obtained()
-    {
-        try {
-            $query = DB::table('ogsq_student_certication_registrations as r')
-                ->join('skill_area_qualifications as q', 'q.id', '=', 'r.qualification_id')
-                ->join('skill_area_sectors as s', 's.id', '=', 'r.skill_area_id')
-                ->selectRaw("
+	public function top_Qualification_by_certification_obtained()
+	{
+		try {
+			$query = DB::table('ogsq_student_certication_registrations as r')
+				->join('skill_area_qualifications as q', 'q.id', '=', 'r.qualification_id')
+				->join('skill_area_sectors as s', 's.id', '=', 'r.skill_area_id')
+				->selectRaw("
                     r.qualification_id,
                     s.sector_name,
                     q.qualification_name as qualification_name,
                     COUNT(CASE WHEN r.is_generated = 'yes' THEN 1 ELSE NULL END) as total_certifications_obtained
                 ")
-                ->groupBy('r.qualification_id', 'q.qualification_name')
-                ->orderByDesc('total_certifications_obtained')
-                ->get();
+				->groupBy('r.qualification_id', 'q.qualification_name')
+				->orderByDesc('total_certifications_obtained')
+				->get();
 
-            return response()->json([
-                'message' => 'Top Qualification by certifications obtained',
-                'status' => true,
-                'data' => $query
-            ], 200);
-        } catch (\Throwable $th) {
-            return response()->json([
-                'message' => $th->getMessage(),
-                'status' => false
-            ], 500);
-        }
-    }
-    public function admin_dashboard_analytic_overview()
-    {
-        try {
-            $totalTrainingCenters = DB::table('ogsq_training_center_organizations')->count();
+			return response()->json([
+				'message' => 'Top Qualification by certifications obtained',
+				'status' => true,
+				'data' => $query
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'message' => $th->getMessage(),
+				'status' => false
+			], 500);
+		}
+	}
+	public function admin_dashboard_analytic_overview()
+	{
+		try {
+			$totalTrainingCenters = DB::table('ogsq_training_center_organizations')->count();
 
-            $totalSkillAreas = DB::table('ogsq_training_center_trade_selection')
-                ->distinct('sector_id')
-                ->count('sector_id');
+			$totalSkillAreas = DB::table('ogsq_training_center_trade_selection')
+				->distinct('sector_id')
+				->count('sector_id');
 
-            $qualifications = DB::table('ogsq_training_center_trade_selection')
-                ->pluck('skill_area_qualifications')
-                ->filter()
-                ->flatMap(function ($json) {
-                    return json_decode($json, true);
-                })
-                ->unique()
-                ->count();
+			$qualifications = DB::table('ogsq_training_center_trade_selection')
+				->pluck('skill_area_qualifications')
+				->filter()
+				->flatMap(function ($json) {
+					return json_decode($json, true);
+				})
+				->unique()
+				->count();
 
-            $totalCertificationsIssued = DB::table('ogsq_student_certication_registrations')
-                ->where('is_generated', 'yes')
-                ->count();
+			$totalCertificationsIssued = DB::table('ogsq_student_certication_registrations')
+				->where('is_generated', 'yes')
+				->count();
 
-            return response()->json([
-                'message' => 'Admin Dashboard Analytic Overview',
-                'status' => true,
-                'data' => [
-                    'total_training_centers' => $totalTrainingCenters,
-                    'total_skill_areas' => $totalSkillAreas,
-                    'total_qualifications' => $qualifications,
-                    'total_certifications_issued' => $totalCertificationsIssued,
-                ]
-            ], 200);
-        } catch (\Throwable $th) {
-            return response()->json([
-                'message' => $th->getMessage(),
-                'status' => false
-            ], 500);
-        }
-    }
+			return response()->json([
+				'message' => 'Admin Dashboard Analytic Overview',
+				'status' => true,
+				'data' => [
+					'total_training_centers' => $totalTrainingCenters,
+					'total_skill_areas' => $totalSkillAreas,
+					'total_qualifications' => $qualifications,
+					'total_certifications_issued' => $totalCertificationsIssued,
+				]
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'message' => $th->getMessage(),
+				'status' => false
+			], 500);
+		}
+	}
+
+	public function train_center_by_distribution(Request $request)
+	{
+		try {
+			$type = $request->filters['type'] ?? null;
+			$state_id = config('moest.state_id');
+
+			if ($type === 'lga') {
+				$lgas = DB::table('state_lgas as sl')
+					->leftJoin('ogsq_training_center_organizations as org', function ($join) {
+						$join->on('org.lga_id', '=', 'sl.id');
+					})
+					->where('sl.state_id', $state_id)
+					->select(
+						'sl.lganame',
+						DB::raw('COALESCE(COUNT(org.id), 0) as total_organizations')
+					)
+					->groupBy('sl.lganame')
+					->orderBy('sl.lganame', 'ASC')
+					->get();
+
+				$data['LGA'] = array_column($lgas->toArray(), 'lganame');
+				$data['center_data'] = array_column($lgas->toArray(), 'total_organizations');
+			} else {
+				$result = DB::table('skill_area_sectors as sa')
+					->leftJoin('ogsq_training_center_trade_selection as center_trade', 'center_trade.sector_id', '=', 'sa.id')
+					->leftJoin('ogsq_training_center_organizations as org', 'org.id', '=', 'center_trade.organization_id')
+					->select(
+						'sa.sector_name as skill_area',
+						DB::raw('SUM(CASE WHEN center_trade.organization_id IS NULL THEN 0 ELSE 1 END) as total_organizations')
+					)
+					->groupBy('sa.id', 'sa.sector_name')
+					->orderBy('sa.sector_name', 'ASC')
+					->get();
+
+				$data['skill_area'] = array_column($result->toArray(), 'skill_area');
+				$data['center_data'] = array_column($result->toArray(), 'total_organizations');
+			}
+
+			return response()->json([
+				'message' => 'Admin Dashboard Analytic Overview',
+				'status' => true,
+				'data' => $data,
+				'type' => $type
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'message' => 'Error processing request',
+				'error' => $th->getMessage()
+			], 500);
+		}
+	}
+
+	public function skill_area_distribution(Request $request)
+	{
+		try {
+			$type = $request->filters['type'] ?? null;
+			$state_id = config('moest.state_id');
+
+			if ($type === 'lga') {
+				$lgas = DB::table('state_lgas as sl')
+					->leftJoin('ogsq_training_center_organizations as org', 'org.lga_id', '=', 'sl.id')
+					->leftJoin('ogsq_training_center_trade_selection as center_trade', 'org.id', '=', 'center_trade.organization_id')
+					->leftJoin('skill_area_sectors as sa', 'center_trade.sector_id', '=', 'sa.id')
+					->where('sl.state_id', $state_id)
+					->select(
+						'sl.lganame',
+						DB::raw('COUNT(DISTINCT sa.id) as total_skill_areas')
+					)
+					->groupBy('sl.id', 'sl.lganame')
+					->orderBy('sl.lganame', 'ASC')
+					->get();
+
+				$data['LGA'] = array_column($lgas->toArray(), 'lganame');
+				$data['center_data'] = array_column($lgas->toArray(), 'total_skill_areas');
+
+				return response()->json($data);
+			} else if ($type === 'certification') {
+				$result = DB::table('skill_area_sectors as sa')
+					->leftJoin('ogsq_student_certication_registrations as certification', 'certification.skill_area_id', '=', 'sa.id')
+					->select(
+						'sa.sector_name as skill_area',
+						DB::raw('COUNT(DISTINCT certification.id) as certification'),
+					)
+					->groupBy('sa.id', 'sa.sector_name')
+					->orderBy('sa.sector_name', 'ASC')
+					->get();
+
+				$data['skill_area'] = array_column($result->toArray(), 'skill_area');
+				$data['center_data'] = array_column($result->toArray(), 'certification');
+			} else if ($type === 'qualification') {
+				$result = DB::table('skill_area_sectors as sa')
+					->leftJoin('skill_area_qualifications as qualification', 'qualification.skill_area_sector_id', '=', 'sa.id')
+
+					->select(
+						'sa.sector_name as skill_area',
+						DB::raw('COUNT(DISTINCT qualification.id) as qualification')
+					)
+					->groupBy('sa.id', 'sa.sector_name')
+					->orderBy('sa.sector_name', 'ASC')
+					->get();
+
+				$data['skill_area'] = array_column($result->toArray(), 'skill_area');
+				$data['center_data'] = array_column($result->toArray(), 'qualification');
+			}
+
+			return response()->json([
+				'message' => 'Admin Dashboard Analytic Overview',
+				'status' => true,
+				'data' => $data,
+				'type' => $type
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'message' => 'Error processing request',
+				'error' => $th->getMessage()
+			], 500);
+		}
+	}
+	public function skill_qualification_analytic(Request $request)
+	{
+		try {
+			$totalTrainingCenters = DB::table('ogsq_training_center_organizations')
+				->where('status', 'approved')
+				->count();
+
+			$total_qualification = DB::table('skill_area_qualifications')
+				->count();
+
+			$certificate_issued = DB::table('ogsq_student_certication_registrations')
+				->where('is_generated', 'yes')
+				->where('status', 'approved')
+				->count();
+
+			$certificate_issued_per_gender = DB::table('ogsq_student_certication_registrations')
+				->join('users as u', 'u.id', '=', 'ogsq_student_certication_registrations.ogsq_student_id')
+				->where('is_generated', 'yes')
+				->where('ogsq_student_certication_registrations.status', 'approved')
+				->selectRaw('
+					SUM(CASE WHEN u.sex = "male" THEN 1 ELSE 0 END) as male_count,
+					SUM(CASE WHEN u.sex = "female" THEN 1 ELSE 0 END) as female_count,
+					COUNT(*) as total_generated,
+					ROUND((SUM(CASE WHEN u.sex = "male" THEN 1 ELSE 0 END) / COUNT(*) * 100), 2) as male_percentage,
+					ROUND((SUM(CASE WHEN u.sex = "female" THEN 1 ELSE 0 END) / COUNT(*) * 100), 2) as female_percentage
+				')
+				->first();
 
 
-    //  make payment
+			$data = [
+				'approved_center' => $totalTrainingCenters,
+				'qualifications' => $total_qualification,
+				'certificate_issued' => $certificate_issued,
+				'certificateData' => $certificate_issued_per_gender
+			];
+			return response()->json([
+				'message' => 'Admin Dashboard Analytic Overview',
+				'status' => true,
+				'data' => $data,
+			], 200);
+		} catch (\Throwable $th) {
+			return $th->getMessage();
+		}
+	}
+
+	// informal technical analytics
+
+	public function technical_education_analytic(Request $request)
+	{
+		try {
+			$technical_schools = DB::table('schools as sch')
+				->where('school_type_id', 5)
+				->where('status', 'active')
+				->selectRaw('
+        SUM(CASE WHEN sch.school_category = "public" THEN 1 ELSE 0 END) as public_count,
+        SUM(CASE WHEN sch.school_category = "aprivate" THEN 1 ELSE 0 END) as aprivate_count,
+        SUM(CASE WHEN sch.school_category = "uprivate" THEN 1 ELSE 0 END) as uprivate_count,
+        COUNT(*) as total_technical,
+        ROUND((SUM(CASE WHEN sch.school_category = "public" THEN 1 ELSE 0 END) / COUNT(*) * 100), 2) as public_percentage,
+        ROUND((SUM(CASE WHEN sch.school_category = "aprivate" THEN 1 ELSE 0 END) / COUNT(*) * 100), 2) as aprivate_percentage,
+        ROUND((SUM(CASE WHEN sch.school_category = "uprivate" THEN 1 ELSE 0 END) / COUNT(*) * 100), 2) as uprivate_percentage
+    ')
+				->first();
+
+			// learners
+			$technical_learners = DB::table('schools as sch')
+				->join('students as std', 'std.school_id', '=', 'sch.id')
+				->join('users as u', 'u.id', '=', 'std.user_id')
+				->join('registrations as reg', 'reg.user_id', '=', 'u.id')
+				->where('sch.school_type_id', 5)
+				->where('sch.status', 'active')
+				->selectRaw('
+						COUNT(*) as enrolled,
+						COUNT(CASE WHEN reg.promotion_recommendation = "graduated" THEN 1 END) as graduated,
+						ROUND(
+							(COUNT(CASE WHEN reg.promotion_recommendation = "graduated" THEN 1 END) / COUNT(*)) * 100, 2
+						) as percentage
+					')
+				->first();
+
+			$data = [
+				'technical_schools' => $technical_schools,
+				'technical_learners' => $technical_learners,
+			];
+			return response()->json([
+				'message' => 'Admin Dashboard Analytic Overview',
+				'status' => true,
+				'data' => $data,
+			], 200);
+		} catch (\Throwable $th) {
+			return $th->getMessage();
+		}
+	}
 
 
 
-    public function create_transaction(Request $request)
-    {
-        DB::beginTransaction();
 
-        try {
-            $payment_summary = $request->paymentList['summary'];
-            $payment_total = $request->paymentList['totalAmount'];
 
-            if (count($payment_summary) > 0) {
-                $batch_id = Str::random(12) . time();
-                $data = [];
-
-                foreach ($payment_summary as $key => $value) {
-                    $payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])
-                        ->where('id', $value['payment_schdule_id'])
-                        ->first();
-
-                    if (!$payment_schedule) {
-                        throw new \Exception('Schedule not found! Possible fraud attempt.');
-                    }
-
-                    $private_key = PaymentGateway::where('id', $payment_schedule->payment_gateway->id)
-                        ->first()
-                        ->private_key;
-
-                    $transaction_reference_id = Str::random(12) . time();
-                    $students = $value['user_ids'];
-
-                    foreach ($students as $std) {
-                        $data[] = [
-                            'transaction_reference_id' => $transaction_reference_id,
-                            'user_id' => Auth::id(),
-                            'paid_for' => $std,
-                            'expected_amount' => $payment_schedule->amount * $value['numStudents'],
-                            // 'amount_paid' => $payment_schedule->amount * $value['numStudents'],
-                            'transaction_date' => now(),
-                            'batch_id' => $batch_id,
-                            'payment_schedule_id' => $value['payment_schdule_id'],
-                            'transaction_description' => $value['skillName'] . '...payment for the selected student'
-                        ];
-                    }
-                }
-
-                NewTransaction::insert($data);
-
-                $randNumber = rand(pow(10, 11 - 1), pow(10, 11) - 1);
-                $user = Auth::user();
-
-                // dd($payment_schedule->payment_gateway->merchant_id);
-
-                $data = [
-                    'request_id' => $batch_id,
-                    'customer_email' => $user->email ?? "{$user->id}@changeyourmail.com",
-                    'customer_phone' => $user->phone ?? $randNumber,
-                    'customer_id' => $user->id,
-                    'amount' => $payment_total,
-                    'customer_fname' => $user->fname,
-                    'customer_lname' => $user->lname,
-                    'pay_type' => "{$payment_schedule->payment_name->name} | {$user->lname} | {$user->fname} | {$payment_total}",
-                    'public_key' => config('bpms.keys.public'),
-                    'private_key' => config('bpms.keys.private'),
-                    'school_rev_code' => config('bpms.keys.school_rev_code'),
-                    'merchant_id' => $payment_schedule->payment_gateway->merchant_id,
-                    'fee_bearer' => 'client',
-                    'school_key' => config('skoolPay.keys.merchant_id'),
-                    'schedule' => $payment_schedule,
-                    'transaction_items' => [
-                        [
-                            "item_description" => "payment for the selected student",
-                            "item_amount" => $payment_total,
-                            "item_revenue_code" => $payment_schedule->payment_name->revenue_code
-                        ]
-                    ],
-                    'application_id' => $request->id,
-                    'callback_url' => config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback",
-                    'hash_type' => 'sha256',
-                    'url' => config('bpms.url.edutams_bpms') . "/checkout/entry"
-                ];
+	//  make payment
 
 
 
-                $data['hash_string'] = "request_id={$data['request_id']}"
-                    . "&callback_url={$data['callback_url']}"
-                    . "&customer_email={$data['customer_email']}"
-                    . "&customer_phone={$data['customer_email']}"
-                    . "&customer_first_name={$data['customer_fname']}"
-                    . "&customer_first_name={$data['customer_lname']}"
-                    . "&public-key={$data['public_key']}";
-                $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+	public function create_transaction(Request $request)
+	{
+		DB::beginTransaction();
 
-                DB::commit();
-                return ['data' => $data];
-                // return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
+		try {
+			$payment_summary = $request->paymentList['summary'];
+			$payment_total = $request->paymentList['totalAmount'];
 
-                return redirect()->route('ogsq.training_center.client.redirect', ['data' => $data]);
-            } else {
-                throw new \Exception('Payment summary should not be empty!');
-            }
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            return response()->json(['error' => $th->getMessage()], 500);
-        }
-    }
+			if (count($payment_summary) > 0) {
+				$batch_id = Str::random(12) . time();
+				$data = [];
 
-    public function redirect(Request $request)
-    {
-        return Inertia::render('LearnersEnrollment/Pay', ['data' => $request->data]);
-    }
+				foreach ($payment_summary as $key => $value) {
+					$payment_schedule = PaymentSchedule::with(['payment_name', 'payment_gateway', 'payment_revenue'])
+						->where('id', $value['payment_schdule_id'])
+						->first();
 
-    public function pay_history(Request $request)
-    {
-        try {
-            $user_id = Auth::user()->id;
-            $data = NewTransaction::join('ogsq_training_center_organizations as org', 'org.coordinator_id', 'new_transactions.user_id')
-                ->where(['org.coordinator_id' => $user_id])
-                ->groupBy('new_transactions.batch_id')
-                ->select(
-                    'new_transactions.batch_id',
-                    'new_transactions.status',
-                    'new_transactions.transaction_description',
-                    'new_transactions.transaction_date',
-                    DB::raw('SUM(DISTINCT new_transactions.expected_amount) as total_expected_amount')
-                )
-                ->get();
+					if (!$payment_schedule) {
+						throw new \Exception('Schedule not found! Possible fraud attempt.');
+					}
 
-            return response()->json(['data' => $data, 'status' => true], 200);
-        } catch (\Throwable $th) {
-            return $th->getMessage();
-        }
-    }
+					$private_key = PaymentGateway::where('id', $payment_schedule->payment_gateway->id)
+						->first()
+						->private_key;
+
+					$transaction_reference_id = Str::random(12) . time();
+					$students = $value['user_ids'];
+
+					foreach ($students as $std) {
+						$data[] = [
+							'transaction_reference_id' => $transaction_reference_id,
+							'user_id' => Auth::id(),
+							'paid_for' => $std,
+							'expected_amount' => $payment_schedule->amount * $value['numStudents'],
+							// 'amount_paid' => $payment_schedule->amount * $value['numStudents'],
+							'transaction_date' => now(),
+							'batch_id' => $batch_id,
+							'payment_schedule_id' => $value['payment_schdule_id'],
+							'transaction_description' => $value['skillName'] . '...payment for the selected student'
+						];
+					}
+				}
+
+				NewTransaction::insert($data);
+
+				$randNumber = rand(pow(10, 11 - 1), pow(10, 11) - 1);
+				$user = Auth::user();
+
+				// dd($payment_schedule->payment_gateway->merchant_id);
+
+				$data = [
+					'request_id' => $batch_id,
+					'customer_email' => $user->email ?? "{$user->id}@changeyourmail.com",
+					'customer_phone' => $user->phone ?? $randNumber,
+					'customer_id' => $user->id,
+					'amount' => $payment_total,
+					'customer_fname' => $user->fname,
+					'customer_lname' => $user->lname,
+					'pay_type' => "{$payment_schedule->payment_name->name} | {$user->lname} | {$user->fname} | {$payment_total}",
+					'public_key' => config('bpms.keys.public'),
+					'private_key' => config('bpms.keys.private'),
+					'school_rev_code' => config('bpms.keys.school_rev_code'),
+					'merchant_id' => $payment_schedule->payment_gateway->merchant_id,
+					'fee_bearer' => 'client',
+					'school_key' => config('skoolPay.keys.merchant_id'),
+					'schedule' => $payment_schedule,
+					'transaction_items' => [
+						[
+							"item_description" => "payment for the selected student",
+							"item_amount" => $payment_total,
+							"item_revenue_code" => $payment_schedule->payment_name->revenue_code
+						]
+					],
+					'application_id' => $request->id,
+					'callback_url' => config('bpms.url.ogmoest_callback') . "leaners_enrollment/bece/payment/callback",
+					'hash_type' => 'sha256',
+					'url' => config('bpms.url.edutams_bpms') . "/checkout/entry"
+				];
+
+
+
+				$data['hash_string'] = "request_id={$data['request_id']}"
+					. "&callback_url={$data['callback_url']}"
+					. "&customer_email={$data['customer_email']}"
+					. "&customer_phone={$data['customer_email']}"
+					. "&customer_first_name={$data['customer_fname']}"
+					. "&customer_first_name={$data['customer_lname']}"
+					. "&public-key={$data['public_key']}";
+				$data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+
+				DB::commit();
+				return ['data' => $data];
+				// return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
+
+				return redirect()->route('ogsq.training_center.client.redirect', ['data' => $data]);
+			} else {
+				throw new \Exception('Payment summary should not be empty!');
+			}
+		} catch (\Throwable $th) {
+			DB::rollBack();
+			return response()->json(['error' => $th->getMessage()], 500);
+		}
+	}
+
+	public function redirect(Request $request)
+	{
+		return Inertia::render('LearnersEnrollment/Pay', ['data' => $request->data['data']]);
+	}
+
+	public function pay_history(Request $request)
+	{
+		try {
+			$user_id = Auth::user()->id;
+			$data = NewTransaction::join('ogsq_training_center_organizations as org', 'org.coordinator_id', 'new_transactions.user_id')
+				->where(['org.coordinator_id' => $user_id]);
+
+					// Filter by status
+				if ($request->has('filters') && isset($request->filters['status'])) {
+					$history->where('new_transactions.status', $request->filters['status']);
+				}
+
+				// Filter by search
+				if ($request->has('filters') && isset($request->filters['search'])) {
+					$searchData = $request->filters['search'];
+					$history->where(function ($query) use ($searchData) {
+						$query->where('new_transactions.transaction_description', 'LIKE', "%$searchData%")
+							->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
+					});
+				}
+
+				// Filter by date range
+				if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
+					$to = $request->filters['to'] ?? null;
+					$from = $request->filters['from'] ?? null;
+
+					$history->where(function ($query) use ($to, $from) {
+						if ($from) {
+							$query->where('new_transactions.transaction_date', '>=', $from);
+						}
+						if ($to) {
+							$query->where('new_transactions.transaction_date', '<=', $to);
+						}
+					});
+				}
+				$data = $data->groupBy('new_transactions.batch_id')
+				->select(
+					'new_transactions.batch_id',
+					'new_transactions.status',
+					'new_transactions.transaction_description',
+					'new_transactions.transaction_date',
+					DB::raw('SUM(DISTINCT new_transactions.expected_amount) as total_expected_amount')
+				)
+				->get();
+
+			return response()->json(['data' => $data, 'status' => true], 200);
+		} catch (\Throwable $th) {
+			return $th->getMessage();
+		}
+	}
 }
