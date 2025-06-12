@@ -4,13 +4,13 @@
 			<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 			<div class="card-body">
 				<div class="alert alert-info shadow-sm" v-if="error_mssg">
-                    <h4>{{ error_mssg }}</h4>
-                </div>
+					<h4>{{ error_mssg }}</h4>
+				</div>
 				<div class="row">
 					<div class="col-md-12 mb-3">
 						<div class="input-group">
 							<div class="input-group-prepend">
-								<span class="input-group-text">Centre Name</span>
+								<span class="input-group-text">Centre Names</span>
 							</div>
 							<input type="text" class="form-control" v-model="newCentre.center_name"
 								placeholder="Enter centre name" />
@@ -38,11 +38,14 @@
 
 					<div class="col-md-12">
 						<h5>Center Logo</h5>
-						<div class="mb-3">
+						<div>
+							<ImageUpload @imgData="getDataImg($event)" required />
+						</div>
+						<!-- <div class="mb-3">
 							<img v-if="newCentre.center_logo" :src="newCentre.center_logo"
 								style="max-width: 100%; max-height: 170px" />
 						</div>
-						<UploadPassport :formTitle="formTitle" :imgType="imgType" @imgData="getImgData" />
+						<UploadPassport :formTitle="formTitle" :imgType="imgType" @imgData="getDataImg" /> -->
 					</div>
 
 					<div class="col-md-12 mb-3">
@@ -140,8 +143,8 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">Phone Number</span>
 							</div>
-							<input type="tel" class="form-control" v-model="newCentre.head_phone"
-							v-mask="'###########'"	placeholder="Enter phone number" />
+							<input type="tel" class="form-control" v-model="newCentre.head_phone" v-mask="'###########'"
+								placeholder="Enter phone number" />
 						</div>
 						<small class="text-danger" v-if="errors.head_phone && errors.head_phone?.length > 0">{{
 							errors?.head_phone[0] }}
@@ -149,11 +152,14 @@
 					</div>
 
 					<div class="col-md-12">
-						<div class="mb-3">
+						<!-- <div class="mb-3">
 							<img v-if="newCentre.head_image" :src="newCentre.head_image"
 								style="max-width: 100%; max-height: 170px" />
 						</div>
-						<UploadPassport :formTitle="formTitle2" :imgType="imgType2" @imgData="getImgData2" />
+						<UploadPassport :formTitle="formTitle2" :imgType="imgType2" @imgData="getDataImg2" /> -->
+						<div class="">
+							<ImageUpload @imgData="getDataImg2($event)" required />
+						</div>
 					</div>
 
 					<div class="col-md-12 mb-3">
@@ -187,6 +193,9 @@ import VuePerfectScrollbar from 'vue-perfect-scrollbar';
 import VueElementLoading from 'vue-element-loading';
 import UploadPassport from './UploadPassport.vue';
 import VueMask from "v-mask";
+import ImageUpload from "@/Layout/Components/ImageUpload";
+
+
 
 
 export default {
@@ -195,7 +204,8 @@ export default {
 		VuePerfectScrollbar,
 		VueElementLoading,
 		UploadPassport,
-		VueMask
+		VueMask,
+		ImageUpload
 	},
 	props: {
 		my_modal: {
@@ -211,7 +221,7 @@ export default {
 		return {
 			loading: false,
 			lgas: [],
-			errors:{},
+			errors: {},
 			error_mssg: "",
 			lgaLoading: false,
 			newCentre: {
@@ -236,10 +246,10 @@ export default {
 		};
 	},
 	methods: {
-		getImgData(data) {
+		getDataImg(data) {
 			this.newCentre.center_logo = data;
 		},
-		getImgData2(data) {
+		getDataImg2(data) {
 			this.newCentre.head_image = data;
 		},
 		getLgas() {
@@ -258,23 +268,9 @@ export default {
 		},
 		addCenter() {
 			this.loading = true;
-			const formData = new FormData();
-			formData.append('center_name', this.newCentre.center_name);
-			formData.append('center_type', this.newCentre.center_type);
-			formData.append('managed_by', this.newCentre.managed_by);
-			formData.append('center_logo', this.newCentre.center_logo);
-			formData.append('lga_id', this.newCentre.lga_id);
-			formData.append('center_type_id', this.centerTypeId); // Use prop value
-			formData.append('head_fname', this.newCentre.head_fname);
-			formData.append('head_mname', this.newCentre.head_mname);
-			formData.append('head_lname', this.newCentre.head_lname);
-			formData.append('head_email', this.newCentre.head_email);
-			formData.append('head_phone', this.newCentre.head_phone);
-			formData.append('head_image', this.newCentre.head_image);
-			formData.append('sex', this.newCentre.sex);
 
 			axios
-				.post(route('ame.center.create_centers'), formData)
+				.post(route('ame.center.create_centers'), this.newCentre)
 				.then((res) => {
 					if (res.status) {
 						toastr.success('Centre added successfully', 'Success');
@@ -284,10 +280,10 @@ export default {
 				})
 				.catch((err) => {
 					if (err.response.status >= 500) {
-                        this.$swal("Error", err.response.data.message, "error");
-                    } else {
-                        this.errors = err.response.data.errors;
-                    }
+						this.$swal("Error", err.response.data.message, "error");
+					} else {
+						this.errors = err.response.data.errors;
+					}
 				})
 				.finally(() => {
 					this.loading = false;
