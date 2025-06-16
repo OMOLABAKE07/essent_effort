@@ -56,7 +56,7 @@ class ScriptController extends Controller
             LEFT JOIN school_owners AS sch_owner ON sch.id = sch_owner.school_id
             LEFT JOIN users AS u ON u.id = sch_owner.user_id
             LEFT JOIN flagship_schools AS fs ON fs.school_id = sch.id
-            WHERE is_migrated = 'no'
+            WHERE sch.is_migrated = 'no'
             AND sch.status = 'active'
             LIMIT $limit
         ");
@@ -128,21 +128,6 @@ class ScriptController extends Controller
 
 		return $data;
 	}
-
-
-	public function schoolMigrationProgress(Request $request)
-	{
-		try {
-			$school_codes = $request->school_codes;
-			DB::table('schools')->whereIn('school_code', $school_codes)->update([
-				'is_migrated' => 'yes'
-			]);
-
-			return response()->json(['status' => true, 'message' => 'ogsera school api'], 200);
-		} catch (\Throwable $th) {
-			return $th->getMessage();
-		}
-	}
 	public function exportProgramSubject(Request $request)
 	{
 
@@ -163,6 +148,22 @@ class ScriptController extends Controller
 			'message' => 'ogsera ministry program subject api'
 		], 200);
 	}
+
+
+	public function schoolMigrationProgress(Request $request)
+	{
+		try {
+			$school_codes = $request->school_codes;
+			DB::table('schools')->whereIn('school_code', $school_codes)->update([
+				'is_migrated' => 'yes'
+			]);
+
+			return response()->json(['status' => true, 'message' => 'ogsera school api'], 200);
+		} catch (\Throwable $th) {
+			return $th->getMessage();
+		}
+	}
+
 
 	public function exportUsersOnly(Request $request)
 	{
