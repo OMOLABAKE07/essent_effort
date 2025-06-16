@@ -46,7 +46,7 @@ class SchemeOfWorkController extends Controller
             })
             ->select('weeks.id as wk_id', 'weeks.week_name', 'scheme_of_works.*','scheme_of_works.id')
             ->orderBy('weeks.id')
-            ->orderBy('topic_reference_id') // Order by week ID to group entries together
+            ->orderBy('topic_reference_id')
             ->get();
 		foreach ($scheme as $s) {
 			$lessonNotes = LessonNote::where(['scheme_of_work_id' => $s->id, 'new_upload' => 'true'])->first();
@@ -84,6 +84,94 @@ class SchemeOfWorkController extends Controller
         return $test_arr;
     }
 
+    public function downloadSchemeOfWorkCsv(Request $request)
+    {
+        try {
+            $class_prog_id = ClassProgramme::where([
+                'classes_id' => $request->input('filters.classDescId'),
+                'programme_id' => $request->input('filters.progId')
+            ])->first()->id;
+
+            $scheme = DB::table('weeks')
+                ->leftJoin('scheme_of_works', function ($join) use ($request, $class_prog_id) {
+                    $join->on('scheme_of_works.week_id', '=', 'weeks.id')
+                        ->where('scheme_of_works.class_programme_id', '=', $class_prog_id)
+                        ->where('scheme_of_works.term_id', '=', $request->input('filters.sessTermId'))
+                        ->where('scheme_of_works.subject_id', '=', $request->input('filters.subjectId'));
+                })
+                ->join('subjects', 'scheme_of_works.subject_id', '=', 'subjects.id')
+                ->join('class_programmes', 'scheme_of_works.class_programme_id', '=', 'class_programmes.id')
+                ->join('classes', 'class_programmes.classes_id', '=', 'classes.id')
+                ->join('programmes', 'class_programmes.programme_id', '=', 'programmes.id')
+                ->join('terms', 'scheme_of_works.term_id', '=', 'terms.id')
+                ->select(
+                    'subjects.subject_name',
+                    'classes.name as class_name',
+                    'programmes.name as program_name',
+                    'terms.term_name',
+                    'weeks.week_name',
+                    'scheme_of_works.topic',
+                    'scheme_of_works.subtopic',
+                    'scheme_of_works.topic_reference_id',
+                    'scheme_of_works.learning_objective',
+                    'scheme_of_works.teacher_activity',
+                    'scheme_of_works.learner_activity',
+                )
+                ->orderBy('weeks.id')
+                ->orderBy('scheme_of_works.topic_reference_id')
+                ->get();
+
+            $first = $scheme->first();
+            $termName = Str::slug($first->term_name);
+            $subjectName = Str::slug($first->subject_name);
+            $className = Str::slug($first->class_name);
+            $fileName = "{$termName}_{$subjectName}_{$className}_scheme.csv";
+
+            $headers = [
+                'Content-Type' => 'text/csv',
+                'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
+            ];
+
+            $callback = function () use ($scheme) {
+                $file = fopen('php://output', 'w');
+                fputcsv($file, [
+                    'Subject Name',
+                    'Class Name',
+                    'Program Name',
+                    'Term name',
+                    'Week Name',
+                    'Topic',
+                    'Subtopic',
+                    'Learner Objective',
+                    'Teacher Activity',
+                    'Learner Activity',
+                    'Topic Reference ID'
+                ]);
+
+                foreach ($scheme as $row) {
+                    fputcsv($file, [
+                        $row->subject_name,
+                        $row->class_name,
+                        $row->program_name,
+                        $row->term_name,
+                        $row->week_name,
+                        $row->topic,
+                        $row->subtopic,
+                        $row->learning_objective,
+                        $row->teacher_activity,
+                        $row->learner_activity,
+                        $row->topic_reference_id
+                    ]);
+                }
+
+                fclose($file);
+            };
+
+            return response()->stream($callback, 200, $headers);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
 
 
 
