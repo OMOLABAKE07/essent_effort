@@ -121,6 +121,8 @@ class SchemeOfWorkController extends Controller
                 ->orderBy('scheme_of_works.topic_reference_id')
                 ->get();
 
+
+
             $first = $scheme->first();
             $termName = Str::slug($first->term_name);
             $subjectName = Str::slug($first->subject_name);
