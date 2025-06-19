@@ -116,6 +116,11 @@ class SchemeOfWorkController extends Controller
                     'scheme_of_works.learning_objective',
                     'scheme_of_works.teacher_activity',
                     'scheme_of_works.learner_activity',
+                    'scheme_of_works.starter',
+                    'scheme_of_works.practical_approach',
+                    'scheme_of_works.evaluation',
+                    'scheme_of_works.instructional_resources',
+                    'scheme_of_works.teaching_note',
                 )
                 ->orderBy('weeks.id')
                 ->orderBy('scheme_of_works.topic_reference_id')
@@ -147,7 +152,12 @@ class SchemeOfWorkController extends Controller
                     'Learner Objective',
                     'Teacher Activity',
                     'Learner Activity',
-                    'Topic Reference ID'
+                    'Topic Reference ID',
+                    'Starter',
+                    'Practical Approach',
+                    'Evaluation',
+                    'Instructional Resources',
+                    'Teaching Note'
                 ]);
 
                 foreach ($scheme as $row) {
@@ -162,7 +172,12 @@ class SchemeOfWorkController extends Controller
                         $row->learning_objective,
                         $row->teacher_activity,
                         $row->learner_activity,
-                        $row->topic_reference_id
+                        $row->topic_reference_id,
+                        $row->starter,
+                        $row->practical_approach,
+                        $row->evaluation,
+                        $row->instructional_resources,
+                        $row->teaching_note
                     ]);
                 }
 
