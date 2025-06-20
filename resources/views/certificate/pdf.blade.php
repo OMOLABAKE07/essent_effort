@@ -218,7 +218,7 @@
 					<p style="margin-bottom: 2px !important; font-size: 16px">Akindele, O. S. <br> DE, Primary
 					</p>
 					@elseif($schoolcategory == 'secondary')
-					<p style="margin-bottom: 2px !important; font-size: 16px">Osho, O.O (Mrs). <br>DE, Sec & HE
+					<p style="margin-bottom: 2px !important; font-size: 16px">Oso, O.O (Mrs). <br>DE, Sec & HE
 					</p>
 					@endif
 				</div>
