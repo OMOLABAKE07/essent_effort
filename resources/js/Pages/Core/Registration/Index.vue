@@ -1,9 +1,17 @@
 <template>
   <div>
-    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
+    <page-title
+      :heading="heading"
+      :subheading="subheading"
+      :icon="icon"
+    ></page-title>
     <transition name="fade" mode="out-in">
       <div class="row">
-        <VueElementLoading :active="analyticsLoading" spinner="line-scale" color="var(--primary)" />
+        <VueElementLoading
+          :active="analyticsLoading"
+          spinner="line-scale"
+          color="var(--primary)"
+        />
         <div class="col-md-3">
           <div class="card mb-3 widget-chart widget-chart2 text-left">
             <div class="widget-chart-content">
@@ -24,8 +32,8 @@
                 <div class="widget-title text-center">
                   <h2 class="text-dark">
                     {{
-                    analyticsData.students &&
-                    analyticsData.students.allStudent
+                      analyticsData.students &&
+                      analyticsData.students.allStudent
                     }}
                   </h2>
                   <span class="text-primary">Students</span>
@@ -57,7 +65,7 @@
                 <div class="widget-title text-center">
                   <h2 class="text-dark">
                     {{
-                    analyticsData.students && analyticsData.students.female
+                      analyticsData.students && analyticsData.students.female
                     }}
                   </h2>
                   <span class="text-primary">Female</span>
@@ -70,25 +78,44 @@
         <div class="col-sm-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+              <div
+                class="card-header-title font-size-lg text-capitalize font-weight-normal"
+              >
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"></i>
                 Student Registration Manager
               </div>
-              <div class="btn-actions-pane-right text-capitalize actions-icon-btn px-3">
-                <button v-if="filters.class_school_id" @click="printReg"
-                  class="btn btn-success float-left px-5 mb-3 mt-2">
+              <div
+                class="btn-actions-pane-right text-capitalize actions-icon-btn px-3"
+              >
+                <button
+                  v-if="filters.class_school_id"
+                  @click="printReg"
+                  class="btn btn-success float-left px-5 mb-3 mt-2"
+                >
                   Print Class Register
                 </button>
-                <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right class="ml-2">
+                <b-dropdown
+                  toggle-class="btn-icon btn-icon-only"
+                  variant="link"
+                  right
+                  class="ml-2"
+                >
                   <span slot="button-content">
                     <font-awesome-icon icon="th" />
                   </span>
                   <div>
-                    <button v-if="(has_permission(
+                    <button
+                    v-if="(has_permission(
                       'core.structure.school.manage.add_student_to_class'
-                    )) || previousUser?.id == 'b6ba326a-06c6-406c-b309-1445823a4f49'" type="button" tabindex="0"
-                      class="dropdown-item" @click="$bvModal.show('add-to-class')">
-                      <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
+                    )) || previousUser?.id == 'b6ba326a-06c6-406c-b309-1445823a4f49'"
+                      type="button"
+                      tabindex="0"
+                      class="dropdown-item"
+                      @click="$bvModal.show('add-to-class')"
+                    >
+                      <i
+                        class="pe-7s-note icon-gradient bg-grow-early mr-2"
+                      ></i>
                       <span>Add Student to Class</span>
                     </button>
                   </div>
@@ -104,7 +131,8 @@
                 Register All Student to Current Term
               </button> -->
               <!-- -->
-              <a v-if="
+              <a
+                v-if="
                   (userHasPermission(
                     'core.structure.registration.admin.view_wassce_list'
                   ) &&
@@ -113,7 +141,10 @@
                   $page?.props?.auth?.school?.school_type_id == 5
                 "
                 :href="`/wassce-list/${$page?.props?.auth?.school?.state_lga_id}/${$page?.props?.auth?.school?.school_category}/${$page?.props?.auth?.school?.school_type_id}/${$page?.props?.auth?.school?.id}/${filters.session_term_id}`"
-                target="_blank" class="btn btn-primary" rel="noopener noreferrer">
+                target="_blank"
+                class="btn btn-primary"
+                rel="noopener noreferrer"
+              >
                 View WASSCE List
               </a>
             </div>
@@ -124,14 +155,22 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Session Term</span>
                     </div>
-                    <select class="form-control custom-select" v-model="filters.session_term_id" @change="
+                    <select
+                      class="form-control custom-select"
+                      v-model="filters.session_term_id"
+                      @change="
                         check();
                         getRegisteredStudents(filters);
                         getNonPaginatedRegisteredStudents(filters);
                         getAnalytics(filters);
-                      ">
+                      "
+                    >
                       <option value="">--select--</option>
-                      <option v-for="item in session_term" :key="item.id" :value="item.id">
+                      <option
+                        v-for="item in session_term"
+                        :key="item.id"
+                        :value="item.id"
+                      >
                         {{ item.session_name }} {{ item.term_name }}
                       </option>
                     </select>
@@ -142,14 +181,22 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Programme</span>
                     </div>
-                    <select class="form-control custom-select" v-model="filters.programme_id" @change="
+                    <select
+                      class="form-control custom-select"
+                      v-model="filters.programme_id"
+                      @change="
                         getClasses(filters.programme_id);
                         getNonPaginatedRegisteredStudents(filters);
                         getRegisteredStudents(filters);
                         getAnalytics(filters);
-                      ">
+                      "
+                    >
                       <option value="">--Select Programme--</option>
-                      <option v-for="program in school_programmes" :key="program.id" :value="program.id">
+                      <option
+                        v-for="program in school_programmes"
+                        :key="program.id"
+                        :value="program.id"
+                      >
                         {{ program.name }}
                       </option>
                     </select>
@@ -158,19 +205,30 @@
                 <div class="col-md-4 mb-2">
                   <div class="input-group">
                     <div class="input-group-prepend">
-                      <span class="input-group-text" v-if="getClassesLoading == true"><i
-                          class="fa fa-spinner fa-pulse fa-1x"></i></span>
+                      <span
+                        class="input-group-text"
+                        v-if="getClassesLoading == true"
+                        ><i class="fa fa-spinner fa-pulse fa-1x"></i
+                      ></span>
                       <span class="input-group-text" v-else>Class</span>
                     </div>
-                    <select class="form-control custom-select" v-model="filters.class_school_id" @change="
+                    <select
+                      class="form-control custom-select"
+                      v-model="filters.class_school_id"
+                      @change="
                         check();
                         getRegisteredStudents(filters);
                         getNonPaginatedRegisteredStudents(filters);
                         getClassId();
                         getAnalytics(filters);
-                      ">
+                      "
+                    >
                       <option value="">--Select Class--</option>
-                      <option v-for="cl_sch in class_school" :key="cl_sch.id" :value="cl_sch.id">
+                      <option
+                        v-for="cl_sch in class_school"
+                        :key="cl_sch.id"
+                        :value="cl_sch.id"
+                      >
                         {{ cl_sch.name }}{{ cl_sch.armname }}
                       </option>
                     </select>
@@ -181,25 +239,34 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Search</span>
                     </div>
-                    <input type="text" v-model="filters.search" @input="
+                    <input
+                      type="text"
+                      v-model="filters.search"
+                      @input="
                         getRegisteredStudents(filters);
                         getNonPaginatedRegisteredStudents(filters);
                         getAnalytics(filters);
-                      " id="" class="form-control" />
+                      "
+                      id=""
+                      class="form-control"
+                    />
                   </div>
                 </div>
               </div>
               <div class="">
                 <div class="row">
                   <div class="col-md-6">
-                    <div class="alert alert-info float-left p-4" v-if="
+                    <div
+                      class="alert alert-info float-left p-4"
+                      v-if="
                         check_term[0].term.id == 3 &&
                         ($page.props.auth.school.school_category ==
                           'aprivate' ||
                           $page.props.auth.school.school_category ==
                             'uprivate') &&
                         filters.class_school_id
-                      ">
+                      "
+                    >
                       <div>
                         <span>
                           <i class="fa fa-info-circle mr-2"></i>
@@ -216,66 +283,94 @@
                           </strong>
                         </span>
                       </div>
-                      <span style="
+                      <span
+                        style="
                           font-size: 14px;
                           color: #343a40 !important;
                           font-weight: 700;
-                        ">
+                        "
+                      >
                         <i class="fa fa-info-circle mr-2"></i>
                         You have Selected
-                        <span class="font-weight-bold" style="
+                        <span
+                          class="font-weight-bold"
+                          style="
                             font-size: 14px !important;
                             font-weight: 700;
                             color: #343a40 !important;
-                          ">{{ calculateSelected.length }}</span>
+                          "
+                          >{{ calculateSelected.length }}</span
+                        >
                         Student out of
-                        <span class="font-weight-bold" style="
+                        <span
+                          class="font-weight-bold"
+                          style="
                             font-size: 14px !important;
                             font-weight: 700;
                             color: #343a40 !important;
-                          ">{{ students.data.length }}</span>
-                        to be promoted</span>
+                          "
+                          >{{ students.data.length }}</span
+                        >
+                        to be promoted</span
+                      >
                     </div>
                   </div>
                   <div class="col-md-6">
-                    <div class="alert alert-secondary float-left" v-if="
+                    <div
+                      class="alert alert-secondary float-left"
+                      v-if="
                         check_term[0].term.id == 3 &&
                         ($page.props.auth.school.school_category ==
                           'aprivate' ||
                           $page.props.auth.school.school_category ==
                             'uprivate') &&
                         filters.class_school_id
-                      ">
-                      <div v-if="
+                      "
+                    >
+                      <div
+                        v-if="
                           students.data.filter(
                             (item) => item.promotion_recommendation === null
                           ).length > 0
-                        ">
+                        "
+                      >
                         <div class="row">
                           <div class="col-md-6 border-right mb-3 text-center">
                             <div>
                               <strong>Total Promote</strong>
-                              <span class="badge bg-alternate text-white font-weight-bold"
-                                style="font-size: 14px !important">{{ calculateSelected.length }}</span>
+                              <span
+                                class="badge bg-alternate text-white font-weight-bold"
+                                style="font-size: 14px !important"
+                                >{{ calculateSelected.length }}</span
+                              >
                             </div>
                           </div>
                           <div class="col-md-6 text-center">
                             <div>
                               <strong>Total Repeat</strong>
-                              <span class="badge bg-alternate text-white font-weight-bold"
-                                style="font-size: 14px !important">{{ uncheckedStudents.length }}</span>
+                              <span
+                                class="badge bg-alternate text-white font-weight-bold"
+                                style="font-size: 14px !important"
+                                >{{ uncheckedStudents.length }}</span
+                              >
                             </div>
                           </div>
                           <div class="col-md-2"></div>
-                          <div class="col-md-8 mt-1 mb-2 d-flex justify-content-center">
-                            <button class="btn btn-success btn-sm w-75" @click="promote()" v-if="
+                          <div
+                            class="col-md-8 mt-1 mb-2 d-flex justify-content-center"
+                          >
+                            <button
+                              class="btn btn-success btn-sm w-75"
+                              @click="promote()"
+                              v-if="
                                 check_term[0].term.id == 3 &&
                                 ($page.props.auth.school.school_category ==
                                   'aprivate' ||
                                   $page.props.auth.school.school_category ==
                                     'uprivate') &&
                                 filters.class_school_id
-                              ">
+                              "
+                            >
                               Process Promotion
                               <!-- <span
                                 class="badge bg-alternate font-weight-bold"
@@ -293,44 +388,57 @@
                             <div>
                               <strong>Total Promoted</strong>
 
-                              <span class="badge bg-alternate text-white font-weight-bold"
-                                style="font-size: 14px !important">{{
-                                students.data.filter(
-                                (item) =>
-                                item.promotion_recommendation ==
-                                "promoted"
-                                ).length
-                                }}</span>
+                              <span
+                                class="badge bg-alternate text-white font-weight-bold"
+                                style="font-size: 14px !important"
+                                >{{
+                                  students.data.filter(
+                                    (item) =>
+                                      item.promotion_recommendation ==
+                                      "promoted"
+                                  ).length
+                                }}</span
+                              >
                             </div>
                           </div>
                           <div class="col-md-6 text-center">
                             <div>
                               <strong>Total Repeated</strong>
-                              <span class="badge bg-alternate text-white font-weight-bold"
-                                style="font-size: 14px !important">{{
-                                students.data.filter(
-                                (item) =>
-                                item.promotion_recommendation ==
-                                "not promoted"
-                                ).length
-                                }}</span>
+                              <span
+                                class="badge bg-alternate text-white font-weight-bold"
+                                style="font-size: 14px !important"
+                                >{{
+                                  students.data.filter(
+                                    (item) =>
+                                      item.promotion_recommendation ==
+                                      "not promoted"
+                                  ).length
+                                }}</span
+                              >
                             </div>
                           </div>
                           <div class="col-md-2"></div>
-                          <div class="col-md-8 mt-1 mb-2 d-flex justify-content-center">
-                            <button class="btn btn-success btn-sm w-75" @click="promote()" v-if="
+                          <div
+                            class="col-md-8 mt-1 mb-2 d-flex justify-content-center"
+                          >
+                            <button
+                              class="btn btn-success btn-sm w-75"
+                              @click="promote()"
+                              v-if="
                                 check_term[0].term.id == 3 &&
                                 ($page.props.auth.school.school_category ==
                                   'aprivate' ||
                                   $page.props.auth.school.school_category ==
                                     'uprivate') &&
                                 filters.class_school_id
-                              " :disabled="
+                              "
+                              :disabled="
                                 students.data.filter(
                                   (item) =>
                                     item.promotion_recommendation == null
                                 ).length
-                              ">
+                              "
+                            >
                               Process List
                               <!-- <span
                                 class="badge bg-alternate font-weight-bold"
@@ -346,30 +454,50 @@
                   </div>
                 </div>
 
-                <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-                <div class="table-responsive mt-4 mb-2" v-if="students.data.length">
-                  <table class="table table-sm table-striped table-bordered table-hover">
+                <VueElementLoading
+                  :active="loading"
+                  spinner="line-scale"
+                  color="var(--primary)"
+                />
+                <div
+                  class="table-responsive mt-4 mb-2"
+                  v-if="students.data.length"
+                >
+                  <table
+                    class="table table-sm table-striped table-bordered table-hover"
+                  >
                     <thead>
                       <tr>
                         <th width="3%">#</th>
 
                         <th width="40%">Basic Info</th>
                         <th width="40%">School</th>
-                        <th width="10%" v-if="
+                        <th
+                          width="10%"
+                          v-if="
                             check_term[0].term.id == 3 &&
                             ($page.props.auth.school.school_category ==
                               'aprivate' ||
                               $page.props.auth.school.school_category ==
                                 'uprivate') &&
                             filters.class_school_id
-                          ">
-                          <label for="setting" v-if="
+                          "
+                        >
+                          <label
+                            for="setting"
+                            v-if="
                               students.data.filter(
                                 (item) => item.promotion_recommendation === null
                               ).length > 0
-                            ">
-                            <input type="checkbox" v-model="selectAll" ref="rolesSelected" @change="calcSelected"
-                              id="setting" />
+                            "
+                          >
+                            <input
+                              type="checkbox"
+                              v-model="selectAll"
+                              ref="rolesSelected"
+                              @change="calcSelected"
+                              id="setting"
+                            />
                             Promotion List
                           </label>
                           <label v-else> Processed Status </label>
@@ -385,16 +513,22 @@
                           <div class="widget-content p-0">
                             <div class="widget-content-wrapper">
                               <div class="widget-content-left mr-3">
-                                <img width="42" height="50" :src="stu.image" alt="" class="rounded" />
+                                <img
+                                  width="42"
+                                  height="50"
+                                  :src="stu.image"
+                                  alt=""
+                                  class="rounded"
+                                />
                               </div>
                               <div class="widget-content-left">
                                 <div class="widget-heading">
                                   {{
-                                  stu.lname +
-                                  " " +
-                                  stu.fname +
-                                  " " +
-                                  stu.mname
+                                    stu.lname +
+                                    " " +
+                                    stu.fname +
+                                    " " +
+                                    stu.mname
                                   }}
                                 </div>
                                 <div class="widget-subheading">
@@ -402,7 +536,7 @@
                                 </div>
                                 <div class="widget-subheading">
                                   {{ stu.class_name }}-{{
-                                  stu.class_desc_name
+                                    stu.class_desc_name
                                   }}
                                   ({{ stu.progname }})
                                 </div>
@@ -419,7 +553,13 @@
                           <div class="widget-content p-0">
                             <div class="widget-content-wrapper">
                               <div class="widget-content-left mr-3">
-                                <img width="42" height="50" :src="stu.school_logo" alt="" class="rounded" />
+                                <img
+                                  width="42"
+                                  height="50"
+                                  :src="stu.school_logo"
+                                  alt=""
+                                  class="rounded"
+                                />
                               </div>
                               <div class="widget-content-left">
                                 <div class="widget-heading">
@@ -437,58 +577,89 @@
                             </div>
                           </div>
                         </td>
-                        <td v-if="
+                        <td
+                          v-if="
                             check_term[0].term.id == 3 &&
                             ($page.props.auth.school.school_category ==
                               'aprivate' ||
                               $page.props.auth.school.school_category ==
                                 'uprivate') &&
                             filters.class_school_id
-                          ">
+                          "
+                        >
                           <div v-if="stu.promotion_recommendation == null">
-                            <div v-if="
+                            <div
+                              v-if="
                                 check_term[0].term.id == 3 &&
                                 ($page.props.auth.school.school_category ==
                                   'aprivate' ||
                                   $page.props.auth.school.school_category ==
                                     'uprivate') &&
                                 filters.class_school_id
-                              ">
+                              "
+                            >
                               <label :for="'check' + index">
-                                <input type="checkbox" v-model="filters.promote_setting" :name="'check' + index"
-                                  :value="stu.user_id" @change="calcSelected" />
+                                <input
+                                  type="checkbox"
+                                  v-model="filters.promote_setting"
+                                  :name="'check' + index"
+                                  :value="stu.user_id"
+                                  @change="calcSelected"
+                                />
 
-                                <span v-if="
+                                <span
+                                  v-if="
                                     filters.promote_setting.includes(
                                       stu.user_id
                                     )
-                                  " class="badge badge-success ml-2 font-weight-bold">promote</span>
-                                <span v-else class="badge badge-danger ml-2 font-weight-bold">repeat</span>
+                                  "
+                                  class="badge badge-success ml-2 font-weight-bold"
+                                  >promote</span
+                                >
+                                <span
+                                  v-else
+                                  class="badge badge-danger ml-2 font-weight-bold"
+                                  >repeat</span
+                                >
                               </label>
                             </div>
                           </div>
 
                           <div v-else>
-                            <div v-if="
+                            <div
+                              v-if="
                                 check_term[0].term.id == 3 &&
                                 ($page.props.auth.school.school_category ==
                                   'aprivate' ||
                                   $page.props.auth.school.school_category ==
                                     'uprivate') &&
                                 filters.class_school_id
-                              ">
-                              <span v-if="
+                              "
+                            >
+                              <span
+                                v-if="
                                   stu.promotion_recommendation == 'promoted'
-                                " class="badge badge-success ml-2 font-weight-bold">promoted</span>
-                              <span v-if="
+                                "
+                                class="badge badge-success ml-2 font-weight-bold"
+                                >promoted</span
+                              >
+                              <span
+                                v-if="
                                   stu.promotion_recommendation == 'not promoted'
-                                " class="badge badge-danger ml-2 font-weight-bold">repeated</span>
+                                "
+                                class="badge badge-danger ml-2 font-weight-bold"
+                                >repeated</span
+                              >
                             </div>
                           </div>
                         </td>
                         <td>
                           <div class="btn-actions-pane-right actions-icon-btn">
-                            <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
+                            <b-dropdown
+                              toggle-class="btn-icon btn-icon-only"
+                              variant="link"
+                              right
+                            >
                               <span slot="button-content">
                                 <font-awesome-icon icon="th" />
                               </span>
@@ -504,50 +675,78 @@
                                 </button>
                               </div> -->
                               <div>
-                                <a type="button" tabindex="0" class="dropdown-item" :href="
+                                <a
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  :href="
                                     '/result/client/dossier/' + stu.user_id
-                                  " target="_blank">
+                                  "
+                                  target="_blank"
+                                >
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>View Result</span>
                                 </a>
                               </div>
                               <div>
-                                <button type="button" tabindex="0" class="dropdown-item"
-                                  @click="registerSubject(stu.reg_id, filters)">
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="registerSubject(stu.reg_id, filters)"
+                                >
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Register Subject</span>
                                 </button>
                               </div>
-                              <div v-if="
+                              <div
+                                v-if="
                                   userHasPermission(
                                     'core.structure.registration.change_class'
                                   )
-                                ">
-                                <button type="button" tabindex="0" class="dropdown-item" @click="
+                                "
+                              >
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="
                                     $bvModal.show('change-class');
                                     getCurrent(stu.user_id);
-                                  ">
+                                  "
+                                >
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Change Class</span>
                                 </button>
                               </div>
 
-                              <div v-if="
+                              <div
+                                v-if="
                                   userHasPermission(
                                     'core.structure.registration.remove_from_class'
                                   )
-                                ">
-                                <button type="button" tabindex="0" class="dropdown-item"
-                                  @click="removeFromClass(stu.user_id)">
+                                "
+                              >
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="removeFromClass(stu.user_id)"
+                                >
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Remove From Class</span>
                                 </button>
                               </div>
                               <div>
-                                <button type="button" tabindex="0" class="dropdown-item" @click="
+                                <button
+                                  type="button"
+                                  tabindex="0"
+                                  class="dropdown-item"
+                                  @click="
                                     $bvModal.show('change-class-arm');
                                     curr = stu;
-                                  ">
+                                  "
+                                >
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Change Class Arm</span>
                                 </button>
@@ -567,7 +766,10 @@
               </div>
             </div>
             <div class="card-footer">
-              <pagination :links="students.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
+              <pagination
+                :links="students.links"
+                v-on:fetchDataFrom="getNextPage($event)"
+              ></pagination>
             </div>
           </div>
         </div>
@@ -579,7 +781,12 @@
       <div class="reg-table" style="display: none">
         <div class="col-12">
           <div class="text-center mb-4">
-            <img :src="$page.props.auth.school.school_logo" width="100" height="100" alt="" />
+            <img
+              :src="$page.props.auth.school.school_logo"
+              width="100"
+              height="100"
+              alt=""
+            />
             <h4>{{ $page.props.auth.school.school_name }}</h4>
             <h5 class="'mt-5">
               School Class Register for {{ all_students[0].progname }} -
@@ -588,7 +795,9 @@
             </h5>
           </div>
           <div class="table-responsive">
-            <table class="table table-sm table-striped table-bordered table-hover">
+            <table
+              class="table table-sm table-striped table-bordered table-hover"
+            >
               <thead>
                 <tr>
                   <th width="5%">#</th>
@@ -606,7 +815,13 @@
                     <div class="widget-content p-0">
                       <div class="widget-content-wrapper">
                         <div class="widget-content-left mr-3">
-                          <img width="42" height="50" :src="stu.image" alt="" class="rounded" />
+                          <img
+                            width="42"
+                            height="50"
+                            :src="stu.image"
+                            alt=""
+                            class="rounded"
+                          />
                         </div>
                       </div>
                     </div>
@@ -622,7 +837,7 @@
                   </td>
                   <td>
                     {{ stu.class_name }}-{{ stu.class_desc_name }} ({{
-                    stu.progname
+                      stu.progname
                     }})
                   </td>
                 </tr>
@@ -634,28 +849,57 @@
     </vue-easy-print>
 
     <!-- Add student to  class -->
-    <b-modal id="add-to-class" size="lg" hide-footer title="Add Student to Class">
-      <!-- v-if="previousUser?.id == 'b6ba326a-06c6-406c-b309-1445823a4f49'" -->
-      <AddToClass :my_modal="this.$bvModal" :school_id="school_id" :programmes="school_programmes"
-        @students-added="getRegisteredStudents(filters)" />
-      <!-- <div class="alert alert-warning text-center" v-else>
+    <b-modal
+      id="add-to-class"
+      size="lg"
+      hide-footer
+      title="Add Student to Class"
+    >
+    <!-- v-if="previousUser?.id == 'b6ba326a-06c6-406c-b309-1445823a4f49'" -->
+      <AddToClass
+        v-if="previousUser?.id == 'b6ba326a-06c6-406c-b309-1445823a4f49' || previousUser?.id == 'a69cbebb-2ee0-410a-ba6f-12407bf3b684'"
+        :my_modal="this.$bvModal"
+        :school_id="school_id"
+        :programmes="school_programmes"
+        @students-added="getRegisteredStudents(filters)"
+      />
+      <div class="alert alert-warning text-center" v-else>
         <h4>Service currently unavailable</h4>
-      </div> -->
+      </div>
 
     </b-modal>
     <!-- END Add student to  class -->
     <!-- Add student to  class -->
-    <b-modal id="change-class" size="md" hide-footer title="Change Students Class">
-      <!-- v-if="1 == 0" -->
-      <ChangeClass :my_modal="this.$bvModal" :school_id="school_id" :programmes="school_programmes" :user="edit_student"
-        :sessTerm="filters.session_term_id" @students-class-changed="getRegisteredStudents(filters)" />
-      <!-- <div class="alert alert-warning text-center" v-else>
+    <b-modal
+      id="change-class"
+      size="md"
+      hide-footer
+      title="Change Students Class"
+    >
+      <ChangeClass
+        v-if="1 == 0"
+        :my_modal="this.$bvModal"
+        :school_id="school_id"
+        :programmes="school_programmes"
+        :user="edit_student"
+        :sessTerm="filters.session_term_id"
+        @students-class-changed="getRegisteredStudents(filters)"
+      />
+      <div class="alert alert-warning text-center" v-else>
         <h4>Service currently unavailable</h4>
-      </div> -->
+      </div>
     </b-modal>
-    <b-modal id="change-class-arm" size="md" hide-footer title="Change Class Arm">
-      <ChangeClassArm :my_modal="this.$bvModal" :current="curr"
-        @students-class-arm-changed="getRegisteredStudents(filters)" />
+    <b-modal
+      id="change-class-arm"
+      size="md"
+      hide-footer
+      title="Change Class Arm"
+    >
+      <ChangeClassArm
+        :my_modal="this.$bvModal"
+        :current="curr"
+        @students-class-arm-changed="getRegisteredStudents(filters)"
+      />
     </b-modal>
     <!-- END Add student to  class -->
   </div>
@@ -970,10 +1214,10 @@ export default {
       });
     },
     removeFromClass(user_id) {
-    if(1 == 1) {
-      alert("Service currently unavailable")
-      return
-    }
+    // if(1 == 1) {
+    //   alert("Service currently unavailable")
+    //   return
+    // }
       this.$swal({
         icon: "warning",
         title: "Remove Student From Class",
