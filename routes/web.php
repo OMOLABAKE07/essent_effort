@@ -944,6 +944,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::get('/', [SchemeOfWorkController::class, 'index'])->name('index'); //->middleware('ensure_user_has_permission:digital_class.scheme_of_work.index');
 			Route::get('/get_weeks', [SchemeOfWorkController::class, 'get_weeks'])->name('get_weeks');
 			Route::match(['get', 'post'], '/get_scheme_of_work', [SchemeOfWorkController::class, 'getSchemeOfWork'])->name('get_scheme_of_work');
+			Route::match(['get', 'post'], '/download_csv', [SchemeOfWorkController::class, 'downloadSchemeOfWorkCsv'])->name('download_csv');
+			
 			Route::post('/add_scheme', [SchemeOfWorkController::class, 'add_scheme'])->name('add_scheme');
 			Route::post('/add_more_subtopic', [SchemeOfWorkController::class, 'add_more_subtopic'])->name('add_more_subtopic');
 			Route::post('/update_scheme', [SchemeOfWorkController::class, 'updateSchemeofWork'])->name('update_scheme');
