@@ -56,7 +56,7 @@ class ScriptController extends Controller
             LEFT JOIN school_owners AS sch_owner ON sch.id = sch_owner.school_id
             LEFT JOIN users AS u ON u.id = sch_owner.user_id
             LEFT JOIN flagship_schools AS fs ON fs.school_id = sch.id
-            WHERE is_migrated = 'no'
+            WHERE sch.is_migrated = 'no'
             AND sch.status = 'active'
             LIMIT $limit
         ");
