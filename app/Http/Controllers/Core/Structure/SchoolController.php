@@ -1130,6 +1130,8 @@ class SchoolController extends Controller
      */
     public function create_school(Request $request)
     {
+
+
         try {
             return DB::transaction(function () use ($request) {
                 $rules = [
@@ -1175,6 +1177,10 @@ class SchoolController extends Controller
 
                 $school = School::create($schoolData);
 
+                // if ($school->status == 'active') {
+
+                // }
+
                 if ($request->school_category == 'aprivate' || $request->school_category == 'uprivate') {
                     $school_owner = User::create([
                         'image' => $this->uploadAvatar($request->school_owner_image, 'avatars/school_owners/'),
@@ -1217,6 +1223,10 @@ class SchoolController extends Controller
                     $roles = Role::where('name', 'principal')->first();
                     $school_head->roles()->attach($roles);
                 }
+                $url = env('V2_BASE_URL') . 'ogsera/migrate-school';
+                Http::withHeaders([
+                    'Accept' => 'application/json',
+                ])->get($url);
 
                 return response()->json(['status' => true, 'data' => $school]);
             });
