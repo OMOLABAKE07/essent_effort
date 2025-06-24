@@ -2706,7 +2706,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 				Route::prefix('process')->name('process.')->group(function () {
 
-					Route::get('/', [TechnicalScreeningTestController::class, 'processApplication'])->name('index'); //->middleware('permission:learners_enrollment.technical_screening_test.admin.process.index');
+					Route::get('/', [TechnicalScreeningTestController::class, 'processApplication'])->name('index')->middleware('permission:learners_enrollment.technical_screening_test.admin.process.index');
 					Route::get('/applicable_schools/{admission_id}', [TechnicalScreeningTestController::class, 'applicableSchools'])->name('applicable_schools');
 					Route::post('/get_student', [TechnicalScreeningTestController::class, 'getStudent'])->name('get_student');
 					Route::post('/get_student_by_change', [TechnicalScreeningTestController::class, 'getStudentByChange'])->name('get_student_by_change');
