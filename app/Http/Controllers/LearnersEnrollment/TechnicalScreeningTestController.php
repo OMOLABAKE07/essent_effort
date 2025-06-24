@@ -1167,9 +1167,9 @@ class TechnicalScreeningTestController extends Controller
                 }
             }
 
-            if (count($pending_payables) > 0) {
-                return response()->json(['status' => false, 'message' => "Request Require payment. please complete the schedule payment"], 403);
-            }
+            // if (count($pending_payables) > 0) {
+            //     return response()->json(['status' => false, 'message' => "Request Require payment. please complete the schedule payment"], 403);
+            // }
 
 
             if (!empty($request->user['image'])) {
