@@ -832,18 +832,18 @@ class ReportSheetController extends Controller
             ->where([
                 'paid_for' => $user_id,
                 'rp.session_term_id' =>  $session_term_id,
-                'pn.code' => 'res_pay_fee_student'
-
-			]);
+			])
+            ->whereIn('pn.code', ['res_pay_fee_student', 'res_pay_fee_spa'])
+            ;
 			// Filter by status
 			if ($request->has('filters') && isset($request->filters['status'])) {
-				$history->where('new_transactions.status', $request->filters['status']);
+            $my_transaction_count->where('new_transactions.status', $request->filters['status']);
 			}
 
 			// Filter by search
 			if ($request->has('filters') && isset($request->filters['search'])) {
 				$searchData = $request->filters['search'];
-				$history->where(function ($query) use ($searchData) {
+            $my_transaction_count->where(function ($query) use ($searchData) {
 					$query->where('pn.name', 'LIKE', "%$searchData%")
 						->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
 				});
@@ -854,7 +854,7 @@ class ReportSheetController extends Controller
 				$to = $request->filters['to'] ?? null;
 				$from = $request->filters['from'] ?? null;
 
-				$history->where(function ($query) use ($to, $from) {
+            $my_transaction_count->where(function ($query) use ($to, $from) {
 					if ($from) {
 						$query->where('new_transactions.transaction_date', '>=', $from);
 					}

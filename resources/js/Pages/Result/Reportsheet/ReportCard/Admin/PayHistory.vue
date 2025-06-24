@@ -379,10 +379,13 @@ export default {
 			this.loading = true;
 			axios
 				.post(
-					route("result.client.dossier.student_list_paidfor", {
-						school_id: this.$page?.props?.auth?.school?.id,
-						batch_id: data,
-					})
+					route(
+						"learners_enrollment.bece.client.fetch_bece_school_payment_history_students",
+						{
+							school_id: this.$page.props.auth.school.id,
+							batch_id: data,
+						}
+					)
 				)
 				.then((res) => {
 					this.students_history = res.data;
