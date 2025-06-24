@@ -1237,7 +1237,7 @@ class TechnicalScreeningTestController extends Controller
                 // }
 
                 if (!empty($request->prev_sch['image'] != "")) {
-                    $screening_applicant->prev_sch_report_card->delete();
+                    // $screening_applicant->prev_sch_report_card->delete();
                     $url = $request->prev_sch['image'] != "";
                     $path = parse_url($url, PHP_URL_PATH);
                     $relativePath = str_replace('/storage/', '', $path);
