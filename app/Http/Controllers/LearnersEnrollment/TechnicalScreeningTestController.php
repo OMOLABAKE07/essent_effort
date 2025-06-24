@@ -1236,8 +1236,7 @@ class TechnicalScreeningTestController extends Controller
                 //     $screening_applicant->prev_sch_report_card = uploadAvater($request->prev_sch['image'], $s_t_path, $screening_applicant->form_number .  uniqid());
                 // }
 
-                if (!empty($request->prev_sch['image'] != "")) {
-                    // $screening_applicant->prev_sch_report_card->delete();
+                if (!empty($request->prev_sch['image']) && !Str::contains($request->prev_sch['image'], 'http')) {
                     $url = $request->prev_sch['image'] != "";
                     $path = parse_url($url, PHP_URL_PATH);
                     $relativePath = str_replace('/storage/', '', $path);
@@ -1388,11 +1387,9 @@ class TechnicalScreeningTestController extends Controller
                 }
 
                 if (!empty($data['tvet']['signature']) && !Str::contains($data['tvet']['signature'], 'http')) {
-                    $url = $data['signature'];
+                    $url = $data['tvet']['signature'];
                     $path = parse_url($url, PHP_URL_PATH);
                     $relativePath = str_replace('/storage/', '', $path);
-
-
 
                     if (Storage::exists('public/' . $relativePath)) {
                         Storage::delete('public/' . $relativePath);
