@@ -3486,26 +3486,26 @@ export default {
         showLoaderOnConfirm: true,
       }).then((result) => {
         if (result.value) {
-          // if (
-          //   !this.form.user.image ||
-          //   this.form.user.image ==
-          //   "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
-          // ) {
-          //   return this.$swal(
-          //     "Cancelled",
-          //     "Please Upload Student Photo",
-          //     "info"
-          //   );
-          // }
-          // if (this.form.user.learner_id == null) {
-          //   if (!this.form.prev_sch.image) {
-          //     return this.$swal(
-          //       "Cancelled for Prev School",
-          //       "Please Upload Previous School Result",
-          //       "info"
-          //     );
-          //   }
-          // }
+          if (
+            !this.form.user.image ||
+            this.form.user.image ==
+            "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848"
+          ) {
+            return this.$swal(
+              "Cancelled",
+              "Please Upload Student Photo",
+              "info"
+            );
+          }
+          if (this.form.user.learner_id == null) {
+            if (!this.form.prev_sch.image) {
+              return this.$swal(
+                "Cancelled",
+                "Please Upload Previous School Result",
+                "info"
+              );
+            }
+          }
 
           this.loading = true;
           this.loading_text = "Submitting application form. Please wait...";
