@@ -1039,35 +1039,35 @@ class TechnicalScreeningTestController extends Controller
             ->join('admissions', 'admissions.session_id', 'payment_schedules.session_id')
             ->where(['paid_for' => $applicant->user->id, 'admissions.apptype_id' => 1, 'payment_schedules.session_id' =>  $session_id]);
 
-			// Filter by status
-				if ($request->has('filters') && isset($request->filters['status'])) {
-					$my_transaction_count->where('new_transactions.status', $request->filters['status']);
-				}
+        // Filter by status
+        if ($request->has('filters') && isset($request->filters['status'])) {
+            $my_transaction_count->where('new_transactions.status', $request->filters['status']);
+        }
 
-				// Filter by search
-				if ($request->has('filters') && isset($request->filters['search'])) {
-					$searchData = $request->filters['search'];
-					$my_transaction_count->where(function ($query) use ($searchData) {
-						$query->where('new_transactions.transaction_description', 'LIKE', "%$searchData%")
-							->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
-					});
-				}
+        // Filter by search
+        if ($request->has('filters') && isset($request->filters['search'])) {
+            $searchData = $request->filters['search'];
+            $my_transaction_count->where(function ($query) use ($searchData) {
+                $query->where('new_transactions.transaction_description', 'LIKE', "%$searchData%")
+                    ->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
+            });
+        }
 
-				// Filter by date range
-				if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
-					$to = $request->filters['to'] ?? null;
-					$from = $request->filters['from'] ?? null;
+        // Filter by date range
+        if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
+            $to = $request->filters['to'] ?? null;
+            $from = $request->filters['from'] ?? null;
 
-					$my_transaction_count->where(function ($query) use ($to, $from) {
-						if ($from) {
-							$query->where('new_transactions.transaction_date', '>=', $from);
-						}
-						if ($to) {
-							$query->where('new_transactions.transaction_date', '<=', $to);
-						}
-					});
-				}
-            $my_transaction_count =$my_transaction_count->select('new_transactions.*')
+            $my_transaction_count->where(function ($query) use ($to, $from) {
+                if ($from) {
+                    $query->where('new_transactions.transaction_date', '>=', $from);
+                }
+                if ($to) {
+                    $query->where('new_transactions.transaction_date', '<=', $to);
+                }
+            });
+        }
+        $my_transaction_count = $my_transaction_count->select('new_transactions.*')
             ->get();
 
         return response()->json(['status' => true, 'data' => $my_transaction_count]);
@@ -1197,7 +1197,7 @@ class TechnicalScreeningTestController extends Controller
                     }
                     $user->image = uploadAvater($request->user['image'], 'avatars/students/', $user->id . uniqid());
                 }
-                $user->profile_completed = 'yes';
+                // $user->profile_completed = 'yes';
                 $user->save();
             }
 
