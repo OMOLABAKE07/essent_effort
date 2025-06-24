@@ -1197,7 +1197,7 @@ class TechnicalScreeningTestController extends Controller
                     }
                     $user->image = uploadAvater($request->user['image'], 'avatars/students/', $user->id . uniqid());
                 }
-                // $user->profile_completed = 'yes';
+                $user->profile_completed = 'yes';
                 $user->save();
             }
 
@@ -1232,8 +1232,21 @@ class TechnicalScreeningTestController extends Controller
 
 
                 $s_t_path = "screening_test/prev_scool_results/";
-                if ($request->prev_sch['image'] != "") {
-                    $screening_applicant->prev_sch_report_card = uploadAvater($request->prev_sch['image'], $s_t_path, $screening_applicant->form_number);
+                // if ($request->prev_sch['image'] != "") {
+                //     $screening_applicant->prev_sch_report_card = uploadAvater($request->prev_sch['image'], $s_t_path, $screening_applicant->form_number .  uniqid());
+                // }
+
+                if (!empty($request->prev_sch['image'] != "")) {
+                    $screening_applicant->prev_sch_report_card->delete();
+                    $url = $request->prev_sch['image'] != "";
+                    $path = parse_url($url, PHP_URL_PATH);
+                    $relativePath = str_replace('/storage/', '', $path);
+
+                    if (Storage::exists('public/' . $relativePath)) {
+                        Storage::delete('public/' . $relativePath);
+                    }
+                    $screening_applicant->prev_sch_report_card = uploadAvater($request->prev_sch['image'], $s_t_path, $screening_applicant->form_number .  uniqid());
+                    $screening_applicant->save();
                 }
             }
 
