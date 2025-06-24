@@ -1374,7 +1374,8 @@ class TechnicalScreeningTestController extends Controller
                 // Handle file uploads for guardian_signature and signature
                 $path = 'tvet/signature/';
 
-                if (!empty($data['tvet']['guardian_signature'])) {
+
+                if (!empty($data['tvet']['guardian_signature']) && !Str::contains($data['tvet']['guardian_signature'], 'http')) {
                     $url = $data['tvet']['guardian_signature'];
                     $path = parse_url($url, PHP_URL_PATH);
                     $relativePath = str_replace('/storage/', '', $path);
@@ -1386,7 +1387,7 @@ class TechnicalScreeningTestController extends Controller
                     $tvet_scholarship->save();
                 }
 
-                if (!empty($data['tvet']['signature'])) {
+                if (!empty($data['tvet']['signature']) && !Str::contains($data['tvet']['signature'], 'http')) {
                     $url = $data['signature'];
                     $path = parse_url($url, PHP_URL_PATH);
                     $relativePath = str_replace('/storage/', '', $path);
