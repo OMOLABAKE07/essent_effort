@@ -97,7 +97,7 @@
                                 <b>Form No</b>: {{$applicant->form_number}}<br />
                                 <b>Test Score</b>: {{$applicant->ce_score}} <br />
                                 <b>College Choice</b>: {{$applicant->admitted_school->school_name}} ({{$applicant->admitted_school->school_code}})<br />
-                                <b>Trade</b>: {{$applicant->trade->subject->subject_name}}<br />
+                                <b>Trade</b>: {{$applicant->subject1->subject_name}}<br />
                             </p>
                         </td>
                         <td width="20%">
