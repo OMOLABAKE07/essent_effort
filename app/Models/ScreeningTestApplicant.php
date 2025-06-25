@@ -24,7 +24,7 @@ class ScreeningTestApplicant extends Model
     {
         return $this->belongsTo(Admission::class);
     }
-    public function subject1(): HasOne
+    public function subject(): HasOne
     {
         return $this->hasOne(Subject::class, 'id', 'subject_id1');
     }
