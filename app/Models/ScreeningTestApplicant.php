@@ -190,7 +190,7 @@ class ScreeningTestApplicant extends Model
 
         $generateFormNumber = function ($applicant) {
             if (!empty($applicant->form_number)) {
-                return; // Skip if form_number is already set
+                return; 
             }
 
             DB::transaction(function () use ($applicant) {
@@ -220,20 +220,20 @@ class ScreeningTestApplicant extends Model
 
                         // Assign form number and save
                         $applicant->form_number = $formNumber;
-                        $applicant->saveQuietly(); // Use saveQuietly to avoid triggering additional events
+                        $applicant->saveQuietly(); 
 
                         // Update the admission counter
                         $admission->app_counter = $appCount;
                         $admission->save();
 
-                        return; // Success, exit the loop
+                        return; 
                     } catch (QueryException $e) {
                         // Check if the error is due to a duplicate form_number
                         if ($e->getCode() == 23000 && strpos($e->getMessage(), 'form_number')) {
                             $retryCount++;
-                            continue; // Retry with a new app_counter value
+                            continue; 
                         }
-                        throw $e; // Rethrow other errors
+                        throw $e; 
                     }
                 }
 
