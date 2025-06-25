@@ -1479,7 +1479,7 @@ class TechnicalScreeningTestController extends Controller
     public function printAdmissionLetter(Request $request, $applicant_id)
     {
 
-        $applicant = ScreeningTestApplicant::with(['user', 'school_choice_one', 'school_choice_two', 'school_choice_three', 'admitted_school', 'prev_school', 'admission', 'prev_school_lga', 'trade','subject1'])
+        $applicant = ScreeningTestApplicant::with(['user', 'school_choice_one', 'school_choice_two', 'school_choice_three', 'admitted_school', 'prev_school', 'admission', 'prev_school_lga', 'trade','subject'])
             ->where('id', $applicant_id)->firstOrFail();
         //if Authenticated user is a student ensure that the application belong to the user
         // if ($request->user()->user_type_id == 4 && $applicant->user_id != $request->user()->id) {
