@@ -1899,7 +1899,7 @@ class TechnicalScreeningTestController extends Controller
 
         $uniqueApplicants = ScreeningTestApplicant::select('id', 'form_number')
             ->whereIn('form_number', $subQuery)
-            ->where('admission_id', 27)
+            ->where('admission_id', 31)
             ->groupBy('form_number')
             ->get();
 
@@ -1907,7 +1907,7 @@ class TechnicalScreeningTestController extends Controller
         DB::beginTransaction();
         try {
             foreach ($uniqueApplicants as $value) {
-                $adm = Admission::where('id', 27)->first();
+                $adm = Admission::where('id', 31)->first();
                 $app_num = $adm->app_counter + 1;
                 $newApplicantNumber = 'ST_' . explode('/', $adm->session->session_name)[1] . '_' . $adm->id . '_' . str_pad($app_num, 7, '0', STR_PAD_LEFT);
                 $existedApplicant = ScreeningTestApplicant::where('form_number',  $newApplicantNumber)->first();
