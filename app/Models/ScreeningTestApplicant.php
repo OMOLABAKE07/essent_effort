@@ -24,6 +24,10 @@ class ScreeningTestApplicant extends Model
     {
         return $this->belongsTo(Admission::class);
     }
+    public function subject1(): BelongsTo
+    {
+        return $this->belongsTo(Subject::class, 'id', 'subject_id1');
+    }
 
     public function tvet(): HasOne
     {
