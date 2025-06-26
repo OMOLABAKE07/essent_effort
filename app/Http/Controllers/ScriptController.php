@@ -40,26 +40,53 @@ class ScriptController extends Controller
 			$limit = 500;
 
 			$schools = DB::select("
-            SELECT 
-                sch.*, 
-                sch_type.*, 
-                sch_owner.*, 
-                u.*,
-                u.id AS uuid, 
-                sch.id AS sch_id, 
-                sch_owner.id AS sch_owner_id,
-                u.lga_id AS sch_owner_lga_id,
-                fs.school_views_images AS school_view,
-                sch.status AS sch_status
-            FROM schools AS sch
-            JOIN school_types AS sch_type ON sch.school_type_id = sch_type.id
-            LEFT JOIN school_owners AS sch_owner ON sch.id = sch_owner.school_id
-            LEFT JOIN users AS u ON u.id = sch_owner.user_id
-            LEFT JOIN flagship_schools AS fs ON fs.school_id = sch.id
-            WHERE sch.is_migrated = 'no'
-            AND sch.status = 'active'
-            LIMIT $limit
-        ");
+           SELECT 
+					sch.*, 
+					sch_type.*, 
+					sch_owner.*, 
+					u.*,
+					u.id AS uuid, 
+					sch.id AS sch_id, 
+					sch_owner.id AS sch_owner_id,
+					u.lga_id AS sch_owner_lga_id,
+					fs.school_views_images AS school_view,
+					sch.status AS sch_status,
+					school_admin_user_info.id AS school_admin_user_info_uuid,
+					school_admin_user_info.userId AS school_admin_user_info_userId,
+					school_admin_user_info.email AS school_admin_user_info_email,
+					school_admin_user_info.phone AS school_admin_user_info_phone,
+					school_admin_user_info.fname AS school_admin_user_info_fname,
+					school_admin_user_info.lname AS school_admin_user_info_lname,
+					school_admin_user_info.mname AS school_admin_user_info_mname,
+					school_admin_user_info.dob AS school_admin_user_info_dob,
+					school_admin_user_info.sex AS school_admin_user_info_sex,
+					school_admin_user_info.image AS school_admin_user_info_image,
+					school_admin_user_info.address AS school_admin_user_info_address,
+					school_admin_user_info.password AS school_admin_user_info_password,
+					school_admin_user_info.lga_id AS school_admin_user_info_lga_id,
+					school_admin_user_info.religion AS school_admin_user_info_religion,
+					school_admin.type AS school_admin_user_info_teach_type
+				FROM schools AS sch
+				JOIN school_types AS sch_type ON sch.school_type_id = sch_type.id
+				LEFT JOIN school_owners AS sch_owner ON sch.id = sch_owner.school_id
+				LEFT JOIN users AS u ON u.id = sch_owner.user_id
+				LEFT JOIN flagship_schools AS fs ON fs.school_id = sch.id
+				LEFT JOIN (
+					SELECT t.*
+					FROM teachers t
+					INNER JOIN (
+						SELECT school_id, MAX(updated_at) AS latest_update
+						FROM teachers
+						WHERE is_migrated = 'no' AND is_school_admin = 'yes'
+						GROUP BY school_id
+					) latest ON t.school_id = latest.school_id AND t.updated_at = latest.latest_update
+					WHERE t.is_migrated = 'no' AND t.is_school_admin = 'yes'
+				) AS school_admin ON school_admin.school_id = sch.id
+				LEFT JOIN users AS school_admin_user_info ON school_admin.user_id = school_admin_user_info.id
+				WHERE sch.is_migrated = 'no'
+				AND sch.status = 'active'
+				LIMIT $limit;
+			");
 
 			foreach ($schools as &$school) {
 				$school->school_classes_detail = $this->get_all_classes_with_description($school->sch_id);
@@ -128,23 +155,9 @@ class ScriptController extends Controller
 
 		return $data;
 	}
-
-
-	public function schoolMigrationProgress(Request $request)
-	{
-		try {
-			$school_codes = $request->school_codes;
-			DB::table('schools')->whereIn('school_code', $school_codes)->update([
-				'is_migrated' => 'yes'
-			]);
-
-			return response()->json(['status' => true, 'message' => 'ogsera school api'], 200);
-		} catch (\Throwable $th) {
-			return $th->getMessage();
-		}
-	}
 	public function exportProgramSubject(Request $request)
 	{
+
 		$prog_subject = DB::select("
             SELECT 
 				ps.* ,
@@ -162,6 +175,262 @@ class ScriptController extends Controller
 			'message' => 'ogsera ministry program subject api'
 		], 200);
 	}
+
+
+	public function schoolMigrationProgress(Request $request)
+	{
+		try {
+			$school_codes = $request->school_codes;
+			DB::table('schools')->whereIn('school_code', $school_codes)->update([
+				'is_migrated' => 'yes'
+			]);
+			DB::table('teachers')->join('schools', 'schools.id', 'teachers.school_id')->whereIn('school_code', $school_codes)->update([
+				'is_migrated' => 'yes'
+			]);
+
+			return response()->json(['status' => true, 'message' => 'ogsera school api'], 200);
+		} catch (\Throwable $th) {
+			return $th->getMessage();
+		}
+	}
+
+
+	public function exportUsersOnly(Request $request)
+	{
+		$limit = 1000;
+
+		$users = DB::table('users as u')
+			->select(
+				'u.id as uuid',
+				'u.fname',
+				'u.userid',
+				'u.password',
+				'u.lname',
+				'u.mname',
+				'u.email',
+				'u.phone',
+				'u.sex',
+				'u.dob',
+				'u.image',
+				'u.religion',
+				'u.lga_id',
+				'u.address',
+				'u.user_type_id',
+				'user_type.user_type_name',
+				'ms.staff_type',
+				'ms.ministry_staff_category',
+				'ms.status as ms_status'
+			)
+			->join('user_types as user_type', 'u.user_type_id', '=', 'user_type.id')
+			->leftJoin('ministry_staff as ms', 'ms.user_id', '=', 'u.id')
+			->where('u.is_migrated', 'no')
+			->where('u.email', '!=', 'ttihub@tasued.edu.ng')
+			->where('u.id', '!=', '')
+			->limit($limit)
+			->get();
+
+		return response()->json([
+			'data' => $users,
+			'status' => true,
+			'message' => 'Ogsera users only API'
+		]);
+	}
+
+
+	public function exportUsersOnlyMigrationProgress(Request $request)
+	{
+		try {
+			$migrated = $request->migrated;
+
+			foreach ($migrated as $userId) {
+				DB::table('users')->where('id', $userId)->update(['is_migrated' => 'yes']);
+				DB::table('ministry_staff')->where('user_id', $userId)->update(['is_migrated' => 'yes']);
+			}
+
+			return response()->json(['status' => true, 'message' => 'ogsera migrated api'], 200);
+		} catch (\Throwable $th) {
+			return response()->json(['error' => $th->getMessage()], 500);
+		}
+	}
+
+	public function exportTeachersOnly(Request $request)
+	{
+		$limit = 500;
+
+		$teachers = DB::select("
+			SELECT 
+				u.id AS uu_id,
+				u.user_type_id AS user_type_id,
+				teacher.status AS teacher_status,
+				teacher.type AS teacher_type,
+				teacher.is_school_admin AS teacher_is_school_admin,
+				teacher.user_id AS teacher_user_id,
+				teacher.*,
+				teacher_school.*,
+				teacher_school.user_id AS teacher_school_user_id,
+				teacher_school.session_term_id AS teacher_school_session_term_id,
+				teacher_school.status AS teacher_school_status,
+				teacher_sch_session.session_name AS teacher_school_session_name,
+				teacher_term.term_name AS teacher_school_term_name,
+				sch.school_code,
+				teacher_qualification.*,
+				qualification.name AS qualification_name,
+				ct.class_school_id AS ct_class_school_id,
+				ct.session_term_id AS ct_session_term_id,
+				ct.status AS ct_status,
+				cd.name AS ct_cd_name,
+				p.name AS ct_p_name,
+				p.prog_code AS ct_p_prog_code,
+				c.name AS ct_c_name,
+				sessions.session_name AS ct_session_name,
+				terms.term_name AS ct_term_name,
+				dct.user_id AS dct_user_id,
+				sub_cd.name AS sub_cd_cd_name,
+				sub_p.name AS sub_p_name,
+				sub_p.prog_code AS sub_p_prog_code,
+				sub_c.name AS sub_c_name,
+				sub_teacher_session.session_name AS sub_teacher_session_name,
+				sub_teacher_term.term_name AS sub_teacher_term_name,
+				sub_teacher.user_id AS sub_teacher_user_id,
+				sub_teacher.status AS sub_teacher_status,
+				sub_teacher.teacher_submit AS sub_teacher_teacher_submit,
+				subject_teacher_subject.subject_code AS subject_teacher_subject_subject_code,
+				subject_teacher_subject.subject_name AS subject_teacher_subject_subject_name
+			FROM users AS u
+			LEFT JOIN teachers AS teacher 
+				ON teacher.user_id = u.id AND (teacher.is_migrated = 'no')
+			LEFT JOIN teacher_schools AS teacher_school 
+				ON teacher_school.user_id = u.id AND (teacher_school.is_migrated = 'no' OR teacher_school.id IS NULL)
+			LEFT JOIN session_terms AS teacher_sch_session_term ON teacher_school.session_term_id = teacher_sch_session_term.id
+			LEFT JOIN sessions AS teacher_sch_session ON teacher_sch_session.id = teacher_sch_session_term.session_id
+			LEFT JOIN terms AS teacher_term ON teacher_term.id = teacher_sch_session_term.term_id
+			LEFT JOIN schools AS sch 
+				ON sch.id = teacher_school.school_id
+			LEFT JOIN teacher_qualifications AS teacher_qualification 
+				ON teacher_qualification.user_id = u.id AND (teacher_qualification.is_migrated = 'no' OR teacher_qualification.id IS NULL)
+			LEFT JOIN qualifications AS qualification 
+				ON teacher_qualification.qualification_id = qualification.id
+			LEFT JOIN class_teachers AS ct 
+				ON ct.user_id = u.id AND ct.is_migrated = 'no'
+			LEFT JOIN session_terms AS ct_teacher_sch_session_term ON teacher_school.session_term_id = ct_teacher_sch_session_term.id
+			LEFT JOIN sessions ON sessions.id = teacher_sch_session_term.session_id
+			LEFT JOIN terms ON terms.id = teacher_sch_session_term.term_id
+			LEFT JOIN class_schools AS cls ON cls.id = ct.class_school_id
+			LEFT JOIN class_descriptions AS cd ON cd.id = cls.class_description_id
+			LEFT JOIN class_programmes AS cp ON cp.id = cd.class_programme_id
+			LEFT JOIN classes AS c ON c.id = cp.classes_id
+			LEFT JOIN programmes AS p ON p.id = cp.programme_id
+			LEFT JOIN digital_content_teachers AS dct 
+				ON dct.user_id = u.id AND dct.is_migrated = 'no'
+			LEFT JOIN subject_teachers AS sub_teacher 
+				ON sub_teacher.user_id = u.id AND sub_teacher.is_migrated = 'no'
+			LEFT JOIN class_schools AS sub_cls ON sub_cls.id = sub_teacher.class_school_id
+			LEFT JOIN class_descriptions AS sub_cd ON sub_cd.id = sub_cls.class_description_id
+			LEFT JOIN class_programmes AS sub_cp ON sub_cp.id = sub_cd.class_programme_id
+			LEFT JOIN classes AS sub_c ON sub_c.id = sub_cp.classes_id
+			LEFT JOIN programmes AS sub_p ON sub_p.id = sub_cp.programme_id
+			LEFT JOIN session_terms AS sub_teacher_sch_session_term ON teacher_school.session_term_id = sub_teacher_sch_session_term.id
+			LEFT JOIN sessions AS sub_teacher_session ON sub_teacher_session.id = sub_teacher_sch_session_term.session_id
+			LEFT JOIN terms AS sub_teacher_term ON sub_teacher_term.id = sub_teacher_sch_session_term.term_id
+			LEFT JOIN subjects AS subject_teacher_subject ON subject_teacher_subject.id = sub_teacher.subject_id
+			WHERE teacher.is_migrated = 'no'
+			LIMIT $limit
+    ");
+
+		return response()->json([
+			'data' => $teachers,
+			'status' => true,
+			'message' => 'Ogsera teachers only API'
+		], 200);
+	}
+
+	public function exportTeachersOnlyMigrationProgress(Request $request)
+	{
+		try {
+			$migrated = $request->migrated;
+
+			foreach ($migrated as $userId) {
+				DB::table('users')->where('id', $userId)->update(['is_migrated' => 'yes']);
+				DB::table('ministry_staff')->where('user_id', $userId)->update(['is_migrated' => 'yes']);
+			}
+
+			return response()->json(['status' => true, 'message' => 'ogsera migrated api'], 200);
+		} catch (\Throwable $th) {
+			return response()->json(['error' => $th->getMessage()], 500);
+		}
+	}
+
+	public function exportStudentsOnly(Request $request)
+	{
+		$limit = 500;
+
+		$students = DB::select("
+        SELECT 
+            u.*,
+            user_type.user_type_name,
+            user_type.id AS user_type_id,
+            reg.*,
+            reg.session_term_id AS reg_session_term_id,
+            std.*,
+            std.status AS std_status,
+            cr.*,
+            cr.session_term_id AS cr_session_term_id
+        FROM users AS u
+        JOIN user_types AS user_type 
+            ON u.user_type_id = user_type.id
+        LEFT JOIN registrations AS reg 
+            ON reg.user_id = u.id AND (reg.is_migrated = 'no' OR reg.id IS NULL)
+        LEFT JOIN students AS std 
+            ON std.user_id = u.id AND (std.is_migrated = 'no')
+        LEFT JOIN course_registrations AS cr 
+            ON cr.registration_id = reg.id AND (cr.is_migrated = 'no' OR cr.id IS NULL)
+        WHERE u.is_migrated = 'no'
+        LIMIT $limit
+    ");
+
+		return response()->json([
+			'data' => $students,
+			'status' => true,
+			'message' => 'Ogsera students only API'
+		], 200);
+	}
+
+
+	public function exportTerm(Request $request)
+	{
+		$terms = DB::select("SELECT * FROM terms");
+		$weeks = DB::select("SELECT * FROM weeks");
+		$sessions = DB::select("SELECT * FROM sessions");
+
+		$session_term_week = DB::select("
+								SELECT DISTINCT 
+									session_terms.id AS session_termId,
+									session_terms.session_id,
+									session_terms.term_id,
+									session_terms.status AS session_terms_status, 
+									session_term_weeks.week_id,
+									session_term_weeks.start_date,
+									session_term_weeks.end_date,
+									session_term_weeks.status AS session_term_weeks_status,
+									sessions.session_name,
+									terms.term_name,
+									weeks.week_name
+								FROM session_terms
+								LEFT JOIN session_term_weeks ON session_term_weeks.session_term_id = session_terms.id
+								LEFT JOIN sessions ON sessions.id = session_terms.session_id
+								LEFT JOIN terms ON terms.id = session_terms.term_id
+								LEFT JOIN weeks ON weeks.id = session_term_weeks.week_id
+							");
+
+
+		return response()->json([
+			'terms' => $terms,
+			'weeks' => $weeks,
+			'sessions' => $sessions,
+			'session_term_week' => $session_term_week,
+		], 200);
+	}
+
 
 
 
