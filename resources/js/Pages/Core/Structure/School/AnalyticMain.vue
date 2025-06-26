@@ -2,7 +2,7 @@
 	<div>
 		<div class="row">
 			<VueElementLoading :active="analytics_loading" spinner="line-scale" color="var(--primary)" />
-			<div class="col">
+			<div class="col-md-4">
 				<div class="card mb-3 widget-chart widget-chart2 text-left">
 					<div class="widget-chart-content">
 						<div class="widget-chart-flex">
@@ -14,8 +14,8 @@
 							</div>
 							<div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
 								<span>
-									Pub. -
-									<span class="ml-3 text-right text-danger" style="
+									Public -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -24,8 +24,8 @@
 								</span>
 								<br />
 								<span>
-									A.Priv. -
-									<span class="ml-3 text-right text-danger" style="
+									Approved Private -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -34,8 +34,8 @@
 								</span>
 								<br />
 								<span>
-									U.Priv. -
-									<span class="ml-3 text-right text-danger" style="
+									Unapproved Private -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -44,8 +44,8 @@
 								</span>
 								<br />
 								<span>
-									A.Priv.Actv. -
-									<span class="ml-3 text-right text-danger" style="
+									Approved Private Active -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -56,8 +56,8 @@
 								</span>
 								<br />
 								<span>
-									U.Priv.Actv. -
-									<span class="ml-3 text-right text-danger" style="
+									Unapproved Private Active. -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -72,20 +72,20 @@
 				</div>
 			</div>
 
-			<div class="col">
+			<div class="col-md-4">
 				<div class="card mb-3 widget-chart widget-chart2 text-left">
 					<div class="widget-chart-content">
 						<div class="widget-chart-flex">
 							<div class="widget-title">
-								<span class="text-primary">Pry.</span>
+								<span class="text-primary">Primary</span>
 								<span class="widget-numbers text-dark">
 									{{ school_analytics.total_primary }}
 								</span>
 							</div>
 							<div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
 								<span>
-									Pub. -
-									<span class="ml-3 text-right text-danger" style="
+									Public -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -96,8 +96,8 @@
 								</span>
 								<br />
 								<span>
-									A.Priv. -
-									<span class="ml-3 text-right text-danger" style="
+									Approved Private -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -108,8 +108,8 @@
 								</span>
 								<br />
 								<span>
-									U.Priv. -
-									<span class="ml-3 text-right text-danger" style="
+									Unapproved Private -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -120,8 +120,8 @@
 								</span>
 								<br />
 								<span>
-									A.Priv.Actv. -
-									<span class="ml-3 text-right text-danger" style="
+									Approved Private Active -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -132,8 +132,8 @@
 								</span>
 								<br />
 								<span>
-									U.Priv.Actv. -
-									<span class="ml-3 text-right text-danger" style="
+									Unapproved Private Active -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -148,20 +148,20 @@
 				</div>
 			</div>
 
-			<div class="col">
+			<div class="col-md-4">
 				<div class="card mb-3 widget-chart widget-chart2 text-left">
 					<div class="widget-chart-content">
 						<div class="widget-chart-flex">
 							<div class="widget-title">
-								<span class="text-primary">Jnr</span>
+								<span class="text-primary">Junior</span>
 								<span class="widget-numbers text-dark">
 									{{ school_analytics.total_junior }}
 								</span>
 							</div>
 							<div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
 								<span>
-									Pub. -
-									<span class="ml-3 text-right text-danger" style="
+									Public. -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -172,8 +172,8 @@
 								</span>
 								<br />
 								<span>
-									A.Priv. -
-									<span class="ml-3 text-right text-danger" style="
+									Approved Private. -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -184,8 +184,8 @@
 								</span>
 								<br />
 								<span>
-									U.Priv. -
-									<span class="ml-3 text-right text-danger" style="
+									Unapproved Private -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -196,8 +196,8 @@
 								</span>
 								<br />
 								<span>
-									A.Priv.Actv. -
-									<span class="ml-3 text-right text-danger" style="
+									Approved Private Active -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -208,8 +208,8 @@
 								</span>
 								<br />
 								<span>
-									U.Priv.Actv. -
-									<span class="ml-3 text-right text-danger" style="
+									Unapproved Private Active -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -224,20 +224,20 @@
 				</div>
 			</div>
 
-			<div class="col">
+			<div class="col-md-4">
 				<div class="card mb-3 widget-chart widget-chart2 text-left">
 					<div class="widget-chart-content">
 						<div class="widget-chart-flex">
 							<div class="widget-title">
-								<span class="text-primary">Snr.</span>
+								<span class="text-primary">Senior</span>
 								<span class="widget-numbers text-dark">
 									{{ school_analytics.total_senior }}
 								</span>
 							</div>
 							<div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
 								<span>
-									Pub. -
-									<span class="ml-3 text-right text-danger" style="
+									Public -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -248,8 +248,8 @@
 								</span>
 								<br />
 								<span>
-									A.Priv. -
-									<span class="ml-3 text-right text-danger" style="
+									Approved Private -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -260,8 +260,8 @@
 								</span>
 								<br />
 								<span>
-									U.Priv. -
-									<span class="ml-3 text-right text-danger" style="
+									Unapproved Private -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -272,8 +272,8 @@
 								</span>
 								<br />
 								<span>
-									A.Priv. Actv. -
-									<span class="ml-3 text-right text-danger" style="
+									Approved Private Active -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -284,8 +284,8 @@
 								</span>
 								<br />
 								<span>
-									U.Priv. Actv. -
-									<span class="ml-3 text-right text-danger" style="
+									Unapproved Private Active -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -300,20 +300,20 @@
 				</div>
 			</div>
 
-			<div class="col">
+			<div class="col-md-4">
 				<div class="card mb-3 widget-chart widget-chart2 text-left">
 					<div class="widget-chart-content">
 						<div class="widget-chart-flex">
 							<div class="widget-title">
-								<span class="text-primary">Cmb.</span>
+								<span class="text-primary">Combine</span>
 								<span class="widget-numbers text-dark">
 									{{ school_analytics.total_combine }}
 								</span>
 							</div>
 							<div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
 								<span>
-									Pub. -
-									<span class="ml-3 text-right text-danger" style="
+									Public -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -324,8 +324,8 @@
 								</span>
 								<br />
 								<span>
-									A.Priv. -
-									<span class="ml-3 text-right text-danger" style="
+									Approved Private -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -336,8 +336,8 @@
 								</span>
 								<br />
 								<span>
-									U.Priv. -
-									<span class="ml-3 text-right text-danger" style="
+									Unapproved Private -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -348,8 +348,8 @@
 								</span>
 								<br />
 								<span>
-									A.Priv. Actv. -
-									<span class="ml-3 text-right text-danger" style="
+									Approved Private Active -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">
@@ -360,8 +360,8 @@
 								</span>
 								<br />
 								<span>
-									U.Priv.Actv. -
-									<span class="ml-3 text-right text-danger" style="
+									Unapproved Private Active -
+									<span class="ml-3 text-right text-danger float-right" style="
 											font-weight: 500;
 											font-size: 12px;
 										">

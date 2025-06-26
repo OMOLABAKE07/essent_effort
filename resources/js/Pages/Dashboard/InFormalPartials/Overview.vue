@@ -17,44 +17,42 @@
 								<div class="widget-content-outer">
 									<div class="widget-content-left">
 										<h5 style="
-												color: #495057;
-												font-size: 1.1rem;
-												margin-bottom: 0.5rem;
-											">
+                    color: #495057;
+                    font-size: 1.1rem;
+                    margin-bottom: 0.5rem;
+                ">
 											Technical Schools
 										</h5>
 									</div>
 									<div class="text-dark mb-1" style="
-											font-size: 1.5rem;
-											font-weight: bold;
-										">
-										<b>{{
-											technical_analytic
-												?.technical_schools
-												?.total_technical || 65
-										}}</b>
+                font-size: 1.5rem;
+                font-weight: bold;
+            ">
+										<b>{{ 65 }}</b>
 									</div>
 									<!-- public -->
 									<div style="
-											display: flex;
-											align-items: center;
-										">
+                display: flex;
+                align-items: center;
+                margin-bottom: 0.5rem;
+            ">
 										<span style="
-												width: 80px;
-												display: inline-block;
-												margin-right: 10px;
-												font-size: 1.1rem;
-												color: #495057;
-											">Public:</span>
+                    width: 120px; /* Increased width for longer text */
+                    display: inline-block;
+                    margin-right: 10px;
+                    font-size: 1rem; /* Slightly smaller font for better fit */
+                    color: #495057;
+                    white-space: nowrap;
+                ">Public:</span>
 										<div class="progress-container" style="
-												background-color: #eee;
-												border-radius: 5px;
-												overflow: hidden;
-												height: 10px;
-												width: 220px;
-											">
+                    background-color: #eee;
+                    border-radius: 5px;
+                    overflow: hidden;
+                    height: 10px;
+                    width: 200px; /* Consistent width for all progress bars */
+                ">
 											<div class="progress-bar primary" :style="{
-												width: `${technical_analytic?.technical_schools?.public_percentage ?? 8}%`,
+												width: `${8}%`,
 												backgroundColor: '#007bff',
 												color: 'white',
 												height: '10px',
@@ -63,35 +61,33 @@
 												justifyContent: 'center',
 												fontSize: '0.8rem',
 											}">
-												{{
-													technical_analytic
-														?.technical_schools
-														?.public_percentage ?? 8
-												}}%
+												{{ 8 }}%
 											</div>
 										</div>
 									</div>
-									<!-- aprivate -->
+									<!-- approved private -->
 									<div style="
-											display: flex;
-											align-items: center;
-										">
+                display: flex;
+                align-items: center;
+                margin-bottom: 0.5rem;
+            ">
 										<span style="
-												width: 80px;
-												display: inline-block;
-												margin-right: 10px;
-												font-size: 1.1rem;
-												color: #495057;
-											">APrivate:</span>
+                    width: 120px; /* Consistent width */
+                    display: inline-block;
+                    margin-right: 10px;
+                    font-size: 1rem;
+                    color: #495057;
+                    white-space: nowrap;
+                ">Approved Private:</span>
 										<div class="progress-container" style="
-												background-color: #eee;
-												border-radius: 5px;
-												overflow: hidden;
-												height: 10px;
-												width: 220px;
-											">
+                    background-color: #eee;
+                    border-radius: 5px;
+                    overflow: hidden;
+                    height: 10px;
+                    width: 200px;
+                ">
 											<div class="progress-bar success" :style="{
-												width: `${technical_analytic?.technical_schools?.aprivate_percentage ?? 57}%`,
+												width: `${57}%`,
 												backgroundColor: '#28a745',
 												color: 'white',
 												height: '10px',
@@ -100,35 +96,32 @@
 												justifyContent: 'center',
 												fontSize: '0.8rem',
 											}">
-												{{
-													technical_analytic
-														?.technical_schools
-														?.aprivate_percentage ?? 57
-												}}%
+												{{ 57 }}%
 											</div>
 										</div>
 									</div>
-									<!-- uprivate -->
+									<!-- unapproved private -->
 									<div style="
-											display: flex;
-											align-items: center;
-										">
+                display: flex;
+                align-items: center;
+            ">
 										<span style="
-												width: 80px;
-												display: inline-block;
-												margin-right: 10px;
-												font-size: 1.1rem;
-												color: #495057;
-											">UPrivate:</span>
+                    width: 120px; /* Consistent width */
+                    display: inline-block;
+                    margin-right: 10px;
+                    font-size: 1rem;
+                    color: #495057;
+                    white-space: nowrap;
+                ">Unapproved Private:</span>
 										<div class="progress-container" style="
-												background-color: #eee;
-												border-radius: 5px;
-												overflow: hidden;
-												height: 10px;
-												width: 220px;
-											">
+                    background-color: #eee;
+                    border-radius: 5px;
+                    overflow: hidden;
+                    height: 10px;
+                    width: 200px;
+                ">
 											<div class="progress-bar success" :style="{
-												width: `${technical_analytic?.technical_schools?.uprivate_percentage ?? 0}%`,
+												width: `${0}%`,
 												backgroundColor: '#28a745',
 												color: 'white',
 												height: '10px',
@@ -137,11 +130,7 @@
 												justifyContent: 'center',
 												fontSize: '0.8rem',
 											}">
-												{{
-													technical_analytic
-														?.technical_schools
-														?.uprivate_percentage ?? 57
-												}}%
+												{{ 0 }}%
 											</div>
 										</div>
 									</div>
@@ -151,47 +140,49 @@
 					</div>
 					<div class="col-md-4 mb-3">
 						<div class="card card-body border-success card-shadow mb-3 widget-chart text-left" style="
-								border: 1px solid #28a745;
-								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
-							">
+    border: 1px solid #28a745;
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+">
 							<div class="widget-content p-0 w-100">
 								<div class="widget-content-outer">
 									<div class="widget-content-left">
 										<h5 style="
-												color: #495057;
-												font-size: 1.1rem;
-												margin-bottom: 0.5rem;
-											">
+                    color: #495057;
+                    font-size: 1.1rem;
+                    margin-bottom: 0.5rem;
+                ">
 											Vocational Centres
 										</h5>
 									</div>
 									<div class="text-dark mb-1" style="
-											font-size: 1.5rem;
-											font-weight: bold;
-										">
+                font-size: 1.5rem;
+                font-weight: bold;
+            ">
 										<b>02</b>
 									</div>
 									<!-- public -->
 									<div style="
-											display: flex;
-											align-items: center;
-										">
+                display: flex;
+                align-items: center;
+                margin-bottom: 0.5rem;
+            ">
 										<span style="
-												width: 80px;
-												display: inline-block;
-												margin-right: 10px;
-												font-size: 1.1rem;
-												color: #495057;
-											">Public:</span>
+                    width: 120px; /* Consistent width for alignment */
+                    display: inline-block;
+                    margin-right: 10px;
+                    font-size: 1rem; /* Slightly smaller for better fit */
+                    color: #495057;
+                    white-space: nowrap;
+                ">Public:</span>
 										<div class="progress-container" style="
-												background-color: #eee;
-												border-radius: 5px;
-												overflow: hidden;
-												height: 10px;
-												width: 220px;
-											">
+                    background-color: #eee;
+                    border-radius: 5px;
+                    overflow: hidden;
+                    height: 10px;
+                    width: 200px; /* Consistent width for all progress bars */
+                ">
 											<div class="progress-bar primary" :style="{
-												width: `${technical_analytic?.technical_schools?.public_percentage ?? 0}%`,
+												width: `${2}%`,
 												backgroundColor: '#007bff',
 												color: 'white',
 												height: '10px',
@@ -200,35 +191,33 @@
 												justifyContent: 'center',
 												fontSize: '0.8rem',
 											}">
-												{{
-													technical_analytic
-														?.technical_schools
-														?.public_percentage ?? 0
-												}}%
+												{{ 2 }}% <!-- Corrected to match width -->
 											</div>
 										</div>
 									</div>
-									<!-- aprivate -->
+									<!-- approved private -->
 									<div style="
-											display: flex;
-											align-items: center;
-										">
+                display: flex;
+                align-items: center;
+                margin-bottom: 0.5rem;
+            ">
 										<span style="
-												width: 80px;
-												display: inline-block;
-												margin-right: 10px;
-												font-size: 1.1rem;
-												color: #495057;
-											">APrivate:</span>
+                    width: 120px; /* Consistent width */
+                    display: inline-block;
+                    margin-right: 10px;
+                    font-size: 1rem;
+                    color: #495057;
+                    white-space: nowrap;
+                ">Approved Private:</span>
 										<div class="progress-container" style="
-												background-color: #eee;
-												border-radius: 5px;
-												overflow: hidden;
-												height: 10px;
-												width: 220px;
-											">
+                    background-color: #eee;
+                    border-radius: 5px;
+                    overflow: hidden;
+                    height: 10px;
+                    width: 200px;
+                ">
 											<div class="progress-bar success" :style="{
-												width: `${technical_analytic?.technical_schools?.aprivate_percentage}%`,
+												width: `${0}%`,
 												backgroundColor: '#28a745',
 												color: 'white',
 												height: '10px',
@@ -237,35 +226,32 @@
 												justifyContent: 'center',
 												fontSize: '0.8rem',
 											}">
-												{{
-													technical_analytic
-														?.technical_schools
-														?.aprivate_percentage
-												}}%
+												{{ 0 }}%
 											</div>
 										</div>
 									</div>
-									<!-- uprivate -->
+									<!-- unapproved private -->
 									<div style="
-											display: flex;
-											align-items: center;
-										">
+                display: flex;
+                align-items: center;
+            ">
 										<span style="
-												width: 80px;
-												display: inline-block;
-												margin-right: 10px;
-												font-size: 1.1rem;
-												color: #495057;
-											">UPrivate:</span>
+                    width: 120px; /* Consistent width */
+                    display: inline-block;
+                    margin-right: 10px;
+                    font-size: 1rem;
+                    color: #495057;
+                    white-space: nowrap;
+                ">Unapproved Private:</span>
 										<div class="progress-container" style="
-												background-color: #eee;
-												border-radius: 5px;
-												overflow: hidden;
-												height: 10px;
-												width: 220px;
-											">
+                    background-color: #eee;
+                    border-radius: 5px;
+                    overflow: hidden;
+                    height: 10px;
+                    width: 200px;
+                ">
 											<div class="progress-bar success" :style="{
-												width: `${technical_analytic?.technical_schools?.uprivate_percentage}%`,
+												width: `${0}%`,
 												backgroundColor: '#28a745',
 												color: 'white',
 												height: '10px',
@@ -274,11 +260,7 @@
 												justifyContent: 'center',
 												fontSize: '0.8rem',
 											}">
-												{{
-													technical_analytic
-														?.technical_schools
-														?.uprivate_percentage
-												}}%
+												{{ 0 }}%
 											</div>
 										</div>
 									</div>
@@ -288,47 +270,49 @@
 					</div>
 					<div class="col-md-4 mb-3">
 						<div class="card card-body border-success card-shadow mb-3 widget-chart text-left" style="
-								border: 1px solid #28a745;
-								box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
-							">
+    border: 1px solid #28a745;
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+">
 							<div class="widget-content p-0 w-100">
 								<div class="widget-content-outer">
 									<div class="widget-content-left">
 										<h5 style="
-												color: #495057;
-												font-size: 1.1rem;
-												margin-bottom: 0.5rem;
-											">
+                    color: #495057;
+                    font-size: 1.1rem;
+                    margin-bottom: 0.5rem;
+                ">
 											Instructors
 										</h5>
 									</div>
 									<div class="text-dark mb-1" style="
-											font-size: 1.5rem;
-											font-weight: bold;
-										">
-										<b>18</b>
+                font-size: 1.5rem;
+                font-weight: bold;
+            ">
+										<b>410</b>
 									</div>
 									<!-- public -->
 									<div style="
-											display: flex;
-											align-items: center;
-										">
+                display: flex;
+                align-items: center;
+                margin-bottom: 0.5rem;
+            ">
 										<span style="
-												width: 80px;
-												display: inline-block;
-												margin-right: 10px;
-												font-size: 1.1rem;
-												color: #495057;
-											">Public:</span>
+                    width: 120px; /* Consistent width for alignment */
+                    display: inline-block;
+                    margin-right: 10px;
+                    font-size: 1rem; /* Slightly smaller for better fit */
+                    color: #495057;
+                    white-space: nowrap;
+                ">Public:</span>
 										<div class="progress-container" style="
-												background-color: #eee;
-												border-radius: 5px;
-												overflow: hidden;
-												height: 10px;
-												width: 220px;
-											">
+                    background-color: #eee;
+                    border-radius: 5px;
+                    overflow: hidden;
+                    height: 10px;
+                    width: 200px; /* Consistent width for all progress bars */
+                ">
 											<div class="progress-bar primary" :style="{
-												width: `${technical_analytic?.technical_schools?.public_percentage}%`,
+												width: `${100}%`, /* Corrected from 410% */
 												backgroundColor: '#007bff',
 												color: 'white',
 												height: '10px',
@@ -337,35 +321,33 @@
 												justifyContent: 'center',
 												fontSize: '0.8rem',
 											}">
-												{{
-													technical_analytic
-														?.technical_schools
-														?.public_percentage
-												}}%
+												{{ 100 }}% <!-- Corrected to match width -->
 											</div>
 										</div>
 									</div>
-									<!-- aprivate -->
+									<!-- approved private -->
 									<div style="
-											display: flex;
-											align-items: center;
-										">
+                display: flex;
+                align-items: center;
+                margin-bottom: 0.5rem;
+            ">
 										<span style="
-												width: 80px;
-												display: inline-block;
-												margin-right: 10px;
-												font-size: 1.1rem;
-												color: #495057;
-											">APrivate:</span>
+                    width: 120px; /* Consistent width */
+                    display: inline-block;
+                    margin-right: 10px;
+                    font-size: 1rem;
+                    color: #495057;
+                    white-space: nowrap;
+                ">Approved Private:</span>
 										<div class="progress-container" style="
-												background-color: #eee;
-												border-radius: 5px;
-												overflow: hidden;
-												height: 10px;
-												width: 220px;
-											">
+                    background-color: #eee;
+                    border-radius: 5px;
+                    overflow: hidden;
+                    height: 10px;
+                    width: 200px;
+                ">
 											<div class="progress-bar success" :style="{
-												width: `${technical_analytic?.technical_schools?.aprivate_percentage}%`,
+												width: `${0}%`,
 												backgroundColor: '#28a745',
 												color: 'white',
 												height: '10px',
@@ -374,35 +356,32 @@
 												justifyContent: 'center',
 												fontSize: '0.8rem',
 											}">
-												{{
-													technical_analytic
-														?.technical_schools
-														?.aprivate_percentage
-												}}%
+												{{ 0 }}%
 											</div>
 										</div>
 									</div>
-									<!-- uprivate -->
+									<!-- unapproved private -->
 									<div style="
-											display: flex;
-											align-items: center;
-										">
+                display: flex;
+                align-items: center;
+            ">
 										<span style="
-												width: 80px;
-												display: inline-block;
-												margin-right: 10px;
-												font-size: 1.1rem;
-												color: #495057;
-											">UPrivate:</span>
+                    width: 120px; /* Consistent width */
+                    display: inline-block;
+                    margin-right: 10px;
+                    font-size: 1rem;
+                    color: #495057;
+                    white-space: nowrap;
+                ">Unapproved Private:</span>
 										<div class="progress-container" style="
-												background-color: #eee;
-												border-radius: 5px;
-												overflow: hidden;
-												height: 10px;
-												width: 220px;
-											">
+                    background-color: #eee;
+                    border-radius: 5px;
+                    overflow: hidden;
+                    height: 10px;
+                    width: 200px;
+                ">
 											<div class="progress-bar success" :style="{
-												width: `${technical_analytic?.technical_schools?.uprivate_percentage}%`,
+												width: `${0}%`,
 												backgroundColor: '#28a745',
 												color: 'white',
 												height: '10px',
@@ -411,11 +390,7 @@
 												justifyContent: 'center',
 												fontSize: '0.8rem',
 											}">
-												{{
-													technical_analytic
-														?.technical_schools
-														?.uprivate_percentage
-												}}%
+												{{ 0 }}%
 											</div>
 										</div>
 									</div>
@@ -469,8 +444,7 @@
 											margin: 0;
 										">
 										{{
-											technical_analytic
-												?.technical_learners?.enrolled
+											3273
 										}}
 									</p>
 								</div>
@@ -491,7 +465,7 @@
 										<div :style="{
 											backgroundColor: '#a87838',
 											height: '100%',
-											width: `${technical_analytic?.technical_learners?.percentage}%`,
+											width: `${765}%`,
 										}"></div>
 									</div>
 									<div style="
@@ -506,15 +480,11 @@
 												margin: 0;
 											">
 											{{
-												technical_analytic
-													?.technical_learners
-													?.graduated
+												765
 											}}
 											graduated out of
 											{{
-												technical_analytic
-													?.technical_learners
-													?.enrolled
+												3273
 											}}
 											enrolled
 										</p>
@@ -577,7 +547,7 @@
 											font-weight: bold;
 											margin: 0;
 										">
-										5550
+										225
 									</p>
 								</div>
 								<div>
@@ -611,7 +581,7 @@
 												font-size: 0.8rem;
 												margin: 0;
 											">
-											3330 graduated out of 5550 enrolled
+											225 graduated out of 225 enrolled
 										</p>
 										<b style="
 												color: #28a745;
@@ -1037,7 +1007,7 @@ export default {
 				)
 				.then((res) => {
 					this.technical_analytic = res.data.data;
-					console.log(this.technical_analytic, 7363);
+					// console.log(this.technical_analytic, 7363);
 				})
 				.catch((err) => { })
 				.finally(() => {

@@ -33,5 +33,7 @@ return [
     'mail' => [
         'result_mail' => env('EDUTAMS_RESULT_MAIL')
     ],
+    'V2_BASE_URL' => env('V2_BASE_URL')
+
 
 ];
