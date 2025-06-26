@@ -252,7 +252,6 @@ export default {
     setCurrent(qua, index) {
       this.selected = index;
       this.selectedQuali = qua;
-      console.log(qua, index, 837367);
 
       this.$nextTick(() => {
         this.my_modal.show(`create-skill_lvl` + index);
@@ -274,7 +273,7 @@ export default {
       let data = {
         sector: this.form.sector,
         sector_id: this.form.sector_id,
-        qualification: this.form.qualification.map((qua) => {
+        qualification: this.form?.qualification?.map((qua) => {
           return {
             qualification_name: qua.qualification_name,
             qualification_id: qua.id,

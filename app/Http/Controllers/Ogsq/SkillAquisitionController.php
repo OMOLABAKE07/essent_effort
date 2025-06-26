@@ -244,37 +244,37 @@ class SkillAquisitionController extends Controller
     }
 
 
-    public function add_qualification_level(Request $request, $id)
-    {
-        dd($id);
-        $qualification = SkillAreaQualification::find($id);
+    // public function add_qualification_level(Request $request)
+    // {
+    //     // dd($request->all());
+    //     $qualification = SkillAreaQualification::find($id);
 
-        if (is_null($qualification)) {
-            return response()->json([
-                'status' => false,
-                'message' => 'This qualification does not exist on system !!!'
-            ], 500);
-        }
+    //     if (is_null($qualification)) {
+    //         return response()->json([
+    //             'status' => false,
+    //             'message' => 'This qualification does not exist on system !!!'
+    //         ], 500);
+    //     }
 
-        $levels = $qualification->levels;
+    //     $levels = $qualification->levels;
 
-        // Check if the index exists
-        if (isset($levels[$request->idx])) {
-            unset($levels[$request->idx]);
+    //     // Check if the index exists
+    //     if (isset($levels[$request->idx])) {
+    //         unset($levels[$request->idx]);
 
-            // Re-index the array to avoid gaps if needed (optional)
-            $levels = array_values($levels);
-        }
+    //         // Re-index the array to avoid gaps if needed (optional)
+    //         $levels = array_values($levels);
+    //     }
 
-        // Save the updated levels
-        $qualification->levels = $levels;
-        $qualification->save();
+    //     // Save the updated levels
+    //     $qualification->levels = $levels;
+    //     $qualification->save();
 
-        return response()->json([
-            'status' => true,
-            'message' => 'Qualification level deleted successfully !!!'
-        ], 200);
-    }
+    //     return response()->json([
+    //         'status' => true,
+    //         'message' => 'Qualification level deleted successfully !!!'
+    //     ], 200);
+    // }
 
     public function delete_qualification_level(Request $request, $id)
     {

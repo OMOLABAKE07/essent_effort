@@ -88,25 +88,8 @@ export default {
     createLvl() {
       toastr.success("Qualification Level added successfully");
 
-
-      axios
-        .post(
-          route("ogsq.skill_area.add_qualification_level", { id: qua.id }),
-          {
-            qualification: this.qualification
-          }
-        )
-        .then((res) => {
-          toastr.success("Level deleted successfully");
-        })
-        .catch((err) => {
-          toastr.error(err.response.data.message);
-        })
-        .finally(() => {
-          this.loading = false;
-          this.refreshKey += 1;
-        });
       this.$emit("qualificationLvl", this.qualification);
+
 
       this.closeMe();
     },

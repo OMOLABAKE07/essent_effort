@@ -3242,7 +3242,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::post('/skill_analytic', [SkillAquisitionController::class, 'skill_analytic'])->name('skill_analytic');
 			Route::delete('/delete_qualification/{id}', [SkillAquisitionController::class, 'delete_qualification'])->name('delete_qualification');
 			Route::post('/delete_qualification_level/{id}', [SkillAquisitionController::class, 'delete_qualification_level'])->name('delete_qualification_level');
-			Route::post('/add_qualification_level/{id}', [SkillAquisitionController::class, 'add_qualification_level'])->name('add_qualification_level');
+			Route::post('/add_qualification_level', [SkillAquisitionController::class, 'add_qualification_level'])->name('add_qualification_level');
 
 			Route::prefix('payment')->name('payment.')->group(function () {
 				Route::put('/set_payment/{skill_area_id}', [SkillAquisitionController::class, 'set_payment'])->name('set_payment');
