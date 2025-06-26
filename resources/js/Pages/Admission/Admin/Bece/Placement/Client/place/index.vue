@@ -7,17 +7,9 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Session</span>
             </div>
-            <select
-              @change="getPaginatedStudents(filters)"
-              class="form-control custom-select"
-              v-model="filters.ses_id"
-            >
+            <select @change="getPaginatedStudents(filters)" class="form-control custom-select" v-model="filters.ses_id">
               <option value="">-- Select --</option>
-              <option
-                v-for="ses_term in session"
-                :key="ses_term.id"
-                :value="ses_term.id"
-              >
+              <option v-for="ses_term in session" :key="ses_term.id" :value="ses_term.id">
                 {{ ses_term.session_name }}
               </option>
             </select>
@@ -50,7 +42,7 @@
             >
                 <option value="">--Choose--</option>
                 <option value="public">Public</option>
-                <option value="aprivate">A.Private</option>
+                <option value="aprivate">Approved Private</option>
                         <option value="uprivate">U.Private</option>
             </select>
             </div>
@@ -64,26 +56,16 @@
           </div>
         </div>
         <div class="col-md-3 mb-2">
-          <button
-            @click="getPaginatedStudents(filters)"
-            type="button"
-            class="btn btn-success"
-          >
+          <button @click="getPaginatedStudents(filters)" type="button" class="btn btn-success">
             Search
           </button>
         </div>
       </div>
       <div class="">
-        <VueElementLoading
-          :active="loading"
-          spinner="line-scale"
-          color="var(--primary)"
-        />
+        <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
         <!-- v-if="all_students.data.length" -->
         <div class="table-responsive-sm" v-if="all_students.data.length">
-          <table
-            class="table table-bordered table-sm table-striped table-hover"
-          >
+          <table class="table table-bordered table-sm table-striped table-hover">
             <thead class="text-center">
               <tr>
                 <th width="2%">#</th>
@@ -102,13 +84,7 @@
                   <div class="widget-content p-0">
                     <div class="widget-content-wrapper">
                       <div class="widget-content-left mr-3">
-                        <img
-                          width="42"
-                          height="50"
-                          :src="stu.image"
-                          alt=""
-                          class="rounded"
-                        />
+                        <img width="42" height="50" :src="stu.image" alt="" class="rounded" />
                       </div>
                       <div class="widget-content-left">
                         <div class="widget-heading">
@@ -125,19 +101,13 @@
                     </div>
                   </div>
                 </td>
-                <td
-                  class="text-center"
-                  style="vertical-align: middle !important"
-                >
+                <td class="text-center" style="vertical-align: middle !important">
                   <div v-if="stu.admitted_school_id != null">
                     <strong>
                       <p>{{ sessioname.session_name }}</p>
                     </strong>
                     <div>
-                      <i
-                        class="fa fa-arrow-right fa-2x text-primary"
-                        aria-hidden="true"
-                      ></i>
+                      <i class="fa fa-arrow-right fa-2x text-primary" aria-hidden="true"></i>
                     </div>
                     <p class="badge badge-primary">Placed</p>
                   </div>
@@ -146,10 +116,7 @@
                       <p>{{ sessioname.session_name }}</p>
                     </strong>
                     <div>
-                      <i
-                        class="fa fa-arrow-right fa-2x text-danger"
-                        aria-hidden="true"
-                      ></i>
+                      <i class="fa fa-arrow-right fa-2x text-danger" aria-hidden="true"></i>
                     </div>
                     <p class="badge badge-danger">Not Placed</p>
                   </div>
@@ -158,13 +125,7 @@
                   <div class="widget-content p-0">
                     <div class="widget-content-wrapper">
                       <div class="widget-content-left mr-3">
-                        <img
-                          width="42"
-                          height="50"
-                          :src="stu.school_logo"
-                          alt=""
-                          class="rounded"
-                        />
+                        <img width="42" height="50" :src="stu.school_logo" alt="" class="rounded" />
                       </div>
                       <div class="widget-content-left">
                         <div class="widget-heading">{{ stu.school_name }}</div>
@@ -188,24 +149,15 @@
                 </td>
                 <td style="vertical-align: middle !important">
                   <div class="btn-actions-pane-right actions-icon-btn">
-                    <b-dropdown
-                      toggle-class="btn-icon btn-icon-only"
-                      variant="link"
-                      right
-                    >
+                    <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                       <span slot="button-content">
                         <font-awesome-icon icon="th" />
                       </span>
                       <div>
-                        <button
-                          type="button"
-                          tabindex="0"
-                          class="dropdown-item"
-                          @click="
-                            $bvModal.show('set-placemet');
-                            current = stu;
-                          "
-                        >
+                        <button type="button" tabindex="0" class="dropdown-item" @click="
+                          $bvModal.show('set-placemet');
+                        current = stu;
+                        ">
                           <i class="dropdown-icon lnr-inbox"></i>
                           <span>Set student placement</span>
                         </button>
@@ -258,9 +210,9 @@
                                 </div>
                             </div>
                         </td>
-                        
+
                         <td>
-                            
+
                             <div class="widget-content p-0" v-if="stu.user.student_placement !=null">
                             <div class="widget-content-wrapper">
                                 <div class="widget-content-left mr-3">
@@ -277,9 +229,9 @@
                                 <div class="widget-subheading">
                                     {{ stu.user.student_placement.secondary_school.lga.lganame + " LGA" }}
                                 </div>
-                              
+
                                 </div>
-                               
+
                             </div>
                             </div>
                             <div class="" v-else>
@@ -297,29 +249,17 @@
       </div>
     </div>
     <div class="card-footer">
-      <pagination
-        :links="all_students.links"
-        v-on:fetchDataFrom="getNextPage($event)"
-      ></pagination>
+      <pagination :links="all_students.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
     </div>
     <!-- Modals -->
     <b-modal size="xl" id="set-placemet" title="Placement" hide-footer>
-      <Create
-        :my_modal="$bvModal"
-        @created="getPaginatedStudents(filters, currentLink)"
-        :current="current"
-        :lgas="lgas"
-        :session_id="filters.ses_id"
-      />
+      <Create :my_modal="$bvModal" @created="getPaginatedStudents(filters, currentLink)" :current="current" :lgas="lgas"
+        :session_id="filters.ses_id" />
     </b-modal>
     <!-- Modals -->
     <b-modal size="xl" id="remove-placement" title="Placement" hide-footer>
-      <Remove
-        :my_modal="$bvModal"
-        @created="getPaginatedStudents(filters, currentLink)"
-        :current="current"
-        :lgas="lgas"
-      />
+      <Remove :my_modal="$bvModal" @created="getPaginatedStudents(filters, currentLink)" :current="current"
+        :lgas="lgas" />
     </b-modal>
   </div>
 </template>
@@ -430,5 +370,4 @@ export default {
 };
 </script>
 
-<style>
-</style>
+<style></style>

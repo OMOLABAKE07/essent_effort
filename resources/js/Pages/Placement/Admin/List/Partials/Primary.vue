@@ -1,16 +1,10 @@
 <template>
   <div>
     <div class="row">
-      <VueElementLoading
-        :active="analyticsLoading"
-        spinner="line-scale"
-        color="var(--primary)"
-      />
+      <VueElementLoading :active="analyticsLoading" spinner="line-scale" color="var(--primary)" />
 
       <div class="col-md-6">
-        <div
-          class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card"
-        >
+        <div class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card">
           <div class="widget-content p-0 w-100">
             <div class="widget-content-outer">
               <div class="widget-content-left fsize-1">
@@ -18,16 +12,12 @@
                   <strong class="text-dark">Public Schools</strong>
                 </div>
               </div>
-              <span class="text-dark"
-                >Placement: (
-                <strong
-                  >{{
-                    Number(analytics.public_primary_placed).toLocaleString()
-                  }}
-                  Learners</strong
-                >
-                )</span
-              >
+              <span class="text-dark">Placement: (
+                <strong>{{
+                  Number(analytics.public_primary_placed).toLocaleString()
+                }}
+                  Learners</strong>
+                )</span>
               <div class="widget-content-wrapper">
                 <div class="widget-content-left pr-2 fsize-1">
                   <div class="widget-numbers mt-0 fsize-3 text-success">
@@ -41,39 +31,28 @@
                 </div>
                 <div class="widget-content-right w-100">
                   <div class="progress-bar-xs progress">
-                    <div
-                      class="progress-bar bg-success"
-                      role="progressbar"
-                      :aria-valuenow="
-                        calculatePercentage(
-                          analytics.public_primary_placed,
-                          analytics.public_primary_quota
-                        ) + '%'
-                      "
-                      aria-valuemin="0"
-                      aria-valuemax="100"
-                      :style="
-                        'width:' +
+                    <div class="progress-bar bg-success" role="progressbar" :aria-valuenow="calculatePercentage(
+                      analytics.public_primary_placed,
+                      analytics.public_primary_quota
+                    ) + '%'
+                      " aria-valuemin="0" aria-valuemax="100" :style="'width:' +
                         calculatePercentage(
                           analytics.public_primary_placed,
                           analytics.public_primary_quota
                         ) +
                         '%'
-                      "
-                    ></div>
+                        "></div>
                   </div>
                 </div>
               </div>
               <div class="widget-content-left fsize-1">
                 <div class="text-muted text-center opacity-6">
                   <span class="text-dark">
-                    <strong
-                      >Quota : (
+                    <strong>Quota : (
                       {{
                         Number(analytics.public_primary_quota).toLocaleString()
                       }}
-                      )</strong
-                    >
+                      )</strong>
                   </span>
                 </div>
               </div>
@@ -82,9 +61,7 @@
         </div>
       </div>
       <div class="col-md-6">
-        <div
-          class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card"
-        >
+        <div class="card-shadow-danger mb-3 widget-chart widget-chart2 text-left card">
           <div class="widget-content p-0 w-100">
             <div class="widget-content-outer">
               <div class="widget-content-left fsize-1">
@@ -92,16 +69,12 @@
                   <strong class="text-dark">Private Schools</strong>
                 </div>
               </div>
-              <span class="text-dark"
-                >Placement: (
-                <strong
-                  >{{
-                    Number(analytics.private_primary_placed).toLocaleString()
-                  }}
-                  Learners</strong
-                >
-                )</span
-              >
+              <span class="text-dark">Placement: (
+                <strong>{{
+                  Number(analytics.private_primary_placed).toLocaleString()
+                }}
+                  Learners</strong>
+                )</span>
               <div class="widget-content-wrapper">
                 <div class="widget-content-left pr-2 fsize-1">
                   <div class="widget-numbers mt-0 fsize-3 text-success">
@@ -115,39 +88,28 @@
                 </div>
                 <div class="widget-content-right w-100">
                   <div class="progress-bar-xs progress">
-                    <div
-                      class="progress-bar bg-success"
-                      role="progressbar"
-                      :aria-valuenow="
-                        calculatePercentage(
-                          analytics.private_primary_placed,
-                          analytics.private_primary_quota
-                        ) + '%'
-                      "
-                      aria-valuemin="0"
-                      aria-valuemax="100"
-                      :style="
-                        'width:' +
+                    <div class="progress-bar bg-success" role="progressbar" :aria-valuenow="calculatePercentage(
+                      analytics.private_primary_placed,
+                      analytics.private_primary_quota
+                    ) + '%'
+                      " aria-valuemin="0" aria-valuemax="100" :style="'width:' +
                         calculatePercentage(
                           analytics.private_primary_placed,
                           analytics.private_primary_quota
                         ) +
                         '%'
-                      "
-                    ></div>
+                        "></div>
                   </div>
                 </div>
               </div>
               <div class="widget-content-left fsize-1">
                 <div class="text-muted text-center opacity-6">
                   <span class="text-dark">
-                    <strong
-                      >Quota : (
+                    <strong>Quota : (
                       {{
                         Number(analytics.private_primary_quota).toLocaleString()
                       }}
-                      )</strong
-                    >
+                      )</strong>
                   </span>
                 </div>
               </div>
@@ -160,12 +122,8 @@
       <div class="col-md-12 col-lg-12 col-xl-12">
         <div class="mb-3 card">
           <div class="card-header-tab card-header">
-            <div
-              class="card-header-title font-size-lg text-capitalize font-weight-normal"
-            >
-              <i
-                class="header-icon lnr-apartment mr-3 text-muted opacity-6"
-              ></i>
+            <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+              <i class="header-icon lnr-apartment mr-3 text-muted opacity-6"></i>
               School Quota Information
 
               <span class="position-absolute" style="right: 1%">
@@ -182,14 +140,10 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">Sessions</span>
                   </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="filters.session_id"
-                    @change="
-                      getPaginatedSchools(filters);
-                      getSchoolQuotaAnalytics(filters);
-                    "
-                  >
+                  <select class="form-control custom-select" v-model="filters.session_id" @change="
+                    getPaginatedSchools(filters);
+                  getSchoolQuotaAnalytics(filters);
+                  ">
                     <option value="">--Choose LGA--</option>
                     <option v-for="se in sessions" :value="se.id" :key="se.id">
                       {{ se.session_name }}
@@ -202,20 +156,12 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">LGA</span>
                   </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="filters.lga"
-                    @change="
-                      getPaginatedSchools(filters);
-                      getSchoolQuotaAnalytics(filters);
-                    "
-                  >
+                  <select class="form-control custom-select" v-model="filters.lga" @change="
+                    getPaginatedSchools(filters);
+                  getSchoolQuotaAnalytics(filters);
+                  ">
                     <option value="">-- choose one --</option>
-                    <option
-                      v-for="(lg, index) in localGovt"
-                      :key="index"
-                      :value="lg.id"
-                    >
+                    <option v-for="(lg, index) in localGovt" :key="index" :value="lg.id">
                       {{ lg.lganame }}
                     </option>
                   </select>
@@ -250,17 +196,13 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">School Cat.</span>
                   </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="filters.school_category"
-                    @change="
-                      getPaginatedSchools(filters);
-                      getSchoolQuotaAnalytics(filters);
-                    "
-                  >
+                  <select class="form-control custom-select" v-model="filters.school_category" @change="
+                    getPaginatedSchools(filters);
+                  getSchoolQuotaAnalytics(filters);
+                  ">
                     <option value="">-- choose type --</option>
                     <option value="public">Public</option>
-                    <option value="aprivate">A.Private</option>
+                    <option value="aprivate">Approved Private</option>
                     <option value="uprivate">U.Private</option>
                   </select>
                 </div>
@@ -272,30 +214,17 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">Search School</span>
                   </div>
-                  <input
-                    type="text"
-                    v-model="filters.search"
-                    class="form-control"
-                    id=""
-                    @keyup="
-                      getPaginatedSchools(filters);
-                      getSchoolQuotaAnalytics(filters);
-                    "
-                    placeholder="Search by school name"
-                  />
+                  <input type="text" v-model="filters.search" class="form-control" id="" @keyup="
+                    getPaginatedSchools(filters);
+                  getSchoolQuotaAnalytics(filters);
+                  " placeholder="Search by school name" />
                 </div>
               </div>
             </div>
             <div class="table-responsive-sm">
-              <VueElementLoading
-                :active="loading"
-                spinner="line-scale"
-                color="var(--primary)"
-              />
-              <table
-                class="align-middle my-3 table table-borderless table-striped table-hover m-2"
-                v-if="schools.data.length"
-              >
+              <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+              <table class="align-middle my-3 table table-borderless table-striped table-hover m-2"
+                v-if="schools.data.length">
                 <thead>
                   <tr>
                     <th width="5%">#</th>
@@ -311,13 +240,7 @@
                       <div class="widget-content p-0">
                         <div class="widget-content-wrapper">
                           <div class="widget-content-left mr-3">
-                            <img
-                              width="42"
-                              height="50"
-                              :src="dt.school_logo"
-                              alt=""
-                              class="rounded"
-                            />
+                            <img width="42" height="50" :src="dt.school_logo" alt="" class="rounded" />
                           </div>
                           <div class="widget-content-left">
                             <div class="widget-heading">
@@ -334,15 +257,9 @@
                             <div class="badge badge-danger">
                               {{ dt.school_code }}
                             </div>
-                            <div
-                              class="widget-content-left"
-                              v-if="dt.longitude && dt.latitude"
-                            >
+                            <div class="widget-content-left" v-if="dt.longitude && dt.latitude">
                               <inertia-link :href="'/location/' + dt.schid">
-                                <span
-                                  class="fa fa-map-marker fa-2x"
-                                  title="View Location Google Map"
-                                ></span>
+                                <span class="fa fa-map-marker fa-2x" title="View Location Google Map"></span>
                               </inertia-link>
                             </div>
                           </div>
@@ -357,7 +274,7 @@
                           <p>
                             <span class="badge badge-success">{{
                               dt.quota
-                            }}</span>
+                              }}</span>
                           </p>
                         </div>
                         <div class="">
@@ -365,7 +282,7 @@
                           <p>
                             <span class="badge badge-secondary">{{
                               dt.studentPlaced
-                            }}</span>
+                              }}</span>
                           </p>
                         </div>
                         <div class="">
@@ -373,50 +290,34 @@
                           <p>
                             <span class="badge badge-danger">{{
                               Number(dt.quota) - Number(dt.studentPlaced)
-                            }}</span>
+                              }}</span>
                           </p>
                         </div>
                       </div>
                     </td>
                     <td class="">
                       <div class="btn-actions-pane-right actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <font-awesome-icon icon="th" />
                           </span>
                           <div v-if="Number(dt.studentPlaced) > 0">
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click="
-                                $bvModal.show('showStudents'),
-                                  (current = dt),
-                                  getPlacedStudent(dt.id)
-                              "
-                            >
+                            <button type="button" tabindex="0" class="dropdown-item" @click="
+                              $bvModal.show('showStudents'),
+                              (current = dt),
+                              getPlacedStudent(dt.id)
+                              ">
                               <i class="dropdown-icon lnr-inbox"></i>
                               <span>View students </span>
                             </button>
                           </div>
-                          <div
-                            v-if="
-                              Number(dt.studentPlaced) > 0 &&
-                              has_permission(
-                                'placements.admin.list.remove_school_placements'
-                              )
-                            "
-                          >
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click="removePlacement(dt)"
-                            >
+                          <div v-if="
+                            Number(dt.studentPlaced) > 0 &&
+                            has_permission(
+                              'placements.admin.list.remove_school_placements'
+                            )
+                          ">
+                            <button type="button" tabindex="0" class="dropdown-item" @click="removePlacement(dt)">
                               <i class="dropdown-icon lnr-inbox"></i>
                               <span>Withdraw placements</span>
                             </button>
@@ -432,9 +333,7 @@
               </div>
               <!-- for easy print -->
               <vue-easy-print tableShow ref="easyPrint2" style="display: none">
-                <table
-                  class="align-middle my-3 table table-borderless table-striped table-hover m-2"
-                >
+                <table class="align-middle my-3 table table-borderless table-striped table-hover m-2">
                   <thead>
                     <tr>
                       <th width="5%">#</th>
@@ -449,13 +348,7 @@
                         <div class="widget-content p-0">
                           <div class="widget-content-wrapper">
                             <div class="widget-content-left mr-3">
-                              <img
-                                width="42"
-                                height="50"
-                                :src="dt.school_logo"
-                                alt=""
-                                class="rounded"
-                              />
+                              <img width="42" height="50" :src="dt.school_logo" alt="" class="rounded" />
                             </div>
                             <div class="widget-content-left">
                               <div class="widget-heading">
@@ -472,15 +365,9 @@
                               <div class="badge badge-danger">
                                 {{ dt.school_code }}
                               </div>
-                              <div
-                                class="widget-content-left"
-                                v-if="dt.longitude && dt.latitude"
-                              >
+                              <div class="widget-content-left" v-if="dt.longitude && dt.latitude">
                                 <inertia-link :href="'/location/' + dt.schid">
-                                  <span
-                                    class="fa fa-map-marker fa-2x"
-                                    title="View Location Google Map"
-                                  ></span>
+                                  <span class="fa fa-map-marker fa-2x" title="View Location Google Map"></span>
                                 </inertia-link>
                               </div>
                             </div>
@@ -495,7 +382,7 @@
                             <p>
                               <span class="badge badge-success">{{
                                 dt.quota
-                              }}</span>
+                                }}</span>
                             </p>
                           </div>
                           <div class="">
@@ -503,7 +390,7 @@
                             <p>
                               <span class="badge badge-secondary">{{
                                 dt.studentPlaced
-                              }}</span>
+                                }}</span>
                             </p>
                           </div>
                           <div class="">
@@ -511,7 +398,7 @@
                             <p>
                               <span class="badge badge-danger">{{
                                 Number(dt.quota) - Number(dt.studentPlaced)
-                              }}</span>
+                                }}</span>
                             </p>
                           </div>
                         </div>
@@ -525,29 +412,17 @@
           </div>
 
           <div class="card-footer table-responsive">
-            <pagination
-              :links="schools.links"
-              v-on:fetchDataFrom="getNextPage($event)"
-            ></pagination>
+            <pagination :links="schools.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
           </div>
         </div>
       </div>
     </div>
     <!-- MODALS -->
-    <b-modal
-      id="showStudents"
-      size="xl"
-      :title="`List of students placed From ${current.school_name}`"
-      hide-footer
-    >
+    <b-modal id="showStudents" size="xl" :title="`List of students placed From ${current.school_name}`" hide-footer>
       <div class="card">
         <div class="card-body">
           <div class="table-responsive-sm">
-            <VueElementLoading
-              :active="loading2"
-              spinner="line-scale"
-              color="var(--primary)"
-            />
+            <VueElementLoading :active="loading2" spinner="line-scale" color="var(--primary)" />
             <button class="btn btn-primary mb-3" @click="print">
               <i class="fa fa-print"></i> Print
             </button>
@@ -557,9 +432,7 @@
             </h6>
             <vue-easy-print tableShow ref="easyPrint">
               <div class="table-responsive">
-                <table
-                  class="table table-bordered table-sm table-striped table-hover"
-                >
+                <table class="table table-bordered table-sm table-striped table-hover">
                   <thead>
                     <tr>
                       <th>#</th>
@@ -570,32 +443,23 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr
-                      v-for="(stu, index) in student_placement_secondary"
-                      :key="index"
-                    >
+                    <tr v-for="(stu, index) in student_placement_secondary" :key="index">
                       <td>{{ index + 1 }}</td>
                       <td>
                         <div class="widget-content p-0">
                           <div class="widget-content-wrapper">
                             <div class="widget-content-left mr-3">
-                              <img
-                                width="42"
-                                height="50"
-                                :src="stu.user && stu.user.image"
-                                alt=""
-                                class="rounded"
-                              />
+                              <img width="42" height="50" :src="stu.user && stu.user.image" alt="" class="rounded" />
                             </div>
                             <div class="widget-content-left">
                               <div class="widget-heading">
                                 {{
                                   stu.user &&
                                   stu.user.lname +
-                                    " " +
-                                    stu.user.fname +
-                                    " " +
-                                    stu.user.mname
+                                  " " +
+                                  stu.user.fname +
+                                  " " +
+                                  stu.user.mname
                                 }}
                               </div>
                               <div class="widget-subheading">
@@ -603,10 +467,7 @@
                                 {{ stu.user && stu.user.religion }}
                               </div>
                             </div>
-                            <div
-                              class="widget-content-right"
-                              v-if="stu.user && stu.user.userid"
-                            >
+                            <div class="widget-content-right" v-if="stu.user && stu.user.userid">
                               <div class="badge badge-danger">
                                 {{ stu.user && stu.user.userid }}
                               </div>
@@ -615,19 +476,11 @@
                         </div>
                       </td>
                       <td>
-                        <div
-                          class="widget-content p-0"
-                          v-if="stu.primary_school != null"
-                        >
+                        <div class="widget-content p-0" v-if="stu.primary_school != null">
                           <div class="widget-content-wrapper">
                             <div class="widget-content-left mr-3">
-                              <img
-                                width="42"
-                                height="50"
-                                :src="stu.primary_school.school_logo"
-                                alt=""
-                                class="rounded"
-                              />
+                              <img width="42" height="50" :src="stu.primary_school.school_logo" alt=""
+                                class="rounded" />
                             </div>
                             <div class="widget-content-left">
                               <div class="widget-heading">
@@ -655,19 +508,11 @@
                         </div>
                       </td>
                       <td>
-                        <div
-                          class="widget-content p-0"
-                          v-if="stu.secondary_school != null"
-                        >
+                        <div class="widget-content p-0" v-if="stu.secondary_school != null">
                           <div class="widget-content-wrapper">
                             <div class="widget-content-left mr-3">
-                              <img
-                                width="42"
-                                height="50"
-                                :src="stu.secondary_school.school_logo"
-                                alt=""
-                                class="rounded"
-                              />
+                              <img width="42" height="50" :src="stu.secondary_school.school_logo" alt=""
+                                class="rounded" />
                             </div>
                             <div class="widget-content-left">
                               <div class="widget-heading">
@@ -696,24 +541,15 @@
                       </td>
                       <td class="">
                         <div class="btn-actions-pane-right actions-icon-btn">
-                          <b-dropdown
-                            toggle-class="btn-icon btn-icon-only"
-                            variant="link"
-                            right
-                          >
+                          <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                             <span slot="button-content">
                               <font-awesome-icon icon="th" />
                             </span>
                             <div>
-                              <button
-                                type="button"
-                                tabindex="0"
-                                class="dropdown-item"
-                                @click="
-                                  $bvModal.show('change_school');
-                                  pass_data(stu);
-                                "
-                              >
+                              <button type="button" tabindex="0" class="dropdown-item" @click="
+                                $bvModal.show('change_school');
+                              pass_data(stu);
+                              ">
                                 <i class="dropdown-icon lnr-inbox"></i>
                                 <span>Change school </span>
                               </button>
@@ -733,18 +569,10 @@
 
     <b-modal id="change_school" size="xl" title="Change school" hide-footer>
       <div v-if="current2.user" class="card">
-        <VueElementLoading
-          :active="loadData"
-          spinner="line-scale"
-          color="var(--primary)"
-        />
+        <VueElementLoading :active="loadData" spinner="line-scale" color="var(--primary)" />
         <div class="card-body">
           <div class="table-responsive-sm">
-            <VueElementLoading
-              :active="loading2"
-              spinner="line-scale"
-              color="var(--primary)"
-            />
+            <VueElementLoading :active="loading2" spinner="line-scale" color="var(--primary)" />
             <div class="row">
               <div class="col-md-6 mb-2 border-right">
                 <h5 class="text-muted">Student info</h5>
@@ -752,12 +580,7 @@
                   <div class="card-body">
                     <div class="row">
                       <div class="col-md-5">
-                        <img
-                          style="width: 100%"
-                          class="img-fluid"
-                          :src="current2.user.image"
-                          alt=""
-                        />
+                        <img style="width: 100%" class="img-fluid" :src="current2.user.image" alt="" />
                       </div>
                       <div class="col-md-7">
                         <div class="row">
@@ -766,12 +589,7 @@
                               <div class="input-group-prepend">
                                 <span class="input-group-text">Student Id</span>
                               </div>
-                              <input
-                                type="text"
-                                class="form-control"
-                                v-model="current2.user.userid"
-                                disabled
-                              />
+                              <input type="text" class="form-control" v-model="current2.user.userid" disabled />
                             </div>
                           </div>
                           <div class="col-md-12 mt-3">
@@ -779,12 +597,7 @@
                               <div class="input-group-prepend">
                                 <span class="input-group-text">Surname</span>
                               </div>
-                              <input
-                                type="text"
-                                class="form-control"
-                                v-model="current2.user.lname"
-                                disabled
-                              />
+                              <input type="text" class="form-control" v-model="current2.user.lname" disabled />
                             </div>
                           </div>
                           <div class="col-md-12 mt-3">
@@ -792,12 +605,7 @@
                               <div class="input-group-prepend">
                                 <span class="input-group-text">First Name</span>
                               </div>
-                              <input
-                                type="text"
-                                class="form-control"
-                                v-model="current2.user.fname"
-                                disabled
-                              />
+                              <input type="text" class="form-control" v-model="current2.user.fname" disabled />
                             </div>
                           </div>
                           <div class="col-md-12 mt-3">
@@ -805,12 +613,7 @@
                               <div class="input-group-prepend">
                                 <span class="input-group-text">Other Name</span>
                               </div>
-                              <input
-                                type="text"
-                                class="form-control"
-                                v-model="current2.user.mname"
-                                disabled
-                              />
+                              <input type="text" class="form-control" v-model="current2.user.mname" disabled />
                             </div>
                           </div>
                         </div>
@@ -822,12 +625,7 @@
                           <div class="input-group-prepend">
                             <span class="input-group-text">Date of birth</span>
                           </div>
-                          <input
-                            type="date"
-                            class="form-control"
-                            v-model="current2.user.dob"
-                            disabled
-                          />
+                          <input type="date" class="form-control" v-model="current2.user.dob" disabled />
                         </div>
                       </div>
                       <div class="col-md-6 mb-2">
@@ -835,12 +633,7 @@
                           <div class="input-group-prepend">
                             <span class="input-group-text">Gender</span>
                           </div>
-                          <select
-                            name=""
-                            class="form-control"
-                            disabled
-                            v-model="current2.user.sex"
-                          >
+                          <select name="" class="form-control" disabled v-model="current2.user.sex">
                             <option value="">--Select Gender--</option>
                             <option value="male">Male</option>
                             <option value="female">Female</option>
@@ -857,12 +650,7 @@
                   <div class="card-body">
                     <div class="row">
                       <div class="col-md-3">
-                        <img
-                          style="width: 100%"
-                          class="img-fluid"
-                          :src="current2.school_logo"
-                          alt=""
-                        />
+                        <img style="width: 100%" class="img-fluid" :src="current2.school_logo" alt="" />
                       </div>
                       <div class="col-md-9">
                         <div class="row">
@@ -871,12 +659,7 @@
                               <div class="input-group-prepend">
                                 <span class="input-group-text">Name</span>
                               </div>
-                              <input
-                                type="text"
-                                class="form-control"
-                                v-model="current2.school_name"
-                                disabled
-                              />
+                              <input type="text" class="form-control" v-model="current2.school_name" disabled />
                             </div>
                           </div>
                           <div class="col-md-12 mt-3">
@@ -884,12 +667,7 @@
                               <div class="input-group-prepend">
                                 <span class="input-group-text">Email</span>
                               </div>
-                              <input
-                                type="text"
-                                class="form-control"
-                                v-model="current2.school_email"
-                                disabled
-                              />
+                              <input type="text" class="form-control" v-model="current2.school_email" disabled />
                             </div>
                           </div>
                           <div class="col-md-12 mt-3">
@@ -897,27 +675,16 @@
                               <div class="input-group-prepend">
                                 <span class="input-group-text">Category</span>
                               </div>
-                              <input
-                                type="text"
-                                class="form-control"
-                                v-model="current2.school_category"
-                                disabled
-                              />
+                              <input type="text" class="form-control" v-model="current2.school_category" disabled />
                             </div>
                           </div>
                           <div class="col-md-12 mt-3">
                             <div class="input-group">
                               <div class="input-group-prepend">
-                                <span class="input-group-text"
-                                  >School type</span
-                                >
+                                <span class="input-group-text">School type</span>
                               </div>
-                              <input
-                                type="text"
-                                class="form-control"
-                                :value="getname(current2.school_type_id)"
-                                disabled
-                              />
+                              <input type="text" class="form-control" :value="getname(current2.school_type_id)"
+                                disabled />
                             </div>
                           </div>
                         </div>
@@ -929,12 +696,7 @@
                           <div class="input-group-prepend">
                             <span class="input-group-text">Code</span>
                           </div>
-                          <input
-                            type="text"
-                            class="form-control"
-                            v-model="current2.school_code"
-                            disabled
-                          />
+                          <input type="text" class="form-control" v-model="current2.school_code" disabled />
                         </div>
                       </div>
                       <div class="col-md-6 mb-2">
@@ -942,12 +704,7 @@
                           <div class="input-group-prepend">
                             <span class="input-group-text">Phone</span>
                           </div>
-                          <input
-                            type="text"
-                            class="form-control"
-                            v-model="current2.school_phone"
-                            disabled
-                          />
+                          <input type="text" class="form-control" v-model="current2.school_phone" disabled />
                         </div>
                       </div>
                     </div>
@@ -967,16 +724,9 @@
                             <div class="input-group-prepend">
                               <span class="input-group-text">School LGA</span>
                             </div>
-                            <select
-                              class="form-control custom-select"
-                              v-model="filters2.lga"
-                            >
+                            <select class="form-control custom-select" v-model="filters2.lga">
                               <option value="">--Choose LGA--</option>
-                              <option
-                                v-for="lga in lgas"
-                                :value="lga.id"
-                                :key="lga.id"
-                              >
+                              <option v-for="lga in lgas" :value="lga.id" :key="lga.id">
                                 {{ lga.lganame }}
                               </option>
                             </select>
@@ -985,26 +735,13 @@
 
                         <div class="col-md-12">
                           <div class="input-group mb-5">
-                            <input
-                              type="text"
-                              class="form-control"
-                              v-model="filters2.search"
-                              placeholder="School name, code ...."
-                              name=""
-                              id=""
-                            />
+                            <input type="text" class="form-control" v-model="filters2.search"
+                              placeholder="School name, code ...." name="" id="" />
 
                             <div class="input-group-prepend">
-                              <button
-                                class="btn btn-success"
-                                type="button"
-                                @click="getSchool(filters2)"
-                              >
+                              <button class="btn btn-success" type="button" @click="getSchool(filters2)">
                                 <span v-if="!loadSchool">Search</span>
-                                <i
-                                  v-if="loadSchool"
-                                  class="fa fa-spinner fa-spin"
-                                ></i>
+                                <i v-if="loadSchool" class="fa fa-spinner fa-spin"></i>
                               </button>
                             </div>
                           </div>
@@ -1012,91 +749,53 @@
                           <p class="mb-0">
                             Select school below after searching
                           </p>
-                          <v-select
-                            label="school_name"
-                            v-model="new_school"
-                            :options="all_schools"
-                          >
+                          <v-select label="school_name" v-model="new_school" :options="all_schools">
                           </v-select>
                         </div>
                       </div>
                       <div class="col-md-7">
                         <div class="card">
-                          <div
-                            class="card-body"
-                            v-if="Object.keys(new_school).length > 2"
-                          >
+                          <div class="card-body" v-if="Object.keys(new_school).length > 2">
                             <div class="row">
                               <div class="col-md-3">
-                                <img
-                                  style="width: 100%"
-                                  class="img-fluid"
-                                  :src="new_school.school_logo"
-                                  alt=""
-                                />
+                                <img style="width: 100%" class="img-fluid" :src="new_school.school_logo" alt="" />
                               </div>
                               <div class="col-md-9">
                                 <div class="row">
                                   <div class="col-md-12">
                                     <div class="input-group">
                                       <div class="input-group-prepend">
-                                        <span class="input-group-text"
-                                          >Name</span
-                                        >
+                                        <span class="input-group-text">Name</span>
                                       </div>
-                                      <input
-                                        type="text"
-                                        class="form-control"
-                                        v-model="new_school.school_name"
-                                        disabled
-                                      />
+                                      <input type="text" class="form-control" v-model="new_school.school_name"
+                                        disabled />
                                     </div>
                                   </div>
                                   <div class="col-md-12 mt-3">
                                     <div class="input-group">
                                       <div class="input-group-prepend">
-                                        <span class="input-group-text"
-                                          >Email</span
-                                        >
+                                        <span class="input-group-text">Email</span>
                                       </div>
-                                      <input
-                                        type="text"
-                                        class="form-control"
-                                        v-model="new_school.school_email"
-                                        disabled
-                                      />
+                                      <input type="text" class="form-control" v-model="new_school.school_email"
+                                        disabled />
                                     </div>
                                   </div>
                                   <div class="col-md-12 mt-3">
                                     <div class="input-group">
                                       <div class="input-group-prepend">
-                                        <span class="input-group-text"
-                                          >Category</span
-                                        >
+                                        <span class="input-group-text">Category</span>
                                       </div>
-                                      <input
-                                        type="text"
-                                        class="form-control"
-                                        v-model="new_school.school_category"
-                                        disabled
-                                      />
+                                      <input type="text" class="form-control" v-model="new_school.school_category"
+                                        disabled />
                                     </div>
                                   </div>
                                   <div class="col-md-12 mt-3">
                                     <div class="input-group">
                                       <div class="input-group-prepend">
-                                        <span class="input-group-text"
-                                          >School type</span
-                                        >
+                                        <span class="input-group-text">School type</span>
                                       </div>
-                                      <input
-                                        type="text"
-                                        class="form-control"
-                                        :value="
-                                          getname(new_school.school_type_id)
-                                        "
-                                        disabled
-                                      />
+                                      <input type="text" class="form-control" :value="getname(new_school.school_type_id)
+                                        " disabled />
                                     </div>
                                   </div>
                                 </div>
@@ -1108,12 +807,7 @@
                                   <div class="input-group-prepend">
                                     <span class="input-group-text">Code</span>
                                   </div>
-                                  <input
-                                    type="text"
-                                    class="form-control"
-                                    v-model="new_school.school_code"
-                                    disabled
-                                  />
+                                  <input type="text" class="form-control" v-model="new_school.school_code" disabled />
                                 </div>
                               </div>
                               <div class="col-md-6 mb-2">
@@ -1121,12 +815,7 @@
                                   <div class="input-group-prepend">
                                     <span class="input-group-text">Phone</span>
                                   </div>
-                                  <input
-                                    type="text"
-                                    class="form-control"
-                                    v-model="new_school.school_phone"
-                                    disabled
-                                  />
+                                  <input type="text" class="form-control" v-model="new_school.school_phone" disabled />
                                 </div>
                               </div>
                             </div>
@@ -1134,79 +823,58 @@
                               <div class="card">
                                 <div class="card-body">
                                   <p>Quota Information</p>
-                                  <table
-                                    class="table table-lg table-hover table-striped"
-                                  >
+                                  <table class="table table-lg table-hover table-striped">
                                     <tbody>
                                       <tr>
                                         <td>Total Quota</td>
                                         <td>
-                                          <span
-                                            class="badge badge-success text-white"
-                                            >{{
-                                              new_school.placement_quotas
-                                                .length > 0
-                                                ? new_school.placement_quotas[0]
-                                                    .quota
-                                                : 0
-                                            }}</span
-                                          >
+                                          <span class="badge badge-success text-white">{{
+                                            new_school.placement_quotas
+                                              .length > 0
+                                              ? new_school.placement_quotas[0]
+                                                .quota
+                                              : 0
+                                          }}</span>
                                         </td>
                                         <td>Total Placed</td>
                                         <td>
-                                          <span
-                                            class="badge badge-info text-white"
-                                            >{{
-                                              new_school.student_placement_secondary_count
-                                            }}</span
-                                          >
+                                          <span class="badge badge-info text-white">{{
+                                            new_school.student_placement_secondary_count
+                                          }}</span>
                                         </td>
                                         <th>Available</th>
                                         <td>
-                                          <span
-                                            class="badge badge-danger text-white"
-                                            >{{
-                                              (new_school.placement_quotas
-                                                .length > 0
-                                                ? Number(
-                                                    new_school
-                                                      .placement_quotas[0].quota
-                                                  )
-                                                : 0) -
-                                              Number(
-                                                new_school.student_placement_secondary_count
+                                          <span class="badge badge-danger text-white">{{
+                                            (new_school.placement_quotas
+                                              .length > 0
+                                              ? Number(
+                                                new_school
+                                                  .placement_quotas[0].quota
                                               )
-                                            }}</span
-                                          >
+                                              : 0) -
+                                            Number(
+                                              new_school.student_placement_secondary_count
+                                            )
+                                          }}</span>
                                         </td>
                                       </tr>
                                     </tbody>
                                   </table>
                                   <div>
-                                    <button
-                                      @click="changeStudentSchool(new_school)"
-                                      v-if="
-                                        new_school.placement_quotas.length >
-                                          0 &&
-                                        Number(
-                                          new_school.placement_quotas[0].quota
-                                        ) -
-                                          Number(
-                                            new_school.student_placement_secondary_count
-                                          ) >
-                                          0
-                                      "
-                                      type="button"
-                                      class="btn btn-lg btn-block btn-success"
-                                    >
+                                    <button @click="changeStudentSchool(new_school)" v-if="
+                                      new_school.placement_quotas.length >
+                                      0 &&
+                                      Number(
+                                        new_school.placement_quotas[0].quota
+                                      ) -
+                                      Number(
+                                        new_school.student_placement_secondary_count
+                                      ) >
+                                      0
+                                    " type="button" class="btn btn-lg btn-block btn-success">
                                       CHANGE TO THIS SCHOOL
                                     </button>
-                                    <button
-                                      v-else
-                                      disabled
-                                      type="button"
-                                      class="btn btn-lg btn-block btn-success"
-                                    >
+                                    <button v-else disabled type="button" class="btn btn-lg btn-block btn-success">
                                       SCHOOL OUT OF QUOTA
                                     </button>
                                   </div>
@@ -1332,7 +1000,7 @@ export default {
             this.$refs.easyPrint2.print();
           }
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
@@ -1407,7 +1075,7 @@ export default {
         .then((res) => {
           this.all_schools = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loadSchool = false;
         });
@@ -1419,7 +1087,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     getPlacedStudent(school_id) {
       this.loading2 = true;
@@ -1431,7 +1099,7 @@ export default {
         .then((res) => {
           this.student_placement_secondary = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading2 = false;
         });
@@ -1441,7 +1109,7 @@ export default {
         Math.round(
           ((total_placed ? total_placed : 0) /
             (total_quota == 0 ? 1 : total_quota)) *
-            100
+          100
         )
       );
       return tot;
@@ -1460,7 +1128,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     getSchoolAdmissionCategory() {
       var url = this.route(
@@ -1471,7 +1139,7 @@ export default {
         .then((res) => {
           this.school_adm_cat = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     getPaginatedSchools(filters = null, url = false) {
       this.loading = true;
@@ -1483,7 +1151,7 @@ export default {
         .then((res) => {
           this.schools = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
@@ -1499,7 +1167,7 @@ export default {
         .then((res) => {
           this.analytics = res.data.analytics;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.analyticsLoading = false;
         });
@@ -1512,7 +1180,7 @@ export default {
         .then((res) => {
           this.sessions = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
     changeStudentSchool(changed_school) {
       this.$swal({
@@ -1589,13 +1257,16 @@ export default {
 .mySpin {
   display: none;
 }
+
 .hover-style:hover {
   color: black !important;
   background-color: rgba(0, 128, 0, 0.765) !important;
 }
+
 .pointer {
   cursor: pointer !important;
 }
+
 .underline:hover {
   text-decoration: underline !important;
 }

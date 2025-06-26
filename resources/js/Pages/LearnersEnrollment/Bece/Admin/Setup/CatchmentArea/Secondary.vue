@@ -10,18 +10,16 @@
         <div class="col-sm-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div
-                class="card-header-title font-size-lg text-capitalize font-weight-normal"
-              >
+              <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"></i>
                 School Quota Management for Primary Schools
                 {{
                   school_admission.session &&
                   school_admission.session.session_name +
-                    " " +
-                    school_admission.apptype.apptype_name +
-                    " " +
-                    school_admission.admission_name
+                  " " +
+                  school_admission.apptype.apptype_name +
+                  " " +
+                  school_admission.admission_name
                 }}
               </div>
             </div>
@@ -32,24 +30,17 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Admissions</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.admission_id"
-                      @change="getPaginatedSchools(filters)"
-                    >
+                    <select class="form-control custom-select" v-model="filters.admission_id"
+                      @change="getPaginatedSchools(filters)">
                       <option value="">--select admission--</option>
-                      <option
-                        v-for="adm in admissions"
-                        :value="adm.id"
-                        :key="adm.id"
-                      >
+                      <option v-for="adm in admissions" :value="adm.id" :key="adm.id">
                         {{
                           adm.session &&
                           adm.session.session_name +
-                            " " +
-                            adm.admission_name +
-                            " " +
-                            adm.admission_name
+                          " " +
+                          adm.admission_name +
+                          " " +
+                          adm.admission_name
                         }}
                       </option>
                     </select>
@@ -60,11 +51,8 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">School LGA</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.lga"
-                      @change="getPaginatedSchools(filters)"
-                    >
+                    <select class="form-control custom-select" v-model="filters.lga"
+                      @change="getPaginatedSchools(filters)">
                       <option value="">--Choose LGA--</option>
                       <option v-for="lga in lgas" :value="lga.id" :key="lga.id">
                         {{ lga.lganame }}
@@ -77,14 +65,11 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">School category</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.school_category"
-                      @change="getPaginatedSchools(filters)"
-                    >
+                    <select class="form-control custom-select" v-model="filters.school_category"
+                      @change="getPaginatedSchools(filters)">
                       <option value="">--Choose--</option>
                       <option value="public">Public</option>
-                      <option value="aprivate">A.Private</option>
+                      <option value="aprivate">Approved Private</option>
                       <option value="uprivate">U.Private</option>
                     </select>
                   </div>
@@ -94,36 +79,19 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Search</span>
                     </div>
-                    <input
-                      type="text"
-                      v-model="filters.search"
-                      class="form-control"
-                    />
+                    <input type="text" v-model="filters.search" class="form-control" />
                   </div>
                 </div>
                 <div class="col-md-1 mb-2">
-                  <button
-                    @click="getPaginatedSchools(filters)"
-                    type="button"
-                    class="btn btn-success"
-                  >
+                  <button @click="getPaginatedSchools(filters)" type="button" class="btn btn-success">
                     Search
                   </button>
                 </div>
               </div>
               <div class="">
-                <VueElementLoading
-                  :active="loading"
-                  spinner="line-scale"
-                  color="var(--primary)"
-                />
-                <div
-                  class="table-responsive"
-                  v-if="all_pry_schools.data.length"
-                >
-                  <table
-                    class="table table-sm table-striped table-bordered table-hover"
-                  >
+                <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+                <div class="table-responsive" v-if="all_pry_schools.data.length">
+                  <table class="table table-sm table-striped table-bordered table-hover">
                     <thead>
                       <tr>
                         <th width="5%">#</th>
@@ -134,22 +102,13 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr
-                        v-for="(data, index) in all_pry_schools.data"
-                        :key="index"
-                      >
+                      <tr v-for="(data, index) in all_pry_schools.data" :key="index">
                         <td>{{ index + 1 }}</td>
                         <td>
                           <div class="widget-content p-0">
                             <div class="widget-content-wrapper">
                               <div class="widget-content-left mr-3">
-                                <img
-                                  width="42"
-                                  height="50"
-                                  :src="data.school_logo"
-                                  alt=""
-                                  class="rounded"
-                                />
+                                <img width="42" height="50" :src="data.school_logo" alt="" class="rounded" />
                               </div>
                               <div class="widget-content-left">
                                 <div class="widget-heading">
@@ -187,16 +146,9 @@
                             </div>
                           </td> -->
                         <td>
-                          <div
-                            class="btn-actions-pane-right actions-icon-btn"
-                            v-if="filters.admission_id"
-                          >
-                            <b-dropdown
-                              toggle-class="btn-icon btn-icon-only"
-                              variant="link"
-                              right
-                              v-if="school_admission.status == 'active'"
-                            >
+                          <div class="btn-actions-pane-right actions-icon-btn" v-if="filters.admission_id">
+                            <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right
+                              v-if="school_admission.status == 'active'">
                               <span slot="button-content">
                                 <font-awesome-icon icon="th" />
                               </span>
@@ -214,29 +166,19 @@
                                     <span>Set Cachment Areas</span>
                                   </button>
                                 </div> -->
-                              <button
-                                type="button"
-                                tabindex="0"
-                                class="dropdown-item"
-                                v-if="data.is_special == 'yes'"
+                              <button type="button" tabindex="0" class="dropdown-item" v-if="data.is_special == 'yes'"
                                 @click="
                                   $bvModal.show('add-special');
-                                  current = data;
-                                "
-                              >
+                                current = data;
+                                ">
                                 <i class="dropdown-icon lnr-inbox"></i>
                                 <span>Special School Catchment</span>
                               </button>
 
-                              <button
-                                type="button"
-                                tabindex="0"
-                                class="dropdown-item"
-                                @click="
-                                  $bvModal.show('set-quota');
-                                  current = data;
-                                "
-                              >
+                              <button type="button" tabindex="0" class="dropdown-item" @click="
+                                $bvModal.show('set-quota');
+                              current = data;
+                              ">
                                 <i class="dropdown-icon lnr-inbox"></i>
                                 <span>Set Placement Quota</span>
                               </button>
@@ -256,10 +198,7 @@
               </div>
             </div>
             <div class="card-footer">
-              <pagination
-                :links="all_pry_schools.links"
-                v-on:fetchDataFrom="getNextPage($event)"
-              ></pagination>
+              <pagination :links="all_pry_schools.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
             </div>
           </div>
         </div>
@@ -267,34 +206,22 @@
     </transition>
     <!-- MODAL -->
     <b-modal id="add" size="lg" hide-footer title="Add Secondary School">
-      <Create
-        :my_modal="this.$bvModal"
-        :current="current"
-        :lgas="lgas"
-        @created="getPaginatedSchools(filters)"
-      />
+      <Create :my_modal="this.$bvModal" :current="current" :lgas="lgas" @created="getPaginatedSchools(filters)" />
     </b-modal>
     <!-- Special cachment -->
     <b-modal id="add-special" size="lg" hide-footer title="Add Flagship School">
-      <SpecialPlacement
-        :my_modal="this.$bvModal"
-        :current="current"
-        :lgas="lgas"
-        @created="getPaginatedSchools(filters)"
-      />
+      <SpecialPlacement :my_modal="this.$bvModal" :current="current" :lgas="lgas"
+        @created="getPaginatedSchools(filters)" />
     </b-modal>
 
     <b-modal id="set-quota" size="md" hide-footer title="Set placement Quota">
-      <SetQuota
-        :my_modal="this.$bvModal"
-        :current="[current, school_admission]"
-        @created="getPaginatedSchools(filters)"
-      />
+      <SetQuota :my_modal="this.$bvModal" :current="[current, school_admission]"
+        @created="getPaginatedSchools(filters)" />
     </b-modal>
   </div>
 </template>
 
-  <script>
+<script>
 //   import Main from "@/Layout/Wrappers/baseLayout";
 //   import PageTitle from "@/Layout/Components/PageTitle";
 import { library } from "@fortawesome/fontawesome-svg-core";
@@ -367,7 +294,7 @@ export default {
         .then((res) => {
           this.admissions = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
           this.loading_text = "";
@@ -378,8 +305,8 @@ export default {
       let uri = url
         ? url
         : this.route(
-            "learners_enrollment.learner_placement.admin.catchment_area.get_all_paginated_sec_schools"
-          );
+          "learners_enrollment.learner_placement.admin.catchment_area.get_all_paginated_sec_schools"
+        );
       axios
         .post(uri, { filters: filters })
         .then((res) => {

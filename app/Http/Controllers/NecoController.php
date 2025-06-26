@@ -141,6 +141,11 @@ public function necoList(Request $request, $school_id, $session_term_id)
         dd('No session term found for the given session_term_id');
     }
 
+	$school = DB::table('schools')->join('state_lgas as lga', 'lga.id', 'schools.state_lga_id')
+	->where('schools.id', $request->school_id)
+	->select('schools.school_name', 'schools.school_code', 'lga.lganame', 'schools.address')
+	->first();
+
     $students = DB::table('neco_registered_students')
         ->join('registrations', 'neco_registered_students.reg_id', '=', 'registrations.id')
         ->join('users', 'registrations.user_id', '=', 'users.id')
@@ -191,7 +196,8 @@ public function necoList(Request $request, $school_id, $session_term_id)
 
     $data = [
         'students' => $students,
-        'count' => $count
+        'count' => $count,
+		'school' => $school
     ];
 
     // return response()->json([

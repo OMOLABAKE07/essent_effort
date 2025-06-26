@@ -1,22 +1,14 @@
 <template>
   <div>
     <div class="app-inner-layout">
-      <page-title
-        :heading="heading"
-        :subheading="subheading"
-        :icon="icon"
-      ></page-title>
+      <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
 
       <div class="row">
         <div class="col-md-12 col-lg-12 col-xl-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div
-                class="card-header-title font-size-lg text-capitalize font-weight-normal"
-              >
-                <i
-                  class="header-icon lnr-apartment mr-3 text-muted opacity-6"
-                ></i>
+              <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
+                <i class="header-icon lnr-apartment mr-3 text-muted opacity-6"></i>
                 School Information
               </div>
               <!-- <div class="btn-actions-pane-right actions-icon-btn"></div> -->
@@ -28,17 +20,10 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Admission</span>
                     </div>
-                    <select
-                      @change="getPaginatedSchools(filters)"
-                      class="form-control custom-select"
-                      v-model="filters.admission_id"
-                    >
+                    <select @change="getPaginatedSchools(filters)" class="form-control custom-select"
+                      v-model="filters.admission_id">
                       <option value="">-- Select --</option>
-                      <option
-                        v-for="ses_term in sessions"
-                        :key="ses_term.id"
-                        :value="ses_term.id"
-                      >
+                      <option v-for="ses_term in sessions" :key="ses_term.id" :value="ses_term.id">
                         {{ ses_term.session_name }}/{{
                           ses_term.apptype_name
                         }}/{{ ses_term.admission_name }}
@@ -51,20 +36,12 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">LGA</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.lga"
-                      @change="
-                        getPaginatedSchools(filters);
-                        getAnalytics(filters);
-                      "
-                    >
+                    <select class="form-control custom-select" v-model="filters.lga" @change="
+                      getPaginatedSchools(filters);
+                    getAnalytics(filters);
+                    ">
                       <option value="">-- choose one --</option>
-                      <option
-                        v-for="(lg, index) in localGovt"
-                        :key="index"
-                        :value="lg.id"
-                      >
+                      <option v-for="(lg, index) in localGovt" :key="index" :value="lg.id">
                         {{ lg.lganame }}
                       </option>
                     </select>
@@ -75,17 +52,10 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">School Type</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.school_type_id"
-                      @change="getPaginatedSchools(filters)"
-                    >
+                    <select class="form-control custom-select" v-model="filters.school_type_id"
+                      @change="getPaginatedSchools(filters)">
                       <option value="">-- choose type --</option>
-                      <option
-                        v-for="(typ, index) in school_type"
-                        :key="index"
-                        :value="typ.id"
-                      >
+                      <option v-for="(typ, index) in school_type" :key="index" :value="typ.id">
                         {{ typ.type }}
                       </option>
                     </select>
@@ -96,14 +66,11 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">School Cat.</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.school_category"
-                      @change="getPaginatedSchools(filters)"
-                    >
+                    <select class="form-control custom-select" v-model="filters.school_category"
+                      @change="getPaginatedSchools(filters)">
                       <option value="">-- choose type --</option>
                       <option value="public">Public</option>
-                      <option value="aprivate">A.Private</option>
+                      <option value="aprivate">Approved Private</option>
                       <option value="uprivate">U.Private</option>
                     </select>
                   </div>
@@ -113,26 +80,14 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Search School</span>
                     </div>
-                    <input
-                      type="text"
-                      v-model="filters.search"
-                      class="form-control"
-                      id=""
-                      @keyup="getPaginatedSchools(filters)"
-                      placeholder="Search by school name"
-                    />
+                    <input type="text" v-model="filters.search" class="form-control" id=""
+                      @keyup="getPaginatedSchools(filters)" placeholder="Search by school name" />
                   </div>
                 </div>
               </div>
               <div class="table-responsive">
-                <VueElementLoading
-                  :active="loading"
-                  spinner="line-scale"
-                  color="var(--primary)"
-                />
-                <table
-                  class="align-middle my-3 table table-borderless table-striped table-hover m-2"
-                >
+                <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+                <table class="align-middle my-3 table table-borderless table-striped table-hover m-2">
                   <thead>
                     <tr>
                       <th width="5%">#</th>
@@ -153,13 +108,7 @@
                         <div class="widget-content p-0">
                           <div class="widget-content-wrapper">
                             <div class="widget-content-left mr-3">
-                              <img
-                                width="42"
-                                height="50"
-                                :src="dt.school_logo"
-                                alt=""
-                                class="rounded"
-                              />
+                              <img width="42" height="50" :src="dt.school_logo" alt="" class="rounded" />
                             </div>
                             <div class="widget-content-left">
                               <div class="widget-heading">
@@ -168,68 +117,44 @@
                               <div class="widget-subheading">
                                 {{ dt.type }} ({{ dt.school_category }})
                               </div>
-                              <div
-                                class="widget-subheading"
-                                v-if="dt.school_category == 'private'"
-                              >
+                              <div class="widget-subheading" v-if="dt.school_category == 'private'">
                                 <span v-if="dt.school_abbreviation !== null">
-                                  <a
-                                    target="_blank"
-                                    :href="`http://${dt.school_abbreviation}.moest.ogunstate.gov.ng/`"
-                                    >{{
+                                  <a target="_blank"
+                                    :href="`http://${dt.school_abbreviation}.moest.ogunstate.gov.ng/`">{{
                                       dt.school_abbreviation
-                                    }}.moest.ogunstate.gov.ng</a
-                                  >
+                                    }}.moest.ogunstate.gov.ng</a>
                                 </span>
-                                <button
-                                  @click="
-                                    current = dt;
-                                    $bvModal.show('abbreviation_form');
-                                  "
-                                  v-else
-                                  class="badge badge-dark"
-                                  style="background-color: #000000 !important"
-                                >
+                                <button @click="
+                                  current = dt;
+                                $bvModal.show('abbreviation_form');
+                                " v-else class="badge badge-dark" style="background-color: #000000 !important">
                                   Create Moest Profile
                                 </button>
                               </div>
                             </div>
                             <div class="widget-content-right">
-                              <div
-                                class="badge badge-danger"
-                                v-if="dt.school_code"
-                              >
+                              <div class="badge badge-danger" v-if="dt.school_code">
                                 {{ dt.school_code }}
                               </div>
                               <br />
-                              <div
-                                v-if="
-                                  dt.school_category == 'private' &&
-                                  dt.school_type_id == 1
-                                "
-                                class="mt-2 badge"
-                                :class="{
+                              <div v-if="
+                                dt.school_category == 'private' &&
+                                dt.school_type_id == 1
+                              " class="mt-2 badge" :class="{
                                   'badge-warning':
                                     dt.approval_status == 'ineligible',
                                   'badge-success':
                                     dt.approval_status == 'eligible',
-                                }"
-                              >
+                                }">
                                 {{
                                   dt.approval_status == "eligible"
                                     ? "Eligible for placement"
                                     : "Not eligible for placement"
                                 }}
                               </div>
-                              <div
-                                class="widget-content-left"
-                                v-if="dt.longitude && dt.latitude"
-                              >
+                              <div class="widget-content-left" v-if="dt.longitude && dt.latitude">
                                 <inertia-link :href="'/location/' + dt.schid">
-                                  <span
-                                    class="fa fa-map-marker fa-2x"
-                                    title="View Location Google Map"
-                                  ></span>
+                                  <span class="fa fa-map-marker fa-2x" title="View Location Google Map"></span>
                                 </inertia-link>
                               </div>
                             </div>
@@ -240,7 +165,7 @@
                         <div class="text-center">
                           <span class="badge badge-primary" v-if="dt.cutoff">{{
                             dt.cutoff
-                          }}</span>
+                            }}</span>
                         </div>
                       </td>
                       <!--<td class="">-->
@@ -263,38 +188,26 @@
                         </div>
                       </td>
                       <td class="">
-                        <div
-                          class="badge badge-danger"
-                          @click="
-                            setCurrent(dt);
-                            $bvModal.show('placed_list');
-                          "
-                        >
+                        <div class="badge badge-danger" @click="
+                          setCurrent(dt);
+                        $bvModal.show('placed_list');
+                        ">
                           {{ dt.total_placed }}
                         </div>
                       </td>
                       <td class="">
                         <div class="btn-actions-pane-right actions-icon-btn">
-                          <b-dropdown
-                            toggle-class="btn-icon btn-icon-only"
-                            variant="link"
-                            right
-                          >
+                          <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                             <span slot="button-content">
                               <font-awesome-icon icon="th" />
                             </span>
 
                             <div>
                               <div>
-                                <button
-                                  type="button"
-                                  tabindex="0"
-                                  class="dropdown-item"
-                                  @click="
-                                    setCurrent(dt);
-                                    $bvModal.show('set-quota');
-                                  "
-                                >
+                                <button type="button" tabindex="0" class="dropdown-item" @click="
+                                  setCurrent(dt);
+                                $bvModal.show('set-quota');
+                                ">
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Set Cut Off Mark</span>
                                 </button>
@@ -310,10 +223,7 @@
             </div>
 
             <div class="card-footer table-responsive">
-              <pagination
-                :links="schools.links"
-                v-on:fetchDataFrom="getNextPage($event)"
-              ></pagination>
+              <pagination :links="schools.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
             </div>
           </div>
         </div>
@@ -322,11 +232,7 @@
       <b-modal id="set-quota" hide-footer title="Set School Cut Off Mark">
         <div class="main-card card">
           <form @submit.prevent="setCutOffMark">
-            <VueElementLoading
-              :active="loading"
-              spinner="line-scale"
-              color="var(--primary)"
-            />
+            <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
             <div class="card-body">
               <div class="col-12">
                 <div class="alert alert-info">
@@ -340,22 +246,13 @@
                   <div class="input-group-prepend">
                     <span class="input-group-text">Cut Off Mark</span>
                   </div>
-                  <input
-                    type="text"
-                    class="form-control"
-                    v-model="form.cutoff"
-                    required
-                  />
+                  <input type="text" class="form-control" v-model="form.cutoff" required />
                 </div>
                 <small class="text-danger">{{ errorMsg.cutoff }}</small>
               </div>
               <div class="col-12">
                 <div class="text-right">
-                  <button
-                    class="btn btn-light"
-                    type="button"
-                    @click="$bvModal.hide('set-quota')"
-                  >
+                  <button class="btn btn-light" type="button" @click="$bvModal.hide('set-quota')">
                     Cancel
                   </button>
                   <button class="btn btn-primary" type="submit">
@@ -493,7 +390,7 @@ export default {
             this.schools = res.data.data;
           }
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
@@ -506,7 +403,7 @@ export default {
         .then((res) => {
           this.school_type = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
 
     getSchoolAdmissionCategory() {
@@ -518,7 +415,7 @@ export default {
         .then((res) => {
           this.school_adm_cat = res.data.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
 
     fetchMoestLgas() {
@@ -565,6 +462,7 @@ export default {
   padding: 1.5rem !important;
   position: relative;
 }
+
 .widget-chart2 .widget-chart-flex .widget-numbers {
   font-weight: 400 !important;
 }

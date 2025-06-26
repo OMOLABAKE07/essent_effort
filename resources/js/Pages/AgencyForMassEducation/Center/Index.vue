@@ -47,7 +47,6 @@
   import Analytics from './Analytics/Analytics.vue';
   import VueElementLoading from 'vue-element-loading';
   import { BTabs, BTab, BCard } from 'bootstrap-vue';
-  import Literacy from './LiteracyCenter/Index.vue';
   import CenterIndex from './AMECenter/Index.vue';
 
   import { library } from '@fortawesome/fontawesome-svg-core';

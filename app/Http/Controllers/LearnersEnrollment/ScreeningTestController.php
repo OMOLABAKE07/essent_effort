@@ -433,8 +433,6 @@ class ScreeningTestController extends Controller
             ->where('ce_score', '>=', $ascof->cutoff)
             ->whereNull('admitted_school_id')
             ->get();
-            dd( $screening_test_applicants);
-
         $count = 0;
         foreach ($screening_test_applicants as $screening_applicant) {
 
