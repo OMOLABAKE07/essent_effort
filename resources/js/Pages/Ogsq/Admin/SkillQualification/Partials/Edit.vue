@@ -1,4 +1,4 @@
-<template>
+<template :key="refreshKey">
   <div class="main-card card" :key="refreshKey">
     <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
     <form @submit.prevent="submitForm">
@@ -78,7 +78,8 @@
                             </button>
                           </div>
                           <div>
-                            <button type="button" tabindex="0" class="dropdown-item" @click="removeQualification(qua)">
+                            <button type="button" tabindex="0" class="dropdown-item"
+                              @click="removeQualification(qua, index)">
                               <i class="dropdown-icon lnr-inbox"></i>
                               <span>remove</span>
                             </button>
@@ -204,42 +205,48 @@ export default {
     };
   },
   methods: {
-    removeQualification(qua) {
-      this.$swal({
-        icon: "info",
-        title: "Are you Sure you want to delete?",
-        showCancelButton: true,
-        confirmButtonText: "Yes Continue!",
-        cancelButtonText: "No, I Dont!",
-        cancelButtonColor: "#d92550",
-        showCloseButton: true,
-      }).then((result) => {
-        if (result.value) {
-          this.loading = true;
-          axios
-            .delete(
-              route("ogsq.skill_area.delete_qualification", { id: qua.id })
-            )
-            .then((res) => {
-              toastr.success(res.data.message);
-              this.$emit('dcreate');
+    removeQualification(qua, idx) {
+      if (qua.id) {
+        this.$swal({
+          icon: "info",
+          title: "Are you Sure you want to delete?",
+          showCancelButton: true,
+          confirmButtonText: "Yes Continue!",
+          cancelButtonText: "No, I Dont!",
+          cancelButtonColor: "#d92550",
+          showCloseButton: true,
+        }).then((result) => {
+          if (result.value) {
+            this.loading = true;
+            axios
+              .delete(
+                route("ogsq.skill_area.delete_qualification", { id: qua.id })
+              )
+              .then((res) => {
+                toastr.success(res.data.message);
+                this.$emit('dcreate');
 
-            })
-            .catch((err) => {
-              if (err.response.data.type == 'exist') {
-                toastr.error(err.response.data.message);
-              }
-              console.log(err.response.data.message);
+              })
+              .catch((err) => {
+                if (err.response.data.type == 'exist') {
+                  toastr.error(err.response.data.message);
+                }
+                console.log(err.response.data.message);
 
-            })
-            .finally(() => {
-              this.loading = false;
-              // this.refreshKey += 1;
-            });
-        } else {
-          this.$swal("Cancelled", "Operation Cancelled", "info");
-        }
-      });
+              })
+              .finally(() => {
+                this.loading = false;
+                this.refreshKey += 1
+              });
+          } else {
+            this.$swal("Cancelled", "Operation Cancelled", "info");
+          }
+        });
+      } else {
+        this.form.qualification.splice(idx, 1);
+        toastr.success("Removed Successfully !!!");
+      }
+
     },
 
     setCurrent(qua, index) {

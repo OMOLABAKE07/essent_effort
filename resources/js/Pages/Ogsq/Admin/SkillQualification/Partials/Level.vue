@@ -1,4 +1,4 @@
-<template>
+<template :key="refreshKey">
   <div class="main-card card">
     <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
     <form @submit.prevent="createLvl">
@@ -17,7 +17,7 @@
                   <span class="input-group-text">Level</span>
                 </div>
                 <input type="text" class="form-control" v-model="lvl[`lvl-${i}`]" required />
-                <div class="input-group-append" v-if="i > 0">
+                <div class="input-group-append" v-if="(i > 0) || (i == 0 && lvl[`lvl-${i}`])">
                   <button type="button" class="btn btn-outline-danger"
                     @click="removeQualificationlvl(qualification, i)">
                     <i class="fa fa-trash"></i>
@@ -78,6 +78,7 @@ export default {
       filters: {},
       newQualification: "",
       errorMessage: {},
+      refreshKey: 0
     };
   },
   methods: {
@@ -87,15 +88,37 @@ export default {
     createLvl() {
       toastr.success("Qualification Level added successfully");
 
+
+      axios
+        .post(
+          route("ogsq.skill_area.add_qualification_level", { id: qua.id }),
+          {
+            qualification: this.qualification
+          }
+        )
+        .then((res) => {
+          toastr.success("Level deleted successfully");
+        })
+        .catch((err) => {
+          toastr.error(err.response.data.message);
+        })
+        .finally(() => {
+          this.loading = false;
+          this.refreshKey += 1;
+        });
       this.$emit("qualificationLvl", this.qualification);
+
       this.closeMe();
     },
     closeMe() {
       this.my_modal.hide("create-skill_lvl" + this.selected);
       this.$emit("qualificationLvl", this.qualification);
     },
-    removeQualificationlvl(qua, lvl) {
+    removeQualificationlvl(qua, idx) {
 
+      if (idx == 0) {
+        qua.levels[0] = '';
+      }
       this.$swal({
         icon: "info",
         title: "Are you Sure you want to delete?",
@@ -107,22 +130,23 @@ export default {
       }).then((result) => {
         if (result.value) {
           this.loading = true;
+          this.qualification.levels.splice(idx, 1);
           axios
             .post(
               route("ogsq.skill_area.delete_qualification_level", { id: qua.id }),
               {
-                lvl: lvl
+                idx: idx
               }
             )
             .then((res) => {
-              toastr.success("Programme deleted successfully");
+              toastr.success("Level deleted successfully");
             })
             .catch((err) => {
               toastr.error(err.response.data.message);
             })
             .finally(() => {
               this.loading = false;
-              this.getSchoolStructure();
+              this.refreshKey += 1;
             });
         } else {
           this.$swal("Cancelled", "Operation Cancelled", "info");
