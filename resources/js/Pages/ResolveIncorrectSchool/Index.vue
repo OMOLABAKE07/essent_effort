@@ -128,7 +128,7 @@
 													<option value="">--Select Class--</option>
 													<option v-for="cl_sch in rowClasses[index] || []" :key="cl_sch.id"
 														:value="cl_sch.id">
-														{{ cl_sch.name }}{{ cl_sch.armname }}
+														{{ cl_sch.name }}{{ cl_sch.armname }} ({{ cl_sch.prog_name }})
 													</option>
 												</select>
 											</div>
