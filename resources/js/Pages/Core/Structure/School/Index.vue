@@ -1567,7 +1567,7 @@ export default {
 		this.getPaginatedSchools();
 		this.getSchoolType();
 		this.getSchoolAdmissionCategory();
-		console.log(this.$page?.props?.active_session?.id);
+		// console.log(this.$page?.props?.active_session?.id);
 	},
 };
 </script>
