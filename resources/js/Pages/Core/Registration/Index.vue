@@ -855,8 +855,9 @@
       hide-footer
       title="Add Student to Class"
     >
+    <!-- v-if="previousUser?.id == 'b6ba326a-06c6-406c-b309-1445823a4f49'" -->
       <AddToClass
-        v-if="previousUser?.id == 'b6ba326a-06c6-406c-b309-1445823a4f49'"
+        v-if="previousUser?.id == 'b6ba326a-06c6-406c-b309-1445823a4f49' || previousUser?.id == 'a69cbebb-2ee0-410a-ba6f-12407bf3b684'"
         :my_modal="this.$bvModal"
         :school_id="school_id"
         :programmes="school_programmes"
@@ -1213,10 +1214,10 @@ export default {
       });
     },
     removeFromClass(user_id) {
-    if(1 == 1) {
-      alert("Service currently unavailable")
-      return
-    }
+    // if(1 == 1) {
+    //   alert("Service currently unavailable")
+    //   return
+    // }
       this.$swal({
         icon: "warning",
         title: "Remove Student From Class",

@@ -608,90 +608,143 @@ class EdutamsDataUpdateRequestController extends Controller
 			return $e->getMessage();
 		}
 	}
+	// public function callback_autocredit(Request $request)
+	// {
+	// 	// dd($request->learner_info());
+	// 	$activeSesId = getActiveSessionTerm()->session_id;
+	// 	$school_id = $request->user()->teacher->school->id;
+
+	// 	$record = NewTransaction::where('transaction_reference_id', $request->request_id)->first();
+	// 	if (empty($record)) {
+	// 		return response()->json(['message' => 'Transaction does not exist', 'status' => false], 500);
+	// 	}
+
+	// 	$user = User::with('student', 'registration')
+	// 		->where('id', $record->paid_for)->first();
+	// 	$userRegistration = DB::table('registrations')->join('class_schools', 'class_schools.id', 'registrations.class_school_id')
+	// 		->join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
+	// 		->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+	// 		->join('programmes as p', 'p.id', 'cp.programme_id')
+	// 		->join('classes as c', 'c.id', 'cp.classes_id')
+	// 		->where('registrations.user_id', $user->id)
+	// 		->select('c.name as class_name', 'p.name as programme_name', 'cp.id as class_programme_id')
+	// 		->orderBy('registrations.id', 'asc')
+	// 		->get();
+
+	// 	$user->class_name = $userRegistration[count($userRegistration) - 1]->class_name;
+	// 	$user->user_class_programme_id = $userRegistration[count($userRegistration) - 1]->class_programme_id;
+	// 	// $user->user_class_programme_id = $userRegistration[count($userRegistration)-1]->class_programme_id;
+	// 	// $user->class_name = $userRegistration[count($userRegistration)-1]->class_name;
+	// 	$data = [
+	// 		'userRecords' => $user,
+	// 		'relatedClassess' => $userRegistration
+	// 	];
+	// 	if (empty($user)) {
+	// 		return response()->json(['message' => 'User does not exist', 'status' => false], 500);
+	// 	}
+	// 	$payment = verifySkoolPayment($record->transaction_reference_id, $record->user_id);
+	// 	$status = ($payment && $payment['status']) ?? false;
+	// 	if ($payment['status'] == 'approved') {
+	// 		if ($payment['amount'] < $record->expected_amount) {
+	// 			NewTransaction::where('transaction_reference_id', $request->request_id)->update([
+	// 				'status' => 'declined',
+	// 			]);
+	// 			return response()->json(['message' => '', 'status' => false], 500);
+	// 		}
+
+	// 		NewTransaction::where('transaction_reference_id', $request->request_id)->update([
+	// 			'status' => 'approved',
+	// 			'raw_response' => $payment
+	// 		]);
+
+	// 		$attached_data_update_field = DB::table('new_transactions')->join('users as u', 'u.id', '=', 'new_transactions.paid_for')
+	// 			->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+	// 			->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+	// 			->where('pn.code', "change_of_data_fee")
+	// 			->where('u.id', $record->paid_for)
+	// 			->where('new_transactions.status', "approved")
+	// 			->where('transaction_reference_id', $request->request_id)
+	// 			->select('new_transactions.data_update_field', 'u.userid')
+	// 			->first();
+
+	// 		$data_update = DB::table('data_update_requests')->where('userid', $attached_data_update_field->userid)
+	// 			->where('status', 'processing')
+	// 			->whereNull('data_update_field');
+
+	// 		if (is_null($data_update->first())) {
+	// 			$data = DataUpdaterequest::create(
+	// 				[
+	// 					'initial_data' => $data,
+	// 					'school_id' => $school_id,
+	// 					'userid' => $user->userid,
+	// 					'status' => 'processing',
+	// 					'declination_message' => '',
+	// 					'class_name' => $user->class_name,
+	// 					'class_programme_id' => $user->user_class_programme_id,
+	// 					'session_id' => $activeSesId,
+	// 					'data_update_field' => $attached_data_update_field->data_update_field,
+	// 				]
+	// 			);
+	// 			// $data->fresh();
+	// 		} else {
+	// 			$data_update->update([
+	// 				'data_update_field' => $attached_data_update_field->data_update_field
+	// 			]);
+	// 		}
+	// 	} else {
+	// 		NewTransaction::where('transaction_reference_id', $request->request_id)->update([
+	// 			'status' => 'declined',
+	// 			'raw_response' => $payment
+	// 		]);
+	// 		return response()->json(['message' => 'Payment failed', 'status' => false], 500);
+	// 	}
+
+
+	// 	return $record;
+	// }
+
 	public function callback_autocredit(Request $request)
 	{
-		// dd($request->learner_info());
-		$activeSesId = getActiveSessionTerm()->session_id;
-		$school_id = $request->user()->teacher->school->id;
+		$activeSessionId = getActiveSessionTerm()->session_id;
+		$schoolId = $request->user()->teacher->school->id;
 
-		$record = NewTransaction::where('transaction_reference_id', $request->request_id)->first();
-		if (empty($record)) {
+		// Fetch transaction
+		$transaction = NewTransaction::where('transaction_reference_id', $request->request_id)->first();
+		if (!$transaction) {
 			return response()->json(['message' => 'Transaction does not exist', 'status' => false], 500);
 		}
 
-		$user = User::with('student', 'registration')
-			->where('id', $record->paid_for)->first();
-		$userRegistration = DB::table('registrations')->join('class_schools', 'class_schools.id', 'registrations.class_school_id')
-			->join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
-			->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-			->join('programmes as p', 'p.id', 'cp.programme_id')
-			->join('classes as c', 'c.id', 'cp.classes_id')
-			->where('registrations.user_id', $user->id)
-			->select('c.name as class_name', 'p.name as programme_name', 'cp.id as class_programme_id')
-			->orderBy('registrations.id', 'asc')
-			->get();
-
-		$user->class_name = $userRegistration[count($userRegistration) - 1]->class_name;
-		$user->user_class_programme_id = $userRegistration[count($userRegistration) - 1]->class_programme_id;
-		// $user->user_class_programme_id = $userRegistration[count($userRegistration)-1]->class_programme_id;
-		// $user->class_name = $userRegistration[count($userRegistration)-1]->class_name;
-		$data = [
-			'userRecords' => $user,
-			'relatedClassess' => $userRegistration
-		];
-		if (empty($user)) {
+		// Fetch user with related data
+		$user = User::with(['student', 'registration'])
+			->where('id', $transaction->paid_for)
+			->first();
+		if (!$user) {
 			return response()->json(['message' => 'User does not exist', 'status' => false], 500);
 		}
-		$payment = verifySkoolPayment($record->transaction_reference_id, $record->user_id);
-		$status = ($payment && $payment['status']) ?? false;
-		if ($payment['status'] == 'approved') {
-			if ($payment['amount'] < $record->expected_amount) {
-				NewTransaction::where('transaction_reference_id', $request->request_id)->update([
-					'status' => 'declined',
-				]);
-				return response()->json(['message' => '', 'status' => false], 500);
-			}
 
-			NewTransaction::where('transaction_reference_id', $request->request_id)->update([
-				'status' => 'approved',
-				'raw_response' => $payment
-			]);
+		// Fetch latest user registration details
+		$userRegistration = DB::table('registrations')
+			->join('class_schools', 'class_schools.id', '=', 'registrations.class_school_id')
+			->join('class_descriptions as cd', 'cd.id', '=', 'class_schools.class_description_id')
+			->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
+			->join('programmes as p', 'p.id', '=', 'cp.programme_id')
+			->join('classes as c', 'c.id', '=', 'cp.classes_id')
+			->where('registrations.user_id', $user->id)
+			->select('c.name as class_name', 'cp.id as class_programme_id')
+			->orderBy('registrations.id', 'desc')
+			->first();
 
-			$attached_data_update_field = DB::table('new_transactions')->join('users as u', 'u.id', '=', 'new_transactions.paid_for')
-				->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
-				->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
-				->where('pn.code', "change_of_data_fee")
-				->where('u.id', $record->paid_for)
-				->where('new_transactions.status', "approved")
-				->where('transaction_reference_id', $request->request_id)
-				->select('new_transactions.data_update_field', 'u.userid')
-				->first();
+		if (!$userRegistration) {
+			return response()->json(['message' => 'User registration not found', 'status' => false], 500);
+		}
 
-			$data_update = DB::table('data_update_requests')->where('userid', $attached_data_update_field->userid)
-				->where('status', 'processing')
-				->whereNull('data_update_field');
+		// Attach registration data to user
+		$user->class_name = $userRegistration->class_name;
+		$user->user_class_programme_id = $userRegistration->class_programme_id;
 
-			if (is_null($data_update->first())) {
-				$data = DataUpdaterequest::create(
-					[
-						'initial_data' => $data,
-						'school_id' => $school_id,
-						'userid' => $user->userid,
-						'status' => 'processing',
-						'declination_message' => '',
-						'class_name' => $user->class_name,
-						'class_programme_id' => $user->user_class_programme_id,
-						'session_id' => $activeSesId,
-						'data_update_field' => $attached_data_update_field->data_update_field,
-					]
-				);
-				// $data->fresh();
-			} else {
-				$data_update->update([
-					'data_update_field' => $attached_data_update_field->data_update_field
-				]);
-			}
-		} else {
+		// Verify payment
+		$payment = verifySkoolPayment($transaction->transaction_reference_id, $transaction->user_id);
+		if (!$payment || $payment['status'] !== 'approved') {
 			NewTransaction::where('transaction_reference_id', $request->request_id)->update([
 				'status' => 'declined',
 				'raw_response' => $payment
@@ -699,8 +752,67 @@ class EdutamsDataUpdateRequestController extends Controller
 			return response()->json(['message' => 'Payment failed', 'status' => false], 500);
 		}
 
+		// Check payment amount
+		if ($payment['amount'] < $transaction->expected_amount) {
+			NewTransaction::where('transaction_reference_id', $request->request_id)->update([
+				'status' => 'declined',
+			]);
+			return response()->json(['message' => 'Insufficient payment amount', 'status' => false], 500);
+		}
 
-		return $record;
+		// Update transaction status
+		NewTransaction::where('transaction_reference_id', $request->request_id)->update([
+			'status' => 'approved',
+			'raw_response' => $payment
+		]);
+
+		// Fetch data update field
+		$dataUpdateField = DB::table('new_transactions')
+			->join('users as u', 'u.id', '=', 'new_transactions.paid_for')
+			->join('payment_schedules as ps', 'ps.id', '=', 'new_transactions.payment_schedule_id')
+			->join('payment_names as pn', 'pn.id', '=', 'ps.payment_name_id')
+			->where('pn.code', 'change_of_data_fee')
+			->where('u.id', $transaction->paid_for)
+			->where('new_transactions.status', 'approved')
+			->where('transaction_reference_id', $request->request_id)
+			->select('new_transactions.data_update_field', 'u.userid')
+			->first();
+
+		if (!$dataUpdateField) {
+			return response()->json(['message' => 'Data update field not found', 'status' => false], 500);
+		}
+
+		// Check for existing data update request
+		$dataUpdateRequest = DataUpdateRequest::where([
+			'userid' => $dataUpdateField->userid,
+			'status' => 'processing',
+			'data_update_field' => null
+		])->first();
+
+		if ($dataUpdateRequest) {
+			// Update existing record
+			$dataUpdateRequest->update([
+				'data_update_field' => $dataUpdateField->data_update_field
+			]);
+		} else {
+			// Create new record
+			DataUpdateRequest::create([
+				'initial_data' => [
+					'userRecords' => $user,
+					'relatedClassess' => [$userRegistration]
+				],
+				'school_id' => $schoolId,
+				'userid' => $dataUpdateField->userid,
+				'status' => 'processing',
+				'declination_message' => '',
+				'class_name' => $user->class_name,
+				'class_programme_id' => $user->user_class_programme_id,
+				'session_id' => $activeSessionId,
+				'data_update_field' => $dataUpdateField->data_update_field,
+			]);
+		}
+
+		return response()->json($transaction);
 	}
 
 	public function pay_history(Request $request)
