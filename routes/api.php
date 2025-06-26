@@ -252,4 +252,9 @@ Route::prefix('/update_v2')->name('update_v2.')->group(function () {
 	Route::post('webhook/school-migration-progress', [ScriptController::class, 'schoolMigrationProgress'])->name('schoolMigrationProgress');
 	Route::get('exportSubject', [ScriptController::class, 'exportSubject'])->name('exportSubject');
 	Route::get('exportProgramSubject', [ScriptController::class, 'exportProgramSubject'])->name('exportProgramSubject');
+	Route::get('exportUsersOnly', [ScriptController::class, 'exportUsersOnly'])->name('exportUsersOnly');
+	Route::post('webhook/migrate-user-progress', [ScriptController::class, 'exportUsersOnlyMigrationProgress'])->name('exportUsersOnlyMigrationProgress');
+	Route::get('exportTerm', [ScriptController::class, 'exportTerm'])->name('exportTerm');
+	Route::get('exportTeachersOnly', [ScriptController::class, 'exportTeachersOnly'])->name('exportTeachersOnly');
+	Route::post('webhook/migrate-teacher-progress', [ScriptController::class, 'exportTeachersOnlyMigrationProgress'])->name('exportTeachersOnlyMigrationProgress');
 });

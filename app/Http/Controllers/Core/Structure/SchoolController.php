@@ -1223,6 +1223,7 @@ class SchoolController extends Controller
                     $roles = Role::where('name', 'principal')->first();
                     $school_head->roles()->attach($roles);
                 }
+
                 $url = env('V2_BASE_URL') . 'ogsera/migrate-school';
                 Http::withHeaders([
                     'Accept' => 'application/json',
@@ -1230,6 +1231,9 @@ class SchoolController extends Controller
 
                 return response()->json(['status' => true, 'data' => $school]);
             });
+            return $response = Http::withHeaders([
+                'Accept' => 'application/json',
+            ])->get(env('V2_BASE_URL') . 'ogsera/import-school');
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json(['status' => false, 'errors' => $e->errors()], 422);
         } catch (\Throwable $th) {
