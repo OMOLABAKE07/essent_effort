@@ -945,7 +945,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::get('/get_weeks', [SchemeOfWorkController::class, 'get_weeks'])->name('get_weeks');
 			Route::match(['get', 'post'], '/get_scheme_of_work', [SchemeOfWorkController::class, 'getSchemeOfWork'])->name('get_scheme_of_work');
 			Route::match(['get', 'post'], '/download_csv', [SchemeOfWorkController::class, 'downloadSchemeOfWorkCsv'])->name('download_csv');
-			
+
 			Route::post('/add_scheme', [SchemeOfWorkController::class, 'add_scheme'])->name('add_scheme');
 			Route::post('/add_more_subtopic', [SchemeOfWorkController::class, 'add_more_subtopic'])->name('add_more_subtopic');
 			Route::post('/update_scheme', [SchemeOfWorkController::class, 'updateSchemeofWork'])->name('update_scheme');
@@ -3240,6 +3240,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::post('/fetch_skill_area', [SkillAquisitionController::class, 'fetch_skill_area'])->name('fetch_skill_area');
 			Route::post('/update_skill_area', [SkillAquisitionController::class, 'update_skill_area'])->name('update_skill_area');
 			Route::post('/skill_analytic', [SkillAquisitionController::class, 'skill_analytic'])->name('skill_analytic');
+			Route::delete('/delete_qualification/{id}', [SkillAquisitionController::class, 'delete_qualification'])->name('delete_qualification');
+			Route::post('/delete_qualification_level/{id}', [SkillAquisitionController::class, 'delete_qualification_level'])->name('delete_qualification_level');
 
 			Route::prefix('payment')->name('payment.')->group(function () {
 				Route::put('/set_payment/{skill_area_id}', [SkillAquisitionController::class, 'set_payment'])->name('set_payment');

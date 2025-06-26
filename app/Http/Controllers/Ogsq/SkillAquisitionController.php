@@ -224,6 +224,61 @@ class SkillAquisitionController extends Controller
         return response()->json(['data' => $data, 'message' => 'skill area analytic'], 200);
     }
 
+    public function delete_qualification(Request $request, $id)
+    {
+        try {
+            $qualification = SkillAreaQualification::where('id', $id);
+            if (is_null($qualification->first())) {
+                return response()->json(['status' => false, 'message' => 'This qualification does not exist on system !!!'], 500);
+            }
+
+            $qualification->delete();
+            return response()->json(['status' => true, 'message' => 'Qualification deleted successfully !!!'], 200);
+        } catch (\Throwable $th) {
+            $errorCode = $th->getCode();
+            if ($errorCode == 23000) {
+                return response()->json(['status' => true, 'message' => 'You cannot delete this qualification has it is been used!!!', 'type' => 'exist'], 500);
+            }
+            return $th->getMessage();
+        }
+    }
+
+
+    public function delete_qualification_level(Request $request, $id)
+    {
+        $qualification = SkillAreaQualification::find($id);
+
+        if (is_null($qualification)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'This qualification does not exist on system !!!'
+            ], 500);
+        }
+
+        $levels = json_decode($qualification->levels, true);
+
+        if (!isset($levels[$request->level])) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Level not found in qualification'
+            ], 400);
+        }
+
+        unset($levels[$request->level]);
+
+        $qualification->levels = json_encode($levels);
+        $qualification->save();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Qualification level deleted successfully !!!'
+        ], 200);
+    }
+
+
+
+
+
     // payment setup
 
     public function set_payment(Request $request, $skill_area_id)

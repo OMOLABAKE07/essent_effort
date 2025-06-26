@@ -1,10 +1,6 @@
 <template>
-  <div class="main-card card">
-    <VueElementLoading
-      :active="loading"
-      spinner="line-scale"
-      color="var(--primary)"
-    />
+  <div class="main-card card" :key="refreshKey">
+    <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
     <form @submit.prevent="submitForm">
       <div class="card-body">
         <div class="row">
@@ -13,12 +9,7 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Sector Name</span>
               </div>
-              <input
-                placeholder="Input Sector Name"
-                type="text"
-                class="form-control"
-                v-model="form.sector"
-              />
+              <input placeholder="Input Sector Name" type="text" class="form-control" v-model="form.sector" />
             </div>
           </div>
           <div class="col-md-12 mb-3">
@@ -26,19 +17,11 @@
               <div class="input-group-prepend">
                 <span class="input-group-text">Qualification Name</span>
               </div>
-              <input
-                placeholder="Input Qualification Name"
-                type="text"
-                class="form-control"
-                v-model="newQualification"
-              />
+              <input placeholder="Input Qualification Name" type="text" class="form-control"
+                v-model="newQualification" />
               <div class="input-group-append">
-                <button
-                  class="btn btn-primary"
-                  type="button"
-                  @click.prevent="addQualification()"
-                  :disabled="newQualification == ''"
-                >
+                <button class="btn btn-primary" type="button" @click.prevent="addQualification()"
+                  :disabled="newQualification == ''">
                   Add
                 </button>
               </div>
@@ -59,75 +42,43 @@
                   <tr v-for="(qua, index) in form.qualification" :key="index">
                     <td>{{ index + 1 }}</td>
                     <td>
-                      <input
-                        type="text"
-                        class="form-control"
-                        v-model="qua.qualification_name"
-                      />
+                      <input type="text" class="form-control" v-model="qua.qualification_name" />
                     </td>
                     <td>
-                      <span
-                        v-if="
-                          qua.levels &&
-                          qua.levels.length > 0 &&
-                          Object.keys(qua.levels[0]).length > 0
-                        "
-                      >
-                        <span
-                          v-for="(level, levIndex) in qua.levels"
-                          :key="levIndex"
-                        >
-                          <span
-                            class="badge badge-dark mr-1"
-                            v-if="typeof level === 'string'"
-                          >
+                      <span v-if="
+                        qua.levels &&
+                        qua.levels.length > 0 &&
+                        Object.keys(qua.levels[0]).length > 0
+                      ">
+                        <span v-for="(level, levIndex) in qua.levels" :key="levIndex">
+                          <span class="badge badge-dark mr-1" v-if="typeof level === 'string'">
                             {{ level }}
                           </span>
-                          <span
-                            class="badge badge-dark mr-1"
-                            v-else-if="typeof level === 'object'"
-                          >
+                          <span class="badge badge-dark mr-1" v-else-if="typeof level === 'object'">
                             {{ Object.values(level)[0] }}
                           </span>
 
-                          <span
-                            v-if="levIndex < Object.keys(qua.levels).length - 1"
-                          >
+                          <span v-if="levIndex < Object.keys(qua.levels).length - 1">
                           </span>
                         </span>
                       </span>
-                      <span v-else class="badge badge-info"
-                        >No Level Attached</span
-                      >
+                      <span v-else class="badge badge-info">No Level Attached</span>
                     </td>
                     <td>
                       <div class="btn-actions-pane-right actions-icon-btn">
-                        <b-dropdown
-                          toggle-class="btn-icon btn-icon-only"
-                          variant="link"
-                          right
-                        >
+                        <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                           <span slot="button-content">
                             <font-awesome-icon icon="th" />
                           </span>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click.prevent="setCurrent(qua, index)"
-                            >
+                            <button type="button" tabindex="0" class="dropdown-item"
+                              @click.prevent="setCurrent(qua, index)">
                               <i class="dropdown-icon lnr-inbox"></i>
                               <span>set levels</span>
                             </button>
                           </div>
                           <div>
-                            <button
-                              type="button"
-                              tabindex="0"
-                              class="dropdown-item"
-                              @click="removeQualification(index)"
-                            >
+                            <button type="button" tabindex="0" class="dropdown-item" @click="removeQualification(qua)">
                               <i class="dropdown-icon lnr-inbox"></i>
                               <span>remove</span>
                             </button>
@@ -158,17 +109,9 @@
         </button>
       </div>
     </form>
-    <b-modal
-      :id="`create-skill_lvl` + selected"
-      size="md"
-      hide-footer
-      :title="`Add Qualification Level for  ${selectedQuali?.qualification_name}`"
-    >
-      <Level
-        :my_modal="this.$bvModal"
-        :qualification="selectedQuali"
-        :selected="selected"
-        :edit="true"
+    <b-modal :id="`create-skill_lvl` + selected" size="md" hide-footer
+      :title="`Add Qualification Level for  ${selectedQuali?.qualification_name}`">
+      <Level :my_modal="this.$bvModal" :qualification="selectedQuali" :selected="selected" :edit="true"
         @qualificationLvl="
           (receive) => {
             if (receive && typeof receive === 'object') {
@@ -203,12 +146,11 @@
               }
             }
           }
-        "
-      />
+        " />
     </b-modal>
   </div>
 </template>
-    <script>
+<script>
 import VueMask from "v-mask";
 import toastr from "toastr";
 import ImageUpload from "@/Layout/Components/ImageUpload";
@@ -258,9 +200,48 @@ export default {
       errorMessage: {},
       selected: 0,
       selectedQuali: {},
+      refreshKey: 0
     };
   },
   methods: {
+    removeQualification(qua) {
+      this.$swal({
+        icon: "info",
+        title: "Are you Sure you want to delete?",
+        showCancelButton: true,
+        confirmButtonText: "Yes Continue!",
+        cancelButtonText: "No, I Dont!",
+        cancelButtonColor: "#d92550",
+        showCloseButton: true,
+      }).then((result) => {
+        if (result.value) {
+          this.loading = true;
+          axios
+            .delete(
+              route("ogsq.skill_area.delete_qualification", { id: qua.id })
+            )
+            .then((res) => {
+              toastr.success(res.data.message);
+              this.$emit('dcreate');
+
+            })
+            .catch((err) => {
+              if (err.response.data.type == 'exist') {
+                toastr.error(err.response.data.message);
+              }
+              console.log(err.response.data.message);
+
+            })
+            .finally(() => {
+              this.loading = false;
+              // this.refreshKey += 1;
+            });
+        } else {
+          this.$swal("Cancelled", "Operation Cancelled", "info");
+        }
+      });
+    },
+
     setCurrent(qua, index) {
       this.selected = index;
       this.selectedQuali = qua;
@@ -335,6 +316,3 @@ export default {
   },
 };
 </script>
-
-
-    

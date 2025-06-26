@@ -1,10 +1,6 @@
 <template>
   <div class="main-card card">
-    <VueElementLoading
-      :active="loading"
-      spinner="line-scale"
-      color="var(--primary)"
-    />
+    <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
     <form @submit.prevent="createLvl">
       <div class="card-body">
         <div class="row">
@@ -15,23 +11,15 @@
               </button>
             </div>
 
-            <div
-              class="col-sm-12 mb-3 mt-3"
-              v-for="(lvl, i) in qualification.levels"
-              :key="i"
-            >
+            <div class="col-sm-12 mb-3 mt-3" v-for="(lvl, i) in qualification.levels" :key="i">
               <div class="input-group">
                 <div class="input-group-prepend">
                   <span class="input-group-text">Level</span>
                 </div>
-                <input
-                  type="text"
-                  class="form-control"
-                  v-model="lvl[`lvl-${i}`]"
-                  required
-                />
+                <input type="text" class="form-control" v-model="lvl[`lvl-${i}`]" required />
                 <div class="input-group-append" v-if="i > 0">
-                  <button type="button" class="btn btn-outline-danger">
+                  <button type="button" class="btn btn-outline-danger"
+                    @click="removeQualificationlvl(qualification, i)">
                     <i class="fa fa-trash"></i>
                   </button>
                 </div>
@@ -49,7 +37,7 @@
     </form>
   </div>
 </template>
-      <script>
+<script>
 import VueMask from "v-mask";
 import toastr from "toastr";
 import ImageUpload from "@/Layout/Components/ImageUpload";
@@ -106,6 +94,41 @@ export default {
       this.my_modal.hide("create-skill_lvl" + this.selected);
       this.$emit("qualificationLvl", this.qualification);
     },
+    removeQualificationlvl(qua, lvl) {
+
+      this.$swal({
+        icon: "info",
+        title: "Are you Sure you want to delete?",
+        showCancelButton: true,
+        confirmButtonText: "Yes Continue!",
+        cancelButtonText: "No, I Dont!",
+        cancelButtonColor: "#d92550",
+        showCloseButton: true,
+      }).then((result) => {
+        if (result.value) {
+          this.loading = true;
+          axios
+            .post(
+              route("ogsq.skill_area.delete_qualification_level", { id: qua.id }),
+              {
+                lvl: lvl
+              }
+            )
+            .then((res) => {
+              toastr.success("Programme deleted successfully");
+            })
+            .catch((err) => {
+              toastr.error(err.response.data.message);
+            })
+            .finally(() => {
+              this.loading = false;
+              this.getSchoolStructure();
+            });
+        } else {
+          this.$swal("Cancelled", "Operation Cancelled", "info");
+        }
+      });
+    },
   },
   mounted() {
     if (this.edit && Array.isArray(this.qualification.levels)) {
@@ -120,4 +143,3 @@ export default {
   },
 };
 </script>
-      
