@@ -326,7 +326,12 @@ class ScriptController extends Controller
 				subject_teacher_subject.subject_code AS subject_teacher_subject_subject_code,
 				subject_teacher_subject.subject_name AS subject_teacher_subject_subject_name,
             NULL AS state_of_origin_id,
-            NULL AS agency_id,
+            CASE
+                WHEN sch.school_type_id = 1 THEN 2
+                WHEN sch.school_type_id IN (2,3,4) THEN 1
+                WHEN sch.school_type_id = 5 THEN 3
+                ELSE NULL
+            END AS agency_id,
             teacher.is_school_admin AS teacher_is_current_school_admin,
             'no' AS teacher_physically_challenge,
             NULL AS teacher_physical_challenge_id,
