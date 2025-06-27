@@ -40,53 +40,45 @@ class ScriptController extends Controller
 			$limit = 500;
 
 			$schools = DB::select("
-           SELECT 
-					sch.*, 
-					sch_type.*, 
-					sch_owner.*, 
-					u.*,
-					u.id AS uuid, 
-					sch.id AS sch_id, 
-					sch_owner.id AS sch_owner_id,
-					u.lga_id AS sch_owner_lga_id,
-					fs.school_views_images AS school_view,
-					sch.status AS sch_status,
-					school_admin_user_info.id AS school_admin_user_info_uuid,
-					school_admin_user_info.userId AS school_admin_user_info_userId,
-					school_admin_user_info.email AS school_admin_user_info_email,
-					school_admin_user_info.phone AS school_admin_user_info_phone,
-					school_admin_user_info.fname AS school_admin_user_info_fname,
-					school_admin_user_info.lname AS school_admin_user_info_lname,
-					school_admin_user_info.mname AS school_admin_user_info_mname,
-					school_admin_user_info.dob AS school_admin_user_info_dob,
-					school_admin_user_info.sex AS school_admin_user_info_sex,
-					school_admin_user_info.image AS school_admin_user_info_image,
-					school_admin_user_info.address AS school_admin_user_info_address,
-					school_admin_user_info.password AS school_admin_user_info_password,
-					school_admin_user_info.lga_id AS school_admin_user_info_lga_id,
-					school_admin_user_info.religion AS school_admin_user_info_religion,
-					school_admin.type AS school_admin_user_info_teach_type
-				FROM schools AS sch
-				JOIN school_types AS sch_type ON sch.school_type_id = sch_type.id
-				LEFT JOIN school_owners AS sch_owner ON sch.id = sch_owner.school_id
-				LEFT JOIN users AS u ON u.id = sch_owner.user_id
-				LEFT JOIN flagship_schools AS fs ON fs.school_id = sch.id
-				LEFT JOIN (
-					SELECT t.*
-					FROM teachers t
-					INNER JOIN (
-						SELECT school_id, MAX(updated_at) AS latest_update
-						FROM teachers
-						WHERE is_migrated = 'no' AND is_school_admin = 'yes'
-						GROUP BY school_id
-					) latest ON t.school_id = latest.school_id AND t.updated_at = latest.latest_update
-					WHERE t.is_migrated = 'no' AND t.is_school_admin = 'yes'
-				) AS school_admin ON school_admin.school_id = sch.id
-				LEFT JOIN users AS school_admin_user_info ON school_admin.user_id = school_admin_user_info.id
-				WHERE sch.is_migrated = 'no'
-				AND sch.status = 'active'
-				LIMIT $limit;
-			");
+            SELECT 
+                sch.*, 
+                sch_type.*, 
+                sch_owner.*, 
+                u.*,
+                u.id AS uuid, 
+                sch.id AS sch_id,
+                sch_owner.id AS sch_owner_id,
+                u.lga_id AS sch_owner_lga_id,
+                fs.school_views_images AS school_view,
+                sch.status AS sch_status,
+				school_admin_user_info.id AS school_admin_user_info_uuid,
+				school_admin_user_info.userId AS school_admin_user_info_userId,
+				school_admin_user_info.userId AS school_admin_user_info_user_type_id,
+				school_admin_user_info.email AS school_admin_user_info_email,
+				school_admin_user_info.phone AS school_admin_user_info_phone,
+				school_admin_user_info.fname AS school_admin_user_info_fname,
+				school_admin_user_info.lname AS school_admin_user_info_lname,
+				school_admin_user_info.mname AS school_admin_user_info_mname,
+				school_admin_user_info.dob AS school_admin_user_info_dob,
+				school_admin_user_info.sex AS school_admin_user_info_sex,
+				school_admin_user_info.image AS school_admin_user_info_image,
+				school_admin_user_info.address AS school_admin_user_info_address,
+				school_admin_user_info.password AS school_admin_user_info_password,
+				school_admin_user_info.lga_id AS school_admin_user_info_lga_id,
+			LEFT JOIN teachers AS teacher 
+            FROM schools AS sch
+            JOIN school_types AS sch_type ON sch.school_type_id = sch_type.id
+            LEFT JOIN school_owners AS sch_owner ON sch.id = sch_owner.school_id
+            LEFT JOIN users AS u ON u.id = sch_owner.user_id
+            LEFT JOIN flagship_schools AS fs ON fs.school_id = sch.id
+			LEFT JOIN teachers AS school_admin 
+				ON school_admin.school_id = sch.id AND (school_admin.is_migrated = 'no')
+            LEFT JOIN users AS school_admin_user_info ON school_admin.user_id = school_admin_user_info.id
+            WHERE teacher.is_school_admin = 'yes'
+            WHERE sch.is_migrated = 'no'
+            AND sch.status = 'active'
+            LIMIT $limit
+        ");
 
 			foreach ($schools as &$school) {
 				$school->school_classes_detail = $this->get_all_classes_with_description($school->sch_id);
@@ -261,7 +253,13 @@ class ScriptController extends Controller
 			SELECT 
 				u.id AS uu_id,
 				u.user_type_id AS user_type_id,
-				teacher.status AS teacher_status,
+                u.fname, u.lname, u.mname, u.email, u.phone, u.sex, u.dob,
+				  CASE 
+                WHEN teacher.retirement_status = 'retired' THEN 'retired'
+                WHEN teacher.retirement_status = 'suspended' THEN 'suspended'
+                WHEN teacher.retirement_status = 'deceased' THEN 'dead'
+                ELSE 'active'
+            END AS teacher_status,
 				teacher.type AS teacher_type,
 				teacher.is_school_admin AS teacher_is_school_admin,
 				teacher.user_id AS teacher_user_id,
@@ -295,7 +293,16 @@ class ScriptController extends Controller
 				sub_teacher.status AS sub_teacher_status,
 				sub_teacher.teacher_submit AS sub_teacher_teacher_submit,
 				subject_teacher_subject.subject_code AS subject_teacher_subject_subject_code,
-				subject_teacher_subject.subject_name AS subject_teacher_subject_subject_name
+				subject_teacher_subject.subject_name AS subject_teacher_subject_subject_name,
+				 u.lga_id AS u_lga_RGB_id,
+            NULL AS state_of_origin_id,
+            NULL AS agency_id,
+            teacher.is_school_admin AS teacher_is_current_school_admin,
+            'no' AS teacher_physically_challenge,
+            NULL AS teacher_physical_challenge_id,
+            NULL AS teacher_retirement_year,
+            teacher_sch_session_term.id AS teacher_effective_session_term_id,
+            NULL AS teacher_effective_session_term_end_id
 			FROM users AS u
 			LEFT JOIN teachers AS teacher 
 				ON teacher.user_id = u.id AND (teacher.is_migrated = 'no')
@@ -333,7 +340,7 @@ class ScriptController extends Controller
 			LEFT JOIN sessions AS sub_teacher_session ON sub_teacher_session.id = sub_teacher_sch_session_term.session_id
 			LEFT JOIN terms AS sub_teacher_term ON sub_teacher_term.id = sub_teacher_sch_session_term.term_id
 			LEFT JOIN subjects AS subject_teacher_subject ON subject_teacher_subject.id = sub_teacher.subject_id
-			WHERE teacher.is_migrated = 'no'
+			WHERE u.is_migrated = 'no' AND teacher.user_id IS NOT NULL
 			LIMIT $limit
     ");
 
@@ -347,14 +354,23 @@ class ScriptController extends Controller
 	public function exportTeachersOnlyMigrationProgress(Request $request)
 	{
 		try {
-			$migrated = $request->migrated;
+			$migratedUserIds = $request->migrated;
 
-			foreach ($migrated as $userId) {
-				DB::table('users')->where('id', $userId)->update(['is_migrated' => 'yes']);
-				DB::table('ministry_staff')->where('user_id', $userId)->update(['is_migrated' => 'yes']);
+			if (!is_array($migratedUserIds)) {
+				return response()->json(['error' => 'Invalid input, "migrated" should be an array of user IDs.'], 400);
 			}
 
-			return response()->json(['status' => true, 'message' => 'ogsera migrated api'], 200);
+			foreach ($migratedUserIds as $userId) {
+				DB::table('teachers')->where('user_id', $userId)->update(['is_migrated' => 'yes']);
+				DB::table('teacher_schools')->where('user_id', $userId)->update(['is_migrated' => 'yes']);
+				DB::table('teacher_qualifications')->where('user_id', $userId)->update(['is_migrated' => 'yes']);
+				DB::table('class_teachers')->where('user_id', $userId)->update(['is_migrated' => 'yes']);
+				DB::table('digital_content_teachers')->where('user_id', $userId)->update(['is_migrated' => 'yes']);
+				DB::table('subject_teachers')->where('user_id', $userId)->update(['is_migrated' => 'yes']);
+				DB::table('users')->where('id', $userId)->update(['is_migrated' => 'yes']);
+			}
+
+			return response()->json(['status' => true, 'message' => 'Teachers migrated successfully.'], 200);
 		} catch (\Throwable $th) {
 			return response()->json(['error' => $th->getMessage()], 500);
 		}
