@@ -200,9 +200,13 @@ class ScriptController extends Controller
 			DB::table('schools')->whereIn('school_code', $school_codes)->update([
 				'is_migrated' => 'yes'
 			]);
-			DB::table('teachers')->join('schools', 'schools.id', 'teachers.school_id')->whereIn('school_code', $school_codes)->update([
-				'is_migrated' => 'yes'
-			]);
+			// DB::statement("
+			// 	UPDATE teachers
+			// 	INNER JOIN schools ON schools.id = teachers.school_id
+			// 	SET teachers.is_migrated = 'yes'
+			// 	WHERE schools.school_code IN (?)
+			// ", [implode(',', $school_codes)]);
+
 
 			return response()->json(['status' => true, 'message' => 'ogsera school api'], 200);
 		} catch (\Throwable $th) {
