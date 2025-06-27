@@ -255,7 +255,7 @@ class ScriptController extends Controller
 
 	public function exportTeachersOnly(Request $request)
 	{
-		$limit = 1;
+		$limit = 10;
 
 		$teachers = DB::select("
 			SELECT 
@@ -271,6 +271,7 @@ class ScriptController extends Controller
 				u.sex,
 				u.dob,
 				u.image,
+				u.password,
 				u.address,
 				u.email_verified_at,
 				u.password,
@@ -322,6 +323,7 @@ class ScriptController extends Controller
 				sub_teacher_term.term_name AS sub_teacher_term_name,
 				sub_teacher.user_id AS sub_teacher_user_id,
 				sub_teacher.status AS sub_teacher_status,
+			teacher.user_id AS teacher_user_id,
 				sub_teacher.teacher_submit AS sub_teacher_teacher_submit,
 				subject_teacher_subject.subject_code AS subject_teacher_subject_subject_code,
 				subject_teacher_subject.subject_name AS subject_teacher_subject_subject_name,
