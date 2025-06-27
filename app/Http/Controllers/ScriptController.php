@@ -90,6 +90,7 @@ class ScriptController extends Controller
 
 			foreach ($schools as &$school) {
 				$school->school_classes_detail = $this->get_all_classes_with_description($school->sch_id);
+				$school->appointment = $this->appointment($school->sch_id);
 			}
 
 			return response()->json([
@@ -101,6 +102,21 @@ class ScriptController extends Controller
 			return response()->json(['error' => $th->getMessage()], 500);
 		}
 	}
+
+	public function appointment($school_id)
+	{
+		$data = DB::select("
+			SELECT 
+				appointment.*, 
+				position.position_name AS position_name
+			FROM appointments AS appointment
+			LEFT JOIN positions AS position ON appointment.position_id = position.id
+			WHERE appointment.school_id = ?
+		", [$school_id]);
+
+		return $data;
+	}
+
 	public function exportSubject(Request $request)
 	{
 		$all_subject = DB::table('subjects')->get();
