@@ -40,45 +40,53 @@ class ScriptController extends Controller
 			$limit = 500;
 
 			$schools = DB::select("
-            SELECT 
-                sch.*, 
-                sch_type.*, 
-                sch_owner.*, 
-                u.*,
-                u.id AS uuid, 
-                sch.id AS sch_id, 
-                sch_owner.id AS sch_owner_id,
-                u.lga_id AS sch_owner_lga_id,
-                fs.school_views_images AS school_view,
-                sch.status AS sch_status,
-				school_admin_user_info.id AS school_admin_user_info_uuid,
-				school_admin_user_info.userId AS school_admin_user_info_userId,
-				school_admin_user_info.userId AS school_admin_user_info_user_type_id,
-				school_admin_user_info.email AS school_admin_user_info_email,
-				school_admin_user_info.phone AS school_admin_user_info_phone,
-				school_admin_user_info.fname AS school_admin_user_info_fname,
-				school_admin_user_info.lname AS school_admin_user_info_lname,
-				school_admin_user_info.mname AS school_admin_user_info_mname,
-				school_admin_user_info.dob AS school_admin_user_info_dob,
-				school_admin_user_info.sex AS school_admin_user_info_sex,
-				school_admin_user_info.image AS school_admin_user_info_image,
-				school_admin_user_info.address AS school_admin_user_info_address,
-				school_admin_user_info.password AS school_admin_user_info_password,
-				school_admin_user_info.lga_id AS school_admin_user_info_lga_id,
-			LEFT JOIN teachers AS teacher 
-            FROM schools AS sch
-            JOIN school_types AS sch_type ON sch.school_type_id = sch_type.id
-            LEFT JOIN school_owners AS sch_owner ON sch.id = sch_owner.school_id
-            LEFT JOIN users AS u ON u.id = sch_owner.user_id
-            LEFT JOIN flagship_schools AS fs ON fs.school_id = sch.id
-			LEFT JOIN teachers AS school_admin 
-				ON school_admin.school_id = sch.id AND (school_admin.is_migrated = 'no')
-            LEFT JOIN users AS school_admin_user_info ON school_admin.user_id = school_admin_user_info.id
-            WHERE teacher.is_school_admin = 'yes'
-            WHERE sch.is_migrated = 'no'
-            AND sch.status = 'active'
-            LIMIT $limit
-        ");
+           SELECT 
+					sch.*, 
+					sch_type.*, 
+					sch_owner.*, 
+					u.*,
+					u.id AS uuid, 
+					sch.id AS sch_id, 
+					sch_owner.id AS sch_owner_id,
+					u.lga_id AS sch_owner_lga_id,
+					fs.school_views_images AS school_view,
+					sch.status AS sch_status,
+					school_admin_user_info.id AS school_admin_user_info_uuid,
+					school_admin_user_info.userId AS school_admin_user_info_userId,
+					school_admin_user_info.email AS school_admin_user_info_email,
+					school_admin_user_info.phone AS school_admin_user_info_phone,
+					school_admin_user_info.fname AS school_admin_user_info_fname,
+					school_admin_user_info.lname AS school_admin_user_info_lname,
+					school_admin_user_info.mname AS school_admin_user_info_mname,
+					school_admin_user_info.dob AS school_admin_user_info_dob,
+					school_admin_user_info.sex AS school_admin_user_info_sex,
+					school_admin_user_info.image AS school_admin_user_info_image,
+					school_admin_user_info.address AS school_admin_user_info_address,
+					school_admin_user_info.password AS school_admin_user_info_password,
+					school_admin_user_info.lga_id AS school_admin_user_info_lga_id,
+					school_admin_user_info.religion AS school_admin_user_info_religion,
+					school_admin.type AS school_admin_user_info_teach_type
+				FROM schools AS sch
+				JOIN school_types AS sch_type ON sch.school_type_id = sch_type.id
+				LEFT JOIN school_owners AS sch_owner ON sch.id = sch_owner.school_id
+				LEFT JOIN users AS u ON u.id = sch_owner.user_id
+				LEFT JOIN flagship_schools AS fs ON fs.school_id = sch.id
+				LEFT JOIN (
+					SELECT t.*
+					FROM teachers t
+					INNER JOIN (
+						SELECT school_id, MAX(updated_at) AS latest_update
+						FROM teachers
+						WHERE is_migrated = 'no' AND is_school_admin = 'yes'
+						GROUP BY school_id
+					) latest ON t.school_id = latest.school_id AND t.updated_at = latest.latest_update
+					WHERE t.is_migrated = 'no' AND t.is_school_admin = 'yes'
+				) AS school_admin ON school_admin.school_id = sch.id
+				LEFT JOIN users AS school_admin_user_info ON school_admin.user_id = school_admin_user_info.id
+				WHERE sch.is_migrated = 'no'
+				AND sch.status = 'active'
+				LIMIT $limit;
+			");
 
 			foreach ($schools as &$school) {
 				$school->school_classes_detail = $this->get_all_classes_with_description($school->sch_id);
@@ -174,6 +182,9 @@ class ScriptController extends Controller
 		try {
 			$school_codes = $request->school_codes;
 			DB::table('schools')->whereIn('school_code', $school_codes)->update([
+				'is_migrated' => 'yes'
+			]);
+			DB::table('teachers')->join('schools', 'schools.id', 'teachers.school_id')->whereIn('school_code', $school_codes)->update([
 				'is_migrated' => 'yes'
 			]);
 

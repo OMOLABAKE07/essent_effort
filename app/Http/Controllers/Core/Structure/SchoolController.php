@@ -1130,10 +1130,10 @@ class SchoolController extends Controller
      */
     public function create_school(Request $request)
     {
-
-
         try {
-            return DB::transaction(function () use ($request) {
+            $school = null; // declare variable outside so we can use it after
+
+            DB::transaction(function () use ($request, &$school) { // note the & here
                 $rules = [
                     'school_name' => 'required',
                     'school_type_id' => 'required',
@@ -1174,14 +1174,9 @@ class SchoolController extends Controller
                     $schoolData['school_defined_class_quota'] = json_encode($request->definedQuota);
                 }
 
-
                 $school = School::create($schoolData);
 
-                // if ($school->status == 'active') {
-
-                // }
-
-                if ($request->school_category == 'aprivate' || $request->school_category == 'uprivate') {
+                if (in_array($request->school_category, ['aprivate', 'uprivate'])) {
                     $school_owner = User::create([
                         'image' => $this->uploadAvatar($request->school_owner_image, 'avatars/school_owners/'),
                         'lname' => $request->school_owner_lname,
@@ -1223,23 +1218,24 @@ class SchoolController extends Controller
                     $roles = Role::where('name', 'principal')->first();
                     $school_head->roles()->attach($roles);
                 }
+            });
 
-                $url = env('V2_BASE_URL') . 'ogsera/migrate-school';
+            if ($school && strtolower($school->status) === 'active') {
+                getSchoolCode();
+                $url = config('services.V2_BASE_URL') . 'ogsera/migrate-school';
                 Http::withHeaders([
                     'Accept' => 'application/json',
                 ])->get($url);
+            }
 
-                return response()->json(['status' => true, 'data' => $school]);
-            });
-            return $response = Http::withHeaders([
-                'Accept' => 'application/json',
-            ])->get(env('V2_BASE_URL') . 'ogsera/import-school');
+            return response()->json(['status' => true, 'data' => $school]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json(['status' => false, 'errors' => $e->errors()], 422);
         } catch (\Throwable $th) {
             return response()->json(['status' => false, 'error' => $th->getMessage()], 500);
         }
     }
+
 
 
     public function uploadAvatar($image, $path, $custum_resize = null)
@@ -1963,6 +1959,7 @@ class SchoolController extends Controller
 
     public function activate_school(School $school)
     {
+        $school = $school;
         DB::transaction(function () use ($school) {
 
             TeacherSchool::where('school_id', $school->id)->update(['status' => 'active']);
@@ -1972,13 +1969,22 @@ class SchoolController extends Controller
                 ->where('cs.school_id', $school->id)->update(['subject_teachers.status' => 'active']);
             ClassTeacher::join('class_schools as cs', 'cs.id', 'class_teachers.class_school_id')
                 ->where('cs.school_id', $school->id)->update(['class_teachers.status' => 'active']);
+
             $school->status = 'active';
             $school->save();
-            $messg = auth()->user()->fname . auth()->user()->lname . " Deactivated " . $school->school_name;
+
+
+            $messg = auth()->user()->fname . auth()->user()->lname . " Activated " . $school->school_name;
 
             activity()->log($messg);
-            return response()->json(['message' => 'School Deactivated Successfully']);
         });
+        if ($school && strtolower($school->status) === 'active') {
+            $url = config('services.V2_BASE_URL') . 'ogsera/migrate-school';
+            Http::withHeaders([
+                'Accept' => 'application/json',
+            ])->get($url);
+        }
+        return response()->json(['message' => 'School Activated Successfully']);
     }
 
     // onboarding
