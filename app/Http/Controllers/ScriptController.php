@@ -256,14 +256,14 @@ class ScriptController extends Controller
 
 	public function exportTeachersOnly(Request $request)
 	{
-		$limit = 10;
+		$limit = 200;
 
 		// Step 1: Get user IDs of distinct teachers to migrate
 		$teacherUserIds = DB::table('teachers')
 			->join('users', 'teachers.user_id', '=', 'users.id')
 			->join('schools', 'teachers.school_id', '=', 'schools.id')
 			->where('teachers.is_migrated', 'no')
-			->where('users.is_migrated', 'no')
+			// ->where('users.is_migrated', 'no')
 			->where('schools.is_migrated', 'yes')
 			->whereNotNull('users.sex')
 			->distinct()
@@ -300,7 +300,6 @@ class ScriptController extends Controller
 				'u.email_verified_at',
 				DB::raw("CASE WHEN u.religion IS NULL OR u.religion = '' THEN 'Christianity' WHEN LOWER(u.religion) = 'islam' THEN 'Islam' WHEN LOWER(u.religion) = 'christianity' THEN 'Christianity' WHEN LOWER(u.religion) = 'traditional' THEN 'Traditional' ELSE 'others' END as religion"),
 				'u.created_at',
-				'u.updated_at',
 				DB::raw('NULL as physical_disability'),
 				DB::raw('NULL as marital_status'),
 				DB::raw('NULL as genotype'),
@@ -315,7 +314,6 @@ class ScriptController extends Controller
 			->keyBy('uu_id');
 
 		// Step 3: Get related data for all teachers in batches
-		// Fetch only the LATEST teacher_schools record to reduce payload size
 		$latestTeacherSchoolIds = DB::table('teacher_schools')
 			->select(DB::raw('max(id) as id'))
 			->whereIn('user_id', $teacherUserIds)
@@ -409,7 +407,7 @@ class ScriptController extends Controller
 
 
 		// Step 4: Combine data
-		$result = $teachers->map(function ($teacher) use ($teacherSchools, $teacherQualifications, $classTeachers, $subjectTeachers, $digitalContentTeachers) {
+		$result = $teachers->map(function ($teacher) use ($teacherSchools, $teacherQualifications, $classTeachers, $subjectTeachers) {
 			$userId = $teacher->uu_id;
 
 			// Get the most recent school for agency mapping
@@ -420,7 +418,6 @@ class ScriptController extends Controller
 			$teacher->teacher_qualifications = $teacherQualifications->get($userId, collect());
 			$teacher->class_teachers = $classTeachers->get($userId, collect());
 			$teacher->subject_teachers = $subjectTeachers->get($userId, collect());
-			$teacher->digital_content_teachers = $digitalContentTeachers->get($userId, collect());
 
 			// Set teacher status
 			$teacher->teacher_status = match ($teacher->retirement_status) {
@@ -461,6 +458,7 @@ class ScriptController extends Controller
 
 	public function exportTeachersOnlyMigrationProgress(Request $request)
 	{
+		Log::info(['exportTeachersOnlyMigrationProgress' => $request->migrated]);
 		try {
 			$migratedUserIds = $request->migrated;
 
@@ -468,15 +466,15 @@ class ScriptController extends Controller
 				return response()->json(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.'], 400);
 			}
 
-			DB::transaction(function () use ($migratedUserIds) {
-				DB::table('teachers')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
-				// DB::table('teacher_schools')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
-				// DB::table('teacher_qualifications')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
-				// DB::table('class_teachers')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
-				// DB::table('digital_content_teachers')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
-				// DB::table('subject_teachers')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
-				DB::table('users')->whereIn('id', $migratedUserIds)->update(['is_migrated' => 'yes']);
-			});
+			// DB::transaction(function () use ($migratedUserIds) {
+			DB::table('teachers')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
+			// DB::table('teacher_schools')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
+			// DB::table('teacher_qualifications')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
+			// DB::table('class_teachers')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
+			// DB::table('digital_content_teachers')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
+			// DB::table('subject_teachers')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
+			// DB::table('users')->whereIn('id', $migratedUserIds)->update(['is_migrated' => 'yes']);
+			// });
 
 			return response()->json(['status' => true, 'message' => 'Teachers migrated successfully.'], 200);
 		} catch (\Throwable $th) {
