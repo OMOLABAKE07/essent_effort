@@ -294,7 +294,7 @@ class ScriptController extends Controller
 				'u.phone',
 				'u.sex',
 				'u.dob',
-				DB::raw("COALESCE(u.image, 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQNL_ZnOTpXSvhf1UaK7beHey2BX42U6solRA&s') as image"),
+				'u.image',
 				'u.password',
 				'u.address',
 				'u.email_verified_at',
