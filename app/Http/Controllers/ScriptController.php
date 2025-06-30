@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 use Mpdf\Tag\Tr;
 use Spatie\Permission\Models\Role;
+use Illuminate\Support\Facades\Log;
 
 class ScriptController extends Controller
 {
@@ -38,55 +39,86 @@ class ScriptController extends Controller
 	{
 		try {
 			$limit = 500;
+			$sessionTermId = getActiveSessionTerm()->id;
+
+
+			$sessionTermId = getActiveSessionTerm()->id;
 
 			$schools = DB::select("
-           SELECT 
-					sch.*, 
-					sch_type.*, 
-					sch_owner.*, 
-					u.*,
-					u.id AS uuid, 
-					sch.id AS sch_id, 
-					sch_owner.id AS sch_owner_id,
-					u.lga_id AS sch_owner_lga_id,
-					fs.school_views_images AS school_view,
-					sch.status AS sch_status,
-					school_admin_user_info.id AS school_admin_user_info_uuid,
-					school_admin_user_info.userId AS school_admin_user_info_userId,
-					school_admin_user_info.email AS school_admin_user_info_email,
-					school_admin_user_info.phone AS school_admin_user_info_phone,
-					school_admin_user_info.fname AS school_admin_user_info_fname,
-					school_admin_user_info.lname AS school_admin_user_info_lname,
-					school_admin_user_info.mname AS school_admin_user_info_mname,
-					school_admin_user_info.dob AS school_admin_user_info_dob,
-					school_admin_user_info.sex AS school_admin_user_info_sex,
-					school_admin_user_info.image AS school_admin_user_info_image,
-					school_admin_user_info.address AS school_admin_user_info_address,
-					school_admin_user_info.password AS school_admin_user_info_password,
-					school_admin_user_info.lga_id AS school_admin_user_info_lga_id,
-					school_admin_user_info.religion AS school_admin_user_info_religion,
-					school_admin.type AS school_admin_user_info_teach_type
-				FROM schools AS sch
-				JOIN school_types AS sch_type ON sch.school_type_id = sch_type.id
-				LEFT JOIN school_owners AS sch_owner ON sch.id = sch_owner.school_id
-				LEFT JOIN users AS u ON u.id = sch_owner.user_id
-				LEFT JOIN flagship_schools AS fs ON fs.school_id = sch.id
-				LEFT JOIN (
-					SELECT t.*
-					FROM teachers t
-					INNER JOIN (
-						SELECT school_id, MAX(updated_at) AS latest_update
-						FROM teachers
-						WHERE is_migrated = 'no' AND is_school_admin = 'yes'
-						GROUP BY school_id
-					) latest ON t.school_id = latest.school_id AND t.updated_at = latest.latest_update
-					WHERE t.is_migrated = 'no' AND t.is_school_admin = 'yes'
-				) AS school_admin ON school_admin.school_id = sch.id
-				LEFT JOIN users AS school_admin_user_info ON school_admin.user_id = school_admin_user_info.id
-				WHERE sch.is_migrated = 'no'
-				AND sch.status = 'active'
-				LIMIT $limit;
-			");
+							SELECT 
+								sch.*, 
+								sch.created_at AS sch_created_at, 
+								sch_type.*, 
+								sch_owner.*, 
+								u.*,
+								u.created_at As u_created_at,
+								u.id AS uuid, 
+								sch.id AS sch_id, 
+								sch_owner.id AS sch_owner_id,
+								u.lga_id AS sch_owner_lga_id,
+								fs.school_views_images AS school_view,
+								sch.status AS sch_status,
+								school_admin_user_info.id AS school_admin_user_info_uuid,
+								school_admin_user_info.created_at AS school_admin_user_info_created_at,
+								school_admin_user_info.userId AS school_admin_user_info_userId,
+								school_admin_user_info.email AS school_admin_user_info_email,
+								school_admin_user_info.phone AS school_admin_user_info_phone,
+								school_admin_user_info.fname AS school_admin_user_info_fname,
+								school_admin_user_info.lname AS school_admin_user_info_lname,
+								school_admin_user_info.mname AS school_admin_user_info_mname,
+								school_admin_user_info.dob AS school_admin_user_info_dob,
+								school_admin_user_info.sex AS school_admin_user_info_sex,
+								school_admin_user_info.image AS school_admin_user_info_image,
+								school_admin_user_info.address AS school_admin_user_info_address,
+								school_admin_user_info.password AS school_admin_user_info_password,
+								school_admin_user_info.lga_id AS school_admin_user_info_lga_id,
+								school_admin_user_info.religion AS school_admin_user_info_religion,
+								school_head_user_info.id AS school_head_user_info_uuid,
+								school_head_user_info.userId AS school_head_user_info_userId,
+								school_head_user_info.email AS school_head_user_info_email,
+								school_head_user_info.phone AS school_head_user_info_phone,
+								school_head_user_info.fname AS school_head_user_info_fname,
+								school_head_user_info.lname AS school_head_user_info_lname,
+								school_head_user_info.mname AS school_head_user_info_mname,
+								school_head_user_info.dob AS school_head_user_info_dob,
+								school_head_user_info.sex AS school_head_user_info_sex,
+								school_head_user_info.image AS school_head_user_info_image,
+								school_head_user_info.address AS school_head_user_info_address,
+								school_head_user_info.password AS school_head_user_info_password,
+								school_head_user_info.lga_id AS school_head_user_info_lga_id,
+								school_head_user_info.religion AS school_head_user_info_religion,
+								school_head_user_info.created_at AS school_head_user_info_created_at,
+								appointment.school_id AS appointment_school_id,
+								school_admin.created_at AS school_admin_created_at,
+								school_admin.type AS school_admin_user_info_teach_type
+							FROM schools AS sch
+							JOIN school_types AS sch_type ON sch.school_type_id = sch_type.id
+							LEFT JOIN school_owners AS sch_owner ON sch.id = sch_owner.school_id
+							LEFT JOIN users AS u ON u.id = sch_owner.user_id
+							LEFT JOIN flagship_schools AS fs ON fs.school_id = sch.id
+							LEFT JOIN (
+								SELECT t.*
+								FROM teachers t
+								INNER JOIN (
+									SELECT school_id, MAX(updated_at) AS latest_update
+									FROM teachers
+									WHERE is_migrated = 'no' AND is_school_admin = 'yes'
+									GROUP BY school_id
+								) latest ON t.school_id = latest.school_id AND t.updated_at = latest.latest_update
+								WHERE t.is_migrated = 'no' AND t.is_school_admin = 'yes'
+							) AS school_admin ON school_admin.school_id = sch.id
+							LEFT JOIN users AS school_admin_user_info ON school_admin.user_id = school_admin_user_info.id
+							LEFT JOIN appointments AS appointment 
+								ON appointment.school_id = sch.id 
+								AND appointment.status = 'active'
+								AND appointment.session_term_id = ?
+							LEFT JOIN users AS school_head_user_info 
+							ON appointment.user_id = school_head_user_info.id
+							WHERE sch.is_migrated = 'no'
+							AND sch.status = 'active'
+							LIMIT ?
+						", [$sessionTermId, $limit]);
+
 
 			foreach ($schools as &$school) {
 				$school->school_classes_detail = $this->get_all_classes_with_description($school->sch_id);
@@ -101,6 +133,9 @@ class ScriptController extends Controller
 			return response()->json(['error' => $th->getMessage()], 500);
 		}
 	}
+
+
+
 	public function exportSubject(Request $request)
 	{
 		$all_subject = DB::table('subjects')->get();
@@ -184,9 +219,13 @@ class ScriptController extends Controller
 			DB::table('schools')->whereIn('school_code', $school_codes)->update([
 				'is_migrated' => 'yes'
 			]);
-			DB::table('teachers')->join('schools', 'schools.id', 'teachers.school_id')->whereIn('school_code', $school_codes)->update([
-				'is_migrated' => 'yes'
-			]);
+			// DB::statement("
+			// 	UPDATE teachers
+			// 	INNER JOIN schools ON schools.id = teachers.school_id
+			// 	SET teachers.is_migrated = 'yes'
+			// 	WHERE schools.school_code IN (?)
+			// ", [implode(',', $school_codes)]);
+
 
 			return response()->json(['status' => true, 'message' => 'ogsera school api'], 200);
 		} catch (\Throwable $th) {
@@ -255,90 +294,259 @@ class ScriptController extends Controller
 
 	public function exportTeachersOnly(Request $request)
 	{
-		$limit = 500;
+		$limit = 300;
 
-		$teachers = DB::select("
-			SELECT 
-				u.id AS uu_id,
-				u.user_type_id AS user_type_id,
-				teacher.status AS teacher_status,
-				teacher.type AS teacher_type,
-				teacher.is_school_admin AS teacher_is_school_admin,
-				teacher.user_id AS teacher_user_id,
-				teacher.*,
-				teacher_school.*,
-				teacher_school.user_id AS teacher_school_user_id,
-				teacher_school.session_term_id AS teacher_school_session_term_id,
-				teacher_school.status AS teacher_school_status,
-				teacher_sch_session.session_name AS teacher_school_session_name,
-				teacher_term.term_name AS teacher_school_term_name,
-				sch.school_code,
-				teacher_qualification.*,
-				qualification.name AS qualification_name,
-				ct.class_school_id AS ct_class_school_id,
-				ct.session_term_id AS ct_session_term_id,
-				ct.status AS ct_status,
-				cd.name AS ct_cd_name,
-				p.name AS ct_p_name,
-				p.prog_code AS ct_p_prog_code,
-				c.name AS ct_c_name,
-				sessions.session_name AS ct_session_name,
-				terms.term_name AS ct_term_name,
-				dct.user_id AS dct_user_id,
-				sub_cd.name AS sub_cd_cd_name,
-				sub_p.name AS sub_p_name,
-				sub_p.prog_code AS sub_p_prog_code,
-				sub_c.name AS sub_c_name,
-				sub_teacher_session.session_name AS sub_teacher_session_name,
-				sub_teacher_term.term_name AS sub_teacher_term_name,
-				sub_teacher.user_id AS sub_teacher_user_id,
-				sub_teacher.status AS sub_teacher_status,
-				sub_teacher.teacher_submit AS sub_teacher_teacher_submit,
-				subject_teacher_subject.subject_code AS subject_teacher_subject_subject_code,
-				subject_teacher_subject.subject_name AS subject_teacher_subject_subject_name
-			FROM users AS u
-			LEFT JOIN teachers AS teacher 
-				ON teacher.user_id = u.id AND (teacher.is_migrated = 'no')
-			LEFT JOIN teacher_schools AS teacher_school 
-				ON teacher_school.user_id = u.id AND (teacher_school.is_migrated = 'no' OR teacher_school.id IS NULL)
-			LEFT JOIN session_terms AS teacher_sch_session_term ON teacher_school.session_term_id = teacher_sch_session_term.id
-			LEFT JOIN sessions AS teacher_sch_session ON teacher_sch_session.id = teacher_sch_session_term.session_id
-			LEFT JOIN terms AS teacher_term ON teacher_term.id = teacher_sch_session_term.term_id
-			LEFT JOIN schools AS sch 
-				ON sch.id = teacher_school.school_id
-			LEFT JOIN teacher_qualifications AS teacher_qualification 
-				ON teacher_qualification.user_id = u.id AND (teacher_qualification.is_migrated = 'no' OR teacher_qualification.id IS NULL)
-			LEFT JOIN qualifications AS qualification 
-				ON teacher_qualification.qualification_id = qualification.id
-			LEFT JOIN class_teachers AS ct 
-				ON ct.user_id = u.id AND ct.is_migrated = 'no'
-			LEFT JOIN session_terms AS ct_teacher_sch_session_term ON teacher_school.session_term_id = ct_teacher_sch_session_term.id
-			LEFT JOIN sessions ON sessions.id = teacher_sch_session_term.session_id
-			LEFT JOIN terms ON terms.id = teacher_sch_session_term.term_id
-			LEFT JOIN class_schools AS cls ON cls.id = ct.class_school_id
-			LEFT JOIN class_descriptions AS cd ON cd.id = cls.class_description_id
-			LEFT JOIN class_programmes AS cp ON cp.id = cd.class_programme_id
-			LEFT JOIN classes AS c ON c.id = cp.classes_id
-			LEFT JOIN programmes AS p ON p.id = cp.programme_id
-			LEFT JOIN digital_content_teachers AS dct 
-				ON dct.user_id = u.id AND dct.is_migrated = 'no'
-			LEFT JOIN subject_teachers AS sub_teacher 
-				ON sub_teacher.user_id = u.id AND sub_teacher.is_migrated = 'no'
-			LEFT JOIN class_schools AS sub_cls ON sub_cls.id = sub_teacher.class_school_id
-			LEFT JOIN class_descriptions AS sub_cd ON sub_cd.id = sub_cls.class_description_id
-			LEFT JOIN class_programmes AS sub_cp ON sub_cp.id = sub_cd.class_programme_id
-			LEFT JOIN classes AS sub_c ON sub_c.id = sub_cp.classes_id
-			LEFT JOIN programmes AS sub_p ON sub_p.id = sub_cp.programme_id
-			LEFT JOIN session_terms AS sub_teacher_sch_session_term ON teacher_school.session_term_id = sub_teacher_sch_session_term.id
-			LEFT JOIN sessions AS sub_teacher_session ON sub_teacher_session.id = sub_teacher_sch_session_term.session_id
-			LEFT JOIN terms AS sub_teacher_term ON sub_teacher_term.id = sub_teacher_sch_session_term.term_id
-			LEFT JOIN subjects AS subject_teacher_subject ON subject_teacher_subject.id = sub_teacher.subject_id
-			WHERE teacher.is_migrated = 'no'
-			LIMIT $limit
-    ");
+		// Step 1: Get user IDs of distinct teachers to migrate
+		$teacherUserIds = DB::table('teachers')
+			->join('users', 'teachers.user_id', '=', 'users.id')
+			->join('schools', 'teachers.school_id', '=', 'schools.id')
+			->where('teachers.is_migrated', 'no')
+			// ->where('users.is_migrated', 'no')
+			->where('schools.is_migrated', 'yes')
+			->whereNotNull('users.sex')
+			->distinct()
+			->limit($limit)
+			->pluck('teachers.user_id');
+
+		if ($teacherUserIds->isEmpty()) {
+			return response()->json(['data' => [], 'status' => true, 'message' => 'No more teachers to migrate.'], 200);
+		}
+
+		// Step 2: Get base teacher data (users + teachers table)
+		$teachers = DB::table('users as u')
+			->join('teachers as teacher', 'u.id', '=', 'teacher.user_id')
+			->leftJoin('teachers_grades as grade', 'teacher.grade_id', '=', 'grade.id')
+			->leftJoin('teachers_specializations as specialization', 'teacher.specialization_id', '=', 'specialization.id')
+			->leftJoin('subjects as major_subject', 'teacher.major_subject_id', '=', 'major_subject.id')
+			->leftJoin('subjects as minor_subject', 'teacher.minor_subject_id', '=', 'minor_subject.id')
+			->whereIn('u.id', $teacherUserIds)
+			->select(
+				'u.id as uu_id',
+				'u.userid',
+				'u.user_type_id',
+				'u.lga_id as u_lga_RGB_id',
+				'u.fname',
+				'u.mname',
+				'u.lname',
+				'u.email',
+				'u.phone',
+				'u.sex',
+				'u.dob',
+				DB::raw("COALESCE(u.image, 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQNL_ZnOTpXSvhf1UaK7beHey2BX42U6solRA&s') as image"),
+				'u.password',
+				'u.address',
+				'u.email_verified_at',
+				DB::raw("CASE WHEN u.religion IS NULL OR u.religion = '' THEN 'Christianity' WHEN LOWER(u.religion) = 'islam' THEN 'Islam' WHEN LOWER(u.religion) = 'christianity' THEN 'Christianity' WHEN LOWER(u.religion) = 'traditional' THEN 'Traditional' ELSE 'others' END as religion"),
+				'u.created_at',
+				DB::raw('NULL as physical_disability'),
+				DB::raw('NULL as marital_status'),
+				DB::raw('NULL as genotype'),
+				DB::raw('NULL as blood_group'),
+				'teacher.*',
+				'grade.name as grade_name',
+				'specialization.name as specialization_name',
+				'major_subject.subject_code as major_subject_code',
+				'minor_subject.subject_code as minor_subject_code'
+			)
+			->get()
+			->keyBy('uu_id');
+
+		// Step 3: Get related data for all teachers in batches
+		$latestTeacherSchoolIds = DB::table('teacher_schools')
+			->select(DB::raw('max(id) as id'))
+			->whereIn('user_id', $teacherUserIds)
+			->groupBy('user_id');
+
+		$teacherSchools = DB::table('teacher_schools as ts')
+			->join('schools as sch', 'ts.school_id', '=', 'sch.id')
+			->join('session_terms as st', 'ts.session_term_id', '=', 'st.id')
+			->join('sessions', 'sessions.id', '=', 'st.session_id')
+			->join('terms', 'terms.id', '=', 'st.term_id')
+			->joinSub($latestTeacherSchoolIds, 'latest_ts', function ($join) {
+				$join->on('ts.id', '=', 'latest_ts.id');
+			})
+			->whereIn('ts.user_id', $teacherUserIds)
+			->select('ts.*', 'sch.school_code', 'sch.school_type_id', 'sessions.session_name as teacher_school_session_name', 'terms.term_name as teacher_school_term_name')
+			->get()
+			->groupBy('user_id');
+
+		$teacherQualifications = DB::table('teacher_qualifications as tq')
+			->join('qualifications as q', 'tq.qualification_id', '=', 'q.id')
+			->whereIn('tq.user_id', $teacherUserIds)
+			->select('tq.*', 'q.name as qualification_name')
+			->get()
+			->groupBy('user_id');
+
+		// Fetch all class and subject teacher assignments for the teachers.
+		$classTeachers = collect();
+		$subjectTeachers = collect();
+
+		// Simplified Class Teacher Query
+		$classTeachersData = DB::table('class_teachers as ct')
+			->whereIn('ct.user_id', $teacherUserIds)
+			->get();
+
+		if ($classTeachersData->isNotEmpty()) {
+			$classSchoolIds = $classTeachersData->pluck('class_school_id')->unique();
+			$sessionTermIds = $classTeachersData->pluck('session_term_id')->unique();
+
+			$classSchoolDetails = DB::table('class_schools as cls')
+				->join('schools', 'schools.id', '=', 'cls.school_id')
+				->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
+				->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
+				->join('classes as c', 'cp.classes_id', '=', 'c.id')
+				->join('programmes as p', 'cp.programme_id', '=', 'p.id')
+				->whereIn('cls.id', $classSchoolIds)
+				->select(
+					'cls.id as class_school_id',
+					'schools.school_code as ct_school_code',
+					'cd.name as ct_cd_name',
+					'p.name as ct_p_name',
+					'p.prog_code as ct_p_prog_code',
+					'c.name as ct_c_name'
+				)
+				->get()
+				->keyBy('class_school_id');
+
+			$sessionTermDetails = DB::table('session_terms as st')
+				->join('sessions', 'sessions.id', '=', 'st.session_id')
+				->join('terms', 'terms.id', '=', 'st.term_id')
+				->whereIn('st.id', $sessionTermIds)
+				->select('st.id as session_term_id', 'sessions.session_name', 'terms.term_name')
+				->get()
+				->keyBy('session_term_id');
+
+			$classTeachers = $classTeachersData->map(function ($ct) use ($classSchoolDetails, $sessionTermDetails) {
+				$details = $classSchoolDetails->get($ct->class_school_id);
+				if ($details) {
+					$ct->ct_school_code = $details->ct_school_code;
+					$ct->ct_cd_name = $details->ct_cd_name;
+					$ct->ct_p_name = $details->ct_p_name;
+					$ct->ct_p_prog_code = $details->ct_p_prog_code;
+					$ct->ct_c_name = $details->ct_c_name;
+				}
+				$termDetails = $sessionTermDetails->get($ct->session_term_id);
+				if ($termDetails) {
+					$ct->ct_session_name = $termDetails->session_name;
+					$ct->ct_term_name = $termDetails->term_name;
+				}
+				return $ct;
+			})->groupBy('user_id');
+		}
+
+		// Simplified Subject Teacher Query
+		$subjectTeachersData = DB::table('subject_teachers as st')
+			->whereIn('st.user_id', $teacherUserIds)
+			->get();
+
+		if ($subjectTeachersData->isNotEmpty()) {
+			$subjectIds = $subjectTeachersData->pluck('subject_id')->unique();
+			$subjectClassSchoolIds = $subjectTeachersData->pluck('class_school_id')->unique();
+			$subjectSessionTermIds = $subjectTeachersData->pluck('session_term_id')->unique();
+
+			$subjectDetails = DB::table('subjects')
+				->whereIn('id', $subjectIds)
+				->select('id', 'subject_code as subject_teacher_subject_subject_code', 'subject_name as subject_teacher_subject_subject_name')
+				->get()
+				->keyBy('id');
+
+			$subjectClassSchoolDetails = DB::table('class_schools as cls')
+				->join('schools', 'schools.id', '=', 'cls.school_id')
+				->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
+				->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
+				->join('classes as c', 'cp.classes_id', '=', 'c.id')
+				->join('programmes as p', 'cp.programme_id', '=', 'p.id')
+				->whereIn('cls.id', $subjectClassSchoolIds)
+				->select(
+					'cls.id as class_school_id',
+					'schools.school_code as sub_teacher_school_code',
+					'cd.name as sub_cd_cd_name',
+					'p.name as sub_p_name',
+					'p.prog_code as sub_p_prog_code',
+					'c.name as sub_c_name'
+				)
+				->get()
+				->keyBy('class_school_id');
+
+			$subjectSessionTermDetails = DB::table('session_terms as st')
+				->join('sessions', 'sessions.id', '=', 'st.session_id')
+				->join('terms', 'terms.id', '=', 'st.term_id')
+				->whereIn('st.id', $subjectSessionTermIds)
+				->select('st.id as session_term_id', 'sessions.session_name', 'terms.term_name')
+				->get()
+				->keyBy('session_term_id');
+
+			$subjectTeachers = $subjectTeachersData->map(function ($st) use ($subjectDetails, $subjectClassSchoolDetails, $subjectSessionTermDetails) {
+				$subDetails = $subjectDetails->get($st->subject_id);
+				if ($subDetails) {
+					$st->subject_teacher_subject_subject_code = $subDetails->subject_teacher_subject_subject_code;
+					$st->subject_teacher_subject_subject_name = $subDetails->subject_teacher_subject_subject_name;
+				}
+
+				$clsDetails = $subjectClassSchoolDetails->get($st->class_school_id);
+				if ($clsDetails) {
+					$st->sub_teacher_school_code = $clsDetails->sub_teacher_school_code;
+					$st->sub_cd_cd_name = $clsDetails->sub_cd_cd_name;
+					$st->sub_p_name = $clsDetails->sub_p_name;
+					$st->sub_p_prog_code = $clsDetails->sub_p_prog_code;
+					$st->sub_c_name = $clsDetails->sub_c_name;
+				}
+
+				$termDetails = $subjectSessionTermDetails->get($st->session_term_id);
+				if ($termDetails) {
+					$st->sub_teacher_session_name = $termDetails->session_name;
+					$st->sub_teacher_term_name = $termDetails->term_name;
+				}
+				return $st;
+			})->groupBy('user_id');
+		}
+
+
+		// Step 4: Combine data
+		$result = $teachers->map(function ($teacher) use ($teacherSchools, $teacherQualifications, $classTeachers, $subjectTeachers) {
+			$userId = $teacher->uu_id;
+
+			// Get the most recent school for agency mapping
+			$currentSchool = $teacherSchools->get($userId, collect())->first();
+
+			// Nest the related data. Note: teacher_schools will now only contain the most recent school.
+			$teacher->teacher_schools = $teacherSchools->get($userId, collect());
+			$teacher->teacher_qualifications = $teacherQualifications->get($userId, collect());
+			$teacher->class_teachers = $classTeachers->get($userId, collect());
+			$teacher->subject_teachers = $subjectTeachers->get($userId, collect());
+
+			// Set teacher status
+			$teacher->teacher_status = match ($teacher->retirement_status) {
+				'retired' => 'retired',
+				'suspended' => 'suspended',
+				'deceased' => 'dead',
+				default => 'active'
+			};
+
+			// Set agency_id based on the current school
+			$teacher->agency_id = null;
+			if ($currentSchool) {
+				$teacher->school_code = $currentSchool->school_code;
+				$teacher->agency_id = match ($currentSchool->school_type_id) {
+					1 => 2,
+					2, 3, 4 => 1,
+					5 => 3,
+					default => null
+				};
+			}
+
+			// Add other top-level keys for consistency
+			$teacher->teacher_is_current_school_admin = $teacher->is_school_admin;
+			$teacher->teacher_physically_challenge = 'no';
+			$teacher->teacher_physical_challenge_id = null;
+			$teacher->teacher_retirement_year = null;
+			$teacher->state_of_origin_id = null;
+
+			return $teacher;
+		});
 
 		return response()->json([
-			'data' => $teachers,
+			'data' => $result->values(),
 			'status' => true,
 			'message' => 'Ogsera teachers only API'
 		], 200);
@@ -347,14 +555,15 @@ class ScriptController extends Controller
 	public function exportTeachersOnlyMigrationProgress(Request $request)
 	{
 		try {
-			$migrated = $request->migrated;
+			$migratedUserIds = $request->migrated;
 
-			foreach ($migrated as $userId) {
-				DB::table('users')->where('id', $userId)->update(['is_migrated' => 'yes']);
-				DB::table('ministry_staff')->where('user_id', $userId)->update(['is_migrated' => 'yes']);
+			if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
+				return response()->json(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.'], 400);
 			}
 
-			return response()->json(['status' => true, 'message' => 'ogsera migrated api'], 200);
+			DB::table('teachers')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
+
+			return response()->json(['status' => true, 'message' => 'Teachers migrated successfully.'], 200);
 		} catch (\Throwable $th) {
 			return response()->json(['error' => $th->getMessage()], 500);
 		}
