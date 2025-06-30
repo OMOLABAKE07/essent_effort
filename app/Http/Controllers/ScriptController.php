@@ -256,7 +256,7 @@ class ScriptController extends Controller
 
 	public function exportTeachersOnly(Request $request)
 	{
-		$limit = 200;
+		$limit = 300;
 
 		// Step 1: Get user IDs of distinct teachers to migrate
 		$teacherUserIds = DB::table('teachers')
@@ -339,71 +339,129 @@ class ScriptController extends Controller
 			->get()
 			->groupBy('user_id');
 
-		// Fetch ONLY current class and subject teachers
-		$activeSessionTermId = DB::table('session_terms')->where('status', 'active')->value('id');
+		// Fetch all class and subject teacher assignments for the teachers.
 		$classTeachers = collect();
 		$subjectTeachers = collect();
 
-		if ($activeSessionTermId) {
-			$classTeachers = DB::table('class_teachers as ct')
-				->join('class_schools as cls', 'ct.class_school_id', '=', 'cls.id')
+		// Simplified Class Teacher Query
+		$classTeachersData = DB::table('class_teachers as ct')
+			->whereIn('ct.user_id', $teacherUserIds)
+			->get();
+
+		if ($classTeachersData->isNotEmpty()) {
+			$classSchoolIds = $classTeachersData->pluck('class_school_id')->unique();
+			$sessionTermIds = $classTeachersData->pluck('session_term_id')->unique();
+
+			$classSchoolDetails = DB::table('class_schools as cls')
 				->join('schools', 'schools.id', '=', 'cls.school_id')
 				->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
 				->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
 				->join('classes as c', 'cp.classes_id', '=', 'c.id')
 				->join('programmes as p', 'cp.programme_id', '=', 'p.id')
-				->join('session_terms as st', 'ct.session_term_id', '=', 'st.id')
-				->join('sessions', 'sessions.id', '=', 'st.session_id')
-				->join('terms', 'terms.id', '=', 'st.term_id')
-				->whereIn('ct.user_id', $teacherUserIds)
-				->where('ct.session_term_id', $activeSessionTermId)
+				->whereIn('cls.id', $classSchoolIds)
 				->select(
-					'ct.*',
-					'ct.class_school_id as ct_class_school_id',
-					'ct.session_term_id as ct_session_term_id',
-					'ct.status as ct_status',
+					'cls.id as class_school_id',
 					'schools.school_code as ct_school_code',
 					'cd.name as ct_cd_name',
 					'p.name as ct_p_name',
 					'p.prog_code as ct_p_prog_code',
-					'c.name as ct_c_name',
-					'sessions.session_name as ct_session_name',
-					'terms.term_name as ct_term_name'
+					'c.name as ct_c_name'
 				)
 				->get()
-				->groupBy('user_id');
+				->keyBy('class_school_id');
 
-			$subjectTeachers = DB::table('subject_teachers as st')
-				->join('subjects', 'st.subject_id', '=', 'subjects.id')
-				->join('class_schools as cls', 'st.class_school_id', '=', 'cls.id')
+			$sessionTermDetails = DB::table('session_terms as st')
+				->join('sessions', 'sessions.id', '=', 'st.session_id')
+				->join('terms', 'terms.id', '=', 'st.term_id')
+				->whereIn('st.id', $sessionTermIds)
+				->select('st.id as session_term_id', 'sessions.session_name', 'terms.term_name')
+				->get()
+				->keyBy('session_term_id');
+
+			$classTeachers = $classTeachersData->map(function ($ct) use ($classSchoolDetails, $sessionTermDetails) {
+				$details = $classSchoolDetails->get($ct->class_school_id);
+				if ($details) {
+					$ct->ct_school_code = $details->ct_school_code;
+					$ct->ct_cd_name = $details->ct_cd_name;
+					$ct->ct_p_name = $details->ct_p_name;
+					$ct->ct_p_prog_code = $details->ct_p_prog_code;
+					$ct->ct_c_name = $details->ct_c_name;
+				}
+				$termDetails = $sessionTermDetails->get($ct->session_term_id);
+				if ($termDetails) {
+					$ct->ct_session_name = $termDetails->session_name;
+					$ct->ct_term_name = $termDetails->term_name;
+				}
+				return $ct;
+			})->groupBy('user_id');
+		}
+
+		// Simplified Subject Teacher Query
+		$subjectTeachersData = DB::table('subject_teachers as st')
+			->whereIn('st.user_id', $teacherUserIds)
+			->get();
+
+		if ($subjectTeachersData->isNotEmpty()) {
+			$subjectIds = $subjectTeachersData->pluck('subject_id')->unique();
+			$subjectClassSchoolIds = $subjectTeachersData->pluck('class_school_id')->unique();
+			$subjectSessionTermIds = $subjectTeachersData->pluck('session_term_id')->unique();
+
+			$subjectDetails = DB::table('subjects')
+				->whereIn('id', $subjectIds)
+				->select('id', 'subject_code as subject_teacher_subject_subject_code', 'subject_name as subject_teacher_subject_subject_name')
+				->get()
+				->keyBy('id');
+
+			$subjectClassSchoolDetails = DB::table('class_schools as cls')
 				->join('schools', 'schools.id', '=', 'cls.school_id')
 				->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
 				->join('class_programmes as cp', 'cd.class_programme_id', '=', 'cp.id')
 				->join('classes as c', 'cp.classes_id', '=', 'c.id')
 				->join('programmes as p', 'cp.programme_id', '=', 'p.id')
-				->join('session_terms', 'st.session_term_id', '=', 'session_terms.id')
-				->join('sessions', 'sessions.id', '=', 'session_terms.session_id')
-				->join('terms', 'terms.id', '=', 'session_terms.term_id')
-				->whereIn('st.user_id', $teacherUserIds)
-				->where('st.session_term_id', $activeSessionTermId)
+				->whereIn('cls.id', $subjectClassSchoolIds)
 				->select(
-					'st.*',
-					'st.status as sub_teacher_status',
-					'st.teacher_submit as sub_teacher_teacher_submit',
-					'subjects.subject_code as subject_teacher_subject_subject_code',
-					'subjects.subject_name as subject_teacher_subject_subject_name',
+					'cls.id as class_school_id',
 					'schools.school_code as sub_teacher_school_code',
 					'cd.name as sub_cd_cd_name',
 					'p.name as sub_p_name',
 					'p.prog_code as sub_p_prog_code',
-					'c.name as sub_c_name',
-					'sessions.session_name as sub_teacher_session_name',
-					'terms.term_name as sub_teacher_term_name'
+					'c.name as sub_c_name'
 				)
 				->get()
-				->groupBy('user_id');
-		}
+				->keyBy('class_school_id');
 
+			$subjectSessionTermDetails = DB::table('session_terms as st')
+				->join('sessions', 'sessions.id', '=', 'st.session_id')
+				->join('terms', 'terms.id', '=', 'st.term_id')
+				->whereIn('st.id', $subjectSessionTermIds)
+				->select('st.id as session_term_id', 'sessions.session_name', 'terms.term_name')
+				->get()
+				->keyBy('session_term_id');
+
+			$subjectTeachers = $subjectTeachersData->map(function ($st) use ($subjectDetails, $subjectClassSchoolDetails, $subjectSessionTermDetails) {
+				$subDetails = $subjectDetails->get($st->subject_id);
+				if ($subDetails) {
+					$st->subject_teacher_subject_subject_code = $subDetails->subject_teacher_subject_subject_code;
+					$st->subject_teacher_subject_subject_name = $subDetails->subject_teacher_subject_subject_name;
+				}
+
+				$clsDetails = $subjectClassSchoolDetails->get($st->class_school_id);
+				if ($clsDetails) {
+					$st->sub_teacher_school_code = $clsDetails->sub_teacher_school_code;
+					$st->sub_cd_cd_name = $clsDetails->sub_cd_cd_name;
+					$st->sub_p_name = $clsDetails->sub_p_name;
+					$st->sub_p_prog_code = $clsDetails->sub_p_prog_code;
+					$st->sub_c_name = $clsDetails->sub_c_name;
+				}
+
+				$termDetails = $subjectSessionTermDetails->get($st->session_term_id);
+				if ($termDetails) {
+					$st->sub_teacher_session_name = $termDetails->session_name;
+					$st->sub_teacher_term_name = $termDetails->term_name;
+				}
+				return $st;
+			})->groupBy('user_id');
+		}
 
 
 		// Step 4: Combine data
@@ -458,7 +516,6 @@ class ScriptController extends Controller
 
 	public function exportTeachersOnlyMigrationProgress(Request $request)
 	{
-		Log::info(['exportTeachersOnlyMigrationProgress' => $request->migrated]);
 		try {
 			$migratedUserIds = $request->migrated;
 
@@ -466,15 +523,7 @@ class ScriptController extends Controller
 				return response()->json(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.'], 400);
 			}
 
-			// DB::transaction(function () use ($migratedUserIds) {
 			DB::table('teachers')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
-			// DB::table('teacher_schools')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
-			// DB::table('teacher_qualifications')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
-			// DB::table('class_teachers')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
-			// DB::table('digital_content_teachers')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
-			// DB::table('subject_teachers')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
-			// DB::table('users')->whereIn('id', $migratedUserIds)->update(['is_migrated' => 'yes']);
-			// });
 
 			return response()->json(['status' => true, 'message' => 'Teachers migrated successfully.'], 200);
 		} catch (\Throwable $th) {
