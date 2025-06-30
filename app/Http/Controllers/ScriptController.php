@@ -571,7 +571,7 @@ class ScriptController extends Controller
 
 	public function exportStudentsOnly(Request $request)
 	{
-		$limit = 500;
+		$limit = 1000;
 
 		$students = DB::select("
         SELECT 
@@ -586,11 +586,12 @@ class ScriptController extends Controller
         FROM users AS u
         JOIN user_types AS user_type 
             ON u.user_type_id = user_type.id
-        LEFT JOIN students AS std 
-            ON std.user_id = u.id AND std.is_migrated = 'no'
-		LEFT JOIN schools AS sch 
+        JOIN students AS std 
+            ON std.user_id = u.id 
+		JOIN schools AS sch 
             ON sch.id = std.school_id
         WHERE u.user_type_id = 4
+		AND std.is_migrated = 'no'
         LIMIT $limit
     ");
 
