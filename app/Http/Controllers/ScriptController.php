@@ -576,7 +576,7 @@ class ScriptController extends Controller
 
 	public function exportStudentsOnly(Request $request)
 	{
-		$limit = 500;
+		$limit = 300;
 
 		$students = DB::select("
         SELECT 
