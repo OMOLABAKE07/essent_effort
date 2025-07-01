@@ -294,7 +294,7 @@ class ScriptController extends Controller
 
 	public function exportTeachersOnly(Request $request)
 	{
-		$limit = 100;
+		$limit = 300;
 
 		// Step 1: Get user IDs of distinct teachers to migrate
 		$teacherUserIds = DB::table('teachers')
@@ -308,7 +308,7 @@ class ScriptController extends Controller
 			->limit($limit)
 			->pluck('teachers.user_id');
 
-		Log::info('Teacher User Ids', $teacherUserIds->toArray());
+		// Log::info('Teacher User Ids', $teacherUserIds->toArray());
 
 		if ($teacherUserIds->isEmpty()) {
 			return response()->json(['data' => [], 'status' => true, 'message' => 'No more teachers to migrate.'], 200);
@@ -501,7 +501,7 @@ class ScriptController extends Controller
 				}
 				return $st;
 			})->groupBy('user_id');
-			Log::info('Subject Teachers', $subjectTeachers->toArray());
+			// Log::info('Subject Teachers', $subjectTeachers->toArray());
 		}
 
 
@@ -548,7 +548,7 @@ class ScriptController extends Controller
 			return $teacher;
 		});
 
-		Log::info('Result', $result->toArray());
+		// Log::info('Result', $result->toArray());
 
 		return response()->json([
 			'data' => $result->values(),
