@@ -3,8 +3,9 @@
         <div class="outer-border">
             <div class="inner-border">
                 <!-- Header Section -->
-                <div class="header-section">
-                    <div class="logo-container circle-logo">
+                 <div class="technical">
+                 <div class="header-section">
+                    <div class="logo-container circle-logo left-logo">
                         <img :src="OGST" alt="OGST Logo">
                     </div>
                     <div class="header-text">
@@ -12,7 +13,7 @@
                         <p class="ministry-text"><b>Ministry of Education, Science and Technology,<br>Abeokuta, Ogun
                                 State.</b></p>
                     </div>
-                    <div class="logo-container circle-logo">
+                    <div class="logo-container circle-logo right-logo">
                         <img :src="vocationalLogo" alt="Vocational Logo">
                     </div>
                 </div>
@@ -20,6 +21,8 @@
                 <div class="institution-name">
                     <h2><b>GOVERNMENT TECHNICAL AND VOCATIONAL COLLEGE</b></h2>
                 </div>
+                 </div>
+               
                 <div class="horizontal-line"></div>
 
                 <!-- Testimonial Title -->
@@ -214,13 +217,14 @@ export default {
 .certificate-container {
     background-color: white;
     width: 100%;
-    max-width: 850px;
+    /* max-width: 850px; */
     aspect-ratio: 8.5/11;
     padding: 20px;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
     font-family: 'Libre Baskerville', 'Times New Roman', serif;
     position: relative;
 }
+
 
 .outer-border {
     border: 3px solid #000;
@@ -239,26 +243,37 @@ export default {
 
 .header-section {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
+    position: relative;
+    width: 100%;
     margin-bottom: 0;
-    gap: 15px;
+    gap: 0;
+}
+
+.logo-container {
+    width: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .circle-logo img {
     width: 60px;
     height: 60px;
-    object-fit: cover;
+    object-fit: contain;
     border-radius: 50%;
-    /* border: 2px solid #222; */
     background: #fff;
 }
 
 .header-text {
+    flex: 1 1 0;
     text-align: center;
-    flex: 1;
-    line-height: 1.1;
-    margin-top: 5px;
+    margin: 0 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
 .board-title {
@@ -524,24 +539,89 @@ export default {
     body {
         background: white;
         padding: 0;
+        margin: 0;
     }
 
     .certificate-container {
         box-shadow: none;
         max-width: none;
         width: 8.5in;
-        height: 11in;
-        padding: 15px;
+        height: auto;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
     }
 
     .outer-border {
         border-width: 2px;
         padding: 10px;
+        width: 8.5in;
+        height: 11in;
+        box-sizing: border-box;
+        page-break-after: always;
+        break-after: page;
     }
 
     .inner-border {
         border-width: 1px;
         padding: 10px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        break-inside: avoid;
+    }
+
+    /* .header-section {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        gap: 15px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    } */
+
+    .header-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  width: 100%;
+  max-width: 100%;
+  gap: 0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+    .logo-container {
+        width: 80px;
+        max-width: 80px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .circle-logo img {
+        width: 50px;
+        height: 50px;
+        object-fit: contain;
+        border-radius: 50%;
+        background: #fff;
+    }
+
+    .serial-number {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 16px;
+    }
+
+    .institution-name h2 {
+        font-size: 18px;
     }
 
     .qr-code {
@@ -562,6 +642,8 @@ export default {
         align-items: flex-end !important;
         justify-content: space-between !important;
         gap: 0 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
     }
 
     .signature-section {
@@ -579,7 +661,14 @@ export default {
     .seal {
         margin: 0 auto;
     }
-} 
+
+    @page {
+        size: 8.5in 11in;
+        margin: 0;
+    }
+}
+
+
 
 @media (max-width: 767px) {
     .certificate-container {
