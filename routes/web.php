@@ -29,6 +29,7 @@ use App\Http\Controllers\Admissions\BeceCertificateController;
 use App\Http\Controllers\Core\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PlacementController;
+use App\Http\Controllers\TestimonialController;
 
 
 use App\Http\Controllers\Quiz\QuizController;
@@ -2514,9 +2515,12 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 	});
 
 
+	Route::prefix('testimonial')->name('testimonial.')->group(function () {
+
+	Route::get('/print-flsc-certificate-ogstveb', [TestimonialController::class, 'index'])->name('print_flsc_certificate_ogstveb');
 
 
-
+	});
 
 
 	//Reword of the CTO please DO NOT ALTER IT
@@ -2589,7 +2593,11 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::post('/history/fetch-school-students/{school_id}/{batch_id}', [LearnersEnrollmentPlacementController::class, 'fetch_flsc_school_payment_history_students'])->name('fetch_flsc_school_payment_history_students');
 
 
-					Route::get('/print-flsc-certificate/{admission_id}/{school_id}/{user_id?}', [LearnersEnrollmentPlacementController::class, 'printCertificate'])->name('print_flsc_certificate'); //->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active']);
+					Route::get('/print-flsc-certificate/{admission_id}/{school_id}/{user_id?}', [LearnersEnrollmentPlacementController::class, 'printCertificate'])->name('print_flsc_certificate');
+					
+					//->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active']);
+
+				
 
 					Route::post('/setCertificateToPrinted', [LearnersEnrollmentPlacementController::class, 'setStudentCertificateToPrinted'])->name('print');
 
