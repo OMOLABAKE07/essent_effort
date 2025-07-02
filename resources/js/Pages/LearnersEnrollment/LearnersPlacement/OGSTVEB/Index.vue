@@ -250,7 +250,7 @@ export default {
     height: 60px;
     object-fit: cover;
     border-radius: 50%;
-    border: 2px solid #222;
+    /* border: 2px solid #222; */
     background: #fff;
 }
 
