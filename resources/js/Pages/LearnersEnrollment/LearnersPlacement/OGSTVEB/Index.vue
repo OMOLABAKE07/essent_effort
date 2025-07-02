@@ -4,77 +4,71 @@
             <div class="inner-border">
                 <!-- Header Section -->
                 <div class="header-section">
-                    <div class="logo-container">
+                    <div class="logo-container circle-logo">
                         <img :src="OGST" alt="OGST Logo">
                     </div>
                     <div class="header-text">
-                        <h1>OGUN STATE TECHNICAL AND VOCATIONAL</h1>
-                        <h1>EDUCATION BOARD (OGSTVEB)</h1>
-                        <p><b>Ministry of Education, Science and Technology,</b></p>
-                        <p><b>Abeokuta, Ogun State.</b></p>
+                        <h1 class="board-title">OGUN STATE TECHNICAL AND VOCATIONAL<br>EDUCATION BOARD (OGSTVEB)</h1>
+                        <p class="ministry-text"><b>Ministry of Education, Science and Technology,<br>Abeokuta, Ogun
+                                State.</b></p>
                     </div>
-                    <div class="logo-container">
+                    <div class="logo-container circle-logo">
                         <img :src="vocationalLogo" alt="Vocational Logo">
                     </div>
                 </div>
-
-                <!-- Institution Name -->
+                <div class="serial-number">000100</div>
                 <div class="institution-name">
                     <h2><b>GOVERNMENT TECHNICAL AND VOCATIONAL COLLEGE</b></h2>
                 </div>
-
-                <!-- Horizontal Line -->
                 <div class="horizontal-line"></div>
 
                 <!-- Testimonial Title -->
-                <div class="testimonial-title">
-                    <h1>Testimonial</h1>
+                <div class="d-flex align-items-center" style="gap: 0;">
+                    <div class="studentImg my-3">
+                        <img :src="student" alt="">
+                    </div>
+                    <div class="testimonial-title">
+                        <h1 class="testimonial-pink">Testimonial</h1>
+                    </div>
                 </div>
 
                 <!-- Certificate Body -->
                 <div class="certificate-body">
-                    <div class="certificate-line">
+                    <div class="certificate-line italic-details script-font">
                         <span>This is to certify that</span>
-                        <div class="name-underline"></div>
+                        <div class="name-underline underline-long"></div>
                     </div>
-                    <div class="certificate-line">
-                        <span>has completed a three years course of Instruction this Day</span>
-                        <div class="date-underline"></div>
+                    <div class="certificate-line italic-details script-font">
+                        <span>has completed a three years course of Instruction this day</span>
+                        <div class="date-underline underline-short"></div>
                     </div>
-                    <div class="certificate-line">
+                    <div class="certificate-line script-font">
                         <span>in</span>
-                        <div class="course-underline"></div>
+                        <div class="course-underline underline-medium"></div>
                         <span>at this Institution</span>
                     </div>
-                    <div class="certificate-details">
+                    <div class="certificate-details italic-details text-center">
                         <p>The syllabus followed, covered the National Technical Certificate (NTC),</p>
-                        <p>National Business Certificate (NBC),</p>
+                        <p>National Business Certificate (NBC):</p>
                         <p>End of Course Certificate and</p>
                         <p>Federal Ministry of Labour Trade Tests Grades III and II</p>
                     </div>
                 </div>
-
                 <!-- Academic Performance and QR Code Section -->
                 <div class="performance-section">
                     <div class="performance-content">
                         <div class="performance-left">
-                            <div class="performance-line">
+                            <div class="performance-line script-font">
                                 <span>Academic Ability:</span>
-                                <div class="underline-performance"></div>
+                                <div class="underline-performance underline-long"></div>
                             </div>
-                            <div class="performance-line">
+                            <div class="performance-line script-font">
                                 <span>Conduct:</span>
-                                <div class="underline-performance"></div>
-                            </div>
-                        </div>
-                        <div class="qr-code-section">
-                            <div class="qr-code">
-                                <img :src="qrCode" alt="QR Code" />
+                                <div class="underline-performance underline-long"></div>
                             </div>
                         </div>
                     </div>
                 </div>
-
                 <!-- Footer Section -->
                 <div class="footer-section">
                     <div class="signature-section">
@@ -82,9 +76,105 @@
                         <p class="signature-title">EXECUTIVE SECRETARY</p>
                         <p class="signature-subtitle">Ogun State Technical And Vocational Education Board</p>
                     </div>
-                    <div class="seal-container">
-                        <div class="seal">
-                            <img :src="starburst" alt="Official Seal" class="seal-image">
+                    <div class="qr-code-section">
+                        <div class="qr-code">
+                            <img :src="qrCode" alt="QR Code" />
+                        </div>
+                    </div>
+                    <div class="signature-section">
+                        <div class="signature-line"></div>
+                        <p class="signature-title">PRINCIPAL</p>
+                        <p class="signature-subtitle">Government Science and Technical College</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="outer-border">
+            <div class="inner-border">
+                <!-- Header Section -->
+                <div class="header-section">
+                    <div class="logo-container circle-logo">
+                        <img :src="OGST" alt="OGST Logo">
+                    </div>
+                    <div class="header-text">
+                        <h1 class="board-title">OGUN STATE TECHNICAL AND VOCATIONAL<br>EDUCATION BOARD (OGSTVEB)</h1>
+                        <p class="ministry-text"><b>Ministry of Education, Science and Technology,<br>Abeokuta, Ogun
+                                State.</b></p>
+                    </div>
+                    <div class="logo-container circle-logo">
+                        <img :src="vocationalLogo" alt="Vocational Logo">
+                    </div>
+                </div>
+                <div class="serial-number">000100</div>
+                <div class="institution-name">
+                    <h2><b>GOVERNMENT TECHNICAL AND VOCATIONAL COLLEGE</b></h2>
+                </div>
+                <div class="horizontal-line"></div>
+                <!-- Testimonial Title -->
+                <!-- <div class="testimonial-title">
+                    <h1 class="testimonial-pink">Testimonial</h1>
+                </div> -->
+
+                 <div class="d-flex align-items-center" style="gap: 0;">
+                    <div class="studentImg my-3">
+                        <img :src="student" alt="">
+                    </div>
+                    <div class="testimonial-title">
+                        <h1 class="testimonial-pink">Testimonial</h1>
+                    </div>
+                </div>
+                <!-- Certificate Body -->
+                <div class="certificate-body certificate-details italic-details">
+                    <div class="certificate-line script-font">
+                        <span>This is to certify that</span>
+                        <div class="name-underline underline-long"></div>
+                    </div>
+                    <div class="certificate-line script-font">
+                        <span>has completed a three years course of Instruction this day</span>
+                        <div class="date-underline underline-short"></div>
+                    </div>
+                    <div class="certificate-line script-font">
+                        <span>in</span>
+                        <div class="course-underline underline-medium"></div>
+                        <span>at this Institution</span>
+                    </div>
+                    <div class="certificate-details italic-details text-center">
+                        <p>The syllabus followed, covered the National Technical Certificate (NTC),</p>
+                        <p>National Business Certificate (NBC):</p>
+                        <p>End of Course Certificate and</p>
+                        <p>Federal Ministry of Labour Trade Tests Grades III and II</p>
+                    </div>
+                </div>
+                <!-- Academic Performance and QR Code Section -->
+                <div class="performance-section">
+                    <div class="performance-content">
+                        <div class="performance-left">
+                            <div class="performance-line script-font">
+                                <span>Academic Ability:</span>
+                                <div class="underline-performance underline-long"></div>
+                            </div>
+                            <div class="performance-line script-font">
+                                <span>Conduct:</span>
+                                <div class="underline-performance underline-long"></div>
+                            </div>
+                        </div>
+                        <!-- <div class="qr-code-section">
+                            <div class="qr-code">
+                                <img :src="qrCode" alt="QR Code" />
+                            </div>
+                        </div> -->
+                    </div>
+                </div>
+                <!-- Footer Section -->
+                <div class="footer-section">
+                    <div class="signature-section">
+                        <div class="signature-line"></div>
+                        <p class="signature-title">EXECUTIVE SECRETARY</p>
+                        <p class="signature-subtitle">Ogun State Technical And Vocational Education Board</p>
+                    </div>
+                    <div class="qr-code-section">
+                        <div class="qr-code">
+                            <img :src="qrCode" alt="QR Code" />
                         </div>
                     </div>
                     <div class="signature-section">
@@ -105,33 +195,20 @@ export default {
         return {
             OGST: "/images/OGST.jpeg",
             vocationalLogo: "/images/Ogun-State-Technical-and-Vocational-Education-Board-OGSTVEB.jpg",
-            starburst: "/images/starburst_shape_logo-removebg-preview.png",
-            qrCode: "/images/actual-qr-code.png", // Replace with the actual QR code image path
+            student: "/images/front-view-covid19-concept-school 1.png",
+            qrCode: "/images/qr-code-bc94057f452f4806af70fd34540f72ad.png", // Replace with the actual QR code image path
         };
     },
-    methods: {
-        // Add methods here if needed
-    }
 }
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Pacifico&display=swap');
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-}
-
-body {
-    font-family: 'Libre Baskerville', 'Times New Roman', serif;
-    background-color: #f3f4f6;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
 }
 
 .certificate-container {
@@ -142,6 +219,7 @@ body {
     padding: 20px;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
     font-family: 'Libre Baskerville', 'Times New Roman', serif;
+    position: relative;
 }
 
 .outer-border {
@@ -156,142 +234,172 @@ body {
     padding: 15px;
     display: flex;
     flex-direction: column;
+    position: relative;
 }
 
 .header-section {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    margin-bottom: 10px;
+    margin-bottom: 0;
     gap: 15px;
 }
 
-.logo-container {
-    flex-shrink: 0;
-}
-
-.logo-container img {
-    width: 50px;
-    height: 50px;
-    object-fit: contain;
+.circle-logo img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #222;
+    background: #fff;
 }
 
 .header-text {
     text-align: center;
     flex: 1;
     line-height: 1.1;
+    margin-top: 5px;
 }
 
-.header-text h1 {
-    font-size: 14px;
-    font-weight: 700;
-    margin-bottom: 2px;
-    color: #000;
-    font-family: 'Libre Baskerville', 'Times New Roman', serif;
+.board-title {
+    font-size: 20px;
+    font-weight: 900;
+    color: #062b21;
     letter-spacing: 0.5px;
+    margin-bottom: 2px;
+    text-transform: uppercase;
 }
 
-.header-text p {
-    font-size: 10px;
-    margin-bottom: 1px;
-    color: #000;
+.ministry-text {
+    font-size: 15px;
+    /* font-style: italic; */
+    color: #222;
+    margin-bottom: 0;
+}
+
+.serial-number {
+    position: absolute;
+    top: 80px;
+    right: 60px;
+    font-size: 18px;
     font-family: 'Libre Baskerville', 'Times New Roman', serif;
-    font-style: italic;
+    font-weight: 700;
+    letter-spacing: 2px;
 }
 
 .institution-name {
     text-align: center;
-    margin-bottom: 10px;
+    margin: 10px 0 0 0;
+    
 }
 
 .institution-name h2 {
-    font-size: 14px;
+    font-size: 20px;
     font-weight: bolder;
-    color: #000;
-    font-family: 'Libre Baskerville', 'Times New Roman', serif;
-    letter-spacing: 1px;
+    color: #101816;
+    /* letter-spacing: 1px; */
+    text-transform: uppercase;
 }
 
 .horizontal-line {
     border-top: 2px solid #000;
-    margin-bottom: 15px;
+    margin: 10px 0 0 0;
+}
+
+.d-flex {
+    display: flex;
+    align-items: center;
+    gap: 0;
+}
+
+.studentImg img {
+    width: 60px;
+    height: auto;
+    display: block;
+     margin: 0;
+    padding: 0;
 }
 
 .testimonial-title {
-    text-align: center;
-    margin-bottom: 20px;
+    margin-left: -20px;
+    text-align: left;
 }
 
-.testimonial-title h1 {
-    font-size: 40px;
+.testimonial-pink {
+    font-size: 48px;
     font-weight: bolder;
     font-style: italic;
     color: #ef466d;
     font-family: 'Libre Baskerville', 'Times New Roman', serif;
     letter-spacing: 2px;
+    margin: 0;
+    /* margin-left: -20px; */
 }
 
 .certificate-body {
-    flex: 1;
-    font-size: 18px;
-    font-weight: bold;
-    line-height: 1.5;
-    font-family: 'Monotype Corsiva', 'Lucida Calligraphy', 'Brush Script MT', 'Times New Roman', cursive;
-    margin-bottom: 15px;
+    font-size: 20px;
+/* font-family: 'Pacifico', 'Times New Roman', 'Monotype Corsiva', serif; */
+    font-family: 'Pacifico', 'Monotype Corsiva', 'Brush Script MT', cursive;
+    margin: 10px 0 0 0;
 }
 
 .certificate-line {
     display: flex;
     align-items: center;
-    margin-bottom: 15px;
-    min-height: 25px;
+    margin-bottom: 10px;
+    min-height: 30px;
 }
 
-.certificate-line span {
-    font-style: normal;
-    color: #000;
-    font-weight: 400;
-    letter-spacing: 0.3px;
+.script-font {
+    font-family: 'Pacifico', 'Monotype Corsiva', 'Brush Script MT', cursive;
+    font-size: 20px;
 }
 
-.name-underline {
+.underline-long {
+    border-bottom: 1.5px solid #000;
+    height: 20px;
+    margin: 0 10px;
+    width: 400px;
+}
+
+.underline-medium {
     border-bottom: 1.5px solid #000;
     height: 20px;
     margin: 0 10px;
     width: 350px;
 }
 
-.date-underline {
+.underline-short {
     border-bottom: 1.5px solid #000;
     height: 20px;
-    width: 100px;
+    width: 120px;
     margin: 0 10px;
-}
-
-.course-underline {
-    border-bottom: 1.5px solid #000;
-    height: 20px;
-    margin: 0 10px;
-    width: 300px;
 }
 
 .certificate-details {
-    text-align: center;
-    margin-top: 20px;
-    font-style: normal;
-    line-height: 1.4;
-    font-size: 12px;
+    text-align: left;
+    margin-top: 10px;
+    font-size: 16px;
     color: #000;
     font-weight: 400;
     letter-spacing: 0.2px;
+    margin-left: 10px;
+}
+
+.italic-details {
+    font-style: italic;
+    font-family: 'Pacifico', 'Monotype Corsiva', 'Brush Script MT', cursive;
+
+/* font-weight: bold; */
+    font-size: 20px;
 }
 
 .certificate-details p {
-    margin-bottom: 3px;
+    margin-bottom: 2px;
 }
 
 .performance-section {
-    margin-top: 30px;
+    margin-top: 10px;
 }
 
 .performance-content {
@@ -307,14 +415,14 @@ body {
 .performance-line {
     display: flex;
     align-items: center;
-    margin-bottom: 15px;
+    margin-bottom: 10px;
 }
 
 .performance-line span {
     font-style: normal;
-    font-size: 12px;
+    font-size: 18px;
     color: #000;
-    font-family: 'Libre Baskerville', 'Times New Roman', serif;
+    font-family: 'Pacifico', 'Monotype Corsiva', 'Brush Script MT', cursive;
     font-weight: 400;
     letter-spacing: 0.3px;
 }
@@ -322,7 +430,7 @@ body {
 .underline-performance {
     border-bottom: 1.5px solid #000;
     height: 20px;
-    width: 180px;
+    width: 450px;
     margin-left: 10px;
 }
 
@@ -368,13 +476,13 @@ body {
 
 .signature-line {
     border-bottom: 1.5px solid #000;
-    width: 140px;
+    width: 180px;
     height: 1px;
     margin: 0 auto 8px auto;
 }
 
 .signature-title {
-    font-size: 10px;
+    font-size: 14px;
     font-weight: 700;
     margin-bottom: 3px;
     color: #000;
@@ -383,7 +491,7 @@ body {
 }
 
 .signature-subtitle {
-    font-size: 8px;
+    font-size: 10px;
     color: #000;
     font-family: 'Libre Baskerville', 'Times New Roman', serif;
     font-style: italic;
@@ -393,6 +501,9 @@ body {
 .seal-container {
     flex-shrink: 0;
     margin: 0 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .seal {
@@ -410,7 +521,11 @@ body {
 }
 
 @media print {
-    body { background: white; padding: 0; }
+    body {
+        background: white;
+        padding: 0;
+    }
+
     .certificate-container {
         box-shadow: none;
         max-width: none;
@@ -418,26 +533,117 @@ body {
         height: 11in;
         padding: 15px;
     }
-    .outer-border { border-width: 2px; padding: 10px; }
-    .inner-border { border-width: 1px; padding: 10px; }
-    .qr-code { width: 90px; height: 90px; border: 1px solid #000; background-color: #fff; }
-    .qr-code img { width: 100%; height: 100%; }
-}
+
+    .outer-border {
+        border-width: 2px;
+        padding: 10px;
+    }
+
+    .inner-border {
+        border-width: 1px;
+        padding: 10px;
+    }
+
+    .qr-code {
+        width: 90px;
+        height: 90px;
+        border: 1px solid #000;
+        background-color: #fff;
+    }
+
+    .qr-code img {
+        width: 100%;
+        height: 100%;
+    }
+
+    .footer-section {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-end !important;
+        justify-content: space-between !important;
+        gap: 0 !important;
+    }
+
+    .signature-section {
+        flex: 1 1 0;
+        text-align: center;
+    }
+
+    .seal-container {
+        margin: 0 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .seal {
+        margin: 0 auto;
+    }
+} 
 
 @media (max-width: 767px) {
-    .certificate-container { padding: 15px; }
-    .header-section { flex-direction: column; gap: 10px; }
-    .logo-container img { width: 40px; height: 40px; }
-    .header-text h1 { font-size: 12px; }
-    .header-text p { font-size: 9px; }
-    .institution-name h2 { font-size: 12px; }
-    .testimonial-title h1 { font-size: 30px; }
-    .certificate-body { font-size: 16px; line-height: 1.4; }
-    .performance-content { flex-direction: column; gap: 15px; }
-    .qr-code-section { margin-left: 0; }
-    .qr-code { width: 80px; height: 80px; }
-    .footer-section { flex-direction: column; gap: 15px; }
-    .seal-container { margin: 0; order: -1; }
-    .seal { width: 50px; height: 50px; }
+    .certificate-container {
+        padding: 15px;
+    }
+
+    .header-section {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .circle-logo img {
+        width: 40px;
+        height: 40px;
+    }
+
+    .board-title {
+        font-size: 14px;
+    }
+
+    .ministry-text {
+        font-size: 11px;
+    }
+
+    .institution-name h2 {
+        font-size: 12px;
+    }
+
+    .testimonial-pink {
+        font-size: 30px;
+    }
+
+    .certificate-body {
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .performance-content {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .qr-code-section {
+        margin-left: 0;
+    }
+
+    .qr-code {
+        width: 80px;
+        height: 80px;
+    }
+
+    .footer-section {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .seal-container {
+        margin: 0;
+        order: -1;
+    }
+
+    .seal {
+        width: 50px;
+        height: 50px;
+    }
 }
 </style>
