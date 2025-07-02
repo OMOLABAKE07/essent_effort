@@ -1131,7 +1131,9 @@ class SchoolController extends Controller
     public function create_school(Request $request)
     {
         try {
-            return DB::transaction(function () use ($request) {
+            $school = null; // declare variable outside so we can use it after
+
+            DB::transaction(function () use ($request, &$school) { // note the & here
                 $rules = [
                     'school_name' => 'required',
                     'school_type_id' => 'required',
@@ -1172,10 +1174,9 @@ class SchoolController extends Controller
                     $schoolData['school_defined_class_quota'] = json_encode($request->definedQuota);
                 }
 
-
                 $school = School::create($schoolData);
 
-                if ($request->school_category == 'aprivate' || $request->school_category == 'uprivate') {
+                if (in_array($request->school_category, ['aprivate', 'uprivate'])) {
                     $school_owner = User::create([
                         'image' => $this->uploadAvatar($request->school_owner_image, 'avatars/school_owners/'),
                         'lname' => $request->school_owner_lname,
@@ -1203,7 +1204,6 @@ class SchoolController extends Controller
                     ]);
 
                     $session_term_id = getActiveSessionTerm()->id;
-
                     $appointment = Appointment::firstOrNew([
                         'position_id' => 1,
                         'school_id' => $school->id,
@@ -1218,15 +1218,24 @@ class SchoolController extends Controller
                     $roles = Role::where('name', 'principal')->first();
                     $school_head->roles()->attach($roles);
                 }
-
-                return response()->json(['status' => true, 'data' => $school]);
             });
+
+            if ($school && strtolower($school->status) === 'active') {
+                getSchoolCode();
+                $url = config('services.V2_BASE_URL') . 'ogsera/migrate-school';
+                Http::withHeaders([
+                    'Accept' => 'application/json',
+                ])->get($url);
+            }
+
+            return response()->json(['status' => true, 'data' => $school]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json(['status' => false, 'errors' => $e->errors()], 422);
         } catch (\Throwable $th) {
             return response()->json(['status' => false, 'error' => $th->getMessage()], 500);
         }
     }
+
 
 
     public function uploadAvatar($image, $path, $custum_resize = null)
@@ -1950,6 +1959,7 @@ class SchoolController extends Controller
 
     public function activate_school(School $school)
     {
+        $school = $school;
         DB::transaction(function () use ($school) {
 
             TeacherSchool::where('school_id', $school->id)->update(['status' => 'active']);
@@ -1959,85 +1969,94 @@ class SchoolController extends Controller
                 ->where('cs.school_id', $school->id)->update(['subject_teachers.status' => 'active']);
             ClassTeacher::join('class_schools as cs', 'cs.id', 'class_teachers.class_school_id')
                 ->where('cs.school_id', $school->id)->update(['class_teachers.status' => 'active']);
+
             $school->status = 'active';
             $school->save();
-            $messg = auth()->user()->fname . auth()->user()->lname . " Deactivated " . $school->school_name;
+
+
+            $messg = auth()->user()->fname . auth()->user()->lname . " Activated " . $school->school_name;
 
             activity()->log($messg);
-            return response()->json(['message' => 'School Deactivated Successfully']);
         });
+        if ($school && strtolower($school->status) === 'active') {
+            $url = config('services.V2_BASE_URL') . 'ogsera/migrate-school';
+            Http::withHeaders([
+                'Accept' => 'application/json',
+            ])->get($url);
+        }
+        return response()->json(['message' => 'School Activated Successfully']);
     }
 
-	// onboarding
+    // onboarding
 
-	public function dettach_school_onboard($school)
-{
-    // Find the school admin with their user
-    $schoolAdmin = Teacher::with('user')
-        ->where(['school_id' => $school, 'is_school_admin' => 'yes'])
-        ->first();
+    public function dettach_school_onboard($school)
+    {
+        // Find the school admin with their user
+        $schoolAdmin = Teacher::with('user')
+            ->where(['school_id' => $school, 'is_school_admin' => 'yes'])
+            ->first();
 
 
-    if (!$schoolAdmin) {
+        if (!$schoolAdmin) {
+            return response()->json([
+                'message' => 'No School Admin found',
+                'status' => false
+            ], 404);
+        }
+
+        // Find the School Onboarding role
+        $role = Role::where('name', 'School Onboarding')->first();
+
+        if (!$role) {
+            return response()->json([
+                'message' => 'School Onboarding role not found',
+                'status' => false
+            ], 404);
+        }
+
+        // Detach the role from the user
+        $schoolAdmin->user->roles()->detach($role);
+
         return response()->json([
-            'message' => 'No School Admin found',
-            'status' => false
-        ], 404);
+            'message' => 'School Onboarding role detached successfully',
+            'status' => true
+        ], 200);
     }
 
-    // Find the School Onboarding role
-    $role = Role::where('name', 'School Onboarding')->first();
+    public function attach_school_onboard($school)
+    {
+        // Find the school admin with their user
+        $schoolAdmin = Teacher::with('user')
+            ->where(['school_id' => $school, 'is_school_admin' => 'yes'])
+            ->first();
 
-    if (!$role) {
+        if (!$schoolAdmin) {
+            return response()->json([
+                'message' => 'No School Admin found',
+                'status' => false
+            ], 404);
+        }
+
+        // Find the School Onboarding role
+        $role = Role::where('name', 'School Onboarding')->first();
+
+        if (!$role) {
+            return response()->json([
+                'message' => 'School Onboarding role not found',
+                'status' => false
+            ], 404);
+        }
+
+        // Attach the role to the user (if not already attached)
+        $schoolAdmin->user->roles()->syncWithoutDetaching($role->id);
+
         return response()->json([
-            'message' => 'School Onboarding role not found',
-            'status' => false
-        ], 404);
+            'message' => 'School Onboarding role attached successfully',
+            'status' => true
+        ], 200);
     }
 
-    // Detach the role from the user
-    $schoolAdmin->user->roles()->detach($role);
-
-    return response()->json([
-        'message' => 'School Onboarding role detached successfully',
-        'status' => true
-    ], 200);
-}
-
-   public function attach_school_onboard($school)
-{
-    // Find the school admin with their user
-    $schoolAdmin = Teacher::with('user')
-        ->where(['school_id' => $school, 'is_school_admin' => 'yes'])
-        ->first();
-
-    if (!$schoolAdmin) {
-        return response()->json([
-            'message' => 'No School Admin found',
-            'status' => false
-        ], 404);
-    }
-
-    // Find the School Onboarding role
-    $role = Role::where('name', 'School Onboarding')->first();
-
-    if (!$role) {
-        return response()->json([
-            'message' => 'School Onboarding role not found',
-            'status' => false
-        ], 404);
-    }
-
-    // Attach the role to the user (if not already attached)
-    $schoolAdmin->user->roles()->syncWithoutDetaching($role->id);
-
-    return response()->json([
-        'message' => 'School Onboarding role attached successfully',
-        'status' => true
-    ], 200);
-}
-
-	// end
+    // end
 
 
 

@@ -846,7 +846,7 @@ class BeceController extends Controller
             ->join('users', 'users.id', 'new_transactions.paid_for')
             ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
             ->where(['t.school_id' => $school_id, 'batch_id' => $batch_id])
-            ->whereIn('pn.id', [1, 3])
+            ->whereIn('pn.id', [1, 3, 13, 14])
             ->select(
                 'users.fname as fname',
                 'users.lname as lname',

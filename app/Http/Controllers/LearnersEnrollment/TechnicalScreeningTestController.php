@@ -1039,35 +1039,35 @@ class TechnicalScreeningTestController extends Controller
             ->join('admissions', 'admissions.session_id', 'payment_schedules.session_id')
             ->where(['paid_for' => $applicant->user->id, 'admissions.apptype_id' => 1, 'payment_schedules.session_id' =>  $session_id]);
 
-			// Filter by status
-				if ($request->has('filters') && isset($request->filters['status'])) {
-					$my_transaction_count->where('new_transactions.status', $request->filters['status']);
-				}
+        // Filter by status
+        if ($request->has('filters') && isset($request->filters['status'])) {
+            $my_transaction_count->where('new_transactions.status', $request->filters['status']);
+        }
 
-				// Filter by search
-				if ($request->has('filters') && isset($request->filters['search'])) {
-					$searchData = $request->filters['search'];
-					$my_transaction_count->where(function ($query) use ($searchData) {
-						$query->where('new_transactions.transaction_description', 'LIKE', "%$searchData%")
-							->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
-					});
-				}
+        // Filter by search
+        if ($request->has('filters') && isset($request->filters['search'])) {
+            $searchData = $request->filters['search'];
+            $my_transaction_count->where(function ($query) use ($searchData) {
+                $query->where('new_transactions.transaction_description', 'LIKE', "%$searchData%")
+                    ->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
+            });
+        }
 
-				// Filter by date range
-				if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
-					$to = $request->filters['to'] ?? null;
-					$from = $request->filters['from'] ?? null;
+        // Filter by date range
+        if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
+            $to = $request->filters['to'] ?? null;
+            $from = $request->filters['from'] ?? null;
 
-					$my_transaction_count->where(function ($query) use ($to, $from) {
-						if ($from) {
-							$query->where('new_transactions.transaction_date', '>=', $from);
-						}
-						if ($to) {
-							$query->where('new_transactions.transaction_date', '<=', $to);
-						}
-					});
-				}
-            $my_transaction_count =$my_transaction_count->select('new_transactions.*')
+            $my_transaction_count->where(function ($query) use ($to, $from) {
+                if ($from) {
+                    $query->where('new_transactions.transaction_date', '>=', $from);
+                }
+                if ($to) {
+                    $query->where('new_transactions.transaction_date', '<=', $to);
+                }
+            });
+        }
+        $my_transaction_count = $my_transaction_count->select('new_transactions.*')
             ->get();
 
         return response()->json(['status' => true, 'data' => $my_transaction_count]);
@@ -1167,9 +1167,9 @@ class TechnicalScreeningTestController extends Controller
                 }
             }
 
-            if (count($pending_payables) > 0) {
-                return response()->json(['status' => false, 'message' => "Request Require payment. please complete the schedule payment"], 403);
-            }
+            // if (count($pending_payables) > 0) {
+            //     return response()->json(['status' => false, 'message' => "Request Require payment. please complete the schedule payment"], 403);
+            // }
 
 
             if (!empty($request->user['image'])) {
@@ -1232,8 +1232,20 @@ class TechnicalScreeningTestController extends Controller
 
 
                 $s_t_path = "screening_test/prev_scool_results/";
-                if ($request->prev_sch['image'] != "") {
-                    $screening_applicant->prev_sch_report_card = uploadAvater($request->prev_sch['image'], $s_t_path, $screening_applicant->form_number);
+                // if ($request->prev_sch['image'] != "") {
+                //     $screening_applicant->prev_sch_report_card = uploadAvater($request->prev_sch['image'], $s_t_path, $screening_applicant->form_number .  uniqid());
+                // }
+
+                if (!empty($request->prev_sch['image']) && !Str::contains($request->prev_sch['image'], 'http')) {
+                    $url = $request->prev_sch['image'] != "";
+                    $path = parse_url($url, PHP_URL_PATH);
+                    $relativePath = str_replace('/storage/', '', $path);
+
+                    if (Storage::exists('public/' . $relativePath)) {
+                        Storage::delete('public/' . $relativePath);
+                    }
+                    $screening_applicant->prev_sch_report_card = uploadAvater($request->prev_sch['image'], $s_t_path, $screening_applicant->form_number .  uniqid());
+                    $screening_applicant->save();
                 }
             }
 
@@ -1361,7 +1373,8 @@ class TechnicalScreeningTestController extends Controller
                 // Handle file uploads for guardian_signature and signature
                 $path = 'tvet/signature/';
 
-                if (!empty($data['tvet']['guardian_signature'])) {
+
+                if (!empty($data['tvet']['guardian_signature']) && !Str::contains($data['tvet']['guardian_signature'], 'http')) {
                     $url = $data['tvet']['guardian_signature'];
                     $path = parse_url($url, PHP_URL_PATH);
                     $relativePath = str_replace('/storage/', '', $path);
@@ -1373,12 +1386,10 @@ class TechnicalScreeningTestController extends Controller
                     $tvet_scholarship->save();
                 }
 
-                if (!empty($data['tvet']['signature'])) {
-                    $url = $data['signature'];
+                if (!empty($data['tvet']['signature']) && !Str::contains($data['tvet']['signature'], 'http')) {
+                    $url = $data['tvet']['signature'];
                     $path = parse_url($url, PHP_URL_PATH);
                     $relativePath = str_replace('/storage/', '', $path);
-
-
 
                     if (Storage::exists('public/' . $relativePath)) {
                         Storage::delete('public/' . $relativePath);
@@ -1468,7 +1479,7 @@ class TechnicalScreeningTestController extends Controller
     public function printAdmissionLetter(Request $request, $applicant_id)
     {
 
-        $applicant = ScreeningTestApplicant::with(['user', 'school_choice_one', 'school_choice_two', 'school_choice_three', 'admitted_school', 'prev_school', 'admission', 'prev_school_lga', 'trade'])
+        $applicant = ScreeningTestApplicant::with(['user', 'school_choice_one', 'school_choice_two', 'school_choice_three', 'admitted_school', 'prev_school', 'admission', 'prev_school_lga', 'trade','subject'])
             ->where('id', $applicant_id)->firstOrFail();
         //if Authenticated user is a student ensure that the application belong to the user
         // if ($request->user()->user_type_id == 4 && $applicant->user_id != $request->user()->id) {
@@ -1888,7 +1899,7 @@ class TechnicalScreeningTestController extends Controller
 
         $uniqueApplicants = ScreeningTestApplicant::select('id', 'form_number')
             ->whereIn('form_number', $subQuery)
-            ->where('admission_id', 27)
+            ->where('admission_id', 31)
             ->groupBy('form_number')
             ->get();
 
@@ -1896,7 +1907,7 @@ class TechnicalScreeningTestController extends Controller
         DB::beginTransaction();
         try {
             foreach ($uniqueApplicants as $value) {
-                $adm = Admission::where('id', 27)->first();
+                $adm = Admission::where('id', 31)->first();
                 $app_num = $adm->app_counter + 1;
                 $newApplicantNumber = 'ST_' . explode('/', $adm->session->session_name)[1] . '_' . $adm->id . '_' . str_pad($app_num, 7, '0', STR_PAD_LEFT);
                 $existedApplicant = ScreeningTestApplicant::where('form_number',  $newApplicantNumber)->first();
