@@ -576,29 +576,27 @@ class ScriptController extends Controller
 
 	public function exportStudentsOnly(Request $request)
 	{
-		$limit = 300;
+		$limit = 1000;
 
 		$students = DB::select("
         SELECT 
             u.*,
+            u.id AS std_uuid,
             user_type.user_type_name,
             user_type.id AS user_type_id,
-            reg.*,
-            reg.session_term_id AS reg_session_term_id,
+			sch.school_code,
             std.*,
-            std.status AS std_status,
-            cr.*,
-            cr.session_term_id AS cr_session_term_id
+            std.created_at AS std_created_at,
+            std.status AS std_status
         FROM users AS u
         JOIN user_types AS user_type 
             ON u.user_type_id = user_type.id
-        LEFT JOIN registrations AS reg 
-            ON reg.user_id = u.id AND (reg.is_migrated = 'no' OR reg.id IS NULL)
-        LEFT JOIN students AS std 
-            ON std.user_id = u.id AND (std.is_migrated = 'no')
-        LEFT JOIN course_registrations AS cr 
-            ON cr.registration_id = reg.id AND (cr.is_migrated = 'no' OR cr.id IS NULL)
-        WHERE u.is_migrated = 'no'
+        JOIN students AS std 
+            ON std.user_id = u.id 
+		JOIN schools AS sch 
+            ON sch.id = std.school_id
+        WHERE u.user_type_id = 4
+		AND std.is_migrated = 'no'
         LIMIT $limit
     ");
 
@@ -608,6 +606,25 @@ class ScriptController extends Controller
 			'message' => 'Ogsera students only API'
 		], 200);
 	}
+
+	public function exportStudentsOnlyMigrationProgress(Request $request)
+	{
+		try {
+			$migratedUserIds = $request->migrated;
+
+			if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
+				return response()->json(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.'], 400);
+			}
+
+			DB::table('students')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
+
+			return response()->json(['status' => true, 'message' => 'Students migrated successfully.'], 200);
+		} catch (\Throwable $th) {
+			return response()->json(['error' => $th->getMessage()], 500);
+		}
+	}
+
+
 
 
 	public function exportTerm(Request $request)
