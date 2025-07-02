@@ -3,15 +3,13 @@
         <div class="outer-border">
             <div class="inner-border">
                 <!-- Header Section -->
-                 <div class="technical">
-                 <div class="header-section">
+                <div class="header-section">
                     <div class="logo-container circle-logo left-logo">
                         <img :src="OGST" alt="OGST Logo">
                     </div>
                     <div class="header-text">
                         <h1 class="board-title">OGUN STATE TECHNICAL AND VOCATIONAL<br>EDUCATION BOARD (OGSTVEB)</h1>
-                        <p class="ministry-text"><b>Ministry of Education, Science and Technology,<br>Abeokuta, Ogun
-                                State.</b></p>
+                        <p class="ministry-text"><b>Ministry of Education, Science and Technology,<br>Abeokuta, Ogun State.</b></p>
                     </div>
                     <div class="logo-container circle-logo right-logo">
                         <img :src="vocationalLogo" alt="Vocational Logo">
@@ -21,8 +19,6 @@
                 <div class="institution-name">
                     <h2><b>GOVERNMENT TECHNICAL AND VOCATIONAL COLLEGE</b></h2>
                 </div>
-                 </div>
-               
                 <div class="horizontal-line"></div>
 
                 <!-- Testimonial Title -->
@@ -96,15 +92,14 @@
             <div class="inner-border">
                 <!-- Header Section -->
                 <div class="header-section">
-                    <div class="logo-container circle-logo">
+                    <div class="logo-container circle-logo left-logo">
                         <img :src="OGST" alt="OGST Logo">
                     </div>
                     <div class="header-text">
                         <h1 class="board-title">OGUN STATE TECHNICAL AND VOCATIONAL<br>EDUCATION BOARD (OGSTVEB)</h1>
-                        <p class="ministry-text"><b>Ministry of Education, Science and Technology,<br>Abeokuta, Ogun
-                                State.</b></p>
+                        <p class="ministry-text"><b>Ministry of Education, Science and Technology,<br>Abeokuta, Ogun State.</b></p>
                     </div>
-                    <div class="logo-container circle-logo">
+                    <div class="logo-container circle-logo right-logo">
                         <img :src="vocationalLogo" alt="Vocational Logo">
                     </div>
                 </div>
@@ -114,11 +109,7 @@
                 </div>
                 <div class="horizontal-line"></div>
                 <!-- Testimonial Title -->
-                <!-- <div class="testimonial-title">
-                    <h1 class="testimonial-pink">Testimonial</h1>
-                </div> -->
-
-                 <div class="d-flex align-items-center" style="gap: 0;">
+                <div class="d-flex align-items-center" style="gap: 0;">
                     <div class="studentImg my-3">
                         <img :src="student" alt="">
                     </div>
@@ -161,11 +152,6 @@
                                 <div class="underline-performance underline-long"></div>
                             </div>
                         </div>
-                        <!-- <div class="qr-code-section">
-                            <div class="qr-code">
-                                <img :src="qrCode" alt="QR Code" />
-                            </div>
-                        </div> -->
                     </div>
                 </div>
                 <!-- Footer Section -->
@@ -199,7 +185,7 @@ export default {
             OGST: "/images/OGST.jpeg",
             vocationalLogo: "/images/Ogun-State-Technical-and-Vocational-Education-Board-OGSTVEB.jpg",
             student: "/images/front-view-covid19-concept-school 1.png",
-            qrCode: "/images/qr-code-bc94057f452f4806af70fd34540f72ad.png", // Replace with the actual QR code image path
+            qrCode: "/images/qr-code-bc94057f452f4806af70fd34540f72ad.png",
         };
     },
 }
@@ -217,14 +203,12 @@ export default {
 .certificate-container {
     background-color: white;
     width: 100%;
-    /* max-width: 850px; */
     aspect-ratio: 8.5/11;
     padding: 20px;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
     font-family: 'Libre Baskerville', 'Times New Roman', serif;
     position: relative;
 }
-
 
 .outer-border {
     border: 3px solid #000;
@@ -248,7 +232,7 @@ export default {
     position: relative;
     width: 100%;
     margin-bottom: 0;
-    gap: 0;
+    gap: 20px;
 }
 
 .logo-container {
@@ -287,7 +271,6 @@ export default {
 
 .ministry-text {
     font-size: 15px;
-    /* font-style: italic; */
     color: #222;
     margin-bottom: 0;
 }
@@ -305,14 +288,12 @@ export default {
 .institution-name {
     text-align: center;
     margin: 10px 0 0 0;
-    
 }
 
 .institution-name h2 {
     font-size: 20px;
     font-weight: bolder;
     color: #101816;
-    /* letter-spacing: 1px; */
     text-transform: uppercase;
 }
 
@@ -331,7 +312,7 @@ export default {
     width: 60px;
     height: auto;
     display: block;
-     margin: 0;
+    margin: 0;
     padding: 0;
 }
 
@@ -348,12 +329,10 @@ export default {
     font-family: 'Libre Baskerville', 'Times New Roman', serif;
     letter-spacing: 2px;
     margin: 0;
-    /* margin-left: -20px; */
 }
 
 .certificate-body {
     font-size: 20px;
-/* font-family: 'Pacifico', 'Times New Roman', 'Monotype Corsiva', serif; */
     font-family: 'Pacifico', 'Monotype Corsiva', 'Brush Script MT', cursive;
     margin: 10px 0 0 0;
 }
@@ -404,8 +383,6 @@ export default {
 .italic-details {
     font-style: italic;
     font-family: 'Pacifico', 'Monotype Corsiva', 'Brush Script MT', cursive;
-
-/* font-weight: bold; */
     font-size: 20px;
 }
 
@@ -574,27 +551,17 @@ export default {
         break-inside: avoid;
     }
 
-    /* .header-section {
+    .header-section {
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: nowrap;
-        gap: 15px;
+        width: 100%;
+        max-width: 100%;
+        gap: 20px;
         break-inside: avoid;
         page-break-inside: avoid;
-    } */
-
-    .header-section {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: nowrap;
-  width: 100%;
-  max-width: 100%;
-  gap: 0;
-  break-inside: avoid;
-  page-break-inside: avoid;
-}
+    }
 
     .logo-container {
         width: 80px;
@@ -615,6 +582,8 @@ export default {
 
     .serial-number {
         position: absolute;
+             top: 100px;
+    /* right: 60px; */
         top: 10px;
         right: 10px;
         font-size: 16px;
@@ -668,15 +637,13 @@ export default {
     }
 }
 
-
-
 @media (max-width: 767px) {
     .certificate-container {
         padding: 15px;
     }
 
     .header-section {
-        flex-direction: column;
+        flex-direction: row;
         gap: 10px;
     }
 
