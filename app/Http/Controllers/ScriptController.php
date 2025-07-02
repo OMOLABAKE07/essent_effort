@@ -294,7 +294,7 @@ class ScriptController extends Controller
 
 	public function exportTeachersOnly(Request $request)
 	{
-		$limit = 500;
+		$limit = 300;
 
 		// Step 1: Get user IDs of distinct teachers to migrate
 		$teacherUserIds = DB::table('teachers')
@@ -576,7 +576,7 @@ class ScriptController extends Controller
 
 	public function exportStudentsOnly(Request $request)
 	{
-		$limit = 1000;
+		$limit = 500;
 
 		$students = DB::select("
         SELECT 
