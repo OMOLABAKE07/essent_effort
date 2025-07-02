@@ -9,13 +9,12 @@
                     </div>
                     <div class="header-text">
                         <h1 class="board-title">OGUN STATE TECHNICAL AND VOCATIONAL<br>EDUCATION BOARD (OGSTVEB)</h1>
-                        <p class="ministry-text"><b>Ministry of Education, Science and Technology,<br>Abeokuta, Ogun State.</b></p>
+                        <p class="ministry-text"><b>Ministry of Education, Science and Technology,<br><span class="serial-number">000100</span>Abeokuta, Ogun State.</b></p>
                     </div>
                     <div class="logo-container circle-logo right-logo">
                         <img :src="vocationalLogo" alt="Vocational Logo">
                     </div>
                 </div>
-                <div class="serial-number">000100</div>
                 <div class="institution-name">
                     <h2><b>GOVERNMENT TECHNICAL AND VOCATIONAL COLLEGE</b></h2>
                 </div>
@@ -97,13 +96,12 @@
                     </div>
                     <div class="header-text">
                         <h1 class="board-title">OGUN STATE TECHNICAL AND VOCATIONAL<br>EDUCATION BOARD (OGSTVEB)</h1>
-                        <p class="ministry-text"><b>Ministry of Education, Science and Technology,<br>Abeokuta, Ogun State.</b></p>
+                        <p class="ministry-text"><b>Ministry of Education, Science and Technology,<br><span class="serial-number">000100</span>Abeokuta, Ogun State.</b></p>
                     </div>
                     <div class="logo-container circle-logo right-logo">
                         <img :src="vocationalLogo" alt="Vocational Logo">
                     </div>
                 </div>
-                <div class="serial-number">000100</div>
                 <div class="institution-name">
                     <h2><b>GOVERNMENT TECHNICAL AND VOCATIONAL COLLEGE</b></h2>
                 </div>
@@ -276,13 +274,11 @@ export default {
 }
 
 .serial-number {
-    position: absolute;
-    top: 80px;
-    right: 60px;
-    font-size: 18px;
-    font-family: 'Libre Baskerville', 'Times New Roman', serif;
+    font-size: 15px;
     font-weight: 700;
-    letter-spacing: 2px;
+    color: #000;
+    margin-right: 5px;
+    float: right;
 }
 
 .institution-name {
@@ -531,6 +527,15 @@ export default {
         gap: 0;
     }
 
+    .board-title {
+    font-size: 20px;
+    font-weight: 900;
+    color: #062b21;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+    text-transform: uppercase;
+}
+
     .outer-border {
         border-width: 2px;
         padding: 10px;
@@ -581,12 +586,10 @@ export default {
     }
 
     .serial-number {
-        position: absolute;
-             top: 100px;
-    /* right: 60px; */
-        top: 10px;
-        right: 10px;
-        font-size: 16px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #000;
+        margin-right: 5px;
     }
 
     .institution-name h2 {
