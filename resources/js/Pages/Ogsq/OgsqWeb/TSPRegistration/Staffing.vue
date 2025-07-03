@@ -4,21 +4,31 @@
 		<div class="registration-step-four row">
 			<!-- Left side - Image -->
 			<div class="image-section p-0 m-0 col-6">
-				<img src="/assets/images/ogsqimages/cooperate_man.png" alt="Registration Image"
-					class="registration-image d-lg-block" width="100%" height="100%" />
+				<img
+					src="/assets/images/ogsqimages/cooperate_man.png"
+					alt="Registration Image"
+					class="registration-image d-lg-block"
+					width="100%"
+					height="100%"
+				/>
 			</div>
 			<!-- Right side - Form -->
 			<div class="col-lg-6">
 				<div class="container-fluid">
 					<ProgressBar :current-step="4" :total-steps="4" />
 					<div class="container">
-						<div class="d-flex justify-content-between align-items-center mb-3">
+						<div
+							class="d-flex justify-content-between align-items-center mb-3"
+						>
 							<div>
 								<h2 class="info-title">Trade Selection</h2>
 							</div>
 							<div>
-								<button class="btn btn-sm btn-success float-right" style="background-color: #118e34"
-									@click.stop="showModal">
+								<button
+									class="btn btn-sm btn-success float-right"
+									style="background-color: #118e34"
+									@click.stop="showModal"
+								>
 									+ Add New
 								</button>
 							</div>
@@ -36,43 +46,89 @@
 									</tr>
 								</thead>
 								<tbody>
-									<template v-if="
-										formData &&
-										formData.staffList &&
-										formData.staffList.length > 0
-									">
-										<tr v-for="(staff, index) in formData.staffList" :key="index">
+									<template
+										v-if="
+											formData &&
+											formData.staffList &&
+											formData.staffList.length > 0
+										"
+									>
+										<tr
+											v-for="(
+												staff, index
+											) in formData.staffList"
+											:key="index"
+										>
 											<td>{{ index + 1 }}</td>
 											<td class="name-cell">
 												{{
-													+ staff.lname + ' ' + staff.fname + " " + staff.mname
+													+staff.lname +
+													" " +
+													staff.fname +
+													" " +
+													staff.mname
 												}}
 											</td>
 											<td>
-												<span class="employment-type-badge">{{
-													staff.employmentType
-												}}</span>
+												<span
+													class="employment-type-badge"
+													>{{
+														staff.employmentType
+													}}</span
+												>
 											</td>
 											<td>{{ staff.experience }}</td>
 											<td>{{ staff.position }}</td>
 											<td>
 												<div class="action-wrapper">
-													<button class="btn btn-action" @click="toggleActionMenu(index)">
+													<button
+														class="btn btn-action"
+														@click="
+															toggleActionMenu(
+																index
+															)
+														"
+													>
 														⋮
 													</button>
-													<div v-if="activeActionIndex === index" class="action-popup">
-														<span class="popup-item edit"
-															@click.stop="editStaff(staff, index)">Edit</span>
+													<div
+														v-if="
+															activeActionIndex ===
+															index
+														"
+														class="action-popup"
+													>
+														<span
+															class="popup-item edit"
+															@click.stop="
+																editStaff(
+																	staff,
+																	index
+																)
+															"
+															>Edit</span
+														>
 
-														<span class="popup-item delete"
-															@click.stop="deleteStaff(staff, index)">delete</span>
+														<span
+															class="popup-item delete"
+															@click.stop="
+																deleteStaff(
+																	staff,
+																	index
+																)
+															"
+															>delete</span
+														>
 													</div>
 												</div>
 											</td>
 										</tr>
 									</template>
 									<tr v-else>
-										<td colspan="6" class="alert alert-info text-center">
+										<td
+											colspan="6"
+											class="alert alert-info text-center"
+										>
 											<h6>No Staff Added Yet</h6>
 										</td>
 									</tr>
@@ -81,11 +137,24 @@
 						</div>
 
 						<div class="navigation-buttons">
-							<button type="button" class="btn btn-outline-success" @click="goBack">
-								<img src="/assets/images/ogsqimages/arrowleft.png" alt="Back" class="arrow-icon me-2" />
+							<button
+								type="button"
+								class="btn btn-outline-success"
+								@click="goBack"
+							>
+								<img
+									src="/assets/images/ogsqimages/arrowleft.png"
+									alt="Back"
+									class="arrow-icon me-2"
+								/>
 								Back
 							</button>
-							<button type="submit" class="btn submit-btn" @click="submitForm" :disabled="!isSubmit">
+							<button
+								type="submit"
+								class="btn submit-btn"
+								@click="submitForm"
+								:disabled="!isSubmit"
+							>
 								Submit
 							</button>
 						</div>
@@ -94,8 +163,14 @@
 			</div>
 
 			<!-- Modal -->
-			<AddStaffModal :is-open="isModalOpen" @close="hideModal" @submit="handleAddStaff"
-				:editingStaffData="editingStaffData" :isEditing="isEditing" @refreshKey="refreshKey" />
+			<AddStaffModal
+				:is-open="isModalOpen"
+				@close="hideModal"
+				@submit="handleAddStaff"
+				:editingStaffData="editingStaffData"
+				:isEditing="isEditing"
+				@refreshKey="refreshKey"
+			/>
 		</div>
 		<Footer />
 	</div>
@@ -231,27 +306,63 @@ export default {
 						form.append("gender", data.gender);
 
 						form.append("organizationName", data.organizationName);
-						form.append("classroomsAvailable", data.classroomsAvailable);
-						form.append("facilities", JSON.stringify(data.facilities));
+						form.append(
+							"classroomsAvailable",
+							data.classroomsAvailable
+						);
+						form.append(
+							"facilities",
+							JSON.stringify(data.facilities)
+						);
 						form.append("officesAvailable", data.officesAvailable);
 						form.append("email", data.email);
 						form.append("isLocationOwned", data.isLocationOwned);
 						form.append("emailAddress", data.emailAddress);
 						form.append("localGovernment", data.localGovernment);
-						form.append("organization_agreement", data.organization_agreement);
+						form.append(
+							"organization_agreement",
+							data.organization_agreement
+						);
 						form.append("phoneNumber", data.phoneNumber);
 						form.append("trainingCenter", data.trainingCenter);
-						form.append("tradeData", JSON.stringify(data.tradeData));
+						form.append(
+							"tradeData",
+							JSON.stringify(data.tradeData)
+						);
 
 						data.staffList.forEach((staff, index) => {
-							form.append(`staffList[${index}][fname]`, staff.fname);
-							form.append(`staffList[${index}][lname]`, staff.lname);
-							form.append(`staffList[${index}][mname]`, staff.mname);
-							form.append(`staffList[${index}][phone]`, staff.phone);
-							form.append(`staffList[${index}][email]`, staff.email);
-							form.append(`staffList[${index}][experience]`, staff.experience);
-							form.append(`staffList[${index}][position]`, staff.position);
-							form.append(`staffList[${index}][gender]`, staff.gender);
+							form.append(
+								`staffList[${index}][fname]`,
+								staff.fname
+							);
+							form.append(
+								`staffList[${index}][lname]`,
+								staff.lname
+							);
+							form.append(
+								`staffList[${index}][mname]`,
+								staff.mname
+							);
+							form.append(
+								`staffList[${index}][phone]`,
+								staff.phone
+							);
+							form.append(
+								`staffList[${index}][email]`,
+								staff.email
+							);
+							form.append(
+								`staffList[${index}][experience]`,
+								staff.experience
+							);
+							form.append(
+								`staffList[${index}][position]`,
+								staff.position
+							);
+							form.append(
+								`staffList[${index}][gender]`,
+								staff.gender
+							);
 							form.append(
 								`staffList[${index}][employmentType]`,
 								staff.employmentType
@@ -260,14 +371,23 @@ export default {
 								`staffList[${index}][qualification]`,
 								staff.qualification
 							);
-							form.append(`staffList[${index}][date]`, staff.date);
+							form.append(
+								`staffList[${index}][date]`,
+								staff.date
+							);
 
 							// Append Files (No changes here)
 							if (staff.files.cv) {
-								form.append(`staffList[${index}][cv]`, staff.files.cv);
+								form.append(
+									`staffList[${index}][cv]`,
+									staff.files.cv
+								);
 							}
 							if (staff.files.degree) {
-								form.append(`staffList[${index}][degree]`, staff.files.degree);
+								form.append(
+									`staffList[${index}][degree]`,
+									staff.files.degree
+								);
 							}
 							if (staff.files.employment) {
 								form.append(
@@ -294,7 +414,11 @@ export default {
 								}
 							})
 							.catch((err) => {
-								this.$swal("Error", err.response.data.message, "error");
+								this.$swal(
+									"Error",
+									err.response.data.message,
+									"error"
+								);
 							})
 							.finally(() => {
 								this.loading = false;
@@ -310,11 +434,24 @@ export default {
 			//
 		},
 		toggleActionMenu(index) {
-			this.activeActionIndex = this.activeActionIndex === index ? null : index;
+			this.activeActionIndex =
+				this.activeActionIndex === index ? null : index;
 		},
 		viewStaff(staff) {
 			console.log("View staff:", staff);
 			this.activeActionIndex = null;
+		},
+		deleteStaff(staff, index) {
+			if (Array.isArray(this.formData.staffList)) {
+				this.formData.staffList.splice(index, 1);
+				localStorage.setItem(
+					"t$pdvshs/#",
+					JSON.stringify(this.formData)
+				);
+				this.activeActionIndex = null;
+				toastr.success("Staff deleted successfully.");
+				this.isSubmit = this.formData.staffList.length > 0;
+			}
 		},
 	},
 	watch: {
