@@ -274,6 +274,9 @@ Route::prefix('ogsq')->group(function () {
 	Route::post('/create_train_center', [TrainingCenterController::class, 'create_train_center'])->name('create_train_center');
 	Route::get('/get_train_center', [TrainingCenterController::class, 'get_train_center'])->name('get_train_center');
 	Route::post('/check_train_staff_exist', [TrainingCenterController::class, 'check_train_staff_exist'])->name('check_train_staff_exist');
+	Route::post('/check_train_admin_exist', [TrainingCenterController::class, 'check_train_admin_exist'])->name('check_train_admin_exist');
+	Route::post('/check_train_admin_exist_phone', [TrainingCenterController::class, 'check_train_admin_exist_phone'])->name('check_train_admin_exist_phone');
+
 });
 
 Route::get('/states/lgas/{id}', [StatesController::class, 'state_lgas'])->name('lgas');

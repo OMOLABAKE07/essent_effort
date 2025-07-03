@@ -62,7 +62,7 @@
 											<td>{{ index + 1 }}</td>
 											<td class="name-cell">
 												{{
-													+staff.lname +
+													staff.lname +
 													" " +
 													staff.fname +
 													" " +
@@ -233,6 +233,8 @@ export default {
 		},
 
 		handleAddStaff(staffData) {
+			console.log(staffData, 8888);
+
 			if (!this.formData) {
 				this.formData = {};
 			}
@@ -240,6 +242,8 @@ export default {
 			if (!Array.isArray(this.formData.staffList)) {
 				this.formData.staffList = [];
 			}
+
+			console.log(this.isEditing, this.editingStaffIndex, 99);
 
 			if (this.isEditing && this.editingStaffIndex !== null) {
 				this.$set(this.formData.staffList, this.editingStaffIndex, {

@@ -22,10 +22,10 @@ class CreateOgsqTrainingCenterOrganizationStaffTable extends Migration
             $table->string('employment_type');
             $table->string('qualification');
             $table->string('qualification_date');
-            $table->string('cv');
-            $table->string('highest_degree');
-            $table->string('employment_letter');
-            $table->string('previous_work_exprience');
+            $table->string('cv')->nullable();
+            $table->string('highest_degree')->nullable();
+            $table->string('employment_letter')->nullable();
+            $table->string('previous_work_exprience')->nullable();
             $table->timestamps();
         });
     }
