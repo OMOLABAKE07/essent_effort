@@ -185,7 +185,7 @@
 							<img src="/assets/images/ogsqimages/arrowright.png" alt="Next" class="arrow-icon ms-2" />
 						</button>
 
-						<button type="button" class="btn btn-suces" v-if="check_mail2 && check_mail2_phone" @click="submitForm" >
+						<button type="button" class="btn btn-suces" v-if="check_mail2 || check_mail2_phone" @click="submitForm" >
 							Next
 							<img src="/assets/images/ogsqimages/arrowright.png" alt="Next"
 								class="arrow-icon ms-2" />

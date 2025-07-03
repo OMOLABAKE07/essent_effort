@@ -26,8 +26,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role as ModelsRole;
 use Illuminate\Support\Str;
-
-
+use Illuminate\Validation\ValidationException;
 
 class TrainingCenterController extends Controller
 {
@@ -123,10 +122,18 @@ class TrainingCenterController extends Controller
 				// 			'password' => Hash::make(strtolower($request->lastName)),
 				// 			'email_verified_at' => Carbon::now(),
 				// 		]);
-				$coordinator = User::where(function ($query) use ($request) {
-					$query->where('email', $request->adminEmail)
-						->orWhere('phone', $request->adminPhone);
-				})->first();
+				$byEmail = User::where('email', $request->adminEmail)->first();
+				$byPhone = User::where('phone', $request->adminPhone)->first();
+
+				if ($byEmail && $byPhone && $byEmail->id !== $byPhone->id) {
+					// Conflict: email and phone belong to different users
+					throw ValidationException::withMessages([
+						'adminEmail' => 'Email already exists for another user.',
+						'adminPhone' => 'Phone already exists for another user.',
+					]);
+				}
+
+				$coordinator = $byEmail ?? $byPhone;
 
 				if ($coordinator) {
 					$coordinator->update([
@@ -156,10 +163,11 @@ class TrainingCenterController extends Controller
 
 
 
+
 				$organization->coordinator_id  = $coordinator->id;
 				$organization->save();
 				$roles = ModelsRole::where('name', 'ogsq_coordinator')->first();
-				$coordinator->roles()->attach($roles);
+				$coordinator->roles()->sync($roles);
 			}
 
 
@@ -183,7 +191,7 @@ class TrainingCenterController extends Controller
 
 						]);
 						$roles = ModelsRole::where('name', 'ogsq_staff')->first();
-						$user->roles()->attach($roles);
+						$user->roles()->sync($roles);
 					}
 
 					$cvPath = $request->hasFile("staffList.$index.cv") ? fileConvertToUrl($request->file("staffList.$index.cv"), 'ogsq/uploads/cvs') : null;
@@ -573,7 +581,7 @@ class TrainingCenterController extends Controller
 				->where('status', 'approved')
 				->first();
 			if (!$organization) {
-				return response()->json(['status' => false, 'message' => 'No organization found for this coordinator', 'coordinator_id' => $coordinator->id], 500);
+				return response()->json(['status' => false, 'message' => 'No organization found, wait for admin approval', 'coordinator_id' => $coordinator->id], 500);
 			}
 
 			$batchNo = generateBatchId();
