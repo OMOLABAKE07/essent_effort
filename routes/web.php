@@ -3085,10 +3085,11 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			});
 			Route::prefix('admin')->name('admin.')->group(function () {
 				Route::get('/', [TechnicalSchoolController::class, 'admin_index'])->name('admin_index');
-				Route::match(['get', 'post'], '/get_eligible_learners_technical', [TechnicalSchoolController::class, 'getEligibleLearnerForPlacementTechnical'])->name('get_eligible_learners_technical');
+				Route::match(['get', 'post'], '/get_eligible_learners_technical', [TechnicalSchoolController::class, 'getEligibleLearnerForTechnical'])->name('get_eligible_learners_technical');
 				Route::post('/generate-testimonial-date', [TechnicalSchoolController::class, 'generateTestimonialeDate']);
 				Route::get('/get-testimonial-date/{session_term_id}', [TechnicalSchoolController::class, 'getTestimonialeDate']);
-				Route::get('/print-tech-testimonial{session_term_id}/{school_id}/{user_id?}', [TechnicalSchoolController::class, 'printTestimonial'])->name('print_tech_testimonial');
+				Route::match(['get', 'post'],'/print-tech-testimonial/{session_term_id}/{school_id}', [TechnicalSchoolController::class, 'printTestimonial'])->name('print-tech-testimonial');
+				// Route::get('/print-tech-testimonial{session_term_id}/{school_id}/{user_id?}', [TechnicalSchoolController::class, 'printTestimonial'])->name('print_tech_testimonial');
 			});
 		});
 

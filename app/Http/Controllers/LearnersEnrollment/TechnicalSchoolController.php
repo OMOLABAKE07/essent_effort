@@ -195,9 +195,8 @@ class TechnicalSchoolController extends Controller
         ], 404);
     }
 
-    public function getEligibleLearnerForPlacementTechnical(Request $request)
+    public function getEligibleLearnerForTechnical(Request $request)
     {
-        // dd($request->all());
         $active_session = getActiveSessionTerm();
         $school_id = $request->has('filters.school_id') && !is_null($request->input('filters.school_id')) ? $request->input('filters.school_id') : $request->user()->teacher->school_id;
 
@@ -228,6 +227,7 @@ class TechnicalSchoolController extends Controller
             ->join('class_programmes', 'class_programmes.id', 'class_descriptions.class_programme_id')
             ->join('classes', 'classes.id', 'class_programmes.classes_id')
             ->leftJoin('schools', 'schools.id', 'registrations.school_id')
+            ->leftJoin('testimonial_registered_tech_students  as test', 'test.reg_id', 'registrations.id')
             // ->leftJoin('apptypes', 'apptypes.id', '=', 'ad.apptype_id')
             ->join('session_terms as st', 'st.id', 'registrations.session_term_id')
             ->select(
@@ -238,6 +238,8 @@ class TechnicalSchoolController extends Controller
                 'schools.school_name',
                 'schools.school_code',
                 'registrations.session_term_id',
+                'test.academic_ability',
+                'test.conduct',
             )
             ->where('registrations.session_term_id', $request->input('filters.sessTermId'))
             ->where('classes.id', 19)
@@ -251,9 +253,15 @@ class TechnicalSchoolController extends Controller
             $student->where('registrations.school_id', $school_id);
         }
 
+        if ($request->has('filters.user_id') && !is_null($request->input('filters.user_id'))) {
+            $student->where('registrations.user_id', $request->input('filters.user_id'));
+        }
 
-        
         $data = [];
+
+        if ($request->has('filters.fetch_type') && $request->input('filters.fetch_type') == 'non-paginated')
+            $data = $student->get();
+        else
             $data = $student->paginate(20);
         return response()->json(['status' => true, 'data' => $data]);
     }
