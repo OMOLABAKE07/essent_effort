@@ -49,6 +49,37 @@ class TrainingCenterController extends Controller
 		}
 		return response()->json(['status' => false], 200);
 	}
+
+	public function check_train_admin_exist(Request $request)
+	{
+
+		$user = User::where('email', $request->email)->first();
+		if (!is_null($user)) {
+			return response()->json([
+				'error' => 'User with the specific email already exists,do you wish to use this existing info attached with the email?',
+				'data' => $user,
+				'status' => true
+			], 200);
+		}
+		return response()->json(['status' => false], 200);
+	}
+
+	public function check_train_admin_exist_phone(Request $request)
+	{
+
+		$user = User::where('phone', $request->phone)->first();
+		if (!is_null($user)) {
+			return response()->json([
+				'error' => 'User with the specific phone already exists,do you wish to use this existing info attached with the phone?',
+				'data' => $user,
+				'status' => true
+			], 200);
+		}
+		return response()->json(['status' => false], 200);
+	}
+
+
+
 	public function create_train_center(Request $request)
 	{
 		DB::beginTransaction();
@@ -78,18 +109,53 @@ class TrainingCenterController extends Controller
 
 
 			if ($organization) {
-				$coordinator = User::create([
-					'fname' => $request->firstName,
-					'lname' => $request->lastName,
-					'email' => $request->adminEmail,
-					'phone' => $request->adminPhone,
-					'sex' => $request->gender,
-					'mname' => $request->middleName,
-					'user_type_id' => 9,
-					'password' => Hash::make(strtolower($request->lastName)),
-					'email_verified_at' => Carbon::now(),
 
-				]);
+
+				// $coordinator = User::updateOrCreate([
+				// 			'email'=> $request->adminEmail,
+				// 			'phone' => $request->adminPhone,
+				// ],[
+				// 			'fname' => $request->firstName,
+				// 			'lname' => $request->lastName,
+				// 			'sex' => $request->gender,
+				// 			'mname' => $request->middleName,
+				// 			'user_type_id' => 9,
+				// 			'password' => Hash::make(strtolower($request->lastName)),
+				// 			'email_verified_at' => Carbon::now(),
+				// 		]);
+				$coordinator = User::where(function ($query) use ($request) {
+					$query->where('email', $request->adminEmail)
+						->orWhere('phone', $request->adminPhone);
+				})->first();
+
+				if ($coordinator) {
+					$coordinator->update([
+						'fname' => $request->firstName,
+						'lname' => $request->lastName,
+						'sex' => $request->gender,
+						'mname' => $request->middleName,
+						'user_type_id' => 9,
+						'password' => Hash::make(strtolower($request->lastName)),
+						'email' => $request->adminEmail,
+						'phone' => $request->adminPhone,
+						'email_verified_at' => Carbon::now(),
+					]);
+				} else {
+					$coordinator = User::create([
+						'email' => $request->adminEmail,
+						'phone' => $request->adminPhone,
+						'fname' => $request->firstName,
+						'lname' => $request->lastName,
+						'sex' => $request->gender,
+						'mname' => $request->middleName,
+						'user_type_id' => 9,
+						'password' => Hash::make(strtolower($request->lastName)),
+						'email_verified_at' => Carbon::now(),
+					]);
+				}
+
+
+
 				$organization->coordinator_id  = $coordinator->id;
 				$organization->save();
 				$roles = ModelsRole::where('name', 'ogsq_coordinator')->first();
@@ -1493,35 +1559,35 @@ class TrainingCenterController extends Controller
 			$data = NewTransaction::join('ogsq_training_center_organizations as org', 'org.coordinator_id', 'new_transactions.user_id')
 				->where(['org.coordinator_id' => $user_id]);
 
-					// Filter by status
-				if ($request->has('filters') && isset($request->filters['status'])) {
-					$history->where('new_transactions.status', $request->filters['status']);
-				}
+			// Filter by status
+			if ($request->has('filters') && isset($request->filters['status'])) {
+				$history->where('new_transactions.status', $request->filters['status']);
+			}
 
-				// Filter by search
-				if ($request->has('filters') && isset($request->filters['search'])) {
-					$searchData = $request->filters['search'];
-					$history->where(function ($query) use ($searchData) {
-						$query->where('new_transactions.transaction_description', 'LIKE', "%$searchData%")
-							->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
-					});
-				}
+			// Filter by search
+			if ($request->has('filters') && isset($request->filters['search'])) {
+				$searchData = $request->filters['search'];
+				$history->where(function ($query) use ($searchData) {
+					$query->where('new_transactions.transaction_description', 'LIKE', "%$searchData%")
+						->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
+				});
+			}
 
-				// Filter by date range
-				if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
-					$to = $request->filters['to'] ?? null;
-					$from = $request->filters['from'] ?? null;
+			// Filter by date range
+			if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
+				$to = $request->filters['to'] ?? null;
+				$from = $request->filters['from'] ?? null;
 
-					$history->where(function ($query) use ($to, $from) {
-						if ($from) {
-							$query->where('new_transactions.transaction_date', '>=', $from);
-						}
-						if ($to) {
-							$query->where('new_transactions.transaction_date', '<=', $to);
-						}
-					});
-				}
-				$data = $data->groupBy('new_transactions.batch_id')
+				$history->where(function ($query) use ($to, $from) {
+					if ($from) {
+						$query->where('new_transactions.transaction_date', '>=', $from);
+					}
+					if ($to) {
+						$query->where('new_transactions.transaction_date', '<=', $to);
+					}
+				});
+			}
+			$data = $data->groupBy('new_transactions.batch_id')
 				->select(
 					'new_transactions.batch_id',
 					'new_transactions.status',
