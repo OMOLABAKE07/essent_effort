@@ -300,4 +300,14 @@ class TechnicalSchoolController extends Controller
             'userId' => $user_id
         ]);
     }
+
+    public function verifyTechnical($session_term_id, $school_id, $user_id)
+    {
+
+        return Inertia::render("LearnersEnrollment/TechnicalTestimonial/Admin/Partials/VerifyTechTestimonial", [
+            'session_term_id' => $session_term_id,
+            'schoolId' => $school_id,
+            'userId' => $user_id
+        ]);
+    }
 }

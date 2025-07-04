@@ -3090,7 +3090,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::post('/generate-testimonial-date', [TechnicalSchoolController::class, 'generateTestimonialeDate']);
 				Route::get('/get-testimonial-date/{session_term_id}', [TechnicalSchoolController::class, 'getTestimonialeDate']);
 				Route::match(['get', 'post'], '/print-tech-testimonial/{session_term_id}/{school_id}', [TechnicalSchoolController::class, 'printTestimonial'])->name('print-tech-testimonial');
-				// Route::get('/print-tech-testimonial{session_term_id}/{school_id}/{user_id?}', [TechnicalSchoolController::class, 'printTestimonial'])->name('print_tech_testimonial');
+				Route::get('/verify-tech-testimonial{session_term_id}/{school_id}/{user_id?}', [TechnicalSchoolController::class, 'verifyTechnical'])->name('verify_tech_testimonial');
 			});
 		});
 
