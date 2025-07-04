@@ -821,18 +821,6 @@ class ScreeningTestController extends Controller
             // ->where('session_term_id', $active_session->id - 1)->where('users.userid', $learner_id)->first();
             ->where('session_term_id', $active_session->id)->where('users.userid', $learner_id)->first();
 
-        // if (
-        //     ($student && $student->classes_id != '10') || ($student && $student->classes_id != '11')
-        //     ) {
-        //     return response()->json(['status' => false, 'message' => " Learner {$student->userid} not in Pry6 or JSS1/Active term "]);
-        // }
-
-        if (($student && $student->id == '10') || ($student && $student->id == '11')) {
-            return response()->json(['status' => true, 'data' => $student]);
-        } else {
-            return response()->json(['status' => false, 'message' => " Learner {$student->userid} not in Pry6 or JSS1/Active term "]);
-        }
-
         // if ($student && $student->classes_id != '10') {
         //     return response()->json(['status' => false, 'message' => " Learner {$student->userid} not in Pry6/Active term "]);
         // }
@@ -841,6 +829,11 @@ class ScreeningTestController extends Controller
         // if ($student && $student->id == '10') {
         //     return response()->json(['status' => true, 'data' => $student]);
         // }
+        if (($student && $student->id == '10') || ($student && $student->id == '11')) {
+            return response()->json(['status' => true, 'data' => $student]);
+        } else {
+            return response()->json(['status' => false, 'message' => " Learner {$student->userid} not in Pry6 or JSS1/Active term "]);
+        }
 
         return response()->json(['status' => false, 'message' => "No record found."]);
     }
@@ -970,35 +963,35 @@ class ScreeningTestController extends Controller
             ->join('admissions', 'admissions.session_id', 'payment_schedules.session_id')
             ->where(['paid_for' => $applicant->user->id, 'admissions.apptype_id' => 1, 'payment_schedules.session_id' =>  $session_id]);
 
-        // Filter by status
-        if ($request->has('filters') && isset($request->filters['status'])) {
-            $my_transaction_count->where('new_transactions.status', $request->filters['status']);
-        }
+			// Filter by status
+				if ($request->has('filters') && isset($request->filters['status'])) {
+					$my_transaction_count->where('new_transactions.status', $request->filters['status']);
+				}
 
-        // Filter by search
-        if ($request->has('filters') && isset($request->filters['search'])) {
-            $searchData = $request->filters['search'];
-            $my_transaction_count->where(function ($query) use ($searchData) {
-                $query->where('new_transactions.transaction_description', 'LIKE', "%$searchData%")
-                    ->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
-            });
-        }
+				// Filter by search
+				if ($request->has('filters') && isset($request->filters['search'])) {
+					$searchData = $request->filters['search'];
+					$my_transaction_count->where(function ($query) use ($searchData) {
+						$query->where('new_transactions.transaction_description', 'LIKE', "%$searchData%")
+							->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
+					});
+				}
 
-        // Filter by date range
-        if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
-            $to = $request->filters['to'] ?? null;
-            $from = $request->filters['from'] ?? null;
+				// Filter by date range
+				if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
+					$to = $request->filters['to'] ?? null;
+					$from = $request->filters['from'] ?? null;
 
-            $my_transaction_count->where(function ($query) use ($to, $from) {
-                if ($from) {
-                    $query->where('new_transactions.transaction_date', '>=', $from);
-                }
-                if ($to) {
-                    $query->where('new_transactions.transaction_date', '<=', $to);
-                }
-            });
-        }
-        $my_transaction_count = $my_transaction_count->select('new_transactions.*')
+					$my_transaction_count->where(function ($query) use ($to, $from) {
+						if ($from) {
+							$query->where('new_transactions.transaction_date', '>=', $from);
+						}
+						if ($to) {
+							$query->where('new_transactions.transaction_date', '<=', $to);
+						}
+					});
+				}
+            $my_transaction_count = $my_transaction_count->select('new_transactions.*')
             ->get();
 
         return response()->json(['status' => true, 'data' => $my_transaction_count]);
