@@ -19,16 +19,12 @@
                                 <p class="ministry-text">
                                     <b>Ministry of Education, Science and Technology,
                                         <br>
-                                        
                                         Abeokuta, Ogun State.
                                     </b>
                                 </p>
-                               
                             </div>
                             <div class="serial-number">
-                                 <!-- <h2 class="serial-number"> -->
-                                            000100
-                                <!-- </h2> -->
+                                000100
                             </div>
                         </div>
                     </div>
@@ -166,9 +162,7 @@ export default {
     align-items: center;
     justify-content: space-between;
     position: relative;
-    /* width: 100%; */
     margin-bottom: 0;
-    /* gap: 20px; */
 }
 
 .logo-container {
@@ -182,7 +176,6 @@ export default {
     width: 90px;
     height: 90px;
     object-fit: contain;
-    /* border-radius: 50%; */
     background: #fff;
 }
 
@@ -203,21 +196,15 @@ export default {
     letter-spacing: 0.5px;
     margin-bottom: 2px;
     text-transform: uppercase;
-      font-family: 'Bernstein Serial Medium';
-    /* bernstein-serial-medium-regular-font/bernstein-serial-medium-regular.ttf */
-     
+    font-family: 'Bernstein Serial Medium';
 }
 
 .ministry-text {
     font-size: 20px;
     color: #222;
-    /* Matches the dark grayish color */
     margin-bottom: 0;
-    /* font-family: Arial, Helvetica, sans-serif; */
-    /* Matches the standard serif look */
-     font-family: 'Bernstein TS Medium';
+    font-family: 'Bernstein TS Medium';
     font-weight: 400;
-    /* Regular weight to match the image */
 }
 
 .serial-number {
@@ -225,15 +212,13 @@ export default {
     font-weight: 700;
     color: #676060cd;
     margin-left: 300px !important;
-    /* float: right; */
-
 }
 
 .institution-name {
     text-align: center;
     margin: 8px 0 25px 0;
     color: #1A3C34;
-     font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+    font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
 }
 
 .institution-name h2 {
@@ -255,7 +240,7 @@ export default {
 }
 
 .studentImg img {
-     width: 95px;
+    width: 95px;
     height: 110px;
     display: block;
     margin: 0;
@@ -302,7 +287,6 @@ export default {
     width: 500px;
 }
 
-
 .underline-medium {
     border-bottom: 1.5px solid #000;
     height: 20px;
@@ -332,7 +316,6 @@ export default {
     font-family: 'Pacifico', 'Monotype Corsiva', 'Brush Script MT', cursive;
     font-size: 20px;
     color: #000;
-
 }
 
 .certificate-details p {
@@ -462,13 +445,10 @@ export default {
 }
 
 @media print {
-
     .header-text {
-        /* flex: 1 1 0; */
         text-align: center !important;
         margin: 0 10px !important;
     }
-
 
     .circle-logo img {
         width: 100px !important;
@@ -476,11 +456,13 @@ export default {
         background: #fff;
     }
 
-
     .board-title {
-        /* font-size: 20px !important; */
-        font-size: large;
-        font-weight: bolder !important;
+        font-size: 32px; /* Slightly increase font size for more impact */
+        /* color: #0c1714; */
+         color: #1A3C34;
+        font-weight: 900 !important; /* Retain maximum standard boldness */
+        text-shadow: 0.5px 0.5px 1px rgba(0, 0, 0, 0.7); /* Add subtle text shadow for bolder effect */
+        letter-spacing: 0.6px; /* Slightly increase letter spacing for clarity */
     }
 
     .ministry-text {
@@ -491,7 +473,6 @@ export default {
         font-size: 15px;
         font-weight: 900;
         color: #676060cd;
-        /* color: #2e2b2b; */
         margin-right: 5px;
     }
 
