@@ -203,23 +203,19 @@ export default {
     letter-spacing: 0.5px;
     margin-bottom: 2px;
     text-transform: uppercase;
-    font-family: 'Oswald', 'Arial Narrow', 'Helvetica Condensed', sans-serif;
+      font-family: 'Bernstein Serial Medium';
+    /* bernstein-serial-medium-regular-font/bernstein-serial-medium-regular.ttf */
+     
 }
-
-/* .ministry-text {
-    font-size: 15px;
-    color: #222;
-    margin-bottom: 0;
-    font-family: Arial, Helvetica, sans-serif;
-} */
 
 .ministry-text {
     font-size: 20px;
     color: #222;
     /* Matches the dark grayish color */
     margin-bottom: 0;
-    font-family: Arial, Helvetica, sans-serif;
+    /* font-family: Arial, Helvetica, sans-serif; */
     /* Matches the standard serif look */
+     font-family: 'Bernstein TS Medium';
     font-weight: 400;
     /* Regular weight to match the image */
 }
@@ -237,7 +233,7 @@ export default {
     text-align: center;
     margin: 8px 0 25px 0;
     color: #1A3C34;
-    font-family: sans-serif;
+     font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
 }
 
 .institution-name h2 {
@@ -259,8 +255,8 @@ export default {
 }
 
 .studentImg img {
-    width: 60px;
-    height: auto;
+     width: 95px;
+    height: 110px;
     display: block;
     margin: 0;
     padding: 0;
@@ -482,8 +478,9 @@ export default {
 
 
     .board-title {
-        font-size: 20px !important;
-        font-weight: 900 !important;
+        /* font-size: 20px !important; */
+        font-size: large;
+        font-weight: bolder !important;
     }
 
     .ministry-text {
