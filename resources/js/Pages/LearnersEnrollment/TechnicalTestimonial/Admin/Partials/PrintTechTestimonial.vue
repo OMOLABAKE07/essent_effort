@@ -28,9 +28,7 @@
 
                                 </div>
                                 <div class="serial-number">
-                                    <!-- <h2 class="serial-number"> -->
-                                    000100
-                                    <!-- </h2> -->
+                                    {{ student?.user?.userid }}
                                 </div>
                             </div>
                         </div>
@@ -46,9 +44,9 @@
                     <div class="horizontal-line"></div>
 
                     <!-- Testimonial Title -->
-                    <div class="d-flex align-items-center" style="gap: 0;">
+                    <div class="d-flex align-items-center mt-2 mb-5" style="gap: 0;">
                         <div class="studentImg my-3">
-                            <img :src="student" alt="">
+                            <img :src="student?.user?.image" width="42" class="rounnded" alt="">
                         </div>
                         <div class="testimonial-title">
                             <h1 class="testimonial-pink">Testimonial</h1>
@@ -57,9 +55,9 @@
 
                     <!-- Certificate Body -->
                     <div class="certificate-body">
-                        <div class="certificate-line italic-details script-font mb-3">
+                        <div class="certificate-line italic-details script-font mb-4">
                             <span>This is to certify that</span>
-                            <div class="name-underline underline-long">
+                            <div class="underline-long">
                                 <span class="pl-5">
                                     {{ student?.user?.lname }} {{
                                     student?.user?.fname }}
@@ -70,17 +68,17 @@
                         </div>
                         <div class="certificate-line italic-details script-font">
                             <span>has completed a three years course of Instruction this day</span>
-                            <div class="date-underline underline-short">
-                                <span class="pl-1">
+                            <div class="underline-short">
+                                <span class="pl-3">
                                     {{ testimonialDate.testimonial_date | moment("Do") }} day of {{
-                                        testimonialDate.testimonial_date | moment("MMMM YYYY") }}
+                                    testimonialDate.testimonial_date | moment("MMMM YYYY") }}
                                 </span>
                             </div>
                         </div>
                         <div class="certificate-line italic-details script-font">
                             <span>in</span>
-                            <div class="course-underline underline-medium">
-                                <span class="pl-1">
+                            <div class="underline-medium">
+                                <span class="pl-2">
                                     {{ student?.school_name }}
                                 </span>
                             </div>
@@ -94,39 +92,46 @@
                             <p>Federal Ministry of Labour Trade Tests Grades III and II</p>
                         </div>
                     </div>
-                    <!-- Academic Performance and QR Code Section -->
-                    <div class="performance-section mt-5">
-                        <div class="performance-content">
-                            <div class="performance-left">
-                                <div class="performance-line script-font">
-                                    <span>Academic Ability:</span>
-                                    <div class="underline-performance">
-                                        {{ student?.academic_ability }}
-                                    </div>
+                    <div style="margin-top: 90px;">
+
+                        <div class="certificate-line-comment comment script-font mb-2">
+                            <span>Academic Ability:</span>
+                            <template>
+                                <div class="underline-performance pl-3">
+                                    <span>{{ student?.academic_ability }}</span>
                                 </div>
-                                <div class="performance-line script-font">
-                                    <span>Conduct:</span>
-                                    <div class="underline-performance underline-long">
-                                        {{ student?.conduct }}
-                                    </div>
+                            </template>
+
+                        </div>
+                        <div class="certificate-line-comment comment script-font">
+                            <span>Conduct:</span>
+                            <template>
+                                <div class="underline-performance pl-3">
+                                    <span class="pl-2">{{ student?.conduct }}</span>
                                 </div>
-                            </div>
+                            </template>
+
                         </div>
                     </div>
                     <!-- Footer Section -->
-                    <div class="footer-section mt-5">
-                        <div class="signature-section mt-5">
-                            <div class="signature-line"></div>
+                    <div class="footer-section ">
+                        <div class="signature-section ">
+                            <div class="signature-line">
+                                <img :src="testimonialDate?.executive_signature" width="100" alt="">
+                            </div>
                             <p class="signature-title">EXECUTIVE SECRETARY</p>
                             <p class="signature-subtitle">Ogun State Technical And Vocational Education Board</p>
                         </div>
                         <div class="qr-code-section">
                             <div class="qr-code mx-2">
-                                <img :src="qrCode" alt="QR Code" />
+                                <img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/admin/verify-tech-testimomnial/${session_term_id}/${schoolId}/${student?.user?.id}&amp;size=100x100`"
+                                    alt="img logo" height="100px" width="95px" />
                             </div>
                         </div>
-                        <div class="signature-section mt-5">
-                            <div class="signature-line"></div>
+                        <div class="signature-section ">
+                            <div class="signature-line">
+                                <img :src="testimonialDate?.principal_signature" width="100" alt="">
+                            </div>
                             <p class="signature-title">PRINCIPAL</p>
                             <p class="signature-subtitle">Government Science and Technical College</p>
                         </div>
@@ -239,18 +244,17 @@ export default {
 
 .certificate-container {
     background-color: white;
-    width: 100%;
-    aspect-ratio: 8.5/11;
-    padding: 20px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-    font-family: 'Libre Baskerville', 'Times New Roman', serif;
-    position: relative;
+    aspect-ratio: 8.5/11 !important;
+    padding: 20px !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+    font-family: 'Libre Baskerville', 'Times New Roman', serif !important;
+    position: relative !important;
 }
 
 .outer-border {
     border: 3px solid #000;
     height: 100%;
-    padding: 15px;
+    /* padding: 15px; */
 }
 
 .inner-border {
@@ -307,22 +311,12 @@ export default {
     font-family: 'Oswald', 'Arial Narrow', 'Helvetica Condensed', sans-serif;
 }
 
-/* .ministry-text {
-    font-size: 15px;
-    color: #222;
-    margin-bottom: 0;
-    font-family: Arial, Helvetica, sans-serif;
-} */
-
 .ministry-text {
     font-size: 20px;
     color: #222;
-    /* Matches the dark grayish color */
     margin-bottom: 0;
     font-family: Arial, Helvetica, sans-serif;
-    /* Matches the standard serif look */
     font-weight: 400;
-    /* Regular weight to match the image */
 }
 
 .serial-number {
@@ -330,7 +324,6 @@ export default {
     font-weight: 700;
     color: #676060cd;
     margin-left: 300px !important;
-    /* float: right; */
 
 }
 
@@ -394,6 +387,11 @@ export default {
     margin-bottom: 10px;
     min-height: 30px;
 }
+.certificate-line-comment {
+    display: flex;
+    align-items: center;
+    min-height: 30px;
+}
 
 .script-font {
     font-family: 'Pacifico', 'Monotype Corsiva', 'Brush Script MT', cursive;
@@ -404,27 +402,28 @@ export default {
     border-bottom: 1.5px solid #000;
     height: 32px;
     margin: 0 10px;
-    width: 500px;
+    width: 70%;
     font-family: 'Libre Baskerville', 'Times New Roman', serif !important;
 }
 
 
 .underline-medium {
     border-bottom: 1.5px solid #000;
-    height: 25px;
-    margin: 0 10px;
-    width: 520px;
+    height: 22px;
+    /* margin: 0 10px; */
+    width: 70%;
     font-family: 'Libre Baskerville', 'Times New Roman', serif !important;
-    font-size: 14px;
-    font-weight: 700 !important;
+    font-size: 15px;
+    font-weight: 800 !important;
 }
 
 .underline-short {
     border-bottom: 1.5px solid #000;
     height: 30px;
-    width: 200px;
-    margin: 0 10px;
+    width: 30%;
+    /* margin: 0 10px; */
     font-family: 'Libre Baskerville', 'Times New Roman', serif !important;
+    font-size: 20px !important;
 }
 
 .certificate-details {
@@ -438,14 +437,19 @@ export default {
 }
 
 .italic-details {
-    font-style: italic;
-    /* font-family: 'Pacifico', 'Monotype Corsiva', 'Brush Script MT', cursive; */
-    /* font-family: 'Monotype Corsiva', 'Brush Script MT', cursive; */
     font-family: 'Lobster', cursive;
     font-size: 22px !important;
     font-weight: 700 !important;
     color: #000;
 
+}
+
+.comment {
+            font-family: 'Lobster', cursive;
+            font-size: 19px !important;
+            font-weight: 700 !important;
+            color: #000;
+    
 }
 
 .certificate-details p {
@@ -468,7 +472,7 @@ export default {
 
 .performance-line {
     display: flex;
-    align-items: center;
+    /* align-items: center; */
     margin-bottom: 10px;
 }
 
@@ -476,19 +480,24 @@ export default {
     font-style: normal;
     font-size: 18px;
     color: #000;
-    /* font-family: 'Pacifico', 'Monotype Corsiva', 'Brush Script MT', cursive; */
     font-family: 'Lobster', cursive;
-    /* font-weight: 400; */
-    letter-spacing: 0.3px;
-    font-size: 22px !important;
-        font-weight: 700 !important;
+    font-weight: 700 !important;
 }
 
 .underline-performance {
     border-bottom: 1.5px solid #000;
-    height: 20px;
-    width: 560px;
-    margin-left: 10px;
+    padding-left: 2px;
+    font-family: 'Libre Baskerville', 'Times New Roman', serif !important;
+    font-weight: 600 !important;
+    width: 80%;
+}
+.underline-null{
+    border-bottom: 1.5px solid #000;
+    padding-left: 2px;
+    font-family: 'Libre Baskerville', 'Times New Roman', serif !important;
+    font-weight: 600 !important;
+    width: 400px;
+    height: 30px;
 }
 
 .qr-code-section {
@@ -522,7 +531,7 @@ export default {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    margin-top: 30px;
+    margin-top: 100px;
     padding-top: 20px;
 }
 
@@ -534,7 +543,6 @@ export default {
 .signature-line {
     border-bottom: 1.5px solid #000;
     width: 180px;
-    height: 1px;
     margin: 0 auto 8px auto;
 }
 
