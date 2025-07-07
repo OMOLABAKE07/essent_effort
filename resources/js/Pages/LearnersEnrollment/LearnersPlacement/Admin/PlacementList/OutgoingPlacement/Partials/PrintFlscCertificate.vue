@@ -139,13 +139,11 @@ export default {
 
 			return axios
 				.post(uri, {
-					filters: {
 						admission_id: this.admissionId,
 						school_id: this.schoolId,
 						user_id: this.userId,
 						fetch_type: "non-paginated",
 						printStatus: "notPrinted",
-					},
 				})
 				.then((res) => {
 					if (res.data.status) {
