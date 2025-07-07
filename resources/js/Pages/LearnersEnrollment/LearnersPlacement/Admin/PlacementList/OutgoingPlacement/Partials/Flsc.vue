@@ -10,10 +10,10 @@
 							Final School Leaving Certificate
 							<!-- v-if="has_permission('fslc.print_certificate') && students_data.data && students_data.data.length > 0" -->
 							<span class="position-absolute" style="right: 1%">
-								<a :href="`/learners_enrollment/learner_placement/admin/process/print-flsc-certificate/${filters.admission_id}/${filters.school_id}`"
+								<!-- <a :href="`/learners_enrollment/learner_placement/admin/process/print-flsc-certificate/${filters.admission_id}/${filters.school_id}`"
 									target="_blank" class="btn btn-warning" @click="printBulk()">
 									<i class="fa fa-print"></i> Print Certificate
-								</a>
+								</a> -->
 								<!-- <button class="btn btn-info ml-2" style="right: 1%" @click="generateDate()">
 									<i class="fa fa-calendar"></i> Set Certificate Date
 								</button> -->
@@ -35,7 +35,7 @@
 										<option value="">--select Admission--</option>
 										<option v-for="adm in admissions" :value="adm.id" :key="adm.id">
 											{{ adm.session && adm.session.session_name + " " + adm.apptype.apptype_name
-												+ " " + adm.admission_name }}
+											+ " " + adm.admission_name }}
 										</option>
 									</select>
 								</div>
@@ -45,8 +45,7 @@
 									<div class="input-group-prepend">
 										<span class="input-group-text">LGA</span>
 									</div>
-									<select class="form-control custom-select" v-model="filters.lga"
-										@change="getSchools">
+									<select class="form-control custom-select" v-model="filters.lga">
 										<option value="">-- choose one --</option>
 										<option v-for="(lg, index) in lgas" :key="index" :value="lg.id">
 											{{ lg.lganame }}
@@ -59,8 +58,7 @@
 									<div class="input-group-prepend">
 										<span class="input-group-text">School Cat.</span>
 									</div>
-									<select class="form-control custom-select" v-model="filters.school_category"
-										@change="getSchools">
+									<select class="form-control custom-select" v-model="filters.school_category">
 										<option value="">-- choose type --</option>
 										<option value="public">Public</option>
 										<option value="aprivate">Approved Private</option>
@@ -73,9 +71,7 @@
 									<div class="input-group-prepend">
 										<span class="input-group-text">School Type</span>
 									</div>
-									<select class="form-control custom-select" v-model="filters.school_type" @change="
-										getSchools
-									">
+									<select class="form-control custom-select" v-model="filters.school_type">
 										<option value="">-- choose type --</option>
 										<option v-for="(typ, index) in school_type" :key="index" :value="typ.id">
 											{{ typ.type }}
@@ -83,30 +79,7 @@
 									</select>
 								</div>
 							</div>
-							<div class="col-md-3 mb-2">
-								<div class="input-group">
-									<div class="input-group-prepend">
-										<span class="input-group-text" v-if="getSchoolLoading == true"><i
-												class="fa fa-spinner fa-pulse fa-1x"></i></span>
-										<span class="input-group-text" v-else>School</span>
-									</div>
-									<select class="form-control custom-select" v-model="filters.school_id">
-										<option value="">-- select school --</option>
-										<option v-for="school in schools" :value="school.id" :key="school.id">
-											{{ school.school_name }} - ({{ school.school_code }})
-										</option>
-									</select>
-								</div>
-							</div>
-							<div class="col-md-3 mb-2">
-								<div class="input-group">
-									<div class="input-group-prepend">
-										<span class="input-group-text">Search</span>
-									</div>
-									<input type="text" v-model="filters.search" class="form-control"
-										placeholder="Search by name or ID" />
-								</div>
-							</div>
+
 							<div class="col-md-3 mb-2">
 								<button class="btn btn-alternate" @click="getRecords(filters)">Fetch</button>
 							</div>
@@ -114,85 +87,101 @@
 
 						<div class="col-md-12">
 							<div class="alert alert-warning" v-if="errorMessage">{{ errorMessage }}</div>
-							<div class="table-responsive-sm" v-if="students_data.data && students_data.data.length > 0">
+							<div class="table-responsive-sm" v-if="schools_data.data && schools_data.data.length > 0">
 								<table class="table table-bordered table-striped table-hover m-2" id="printMe">
 									<thead>
 										<tr>
-											<th>#</th>
-											<th>Learner Details</th>
-											<th>Registered</th>
-											<th>Printed</th>
-											<th>Action</th>
+											<th width="5%">#</th>
+											<th width="60%">School Details</th>
+											<th width="10%" class="text-center">
+												No of Active Pry6
+											</th>
+											<th width="10%" class="text-center">
+												No of Reg. Candidate
+											</th>
+											<th width="5%">Action</th>
 										</tr>
 									</thead>
 									<tbody>
-										<tr v-for="(student, index) in students_data.data" :key="student.id">
-											<td>{{ index + 1 }}</td>
+										<tr v-for="(sch, ind) in schools_data.data" :key="ind">
+											<td>{{ ind + 1 }}</td>
 											<td>
 												<div class="widget-content p-0">
 													<div class="widget-content-wrapper">
 														<div class="widget-content-left mr-3">
-															<img width="42" height="50" :src="student.user.image" alt=""
-																class="rounded" />
+															<img width="42" height="50" :src="sch.school_logo
+																" alt="" class="rounded" />
 														</div>
 														<div class="widget-content-left">
 															<div class="widget-heading">
 																{{
-																	student.user.lname +
-																	" " +
-																	student.user.fname +
-																	" " +
-																	student.user.mname
+																sch.school_name
+																}}
+																{{
+																sch.lganame
 																}}
 															</div>
 															<div class="widget-subheading">
-																{{ student.user.sex }}<br />
-																{{ student.user.dob }}
+																{{
+																sch.school_category
+																}}
+																({{
+																sch.school_category
+																}})
 															</div>
 														</div>
 														<div class="widget-content-right">
 															<div class="badge badge-danger">
-																{{ student.user.userid }}
+																{{
+																sch.school_code
+																}}
+															</div>
+															<div class="widget-content-left" v-if="
+																sch.longitude &&
+																sch.latitude
+															">
+																<inertia-link :href="'/location/' +
+																	sch.schid
+																	">
+																	<span class="fa fa-map-marker fa-2x"
+																		title="View Location Google Map"></span>
+																</inertia-link>
 															</div>
 														</div>
 													</div>
 												</div>
 											</td>
+											<th class="table-info text-center">
+												{{ sch.registration_count }}
+											</th>
+											<th class="table-success text-center">
+												{{ sch.registered_user_count }}
+											</th>
 											<td>
-												<span
-													:class="`badge badge-pill ${student.is_registered && student.is_registered == 'yes' ? 'badge-success' : 'badge-danger'}`">
-													{{ student.is_registered && student.is_registered == 'yes' ? 'Yes' :
-														'No' }}
-												</span>
-											</td>
-											<td>
-												<span
-													:class="`badge badge-pill ${student.is_printed && student.is_printed == 'yes' ? 'badge-alternate' : 'badge-danger'}`">
-													{{ student.is_printed && student.is_printed == 'yes' ? 'Yes' :
-														'No' }}
-												</span>
-											</td>
-											<td>
-												<!-- v-if="has_permission('fslc.print_certificate')" -->
-												<div class="btn-actions-pane-right text-capitalize actions-icon-btn">
+												<div class="btn-actions-pane-right actions-icon-btn">
 													<b-dropdown toggle-class="btn-icon btn-icon-only" variant="link"
 														right>
 														<span slot="button-content">
 															<font-awesome-icon icon="th" />
 														</span>
 														<div>
-															<a :href="`/learners_enrollment/learner_placement/admin/process/print-flsc-certificate/${filters.admission_id}/${filters.school_id}/${student.user.id}`"
-																type="button" v-if="student.is_printed" tabindex="0"
-																class="dropdown-item" target="_blank">
-																<i class="fa fa-print mr-3"></i>
-																<span>{{ student.is_printed == 'yes' ? 'Re-print' :
-																	'Print' }}</span>
-															</a>
-															<button type="button" v-else tabindex="0"
-																class="dropdown-item">
-																<i class="fa fa-print mr-3"></i>
+															<button type="button" tabindex="0" class="dropdown-item"
+																@click="
+																	setCurrent(sch.id, sch.school_name);
+																$bvModal.show(
+																	'view-learner'
+																);
+																">
+																<i class="dropdown-icon lnr-inbox"></i>
+																<span>View students</span>
 															</button>
-
+															<button type="button" tabindex="0" class="dropdown-item">
+																<a style="text-decoration: none;" :href="`/learners_enrollment/learner_placement/admin/process/print-flsc-certificate/${filters.admission_id}/${sch.id}`"
+																	target="_blank" @click="printBulk()">
+																	<i class="fa fa-print pr-2"></i> <span>Print
+																		Certificate</span>
+																</a>
+															</button>
 														</div>
 													</b-dropdown>
 												</div>
@@ -201,13 +190,13 @@
 									</tbody>
 								</table>
 							</div>
-							<div class="alert alert-danger" v-else-if="!errorMessage">
-								No student records found. Use the filter to query the needed data.
+							<div class="alert alert-danger text-center" v-else-if="!errorMessage">
+								No School records found. Use the filter to query the needed data.
 							</div>
 						</div>
 					</div>
 					<div class="card-footer">
-						<pagination :links="students_data.links" v-on:fetchDataFrom="getNextPage($event)" />
+						<pagination :links="schools_data.links" v-on:fetchDataFrom="getNextPage($event)" />
 					</div>
 				</div>
 			</div>
@@ -223,6 +212,11 @@
 				<button type="submit" class="btn btn-primary btn-sm" @click="saveCertificateDate">Confirm</button>
 			</div>
 		</b-modal>
+
+		<!-- View Students modal -->
+		<b-modal id="view-learner" size="xl" hide-footer :title="`${school_name}`">
+			<ViewStudents :my_modal="this.$bvModal" :school_id="selectedData" :admission_id="filters.admission_id" />
+		</b-modal>
 	</div>
 </template>
 
@@ -234,6 +228,7 @@ import { faTh, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import axios from "axios";
 import toastr from 'toastr'
+import ViewStudents from "./ViewStudents.vue";
 
 library.add(faTh, faSearch);
 
@@ -241,6 +236,7 @@ export default {
 	components: {
 		VueElementLoading,
 		Pagination,
+		ViewStudents,
 		"font-awesome-icon": FontAwesomeIcon,
 	},
 	data() {
@@ -259,7 +255,7 @@ export default {
 			},
 			admissions: [],
 			lgas: [],
-			students_data: { data: [], links: [] },
+			schools_data: { data: [], links: [] },
 			admission: null,
 			current_data: {},
 			errorMessage: null,
@@ -267,6 +263,8 @@ export default {
 			school_type: {},
 			generatedDate: null,
 			certificateDate: "",
+			selectedData: "",
+			school_name: null
 		};
 	},
 	methods: {
@@ -284,21 +282,10 @@ export default {
 			axios
 				.get(url)
 				.then((res) => {
-					this.school_type = res.data.data
+					this.school_type = res.data.data.filter(sch => sch.id === 1)
+					// this.school_type.filter(sch => sch.id === '1');
 				})
 				.catch((err) => { })
-		},
-		getSchools() {
-			this.filters.school_id = ''
-			this.getSchoolLoading = true;
-			var url = this.route('core.structure.school.get')
-			axios
-				.post(url, { filters: this.filters })
-				.then((res) => {
-					this.schools = res.data.data
-				})
-				.catch((err) => { })
-				.finally(() => { this.getSchoolLoading = false })
 		},
 		getAllNormalPlacementAdmission() {
 			this.loading = true;
@@ -321,28 +308,29 @@ export default {
 				});
 		},
 		getNextPage(url) {
-			this.getAllStudents(this.filters, url);
+			this.getAllSchools(this.filters, url);
 		},
-		getAllStudents(filters = null, url = false) {
+		
+		getAllSchools(filters = null, url = false) {
 			this.loading = true;
-			this.loading_text = "Fetching Registered Students please wait...";
-			let uri = url || this.route("learners_enrollment.learner_placement.admin.process.get_eligible_learners_flsc");
+			this.loading_text = "Fetching Schools please wait...";
+			let uri = url || this.route("learners_enrollment.learner_placement.admin.process.get_eligible_school_flsc");
 
 			return axios.post(uri, { filters })
 				.then((res) => {
 					if (res.data.status) {
 						this.errorMessage = null;
-						this.students_data = res.data.data;
+						this.schools_data = res.data.data;
 						this.admission = res.data.admission;
 					} else {
-						this.students_data = { data: [], links: [] };
+						this.schools_data = { data: [], links: [] };
 						this.admission = null;
 						this.errorMessage = res.data.message || "No data available";
 					}
 				})
 				.catch((err) => {
 					console.error("Error fetching students:", err);
-					this.students_data = { data: [], links: [] };
+					this.schools_data = { data: [], links: [] };
 					this.admission = null;
 					this.errorMessage = "An error occurred while fetching data";
 				})
@@ -352,10 +340,11 @@ export default {
 				});
 		},
 		getRecords(filters) {
-			this.getAllStudents(filters);
+			this.getAllSchools(filters);
 		},
-		setCurrent(student) {
-			this.current_data = student;
+		setCurrent(school_id, school_name) {
+			this.selectedData = school_id;
+			this.school_name = school_name
 		},
 
 		fetchCertificateDate() {
@@ -476,40 +465,6 @@ export default {
 					this.loading = false;
 				});
 		},
-		// generateDate() {
-		// 	console.log('admission_id:', this.filters.admission_id);
-
-		// 	if (!this.filters.admission_id) {
-		// 		console.error('admission_id is not set');
-		// 		toastr.error('Please select an admission first');
-		// 		return;
-		// 	}
-
-		// 	const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
-		// 	if (!csrfToken) {
-		// 		console.error('CSRF token not found');
-		// 		toastr.error('CSRF token not found');
-		// 		return;
-		// 	}
-
-		// 	axios.post('/generate-certificate-date', {
-		// 		admission_id: this.filters.admission_id,
-		// 		_token: csrfToken
-		// 	})
-		// 		.then(response => {
-		// 			console.log('Response:', response.data);
-		// 			if (response.data.success) {
-		// 				this.generatedDate = response.data.certificate_date;
-		// 				this.$emit('date-generated', this.generatedDate);
-		// 				toastr.success('Date generated successfully!');
-		// 			}
-		// 		})
-		// 		.catch(error => {
-		// 			console.error('Error:', error.response?.data || error.message);
-		// 			toastr.error('Failed to generate date: ' +
-		// 				(error.response?.data?.message || error.message));
-		// 		});
-		// },
 	},
 	mounted() {
 		this.getAllNormalPlacementAdmission();

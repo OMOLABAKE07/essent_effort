@@ -27,6 +27,8 @@ class CreateTestimonialRegisteredTechStudentsTable extends Migration
                 ->onUpdate('cascade');
             $table->string('academic_ability')->nullable();
             $table->string('conduct')->nullable();
+            $table->enum('is_registered', ['yes', 'no'])->default('no');
+            $table->enum('is_printed', ['yes', 'no'])->default('no');
             $table->timestamps();
         });
     }

@@ -170,10 +170,15 @@
                                                 </div>
                                             </td>
                                             <td>
-                                                <span
+                                                <!-- <span
                                                     :class="`badge badge-pill ${student.is_registered && student.is_registered == 'yes' ? 'badge-success' : 'badge-danger'}`">
                                                     {{ student.is_registered && student.is_registered == 'yes' ? 'Yes' :
                                                     'No' }}
+                                                </span> -->
+                                                <span
+                                                    :class="`badge badge-pill ${student.is_registered && student.is_registered == 'yes' ? 'badge-success' : 'badge-danger'}`">
+                                                    {{ student.is_registered && student.is_registered == 'yes' ? 'Yes' :
+                                                        'No' }}
                                                 </span>
                                             </td>
                                             <td>
@@ -192,17 +197,16 @@
                                                             <font-awesome-icon icon="th" />
                                                         </span>
                                                         <div>
-                                                            <a :href="`/learners_enrollment/technical/admin/print-tech-testimonial/${filters.sessTermId}/${filters.school_id}`"
-                                                                type="button" v-if="student.is_printed" tabindex="0"
-                                                                class="dropdown-item" target="_blank">
+                                                            <a :href="`/learners_enrollment/technical/admin/print-tech-testimonial/${filters.sessTermId}/${filters.school_id}/${student.user.id}/${student.id}`"
+                                                                type="button" tabindex="0" class="dropdown-item"
+                                                                target="_blank">
                                                                 <i class="fa fa-print mr-3"></i>
-                                                                <span>{{ student.is_printed == 'yes' ? 'Re-print' :
-                                                                    'Print' }}</span>
+                                                                <span>Print</span>
                                                             </a>
-                                                            <button type="button" v-else tabindex="0"
+                                                            <!-- <button type="button" v-else tabindex="0"
                                                                 class="dropdown-item">
                                                                 <i class="fa fa-print mr-3"></i>
-                                                            </button>
+                                                            </button> -->
 
                                                         </div>
                                                     </b-dropdown>
