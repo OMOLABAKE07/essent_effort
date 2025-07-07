@@ -854,11 +854,11 @@ class PlacementController extends Controller
         }
 
 
-        if ($request->has('filters.placed_status') && !is_null($request->input('filters.placed_status'))) {
-            if ($request->input('filters.placed_status') == 'no') {
+        if ($request->has('placed_status') && !is_null($request->input('placed_status'))) {
+            if ($request->input('placed_status') == 'no') {
                 $student->whereNull('fslc_subject_reg.is_registered');
             } else {
-                $student->where('fslc_subject_reg.is_registered', $request->input('filters.placed_status'));
+                $student->where('fslc_subject_reg.is_registered', $request->input('placed_status'));
             }
         }
 
