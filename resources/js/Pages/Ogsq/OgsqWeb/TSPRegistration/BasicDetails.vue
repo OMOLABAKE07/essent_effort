@@ -106,7 +106,7 @@
 								<div class="form-group">
 									<label for="adminEmail">Email</label>
 									<input type="email" class="form-control" v-model.trim="formData.adminEmail"
-										placeholder="Enter Email" required />
+										placeholder="Enter Email" required @change="checkEmail()"/>
 
 									<span v-if="errors.adminEmail" class="error">{{
 										errors.adminEmail
@@ -147,7 +147,7 @@
 								<div class="form-group">
 									<label for="adminPhone">Phone</label>
 									<input type="tel" class="form-control" v-model.trim="formData.adminPhone"
-										placeholder="Enter Phone Number" required v-mask="'###########'" />
+										placeholder="Enter Phone Number" required v-mask="'###########'" @change="checkPhone()" />
 									<span v-if="errors.adminPhone" class="error">{{
 										errors.adminPhone
 									}}</span>
@@ -180,16 +180,16 @@
 							Back
 						</button>
 
-						<button type="submit" class="btn btn-suces" @click="submitFormMail" v-if="!check_mail2">
+						<button type="submit" class="btn btn-suces">
 							Next
 							<img src="/assets/images/ogsqimages/arrowright.png" alt="Next" class="arrow-icon ms-2" />
 						</button>
 
-						<button type="button" class="btn btn-suces" v-if="check_mail2 || check_mail2_phone" @click="submitForm" >
+						<!-- <button type="button" class="btn btn-suces" v-if="check_mail2 || check_mail2_phone" @click="submitForm" >
 							Next
 							<img src="/assets/images/ogsqimages/arrowright.png" alt="Next"
 								class="arrow-icon ms-2" />
-						</button>
+						</button> -->
 					</div>
 				</div>
 			</div>
@@ -266,15 +266,19 @@ export default {
 			this.formData.adminPhone = this.exist_info.phone;
 
 		},
-		submitFormMail() {
+
+    checkEmail() {
 			axios
-				.post("/ogsq/check_train_admin_exist", { email: this.formData.adminEmail})
+				.post("/ogsq/check_train_admin_exist", { email: this.formData.adminEmail })
 				.then((res) => {
 					if (res.data.status == true) {
 						this.check_mail2 = true;
 						this.check_mail_msg = res.data.error;
 						this.exist_info = res.data.data
-					}
+					} else {
+            this.check_mail2 = false;
+            this.hideAlert = true;
+          }
 				})
 				.catch((err) => {
 					this.$swal("Error", err.response.data.message, "error");
@@ -283,14 +287,19 @@ export default {
 					this.loading = false;
 				});
 
-				axios
-				.post("/ogsq/check_train_admin_exist_phone", { phone: this.formData.adminPhone})
+		},
+    checkPhone() {
+			axios
+				.post("/ogsq/check_train_admin_exist_phone", { phone: this.formData.phone })
 				.then((res) => {
 					if (res.data.status == true) {
 						this.check_mail2_phone = true;
 						this.check_mail_msg_phone = res.data.error;
 						this.exist_info_phone = res.data.data
-					}
+          } else {
+            this.check_mail2_phone = false;
+            this.hideAlert = true;
+          }
 				})
 				.catch((err) => {
 					this.$swal("Error", err.response.data.message, "error");
