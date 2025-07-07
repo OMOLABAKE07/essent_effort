@@ -79,7 +79,7 @@
 					</div>
 
 
-					<div class="row mt-4">
+					<div class="row mt-1">
 						<div class="col-4 mt-5">
 							<div class="signature">
 								<div class="signature-line mx-auto">
