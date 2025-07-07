@@ -93,12 +93,27 @@
             <div class="alert alert-info d-flex">
               <i class="bi bi-info-circle-fill mr-2"></i>
               <h6 class="mb-0">
-                This account will be use to login to your organization and
-                default password: is your lastname
+                This account will be used to login to your organization and
+                default password: is your Surname
               </h6>
             </div>
 
             <div class="row">
+              <div class="col-md-12">
+                <div class="form-group">
+                  <label for="surName">Surname</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    v-model.trim="formData.surName"
+                    placeholder="Enter Surname"
+                    required
+                  />
+                  <span v-if="errors.surName" class="error">{{
+                    errors.surName
+                  }}</span>
+                </div>
+              </div>
               <div class="col-md-12">
                 <div class="form-group">
                   <label for="firstName">First Name</label>
@@ -114,21 +129,7 @@
                   }}</span>
                 </div>
               </div>
-              <div class="col-md-12">
-                <div class="form-group">
-                  <label for="lastName">Last Name</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    v-model.trim="formData.lastName"
-                    placeholder="Enter Last Name"
-                    required
-                  />
-                  <span v-if="errors.lastName" class="error">{{
-                    errors.lastName
-                  }}</span>
-                </div>
-              </div>
+             
               <div class="col-md-12">
                 <div class="form-group">
                   <label for="middleName">Middle Name</label>
@@ -244,7 +245,7 @@ export default {
         emailAddress: "",
         localGovernment: "",
         firstName: "",
-        lastName: "",
+        surName: "",
         middleName: "",
         adminEmail: "",
         gender: "",
@@ -357,14 +358,14 @@ export default {
             this.clearError("firstName");
           }
           break;
-        case "lastName":
-          if (!this.formData.lastName) {
+        case "surName":
+          if (!this.formData.surName) {
             this.errors = {
               ...this.errors,
-              lastName: "Coordinator lastName is required",
+              surName: "Coordinator Surname is required",
             };
           } else {
-            this.clearError("lastName");
+            this.clearError("surName");
           }
           break;
         case "middleName":
@@ -428,7 +429,7 @@ export default {
       this.validateField("localGovernment");
       this.validateField("gender");
       this.validateField("firstName");
-      this.validateField("lastName");
+      this.validateField("surName");
       this.validateField("middleName");
       this.validateField("adminEmail");
       this.validateField("adminPhone");
