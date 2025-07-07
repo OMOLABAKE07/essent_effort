@@ -67,11 +67,21 @@
 							<i class="bi bi-info-circle-fill mr-2"></i>
 							<h6 class="mb-0">
 								This account will be use to login to your organization and
-								default password: is your lastname
+								default password: is your Surname
 							</h6>
 						</div>
 
 						<div class="row">
+              <div class="col-md-12">
+                <div class="form-group">
+                  <label for="surName">Surname</label>
+                  <input type="text" class="form-control" v-model.trim="formData.surName"
+                    placeholder="Enter Surname" required />
+                  <span v-if="errors.surName" class="error">{{
+                    errors.surName
+                  }}</span>
+                </div>
+              </div>
 							<div class="col-md-12">
 								<div class="form-group">
 									<label for="firstName">First Name</label>
@@ -79,16 +89,6 @@
 										placeholder="Enter First Name" required />
 									<span v-if="errors.firstName" class="error">{{
 										errors.firstName
-									}}</span>
-								</div>
-							</div>
-							<div class="col-md-12">
-								<div class="form-group">
-									<label for="lastName">Last Name</label>
-									<input type="text" class="form-control" v-model.trim="formData.lastName"
-										placeholder="Enter Last Name" required />
-									<span v-if="errors.lastName" class="error">{{
-										errors.lastName
 									}}</span>
 								</div>
 							</div>
@@ -117,7 +117,7 @@
 										check_mail_msg
 										}}</span>
 									<strong class="d-block">Firstname: {{ exist_info?.fname }}</strong>
-									<strong class="d-block">Lastname: {{ exist_info?.lname }}</strong>
+									<strong class="d-block">Surname: {{ exist_info?.lname }}</strong>
 									<strong class="d-block">Middlename: {{ exist_info?.mname }}</strong>
 									<strong class="d-block">Email: {{ exist_info?.email }}</strong>
 									<strong class="d-block">DOB: {{ exist_info?.dob }}</strong>
@@ -157,7 +157,7 @@
 										check_mail_msg_phone
 										}}</span>
 									<strong class="d-block">Firstname: {{ exist_info_phone?.fname }}</strong>
-									<strong class="d-block">Lastname: {{ exist_info_phone?.lname }}</strong>
+									<strong class="d-block">Surname: {{ exist_info_phone?.lname }}</strong>
 									<strong class="d-block">Middlename: {{ exist_info_phone?.mname }}</strong>
 									<strong class="d-block">Email: {{ exist_info_phone?.email }}</strong>
 									<strong class="d-block">DOB: {{ exist_info_phone?.dob }}</strong>
@@ -218,7 +218,7 @@ export default {
 				emailAddress: "",
 				localGovernment: "",
 				firstName: "",
-				lastName: "",
+				surName: "",
 				middleName: "",
 				adminEmail: "",
 				gender: "",
@@ -259,7 +259,7 @@ export default {
 
 		populateFields() {
 			this.formData.firstName = this.exist_info.fname;
-			this.formData.lastName = this.exist_info.lname;
+			this.formData.surName = this.exist_info.lname;
 			this.formData.middleName = this.exist_info.mname;
 			this.formData.adminEmail = this.exist_info.email;
 			this.formData.gender = this.exist_info.sex;
@@ -385,14 +385,14 @@ export default {
 						this.clearError("firstName");
 					}
 					break;
-				case "lastName":
-					if (!this.formData.lastName) {
+				case "surName":
+					if (!this.formData.surName) {
 						this.errors = {
 							...this.errors,
-							lastName: "Coordinator lastName is required",
+							surName: "Coordinator Surname is required",
 						};
 					} else {
-						this.clearError("lastName");
+						this.clearError("surName");
 					}
 					break;
 				case "middleName":
@@ -456,7 +456,7 @@ export default {
 			this.validateField("localGovernment");
 			this.validateField("gender");
 			this.validateField("firstName");
-			this.validateField("lastName");
+			this.validateField("surName");
 			this.validateField("middleName");
 			this.validateField("adminEmail");
 			this.validateField("adminPhone");
