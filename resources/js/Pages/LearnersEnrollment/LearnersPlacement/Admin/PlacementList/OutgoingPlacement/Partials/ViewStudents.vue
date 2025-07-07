@@ -5,7 +5,7 @@
             <div class="col-12">
                 <div class="card mb-3">
                     <div class="card-body">
-                       
+
 
                         <div class="col-md-12">
                             <div class="alert alert-warning" v-if="errorMessage">{{ errorMessage }}</div>
@@ -33,11 +33,11 @@
                                                         <div class="widget-content-left">
                                                             <div class="widget-heading">
                                                                 {{
-                                                                    student.user.lname +
-                                                                    " " +
-                                                                    student.user.fname +
-                                                                    " " +
-                                                                    student.user.mname
+                                                                student.user.lname +
+                                                                " " +
+                                                                student.user.fname +
+                                                                " " +
+                                                                student.user.mname
                                                                 }}
                                                             </div>
                                                             <div class="widget-subheading">
@@ -57,14 +57,14 @@
                                                 <span
                                                     :class="`badge badge-pill ${student.is_registered && student.is_registered == 'yes' ? 'badge-success' : 'badge-danger'}`">
                                                     {{ student.is_registered && student.is_registered == 'yes' ? 'Yes' :
-                                                        'No' }}
+                                                    'No' }}
                                                 </span>
                                             </td>
                                             <td>
                                                 <span
                                                     :class="`badge badge-pill ${student.is_printed && student.is_printed == 'yes' ? 'badge-alternate' : 'badge-danger'}`">
                                                     {{ student.is_printed && student.is_printed == 'yes' ? 'Yes' :
-                                                        'No' }}
+                                                    'No' }}
                                                 </span>
                                             </td>
                                             <td>
@@ -76,17 +76,18 @@
                                                             <font-awesome-icon icon="th" />
                                                         </span>
                                                         <div>
+                                                            <!-- v-if="student.is_printed" -->
                                                             <a :href="`/learners_enrollment/learner_placement/admin/process/print-flsc-certificate/${admission_id}/${school_id}/${student.user.id}`"
-                                                                type="button" v-if="student.is_printed" tabindex="0"
-                                                                class="dropdown-item" target="_blank">
+                                                                type="button" tabindex="0" class="dropdown-item"
+                                                                target="_blank">
                                                                 <i class="fa fa-print mr-3"></i>
                                                                 <span>{{ student.is_printed == 'yes' ? 'Re-print' :
                                                                     'Print' }}</span>
                                                             </a>
-                                                            <button type="button" v-else tabindex="0"
+                                                            <!-- <button type="button" v-else tabindex="0"
                                                                 class="dropdown-item">
                                                                 <i class="fa fa-print mr-3"></i>
-                                                            </button>
+                                                            </button> -->
 
                                                         </div>
                                                     </b-dropdown>
@@ -107,7 +108,7 @@
                 </div>
             </div>
         </div>
-        
+
     </div>
 </template>
 
