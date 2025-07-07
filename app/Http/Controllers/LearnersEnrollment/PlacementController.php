@@ -870,9 +870,9 @@ class PlacementController extends Controller
             $student->where('registrations.user_id', $request->input('user_id'));
         }
 
-        if ($request->has('printStatus') && $request->input('printStatus') == 'notPrinted') {
-            $student->where('fslc_subject_reg.is_printed', 'no');
-        }
+        // if ($request->has('printStatus') && $request->input('printStatus') == 'notPrinted') {
+        //     $student->where('fslc_subject_reg.is_printed', 'no');
+        // }
 
         $data = [];
 
