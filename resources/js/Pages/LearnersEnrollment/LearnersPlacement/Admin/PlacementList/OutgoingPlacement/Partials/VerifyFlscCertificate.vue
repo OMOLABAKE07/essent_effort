@@ -41,7 +41,7 @@
 
 					<h3 class="completion-text">
 						HAS SUCCESSFULLY COMPLETED THE SIX YEAR<br />
-						PRIMARY EDUCATION PROGRAMME IN OGUN STATE
+						PRIMARY EDUCATION PROGRAMME IN OGUN STATE.
 					</h3>
 
 					<div class="mt-2" style="color: #3a5998; font-weight: 700">
