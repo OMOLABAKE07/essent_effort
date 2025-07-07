@@ -54,7 +54,7 @@ class PlacementController extends Controller
     {
         if ($user_id) {
             FslcSubjectRegistration::where('user_id', $user_id)->update([
-                'is_printed'  => 'no'
+                'is_printed'  => 'yes'
             ]);
         }
         return Inertia::render("LearnersEnrollment/LearnersPlacement/Admin/PlacementList/OutgoingPlacement/Partials/PrintFlscCertificate", [
@@ -68,7 +68,7 @@ class PlacementController extends Controller
     {
         if ($user_id) {
             FslcSubjectRegistration::where('user_id', $user_id)->update([
-                'is_printed'  => 'no'
+                'is_printed'  => 'yes'
             ]);
         }
         return Inertia::render("LearnersEnrollment/LearnersPlacement/Admin/PlacementList/OutgoingPlacement/Partials/VerifyFlscCertificate", [
@@ -731,7 +731,8 @@ class PlacementController extends Controller
     public function getEligibleLearnerForPlacementFLSC(Request $request)
     {
         $active_session = getActiveSessionTerm();
-        $school_id = $request->has('school_id') && !is_null($request->input('school_id')) ? $request->input('school_id') : $request->user()->teacher->school_id;
+        $school_id = $request->has('filters.school_id') && !is_null($request->input('filters.school_id')) ? $request->input('filters.school_id') : $request->user()->teacher->school_id;
+
 
         $school = School::without(['lga', 'schoolType', 'schoolAdmissionCategory'])->where('id', $school_id)->first();
 
@@ -742,11 +743,11 @@ class PlacementController extends Controller
         $adm = Admission::without(['admissionSchoolCutoff', 'eligible_learner_registered_session_term'])->with('admission_payments')
             ->with('apptype:id,apptype_name');
 
-        if ($request->has('admission_id') && $request->input('admission_id') > 0) {
-            $adm->where('admissions.id', $request->input('admission_id'));
+        if ($request->has('filters.admission_id') && $request->input('filters.admission_id') > 0) {
+            $adm->where('admissions.id', $request->input('filters.admission_id'));
             $adm->leftJoin('admission_school_cut_offs', function ($query) use ($request, $school_id) {
                 $query->on('admission_school_cut_offs.admission_id', 'admissions.id');
-                $query->where('admission_school_cut_offs.admission_id', $request->input('admission_id'));
+                $query->where('admission_school_cut_offs.admission_id', $request->input('filters.admission_id'));
                 $query->where('admission_school_cut_offs.school_id', $school_id);
             });
             $adm->select('admission_school_cut_offs.*', 'admissions.*', 'admission_school_cut_offs.id as admission_sch_eligible');
@@ -758,7 +759,7 @@ class PlacementController extends Controller
 
 
 
-        $admission_payment = AdmissionPayment::where('admission_id',  $request->input('admission_id'))->get();
+        $admission_payment = AdmissionPayment::where('admission_id',  $request->input('filters.admission_id'))->get();
 
         if (count($admission_payment) === 0) {
             return response()->json(['message' => "Payment Schdule No Yet Set For This FSLC Admission"], 500);
