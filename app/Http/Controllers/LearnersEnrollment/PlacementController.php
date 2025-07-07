@@ -866,17 +866,17 @@ class PlacementController extends Controller
         //     $student->whereNull('stap.school_placed');
         // }
 
-        if ($request->has('filters.user_id') && !is_null($request->input('filters.user_id'))) {
-            $student->where('registrations.user_id', $request->input('filters.user_id'));
+        if ($request->has('user_id') && !is_null($request->input('user_id'))) {
+            $student->where('registrations.user_id', $request->input('user_id'));
         }
 
-        if ($request->has('filters.printStatus') && $request->input('filters.printStatus') == 'notPrinted') {
+        if ($request->has('printStatus') && $request->input('printStatus') == 'notPrinted') {
             $student->where('fslc_subject_reg.is_printed', 'no');
         }
 
         $data = [];
 
-        if ($request->has('filters.fetch_type') && $request->input('filters.fetch_type') == 'non-paginated')
+        if ($request->has('fetch_type') && $request->input('fetch_type') == 'non-paginated')
             $data = $student->get();
 
         // $student->chunk(500, function ($students) use (&$data) {
@@ -967,7 +967,7 @@ class PlacementController extends Controller
 
     public function verifyEligibleLearnerForPlacementFLSC(Request $request)
     {
-        $school_id = $request->input('filters.school_id');
+        $school_id = $request->input('school_id');
         $school = School::where('id', $school_id)->first();
 
         if (is_null($school)) {
@@ -976,11 +976,11 @@ class PlacementController extends Controller
 
         $adm = Admission::without(['admissionSchoolCutoff'])->with('admission_payments');
 
-        if ($request->has('filters.admission_id') && $request->input('filters.admission_id') > 0) {
-            $adm->where('admissions.id', $request->input('filters.admission_id'));
+        if ($request->has('admission_id') && $request->input('admission_id') > 0) {
+            $adm->where('admissions.id', $request->input('admission_id'));
             $adm->leftJoin('admission_school_cut_offs', function ($query) use ($request, $school_id) {
                 $query->on('admission_school_cut_offs.admission_id', 'admissions.id');
-                $query->where('admission_school_cut_offs.admission_id', $request->input('filters.admission_id'));
+                $query->where('admission_school_cut_offs.admission_id', $request->input('admission_id'));
                 $query->where('admission_school_cut_offs.school_id', $school_id);
             });
             $adm->select('admission_school_cut_offs.*', 'admissions.*', 'admission_school_cut_offs.id as admission_sch_eligible');
@@ -992,7 +992,7 @@ class PlacementController extends Controller
 
 
 
-        $admission_payment = AdmissionPayment::where('admission_id',  $request->input('filters.admission_id'))->get();
+        $admission_payment = AdmissionPayment::where('admission_id',  $request->input('admission_id'))->get();
 
         if (count($admission_payment) === 0) {
             return response()->json(['message' => "Payment Schdule No Yet Set For This FSLC Admission"], 500);
@@ -1084,25 +1084,25 @@ class PlacementController extends Controller
         }
 
 
-        if ($request->has('filters.placed_status') && $request->input('filters.placed_status') == 'placed') {
+        if ($request->has('placed_status') && $request->input('placed_status') == 'placed') {
             $student->where('stap.school_placed', '>', 0);
         }
 
-        if ($request->has('filters.placed_status') && $request->input('filters.placed_status') == 'unplaced') {
+        if ($request->has('placed_status') && $request->input('placed_status') == 'unplaced') {
             $student->whereNull('stap.school_placed');
         }
 
-        if ($request->has('filters.user_id') && !is_null($request->input('filters.user_id'))) {
-            $student->where('registrations.user_id', $request->input('filters.user_id'));
+        if ($request->has('user_id') && !is_null($request->input('user_id'))) {
+            $student->where('registrations.user_id', $request->input('user_id'));
         }
 
-        if ($request->has('filters.printStatus') && $request->input('filters.printStatus') == 'notPrinted') {
+        if ($request->has('printStatus') && $request->input('printStatus') == 'notPrinted') {
             $student->where('fslc_subject_reg.is_printed', 'no');
         }
 
         $data = [];
 
-        if ($request->has('filters.fetch_type') && $request->input('filters.fetch_type') == 'non-paginated')
+        if ($request->has('fetch_type') && $request->input('fetch_type') == 'non-paginated')
             // $data = $student->get();
 
             $student->chunk(500, function ($students) use (&$data) {
