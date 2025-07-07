@@ -14,7 +14,7 @@
 					</div>
 
 					<div class="modal-body">
-						<form @submit.prevent="submitForm">
+						<form>
 							<div class="row">
 								<div class="col-md-4 mb-3">
 									<div class="input-box">
@@ -54,11 +54,32 @@
 									<div class="input-box">
 										<label class="label">Email Address</label>
 										<div class="input-wrapper">
-											<input type="email" class="form-control" v-model="formData.email" />
+											<input type="email" class="form-control" v-model="formData.email"
+												@change="checkEmail()" />
 										</div>
 										<span v-if="errors && errors.email" class="error">{{
 											errors.email
 										}}</span>
+									</div>
+
+									<div class="alert alert-info" v-if="check_mail2" v-show="!hideAlert">
+										<span class="font-weight-bold text-danger">{{
+											check_mail_msg
+										}}</span>
+										<strong class="d-block">Firstname: {{ exist_info?.fname }}</strong>
+										<strong class="d-block">Lastname: {{ exist_info?.lname }}</strong>
+										<strong class="d-block">Middlename: {{ exist_info?.mname }}</strong>
+										<strong class="d-block">Email: {{ exist_info?.email }}</strong>
+										<strong class="d-block">DOB: {{ exist_info?.dob }}</strong>
+
+
+										<div class="mt-1">
+											<span @click="populateFields" class="w-25 btn-sm btn-success mr-2"
+												style="cursor: pointer;">Yes</span>
+											<span class="w-25 btn-sm btn-danger" style="cursor: pointer;"
+												@click="hideAlert = true">No</span>
+
+										</div>
 									</div>
 								</div>
 								<div class="col-md-4 mb-3">
@@ -66,11 +87,30 @@
 										<label class="label">Phone Number</label>
 										<div class="input-wrapper">
 											<input type="text" class="form-control" v-model="formData.phone"
-												v-mask="'###########'" />
+												@change="checkPhone()" v-mask="'###########'" />
 										</div>
 										<span v-if="errors.phone" class="error">{{
 											errors.phone
 										}}</span>
+									</div>
+
+									<div class="alert alert-info" v-if="check_mail2_phone" v-show="!hideAlertPhone">
+										<span class="font-weight-bold text-danger">{{
+											check_mail_msg_phone
+										}}</span>
+										<strong class="d-block">Firstname: {{ exist_info_phone?.fname }}</strong>
+										<strong class="d-block">Lastname: {{ exist_info_phone?.lname }}</strong>
+										<strong class="d-block">Middlename: {{ exist_info_phone?.mname }}</strong>
+										<strong class="d-block">Email: {{ exist_info_phone?.email }}</strong>
+										<strong class="d-block">DOB: {{ exist_info_phone?.dob }}</strong>
+
+
+										<div class="mt-1">
+											<span @click="populateFields" class="w-25 btn-sm btn-success mr-2"
+												style="cursor: pointer;">Yes</span>
+											<span class="w-25 btn-sm btn-danger" style="cursor: pointer;"
+												@click="hideAlertPhone = true">No</span>
+										</div>
 									</div>
 								</div>
 								<div class="col-md-4 mb-3">
@@ -233,19 +273,10 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-12 my-2" v-if="check_mail2">
-								<span class="mr-3 font-weight-bold text-danger">{{
-									check_mail_msg
-								}}</span>
-								<!-- <button type="button" class="mr-2 btn btn-link btn-sm">
-                  No
-                </button> -->
-								<button type="button" class="btn btn-success w-100" @click="passInfo()">
-									Re-Submit,Email Affirmed
-								</button>
-							</div>
-							<button type="submit" class="btn btn-success w-100" v-if="!check_mail2">
+
+							<button type="button" class="btn btn-success w-100" @click="passInfo()">
 								{{ isEditing ? "Update Staff" : "Add Staff" }}
+
 							</button>
 						</form>
 					</div>
@@ -283,6 +314,11 @@ export default {
 			check_mail2: false,
 			check_mail_msg: "",
 			staffData: {},
+
+			check_mail2_phone: false,
+			check_mail_msg_phone: "",
+			exist_info_phone: {},
+			hideAlertPhone: false
 		};
 	},
 	methods: {
@@ -350,25 +386,73 @@ export default {
 			}
 
 			// File validations
-			const fileFields = ["cv", "degree", "employment", "previousExperience"];
-			fileFields.forEach((field) => {
-				if (!this.formData[field]) {
-					this.errors[field] = `${field
-						.replace(/([A-Z])/g, " $1")
-						.replace(/^./, (str) => str.toUpperCase())} is required`;
-					isValid = false;
-				}
-			});
+			// const fileFields = ["cv", "degree", "employment", "previousExperience"];
+			// fileFields.forEach((field) => {
+			// 	if (!this.formData[field]) {
+			// 		this.errors[field] = `${field
+			// 			.replace(/([A-Z])/g, " $1")
+			// 			.replace(/^./, (str) => str.toUpperCase())} is required`;
+			// 		isValid = false;
+			// 	}
+			// });
 
 			return isValid;
 		},
-		passInfo() {
+		async passInfo() {
+			// console.log(this.staffData,666);
+			await this.trimFormData();
+
 			this.$emit("submit", this.staffData);
 			this.formData = {};
 			this.closeModal();
 		},
+		populateFields() {
+			this.formData.fname = this.exist_info.fname;
+			this.formData.lname = this.exist_info.lname;
+			this.formData.mname = this.exist_info.mname;
+			this.formData.email = this.exist_info.email;
+			this.formData.gender = this.exist_info.sex;
+			this.formData.phone = this.exist_info.phone;
 
-		submitForm() {
+		},
+		checkEmail() {
+			axios
+				.post("/ogsq/check_train_admin_exist", { email: this.formData.email })
+				.then((res) => {
+					if (res.data.status == true) {
+						this.check_mail2 = true;
+						this.check_mail_msg = res.data.error;
+						this.exist_info = res.data.data
+					}
+				})
+				.catch((err) => {
+					this.$swal("Error", err.response.data.message, "error");
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+
+		},
+		checkPhone() {
+			axios
+				.post("/ogsq/check_train_admin_exist_phone", { phone: this.formData.phone })
+				.then((res) => {
+					if (res.data.status == true) {
+						this.check_mail2_phone = true;
+						this.check_mail_msg_phone = res.data.error;
+						this.exist_info_phone = res.data.data
+					}
+				})
+				.catch((err) => {
+					this.$swal("Error", err.response.data.message, "error");
+				})
+				.finally(() => {
+					this.loading = false;
+				});
+		},
+
+		async trimFormData() {
+
 			if (!this.validateForm()) {
 				return;
 			}
@@ -393,26 +477,7 @@ export default {
 				},
 			};
 
-			axios
-				.post("/ogsq/check_train_staff_exist", this.staffData)
-				.then((res) => {
-					if (res.data.status == true) {
-						this.check_mail2 = true;
-						this.check_mail_msg = res.data.error;
-					} else {
-						this.$emit("submit", this.staffData);
-						this.closeModal();
-						this.formData = {};
-					}
-				})
-				.catch((err) => {
-					this.$swal("Error", err.response.data.message, "error");
-				})
-				.finally(() => {
-					this.loading = false;
-				});
 
-			// Emit form data
 		},
 
 		resetForm() {

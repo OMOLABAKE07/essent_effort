@@ -16,14 +16,14 @@
               <span class="step-number">3</span>
               <span class="step-title">student registration </span>
             </div>
-            <div class="step" :class="{ active: currentStep >= 4 }">
+            <!-- <div class="step" :class="{ active: currentStep >= 4 }">
               <span class="step-number">4</span>
               <span class="step-title">payment </span>
             </div>
             <div class="step" :class="{ active: currentStep >= 5 }">
               <span class="step-number">5</span>
               <span class="step-title">Receipt </span>
-            </div>
+            </div> -->
           </div>
         </div>
       </div>
@@ -316,11 +316,11 @@
                     </div>
                     <div>
                       <button
-                        @click="nextStep()"
+                        @click="createApplication()"
                         class="btn btn-success mr-auto float-right"
                         style="background: #118e34 !important"
                       >
-                        Continue <i class="fa fa-arrow-right ml-2"></i>
+                        Submit For Processing <i class="fa fa-arrow-right ml-2"></i>
                       </button>
                     </div>
                   </div>
@@ -342,7 +342,7 @@
         </div>
 
         <!--  -->
-        <div v-if="currentStep === 4">
+        <!-- <div v-if="currentStep === 4">
           <div class="row">
             <div class="col-md-12">
               <div class="card">
@@ -498,7 +498,7 @@
               </div>
             </div>
           </div>
-        </div>
+        </div> -->
       </div>
     </div>
     <b-modal
@@ -592,8 +592,9 @@ export default {
     nextStep() {
       if (this.currentStep < 5) {
         if (this.currentStep === 3) {
-          this.createApplication();
+        //   this.createApplication();
         }
+
         if (this.currentStep === 4) {
           this.makePayment();
         } else {
@@ -663,10 +664,10 @@ export default {
               user_id: this.student_user_ids[index] || null,
             }));
 
-            this.paymentList = this.calculateTotalPayments(
-              this.students,
-              this.skill_areas
-            );
+            // this.paymentList = this.calculateTotalPayments(
+            //   this.students,
+            //   this.skill_areas
+            // );
           }
         })
         .catch((err) => {

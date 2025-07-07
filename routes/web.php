@@ -29,6 +29,7 @@ use App\Http\Controllers\Admissions\BeceCertificateController;
 use App\Http\Controllers\Core\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PlacementController;
+use App\Http\Controllers\TestimonialController;
 
 
 use App\Http\Controllers\Quiz\QuizController;
@@ -138,6 +139,7 @@ use App\Http\Controllers\DigitalContent\DigitalContentCreatorController;
 use App\Http\Controllers\DigitalContent\DigitalCoordinatorReviewerController;
 use App\Http\Controllers\DigitalContent\UploadReportController;
 use App\Http\Controllers\FlagShip\FlagShipController;
+use App\Http\Controllers\LearnersEnrollment\TechnicalSchoolController;
 use App\Http\Controllers\LinManager\LinManagerController;
 use App\Http\Controllers\NewTransferController;
 use App\Http\Controllers\OgunTeachController;
@@ -211,6 +213,10 @@ Route::get('/neco-list/{school_id}/{session_term_id}', [NecoController::class, '
 Route::get('/neco-list-certificate/{school_id}/{session_term_id}', [NecoController::class, 'neco_list_cert']);
 Route::get('/neco-students', [NecoController::class, 'getRegisteredNecoStudents'])->name('learners_enrollment.neco.client.neco_students');
 
+//Technical student open route
+
+Route::get('/technical-student-list/{school_id}/{session_term_id}', [TechnicalSchoolController::class, 'technicalStudentList']);
+
 
 Route::prefix('flagship')->name('flagship.')->group(function () {
 	Route::get('/', [FlagShipController::class, 'flagship'])->name('flagship');
@@ -268,6 +274,9 @@ Route::prefix('ogsq')->group(function () {
 	Route::post('/create_train_center', [TrainingCenterController::class, 'create_train_center'])->name('create_train_center');
 	Route::get('/get_train_center', [TrainingCenterController::class, 'get_train_center'])->name('get_train_center');
 	Route::post('/check_train_staff_exist', [TrainingCenterController::class, 'check_train_staff_exist'])->name('check_train_staff_exist');
+	Route::post('/check_train_admin_exist', [TrainingCenterController::class, 'check_train_admin_exist'])->name('check_train_admin_exist');
+	Route::post('/check_train_admin_exist_phone', [TrainingCenterController::class, 'check_train_admin_exist_phone'])->name('check_train_admin_exist_phone');
+
 });
 
 Route::get('/states/lgas/{id}', [StatesController::class, 'state_lgas'])->name('lgas');
@@ -2514,11 +2523,6 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 	});
 
 
-
-
-
-
-
 	//Reword of the CTO please DO NOT ALTER IT
 	Route::prefix('learners_enrollment')->name('learners_enrollment.')->group(function () {
 
@@ -2572,6 +2576,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::get('/', [LearnersEnrollmentPlacementController::class, 'processPlacement'])->name('index'); //->middleware('permission:learners_enrollment.learner_placement.admin.process.index')->withoutMiddleware('restrict_private_school_admin');
 					Route::match(['get', 'post'], '/get_eligible_learners', [LearnersEnrollmentPlacementController::class, 'getEligibleLearnerForPlacement'])->name('get_eligible_learners');
 					Route::match(['get', 'post'], '/get_eligible_learners_flsc', [LearnersEnrollmentPlacementController::class, 'getEligibleLearnerForPlacementFLSC'])->name('get_eligible_learners_flsc');
+					Route::match(['get', 'post'], '/get_eligible_school_flsc', [LearnersEnrollmentPlacementController::class, 'getEligibleLearnerForPlacementSchools'])->name('get_eligible_school_flsc');
 					Route::match(['get', 'post'], '/get_registered_learners_flsc', [LearnersEnrollmentPlacementController::class, 'getRegisteredLearnersForFLSC'])->name('get_registered_learners_for_flsc');
 					Route::post('/register-flsc-subject', [LearnersEnrollmentPlacementController::class, 'registerFlscSubject'])->name('register_flsc_subject');
 					Route::post('/register-subject-for-all-student', [LearnersEnrollmentPlacementController::class, 'registerFslcSubjectForAllStudent'])->name('registerFslcSubjectForAllStudent');
@@ -2589,7 +2594,11 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::post('/history/fetch-school-students/{school_id}/{batch_id}', [LearnersEnrollmentPlacementController::class, 'fetch_flsc_school_payment_history_students'])->name('fetch_flsc_school_payment_history_students');
 
 
-					Route::get('/print-flsc-certificate/{admission_id}/{school_id}/{user_id?}', [LearnersEnrollmentPlacementController::class, 'printCertificate'])->name('print_flsc_certificate'); //->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active']);
+					Route::get('/print-flsc-certificate/{admission_id}/{school_id}/{user_id?}', [LearnersEnrollmentPlacementController::class, 'printCertificate'])->name('print_flsc_certificate');
+
+					//->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active']);
+
+
 
 					Route::post('/setCertificateToPrinted', [LearnersEnrollmentPlacementController::class, 'setStudentCertificateToPrinted'])->name('print');
 
@@ -3055,6 +3064,30 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::post('/delete-student/{id}', [NecoController::class, 'deleteStudent'])->name('delete_student');
 			});
 		});
+		Route::prefix('technical')->name('technical.')->group(function () {
+			Route::prefix('spa')->name('spa.')->group(function () {
+				Route::get('/', [TechnicalSchoolController::class, 'index'])->name('index');
+				Route::get('/all-technical-students', [TechnicalSchoolController::class, 'getAllTechnicaltudents'])->name('all_technical_students');
+				Route::post('/save-studennts', [TechnicalSchoolController::class, 'saveStudents'])->name('save-students');
+				Route::post('/delete-student/{id}', [TechnicalSchoolController::class, 'deleteStudent'])->name('delete_student');
+				Route::get('/technical-list/{school_id}/{session_term_id}', [TechnicalSchoolController::class, 'technicalList'])
+					->name('student_registration_technical_list');
+				Route::get('/technical-list-certificate/{school_id}/{session_term_id}', [TechnicalSchoolController::class, 'technical_list_cert']);
+				Route::get('/technical-students', [TechnicalSchoolController::class, 'getRegisteredTechnicalStudents'])->name('technical_students');
+				Route::post('/add-comment', [TechnicalSchoolController::class, 'addComment'])->name('add_comment');
+				Route::get('/get-comment/{id}', [TechnicalSchoolController::class, 'getComment'])->name('get_comment');
+				Route::get('/technical-student-list/{school_id}/{session_term_id}', [NecoController::class, 'technicalStudentList'])
+					->name('student_registration_technical_student_list');
+			});
+			Route::prefix('admin')->name('admin.')->group(function () {
+				Route::get('/', [TechnicalSchoolController::class, 'admin_index'])->name('admin_index');
+				Route::match(['get', 'post'], '/get_eligible_learners_technical', [TechnicalSchoolController::class, 'getEligibleLearnerForTechnical'])->name('get_eligible_learners_technical');
+				Route::post('/generate-testimonial-date', [TechnicalSchoolController::class, 'generateTestimonialeDate']);
+				Route::get('/get-testimonial-date/{session_term_id}', [TechnicalSchoolController::class, 'getTestimonialeDate']);
+				Route::match(['get', 'post'], '/print-tech-testimonial/{session_term_id}/{school_id}/{user_id?}/{reg_id?}', [TechnicalSchoolController::class, 'printTestimonial'])->name('print-tech-testimonial');
+				Route::get('/verify-tech-testimonial{session_term_id}/{school_id}/{user_id?}', [TechnicalSchoolController::class, 'verifyTechnical'])->name('verify_tech_testimonial');
+			});
+		});
 
 		Route::get('/get_schedule/{session_id?}', [PaymentScheduleController::class, 'get_schedule'])->name('get_schedule');
 	});
@@ -3238,6 +3271,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::get('/', [SkillAquisitionController::class, 'index'])->name('index');
 			Route::post('/create_skill_area', [SkillAquisitionController::class, 'create_skill_area'])->name('create_skill_area');
 			Route::post('/fetch_skill_area', [SkillAquisitionController::class, 'fetch_skill_area'])->name('fetch_skill_area');
+			Route::delete('/delete_skill_area/{id}', [SkillAquisitionController::class, 'delete_skill_area'])->name('delete_skill_area');
 			Route::post('/update_skill_area', [SkillAquisitionController::class, 'update_skill_area'])->name('update_skill_area');
 			Route::post('/skill_analytic', [SkillAquisitionController::class, 'skill_analytic'])->name('skill_analytic');
 			Route::delete('/delete_qualification/{id}', [SkillAquisitionController::class, 'delete_qualification'])->name('delete_qualification');

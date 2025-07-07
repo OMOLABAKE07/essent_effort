@@ -79,7 +79,7 @@
 					</div>
 
 
-					<div class="row mt-4">
+					<div class="row mt-1">
 						<div class="col-4 mt-5">
 							<div class="signature">
 								<div class="signature-line mx-auto">
@@ -139,13 +139,11 @@ export default {
 
 			return axios
 				.post(uri, {
-					filters: {
 						admission_id: this.admissionId,
 						school_id: this.schoolId,
 						user_id: this.userId,
 						fetch_type: "non-paginated",
 						printStatus: "notPrinted",
-					},
 				})
 				.then((res) => {
 					if (res.data.status) {
