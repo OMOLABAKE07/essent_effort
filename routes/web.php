@@ -2582,6 +2582,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::get('/', [LearnersEnrollmentPlacementController::class, 'processPlacement'])->name('index'); //->middleware('permission:learners_enrollment.learner_placement.admin.process.index')->withoutMiddleware('restrict_private_school_admin');
 					Route::match(['get', 'post'], '/get_eligible_learners', [LearnersEnrollmentPlacementController::class, 'getEligibleLearnerForPlacement'])->name('get_eligible_learners');
 					Route::match(['get', 'post'], '/get_eligible_learners_flsc', [LearnersEnrollmentPlacementController::class, 'getEligibleLearnerForPlacementFLSC'])->name('get_eligible_learners_flsc');
+					Route::match(['get', 'post'], '/get_eligible_school_flsc', [LearnersEnrollmentPlacementController::class, 'getEligibleLearnerForPlacementSchools'])->name('get_eligible_school_flsc');
 					Route::match(['get', 'post'], '/get_registered_learners_flsc', [LearnersEnrollmentPlacementController::class, 'getRegisteredLearnersForFLSC'])->name('get_registered_learners_for_flsc');
 					Route::post('/register-flsc-subject', [LearnersEnrollmentPlacementController::class, 'registerFlscSubject'])->name('register_flsc_subject');
 					Route::post('/register-subject-for-all-student', [LearnersEnrollmentPlacementController::class, 'registerFslcSubjectForAllStudent'])->name('registerFslcSubjectForAllStudent');
@@ -3089,7 +3090,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::match(['get', 'post'], '/get_eligible_learners_technical', [TechnicalSchoolController::class, 'getEligibleLearnerForTechnical'])->name('get_eligible_learners_technical');
 				Route::post('/generate-testimonial-date', [TechnicalSchoolController::class, 'generateTestimonialeDate']);
 				Route::get('/get-testimonial-date/{session_term_id}', [TechnicalSchoolController::class, 'getTestimonialeDate']);
-				Route::match(['get', 'post'], '/print-tech-testimonial/{session_term_id}/{school_id}', [TechnicalSchoolController::class, 'printTestimonial'])->name('print-tech-testimonial');
+				Route::match(['get', 'post'], '/print-tech-testimonial/{session_term_id}/{school_id}/{user_id?}/{reg_id?}', [TechnicalSchoolController::class, 'printTestimonial'])->name('print-tech-testimonial');
 				Route::get('/verify-tech-testimonial{session_term_id}/{school_id}/{user_id?}', [TechnicalSchoolController::class, 'verifyTechnical'])->name('verify_tech_testimonial');
 			});
 		});
