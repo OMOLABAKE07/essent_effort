@@ -25,9 +25,34 @@ class TechnicalSchoolController extends Controller
 
     public function technicalStudentList(Request $request, $school_id, $session_term_id)
     {
+       
         return Inertia::render('LearnersEnrollment/TechnicalTestimonial/Spa/List', [
             'school_id' => $school_id,
             'sessTermId' => $session_term_id,
+        ]);
+    }
+
+    public function printTestimonial($session_term_id, $school_id, $user_id = null, $reg_id = null)
+    {
+        if ($reg_id) {
+            TestimonialRegisteredTechStudent::where('reg_id', $reg_id)->update([
+                'is_printed'  => 'yes'
+            ]);
+        }
+        return Inertia::render("LearnersEnrollment/TechnicalTestimonial/Admin/Partials/PrintTechTestimonial", [
+            'session_term_id' => $session_term_id,
+            'schoolId' => $school_id,
+            'userId' => $user_id
+        ]);
+    }
+
+    public function verifyTechnical($session_term_id, $school_id, $user_id)
+    {
+
+        return Inertia::render("LearnersEnrollment/TechnicalTestimonial/Admin/Partials/VerifyTechTestimonial", [
+            'session_term_id' => $session_term_id,
+            'schoolId' => $school_id,
+            'userId' => $user_id
         ]);
     }
 
@@ -55,7 +80,8 @@ class TechnicalSchoolController extends Controller
             TestimonialRegisteredTechStudent::updateOrCreate(
                 [
                     'reg_id' => $student->id,
-                    'school_id' => $student->school_id
+                    'school_id' => $student->school_id,
+                    'is_registered' => 'yes'
                 ]
             );
         }
@@ -83,7 +109,9 @@ class TechnicalSchoolController extends Controller
                 'testimonial_registered_tech_students.school_id', 
                 'testimonial_registered_tech_students.id', 
                 'testimonial_registered_tech_students.academic_ability',
-            'testimonial_registered_tech_students.conduct'
+                'testimonial_registered_tech_students.conduct',
+                'testimonial_registered_tech_students.is_registered',
+                'testimonial_registered_tech_students.is_printed'
             )
             ->join('registrations', 'testimonial_registered_tech_students.reg_id', '=', 'registrations.id')
             ->join('users', 'registrations.user_id', '=', 'users.id')
@@ -240,6 +268,8 @@ class TechnicalSchoolController extends Controller
                 'registrations.session_term_id',
                 'test.academic_ability',
                 'test.conduct',
+                'test.is_registered',
+                'test.is_printed'
             )
             ->where('registrations.session_term_id', $request->input('filters.sessTermId'))
             ->where('classes.id', 19)
@@ -292,22 +322,5 @@ class TechnicalSchoolController extends Controller
         return $testimonial_date;
     }
 
-    public function printTestimonial($session_term_id, $school_id, $user_id = null)
-    {
-        return Inertia::render("LearnersEnrollment/TechnicalTestimonial/Admin/Partials/PrintTechTestimonial", [
-            'session_term_id' => $session_term_id,
-            'schoolId' => $school_id,
-            'userId' => $user_id
-        ]);
-    }
-
-    public function verifyTechnical($session_term_id, $school_id, $user_id)
-    {
-
-        return Inertia::render("LearnersEnrollment/TechnicalTestimonial/Admin/Partials/VerifyTechTestimonial", [
-            'session_term_id' => $session_term_id,
-            'schoolId' => $school_id,
-            'userId' => $user_id
-        ]);
-    }
+    
 }

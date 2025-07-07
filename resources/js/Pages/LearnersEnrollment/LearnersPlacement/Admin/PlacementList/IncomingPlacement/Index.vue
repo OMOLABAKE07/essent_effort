@@ -102,7 +102,7 @@
       <div class="card-header-tab card-header">
         <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
           <i class="header-icon lnr-apartment mr-3 text-muted opacity-6"></i>
-          School Quota Information
+          School Quota Informationghjkjhjkl
 
           <span class="position-absolute" style="right: 1%" v-if="$page.props.auth.user.user_type_id == 1">
             <button class="btn btn-info ml-2" @click="downloadCSV()">
