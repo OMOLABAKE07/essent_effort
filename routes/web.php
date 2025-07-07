@@ -2523,12 +2523,6 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 	});
 
 
-	Route::prefix('testimonial')->name('testimonial.')->group(function () {
-
-		Route::get('/print-flsc-certificate-ogstveb', [TestimonialController::class, 'index'])->name('print_flsc_certificate_ogstveb');
-	});
-
-
 	//Reword of the CTO please DO NOT ALTER IT
 	Route::prefix('learners_enrollment')->name('learners_enrollment.')->group(function () {
 
