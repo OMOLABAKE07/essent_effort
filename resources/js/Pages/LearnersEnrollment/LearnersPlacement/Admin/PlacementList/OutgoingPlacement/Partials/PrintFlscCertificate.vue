@@ -9,7 +9,7 @@
 					</div>
 					<div class="certificate-subtitle">OGUN STATE, NIGERIA</div>
 					<div class="text-center mb-4">
-						<h1 class="certificate-subtitle" style="font-weight: 900">
+						<h1 class="certificate-subtitle" style="font-weight: 900; font-size: 25px;">
 							OGMOEST
 						</h1>
 					</div>
@@ -17,7 +17,7 @@
 						<strong>LIN:</strong>
 						<b class="text-dark">{{
 							student?.user?.userid
-						}}</b>
+							}}</b>
 					</div>
 				</div>
 
@@ -37,11 +37,11 @@
 					<div class="mt-2"><b>OF</b></div>
 					<strong class="school-name">{{
 						student?.school?.school_name
-					}}</strong>
+						}}</strong>
 
-					<h3 class="completion-text">
+					<h3 class="completion-text" style="margin-top: 50px;">
 						HAS SUCCESSFULLY COMPLETED THE SIX YEAR<br />
-						PRIMARY EDUCATION PROGRAMME IN OGUN STATE
+						PRIMARY EDUCATION PROGRAMME IN OGUN STATE.
 					</h3>
 
 					<div class="mt-2" style="color: #3a5998; font-weight: 700">
@@ -62,47 +62,59 @@
 						<div class="subject">NATIONAL VALUES EDUCATION</div>
 						<div class="subject">PRE-VOCATIONAL</div>
 						<div class="subject">HISTORY</div>
-					<div class="subject">CULTURAL AND CREATIVE ARTS</div>
+						<div class="subject">CULTURAL AND CREATIVE ARTS</div>
 
 					</div>
 					<div class="subjects">{{ student?.subject_name }}</div>
 
-					<div class="certificate-footer mt-4">
+					<div class="certificate-footer mt-5">
 						THIS CERTIFICATE OF COMPLETION IS HEREBY ISSUED BY
 						THE<br />
 						MINISTRY OF EDUCATION, SCIENCE AND TECHNOLOGY, OGUN
 						STATE
 					</div>
 
-					<div class="my-2">this
-							{{ certificateDate.certificate_date | moment("Do") }} day of {{ certificateDate.certificate_date | moment("MMMM YYYY") }}
+					<!-- <div class="my-2">
+						this {{ certificateDate.certificate_date | moment(" Do") }} <span>day of</span> {{
+						certificateDate.certificate_date |
+						moment("MMMM YYYY") }} 
+					</div> -->
+
+					<div class="mt-4 mb-3 text-center certificate-line">
+						this
+						<span class="underline px-4">{{ certificateDate.certificate_date | moment("Do")
+
+							}}</span>
+						day of
+						<span class="underline px-4">{{ certificateDate.certificate_date | moment("MMMM")
+							}}</span>
+						<span class="underline px-4">{{ certificateDate.certificate_date | moment("YYYY") }}</span>
 					</div>
 
 
-					<div class="row mt-4">
-						<div class="col-4 mt-5">
+					<div class="row" style="margin-top: 70px;">
+						<div class="col-4 mt-3">
 							<div class="signature">
 								<div class="signature-line mx-auto">
-									<img :src="certificateDate?.headteacher_signature" width="50" />
+									<img :src="certificateDate?.headteacher_signature" width="80" />
 								</div>
 								<div class="elegant-script">
 									<b>HEADTEACHER</b>
 								</div>
 							</div>
 						</div>
-						<div class="col-4 mx-auto">
+						<div class="col-3 mx-auto">
 							<div class="qr-code">
-								<img 
-                  :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/${admissionId}/${schoolId}/${student?.user?.id}&amp;size=100x100`"
-									alt="img logo" height="100px" width="95px" />
+								<img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/${admissionId}/${schoolId}/${student?.user?.id}?fetch_type=non-paginated&printStatus=notPrinted&size=100x100`"
+									alt="QR Code" height="80px" width="60px" />
 							</div>
 						</div>
-						<div class="col-4 mt-5">
+						<div class="col-4 mt-3">
 							<div class="signature-line mx-auto">
-								<img :src="certificateDate?.director_signature" width="50" />
+								<img :src="certificateDate?.director_signature" width="80" />
 							</div>
 							<div class="elegant-script">
-								<b>DIRECTOR</b>
+								<b>DIRECTOR OF EDUCATION</b>
 							</div>
 						</div>
 					</div>
@@ -139,13 +151,11 @@ export default {
 
 			return axios
 				.post(uri, {
-					filters: {
 						admission_id: this.admissionId,
 						school_id: this.schoolId,
 						user_id: this.userId,
 						fetch_type: "non-paginated",
 						printStatus: "notPrinted",
-					},
 				})
 				.then((res) => {
 					if (res.data.status) {
@@ -206,9 +216,16 @@ export default {
 };
 </script>
 <style scoped>
-@page {
-	size: A5;
+/* @page {
+	size: A4;
 	margin: 0;
+} */
+.certificate-line .underline {
+	display: inline-block;
+	border-bottom: 1px solid #555;
+	padding-left: 2rem;
+	padding-right: 2rem;
+	text-transform: uppercase;
 }
 
 .certificate-container {
@@ -245,8 +262,8 @@ export default {
 .certificate-title {
 	font-family: "Oswald", sans-serif;
 	color: #3a5998;
-	font-size: 16px;
-	font-weight: bold;
+	font-size: 25px;
+	font-weight: 900;
 	margin-bottom: 2px;
 }
 
@@ -261,7 +278,7 @@ export default {
 	position: absolute;
 	top: 120px;
 	right: 40px;
-	font-size: 12px;
+	font-size: 18px;
 	color: #3a5998;
 	font-weight: 700;
 }

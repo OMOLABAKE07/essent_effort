@@ -207,6 +207,8 @@ Route::get('/wassce-list-certificate/{lga}/{school_category}/{school_type}/{scho
 Route::get('/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/{admission_id}/{school_id}/{user_id}', [LearnersEnrollmentPlacementController::class, 'verifyCertificate'])->name('verify_flsc_certificate');
 Route::match(['get', 'post'], '/learners_enrollment/learner_placement/admin/process/verify_eligible_learners_flsc', [LearnersEnrollmentPlacementController::class, 'verifyEligibleLearnerForPlacementFLSC'])->name('verify_eligible_learners_flsc');
 
+
+
 //neco open route
 Route::get('/neco-list/{school_id}/{session_term_id}', [NecoController::class, 'necoList'])
 	->name('student_registration_neco_list');
@@ -216,6 +218,12 @@ Route::get('/neco-students', [NecoController::class, 'getRegisteredNecoStudents'
 //Technical student open route
 
 Route::get('/technical-student-list/{school_id}/{session_term_id}', [TechnicalSchoolController::class, 'technicalStudentList']);
+
+
+Route::get('/get-testimonial-date/{session_term_id}', [TechnicalSchoolController::class, 'getTestimonialeDate']);
+Route::get('/learners_enrollment/technical/admin/verify-tech-testimonial/{session_term_id}/{school_id}/{user_id?}', [TechnicalSchoolController::class, 'verifyTechnical'])->name('verify_tech_testimonial');
+Route::match(['get', 'post'], '/learners_enrollment', [TechnicalSchoolController::class, 'verifyEligibleLearnerForTechnical'])->name('learners_enrollment.technical.admin.verify_eligible_tech_testimonial');
+
 
 
 Route::prefix('flagship')->name('flagship.')->group(function () {
@@ -274,6 +282,9 @@ Route::prefix('ogsq')->group(function () {
 	Route::post('/create_train_center', [TrainingCenterController::class, 'create_train_center'])->name('create_train_center');
 	Route::get('/get_train_center', [TrainingCenterController::class, 'get_train_center'])->name('get_train_center');
 	Route::post('/check_train_staff_exist', [TrainingCenterController::class, 'check_train_staff_exist'])->name('check_train_staff_exist');
+	Route::post('/check_train_admin_exist', [TrainingCenterController::class, 'check_train_admin_exist'])->name('check_train_admin_exist');
+	Route::post('/check_train_admin_exist_phone', [TrainingCenterController::class, 'check_train_admin_exist_phone'])->name('check_train_admin_exist_phone');
+
 });
 
 Route::get('/states/lgas/{id}', [StatesController::class, 'state_lgas'])->name('lgas');
@@ -2520,14 +2531,6 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 	});
 
 
-	Route::prefix('testimonial')->name('testimonial.')->group(function () {
-
-	Route::get('/print-flsc-certificate-ogstveb', [TestimonialController::class, 'index'])->name('print_flsc_certificate_ogstveb');
-
-
-	});
-
-
 	//Reword of the CTO please DO NOT ALTER IT
 	Route::prefix('learners_enrollment')->name('learners_enrollment.')->group(function () {
 
@@ -2581,6 +2584,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::get('/', [LearnersEnrollmentPlacementController::class, 'processPlacement'])->name('index'); //->middleware('permission:learners_enrollment.learner_placement.admin.process.index')->withoutMiddleware('restrict_private_school_admin');
 					Route::match(['get', 'post'], '/get_eligible_learners', [LearnersEnrollmentPlacementController::class, 'getEligibleLearnerForPlacement'])->name('get_eligible_learners');
 					Route::match(['get', 'post'], '/get_eligible_learners_flsc', [LearnersEnrollmentPlacementController::class, 'getEligibleLearnerForPlacementFLSC'])->name('get_eligible_learners_flsc');
+					Route::match(['get', 'post'], '/get_eligible_school_flsc', [LearnersEnrollmentPlacementController::class, 'getEligibleLearnerForPlacementSchools'])->name('get_eligible_school_flsc');
 					Route::match(['get', 'post'], '/get_registered_learners_flsc', [LearnersEnrollmentPlacementController::class, 'getRegisteredLearnersForFLSC'])->name('get_registered_learners_for_flsc');
 					Route::post('/register-flsc-subject', [LearnersEnrollmentPlacementController::class, 'registerFlscSubject'])->name('register_flsc_subject');
 					Route::post('/register-subject-for-all-student', [LearnersEnrollmentPlacementController::class, 'registerFslcSubjectForAllStudent'])->name('registerFslcSubjectForAllStudent');
@@ -2599,10 +2603,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
 					Route::get('/print-flsc-certificate/{admission_id}/{school_id}/{user_id?}', [LearnersEnrollmentPlacementController::class, 'printCertificate'])->name('print_flsc_certificate');
-					
+
 					//->withoutMiddleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set', 'ensure_school_is_active']);
 
-				
+
 
 					Route::post('/setCertificateToPrinted', [LearnersEnrollmentPlacementController::class, 'setStudentCertificateToPrinted'])->name('print');
 
@@ -3086,10 +3090,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::prefix('admin')->name('admin.')->group(function () {
 				Route::get('/', [TechnicalSchoolController::class, 'admin_index'])->name('admin_index');
 				Route::match(['get', 'post'], '/get_eligible_learners_technical', [TechnicalSchoolController::class, 'getEligibleLearnerForTechnical'])->name('get_eligible_learners_technical');
+				
 				Route::post('/generate-testimonial-date', [TechnicalSchoolController::class, 'generateTestimonialeDate']);
-				Route::get('/get-testimonial-date/{session_term_id}', [TechnicalSchoolController::class, 'getTestimonialeDate']);
-				Route::match(['get', 'post'],'/print-tech-testimonial/{session_term_id}/{school_id}', [TechnicalSchoolController::class, 'printTestimonial'])->name('print-tech-testimonial');
-				// Route::get('/print-tech-testimonial{session_term_id}/{school_id}/{user_id?}', [TechnicalSchoolController::class, 'printTestimonial'])->name('print_tech_testimonial');
+				
+				Route::match(['get', 'post'], '/print-tech-testimonial/{session_term_id}/{school_id}/{user_id?}/{reg_id?}', [TechnicalSchoolController::class, 'printTestimonial'])->name('print-tech-testimonial');
 			});
 		});
 
@@ -3275,6 +3279,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::get('/', [SkillAquisitionController::class, 'index'])->name('index');
 			Route::post('/create_skill_area', [SkillAquisitionController::class, 'create_skill_area'])->name('create_skill_area');
 			Route::post('/fetch_skill_area', [SkillAquisitionController::class, 'fetch_skill_area'])->name('fetch_skill_area');
+			Route::delete('/delete_skill_area/{id}', [SkillAquisitionController::class, 'delete_skill_area'])->name('delete_skill_area');
 			Route::post('/update_skill_area', [SkillAquisitionController::class, 'update_skill_area'])->name('update_skill_area');
 			Route::post('/skill_analytic', [SkillAquisitionController::class, 'skill_analytic'])->name('skill_analytic');
 			Route::delete('/delete_qualification/{id}', [SkillAquisitionController::class, 'delete_qualification'])->name('delete_qualification');
