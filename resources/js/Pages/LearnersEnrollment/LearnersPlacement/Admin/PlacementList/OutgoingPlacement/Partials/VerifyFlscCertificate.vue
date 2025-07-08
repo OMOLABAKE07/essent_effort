@@ -85,10 +85,10 @@
 						this
 						<span class="underline px-4">{{ certificateDate.certificate_date | moment("Do")
 
-						}}</span>
+							}}</span>
 						day of
 						<span class="underline px-4">{{ certificateDate.certificate_date | moment("MMMM")
-						}}</span>
+							}}</span>
 						<span class="underline px-4">{{ certificateDate.certificate_date | moment("YYYY") }}</span>
 					</div>
 					<div class="row mt-1">
@@ -105,8 +105,8 @@
 						<!-- <div class="col-1"></div> -->
 						<div class="col-4 mx-auto">
 							<div class="qr-code">
-								<img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/${admissionId}/${schoolId}/${userId}&amp;size=100x100`"
-									alt="img logo" height="80px" width="60px" />
+								<img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/${admissionId}/${schoolId}/${userId}?fetch_type=non-paginated&printStatus=notPrinted&size=100x100`"
+									alt="QR Code" height="80px" width="60px" />
 							</div>
 						</div>
 						<!-- <div class="col-1"></div> -->

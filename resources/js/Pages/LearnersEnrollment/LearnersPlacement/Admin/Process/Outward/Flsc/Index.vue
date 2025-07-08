@@ -644,6 +644,9 @@ export default {
 
 		getEligibleLearnerForPlacement(filters = null, url = false) {
 			this.loading = true;
+			const admission_id = this.filters.admission_id;
+			const fetch_type = this.filters.fetch_type;
+
 			this.loading_text = "Fetching Eligible Learner for placement";
 			("Fetching all eligble Learners for your school please wait...");
 			let uri = url
@@ -652,7 +655,7 @@ export default {
 						"learners_enrollment.learner_placement.admin.process.get_eligible_learners_flsc"
 				  );
 			axios
-				.post(uri, { filters: filters })
+				.post(uri, { admission_id, fetch_type })
 				.then((res) => {
 					this.placable_learners = res.data.data;
 					this.school_admission = res.data.admission;
@@ -673,6 +676,38 @@ export default {
 					this.loading_text = "";
 				});
 		},
+
+		// getEligibleLearnerForPlacement(admission_id = null, fetch_type = "non-paginated", url = false) {
+		// 	this.loading = true;
+		// 	this.loading_text = "Fetching Eligible Learner for placement";
+		// 	const admission_id = this.filters.admission_id,
+		// 	let uri = url
+		// 		? url
+		// 		: this.route(
+		// 			"learners_enrollment.learner_placement.admin.process.get_eligible_learners_flsc"
+		// 		);
+		// 	axios
+		// 		.post(uri, {
+		// 			admission_id,
+		// 			fetch_type: fetch_type,
+		// 		})
+		// 		.then((res) => {
+		// 			this.placable_learners = res.data.data;
+		// 			this.school_admission = res.data.admission;
+		// 			this.applicantsCount = res.data?.data?.length;
+		// 			this.msg = false;
+		// 		})
+		// 		.catch((err) => {
+		// 			this.loading = false;
+		// 			this.placable_learners = {};
+		// 			this.school_admission = {};
+		// 			this.msg = true;
+		// 		})
+		// 		.finally(() => {
+		// 			this.loading = false;
+		// 			this.loading_text = "";
+		// 		});
+		// },
 		fetchApprovedStudentPaymentForBece(id, isApplicationFee = false) {
 			this.loading = true;
 			this.isApplicationFeePayment = isApplicationFee;
