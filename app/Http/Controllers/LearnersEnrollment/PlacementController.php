@@ -730,6 +730,7 @@ class PlacementController extends Controller
      */
     public function getEligibleLearnerForPlacementFLSC(Request $request)
     {
+
         $active_session = getActiveSessionTerm();
         $school_id = $request->has('school_id') && !is_null($request->input('school_id')) ? $request->input('school_id') : $request->user()->teacher->school_id;
 
@@ -1084,32 +1085,39 @@ class PlacementController extends Controller
         }
 
 
-        if ($request->has('placed_status') && $request->input('placed_status') == 'placed') {
-            $student->where('stap.school_placed', '>', 0);
+        // if ($request->has('placed_status') && $request->input('placed_status') == 'placed') {
+        //     $student->where('stap.school_placed', '>', 0);
+        // }
+        if ($request->has('placed_status') && !is_null($request->input('placed_status'))) {
+            if ($request->input('placed_status') == 'no') {
+                $student->whereNull('fslc_subject_reg.is_registered');
+            } else {
+                $student->where('fslc_subject_reg.is_registered', $request->input('placed_status'));
+            }
         }
 
-        if ($request->has('placed_status') && $request->input('placed_status') == 'unplaced') {
-            $student->whereNull('stap.school_placed');
-        }
+        // if ($request->has('placed_status') && $request->input('placed_status') == 'unplaced') {
+        //     $student->whereNull('stap.school_placed');
+        // }
 
         if ($request->has('user_id') && !is_null($request->input('user_id'))) {
             $student->where('registrations.user_id', $request->input('user_id'));
         }
 
-        if ($request->has('printStatus') && $request->input('printStatus') == 'notPrinted') {
-            $student->where('fslc_subject_reg.is_printed', 'no');
-        }
+        // if ($request->has('printStatus') && $request->input('printStatus') == 'notPrinted') {
+        //     $student->where('fslc_subject_reg.is_printed', 'no');
+        // }
 
         $data = [];
 
         if ($request->has('fetch_type') && $request->input('fetch_type') == 'non-paginated')
-            // $data = $student->get();
+            $data = $student->get();
 
-            $student->chunk(500, function ($students) use (&$data) {
-                foreach ($students as $student) {
-                    $data[] = $student;
-                }
-            });
+            // $student->chunk(500, function ($students) use (&$data) {
+            //     foreach ($students as $student) {
+            //         $data[] = $student;
+            //     }
+            // });
         else
             $data = $student->paginate(20);
         return response()->json(['status' => true, 'data' => $data, 'admission' => $admission]);
