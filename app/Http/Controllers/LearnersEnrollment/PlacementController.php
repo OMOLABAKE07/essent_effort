@@ -898,6 +898,10 @@ class PlacementController extends Controller
             $query->without(['lga', 'teacher', 'teach_qualification', 'ogun_teaches', 'user_type']);
         }])->without(['class_school', 'subjects', 'session_term', 'next_class'])
             ->join('users', 'users.id', '=', 'registrations.user_id')
+            ->join('class_schools', 'class_schools.id', 'registrations.class_school_id')
+            ->join('class_descriptions', 'class_schools.class_description_id', 'class_descriptions.id')
+            ->join('class_programmes', 'class_programmes.id', 'class_descriptions.class_programme_id')
+            ->join('classes', 'classes.id', 'class_programmes.classes_id')
             // ->leftJoin('schools', 'schools.id', 'registrations.school_id')
             ->leftJoin('schools', function ($join) {
                 $join->on('registrations.school_id', '=', 'schools.id')
@@ -920,6 +924,7 @@ class PlacementController extends Controller
             )
             ->where('registrations.session_term_id', $active_session)
             ->where('schools.school_type_id', '=', 1)
+            ->where('classes.id', 10)
             ->groupBy('schools.id')
             ->orderBy('schools.school_name');
 
