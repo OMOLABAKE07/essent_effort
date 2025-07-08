@@ -70,7 +70,7 @@
                     <div class="row g-0">
                       <div class="col-md-6">
                         <div class="facility-item">
-                          <label for="generator">Generator / UPS</label>
+                          <label for="generator">Generator</label>
                           <input
                             type="checkbox"
                             id="generator"
@@ -95,7 +95,7 @@
                       <hr class="divider" />
                       <div class="col-md-6">
                         <div class="facility-item">
-                          <label for="water">Drinking Water Facility</label>
+                          <label for="water">Water Facility</label>
                           <input
                             type="checkbox"
                             id="water"
@@ -107,7 +107,19 @@
                       </div>
                       <div class="col-md-6">
                         <div class="facility-item">
-                          <label for="library">Library With Book</label>
+                          <label for="water">Toliet Facilities</label>
+                          <input
+                            type="checkbox"
+                            id="water"
+                            v-model="formData.selectedFacilities"
+                            value="water"
+                            class="custom-checkbox"
+                          />
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="facility-item">
+                          <label for="library">Solar</label>
                           <input
                             type="checkbox"
                             id="library"
