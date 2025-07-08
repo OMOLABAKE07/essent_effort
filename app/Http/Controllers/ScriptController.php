@@ -148,6 +148,7 @@ class ScriptController extends Controller
 		], 200);
 	}
 
+
 	public function get_all_classes_with_description($school_id)
 	{
 		$school = DB::table('schools')->where('id', $school_id)->first();

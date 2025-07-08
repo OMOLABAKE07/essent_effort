@@ -22,7 +22,7 @@
 									class="text-warning">SQ </span>Account</h2>
 						</div>
 
-						<form @submit.prevent="submit" class="mt-4">
+						<form  class="mt-4">
 							<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
 
 							<b-form-group id="authEmailInputGroup" label-for="authEmailInput" label="Email"
@@ -64,7 +64,9 @@
 							</div>
 
 							<CustomButton variant="success" size="lg" label="Login" class="w-100 custom-button"
-								type="submit" />
+								type="button"
+								@click.prevent="submitForm"
+								/>
 						</form>
 
 						<div class="text-center powered-by mt-5">
@@ -111,9 +113,10 @@ export default {
 		};
 	},
 	methods: {
-		async submit() {
+		 submitForm() {
+
 			this.loading = true;
-			await this.$inertia.post(("/login"), this.form);
+			 this.$inertia.post(("/login"), this.form);
 			this.loading = false;
 		}
 	},
