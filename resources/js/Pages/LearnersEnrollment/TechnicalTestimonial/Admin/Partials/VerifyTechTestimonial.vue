@@ -44,9 +44,9 @@
                     <div class="horizontal-line"></div>
 
                     <!-- Testimonial Title -->
-                    <div class="d-flex align-items-center mt-2 mb-5" style="gap: 0;">
+                    <div class="d-flex align-items-center mt-2 mb-3" style="gap: 0;">
                         <div class="studentImg my-3">
-                            <img :src="student?.user?.image" width="42" class="rounnded" alt="">
+                            <img :src="student?.user?.image" style="width: 110px !important;" class="rounnded" alt="">
                         </div>
                         <div class="testimonial-title">
                             <h1 class="testimonial-pink">Testimonial</h1>
@@ -60,7 +60,7 @@
                             <div class="underline-long">
                                 <span class="pl-5">
                                     {{ student?.user?.lname }} {{
-                                        student?.user?.fname }}
+                                    student?.user?.fname }}
                                     {{ student?.user?.mname }}
                                 </span>
                             </div>
@@ -70,8 +70,8 @@
                             <span>has completed a three years course of Instruction this day</span>
                             <div class="underline-short">
                                 <span class="pl-3">
-                                    {{ testimonialDate.testimonial_date | moment("Do") }} day of {{
-                                        testimonialDate.testimonial_date | moment("MMMM YYYY") }}
+                                    {{ testimonialDate.testimonial_date | moment("Do") }} of {{
+                                    testimonialDate.testimonial_date | moment("MMMM YYYY") }}
                                 </span>
                             </div>
                         </div>
@@ -97,7 +97,7 @@
                         <div class="certificate-line-comment comment script-font mb-2">
                             <span>Academic Ability:</span>
                             <template>
-                                <div class="underline-performance pl-3">
+                                <div class="underline-performance pl-1">
                                     <span>{{ student?.academic_ability }}</span>
                                 </div>
                             </template>
@@ -106,7 +106,7 @@
                         <div class="certificate-line-comment comment script-font">
                             <span>Conduct:</span>
                             <template>
-                                <div class="underline-performance pl-3">
+                                <div class="underline-performance pl-1">
                                     <span class="pl-2">{{ student?.conduct }}</span>
                                 </div>
                             </template>
@@ -123,9 +123,11 @@
                             <p class="signature-subtitle">Ogun State Technical And Vocational Education Board</p>
                         </div>
                         <div class="qr-code-section">
-                            <div class="qr-code mx-2">
-                                <img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/technical/admin/verify-tech-testimonial/${session_term_id}/${schoolId}/${student?.user?.id}?fetch_type=non-paginated&printStatus=notPrinted&size=100x100`"
-                                    alt="img logo" height="100px" width="95px" />
+                            <div class="qr-code-section">
+                                <div class="qr-code mx-2">
+                                    <img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/technical/admin/verify-tech-testimonial/${session_term_id}/${schoolId}/${student?.user?.id}?fetch_type=non-paginated&printStatus=notPrinted&size=100x100`"
+                                        alt="img logo" height="100px" width="95px" />
+                                </div>
                             </div>
                         </div>
                         <div class="signature-section ">
@@ -361,13 +363,13 @@ export default {
 }
 
 .testimonial-title {
-    margin-left: -20px;
+    margin-left: -100px;
     text-align: left;
 }
 
 .testimonial-pink {
-    font-size: 48px;
-    font-weight: bolder;
+    font-size: 55px;
+    font-weight: 900;
     font-style: italic;
     color: #ef466d;
     font-family: 'Libre Baskerville', 'Times New Roman', serif;
@@ -412,9 +414,9 @@ export default {
     border-bottom: 1.5px solid #000;
     height: 22px;
     /* margin: 0 10px; */
-    width: 70%;
+    width: 75%;
     font-family: 'Libre Baskerville', 'Times New Roman', serif !important;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800 !important;
 }
 
@@ -487,7 +489,6 @@ export default {
 
 .underline-performance {
     border-bottom: 1.5px solid #000;
-    padding-left: 2px;
     font-family: 'Libre Baskerville', 'Times New Roman', serif !important;
     font-weight: 600 !important;
     width: 80%;
@@ -533,7 +534,7 @@ export default {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    margin-top: 100px;
+    margin-top: 50px;
     padding-top: 20px;
 }
 
