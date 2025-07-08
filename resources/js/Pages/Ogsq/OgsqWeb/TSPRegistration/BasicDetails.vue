@@ -429,8 +429,9 @@ export default {
 					email: this.formData.adminEmail,
 				})
 				.then((res) => {
-					if (res.data.status == true) {
+					if (res.data.status === true) {
 						this.check_mail2 = true;
+						this.hideAlert = false;
 						this.check_mail_msg = res.data.error;
 						this.exist_info = res.data.data;
 					} else {
@@ -440,31 +441,26 @@ export default {
 				})
 				.catch((err) => {
 					this.$swal("Error", err.response.data.message, "error");
-				})
-				.finally(() => {
-					this.loading = false;
 				});
 		},
 		checkPhone() {
 			axios
 				.post("/ogsq/check_train_admin_exist_phone", {
-					phone: this.formData.phone,
+					phone: this.formData.adminPhone,
 				})
 				.then((res) => {
 					if (res.data.status == true) {
 						this.check_mail2_phone = true;
+						this.hideAlertPhone = false;
 						this.check_mail_msg_phone = res.data.error;
 						this.exist_info_phone = res.data.data;
 					} else {
 						this.check_mail2_phone = false;
-						this.hideAlert = true;
+						this.hideAlertPhone = true;
 					}
 				})
 				.catch((err) => {
 					this.$swal("Error", err.response.data.message, "error");
-				})
-				.finally(() => {
-					this.loading = false;
 				});
 		},
 		goBack() {
