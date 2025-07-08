@@ -334,7 +334,11 @@
 							Back
 						</button>
 
-						<button type="submit" class="btn btn-suces">
+						<button
+							type="submit"
+							class="btn btn-suces"
+							@click="submitForm"
+						>
 							Next
 							<img
 								src="/assets/images/ogsqimages/arrowright.png"
