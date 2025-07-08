@@ -296,6 +296,78 @@ class TechnicalSchoolController extends Controller
         return response()->json(['status' => true, 'data' => $data]);
     }
 
+    public function verifyEligibleLearnerForTechnical(Request $request){
+        $active_session = getActiveSessionTerm();
+        $school_id = $request->has('filters.school_id') && !is_null($request->input('filters.school_id')) ? $request->input('filters.school_id') : $request->user()->teacher->school_id;
+
+        $school = School::without(['lga', 'schoolType', 'schoolAdmissionCategory'])->where('id', $school_id)->first();
+
+        if (is_null($school)) {
+            return response()->json(['message' => "Invalid School Id Passed"], 500);
+        }
+
+        $student = Registration::with(['user' => function ($query) {
+            $query->without(['lga', 'teacher', 'teach_qualification', 'ogun_teaches', 'user_type']);
+        }])->without(['class_school', 'subjects', 'session_term', 'next_class'])
+            ->whereHas('user', function ($with) use ($request) {
+                if ($request->has('filters.search') && !empty($request->input('filters.search'))) {
+                    $with->without(['lga', 'teacher'])->where(function ($where) use ($request) {
+                        $where->where('userid', 'like', '%' . $request->input('filters.search') . '%')
+                            ->orWhere('lname', 'like', '%' . $request->input('filters.search') . '%')
+                            ->orWhere('fname', 'like', '%' . $request->input('filters.search') . '%')
+                            ->orWhere('mname', 'like', '%' . $request->input('filters.search') . '%');
+                    });
+                } else {
+                    $with->without(['lga', 'teacher']);
+                }
+            })
+            ->join('users', 'users.id', '=', 'registrations.user_id')
+            ->join('class_schools', 'class_schools.id', 'registrations.class_school_id')
+            ->join('class_descriptions', 'class_schools.class_description_id', 'class_descriptions.id')
+            ->join('class_programmes', 'class_programmes.id', 'class_descriptions.class_programme_id')
+            ->join('classes', 'classes.id', 'class_programmes.classes_id')
+            ->leftJoin('schools', 'schools.id', 'registrations.school_id')
+            ->leftJoin('testimonial_registered_tech_students  as test', 'test.reg_id', 'registrations.id')
+            // ->leftJoin('apptypes', 'apptypes.id', '=', 'ad.apptype_id')
+            ->join('session_terms as st', 'st.id', 'registrations.session_term_id')
+            ->select(
+                'registrations.id',
+                'registrations.school_id',
+                'registrations.user_id',
+                'class_programmes.classes_id',
+                'schools.school_name',
+                'schools.school_code',
+                'registrations.session_term_id',
+                'test.academic_ability',
+                'test.conduct',
+                'test.is_registered',
+                'test.is_printed'
+            )
+            ->where('registrations.session_term_id', $request->input('filters.sessTermId'))
+            ->where('classes.id', 19)
+            ->groupBy('registrations.user_id')
+            ->orderBy('users.lname')
+            ->orderBy('users.mname')
+            ->orderBy('users.fname');
+
+
+        if ($school_id) {
+            $student->where('registrations.school_id', $school_id);
+        }
+
+        if ($request->has('filters.user_id') && !is_null($request->input('filters.user_id'))) {
+            $student->where('registrations.user_id', $request->input('filters.user_id'));
+        }
+
+        $data = [];
+
+        if ($request->has('filters.fetch_type') && $request->input('filters.fetch_type') == 'non-paginated')
+            $data = $student->get();
+        else
+            $data = $student->paginate(20);
+        return response()->json(['status' => true, 'data' => $data]);
+    }
+
     public function generateTestimonialeDate(Request $request)
     {
         $request->validate([

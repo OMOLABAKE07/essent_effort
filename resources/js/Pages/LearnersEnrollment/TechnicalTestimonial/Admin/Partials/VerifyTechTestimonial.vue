@@ -124,7 +124,7 @@
                         </div>
                         <div class="qr-code-section">
                             <div class="qr-code mx-2">
-                                <img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/admin/verify-tech-testimomnial/${session_term_id}/${schoolId}/${student?.user?.id}&amp;size=100x100`"
+                                <img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/technical/admin/verify-tech-testimonial/${session_term_id}/${schoolId}/${student?.user?.id}?fetch_type=non-paginated&printStatus=notPrinted&size=100x100`"
                                     alt="img logo" height="100px" width="95px" />
                             </div>
                         </div>
@@ -178,7 +178,7 @@ export default {
 
             axios
                 .post(
-                    route('learners_enrollment.technical.admin.get_eligible_learners_technical', { filters: payload })
+                    route('learners_enrollment.technical.admin.verify_eligible_tech_testimonial', { filters: payload })
                 )
                 .then((res) => {
                     if (res.data.status) {
@@ -195,7 +195,7 @@ export default {
         },
         fetchCertificateDate() {
             axios
-                .get(`/learners_enrollment/technical/admin/get-testimonial-date/${this.session_term_id}`
+                .get(`/get-testimonial-date/${this.session_term_id}`
                 )
                 .then((response) => {
                     this.testimonialDate = response.data;

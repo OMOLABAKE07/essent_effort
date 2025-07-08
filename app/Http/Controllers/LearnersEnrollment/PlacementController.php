@@ -991,8 +991,6 @@ class PlacementController extends Controller
         $session = $admission->session_id - 1;
 
 
-
-
         $admission_payment = AdmissionPayment::where('admission_id',  $request->input('admission_id'))->get();
 
         if (count($admission_payment) === 0) {
