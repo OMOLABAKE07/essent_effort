@@ -3,8 +3,13 @@
 		<Nav />
 		<div class="registration-step-one row">
 			<div class="image-section p-0 m-0 col-lg-6 d-lg-block">
-				<img src="/assets/images/ogsqimages/lady_writting.png" alt="Registration Image"
-					class="registration-image" width="100%" height="100%" />
+				<img
+					src="/assets/images/ogsqimages/lady_writting.png"
+					alt="Registration Image"
+					class="registration-image"
+					width="100%"
+					height="100%"
+				/>
 			</div>
 			<div class="form-section col-lg-6 p-0 m-0">
 				<ProgressBar :current-step="1" :total-steps="4" />
@@ -16,44 +21,88 @@
 								<div class="row">
 									<div class="col-md-12">
 										<div class="form-group">
-											<input type="text" class="form-control"
-												v-model.trim="formData.organizationName" placeholder="Organization Name"
-												required />
-											<span v-if="errors.organizationName" class="error">{{
-												errors.organizationName
-											}}</span>
+											<input
+												type="text"
+												class="form-control"
+												v-model.trim="
+													formData.organizationName
+												"
+												placeholder="Organization Name"
+												required
+											/>
+											<span
+												v-if="errors.organizationName"
+												class="error"
+												>{{
+													errors.organizationName
+												}}</span
+											>
 										</div>
 									</div>
 									<div class="col-md-12">
 										<div class="form-group">
-											<input type="tel" class="form-control" v-model.trim="formData.phoneNumber"
-												placeholder="Phone Number" required v-mask="'###########'" />
-											<span v-if="errors.phoneNumber" class="error">{{
-												errors.phoneNumber
-											}}</span>
+											<input
+												type="tel"
+												class="form-control"
+												v-model.trim="
+													formData.phoneNumber
+												"
+												placeholder="Phone Number"
+												required
+												v-mask="'###########'"
+											/>
+											<span
+												v-if="errors.phoneNumber"
+												class="error"
+												>{{ errors.phoneNumber }}</span
+											>
 										</div>
 									</div>
 									<div class="col-md-12">
 										<div class="form-group">
-											<input type="email" class="form-control"
-												v-model.trim="formData.emailAddress" placeholder="Email Address"
-												required />
-											<span v-if="errors.emailAddress" class="error">{{
-												errors.emailAddress
-											}}</span>
+											<input
+												type="email"
+												class="form-control"
+												v-model.trim="
+													formData.emailAddress
+												"
+												placeholder="Email Address"
+												required
+											/>
+											<span
+												v-if="errors.emailAddress"
+												class="error"
+												>{{ errors.emailAddress }}</span
+											>
 										</div>
 									</div>
 									<div class="col-md-12">
 										<div class="form-group">
-											<select class="form-select" v-model="formData.localGovernment" required>
-												<option value="">--Choose LGA--</option>
-												<option v-for="lga in lgas" :value="lga.id" :key="lga.id">
+											<select
+												class="form-select"
+												v-model="
+													formData.localGovernment
+												"
+												required
+											>
+												<option value="">
+													--Choose LGA--
+												</option>
+												<option
+													v-for="lga in lgas"
+													:value="lga.id"
+													:key="lga.id"
+												>
 													{{ lga.lganame }}
 												</option>
 											</select>
-											<span v-if="errors.localGovernment" class="error">{{
-												errors.localGovernment
-											}}</span>
+											<span
+												v-if="errors.localGovernment"
+												class="error"
+												>{{
+													errors.localGovernment
+												}}</span
+											>
 										</div>
 									</div>
 								</div>
@@ -62,79 +111,140 @@
 					</div>
 
 					<div>
-						<h2 class="info-title mb-2">Organization Coordinator</h2>
+						<h2 class="info-title mb-2">
+							Organization Coordinator
+						</h2>
 						<div class="alert alert-info d-flex">
 							<i class="bi bi-info-circle-fill mr-2"></i>
 							<h6 class="mb-0">
-								This account will be use to login to your organization and
-								default password: is your lastname
+								This account will be use to login to your
+								organization and default password: is your
+								Surname
 							</h6>
 						</div>
 
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label for="firstName">First Name</label>
-									<input type="text" class="form-control" v-model.trim="formData.firstName"
-										placeholder="Enter First Name" required />
-									<span v-if="errors.firstName" class="error">{{
-										errors.firstName
+									<label for="surName">Surname</label>
+									<input
+										type="text"
+										class="form-control"
+										v-model.trim="formData.surName"
+										placeholder="Enter Surname"
+										required
+									/>
+									<span v-if="errors.surName" class="error">{{
+										errors.surName
 									}}</span>
 								</div>
 							</div>
 							<div class="col-md-12">
 								<div class="form-group">
-									<label for="lastName">Last Name</label>
-									<input type="text" class="form-control" v-model.trim="formData.lastName"
-										placeholder="Enter Last Name" required />
-									<span v-if="errors.lastName" class="error">{{
-										errors.lastName
-									}}</span>
+									<label for="firstName">First Name</label>
+									<input
+										type="text"
+										class="form-control"
+										v-model.trim="formData.firstName"
+										placeholder="Enter First Name"
+										required
+									/>
+									<span
+										v-if="errors.firstName"
+										class="error"
+										>{{ errors.firstName }}</span
+									>
 								</div>
 							</div>
 							<div class="col-md-12">
 								<div class="form-group">
 									<label for="middleName">Middle Name</label>
-									<input type="text" class="form-control" v-model.trim="formData.middleName"
-										placeholder="Enter Middle Name" />
-									<span v-if="errors.middleName" class="error">{{
-										errors.middleName
-									}}</span>
+									<input
+										type="text"
+										class="form-control"
+										v-model.trim="formData.middleName"
+										placeholder="Enter Middle Name"
+									/>
+									<span
+										v-if="errors.middleName"
+										class="error"
+										>{{ errors.middleName }}</span
+									>
 								</div>
 							</div>
 							<div class="col-md-12">
 								<div class="form-group">
 									<label for="adminEmail">Email</label>
-									<input type="email" class="form-control" v-model.trim="formData.adminEmail"
-										placeholder="Enter Email" required />
+									<input
+										type="email"
+										class="form-control"
+										v-model.trim="formData.adminEmail"
+										placeholder="Enter Email"
+										required
+										@change="checkEmail()"
+									/>
 
-									<span v-if="errors.adminEmail" class="error">{{
-										errors.adminEmail
-									}}</span>
+									<span
+										v-if="errors.adminEmail"
+										class="error"
+										>{{ errors.adminEmail }}</span
+									>
 								</div>
-								<div class="alert alert-info" v-if="check_mail2" v-show="!hideAlert">
-									<span class="font-weight-bold text-danger" >{{
-										check_mail_msg
-										}}</span>
-									<strong class="d-block">Firstname: {{ exist_info?.fname }}</strong>
-									<strong class="d-block">Lastname: {{ exist_info?.lname }}</strong>
-									<strong class="d-block">Middlename: {{ exist_info?.mname }}</strong>
-									<strong class="d-block">Email: {{ exist_info?.email }}</strong>
-									<strong class="d-block">DOB: {{ exist_info?.dob }}</strong>
-
+								<div
+									class="alert alert-info"
+									v-if="check_mail2"
+									v-show="!hideAlert"
+								>
+									<span
+										class="font-weight-bold text-danger"
+										>{{ check_mail_msg }}</span
+									>
+									<strong class="d-block"
+										>Firstname:
+										{{ exist_info?.fname }}</strong
+									>
+									<strong class="d-block"
+										>Surname:
+										{{ exist_info?.lname }}</strong
+									>
+									<strong class="d-block"
+										>Middlename:
+										{{ exist_info?.mname }}</strong
+									>
+									<strong class="d-block"
+										>Email: {{ exist_info?.email }}</strong
+									>
+									<strong class="d-block"
+										>DOB: {{ exist_info?.dob }}</strong
+									>
 
 									<div class="mt-1">
-											<span @click="populateFields" class="w-25 btn-sm btn-success mr-2" style="cursor: pointer;">Yes</span>
-											<span class="w-25 btn-sm btn-danger" style="cursor: pointer;" @click="hideAlert = true">No</span>
-
-										</div>
+										<span
+											@click="populateFields"
+											class="w-25 btn-sm btn-success mr-2"
+											style="cursor: pointer"
+											>Yes</span
+										>
+										<span
+											class="w-25 btn-sm btn-danger"
+											style="cursor: pointer"
+											@click="hideAlert = true"
+											>No</span
+										>
+									</div>
 								</div>
 							</div>
 							<div class="col-md-12">
 								<div class="form-group">
 									<label for="gender">Gender</label>
-									<select class="form-select" v-model="formData.gender" required>
-										<option value="">-- Select Gender --</option>
+									<select
+										class="form-select"
+										v-model="formData.gender"
+										required
+									>
+										<option value="">
+											-- Select Gender --
+										</option>
 										<option value="male">Male</option>
 										<option value="female">Female</option>
 									</select>
@@ -146,50 +256,102 @@
 							<div class="col-md-12">
 								<div class="form-group">
 									<label for="adminPhone">Phone</label>
-									<input type="tel" class="form-control" v-model.trim="formData.adminPhone"
-										placeholder="Enter Phone Number" required v-mask="'###########'" />
-									<span v-if="errors.adminPhone" class="error">{{
-										errors.adminPhone
-									}}</span>
+									<input
+										type="tel"
+										class="form-control"
+										v-model.trim="formData.adminPhone"
+										placeholder="Enter Phone Number"
+										required
+										v-mask="'###########'"
+										@change="checkPhone()"
+									/>
+									<span
+										v-if="errors.adminPhone"
+										class="error"
+										>{{ errors.adminPhone }}</span
+									>
 								</div>
-								<div class="alert alert-info" v-if="check_mail2_phone" v-show="!hideAlertPhone">
-									<span class="font-weight-bold text-danger" >{{
-										check_mail_msg_phone
-										}}</span>
-									<strong class="d-block">Firstname: {{ exist_info_phone?.fname }}</strong>
-									<strong class="d-block">Lastname: {{ exist_info_phone?.lname }}</strong>
-									<strong class="d-block">Middlename: {{ exist_info_phone?.mname }}</strong>
-									<strong class="d-block">Email: {{ exist_info_phone?.email }}</strong>
-									<strong class="d-block">DOB: {{ exist_info_phone?.dob }}</strong>
-
+								<div
+									class="alert alert-info"
+									v-if="check_mail2_phone"
+									v-show="!hideAlertPhone"
+								>
+									<span
+										class="font-weight-bold text-danger"
+										>{{ check_mail_msg_phone }}</span
+									>
+									<strong class="d-block"
+										>Firstname:
+										{{ exist_info_phone?.fname }}</strong
+									>
+									<strong class="d-block"
+										>Surname:
+										{{ exist_info_phone?.lname }}</strong
+									>
+									<strong class="d-block"
+										>Middlename:
+										{{ exist_info_phone?.mname }}</strong
+									>
+									<strong class="d-block"
+										>Email:
+										{{ exist_info_phone?.email }}</strong
+									>
+									<strong class="d-block"
+										>DOB:
+										{{ exist_info_phone?.dob }}</strong
+									>
 
 									<div class="mt-1">
-											<span @click="populateFields" class="w-25 btn-sm btn-success mr-2" style="cursor: pointer;">Yes</span>
-											<span class="w-25 btn-sm btn-danger" style="cursor: pointer;" @click="hideAlertPhone = true">No</span>
-										</div>
+										<span
+											@click="populateFields"
+											class="w-25 btn-sm btn-success mr-2"
+											style="cursor: pointer"
+											>Yes</span
+										>
+										<span
+											class="w-25 btn-sm btn-danger"
+											style="cursor: pointer"
+											@click="hideAlertPhone = true"
+											>No</span
+										>
+									</div>
 								</div>
 							</div>
-
-
 						</div>
 					</div>
 
 					<div class="navigation-buttons">
-						<button type="button" class="btn btn-outline-success" @click="goBack">
-							<img src="/assets/images/ogsqimages/arrowleft.png" alt="Back" class="arrow-icon me-2" />
+						<button
+							type="button"
+							class="btn btn-outline-success"
+							@click="goBack"
+						>
+							<img
+								src="/assets/images/ogsqimages/arrowleft.png"
+								alt="Back"
+								class="arrow-icon me-2"
+							/>
 							Back
 						</button>
 
-						<button type="submit" class="btn btn-suces" @click="submitFormMail" v-if="!check_mail2">
+						<button
+							type="submit"
+							class="btn btn-suces"
+							@click="submitForm"
+						>
 							Next
-							<img src="/assets/images/ogsqimages/arrowright.png" alt="Next" class="arrow-icon ms-2" />
+							<img
+								src="/assets/images/ogsqimages/arrowright.png"
+								alt="Next"
+								class="arrow-icon ms-2"
+							/>
 						</button>
 
-						<button type="button" class="btn btn-suces" v-if="check_mail2 || check_mail2_phone" @click="submitForm" >
+						<!-- <button type="button" class="btn btn-suces" v-if="check_mail2 || check_mail2_phone" @click="submitForm" >
 							Next
 							<img src="/assets/images/ogsqimages/arrowright.png" alt="Next"
 								class="arrow-icon ms-2" />
-						</button>
+						</button> -->
 					</div>
 				</div>
 			</div>
@@ -218,7 +380,7 @@ export default {
 				emailAddress: "",
 				localGovernment: "",
 				firstName: "",
-				lastName: "",
+				surName: "",
 				middleName: "",
 				adminEmail: "",
 				gender: "",
@@ -228,13 +390,13 @@ export default {
 			lgas: {},
 			check_mail2: false,
 			check_mail_msg: "",
-			exist_info:{},
-			hideAlert:false,
+			exist_info: {},
+			hideAlert: false,
 
 			check_mail2_phone: false,
 			check_mail_msg_phone: "",
-			exist_info_phone:{},
-			hideAlertPhone:false
+			exist_info_phone: {},
+			hideAlertPhone: false,
 		};
 	},
 	mounted() {
@@ -256,47 +418,53 @@ export default {
 	},
 
 	methods: {
-
 		populateFields() {
 			this.formData.firstName = this.exist_info.fname;
-			this.formData.lastName = this.exist_info.lname;
+			this.formData.surName = this.exist_info.lname;
 			this.formData.middleName = this.exist_info.mname;
 			this.formData.adminEmail = this.exist_info.email;
 			this.formData.gender = this.exist_info.sex;
 			this.formData.adminPhone = this.exist_info.phone;
-
 		},
-		submitFormMail() {
+
+		checkEmail() {
 			axios
-				.post("/ogsq/check_train_admin_exist", { email: this.formData.adminEmail})
+				.post("/ogsq/check_train_admin_exist", {
+					email: this.formData.adminEmail,
+				})
 				.then((res) => {
-					if (res.data.status == true) {
+					if (res.data.status === true) {
 						this.check_mail2 = true;
+						this.hideAlert = false;
 						this.check_mail_msg = res.data.error;
-						this.exist_info = res.data.data
+						this.exist_info = res.data.data;
+					} else {
+						this.check_mail2 = false;
+						this.hideAlert = true;
 					}
 				})
 				.catch((err) => {
 					this.$swal("Error", err.response.data.message, "error");
-				})
-				.finally(() => {
-					this.loading = false;
 				});
-
-				axios
-				.post("/ogsq/check_train_admin_exist_phone", { phone: this.formData.adminPhone})
+		},
+		checkPhone() {
+			axios
+				.post("/ogsq/check_train_admin_exist_phone", {
+					phone: this.formData.adminPhone,
+				})
 				.then((res) => {
 					if (res.data.status == true) {
 						this.check_mail2_phone = true;
+						this.hideAlertPhone = false;
 						this.check_mail_msg_phone = res.data.error;
-						this.exist_info_phone = res.data.data
+						this.exist_info_phone = res.data.data;
+					} else {
+						this.check_mail2_phone = false;
+						this.hideAlertPhone = true;
 					}
 				})
 				.catch((err) => {
 					this.$swal("Error", err.response.data.message, "error");
-				})
-				.finally(() => {
-					this.loading = false;
 				});
 		},
 		goBack() {
@@ -308,8 +476,8 @@ export default {
 				.then((res) => {
 					this.lgas = res.data;
 				})
-				.catch((err) => { })
-				.finally(() => { });
+				.catch((err) => {})
+				.finally(() => {});
 		},
 		clearError(field) {
 			if (this.errors[field]) {
@@ -347,8 +515,13 @@ export default {
 					break;
 				case "emailAddress":
 					if (!this.formData.emailAddress.trim()) {
-						this.errors = { ...this.errors, emailAddress: "Email is required" };
-					} else if (!this.validateEmail(this.formData.emailAddress)) {
+						this.errors = {
+							...this.errors,
+							emailAddress: "Email is required",
+						};
+					} else if (
+						!this.validateEmail(this.formData.emailAddress)
+					) {
 						this.errors = {
 							...this.errors,
 							emailAddress: "Please enter a valid email",
@@ -369,9 +542,7 @@ export default {
 							adminEmail: "Please enter a valid email",
 						};
 					} else {
-
 						this.clearError("emailAddress");
-
 					}
 					break;
 
@@ -385,14 +556,14 @@ export default {
 						this.clearError("firstName");
 					}
 					break;
-				case "lastName":
-					if (!this.formData.lastName) {
+				case "surName":
+					if (!this.formData.surName) {
 						this.errors = {
 							...this.errors,
-							lastName: "Coordinator lastName is required",
+							surName: "Coordinator Surname is required",
 						};
 					} else {
-						this.clearError("lastName");
+						this.clearError("surName");
 					}
 					break;
 				case "middleName":
@@ -442,7 +613,10 @@ export default {
 			this.$nextTick(() => {
 				const errorElement = document.querySelector(".error");
 				if (errorElement) {
-					errorElement.scrollIntoView({ behavior: "smooth", block: "center" });
+					errorElement.scrollIntoView({
+						behavior: "smooth",
+						block: "center",
+					});
 				}
 			});
 		},
@@ -456,7 +630,7 @@ export default {
 			this.validateField("localGovernment");
 			this.validateField("gender");
 			this.validateField("firstName");
-			this.validateField("lastName");
+			this.validateField("surName");
 			this.validateField("middleName");
 			this.validateField("adminEmail");
 			this.validateField("adminPhone");
@@ -471,7 +645,10 @@ export default {
 				const storageKey = "t$pdvshs/#";
 
 				if (!localStorage.getItem(storageKey)) {
-					localStorage.setItem(storageKey, JSON.stringify(this.formData));
+					localStorage.setItem(
+						storageKey,
+						JSON.stringify(this.formData)
+					);
 				}
 
 				this.$inertia.visit(route("organization_details"));
