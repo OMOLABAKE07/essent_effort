@@ -740,50 +740,50 @@ class PlacementController extends Controller
             return response()->json(['message' => "Invalid School Id Passed"], 500);
         }
 
-        // $adm = Admission::without(['admissionSchoolCutoff', 'eligible_learner_registered_session_term'])->with('admission_payments')
-        //     ->with('apptype:id,apptype_name');
+        $adm = Admission::without(['admissionSchoolCutoff', 'eligible_learner_registered_session_term'])->with('admission_payments')
+            ->with('apptype:id,apptype_name');
 
-        // if ($request->has('admission_id') && $request->input('admission_id') > 0) {
-        //     $adm->where('admissions.id', $request->input('admission_id'));
-        //     $adm->leftJoin('admission_school_cut_offs', function ($query) use ($request, $school_id) {
-        //         $query->on('admission_school_cut_offs.admission_id', 'admissions.id');
-        //         $query->where('admission_school_cut_offs.admission_id', $request->input('admission_id'));
-        //         $query->where('admission_school_cut_offs.school_id', $school_id);
-        //     });
-        //     $adm->select('admission_school_cut_offs.*', 'admissions.*', 'admission_school_cut_offs.id as admission_sch_eligible');
-        // }
-        // $admission = $adm->first();
+        if ($request->has('admission_id') && $request->input('admission_id') > 0) {
+            $adm->where('admissions.id', $request->input('admission_id'));
+            $adm->leftJoin('admission_school_cut_offs', function ($query) use ($request, $school_id) {
+                $query->on('admission_school_cut_offs.admission_id', 'admissions.id');
+                $query->where('admission_school_cut_offs.admission_id', $request->input('admission_id'));
+                $query->where('admission_school_cut_offs.school_id', $school_id);
+            });
+            $adm->select('admission_school_cut_offs.*', 'admissions.*', 'admission_school_cut_offs.id as admission_sch_eligible');
+        }
+        $admission = $adm->first();
 
-        // $session = $admission->session_id - 1;
-
-
+        $session = $admission->session_id - 1;
 
 
-        // $admission_payment = AdmissionPayment::where('admission_id',  $request->input('admission_id'))->get();
-
-        // if (count($admission_payment) === 0) {
-        //     return response()->json(['message' => "Payment Schdule No Yet Set For This FSLC Admission"], 500);
-        // }
-
-        // $first_admission_payment = $admission_payment->first(function ($payment) {
-        //     return $payment->payment_schedule->payment_name->code === 'flsc_app_fee';
-        // });
 
 
-        // $last_admission_payment = null;
-        // if ($school->school_category === 'aprivate' || $school->school_category === 'uprivate') {
-        //     $last_admission_payment = $admission_payment->first(function ($payment) {
-        //         return $payment->payment_schedule->payment_name->code === 'flsc_sub_reg_fee_private';
-        //     });
-        // } elseif ($school->school_category === 'public') {
-        //     $last_admission_payment = $admission_payment->first(function ($payment) {
-        //         return $payment->payment_schedule->payment_name->code === 'flsc_sub_reg_fee_public';
-        //     });
-        // }
+        $admission_payment = AdmissionPayment::where('admission_id',  $request->input('admission_id'))->get();
 
-        // if (!$first_admission_payment || !$last_admission_payment) {
-        //     return response()->json(['message' => "Required payment schedules not found"], 500);
-        // }
+        if (count($admission_payment) === 0) {
+            return response()->json(['message' => "Payment Schdule No Yet Set For This FSLC Admission"], 500);
+        }
+
+        $first_admission_payment = $admission_payment->first(function ($payment) {
+            return $payment->payment_schedule->payment_name->code === 'flsc_app_fee';
+        });
+
+
+        $last_admission_payment = null;
+        if ($school->school_category === 'aprivate' || $school->school_category === 'uprivate') {
+            $last_admission_payment = $admission_payment->first(function ($payment) {
+                return $payment->payment_schedule->payment_name->code === 'flsc_sub_reg_fee_private';
+            });
+        } elseif ($school->school_category === 'public') {
+            $last_admission_payment = $admission_payment->first(function ($payment) {
+                return $payment->payment_schedule->payment_name->code === 'flsc_sub_reg_fee_public';
+            });
+        }
+
+        if (!$first_admission_payment || !$last_admission_payment) {
+            return response()->json(['message' => "Required payment schedules not found"], 500);
+        }
 
         $student = Registration::with(['user' => function ($query) {
             $query->without(['lga', 'teacher', 'teach_qualification', 'ogun_teaches', 'user_type']);
@@ -812,16 +812,16 @@ class PlacementController extends Controller
             ->leftJoin('schools', 'schools.id', 'stap.school_placed')
             ->leftJoin('admissions as ad', 'stap.admission_id', '=', 'ad.id')
             ->leftJoin('apptypes', 'apptypes.id', '=', 'ad.apptype_id')
-            // ->leftJoin('new_transactions', function ($query) use ($last_admission_payment) {
-            //     $query->on('registrations.user_id', 'new_transactions.paid_for');
-            //     $query->where('new_transactions.payment_schedule_id', $last_admission_payment->payment_schedule_id);
-            //     $query->where('new_transactions.status', 'approved');
-            // })
-            // ->leftJoin('new_transactions as t1', function ($query) use ($first_admission_payment) {
-            //     $query->on('registrations.user_id', 't1.paid_for');
-            //     $query->where('t1.payment_schedule_id', $first_admission_payment->payment_schedule_id);
-            //     $query->where('t1.status', 'approved');
-            // })
+            ->leftJoin('new_transactions', function ($query) use ($last_admission_payment) {
+                $query->on('registrations.user_id', 'new_transactions.paid_for');
+                $query->where('new_transactions.payment_schedule_id', $last_admission_payment->payment_schedule_id);
+                $query->where('new_transactions.status', 'approved');
+            })
+            ->leftJoin('new_transactions as t1', function ($query) use ($first_admission_payment) {
+                $query->on('registrations.user_id', 't1.paid_for');
+                $query->where('t1.payment_schedule_id', $first_admission_payment->payment_schedule_id);
+                $query->where('t1.status', 'approved');
+            })
             ->leftJoin('fslc_subject_registrations  as fslc_subject_reg', 'fslc_subject_reg.user_id', 'registrations.user_id')
             ->leftJoin('subjects as subj', 'subj.id', 'fslc_subject_reg.religion_subject')
             ->join('session_terms as st', 'st.id', 'registrations.session_term_id')
@@ -830,8 +830,8 @@ class PlacementController extends Controller
                 'registrations.school_id',
                 'registrations.user_id',
                 'class_programmes.classes_id',
-                // DB::raw("IF(new_transactions.status = 'approved', true, false) as is_paid"),
-                // DB::raw("IF(t1.status = 'approved', true, false) as platform_fee_paid"),
+                DB::raw("IF(new_transactions.status = 'approved', true, false) as is_paid"),
+                DB::raw("IF(t1.status = 'approved', true, false) as platform_fee_paid"),
                 'fslc_subject_reg.religion_subject',
                 'fslc_subject_reg.is_registered',
                 'fslc_subject_reg.is_printed',
@@ -842,7 +842,7 @@ class PlacementController extends Controller
                 'apptypes.apptype_name',
                 'subj.subject_name'
             )
-            ->where('st.session_id', 8)
+            ->where('st.session_id', $session)
             ->where('classes.id', 10)
             ->groupBy('registrations.user_id')
             ->orderBy('users.lname')
@@ -887,7 +887,7 @@ class PlacementController extends Controller
         // });
         else
             $data = $student->paginate(20);
-        return response()->json(['status' => true, 'data' => $data]);
+        return response()->json(['status' => true, 'data' => $data, 'admission' => $admission]);
     }
     public function getEligibleLearnerForPlacementSchools(Request $request)
     {
@@ -975,47 +975,47 @@ class PlacementController extends Controller
             return response()->json(['message' => "Invalid School Id Passed"], 500);
         }
 
-        // $adm = Admission::without(['admissionSchoolCutoff'])->with('admission_payments');
+        $adm = Admission::without(['admissionSchoolCutoff'])->with('admission_payments');
 
-        // if ($request->has('admission_id') && $request->input('admission_id') > 0) {
-        //     $adm->where('admissions.id', $request->input('admission_id'));
-        //     $adm->leftJoin('admission_school_cut_offs', function ($query) use ($request, $school_id) {
-        //         $query->on('admission_school_cut_offs.admission_id', 'admissions.id');
-        //         $query->where('admission_school_cut_offs.admission_id', $request->input('admission_id'));
-        //         $query->where('admission_school_cut_offs.school_id', $school_id);
-        //     });
-        //     $adm->select('admission_school_cut_offs.*', 'admissions.*', 'admission_school_cut_offs.id as admission_sch_eligible');
-        // }
-        // $admission = $adm->first();
+        if ($request->has('admission_id') && $request->input('admission_id') > 0) {
+            $adm->where('admissions.id', $request->input('admission_id'));
+            $adm->leftJoin('admission_school_cut_offs', function ($query) use ($request, $school_id) {
+                $query->on('admission_school_cut_offs.admission_id', 'admissions.id');
+                $query->where('admission_school_cut_offs.admission_id', $request->input('admission_id'));
+                $query->where('admission_school_cut_offs.school_id', $school_id);
+            });
+            $adm->select('admission_school_cut_offs.*', 'admissions.*', 'admission_school_cut_offs.id as admission_sch_eligible');
+        }
+        $admission = $adm->first();
 
-        // $session = $admission->session_id - 1;
-
-
-        // $admission_payment = AdmissionPayment::where('admission_id',  $request->input('admission_id'))->get();
-
-        // if (count($admission_payment) === 0) {
-        //     return response()->json(['message' => "Payment Schdule No Yet Set For This FSLC Admission"], 500);
-        // }
-
-        // $first_admission_payment = $admission_payment->first(function ($payment) {
-        //     return $payment->payment_schedule->payment_name->code === 'flsc_app_fee';
-        // });
+        $session = $admission->session_id - 1;
 
 
-        // $last_admission_payment = null;
-        // if ($school->school_category === 'aprivate' || $school->school_category === 'uprivate') {
-        //     $last_admission_payment = $admission_payment->first(function ($payment) {
-        //         return $payment->payment_schedule->payment_name->code === 'flsc_sub_reg_fee_private';
-        //     });
-        // } elseif ($school->school_category === 'public') {
-        //     $last_admission_payment = $admission_payment->first(function ($payment) {
-        //         return $payment->payment_schedule->payment_name->code === 'flsc_sub_reg_fee_public';
-        //     });
-        // }
+        $admission_payment = AdmissionPayment::where('admission_id',  $request->input('admission_id'))->get();
 
-        // if (!$first_admission_payment || !$last_admission_payment) {
-        //     return response()->json(['message' => "Required payment schedules not found"], 500);
-        // }
+        if (count($admission_payment) === 0) {
+            return response()->json(['message' => "Payment Schdule No Yet Set For This FSLC Admission"], 500);
+        }
+
+        $first_admission_payment = $admission_payment->first(function ($payment) {
+            return $payment->payment_schedule->payment_name->code === 'flsc_app_fee';
+        });
+
+
+        $last_admission_payment = null;
+        if ($school->school_category === 'aprivate' || $school->school_category === 'uprivate') {
+            $last_admission_payment = $admission_payment->first(function ($payment) {
+                return $payment->payment_schedule->payment_name->code === 'flsc_sub_reg_fee_private';
+            });
+        } elseif ($school->school_category === 'public') {
+            $last_admission_payment = $admission_payment->first(function ($payment) {
+                return $payment->payment_schedule->payment_name->code === 'flsc_sub_reg_fee_public';
+            });
+        }
+
+        if (!$first_admission_payment || !$last_admission_payment) {
+            return response()->json(['message' => "Required payment schedules not found"], 500);
+        }
 
         $student = Registration::without(['class_school', 'subjects', 'session_term'])
             ->whereHas('user', function ($with) use ($request) {
@@ -1042,24 +1042,24 @@ class PlacementController extends Controller
             ->leftJoin('schools', 'schools.id', 'stap.school_placed')
             ->leftJoin('admissions as ad', 'stap.admission_id', '=', 'ad.id')
             ->leftJoin('apptypes', 'apptypes.id', '=', 'ad.apptype_id')
-            // ->leftJoin('new_transactions', function ($query) use ($last_admission_payment) {
-            //     $query->on('registrations.user_id', 'new_transactions.paid_for');
-            //     $query->where('new_transactions.payment_schedule_id', $last_admission_payment->payment_schedule_id);
-            //     $query->where('new_transactions.status', 'approved');
-            // })
-            // ->leftJoin('new_transactions as t1', function ($query) use ($first_admission_payment) {
-            //     $query->on('registrations.user_id', 't1.paid_for');
-            //     $query->where('t1.payment_schedule_id', $first_admission_payment->payment_schedule_id);
-            //     $query->where('t1.status', 'approved');
-            // })
+            ->leftJoin('new_transactions', function ($query) use ($last_admission_payment) {
+                $query->on('registrations.user_id', 'new_transactions.paid_for');
+                $query->where('new_transactions.payment_schedule_id', $last_admission_payment->payment_schedule_id);
+                $query->where('new_transactions.status', 'approved');
+            })
+            ->leftJoin('new_transactions as t1', function ($query) use ($first_admission_payment) {
+                $query->on('registrations.user_id', 't1.paid_for');
+                $query->where('t1.payment_schedule_id', $first_admission_payment->payment_schedule_id);
+                $query->where('t1.status', 'approved');
+            })
             ->leftJoin('fslc_subject_registrations  as fslc_subject_reg', 'fslc_subject_reg.user_id', 'registrations.user_id')
             ->leftJoin('subjects as subj', 'subj.id', 'fslc_subject_reg.religion_subject')
             ->join('session_terms as st', 'st.id', 'registrations.session_term_id')
             ->select(
                 'registrations.*',
                 'class_programmes.classes_id',
-                // DB::raw("IF(new_transactions.status = 'approved', true, false) as is_paid"),
-                // DB::raw("IF(t1.status = 'approved', true, false) as platform_fee_paid"),
+                DB::raw("IF(new_transactions.status = 'approved', true, false) as is_paid"),
+                DB::raw("IF(t1.status = 'approved', true, false) as platform_fee_paid"),
                 'fslc_subject_reg.religion_subject',
                 'fslc_subject_reg.is_registered',
                 'fslc_subject_reg.is_printed',
@@ -1070,7 +1070,7 @@ class PlacementController extends Controller
                 'apptypes.apptype_name',
                 'subj.subject_name'
             )
-            ->where('st.session_id', 8)
+            ->where('st.session_id', $session)
             ->where('classes.id', 10)
             ->groupBy('registrations.user_id')
             ->orderBy('users.lname')
@@ -1118,7 +1118,7 @@ class PlacementController extends Controller
             // });
         else
             $data = $student->paginate(20);
-        return response()->json(['status' => true, 'data' => $data, ]);
+        return response()->json(['status' => true, 'data' => $data, 'admission' => $admission]);
     }
 
     public function generateCertificateDate(Request $request)
