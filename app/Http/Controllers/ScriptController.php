@@ -20,8 +20,11 @@ use App\Models\School;
 use App\Models\SchoolClassQuota;
 use App\Models\ScreeningTestApplicantPlacement;
 use App\Models\ScreeningTestApplicant;
+use App\Models\Session;
+use App\Models\SessionTerm;
 use App\Models\StaffTransfer;
 use App\Models\TeacherSchool;
+use App\Models\Term;
 use App\Models\TransferPlacement;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
@@ -39,9 +42,6 @@ class ScriptController extends Controller
 	{
 		try {
 			$limit = 500;
-			$sessionTermId = getActiveSessionTerm()->id;
-
-
 			$sessionTermId = getActiveSessionTerm()->id;
 
 			$schools = DB::select("
@@ -575,31 +575,72 @@ class ScriptController extends Controller
 		}
 	}
 
+	public function getPaginatedSessionTerm(Request $request)
+	{
+		$session_term = SessionTerm::with(['session', 'term'])
+			->orderBy('id', 'asc');
+
+		// check if filters are being selected
+		if ($request->has('filters')) {
+			if (!is_null($request->input('filters.session_id'))) {
+				$session_term->where('session_id', $request->input('filters.session_id'));
+			}
+		}
+		return response()->json(['status' => true, 'data' => $session_term->get()]);
+	}
+
 	public function exportStudentsOnly(Request $request)
 	{
 		$limit = 500;
+		$session_name = $request->session_name;
+		$term_name = $request->term_name;
+
+		$session = Session::where('session_name', $session_name)->first();
+		$term = Term::where('term_name', $term_name)->first();
+		$session_term = SessionTerm::where('session_id', $session->id)->where('term_id', $term->id)->first();
+
+		$session_term_id = $session_term->id;
 
 		$students = DB::select("
-        SELECT 
-            u.*,
-            u.id AS std_uuid,
-            user_type.user_type_name,
-            user_type.id AS user_type_id,
-			sch.school_code,
-            std.*,
-            std.created_at AS std_created_at,
-            std.status AS std_status
-        FROM users AS u
-        JOIN user_types AS user_type 
-            ON u.user_type_id = user_type.id
-        JOIN students AS std 
-            ON std.user_id = u.id 
-		JOIN schools AS sch 
-            ON sch.id = std.school_id
-        WHERE u.user_type_id = 4
-		AND std.is_migrated = 'no'
-        LIMIT $limit
-    ");
+				SELECT 
+					u.*,
+					u.id AS std_uuid,
+					user_type.user_type_name,
+					user_type.id AS user_type_id,
+					sch.school_code,
+					std.*,
+					std.created_at AS std_created_at,
+					std.status AS std_status,
+					reg.*,
+					reg.user_id AS reg_user_id,
+					reg.id AS reg_id,
+					c.v2_class_id AS v2_class_id,
+					p.v2_programme_id AS v2_programme_id,
+					cd.name AS cd_name
+				FROM users AS u
+				JOIN user_types AS user_type 
+					ON u.user_type_id = user_type.id
+				JOIN students AS std 
+					ON std.user_id = u.id 
+				JOIN schools AS sch 
+					ON sch.id = std.school_id
+				JOIN registrations AS reg 
+					ON reg.user_id = u.id AND reg.session_term_id = ?
+				JOIN class_schools AS cls 
+					ON cls.id = reg.class_school_id
+				JOIN class_descriptions AS cd 
+					ON cls.class_description_id = cd.id
+				JOIN class_programmes AS cp 
+					ON cp.id = cd.class_programme_id
+				JOIN programmes AS p 
+					ON p.id = cp.programme_id
+				JOIN classes AS c 
+					ON c.id = cp.classes_id
+				WHERE u.user_type_id = 4
+				AND reg.is_migrated = 'no'
+				LIMIT ?
+			", [$session_term_id, $limit]);
+
 
 		return response()->json([
 			'data' => $students,
@@ -617,7 +658,7 @@ class ScriptController extends Controller
 				return response()->json(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.'], 400);
 			}
 
-			DB::table('students')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
+			DB::table('registrations')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
 
 			return response()->json(['status' => true, 'message' => 'Students migrated successfully.'], 200);
 		} catch (\Throwable $th) {
