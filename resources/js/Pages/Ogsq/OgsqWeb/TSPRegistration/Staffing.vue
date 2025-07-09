@@ -230,6 +230,7 @@ export default {
 
 				let data = { ...formData, ...staffList };
 
+				// return console.log(data);
 
 
 				this.$swal({
@@ -248,7 +249,7 @@ export default {
 						let form = new FormData();
 						form.append("adminEmail", data.adminEmail);
 						form.append("firstName", data.firstName);
-						form.append("lastName", data.lastName);
+						form.append("lastName", data.surName);
 						form.append("middleName", data.middleName);
 						form.append("adminPhone", data.adminPhone);
 						form.append("gender", data.gender);
@@ -263,7 +264,7 @@ export default {
 							JSON.stringify(data.facilities)
 						);
 						form.append("officesAvailable", data.officesAvailable);
-						form.append("email", data.email);
+						form.append("email", data.emailAddress);
 						form.append("isLocationOwned", data.isLocationOwned);
 						form.append("emailAddress", data.emailAddress);
 						form.append("localGovernment", data.localGovernment);
