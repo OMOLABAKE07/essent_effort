@@ -60,7 +60,7 @@
 						<div class="subject">MATHEMATICS</div>
 						<div class="subject">YORUBA</div>
 						<div class="subject">NATIONAL VALUES EDUCATION</div>
-						<div class="subject">PRE-VOCATIONAL</div>
+						<div class="subject">PRE-VOCATIONAL STUDIES</div>
 						<div class="subject">HISTORY</div>
 						<div class="subject">CULTURAL AND CREATIVE ARTS</div>
 
