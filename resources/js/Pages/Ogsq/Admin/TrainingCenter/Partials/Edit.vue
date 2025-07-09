@@ -170,7 +170,7 @@
                             checked
                             :disabled="disabled"
                           />
-                          <strong>Generator / UPS</strong>
+                          <strong>Generator</strong>
                         </label>
                       </div>
                     </div>
@@ -204,7 +204,24 @@
                             checked
                             :disabled="disabled"
                           />
-                          <strong>Drinking Water Facility</strong>
+                          <strong>Water Facility</strong>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                      <div class="form-check">
+                        <label class="form-check-label" for="water">
+                          <input
+                            type="checkbox"
+                            class="form-check-input"
+                            id="water"
+                            name="water"
+                            value="water"
+                            v-model="form.selectedFacilities"
+                            checked
+                            :disabled="disabled"
+                          />
+                          <strong>Toliet Facilities</strong>
                         </label>
                       </div>
                     </div>
@@ -221,7 +238,7 @@
                             checked
                             :disabled="disabled"
                           />
-                          <strong>Library With Book</strong>
+                          <strong>Solar</strong>
                         </label>
                       </div>
                     </div>

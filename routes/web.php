@@ -207,6 +207,8 @@ Route::get('/wassce-list-certificate/{lga}/{school_category}/{school_type}/{scho
 Route::get('/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/{admission_id}/{school_id}/{user_id}', [LearnersEnrollmentPlacementController::class, 'verifyCertificate'])->name('verify_flsc_certificate');
 Route::match(['get', 'post'], '/learners_enrollment/learner_placement/admin/process/verify_eligible_learners_flsc', [LearnersEnrollmentPlacementController::class, 'verifyEligibleLearnerForPlacementFLSC'])->name('verify_eligible_learners_flsc');
 
+
+
 //neco open route
 Route::get('/neco-list/{school_id}/{session_term_id}', [NecoController::class, 'necoList'])
 	->name('student_registration_neco_list');
@@ -216,6 +218,12 @@ Route::get('/neco-students', [NecoController::class, 'getRegisteredNecoStudents'
 //Technical student open route
 
 Route::get('/technical-student-list/{school_id}/{session_term_id}', [TechnicalSchoolController::class, 'technicalStudentList']);
+
+
+Route::get('/get-testimonial-date/{session_term_id}', [TechnicalSchoolController::class, 'getTestimonialeDate']);
+Route::get('/learners_enrollment/technical/admin/verify-tech-testimonial/{session_term_id}/{school_id}/{user_id?}', [TechnicalSchoolController::class, 'verifyTechnical'])->name('verify_tech_testimonial');
+Route::match(['get', 'post'], '/learners_enrollment', [TechnicalSchoolController::class, 'verifyEligibleLearnerForTechnical'])->name('learners_enrollment.technical.admin.verify_eligible_tech_testimonial');
+
 
 
 Route::prefix('flagship')->name('flagship.')->group(function () {
@@ -3082,10 +3090,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::prefix('admin')->name('admin.')->group(function () {
 				Route::get('/', [TechnicalSchoolController::class, 'admin_index'])->name('admin_index');
 				Route::match(['get', 'post'], '/get_eligible_learners_technical', [TechnicalSchoolController::class, 'getEligibleLearnerForTechnical'])->name('get_eligible_learners_technical');
+				
 				Route::post('/generate-testimonial-date', [TechnicalSchoolController::class, 'generateTestimonialeDate']);
-				Route::get('/get-testimonial-date/{session_term_id}', [TechnicalSchoolController::class, 'getTestimonialeDate']);
+				
 				Route::match(['get', 'post'], '/print-tech-testimonial/{session_term_id}/{school_id}/{user_id?}/{reg_id?}', [TechnicalSchoolController::class, 'printTestimonial'])->name('print-tech-testimonial');
-				Route::get('/verify-tech-testimonial{session_term_id}/{school_id}/{user_id?}', [TechnicalSchoolController::class, 'verifyTechnical'])->name('verify_tech_testimonial');
 			});
 		});
 

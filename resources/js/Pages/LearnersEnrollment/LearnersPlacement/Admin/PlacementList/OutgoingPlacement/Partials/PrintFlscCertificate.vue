@@ -9,7 +9,7 @@
 					</div>
 					<div class="certificate-subtitle">OGUN STATE, NIGERIA</div>
 					<div class="text-center mb-4">
-						<h1 class="certificate-subtitle" style="font-weight: 900; font-size: 20px;">
+						<h1 class="certificate-subtitle" style="font-weight: 900; font-size: 25px;">
 							OGMOEST
 						</h1>
 					</div>
@@ -39,7 +39,7 @@
 						student?.school?.school_name
 						}}</strong>
 
-					<h3 class="completion-text mt-3">
+					<h3 class="completion-text" style="margin-top: 50px;">
 						HAS SUCCESSFULLY COMPLETED THE SIX YEAR<br />
 						PRIMARY EDUCATION PROGRAMME IN OGUN STATE.
 					</h3>
@@ -60,14 +60,14 @@
 						<div class="subject">MATHEMATICS</div>
 						<div class="subject">YORUBA</div>
 						<div class="subject">NATIONAL VALUES EDUCATION</div>
-						<div class="subject">PRE-VOCATIONAL</div>
+						<div class="subject">PRE-VOCATIONAL STUDIES</div>
 						<div class="subject">HISTORY</div>
 						<div class="subject">CULTURAL AND CREATIVE ARTS</div>
 
 					</div>
 					<div class="subjects">{{ student?.subject_name }}</div>
 
-					<div class="certificate-footer mt-4">
+					<div class="certificate-footer mt-5">
 						THIS CERTIFICATE OF COMPLETION IS HEREBY ISSUED BY
 						THE<br />
 						MINISTRY OF EDUCATION, SCIENCE AND TECHNOLOGY, OGUN
@@ -80,10 +80,10 @@
 						moment("MMMM YYYY") }} 
 					</div> -->
 
-					<div class="mt-2 mb-3 text-center certificate-line">
+					<div class="mt-4 mb-3 text-center certificate-line">
 						this
 						<span class="underline px-4">{{ certificateDate.certificate_date | moment("Do")
-						
+
 							}}</span>
 						day of
 						<span class="underline px-4">{{ certificateDate.certificate_date | moment("MMMM")
@@ -92,7 +92,7 @@
 					</div>
 
 
-					<div class="row mt-1">
+					<div class="row" style="margin-top: 70px;">
 						<div class="col-4 mt-3">
 							<div class="signature">
 								<div class="signature-line mx-auto">
@@ -105,8 +105,8 @@
 						</div>
 						<div class="col-3 mx-auto">
 							<div class="qr-code">
-								<img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/${admissionId}/${schoolId}/${student?.user?.id}&amp;size=100x100`"
-									alt="img logo" height="80px" width="60px" />
+								<img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/${admissionId}/${schoolId}/${student?.user?.id}?fetch_type=non-paginated&printStatus=notPrinted&size=100x100`"
+									alt="QR Code" height="80px" width="60px" />
 							</div>
 						</div>
 						<div class="col-4 mt-3">
@@ -216,10 +216,10 @@ export default {
 };
 </script>
 <style scoped>
-@page {
-	size: A5;
+/* @page {
+	size: A4;
 	margin: 0;
-}
+} */
 .certificate-line .underline {
 	display: inline-block;
 	border-bottom: 1px solid #555;
@@ -262,7 +262,7 @@ export default {
 .certificate-title {
 	font-family: "Oswald", sans-serif;
 	color: #3a5998;
-	font-size: 20px;
+	font-size: 25px;
 	font-weight: 900;
 	margin-bottom: 2px;
 }
@@ -278,7 +278,7 @@ export default {
 	position: absolute;
 	top: 120px;
 	right: 40px;
-	font-size: 12px;
+	font-size: 18px;
 	color: #3a5998;
 	font-weight: 700;
 }
