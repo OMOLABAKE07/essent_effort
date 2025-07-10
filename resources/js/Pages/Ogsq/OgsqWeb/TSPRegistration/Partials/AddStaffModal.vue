@@ -291,7 +291,7 @@
 
 <script>
 export default {
-	props: ["isEditing", "isOpen", "editingStaff", "close"],
+	props: ["isEditing", "isOpen", "editingStaffData", "close"],
 	data() {
 		return {
 			formData: {
@@ -324,7 +324,6 @@ export default {
 	methods: {
 		closeModal() {
 			this.resetForm();
-			this.formData = {};
 			this.$nextTick(() => {
 				const fileInputs = document.querySelectorAll('input[type="file"]');
 				fileInputs.forEach((input) => {
@@ -333,13 +332,11 @@ export default {
 			});
 			this.$emit("close");
 		},
-
 		handleFileUpload(fileType, event) {
 			const file = event.target.files[0];
 			this.formData[fileType] = file;
 			this.errors[fileType] = file ? "" : "File is required";
 		},
-
 		validateForm() {
 			this.errors = {};
 			let isValid = true;
@@ -385,26 +382,15 @@ export default {
 				isValid = false;
 			}
 
-			// File validations
-			// const fileFields = ["cv", "degree", "employment", "previousExperience"];
-			// fileFields.forEach((field) => {
-			// 	if (!this.formData[field]) {
-			// 		this.errors[field] = `${field
-			// 			.replace(/([A-Z])/g, " $1")
-			// 			.replace(/^./, (str) => str.toUpperCase())} is required`;
-			// 		isValid = false;
-			// 	}
-			// });
-
 			return isValid;
 		},
 		async passInfo() {
-			// console.log(this.staffData,666);
 			await this.trimFormData();
-
-			this.$emit("submit", this.staffData);
-			this.formData = {};
-			this.closeModal();
+			if (this.validateForm()) {
+				this.$emit("submit", this.staffData);
+				this.resetForm();
+				this.closeModal();
+			}
 		},
 		populateFields() {
 			this.formData.fname = this.exist_info.fname;
@@ -413,7 +399,6 @@ export default {
 			this.formData.email = this.exist_info.email;
 			this.formData.gender = this.exist_info.sex;
 			this.formData.phone = this.exist_info.phone;
-
 		},
 		checkEmail() {
 			axios
@@ -422,7 +407,7 @@ export default {
 					if (res.data.status == true) {
 						this.check_mail2 = true;
 						this.check_mail_msg = res.data.error;
-						this.exist_info = res.data.data
+						this.exist_info = res.data.data;
 					}
 				})
 				.catch((err) => {
@@ -431,7 +416,6 @@ export default {
 				.finally(() => {
 					this.loading = false;
 				});
-
 		},
 		checkPhone() {
 			axios
@@ -440,7 +424,7 @@ export default {
 					if (res.data.status == true) {
 						this.check_mail2_phone = true;
 						this.check_mail_msg_phone = res.data.error;
-						this.exist_info_phone = res.data.data
+						this.exist_info_phone = res.data.data;
 					}
 				})
 				.catch((err) => {
@@ -450,9 +434,7 @@ export default {
 					this.loading = false;
 				});
 		},
-
 		async trimFormData() {
-
 			if (!this.validateForm()) {
 				return;
 			}
@@ -476,25 +458,63 @@ export default {
 					previousExperience: this.formData.previousExperience,
 				},
 			};
-
-
 		},
-
 		resetForm() {
-			this.formData = {};
+			this.formData = {
+				fname: "",
+				mname: "",
+				lname: "",
+				email: "",
+				phone: "",
+				gender: "",
+				experience: null,
+				position: "",
+				employmentType: "",
+				qualification: "",
+				date: "",
+				cv: null,
+				degree: null,
+				employment: null,
+				previousExperience: null,
+			};
+			this.errors = {};
+			this.check_mail2 = false;
+			this.check_mail_msg = "";
+			this.exist_info = {};
+			this.check_mail2_phone = false;
+			this.check_mail_msg_phone = "";
+			this.exist_info_phone = {};
+			this.hideAlert = false;
+			this.hideAlertPhone = false;
 		},
 	},
 
 	mounted() {
-		// console.log(this.editingStaff, 83837337);
-		// this.$emit("refreshKey", this.refreshKey);
+		console.log(this.editingStaffData, 888);
+
 	},
 
 	watch: {
 		editingStaffData: {
 			handler(newVal) {
-				if (newVal) {
-					this.formData = { ...newVal };
+				if (newVal && this.isEditing) {
+					this.formData = {
+						fname: newVal.fname || "",
+						mname: newVal.mname || "",
+						lname: newVal.lname || "",
+						email: newVal.email || "",
+						phone: newVal.phone || "",
+						gender: newVal.gender || "",
+						experience: newVal.experience || null,
+						position: newVal.position || "",
+						employmentType: newVal.employmentType || "",
+						qualification: newVal.qualification || "",
+						date: newVal.date || "",
+						cv: null, // Files are not pre-filled; user must re-upload
+						degree: null,
+						employment: null,
+						previousExperience: null,
+					};
 				}
 			},
 			immediate: true,
