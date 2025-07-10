@@ -898,7 +898,16 @@ class PlacementController extends Controller
             $query->without(['lga', 'teacher', 'teach_qualification', 'ogun_teaches', 'user_type']);
         }])->without(['class_school', 'subjects', 'session_term', 'next_class'])
             ->join('users', 'users.id', '=', 'registrations.user_id')
-            ->leftJoin('schools', 'schools.id', 'registrations.school_id')
+            ->join('class_schools', 'class_schools.id', 'registrations.class_school_id')
+            ->join('class_descriptions', 'class_schools.class_description_id', 'class_descriptions.id')
+            ->join('class_programmes', 'class_programmes.id', 'class_descriptions.class_programme_id')
+            ->join('classes', 'classes.id', 'class_programmes.classes_id')
+            // ->leftJoin('schools', 'schools.id', 'registrations.school_id')
+            ->leftJoin('schools', function ($join) {
+                $join->on('registrations.school_id', '=', 'schools.id')
+                ->where('schools.school_type_id', '=', 1)
+            ;
+            })
             ->join('state_lgas as lga', 'lga.id', 'schools.state_lga_id')
             // ->leftJoin('fslc_subject_registrations  as fslc_subject_reg', 'fslc_subject_reg.user_id', 
             // 'registrations.user_id')
@@ -908,11 +917,14 @@ class PlacementController extends Controller
             ->select(
                 'schools.*',
                 'lga.lganame',
-                DB::raw('COUNT(registrations.user_id) as registration_count'),
+            // DB::raw('COUNT(registrations.user_id) as registration_count'),
+            DB::raw('COUNT(CASE WHEN schools.school_type_id = 1 THEN registrations.user_id END) as registration_count'),
+
             DB::raw('COUNT(DISTINCT CASE WHEN fslc_subject_reg.is_registered = "yes" THEN fslc_subject_reg.user_id END) as registered_user_count')
             )
             ->where('registrations.session_term_id', $active_session)
             ->where('schools.school_type_id', '=', 1)
+            ->where('classes.id', 10)
             ->groupBy('schools.id')
             ->orderBy('schools.school_name');
 

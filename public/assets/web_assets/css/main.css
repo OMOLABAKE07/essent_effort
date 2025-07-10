@@ -13,6 +13,29 @@ Domain Path:      /languages/
 /* ==========================================================================
    GENERAL
    ========================================================================== */
+
+   @font-face {
+  font-family: 'Bernstein TS Medium';
+  src: url('@/assets/fonts/BernsteinTS-Medium.ttf') format('truetype');
+  font-weight: bold;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Impuls BT';
+  src: url('@/assets/fonts/ImpulsBT.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Bernstein Serial Medium';
+  src: url('@/assets/fonts/bernstein-serial-medium-regular-font/bernstein-serial-medium-regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+
 body {
   font-family: 'Rubik', sans-serif;
   color: #a0a6ad;

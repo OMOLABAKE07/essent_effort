@@ -9,20 +9,20 @@
 					</div>
 					<div class="certificate-subtitle">OGUN STATE, NIGERIA</div>
 					<div class="text-center mb-4">
-						<h1 class="certificate-subtitle" style="font-weight: 900; font-size: 20px;">
+						<h1 class="certificate-subtitle" style="font-weight: 900; font-size: 25px;">
 							OGMOEST
 						</h1>
 					</div>
 					<div class="certificate-id">
-						<b>LIN:</b><strong class="text-dark">{{
+						<strong>LIN:</strong>
+						<b class="text-dark">{{
 							student?.user?.userid
-							}}</strong>
+							}}</b>
 					</div>
 				</div>
 
 				<div class="cert-header">
 					<div class="photo-container bg-danger">
-						<!-- Photo placeholder -->
 						<img :src="student?.user?.image" alt="" />
 					</div>
 					<div class="certificate-text">This is to certify that</div>
@@ -39,7 +39,7 @@
 						student?.school?.school_name
 						}}</strong>
 
-					<h3 class="completion-text">
+					<h3 class="completion-text" style="margin-top: 50px;">
 						HAS SUCCESSFULLY COMPLETED THE SIX YEAR<br />
 						PRIMARY EDUCATION PROGRAMME IN OGUN STATE.
 					</h3>
@@ -60,28 +60,27 @@
 						<div class="subject">MATHEMATICS</div>
 						<div class="subject">YORUBA</div>
 						<div class="subject">NATIONAL VALUES EDUCATION</div>
-						<div class="subject">PRE-VOCATIONAL</div>
+						<div class="subject">PRE-VOCATIONAL STUDIES</div>
 						<div class="subject">HISTORY</div>
 						<div class="subject">CULTURAL AND CREATIVE ARTS</div>
 
 					</div>
 					<div class="subjects">{{ student?.subject_name }}</div>
 
-
-
-
-					<div class="certificate-footer mt-4">
+					<div class="certificate-footer mt-5">
 						THIS CERTIFICATE OF COMPLETION IS HEREBY ISSUED BY
 						THE<br />
 						MINISTRY OF EDUCATION, SCIENCE AND TECHNOLOGY, OGUN
 						STATE
 					</div>
 
-					<!-- <div class="my-2">this
-						{{ certificateDate?.certificate_date | moment("Do") }} day of {{
-						certificateDate.certificate_date | moment("MMMM YYYY") }}
+					<!-- <div class="my-2">
+						this {{ certificateDate.certificate_date | moment(" Do") }} <span>day of</span> {{
+						certificateDate.certificate_date |
+						moment("MMMM YYYY") }} 
 					</div> -->
-					<div class="mt-2 mb-3 text-center certificate-line">
+
+					<div class="mt-4 mb-3 text-center certificate-line">
 						this
 						<span class="underline px-4">{{ certificateDate.certificate_date | moment("Do")
 
@@ -91,7 +90,7 @@
 							}}</span>
 						<span class="underline px-4">{{ certificateDate.certificate_date | moment("YYYY") }}</span>
 					</div>
-					<div class="row mt-1">
+					<div class="row" style=" margin-top: 70px;">
 						<div class="col-4 mt-5">
 							<div class="signature">
 								<div class="signature-line mx-auto">
@@ -152,11 +151,11 @@ export default {
 
 			return axios
 				.post(uri, {
-						admission_id: this.admissionId,
-						school_id: this.schoolId,
-						user_id: this.userId,
-						fetch_type: "non-paginated",
-						printStatus: "notPrinted",
+					admission_id: this.admissionId,
+					school_id: this.schoolId,
+					user_id: this.userId,
+					fetch_type: "non-paginated",
+					printStatus: "notPrinted",
 				})
 				.then((res) => {
 					if (res.data.status) {
@@ -216,10 +215,10 @@ export default {
 };
 </script>
 <style scoped>
-@page {
-	size: A5;
+/* @page {
+	size: A4;
 	margin: 0;
-}
+} */
 
 .certificate-line .underline {
 	display: inline-block;
@@ -263,7 +262,7 @@ export default {
 .certificate-title {
 	font-family: "Oswald", sans-serif;
 	color: #3a5998;
-	font-size: 20px;
+	font-size: 25px;
 	font-weight: 900;
 	margin-bottom: 2px;
 }
@@ -279,7 +278,7 @@ export default {
 	position: absolute;
 	top: 120px;
 	right: 40px;
-	font-size: 12px;
+	font-size: 18px;
 	color: #3a5998;
 	font-weight: 700;
 }
@@ -344,26 +343,7 @@ export default {
 	border-bottom: 1px solid black;
 	display: inline-block;
 }
-.cul{
 
-  /* text-align: center;
-  margin-left: 0;   
-  margin-right: 0;     
-  display: flex;
-  justify-content: center;
-  align-items: center; */
-
-  grid-column: span 2;
-  text-align: center;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-weight: bold;
-  color: #3a5998;
-  font-size: 11px;
-
-
-}
 .completion-text {
 	font-family: Arial, sans-serif;
 	margin: 10px 0;
@@ -377,17 +357,7 @@ export default {
 	color: #3a5998;
 	font-size: 14px;
 	font-weight: 900;
-	margin-top: 8px;
-	margin-left: -30px;
-	text-align: center;
-}
-
-.subjects {
-	color: #3a5998;
-	font-size: 11px;
-	font-weight: bold !important;
-	/* margin-top: 8px; */
-	margin-left: -30px;
+	margin: 8px 0;
 	text-align: center;
 }
 
@@ -401,12 +371,20 @@ export default {
 	margin: 0 auto;
 }
 
+.subjects {
+	color: #3a5998;
+	font-size: 11px;
+	font-weight: bold !important;
+	/* margin-top: 8px; */
+	margin-left: -30px;
+	text-align: center;
+}
+
 .subject {
 	color: #3a5998;
 	font-weight: bold !important;
 	text-align: left;
 	font-size: 11px;
-	align-items: left;
 	margin-left: 30px;
 }
 
@@ -458,7 +436,6 @@ export default {
 	body {
 		margin: 0 !important;
 		padding: 0 !important;
-		size: A5;
 	}
 
 	.certificate-container {
