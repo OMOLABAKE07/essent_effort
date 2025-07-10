@@ -81,6 +81,7 @@ class TrainingCenterController extends Controller
 
 	public function create_train_center(Request $request)
 	{
+		// dd($request->all());
 		DB::beginTransaction();
 
 		try {
