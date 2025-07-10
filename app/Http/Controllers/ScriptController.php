@@ -653,7 +653,11 @@ class ScriptController extends Controller
 	{
 		try {
 			$migratedUserIds = $request->migrated;
-			$session_term_id = $request->session_term_id;
+			$session = Session::where('session_name', $request->session_name)->first();
+			$term = Term::where('term_name', $request->term_name)->first();
+			$session_term = SessionTerm::where('session_id', $session->id)->where('term_id', $term->id)->first();
+
+			$session_term_id = $session_term->id;
 
 			if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
 				return response()->json(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.'], 400);
