@@ -274,7 +274,8 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">Batch</span>
 							</div>
-							<select name="lgas" v-model="filters.batchStatus" @change="allApplicants(filters), getAnalytics(filters)" id=""
+							<select name="lgas" v-model="filters.batchStatus"
+								@change="allApplicants(filters), getAnalytics(filters)" id=""
 								class="form-control custom-select">
 								<option value="">--select--</option>
 								<option v-for="(bat, i) in batchStatus" :key="i" :value="bat.id">
@@ -289,8 +290,7 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">Lgas</span>
 							</div>
-							<select name="lgas" v-model="filters.lga"
-								@change="allApplicants(filters)" id=""
+							<select name="lgas" v-model="filters.lga" @change="allApplicants(filters)" id=""
 								class="form-control custom-select">
 								<option value="">--select--</option>
 								<option v-for="(lg, i) in lgas" :key="i" :value="lg.id">
@@ -423,6 +423,11 @@
 												? "Completed"
 												: "Not Completed"
 										}}
+
+										<strong class="d-block mt-2">
+
+											{{ p.created_at | moment('dddd Do MMMM, YYYY') }}
+										</strong>
 									</div>
 								</td>
 								<td>
@@ -544,6 +549,7 @@ import {
 	faTh,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+import moment from "moment";
 library.add(faAngleDown, faArrowLeft, faArrowRight, faAngleUp, faTh);
 export default {
 	components: {

@@ -1,3 +1,5 @@
+import './assets/main.css'; // or whatever file contains your font-face rule
+
 (function($) {
   
   "use strict";
