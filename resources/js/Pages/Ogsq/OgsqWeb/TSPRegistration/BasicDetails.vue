@@ -425,9 +425,16 @@ export default {
 			this.formData.adminEmail = this.exist_info.email;
 			this.formData.gender = this.exist_info.sex;
 			this.formData.adminPhone = this.exist_info.phone;
+			this.hideAlert = true;
+			this.hideAlertPhone = true;
 		},
 
 		checkEmail() {
+			if (!this.formData.adminEmail.trim()) {
+				this.check_mail2 = false;
+				this.hideAlert = true;
+				return;
+			}
 			axios
 				.post("/ogsq/check_train_admin_exist", {
 					email: this.formData.adminEmail,
@@ -448,6 +455,11 @@ export default {
 				});
 		},
 		checkPhone() {
+			if (!this.formData.adminPhone.trim()) {
+				this.check_mail2_phone = false;
+				this.hideAlertPhone = true;
+				return;
+			}
 			axios
 				.post("/ogsq/check_train_admin_exist_phone", {
 					phone: this.formData.adminPhone,
