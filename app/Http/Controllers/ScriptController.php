@@ -653,12 +653,14 @@ class ScriptController extends Controller
 	{
 		try {
 			$migratedUserIds = $request->migrated;
+			$session_term_id = $request->session_term_id;
 
 			if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
 				return response()->json(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.'], 400);
 			}
 
-			DB::table('registrations')->whereIn('user_id', $migratedUserIds)->update(['is_migrated' => 'yes']);
+			DB::table('registrations')->whereIn('user_id', $migratedUserIds)
+				->where('session_term_id', $session_term_id)->update(['is_migrated' => 'yes']);
 
 			return response()->json(['status' => true, 'message' => 'Students migrated successfully.'], 200);
 		} catch (\Throwable $th) {
