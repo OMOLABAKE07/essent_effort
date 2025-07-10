@@ -431,10 +431,10 @@ export default {
 
 		checkEmail() {
 			if (!this.formData.adminEmail.trim()) {
-		this.check_mail2 = false;
-		this.hideAlert = true;
-		return;
-	}
+				this.check_mail2 = false;
+				this.hideAlert = true;
+				return;
+			}
 			axios
 				.post("/ogsq/check_train_admin_exist", {
 					email: this.formData.adminEmail,
