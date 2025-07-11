@@ -25,7 +25,7 @@ class StaffTransferController extends Controller
     {
         return Inertia::render('StaffTransfer/Index');
     }
-    public function searchedTeacher($teacher_id)
+    public function searchedTeacher($teacher_id=null)
     {
         $user = User::join('teachers as t', 't.user_id', 'users.id')
             ->join('schools as sch', 'sch.id', 't.school_id')
