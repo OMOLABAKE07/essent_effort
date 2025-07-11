@@ -91,7 +91,7 @@ class HandleInertiaRequests extends Middleware
             'flash' => function () use ($request) {
                 return [
                     'message' => fn() => $request->session()->get('message'),
-                    'resent' => fn() => $request->session()->get('status'),
+                    'resent' => fn() => $request->session()->get('message'),
                     'success' => $request->session()->get('success'),
                     'error' => $request->session()->get('error'),
                 ];
