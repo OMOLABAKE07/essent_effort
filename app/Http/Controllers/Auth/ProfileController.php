@@ -243,7 +243,10 @@ class ProfileController extends Controller
     //update user profile
     public function updateUser(Request $request)
     {
-
+        $request->validate([
+            'email' => 'required|email|unique:users,email,'.$request->user()->id,
+			'phone' => 'required|string|unique:users,phone,'.$request->user()->id,
+        ]);
         // dd ($request->all());
         // $user = User::where('id', $request->input('id'))->first();
 
@@ -274,8 +277,11 @@ class ProfileController extends Controller
             $user->lga_id = $request->input('lga_id');
         }
 
-        if($user->user_type_id == 7 && $user->isDirty('email')) {
-            $user->email_verified_at = NULL;
+        if($user->user_type_id == 7) {
+            if($user->isDirty('email') || is_null($user->updated_teach)) {
+                $user->email_verified_at = NULL;
+            }
+            $user->updated_teach = 1;
         }
 
         $user->save();
