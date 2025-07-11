@@ -1213,7 +1213,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 	Route::get('/menu', [MenuContoller::class, 'menu'])->withoutMiddleware(['restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set'])->name('menu');
 
-	Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard')->middleware(['student_has_uncompleted_form'])->withoutMiddleware(['restrict_private_school_admin']);
+	Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard')->middleware(['student_has_uncompleted_form', 'ogunteach'])->withoutMiddleware(['restrict_private_school_admin']);
 
 	Route::get('/profile/{user_id?}', [ProfileController::class, 'index'])->name('profile');
 	Route::post('/profile/update', [ProfileController::class, 'updateUser'])->name('updateUser');
@@ -2253,7 +2253,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 	Route::prefix('staff_transfer')->name('staff_transfer.')->group(function () {
 		Route::get('/', [StaffTransferController::class, 'index'])->name('index')->middleware('ensure_user_has_permission:staff_transfer.index');
-		Route::get('/searchedTeacher/{teacher_id}', [StaffTransferController::class, 'searchedTeacher'])->name('searchedTeacher');
+		Route::get('/searchedTeacher/{teacher_id?}', [StaffTransferController::class, 'searchedTeacher'])->name('searchedTeacher');
 		Route::post('/createTransfer', [StaffTransferController::class, 'createTransfer'])->name('createTransfer');
 		Route::post('/get_transfer_list_approved', [StaffTransferController::class, 'get_transfer_list_approved'])->name('get_transfer_list_approved');
 		Route::post('/get_transfer_list_pend', [StaffTransferController::class, 'get_transfer_list_pend'])->name('get_transfer_list_pend');
