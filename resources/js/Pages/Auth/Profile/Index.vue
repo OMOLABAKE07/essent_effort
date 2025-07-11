@@ -48,10 +48,21 @@
                   <div
                     class="btn-actions-pane-right text-capitalize actions-icon-btn"
                   >
+                    <button v-if="user.user_type_id == 7"
+                          type="button"
+                          class="btn btn-alternate"
+                          @click="
+                            $bvModal.show('edit-profile');
+                            getCurrent(user);
+                          "
+                        >
+                          <span>Edit Phone and Email</span>
+                    </button>
                     <b-dropdown
                       toggle-class="btn-icon btn-icon-only"
                       variant="link"
                       right
+                      v-else
                     >
                       <span slot="button-content">
                         <font-awesome-icon icon="th" />
