@@ -4,31 +4,21 @@
 		<div class="registration-step-four row">
 			<!-- Left side - Image -->
 			<div class="image-section p-0 m-0 col-6">
-				<img
-					src="/assets/images/ogsqimages/cooperate_man.png"
-					alt="Registration Image"
-					class="registration-image d-lg-block"
-					width="100%"
-					height="100%"
-				/>
+				<img src="/assets/images/ogsqimages/cooperate_man.png" alt="Registration Image"
+					class="registration-image d-lg-block" width="100%" height="100%" />
 			</div>
 			<!-- Right side - Form -->
 			<div class="col-lg-6">
 				<div class="container-fluid">
 					<ProgressBar :current-step="4" :total-steps="4" />
 					<div class="container">
-						<div
-							class="d-flex justify-content-between align-items-center mb-3"
-						>
+						<div class="d-flex justify-content-between align-items-center mb-3">
 							<div>
 								<h2 class="info-title">Trade Selection</h2>
 							</div>
 							<div>
-								<button
-									class="btn btn-sm btn-success float-right"
-									style="background-color: #118e34"
-									@click.stop="showModal"
-								>
+								<button class="btn btn-sm btn-success float-right" style="background-color: #118e34"
+									@click.stop="showModal">
 									+ Add New
 								</button>
 							</div>
@@ -46,19 +36,14 @@
 									</tr>
 								</thead>
 								<tbody>
-									<template
-										v-if="
-											formData &&
-											formData.staffList &&
-											formData.staffList.length > 0
-										"
-									>
-										<tr
-											v-for="(
+									<template v-if="
+										formData &&
+										formData.staffList &&
+										formData.staffList.length > 0
+									">
+										<tr v-for="(
 												staff, index
-											) in formData.staffList"
-											:key="index"
-										>
+											) in formData.staffList" :key="index">
 											<td>{{ index + 1 }}</td>
 											<td class="name-cell">
 												{{
@@ -70,65 +55,45 @@
 												}}
 											</td>
 											<td>
-												<span
-													class="employment-type-badge"
-													>{{
-														staff.employmentType
-													}}</span
-												>
+												<span class="employment-type-badge">{{
+													staff.employmentType
+												}}</span>
 											</td>
 											<td>{{ staff.experience }}</td>
 											<td>{{ staff.position }}</td>
 											<td>
 												<div class="action-wrapper">
-													<button
-														class="btn btn-action"
-														@click="
-															toggleActionMenu(
-																index
-															)
-														"
-													>
+													<button class="btn btn-action" @click="
+														toggleActionMenu(
+															index
+														)
+														">
 														⋮
 													</button>
-													<div
-														v-if="
-															activeActionIndex ===
-															index
-														"
-														class="action-popup"
-													>
-														<span
-															class="popup-item edit"
-															@click.stop="
-																editStaff(
-																	staff,
-																	index
-																)
-															"
-															>Edit</span
-														>
+													<div v-if="
+														activeActionIndex ===
+														index
+													" class="action-popup">
+														<span class="popup-item edit" @click.stop="
+															editStaff(
+																staff,
+																index
+															)
+															">Edit</span>
 
-														<span
-															class="popup-item delete"
-															@click.stop="
-																deleteStaff(
-																	staff,
-																	index
-																)
-															"
-															>delete</span
-														>
+														<span class="popup-item delete" @click.stop="
+															deleteStaff(
+																staff,
+																index
+															)
+															">Delete</span>
 													</div>
 												</div>
 											</td>
 										</tr>
 									</template>
 									<tr v-else>
-										<td
-											colspan="6"
-											class="alert alert-info text-center"
-										>
+										<td colspan="6" class="alert alert-info text-center">
 											<h6>No Staff Added Yet</h6>
 										</td>
 									</tr>
@@ -137,24 +102,11 @@
 						</div>
 
 						<div class="navigation-buttons">
-							<button
-								type="button"
-								class="btn btn-outline-success"
-								@click="goBack"
-							>
-								<img
-									src="/assets/images/ogsqimages/arrowleft.png"
-									alt="Back"
-									class="arrow-icon me-2"
-								/>
+							<button type="button" class="btn btn-outline-success" @click="goBack">
+								<img src="/assets/images/ogsqimages/arrowleft.png" alt="Back" class="arrow-icon me-2" />
 								Back
 							</button>
-							<button
-								type="submit"
-								class="btn submit-btn"
-								@click="submitForm"
-								:disabled="!isSubmit"
-							>
+							<button type="submit" class="btn submit-btn" @click="submitForm" :disabled="!isSubmit">
 								Submit
 							</button>
 						</div>
@@ -163,14 +115,8 @@
 			</div>
 
 			<!-- Modal -->
-			<AddStaffModal
-				:is-open="isModalOpen"
-				@close="hideModal"
-				@submit="handleAddStaff"
-				:editingStaffData="editingStaffData"
-				:isEditing="isEditing"
-				@refreshKey="refreshKey"
-			/>
+			<AddStaffModal :is-open="isModalOpen" @close="hideModal" @submit="handleAddStaff"
+				:editingStaffData="editingStaffData" :isEditing="isEditing" />
 		</div>
 		<Footer />
 	</div>
@@ -223,17 +169,14 @@ export default {
 		},
 
 		editStaff(staff, index) {
-			this.isEditing = true;
 			this.editingStaffIndex = index;
 			this.editingStaffData = { ...staff };
 			this.isModalOpen = true;
+			this.isEditing = true;
 			this.activeActionIndex = null;
-			console.log(this.editingStaffData, this.isEditing);
-			this.refreshKey += 1;
 		},
 
 		handleAddStaff(staffData) {
-			console.log(staffData, 8888);
 
 			if (!this.formData) {
 				this.formData = {};
@@ -243,7 +186,6 @@ export default {
 				this.formData.staffList = [];
 			}
 
-			console.log(this.isEditing, this.editingStaffIndex, 99);
 
 			if (this.isEditing && this.editingStaffIndex !== null) {
 				this.$set(this.formData.staffList, this.editingStaffIndex, {
@@ -288,6 +230,9 @@ export default {
 
 				let data = { ...formData, ...staffList };
 
+				// return console.log(data);
+
+
 				this.$swal({
 					icon: "info",
 					title: "You Are About To Submit This Application",
@@ -302,9 +247,9 @@ export default {
 						this.loading = true;
 
 						let form = new FormData();
-						form.append("adminEmail", data.adminEmail.trim());
-						form.append("firstName", data.firstName.trim());
-						form.append("lastName", data.lastName.trim());
+						form.append("adminEmail", data.adminEmail);
+						form.append("firstName", data.firstName);
+						form.append("lastName", data.surName);
 						form.append("middleName", data.middleName);
 						form.append("adminPhone", data.adminPhone);
 						form.append("gender", data.gender);
@@ -319,7 +264,7 @@ export default {
 							JSON.stringify(data.facilities)
 						);
 						form.append("officesAvailable", data.officesAvailable);
-						form.append("email", data.email);
+						form.append("email", data.emailAddress);
 						form.append("isLocationOwned", data.isLocationOwned);
 						form.append("emailAddress", data.emailAddress);
 						form.append("localGovernment", data.localGovernment);
@@ -442,7 +387,6 @@ export default {
 				this.activeActionIndex === index ? null : index;
 		},
 		viewStaff(staff) {
-			console.log("View staff:", staff);
 			this.activeActionIndex = null;
 		},
 		deleteStaff(staff, index) {
