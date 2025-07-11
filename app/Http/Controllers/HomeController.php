@@ -1115,10 +1115,87 @@ class HomeController extends Controller
     }
 
 
+    public function downloadSenSecStudents(Request $request)
+    {
+
+        try {
+            $activeSesTerm = getActiveSessionTerm()->id;
+            $students = DB::table('registrations')
+                ->join('users as u', 'u.id', 'registrations.user_id')
+                ->join('schools as s', 's.id', 'registrations.school_id')
+                ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+                ->join('state_lgas as sl', 'sl.id', 's.state_lga_id')
+                ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+                ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+                ->join('programmes as p', 'p.id', 'cp.programme_id')
+                ->join('classes as c', 'c.id', 'cp.classes_id')
+                ->join('students as stu', 'stu.user_id', 'u.id')
+                // ->leftJoin('lin_requests as lin', 'lin.user_id', 'u.id')
+                ->whereIn('p.id', [6, 7, 8, 9])
+                ->where('registrations.session_term_id', $activeSesTerm)
+                ->select(
+                    DB::raw("CONCAT(u.lname, ' ', u.fname, ' ', COALESCE(u.mname, '')) as full_name"),
+                    's.school_name as school_name',
+                    's.school_category',
+                    's.state_lga_id',
+                    'u.userid as lin',
+                    'u.sex as gender',
+                    'u.dob as dob',
+                    DB::raw("CONCAT(c.name, ' ', p.name) as current_class"),
+                )
+                ->orderBy('s.school_name')
+                ->orderBy('full_name');
+            // ->get();
+
+            if ($request->has('school_category') && !is_null($request->school_category)) {
+                $students->where('school_category', $request->school_category);
+            }
+            if ($request->has('lga_id') && !is_null($request->lga_id)) {
+                $students->where('state_lga_id', $request->lga_id);
+            }
+
+            $students = $students->get();
 
 
+            $fileName = 'senior_secondary_students_' . date('Ymd_His') . '.csv';
 
+            $headers = [
+                'Content-Type' => 'text/csv',
+                'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
+            ];
 
+            $callback = function () use ($students) {
+                $file = fopen('php://output', 'w');
+                fputcsv($file, [
+                    'Full Name',
+                    'School Name',
+                    'School Category',
+                    'LIN',
+                    'Gender',
+                    'Date of Birth',
+                    'Current Class',
+                ]);
+
+                foreach ($students as $row) {
+                    fputcsv($file, [
+                        $row->full_name,
+                        $row->school_name,
+                        $row->school_category,
+                        $row->lin,
+                        $row->gender,
+                        $row->dob,
+                        $row->current_class,
+                    ]);
+                }
+
+                fclose($file);
+            };
+
+            return response()->stream($callback, 200, $headers);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
 
 
 
