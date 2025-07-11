@@ -24,6 +24,9 @@
                 <has-error :form="form" field="fname"></has-error>
             </div>
         </div>
+        <div v-if="data.user_type.id == 7">
+
+        </div>
 
         <div class="col-md-6 mb-4" v-else>
             <div class="input-group">
@@ -40,7 +43,7 @@
             
 
 
-        <div class="col-md-6 mb-4">
+        <div class="col-md-6 mb-4" v-if="data.user_type.id != 7">
             <div class="input-group">
             <div class="input-group-prepend">
                 <span class="input-group-text">First Name</span>
@@ -50,7 +53,7 @@
             </div>
         </div>
 
-        <div class="col-md-6 mb-4 ">
+        <div class="col-md-6 mb-4 " v-if="data.user_type.id != 7">
             <div class="input-group">
             <div class="input-group-prepend">
                 <span class="input-group-text">Last Name</span>
@@ -60,7 +63,7 @@
             </div>
         </div>
 
-        <div class="col-md-6 mb-4 ">
+        <div class="col-md-6 mb-4 " v-if="data.user_type.id != 7">
             <div class="input-group">
             <div class="input-group-prepend">
                 <span class="input-group-text">Other Name</span>
@@ -80,7 +83,7 @@
             </div>
         </div>
 
-        <div class="col-md-6 mb-4 ">
+        <div class="col-md-6 mb-4 " v-if="data.user_type.id != 7">
                 <div class="input-group">
                 <div class="input-group-prepend">
                     <span class="input-group-text">Date Of Birth</span>
@@ -89,7 +92,7 @@
                 </div>
           </div>
 
-        <div class="col-md-6 mb-4">
+        <div class="col-md-6 mb-4" v-if="data.user_type.id != 7">
             <div class="input-group">
             <div class="input-group-prepend">
                 <span class="input-group-text"> State of origin</span>
@@ -106,7 +109,7 @@
                 </select>
             </div>
         </div>
-        <div class="col-md-6 mb-4">
+        <div class="col-md-6 mb-4" v-if="data.user_type.id != 7">
             <div class="input-group">
             <div class="input-group-prepend">
                 <span class="input-group-text"> 
@@ -130,7 +133,7 @@
                  <has-error :form="form" field="email"></has-error>
             </div>
         </div>
-        <div class="col-md-6 mb-3 ">
+        <div class="col-md-6 mb-3 " v-if="data.user_type.id != 7">
           <div class="input-group">
           <div class="input-group-prepend">
               <span class="input-group-text">Sex</span>
@@ -320,7 +323,7 @@
           </div>
         
       </div>
-        <button type="button" class=" px-3 my-3 btn" @click="details_status = !details_status">
+        <button type="button" class=" px-3 my-3 btn" @click="details_status = !details_status" v-if="data.user_type.id != 7">
           <span v-if="details_status == false">Show more details</span>
           <span v-if="details_status == true">Hide more details</span>
         </button>
