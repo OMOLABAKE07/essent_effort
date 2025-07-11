@@ -1,14 +1,27 @@
 <template>
 	<div>
 		<!-- Modal -->
-		<div class="modal fade" :class="{ 'show d-block': isOpen }" tabindex="-1" role="dialog">
+		<div
+			class="modal fade"
+			:class="{ 'show d-block': isOpen }"
+			tabindex="-1"
+			role="dialog"
+		>
 			<div class="modal-dialog modal-lg">
 				<div class="modal-content">
 					<div class="modal-header">
 						<h5 class="modal-title">
-							{{ isEditing ? "Edit Staff" : "Add Staff details here" }}
+							{{
+								isEditing
+									? "Edit Staff"
+									: "Add Staff details here"
+							}}
 						</h5>
-						<button type="button" class="btn-close" @click="closeModal">
+						<button
+							type="button"
+							class="btn-close"
+							@click="closeModal"
+						>
 							x
 						</button>
 					</div>
@@ -20,22 +33,34 @@
 									<div class="input-box">
 										<label class="label">SurName</label>
 										<div class="input-wrapper">
-											<input type="text" class="form-control" v-model="formData.lname" />
+											<input
+												type="text"
+												class="form-control"
+												v-model="formData.lname"
+											/>
 										</div>
-										<span v-if="errors && errors.lname" class="error">{{
-											errors.lname
-										}}</span>
+										<span
+											v-if="errors && errors.lname"
+											class="error"
+											>{{ errors.lname }}</span
+										>
 									</div>
 								</div>
 								<div class="col-md-4 mb-3">
 									<div class="input-box">
 										<label class="label">First Name</label>
 										<div class="input-wrapper">
-											<input type="text" class="form-control" v-model="formData.fname" />
+											<input
+												type="text"
+												class="form-control"
+												v-model="formData.fname"
+											/>
 										</div>
-										<span v-if="errors && errors.fname" class="error">{{
-											errors.fname
-										}}</span>
+										<span
+											v-if="errors && errors.fname"
+											class="error"
+											>{{ errors.fname }}</span
+										>
 									</div>
 								</div>
 
@@ -43,189 +68,362 @@
 									<div class="input-box">
 										<label class="label">Middle Name</label>
 										<div class="input-wrapper">
-											<input type="text" class="form-control" v-model="formData.mname" />
+											<input
+												type="text"
+												class="form-control"
+												v-model="formData.mname"
+											/>
 										</div>
-										<span v-if="errors && errors.mname" class="error">{{
-											errors.mname
-										}}</span>
+										<span
+											v-if="errors && errors.mname"
+											class="error"
+											>{{ errors.mname }}</span
+										>
 									</div>
 								</div>
 								<div class="col-md-4 mb-3">
 									<div class="input-box">
-										<label class="label">Email Address</label>
+										<label class="label"
+											>Email Address</label
+										>
 										<div class="input-wrapper">
-											<input type="email" class="form-control" v-model="formData.email"
-												@change="checkEmail()" />
+											<input
+												type="email"
+												class="form-control"
+												v-model="formData.email"
+												@change="checkEmail()"
+											/>
 										</div>
-										<span v-if="errors && errors.email" class="error">{{
-											errors.email
-										}}</span>
+										<span
+											v-if="errors && errors.email"
+											class="error"
+											>{{ errors.email }}</span
+										>
 									</div>
 
-									<div class="alert alert-info" v-if="check_mail2" v-show="!hideAlert">
-										<span class="font-weight-bold text-danger">{{
-											check_mail_msg
-										}}</span>
-										<strong class="d-block">Firstname: {{ exist_info?.fname }}</strong>
-										<strong class="d-block">Lastname: {{ exist_info?.lname }}</strong>
-										<strong class="d-block">Middlename: {{ exist_info?.mname }}</strong>
-										<strong class="d-block">Email: {{ exist_info?.email }}</strong>
-										<strong class="d-block">DOB: {{ exist_info?.dob }}</strong>
-
+									<div
+										class="alert alert-info"
+										v-if="check_mail2"
+										v-show="!hideAlert"
+									>
+										<span
+											class="font-weight-bold text-danger"
+											>{{ check_mail_msg }}</span
+										>
+										<strong class="d-block"
+											>Firstname:
+											{{ exist_info?.fname }}</strong
+										>
+										<strong class="d-block"
+											>Lastname:
+											{{ exist_info?.lname }}</strong
+										>
+										<strong class="d-block"
+											>Middlename:
+											{{ exist_info?.mname }}</strong
+										>
+										<strong class="d-block"
+											>Email:
+											{{ exist_info?.email }}</strong
+										>
+										<strong class="d-block"
+											>DOB: {{ exist_info?.dob }}</strong
+										>
 
 										<div class="mt-1">
-											<span @click="populateFields" class="w-25 btn-sm btn-success mr-2"
-												style="cursor: pointer;">Yes</span>
-											<span class="w-25 btn-sm btn-danger" style="cursor: pointer;"
-												@click="hideAlert = true">No</span>
-
+											<span
+												@click="populateFields"
+												class="w-25 btn-sm btn-success mr-2"
+												style="cursor: pointer"
+												>Yes</span
+											>
+											<span
+												class="w-25 btn-sm btn-danger"
+												style="cursor: pointer"
+												@click="hideAlert = true"
+												>No</span
+											>
 										</div>
 									</div>
 								</div>
 								<div class="col-md-4 mb-3">
 									<div class="input-box">
-										<label class="label">Phone Number</label>
+										<label class="label"
+											>Phone Number</label
+										>
 										<div class="input-wrapper">
-											<input type="text" class="form-control" v-model="formData.phone"
-												@change="checkPhone()" v-mask="'###########'" />
+											<input
+												type="text"
+												class="form-control"
+												v-model="formData.phone"
+												@change="checkPhone()"
+												v-mask="'###########'"
+											/>
 										</div>
-										<span v-if="errors.phone" class="error">{{
-											errors.phone
-										}}</span>
+										<span
+											v-if="errors.phone"
+											class="error"
+											>{{ errors.phone }}</span
+										>
 									</div>
 
-									<div class="alert alert-info" v-if="check_mail2_phone" v-show="!hideAlertPhone">
-										<span class="font-weight-bold text-danger">{{
-											check_mail_msg_phone
-										}}</span>
-										<strong class="d-block">Firstname: {{ exist_info_phone?.fname }}</strong>
-										<strong class="d-block">Lastname: {{ exist_info_phone?.lname }}</strong>
-										<strong class="d-block">Middlename: {{ exist_info_phone?.mname }}</strong>
-										<strong class="d-block">Email: {{ exist_info_phone?.email }}</strong>
-										<strong class="d-block">DOB: {{ exist_info_phone?.dob }}</strong>
-
+									<div
+										class="alert alert-info"
+										v-if="check_mail2_phone"
+										v-show="!hideAlertPhone"
+									>
+										<span
+											class="font-weight-bold text-danger"
+											>{{ check_mail_msg_phone }}</span
+										>
+										<strong class="d-block"
+											>Firstname:
+											{{
+												exist_info_phone?.fname
+											}}</strong
+										>
+										<strong class="d-block"
+											>Lastname:
+											{{
+												exist_info_phone?.lname
+											}}</strong
+										>
+										<strong class="d-block"
+											>Middlename:
+											{{
+												exist_info_phone?.mname
+											}}</strong
+										>
+										<strong class="d-block"
+											>Email:
+											{{
+												exist_info_phone?.email
+											}}</strong
+										>
+										<strong class="d-block"
+											>DOB:
+											{{ exist_info_phone?.dob }}</strong
+										>
 
 										<div class="mt-1">
-											<span @click="populateFields" class="w-25 btn-sm btn-success mr-2"
-												style="cursor: pointer;">Yes</span>
-											<span class="w-25 btn-sm btn-danger" style="cursor: pointer;"
-												@click="hideAlertPhone = true">No</span>
+											<span
+												@click="populateFields"
+												class="w-25 btn-sm btn-success mr-2"
+												style="cursor: pointer"
+												>Yes</span
+											>
+											<span
+												class="w-25 btn-sm btn-danger"
+												style="cursor: pointer"
+												@click="hideAlertPhone = true"
+												>No</span
+											>
 										</div>
 									</div>
 								</div>
 								<div class="col-md-4 mb-3">
 									<div class="input-box">
-										<label for="gender" class="label">Gender</label>
+										<label for="gender" class="label"
+											>Gender</label
+										>
 										<div class="input-wrapper">
 											<select v-model="formData.gender">
-												<option value="">-- Select Gender --</option>
-												<option value="male">Male</option>
-												<option value="female">Female</option>
+												<option value="">
+													-- Select Gender --
+												</option>
+												<option value="male">
+													Male
+												</option>
+												<option value="female">
+													Female
+												</option>
 											</select>
 										</div>
-										<span v-if="errors.gender" class="error">{{
-											errors.gender
-										}}</span>
+										<span
+											v-if="errors.gender"
+											class="error"
+											>{{ errors.gender }}</span
+										>
 									</div>
 								</div>
 								<div class="col-md-6 mb-3">
 									<div class="input-box">
-										<label class="label">Years of Experience</label>
+										<label class="label"
+											>Years of Experience</label
+										>
 										<div class="input-wrapper">
-											<input type="number" class="form-control"
-												v-model.number="formData.experience" min="0" max="50" />
+											<input
+												type="number"
+												class="form-control"
+												v-model.number="
+													formData.experience
+												"
+												min="0"
+												max="50"
+											/>
 										</div>
-										<span v-if="errors.experience" class="error">{{
-											errors.experience
-										}}</span>
+										<span
+											v-if="errors.experience"
+											class="error"
+											>{{ errors.experience }}</span
+										>
 									</div>
 								</div>
 								<div class="col-md-6 mb-3">
 									<div class="input-box">
 										<label class="label">Position</label>
 										<div class="input-wrapper">
-											<select class="form-select" v-model="formData.position">
-												<option value="" disabled>Select Position</option>
-												<option value="manager">Manager</option>
-												<option value="facilitator">Facilitator</option>
+											<select
+												class="form-select"
+												v-model="formData.position"
+											>
+												<option value="" disabled>
+													Select Position
+												</option>
+												<option value="manager">
+													Manager
+												</option>
+												<option value="facilitator">
+													Facilitator
+												</option>
 											</select>
 										</div>
-										<span v-if="errors.position" class="error">{{
-											errors.position
-										}}</span>
+										<span
+											v-if="errors.position"
+											class="error"
+											>{{ errors.position }}</span
+										>
 									</div>
 								</div>
 								<div class="col-md-12 mb-3">
 									<div class="input-box">
-										<label class="label">Employment Type</label>
+										<label class="label"
+											>Employment Type</label
+										>
 										<div class="input-wrapper">
-											<select class="form-select" v-model="formData.employmentType">
+											<select
+												class="form-select"
+												v-model="
+													formData.employmentType
+												"
+											>
 												<option value="" disabled>
 													Select Employment Type
 												</option>
-												<option value="full-time">Full-Time</option>
-												<option value="part-time">Part-Time</option>
+												<option value="full-time">
+													Full-Time
+												</option>
+												<option value="part-time">
+													Part-Time
+												</option>
 											</select>
 										</div>
-										<span v-if="errors.employmentType" class="error">{{
-											errors.employmentType
-										}}</span>
+										<span
+											v-if="errors.employmentType"
+											class="error"
+											>{{ errors.employmentType }}</span
+										>
 									</div>
 								</div>
 								<div class="col-md-6 mb-3">
 									<div class="input-box">
-										<label class="label">Qualification</label>
+										<label class="label"
+											>Qualification</label
+										>
 										<div class="input-wrapper">
-											<input type="text" class="form-control" v-model="formData.qualification" />
+											<input
+												type="text"
+												class="form-control"
+												v-model="formData.qualification"
+											/>
 										</div>
-										<span v-if="errors.qualification" class="error">{{
-											errors.qualification
-										}}</span>
+										<span
+											v-if="errors.qualification"
+											class="error"
+											>{{ errors.qualification }}</span
+										>
 									</div>
 								</div>
 								<div class="col-md-6 mb-3">
 									<div class="input-box">
 										<label class="label">Date</label>
 										<div class="input-wrapper">
-											<input type="date" class="form-control" v-model="formData.date" />
+											<input
+												type="date"
+												class="form-control"
+												v-model="formData.date"
+											/>
 										</div>
-										<span v-if="errors.date" class="error">{{
-											errors.date
-										}}</span>
+										<span
+											v-if="errors.date"
+											class="error"
+											>{{ errors.date }}</span
+										>
 									</div>
 								</div>
 								<div class="col-md-12 mb-3">
 									<h6>Documentation</h6>
 									<div class="documentation p-3 rounded">
-										<small class="d-block mb-3">Extension:
-											<span class="text-danger">pdf*docx</span></small>
+										<small class="d-block mb-3"
+											>Extension:
+											<span class="text-danger"
+												>pdf*docx</span
+											></small
+										>
 
 										<div class="row">
 											<div class="col-md-6 mb-3">
 												<div class="input-box">
-													<label class="label fw-bold">Upload CV</label>
+													<label class="label fw-bold"
+														>Upload CV</label
+													>
 													<div class="input-wrapper">
-														<input type="file" class="form-control"
-															@change="handleFileUpload('cv', $event)"
-															accept=".pdf,.docx" />
+														<input
+															type="file"
+															class="form-control"
+															@change="
+																handleFileUpload(
+																	'cv',
+																	$event
+																)
+															"
+															accept=".pdf,.docx"
+														/>
 													</div>
-													<span v-if="errors.cv" class="error">{{
-														errors.cv
-													}}</span>
+													<span
+														v-if="errors.cv"
+														class="error"
+														>{{ errors.cv }}</span
+													>
 												</div>
 											</div>
 
 											<div class="col-md-6 mb-3">
 												<div class="input-box">
-													<label class="label fw-bold">Upload Highest Degree</label>
+													<label class="label fw-bold"
+														>Upload Highest
+														Degree</label
+													>
 													<div class="input-wrapper">
-														<input type="file" class="form-control"
-															@change="handleFileUpload('degree', $event)"
-															accept=".pdf,.docx" />
+														<input
+															type="file"
+															class="form-control"
+															@change="
+																handleFileUpload(
+																	'degree',
+																	$event
+																)
+															"
+															accept=".pdf,.docx"
+														/>
 													</div>
-													<span v-if="errors.degree" class="error">{{
-														errors.degree
-													}}</span>
+													<span
+														v-if="errors.degree"
+														class="error"
+														>{{
+															errors.degree
+														}}</span
+													>
 												</div>
 											</div>
 										</div>
@@ -233,28 +431,61 @@
 										<div class="row">
 											<div class="col-md-6 mb-3">
 												<div class="input-box">
-													<label class="label fw-bold">Upload Employment Letter</label>
+													<label class="label fw-bold"
+														>Upload Employment
+														Letter</label
+													>
 													<div class="input-wrapper">
-														<input type="file" class="form-control"
-															@change="handleFileUpload('employment', $event)"
-															accept=".pdf,.docx" />
+														<input
+															type="file"
+															class="form-control"
+															@change="
+																handleFileUpload(
+																	'employment',
+																	$event
+																)
+															"
+															accept=".pdf,.docx"
+														/>
 													</div>
-													<span v-if="errors.employment" class="error">{{
-														errors.employment
-													}}</span>
+													<span
+														v-if="errors.employment"
+														class="error"
+														>{{
+															errors.employment
+														}}</span
+													>
 												</div>
 											</div>
 
 											<div class="col-md-6 mb-3">
 												<div class="input-box">
-													<label class="label fw-bold">Previous Work Experience</label>
+													<label class="label fw-bold"
+														>Previous Work
+														Experience</label
+													>
 													<div class="input-wrapper">
-														<input type="file" class="form-control" @change="
-															handleFileUpload('previousExperience', $event)
-															" accept=".pdf,.docx" />
+														<input
+															type="file"
+															class="form-control"
+															@change="
+																handleFileUpload(
+																	'previousExperience',
+																	$event
+																)
+															"
+															accept=".pdf,.docx"
+														/>
 													</div>
-													<span v-if="errors.previousExperience" class="error">{{
-														errors.previousExperience }}</span>
+													<span
+														v-if="
+															errors.previousExperience
+														"
+														class="error"
+														>{{
+															errors.previousExperience
+														}}</span
+													>
 												</div>
 											</div>
 										</div>
@@ -263,20 +494,26 @@
 								<div class="col-md-12 mb-3">
 									<div class="small">
 										<p class="mb-1">
-											i. Professional Work Experience in the relevant Industry
-											will be encouraged
+											i. Professional Work Experience in
+											the relevant Industry will be
+											encouraged
 										</p>
 										<p class="mb-0">
-											ii. Copy of C.V, Highest Degree, Current Employment Letter
-											& Copy of Previous Work experience must be attached
+											ii. Copy of C.V, Highest Degree,
+											Current Employment Letter & Copy of
+											Previous Work experience must be
+											attached
 										</p>
 									</div>
 								</div>
 							</div>
 
-							<button type="button" class="btn btn-success w-100" @click="passInfo()">
+							<button
+								type="button"
+								class="btn btn-success w-100"
+								@click="passInfo()"
+							>
 								{{ isEditing ? "Update Staff" : "Add Staff" }}
-
 							</button>
 						</form>
 					</div>
@@ -285,13 +522,17 @@
 		</div>
 
 		<!-- Modal backdrop -->
-		<div class="modal-backdrop fade show" v-if="isOpen" @click="closeModal"></div>
+		<div
+			class="modal-backdrop fade show"
+			v-if="isOpen"
+			@click="closeModal"
+		></div>
 	</div>
 </template>
 
 <script>
 export default {
-	props: ["isEditing", "isOpen", "editingStaff", "close"],
+	props: ["isEditing", "isOpen", "editingStaffData", "close"],
 	data() {
 		return {
 			formData: {
@@ -318,28 +559,26 @@ export default {
 			check_mail2_phone: false,
 			check_mail_msg_phone: "",
 			exist_info_phone: {},
-			hideAlertPhone: false
+			hideAlertPhone: false,
 		};
 	},
 	methods: {
 		closeModal() {
 			this.resetForm();
-			this.formData = {};
 			this.$nextTick(() => {
-				const fileInputs = document.querySelectorAll('input[type="file"]');
+				const fileInputs =
+					document.querySelectorAll('input[type="file"]');
 				fileInputs.forEach((input) => {
 					input.value = "";
 				});
 			});
 			this.$emit("close");
 		},
-
 		handleFileUpload(fileType, event) {
 			const file = event.target.files[0];
 			this.formData[fileType] = file;
 			this.errors[fileType] = file ? "" : "File is required";
 		},
-
 		validateForm() {
 			this.errors = {};
 			let isValid = true;
@@ -364,7 +603,10 @@ export default {
 				this.errors.phone = "Phone Number is required";
 				isValid = false;
 			}
-			if (this.formData.experience === null || this.formData.experience < 0) {
+			if (
+				this.formData.experience === null ||
+				this.formData.experience < 0
+			) {
 				this.errors.experience = "Valid experience is required";
 				isValid = false;
 			}
@@ -385,26 +627,15 @@ export default {
 				isValid = false;
 			}
 
-			// File validations
-			// const fileFields = ["cv", "degree", "employment", "previousExperience"];
-			// fileFields.forEach((field) => {
-			// 	if (!this.formData[field]) {
-			// 		this.errors[field] = `${field
-			// 			.replace(/([A-Z])/g, " $1")
-			// 			.replace(/^./, (str) => str.toUpperCase())} is required`;
-			// 		isValid = false;
-			// 	}
-			// });
-
 			return isValid;
 		},
 		async passInfo() {
-			// console.log(this.staffData,666);
 			await this.trimFormData();
-
-			this.$emit("submit", this.staffData);
-			this.formData = {};
-			this.closeModal();
+			if (this.validateForm()) {
+				this.$emit("submit", this.staffData);
+				this.resetForm();
+				this.closeModal();
+			}
 		},
 		populateFields() {
 			this.formData.fname = this.exist_info.fname;
@@ -412,17 +643,25 @@ export default {
 			this.formData.mname = this.exist_info.mname;
 			this.formData.email = this.exist_info.email;
 			this.formData.gender = this.exist_info.sex;
-			this.formData.phone = this.exist_info.phone;
-
+			this.formData.adminPhone = this.exist_info.phone;
+			this.hideAlert = true;
+			this.hideAlertPhone = true;
 		},
 		checkEmail() {
+			if (!this.formData.adminEmail.trim()) {
+				this.check_mail2 = false;
+				this.hideAlert = true;
+				return;
+			}
 			axios
-				.post("/ogsq/check_train_admin_exist", { email: this.formData.email })
+				.post("/ogsq/check_train_admin_exist", {
+					email: this.formData.email,
+				})
 				.then((res) => {
 					if (res.data.status == true) {
 						this.check_mail2 = true;
 						this.check_mail_msg = res.data.error;
-						this.exist_info = res.data.data
+						this.exist_info = res.data.data;
 					}
 				})
 				.catch((err) => {
@@ -431,16 +670,22 @@ export default {
 				.finally(() => {
 					this.loading = false;
 				});
-
 		},
 		checkPhone() {
+			if (!this.formData.adminPhone.trim()) {
+				this.check_mail2_phone = false;
+				this.hideAlertPhone = true;
+				return;
+			}
 			axios
-				.post("/ogsq/check_train_admin_exist_phone", { phone: this.formData.phone })
+				.post("/ogsq/check_train_admin_exist_phone", {
+					phone: this.formData.phone,
+				})
 				.then((res) => {
 					if (res.data.status == true) {
 						this.check_mail2_phone = true;
 						this.check_mail_msg_phone = res.data.error;
-						this.exist_info_phone = res.data.data
+						this.exist_info_phone = res.data.data;
 					}
 				})
 				.catch((err) => {
@@ -450,9 +695,7 @@ export default {
 					this.loading = false;
 				});
 		},
-
 		async trimFormData() {
-
 			if (!this.validateForm()) {
 				return;
 			}
@@ -476,25 +719,62 @@ export default {
 					previousExperience: this.formData.previousExperience,
 				},
 			};
-
-
 		},
-
 		resetForm() {
-			this.formData = {};
+			this.formData = {
+				fname: "",
+				mname: "",
+				lname: "",
+				email: "",
+				phone: "",
+				gender: "",
+				experience: null,
+				position: "",
+				employmentType: "",
+				qualification: "",
+				date: "",
+				cv: null,
+				degree: null,
+				employment: null,
+				previousExperience: null,
+			};
+			this.errors = {};
+			this.check_mail2 = false;
+			this.check_mail_msg = "";
+			this.exist_info = {};
+			this.check_mail2_phone = false;
+			this.check_mail_msg_phone = "";
+			this.exist_info_phone = {};
+			this.hideAlert = false;
+			this.hideAlertPhone = false;
 		},
 	},
 
 	mounted() {
-		// console.log(this.editingStaff, 83837337);
-		// this.$emit("refreshKey", this.refreshKey);
+		console.log(this.editingStaffData, 888);
 	},
 
 	watch: {
 		editingStaffData: {
 			handler(newVal) {
-				if (newVal) {
-					this.formData = { ...newVal };
+				if (newVal && this.isEditing) {
+					this.formData = {
+						fname: newVal.fname || "",
+						mname: newVal.mname || "",
+						lname: newVal.lname || "",
+						email: newVal.email || "",
+						phone: newVal.phone || "",
+						gender: newVal.gender || "",
+						experience: newVal.experience || null,
+						position: newVal.position || "",
+						employmentType: newVal.employmentType || "",
+						qualification: newVal.qualification || "",
+						date: newVal.date || "",
+						cv: null, // Files are not pre-filled; user must re-upload
+						degree: null,
+						employment: null,
+						previousExperience: null,
+					};
 				}
 			},
 			immediate: true,

@@ -19,7 +19,7 @@
               :src="
                 user.image
                   ? user.image
-                  : 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848'
+                  : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSyudBxqf1sdD2e3L4nI3nqsMt1_tceOyuZ7A&usqp=CAU'
               "
               alt="Avatar 5"
               style="
@@ -62,7 +62,7 @@
                           tabindex="0"
                           class="dropdown-item"
                           @click="$bvModal.show('change-pic')"
-                          v-if="user.id == $page.props.auth.user.id"
+                          v-if="user.id == $page.props.auth.user.id && user.user_type_id != 7"
                         >
                           <span>Change Profile picture</span>
                         </button>
@@ -103,7 +103,8 @@
                           @click="doLoginAs(user)"
                           v-if="
                             has_permission('core.users.teachers.login_as') ||
-                            has_permission('core.users.students.login_as')
+                            has_permission('core.users.students.login_as') &&
+                            user.user_type_id != 7
                           "
                         >
                           <span
@@ -150,8 +151,26 @@
                       </div>
                     </div>
 
-                    <div class="col-md-6 mb-4" v-else>
+                    <div
+                      class="col-md-6 mb-4"
+                      v-else-if="user.user_type_id == 7"
+                    >
                       <div class="input-group">
+                        <div class="input-group-prepend">
+                          <span class="input-group-text"> OGUNTEACH Number</span>
+                        </div>
+                        <input
+                          name
+                          id
+                          class="form-control"
+                          v-model="user.userid"
+                          disabled
+                        />
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-4" v-else>
+                      <div class="input-group"> 
                         <div class="input-group-prepend">
                           <span class="input-group-text"> Staff ID</span>
                         </div>
@@ -1025,7 +1044,7 @@
           </div>
         </div>
         <div class="col-sm-12" v-else>
-          <div class="card-hover-shadow-2x mb-3 card">
+          <div class="card-hover-shadow-2x mb-3 card" v-if="1==0">
             <div class="card-header-tab card-header">
               <div
                 class="card-header-title font-size-lg text-capitalize font-weight-normal"
@@ -1093,7 +1112,7 @@
             </div>
             <div class="d-block text-right card-footer"></div>
           </div>
-          <div class="card-hover-shadow-2x mb-3 card">
+          <div class="card-hover-shadow-2x mb-3 card" v-if="1==0">
             <div class="card-header-tab card-header">
               <div
                 class="card-header-title font-size-lg text-capitalize font-weight-normal"
@@ -1155,19 +1174,19 @@
                       <div class="col-md-2">
                         <img
                           class="img-fluid"
-                          :src="user.student.school.school_logo"
-                          :alt="user.student.school.school_name"
+                          :src="user.student?.school.school_logo"
+                          :alt="user.student?.school.school_name"
                         />
                       </div>
                       <div class="col-md-10">
-                        <h4>{{ user.student.school.school_name }}</h4>
+                        <h4>{{ user.student?.school.school_name }}</h4>
                         <p>
-                          {{ user.student.school.school_email }},
-                          {{ user.student.school.school_code }}
+                          {{ user.student?.school.school_email }},
+                          {{ user.student?.school.school_code }}
                         </p>
-                        <p>{{ user.student.school.school_phone }}</p>
-                        <p>{{ user.student.school.lga.lganame + " LGA" }}</p>
-                        <p>{{ user.student.school.address }}</p>
+                        <p>{{ user.student?.school.school_phone }}</p>
+                        <p>{{ user.student?.school.lga.lganame + " LGA" }}</p>
+                        <p>{{ user.student?.school.address }}</p>
                       </div>
                     </div>
                   </div>
@@ -1238,7 +1257,7 @@
                       <div class="shadow-sm table-responsive-sm">
                         <table
                           class="table table-sm table-striped table-bordered table-hover"
-                          v-if="user.classes.data"
+                          v-if="user?.classes?.data"
                         >
                           <thead>
                             <tr>
@@ -1250,7 +1269,7 @@
                             </tr>
                           </thead>
                           <tbody>
-                            <tr v-for="(cl, i) in user.classes.data" :key="i">
+                            <tr v-for="(cl, i) in user?.classes?.data" :key="i">
                               <td>
                                 {{ cl.session_name + " " + cl.term_name }}
                               </td>
