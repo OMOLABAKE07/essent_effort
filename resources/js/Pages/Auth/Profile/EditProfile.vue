@@ -2,7 +2,13 @@
     <div>
      <VueElementLoading :active="instLoading" spinner="line-scale" color="var(--primary)" />
      <form @submit.prevent="UpdateUser">
-       <div class="row  mt-3">
+       <div class="row ">
+
+        <div class="col-md-12" v-if="data.user_type.id == 7">
+            <div class="alert alert-warning">
+                <h6>Kindly provide a valid email as you will be required to validate your email</h6>
+            </div>
+        </div>
 
         <div class="col-md-6 mb-4" v-if="data.user_type.user_type_name == 'Student'">
             <div class="input-group">
