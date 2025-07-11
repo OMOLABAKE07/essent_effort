@@ -27,7 +27,7 @@ class OgunTeachMiddleware
 			return redirect('dashboard');
 		}
 
-        if($user->user_type_id == 7 && $user->is_profile_updated == 'no' && $user->is_email_verified == 'no') {
+        if($user->user_type_id == 7 && is_null($user->updated_teach)) {
             return redirect('profile');
         }
         return $next($request);
