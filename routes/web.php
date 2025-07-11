@@ -1213,7 +1213,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 	Route::get('/menu', [MenuContoller::class, 'menu'])->withoutMiddleware(['restrict_private_school_admin', 'ensure_teacher_status_is_active', 'ensure_school_allocation_is_set'])->name('menu');
 
-	Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard')->middleware(['student_has_uncompleted_form'])->withoutMiddleware(['restrict_private_school_admin']);
+	Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard')->middleware(['student_has_uncompleted_form', 'ogunteach'])->withoutMiddleware(['restrict_private_school_admin']);
 
 	Route::get('/profile/{user_id?}', [ProfileController::class, 'index'])->name('profile');
 	Route::post('/profile/update', [ProfileController::class, 'updateUser'])->name('updateUser');
