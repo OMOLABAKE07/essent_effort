@@ -284,7 +284,6 @@ Route::prefix('ogsq')->group(function () {
 	Route::post('/check_train_staff_exist', [TrainingCenterController::class, 'check_train_staff_exist'])->name('check_train_staff_exist');
 	Route::post('/check_train_admin_exist', [TrainingCenterController::class, 'check_train_admin_exist'])->name('check_train_admin_exist');
 	Route::post('/check_train_admin_exist_phone', [TrainingCenterController::class, 'check_train_admin_exist_phone'])->name('check_train_admin_exist_phone');
-
 });
 
 Route::get('/states/lgas/{id}', [StatesController::class, 'state_lgas'])->name('lgas');
@@ -2253,7 +2252,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 	Route::prefix('staff_transfer')->name('staff_transfer.')->group(function () {
 		Route::get('/', [StaffTransferController::class, 'index'])->name('index')->middleware('ensure_user_has_permission:staff_transfer.index');
-		Route::get('/searchedTeacher/{teacher_id?}', [StaffTransferController::class, 'searchedTeacher'])->name('searchedTeacher');
+		Route::get('/searchedTeacher/{teacher_id}', [StaffTransferController::class, 'searchedTeacher'])->name('searchedTeacher');
 		Route::post('/createTransfer', [StaffTransferController::class, 'createTransfer'])->name('createTransfer');
 		Route::post('/get_transfer_list_approved', [StaffTransferController::class, 'get_transfer_list_approved'])->name('get_transfer_list_approved');
 		Route::post('/get_transfer_list_pend', [StaffTransferController::class, 'get_transfer_list_pend'])->name('get_transfer_list_pend');
@@ -3090,9 +3089,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::prefix('admin')->name('admin.')->group(function () {
 				Route::get('/', [TechnicalSchoolController::class, 'admin_index'])->name('admin_index');
 				Route::match(['get', 'post'], '/get_eligible_learners_technical', [TechnicalSchoolController::class, 'getEligibleLearnerForTechnical'])->name('get_eligible_learners_technical');
-				
+
 				Route::post('/generate-testimonial-date', [TechnicalSchoolController::class, 'generateTestimonialeDate']);
-				
+
 				Route::match(['get', 'post'], '/print-tech-testimonial/{session_term_id}/{school_id}/{user_id?}/{reg_id?}', [TechnicalSchoolController::class, 'printTestimonial'])->name('print-tech-testimonial');
 			});
 		});
