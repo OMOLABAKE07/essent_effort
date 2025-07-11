@@ -1,35 +1,22 @@
 <template>
   <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
+    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
 
     <transition name="fade" mode="out-in">
       <div>
         <div class="card">
           <div class="card-body">
             <div>
-              <VueElementLoading
-                :active="loading"
-                spinner="line-scale"
-                color="var(--primary)"
-              />
+              <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
               <div>
                 <div class="alert alert-warning text-center">
                   <i class="fas fa-info-circle"></i>
-                  <b
-                    >CLICK ON THE DOWNLOAD BUTTON TO DOWNLOAD SPECIFIC LIST YOU
-                    WANT</b
-                  >
+                  <b>CLICK ON THE DOWNLOAD BUTTON TO DOWNLOAD SPECIFIC LIST YOU
+                    WANT</b>
                 </div>
                 <div class="row">
                   <div class="col-md-3 mt-2 mb-2">
-                    <div
-                      class="card border shadow-md"
-                      style="height: 90% !important"
-                    >
+                    <div class="card border shadow-md" style="height: 90% !important">
                       <div class="card-body" style="cursor: pointer">
                         <div class="d-flex justify-content-between mt-2 mb-3">
                           <div></div>
@@ -37,17 +24,10 @@
                             <div class="input-group-prepend">
                               <span class="input-group-text">Filter</span>
                             </div>
-                            <select
-                              class="form-control custom-select"
-                              v-model="filters.session_term_id"
-                              @change="getAnalyticsData()"
-                            >
+                            <select class="form-control custom-select" v-model="filters.session_term_id"
+                              @change="getAnalyticsData()">
                               <option value="">--select--</option>
-                              <option
-                                v-for="item in session_term"
-                                :key="item.id"
-                                :value="item.id"
-                              >
+                              <option v-for="item in session_term" :key="item.id" :value="item.id">
                                 {{ item.session_name }} {{ item.term_name }}
                               </option>
                             </select>
@@ -59,14 +39,8 @@
                           </h6>
                         </div>
                         <div class="my-1 mt-2 mb-1">
-                          <button
-                            class="btn btn-success btn-sm float-right"
-                            type="button"
-                            @click="downloadExcel"
-                          >
-                            DOWNLOAD &nbsp;&nbsp;<i
-                              class="dropdown-icon lnr-inbox"
-                            ></i>
+                          <button class="btn btn-success btn-sm float-right" type="button" @click="downloadExcel">
+                            DOWNLOAD &nbsp;&nbsp;<i class="dropdown-icon lnr-inbox"></i>
                           </button>
                         </div>
                       </div>
@@ -74,10 +48,7 @@
                   </div>
 
                   <div class="col-md-3 mt-2 mb-2">
-                    <div
-                      class="card border shadow-md"
-                      style="height: 90% !important"
-                    >
+                    <div class="card border shadow-md" style="height: 90% !important">
                       <div class="card-body" style="cursor: pointer">
                         <div class="d-flex justify-content-between mt-2 mb-3">
                           <div></div>
@@ -85,16 +56,9 @@
                             <div class="input-group-prepend">
                               <span class="input-group-text">Filter</span>
                             </div>
-                            <select
-                              class="form-control custom-select"
-                              v-model="filters.session_term_id"
-                            >
+                            <select class="form-control custom-select" v-model="filters.session_term_id">
                               <option value="">--select--</option>
-                              <option
-                                v-for="item in session_term"
-                                :key="item.id"
-                                :value="item.id"
-                              >
+                              <option v-for="item in session_term" :key="item.id" :value="item.id">
                                 {{ item.session_name }} {{ item.term_name }}
                               </option>
                             </select>
@@ -106,14 +70,8 @@
                           </h6>
                         </div>
                         <div class="my-1 mt-1 mb-1">
-                          <button
-                            class="btn btn-success btn-sm float-right"
-                            type="button"
-                            @click="downloadMoestList"
-                          >
-                            DOWNLOAD &nbsp;&nbsp;<i
-                              class="dropdown-icon lnr-inbox"
-                            ></i>
+                          <button class="btn btn-success btn-sm float-right" type="button" @click="downloadMoestList">
+                            DOWNLOAD &nbsp;&nbsp;<i class="dropdown-icon lnr-inbox"></i>
                           </button>
                         </div>
                       </div>
@@ -121,10 +79,7 @@
                   </div>
                   <!--  -->
                   <div class="col-md-3 mt-2 mb-2">
-                    <div
-                      class="card shadow-md border"
-                      style="height: 90% !important"
-                    >
+                    <div class="card shadow-md border" style="height: 90% !important">
                       <div class="card-body" style="cursor: pointer">
                         <div class="d-flex justify-content-between">
                           <div></div>
@@ -132,17 +87,10 @@
                             <div class="input-group-prepend">
                               <span class="input-group-text">Filter</span>
                             </div>
-                            <select
-                              class="form-control custom-select"
-                              v-model="filters.session_term_id"
-                              @change="getAnalyticsData()"
-                            >
+                            <select class="form-control custom-select" v-model="filters.session_term_id"
+                              @change="getAnalyticsData()">
                               <option value="">--select--</option>
-                              <option
-                                v-for="item in session_term"
-                                :key="item.id"
-                                :value="item.id"
-                              >
+                              <option v-for="item in session_term" :key="item.id" :value="item.id">
                                 {{ item.session_name }} {{ item.term_name }}
                               </option>
                             </select>
@@ -154,11 +102,8 @@
                           </h6>
                         </div>
                         <div class="my-1">
-                          <button
-                            class="btn btn-success btn-sm float-right"
-                            type="button"
-                            @click="downloadHosExcelList"
-                          >
+                          <button class="btn btn-success btn-sm float-right" type="button"
+                            @click="downloadHosExcelList">
                             DOWNLOAD <i class="dropdown-icon lnr-inbox"></i>
                           </button>
                         </div>
@@ -167,10 +112,7 @@
                   </div>
                   <!--  -->
                   <div class="col-md-3 mt-2 mb-2">
-                    <div
-                      class="card shadow-md border"
-                      style="height: 90% !important"
-                    >
+                    <div class="card shadow-md border" style="height: 90% !important">
                       <div class="card-body" style="cursor: pointer">
                         <div class="d-flex justify-content-between p-0">
                           <div></div>
@@ -178,17 +120,10 @@
                             <div class="input-group-prepend">
                               <span class="input-group-text">Filter</span>
                             </div>
-                            <select
-                              class="form-control custom-select"
-                              v-model="filters.session_term_id"
-                              @change="getAnalyticsData()"
-                            >
+                            <select class="form-control custom-select" v-model="filters.session_term_id"
+                              @change="getAnalyticsData()">
                               <option value="">--select--</option>
-                              <option
-                                v-for="item in session_term"
-                                :key="item.id"
-                                :value="item.id"
-                              >
+                              <option v-for="item in session_term" :key="item.id" :value="item.id">
                                 {{ item.session_name }} {{ item.term_name }}
                               </option>
                             </select>
@@ -200,11 +135,8 @@
                           </h6>
                         </div>
                         <div class="my-1">
-                          <button
-                            class="btn btn-success btn-sm float-right"
-                            type="button"
-                            @click="downloadExcelEnrollmentList"
-                          >
+                          <button class="btn btn-success btn-sm float-right" type="button"
+                            @click="downloadExcelEnrollmentList">
                             DOWNLOAD <i class="dropdown-icon lnr-inbox"></i>
                           </button>
                         </div>
@@ -212,10 +144,7 @@
                     </div>
                   </div>
                   <div class="col-md-5 mt-2 mb-2">
-                    <div
-                      class="card shadow-md border"
-                      style="height: 90% !important"
-                    >
+                    <div class="card shadow-md border" style="height: 90% !important">
                       <div class="card-body" style="cursor: pointer">
                         <div class="d-flex justify-content-between p-0">
                           <div class="row">
@@ -224,17 +153,9 @@
                                 <div class="input-group-prepend">
                                   <span class="input-group-text">L.G.A</span>
                                 </div>
-                                <select
-                                  class="form-control custom-select"
-                                  v-model="filters.lga_id"
-                                  required
-                                >
+                                <select class="form-control custom-select" v-model="filters.lga_id" required>
                                   <option value="">-- choose --</option>
-                                  <option
-                                    v-for="lga in ogunLgas"
-                                    :key="lga.id"
-                                    :value="lga.id"
-                                  >
+                                  <option v-for="lga in ogunLgas" :key="lga.id" :value="lga.id">
                                     {{ lga.lganame }}
                                   </option>
                                 </select>
@@ -245,16 +166,9 @@
                                 <div class="input-group-prepend">
                                   <span class="input-group-text">Filter</span>
                                 </div>
-                                <select
-                                  class="form-control custom-select"
-                                  v-model="filters.admission_id"
-                                >
+                                <select class="form-control custom-select" v-model="filters.admission_id">
                                   <option value="">--select--</option>
-                                  <option
-                                    v-for="(item, idx) in admissions"
-                                    :key="idx"
-                                    :value="item.id"
-                                  >
+                                  <option v-for="(item, idx) in admissions" :key="idx" :value="item.id">
                                     {{ item.admission_name }}
                                   </option>
                                 </select>
@@ -265,10 +179,7 @@
                                 <div class="input-group-prepend">
                                   <span class="input-group-text">Category</span>
                                 </div>
-                                <select
-                                  class="form-control custom-select"
-                                  v-model="filters.school_cat_type"
-                                >
+                                <select class="form-control custom-select" v-model="filters.school_cat_type">
                                   <!-- <option value="">--select--</option> -->
                                   <option value="">All</option>
                                   <option value="Private">Private</option>
@@ -284,13 +195,58 @@
                           </h6>
                         </div>
                         <div class="my-1">
-                          <button
-                            class="btn btn-success btn-sm float-right"
-                            type="button"
-                            :disabled="!filters.lga_id || !filters.admission_id"
-                            @click="downloadBeceEnrollmentList"
-                          >
+                          <button class="btn btn-success btn-sm float-right" type="button"
+                            :disabled="!filters.lga_id || !filters.admission_id" @click="downloadBeceEnrollmentList">
                             DOWNLOAD <i class="dropdown-icon lnr-inbox"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-5 mt-2 mb-2">
+                    <div class="card border shadow-md" style="height: 90% !important">
+                      <div class="card-body" style="cursor: pointer">
+                        <div class="d-flex justify-content-between p-0">
+                          <div class="row">
+                            <div class="col-md-4 mb-2">
+                              <div class="input-group">
+                                <div class="input-group-prepend">
+                                  <span class="input-group-text">L.G.A</span>
+                                </div>
+                                <select class="form-control custom-select" v-model="filters.lga_id" required>
+                                  <option value="">-- choose --</option>
+                                  <option v-for="lga in ogunLgas" :key="lga.id" :value="lga.id">
+                                    {{ lga.lganame }}
+                                  </option>
+                                </select>
+                              </div>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                              <div class="input-group">
+                                <div class="input-group-prepend">
+                                  <span class="input-group-text">Category</span>
+                                </div>
+                                <select class="form-control custom-select" v-model="filters.school_cat_type">
+                                  <!-- <option value="">--select--</option> -->
+                                  <option value="">All</option>
+                                  <option value="aprivate">A.Private</option>
+                                  <option value="uprivate">U.Private</option>
+                                  <option value="public">Public</option>
+                                </select>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="mb-2 text-center">
+                          <h6 class="head">
+                            <strong>Senior Secondary Students</strong>
+                          </h6>
+                        </div>
+                        <div class="my-1 mt-1 mb-1">
+                          <button class="btn btn-success btn-sm float-right" type="button"
+                            @click="downloadAllSeniorSecondaryStudents">
+                            DOWNLOAD &nbsp;&nbsp;<i class="dropdown-icon lnr-inbox"></i>
                           </button>
                         </div>
                       </div>
@@ -386,6 +342,32 @@ export default {
         });
       });
     },
+
+    downloadAllSeniorSecondaryStudents() {
+      this.loading = true;
+      axios({
+        url: route("downloadSenSecStudent"),
+        method: "post",
+        responseType: "blob",
+        data: this.filters,
+      })
+        .then((response) => {
+          var fileURL = window.URL.createObjectURL(new Blob([response.data]));
+          var fileLink = document.createElement("a");
+
+          fileLink.href = fileURL;
+          fileLink.setAttribute("download", "senior_secondary_students.csv");
+
+          document.body.appendChild(fileLink);
+
+          fileLink.click();
+          this.loading = false;
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+
     downloadExcel() {
       this.loading = true;
       axios({
@@ -521,7 +503,7 @@ export default {
         .then((res) => {
           this.ogunLgas = res.data;
         })
-        .catch((err) => {});
+        .catch((err) => { });
     },
   },
 
