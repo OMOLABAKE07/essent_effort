@@ -284,7 +284,6 @@ Route::prefix('ogsq')->group(function () {
 	Route::post('/check_train_staff_exist', [TrainingCenterController::class, 'check_train_staff_exist'])->name('check_train_staff_exist');
 	Route::post('/check_train_admin_exist', [TrainingCenterController::class, 'check_train_admin_exist'])->name('check_train_admin_exist');
 	Route::post('/check_train_admin_exist_phone', [TrainingCenterController::class, 'check_train_admin_exist_phone'])->name('check_train_admin_exist_phone');
-
 });
 
 Route::get('/states/lgas/{id}', [StatesController::class, 'state_lgas'])->name('lgas');
@@ -430,6 +429,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 	Route::post('/excel-download-enrollment-list', [HomeController::class, 'downloadExcelEnrollmentList'])->name('downloadExcelEnrollmentList');
 	Route::post('/excel-download-moest-list', [HomeController::class, 'downloadExcelMoestList'])->name('downloadExcelMoestList');
 	Route::post('/excel-download-bece-list', [HomeController::class, 'becedownloadExcelList'])->name('becedownloadExcelList');
+	Route::post('/download-senior-secondary-student', [HomeController::class, 'downloadSenSecStudents'])->name('downloadSenSecStudent');
 	Route::get('/get-bece-list', [HomeController::class, 'getBeceDownloadAdmission'])->name('getBeceDownloadAdmission');
 
 
@@ -3090,9 +3090,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::prefix('admin')->name('admin.')->group(function () {
 				Route::get('/', [TechnicalSchoolController::class, 'admin_index'])->name('admin_index');
 				Route::match(['get', 'post'], '/get_eligible_learners_technical', [TechnicalSchoolController::class, 'getEligibleLearnerForTechnical'])->name('get_eligible_learners_technical');
-				
+
 				Route::post('/generate-testimonial-date', [TechnicalSchoolController::class, 'generateTestimonialeDate']);
-				
+
 				Route::match(['get', 'post'], '/print-tech-testimonial/{session_term_id}/{school_id}/{user_id?}/{reg_id?}', [TechnicalSchoolController::class, 'printTestimonial'])->name('print-tech-testimonial');
 			});
 		});
