@@ -26,6 +26,10 @@ class OgunTeachMiddleware
 		if ($creationDate->between($startDate, $currentDate)) {
 			return redirect('dashboard');
 		}
+
+        if($user->user_type_id == 7 && $user->is_profile_updated == 'no' && $user->is_email_verified == 'no') {
+            return redirect('profile');
+        }
         return $next($request);
     }
 }

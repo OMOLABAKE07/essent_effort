@@ -245,31 +245,37 @@ class ProfileController extends Controller
     {
 
         // dd ($request->all());
-        $user = User::where('id', $request->input('id'))->first();
+        // $user = User::where('id', $request->input('id'))->first();
 
-        $user->update([
-            'fname' => $request->input('fname'),
-            'lname' => $request->input('lname'),
-            'mname' => $request->input('mname'),
-            'email' => $request->input('email'),
-            'phone' => $request->input('phone'),
-            'sex' => $request->input('sex'),
-            'lga_id' => $request->input('lga_id'),
-            'dob' => $request->input('dob'),
-            'address' => $request->input('address'),
-        ]);
+        // $user->update([
+        //     'fname' => $request->input('fname'),
+        //     'lname' => $request->input('lname'),
+        //     'mname' => $request->input('mname'),
+        //     'email' => $request->input('email'),
+        //     'phone' => $request->input('phone'),
+        //     'sex' => $request->input('sex'),
+        //     'lga_id' => $request->input('lga_id'),
+        //     'dob' => $request->input('dob'),
+        //     'address' => $request->input('address'),
+        // ]);
         $user = User::where('id', $request->id)->first();
 
         $user->fname = $request->input('fname');
         $user->lname = $request->input('lname');
         $user->mname = $request->input('mname');
         $user->sex = $request->input('sex');
+        $user->email = $request->input('email');
+        $user->phone = $request->input('phone');
         $user->dob = $request->input('dob');
         $user->address = $request->input('address');
         $user->religion = $request->input('religion');
         if ($request->input('lga_id')) {
 
             $user->lga_id = $request->input('lga_id');
+        }
+
+        if($user->user_type_id == 7 && $user->isDirty('email')) {
+            $user->email_verified_at = NULL;
         }
 
         $user->save();
