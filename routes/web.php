@@ -1216,7 +1216,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 	Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard')->middleware(['student_has_uncompleted_form', 'ogunteach'])->withoutMiddleware(['restrict_private_school_admin']);
 
 	Route::get('/profile/{user_id?}', [ProfileController::class, 'index'])->name('profile');
-	Route::post('/profile/update', [ProfileController::class, 'updateUser'])->name('updateUser');
+	Route::post('/profile/update', [ProfileController::class, 'updateUser'])->name('updateUser')->withoutMiddleware('verified');
 	Route::post('/change-profile-pic', [ProfileController::class, 'change_img'])->name('updatePicture');
 	Route::post('/upload-signture', [ProfileController::class, 'upload_signature'])->name('upload_signature');
 	Route::post('/change-password', [ProfileController::class, 'change_password'])->name('change_password');

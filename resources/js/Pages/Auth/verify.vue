@@ -17,18 +17,25 @@
                   </h4>
                 </div>
                 <div v-if="resent" class="alert alert-success" role="alert">
-                  A fresh verification link has been sent to your email address.
+                  A fresh verification link has been sent to <b class="text-danger">{{ $page.props.auth.user.email }}</b>.
                 </div>
-                Before proceeding, please check your email for a verification
-                link. If you did not receive the email
-                <inertia-link
-                  :href="route('verification.send')"
-                  class="btn-lg btn btn-link"
-                  method="post"
-                  as="button"
-                  type="button"
-                  >click here to request another</inertia-link
-                >
+                <div v-else>
+                  Before proceeding, please check your email <b class="text-danger">{{ $page.props.auth.user.email }}</b> for a verification
+                  link. If you did not receive the email
+                </div>
+                <div class="text-center mt-3">
+                  <inertia-link
+                    :href="route('verification.send')"
+                    class="btn-lg btn btn-success btn-block"
+                    method="post"
+                    as="button"
+                    type="button"
+                    >Resend Link</inertia-link
+                  >
+                </div>
+                <div class="mt-2 text-center">
+                  <p>Wrong Email? <b class="text-info" style="cursor: pointer;" @click="$bvModal.show('edit-profile')">Change here</b></p>
+                </div>
               </div>
             </div>
           </div>
@@ -45,19 +52,39 @@
         </b-col>
       </div>
     </div>
+
+
+    <b-modal id="edit-profile" size="md" hide-footer title="Edit Profile">
+      <EditProfile
+        :my_modal="this.$bvModal"
+        :user="this.$page.props.auth.user"
+        @update-user="getUser"
+        :data="this.$page.props.auth.user"
+        :type="'verify'"
+      />
+    </b-modal>
   </div>
 </template>
 
 <script>
+import EditProfile from "./Profile/EditProfile.vue";
+
 export default {
   props: {
     errors: Object,
-    resent: Boolean,
+    resent: String,
+  },
+  components: {
+    EditProfile
   },
   data() {
     return {};
   },
-  methods: {},
+  methods: {
+    getUser() {
+      this.$inertia.visit(this.route("profile", { user_id: this.$page.props.auth.user.id }));
+    },
+  }
 };
 </script>
 
