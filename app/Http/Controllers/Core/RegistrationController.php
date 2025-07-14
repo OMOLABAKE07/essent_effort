@@ -871,6 +871,7 @@ class RegistrationController extends Controller
 			->orderBy('u.lname', 'asc')
 			->get();
 		// dd($students);
+
 		//loop through each student and check if the student exists for that student and week
 		foreach ($students as $student) {
 
