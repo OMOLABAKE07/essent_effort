@@ -869,6 +869,8 @@ class RegistrationController extends Controller
 			->select('fname', 'mname', 'lname', 'userid', 'sr.id')
 			->where(['sr.session_term_id' => $active_session_term, 'sr.class_school_id' => $class_id])
 			->orderBy('u.lname', 'asc')
+			->orderBy('u.fname', 'asc')
+			->orderBy('u.mname', 'asc')
 			->get();
 		// dd($students);
 		//loop through each student and check if the student exists for that student and week
@@ -895,7 +897,9 @@ class RegistrationController extends Controller
 				->select('attendances.*', 'h.*', 'h.id as holiday_id', 'attendances.id as id')->orderBy('attendances.date', 'asc');
 		}])
 			->with(['user' => function ($user) {
-				$user->orderBy('lname', 'asc');
+				$user->orderBy('lname', 'asc')
+					->orderBy('fname', 'asc')
+					->orderBy('mname', 'asc');
 			}])
 			->where(['registrations.class_school_id' => $class_id, 'session_term_id' => $active_session_term]);
 
