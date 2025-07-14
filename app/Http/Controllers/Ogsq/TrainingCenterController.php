@@ -93,6 +93,11 @@ class TrainingCenterController extends Controller
 				return response()->json(['error' => 'Facilities must be an array'], 400);
 			}
 
+			$cacCertificatePath = null;
+			if ($request->hasFile('cacCertificate')) {
+				$cacCertificatePath = fileConvertToUrl($request->file('cacCertificate'), 'storage/ogsq/uploads/cac_certificates');
+			}
+
 			$organization = OgsqTrainingCenterOrganization::create([
 				'org_name' => $request->organizationName,
 				'phone' => $request->phoneNumber,
@@ -104,6 +109,7 @@ class TrainingCenterController extends Controller
 				'available_classroom' => $request->classroomsAvailable,
 				'available_office' => $request->officesAvailable,
 				'organization_agreement' => $request->organization_agreement,
+				'cac_certificate' => $cacCertificatePath,
 			]);
 
 
@@ -427,7 +433,6 @@ class TrainingCenterController extends Controller
 			], 500);
 		}
 	}
-
 	public function process_application(Request $request, $id)
 	{
 		try {

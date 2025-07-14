@@ -279,6 +279,30 @@ export default {
 							JSON.stringify(data.tradeData)
 						);
 
+						// Handle CAC certificate from localStorage (Base64 to File)
+						const storageKey = "t$pdvshs/#";
+						const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+						if (saved.cacCertificate && saved.cacCertificateName && saved.cacCertificateType) {
+							const b64toBlob = (b64Data, contentType='', sliceSize=512) => {
+								const byteCharacters = atob(b64Data.split(',')[1]);
+								const byteArrays = [];
+								for (let offset = 0; offset < byteCharacters.length; offset += sliceSize) {
+									const slice = byteCharacters.slice(offset, offset + sliceSize);
+									const byteNumbers = new Array(slice.length);
+									for (let i = 0; i < slice.length; i++) {
+										byteNumbers[i] = slice.charCodeAt(i);
+									}
+									const byteArray = new Uint8Array(byteNumbers);
+									byteArrays.push(byteArray);
+								}
+								const blob = new Blob(byteArrays, {type: contentType});
+								return blob;
+							};
+							const blob = b64toBlob(saved.cacCertificate, saved.cacCertificateType);
+							const file = new File([blob], saved.cacCertificateName, { type: saved.cacCertificateType });
+							form.append('cacCertificate', file);
+						}
+
 						data.staffList.forEach((staff, index) => {
 							form.append(
 								`staffList[${index}][fname]`,
@@ -349,7 +373,7 @@ export default {
 									`staffList[${index}][previousExperience]`,
 									staff.files.previousExperience
 								);
-							}
+							}		
 						});
 
 						axios
