@@ -243,7 +243,10 @@ class ProfileController extends Controller
     //update user profile
     public function updateUser(Request $request)
     {
-
+        $request->validate([
+            'email' => 'required|email|unique:users,email,'.$request->user()->id,
+			'phone' => 'required|string|unique:users,phone,'.$request->user()->id,
+        ]);
         // dd ($request->all());
         // $user = User::where('id', $request->input('id'))->first();
 
@@ -258,67 +261,79 @@ class ProfileController extends Controller
         //     'dob' => $request->input('dob'),
         //     'address' => $request->input('address'),
         // ]);
-        $user = User::where('id', $request->id)->first();
+        
+        try {
+            $user = User::where('id', $request->id)->first();
 
-        $user->fname = $request->input('fname');
-        $user->lname = $request->input('lname');
-        $user->mname = $request->input('mname');
-        $user->sex = $request->input('sex');
-        $user->email = $request->input('email');
-        $user->phone = $request->input('phone');
-        $user->dob = $request->input('dob');
-        $user->address = $request->input('address');
-        $user->religion = $request->input('religion');
-        if ($request->input('lga_id')) {
+            $user->fname = $request->input('fname');
+            $user->lname = $request->input('lname');
+            $user->mname = $request->input('mname');
+            $user->sex = $request->input('sex');
+            $user->email = $request->input('email');
+            $user->phone = $request->input('phone');
+            $user->dob = $request->input('dob');
+            $user->address = $request->input('address');
+            $user->religion = $request->input('religion');
+            if ($request->input('lga_id')) {
+    
+                $user->lga_id = $request->input('lga_id');
+            }
+    
+            if($user->user_type_id == 7) {
+                if($user->isDirty('email') || is_null($user->updated_teach)) {
+                    $user->email_verified_at = NULL;
+                }
+                $user->updated_teach = 1;
+            }
+    
+            $user->save();
+            
+            if($user->user_type_id != 7) {
+                $teacher = Teacher::where('user_id', $request->id)->first();
+        
+                $teacher->type = $request->teacher['type'];
+                $teacher->date_of_first_appointment = $request->teacher['date_of_first_appointment'];
+                if ($request->employment_status_id != "null") {
+                    // dd($request->employment_status_id);
+                    $teacher->employment_status_id = $request->teacher['employment_status_id'];
+                }
+                if ($request->specialization_id != "null") {
+        
+                    $teacher->specialization_id = $request->teacher['specialization_id'];
+                }
+                if ($request->grade_id != "null") {
+        
+                    $teacher->grade_id = $request->teacher['grade_id'];
+                }
+                if ($request->teacher['major_subject_id'] != "null") {
+        
+                    $teacher->major_subject_id = $request->teacher['major_subject_id'];
+                }
+                if ($request->teacher['minor_subject_id'] != "null") {
+        
+                    $teacher->minor_subject_id = $request->teacher['minor_subject_id'];
+                }
+                $teacher->date_posted_to_school = $request->teacher['date_posted_to_school'];
+                $teacher->save();
+        
+                TeacherQualification::where('user_id', $request->id)->delete();
+                $qualifications = json_decode($request->qualifications);
+                foreach ($qualifications as $qualification) {
+                    TeacherQualification::create([
+                        'user_id' => $request->id,
+                        'qualification_id' => $qualification->qualification,
+                        'year' => $qualification->qualification_date,
+                        'is_highest' => $qualification->is_highest ? 'yes' : 'no'
+                    ]);
+                }
+            }
 
-            $user->lga_id = $request->input('lga_id');
+
+            return true;
+        } catch (\Throwable $th) {
+            return $th->getMessage();
         }
-
-        if($user->user_type_id == 7 && $user->isDirty('email')) {
-            $user->email_verified_at = NULL;
-        }
-
-        $user->save();
-
-        $teacher = Teacher::where('user_id', $request->id)->first();
-
-        $teacher->type = $request->teacher['type'];
-        $teacher->date_of_first_appointment = $request->teacher['date_of_first_appointment'];
-        if ($request->employment_status_id != "null") {
-            // dd($request->employment_status_id);
-            $teacher->employment_status_id = $request->teacher['employment_status_id'];
-        }
-        if ($request->specialization_id != "null") {
-
-            $teacher->specialization_id = $request->teacher['specialization_id'];
-        }
-        if ($request->grade_id != "null") {
-
-            $teacher->grade_id = $request->teacher['grade_id'];
-        }
-        if ($request->teacher['major_subject_id'] != "null") {
-
-            $teacher->major_subject_id = $request->teacher['major_subject_id'];
-        }
-        if ($request->teacher['minor_subject_id'] != "null") {
-
-            $teacher->minor_subject_id = $request->teacher['minor_subject_id'];
-        }
-        $teacher->date_posted_to_school = $request->teacher['date_posted_to_school'];
-        $teacher->save();
-
-        TeacherQualification::where('user_id', $request->id)->delete();
-        $qualifications = json_decode($request->qualifications);
-        foreach ($qualifications as $qualification) {
-            TeacherQualification::create([
-                'user_id' => $request->id,
-                'qualification_id' => $qualification->qualification,
-                'year' => $qualification->qualification_date,
-                'is_highest' => $qualification->is_highest ? 'yes' : 'no'
-            ]);
-        }
-
-        return true;
+        
     }
 
     /**

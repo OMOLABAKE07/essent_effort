@@ -2,7 +2,13 @@
     <div>
      <VueElementLoading :active="instLoading" spinner="line-scale" color="var(--primary)" />
      <form @submit.prevent="UpdateUser">
-       <div class="row  mt-3">
+       <div class="row ">
+
+        <div class="col-md-12" v-if="data.user_type.id == 7">
+            <div class="alert alert-warning">
+                <h6>Kindly provide a valid email as you will be required to validate your email</h6>
+            </div>
+        </div>
 
         <div class="col-md-6 mb-4" v-if="data.user_type.user_type_name == 'Student'">
             <div class="input-group">
@@ -73,7 +79,7 @@
             </div>
         </div>
 
-        <div class="col-md-6 pad_me_low" v-if="data.user_type.user_type_name != 'Student'">
+        <div class="col-md-6 mb-4" v-if="data.user_type.user_type_name != 'Student' && type != 'verify'">
             <div class="input-group">
             <div class="input-group-prepend">
                 <span class="input-group-text"> Phone</span>
@@ -124,7 +130,7 @@
             </div>
         </div>
             
-        <div class="col-md-6 pad_me_low" v-if="data.user_type.user_type_name != 'Student'">
+        <div :class="`${type == 'verify' ? 'col-md-12' : 'col-md-6'} mb-4`" v-if="data.user_type.user_type_name != 'Student'">
             <div class="input-group">
             <div class="input-group-prepend">
                 <span class="input-group-text"> Email</span>
@@ -380,7 +386,7 @@ export default {
     VueElementLoading,
   },
   layout: (h, page) => h(Main, [page]),
-  props: ['my_modal', 'data'],
+  props: ['my_modal', 'data', 'type'],
   data: function () {
     return {
       filter: {},
@@ -527,6 +533,8 @@ export default {
    
   },
     mounted() {
+        console.log(this.type);
+        
     this.getAllStates(),
     this.fetch_employement_status(),
     this.get_teachers_grades(),

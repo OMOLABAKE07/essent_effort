@@ -869,6 +869,8 @@ class RegistrationController extends Controller
 			->select('fname', 'mname', 'lname', 'userid', 'sr.id')
 			->where(['sr.session_term_id' => $active_session_term, 'sr.class_school_id' => $class_id])
 			->orderBy('u.lname', 'asc')
+			->orderBy('u.fname', 'asc')
+			->orderBy('u.mname', 'asc')
 			->get();
 		// dd($students);
 		//loop through each student and check if the student exists for that student and week
@@ -886,18 +888,37 @@ class RegistrationController extends Controller
 				$attendance->save();
 			}
 		}
+		// $data = Registration::with(['attendances' => function ($attendance) use ($request) {
+		// 	$attendance->where('attendances.session_term_week_id', '=', $request->filters['current_week'])
+		// 		->leftJoin('holidays as h', function ($join) use ($request) {
+		// 			$join->on('h.holiday_date', '=', 'attendances.date')
+		// 				->where('h.session_term_id', '=', $request->filters['session_term_id']);
+		// 		})
+		// 		->select('attendances.*', 'h.*', 'h.id as holiday_id', 'attendances.id as id')->orderBy('attendances.date', 'asc');
+		// }])
+		// 	->with(['user' => function ($user) {
+		// 		$user->orderBy('lname', 'asc')
+		// 			->orderBy('fname', 'asc')
+		// 			->orderBy('mname', 'asc');
+		// 	}])
+		// 	->where(['registrations.class_school_id' => $class_id, 'session_term_id' => $active_session_term]);
+
 		$data = Registration::with(['attendances' => function ($attendance) use ($request) {
 			$attendance->where('attendances.session_term_week_id', '=', $request->filters['current_week'])
 				->leftJoin('holidays as h', function ($join) use ($request) {
 					$join->on('h.holiday_date', '=', 'attendances.date')
 						->where('h.session_term_id', '=', $request->filters['session_term_id']);
 				})
-				->select('attendances.*', 'h.*', 'h.id as holiday_id', 'attendances.id as id')->orderBy('attendances.date', 'asc');
+				->select('attendances.*', 'h.*', 'h.id as holiday_id', 'attendances.id as id')
+				->orderBy('attendances.date', 'asc');
 		}])
-			->with(['user' => function ($user) {
-				$user->orderBy('lname', 'asc');
-			}])
-			->where(['registrations.class_school_id' => $class_id, 'session_term_id' => $active_session_term]);
+			->with(['user'])
+			->where(['registrations.class_school_id' => $class_id, 'session_term_id' => $active_session_term])
+			->join('users', 'registrations.user_id', '=', 'users.id')
+			->orderBy('users.lname', 'asc')
+			->orderBy('users.fname', 'asc')
+			->orderBy('users.mname', 'asc')
+			->select('registrations.*');
 
 		return response()->json(['status' => true, 'data' => $data->paginate(500)]);
 	}

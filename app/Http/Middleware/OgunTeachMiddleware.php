@@ -19,15 +19,15 @@ class OgunTeachMiddleware
     public function handle(Request $request, Closure $next)
     {
 		$user = Auth::user();
-		$creationDate = Carbon::parse($user->created_at);
-		$startDate = Carbon::create(2023, 12, 9);
-		$currentDate = Carbon::now();
+// 		$creationDate = Carbon::parse($user->created_at);
+// 		$startDate = Carbon::create(2023, 12, 9);
+// 		$currentDate = Carbon::now();
 
-		if ($creationDate->between($startDate, $currentDate)) {
-			return redirect('dashboard');
-		}
+// 		if ($creationDate->between($startDate, $currentDate)) {
+// 			return redirect('dashboard');
+// 		}
 
-        if($user->user_type_id == 7 && $user->is_profile_updated == 'no' && $user->is_email_verified == 'no') {
+        if($user->user_type_id == 7 && is_null($user->updated_teach)) {
             return redirect('profile');
         }
         return $next($request);

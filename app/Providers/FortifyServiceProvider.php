@@ -48,7 +48,7 @@ class FortifyServiceProvider extends ServiceProvider
             return inertia('Auth/passwords/reset', ['request' => $request->route('token')]);
         });
 
-        Fortify::verifyEmailView(fn () => inertia('Auth/verify', ['resent' => session('resent') ?? false]));
+        Fortify::verifyEmailView(fn () => inertia('Auth/verify', ['resent' => session('status') ?? false]));
 
         Fortify::confirmPasswordView(function () {
             return inertia('Auth/passwords/confirm');
