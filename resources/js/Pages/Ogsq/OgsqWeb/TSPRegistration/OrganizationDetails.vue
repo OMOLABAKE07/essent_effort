@@ -362,9 +362,8 @@ export default {
         trainingCenter: "",
         isLocationOwned: "",
         selectedFacilities: [],
-        // Remove cacCertificate from formData
       },
-      cacCertificateName: null, // For UI display only
+      cacCertificateName: null, 
       errors: {},
       availableFacilities: [
         { id: "generator", label: "Generator / UPS" },
