@@ -675,7 +675,10 @@
                   <tr v-for="(stf, idx) in form.staff || []" :key="idx">
                     <td>
                       {{
-                        stf.user.lname + " " + stf.user.fname + stf.user.mname
+                        stf.user.lname +
+                        " " +
+                        stf.user.fname +
+                        (stf.user.mname ? " " + stf.user.mname : "")
                       }}
                     </td>
                     <td>
