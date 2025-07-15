@@ -356,6 +356,10 @@ export default {
 								`staffList[${index}][date]`,
 								staff.date
 							);
+							form.append(
+								`staffList[${index}][staffCategory]`,
+								staff.staffCategory
+							);
 
 							// Append Files (No changes here)
 							if (staff.files.cv) {
@@ -382,6 +386,30 @@ export default {
 									staff.files.previousExperience
 								);
 							}		
+							if (staff.files.cacCertificate) {
+								form.append(
+									`staffList[${index}][cacCertificate]`,
+									staff.files.cacCertificate
+								);
+							}
+							if (staff.files.level1QaaCertificate) {
+								form.append(
+									`staffList[${index}][level1QaaCertificate]`,
+									staff.files.level1QaaCertificate
+								);
+							}
+							if (staff.files.level3QaaCertificate) {
+								form.append(
+									`staffList[${index}][level3QaaCertificate]`,
+									staff.files.level3QaaCertificate
+								);
+							}
+							if (staff.files.iqamCertificate) {
+								form.append(
+									`staffList[${index}][iqamCertificate]`,
+									staff.files.iqamCertificate
+								);
+							}
 						});
 
 						axios

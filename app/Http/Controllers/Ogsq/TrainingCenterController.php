@@ -212,6 +212,12 @@ class TrainingCenterController extends Controller
 					$degreePath = $request->hasFile("staffList.$index.degree") ? fileConvertToUrl($request->file("staffList.$index.degree"), 'ogsq/uploads/degree') : null;
 					$employmentLetterPath = $request->hasFile("staffList.$index.employment") ? $request->file("staffList.$index.employment", 'ogsq/uploads/employment') : null;
 					$previousExperiencePath = $request->hasFile("staffList.$index.previousExperience") ? $request->file("staffList.$index.previousExperience", 'ogsq/uploads/previousExperience') : null;
+					
+					// Handle category-specific certificate uploads
+                    $cacCertificatePath = $request->hasFile("staffList.$index.cacCertificate") ? fileConvertToUrl($request->file("staffList.$index.cacCertificate"), 'ogsq/uploads/staff_cac') : null;
+                    $level1QaaCertificatePath = $request->hasFile("staffList.$index.level1QaaCertificate") ? fileConvertToUrl($request->file("staffList.$index.level1QaaCertificate"), 'ogsq/uploads/staff_qaa_level1') : null;
+                    $level3QaaCertificatePath = $request->hasFile("staffList.$index.level3QaaCertificate") ? fileConvertToUrl($request->file("staffList.$index.level3QaaCertificate"), 'ogsq/uploads/staff_qaa_level3') : null;
+                    $iqamCertificatePath = $request->hasFile("staffList.$index.iqamCertificate") ? fileConvertToUrl($request->file("staffList.$index.iqamCertificate"), 'ogsq/uploads/staff_iqam') : null;
 
 					$staff_record = OgsqTrainingCenterOrganizationStaff::create([
 						'user_id' => $user->id,
@@ -220,10 +226,15 @@ class TrainingCenterController extends Controller
 						'employment_type' => $staff['employmentType'],
 						'qualification' => $staff['qualification'],
 						'qualification_date' => $staff['date'],
+						'staff_category' => $staff['staffCategory'] ?? 'general_staff',
 						'cv' => $cvPath,
 						'highest_degree' => $degreePath,
 						'employment_letter' => $employmentLetterPath,
 						'previous_work_exprience' => $previousExperiencePath,
+						'cac_certificate' => $cacCertificatePath,
+                        'level1_qaa_certificate' => $level1QaaCertificatePath,
+                        'level3_qaa_certificate' => $level3QaaCertificatePath,
+                        'iqam_certificate' => $iqamCertificatePath,
 					]);
 				}
 			}
