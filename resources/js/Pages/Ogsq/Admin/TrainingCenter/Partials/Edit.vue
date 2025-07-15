@@ -144,12 +144,19 @@
                     v-model="form.property_status"
                     :disabled="disabled"
                   >
-                    <option value="">--Select Gender--</option>
+                    <option value="">--Select Property Status--</option>
                     <option value="owned">Owned</option>
                     <option value="leased">Leased</option>
                     <option value="rented">Rented</option>
                   </select>
                 </div>
+              </div>
+              <div class="col-md-12 mt-2 mb-1">
+                  <h6 class="text-success">Organization Documents</h6>
+                  <div class="p-2 alert alert-info">
+                      <a v-if="form.cac_certificate" :href="form.cac_certificate" target="_blank" class="btn btn-sm btn-outline-success m-1">View CAC Certificate</a>
+                      <span v-if="!form.cac_certificate">No organization documents uploaded.</span>
+                  </div>
               </div>
               <div class="col-md-12 mt-2 mb-1">
                 <h6 class="text-success">
@@ -221,7 +228,7 @@
                             checked
                             :disabled="disabled"
                           />
-                          <strong>Toliet Facilities</strong>
+                          <strong>Toilet Facilities</strong>
                         </label>
                       </div>
                     </div>
@@ -341,6 +348,54 @@
                         </label>
                       </div>
                     </div>
+                     <div class="col-md-6 mb-2">
+                        <div class="form-check">
+                           <label class="form-check-label" for="national_grid">
+                           <input
+                              type="checkbox"
+                              class="form-check-input"
+                              id="national_grid"
+                              name="national_grid"
+                              value="national_grid"
+                              v-model="form.selectedFacilities"
+                              :disabled="disabled"
+                              />
+                           <strong>National Grid</strong>
+                           </label>
+                        </div>
+                     </div>
+                     <div class="col-md-6 mb-2">
+                        <div class="form-check">
+                           <label class="form-check-label" for="portfolio_cabinet">
+                           <input
+                              type="checkbox"
+                              class="form-check-input"
+                              id="portfolio_cabinet"
+                              name="portfolio_cabinet"
+                              value="portfolio_cabinet"
+                              v-model="form.selectedFacilities"
+                              :disabled="disabled"
+                              />
+                           <strong>Portfolio Cabinet</strong>
+                           </label>
+                        </div>
+                     </div>
+                     <div class="col-md-6 mb-2">
+                        <div class="form-check">
+                           <label class="form-check-label" for="safety_equipment">
+                           <input
+                              type="checkbox"
+                              class="form-check-input"
+                              id="safety_equipment"
+                              name="safety_equipment"
+                              value="safety_equipment"
+                              v-model="form.selectedFacilities"
+                              :disabled="disabled"
+                              />
+                           <strong>Safety Equipment</strong>
+                           </label>
+                        </div>
+                     </div>
                   </div>
                 </div>
               </div>
@@ -440,6 +495,11 @@
                   />
                 </div>
               </div>
+            </div>
+            <div class="p-2 alert alert-info mt-2">
+                <h6 class="text-success">Coordinator Documents</h6>
+                <a v-if="form.qaa_certificate" :href="form.qaa_certificate" target="_blank" class="btn btn-sm btn-outline-success m-1">View Level 1 QAA Certificate</a>
+                <span v-if="!form.qaa_certificate">No documents uploaded for coordinator.</span>
             </div>
           </div>
           <div class="col-md-12 mb-2">
@@ -607,6 +667,8 @@
                     <th>email</th>
                     <th>position</th>
                     <th>qualification</th>
+                    <th>Staff Category</th>
+                    <th>Documents</th>
                     <!-- <th>Action</th> -->
                   </tr>
                 </thead>
@@ -625,6 +687,17 @@
                     </td>
                     <td>
                       {{ stf.qualification }}
+                    </td>
+                    <td>{{ formatCategory(stf.staff_category) }}</td>
+                    <td>
+                      <a v-if="stf.cv" :href="stf.cv" target="_blank" class="btn btn-sm btn-outline-info m-1">CV</a>
+                      <a v-if="stf.highest_degree" :href="stf.highest_degree" target="_blank" class="btn btn-sm btn-outline-info m-1">Degree</a>
+                      <a v-if="stf.employment_letter" :href="stf.employment_letter" target="_blank" class="btn btn-sm btn-outline-info m-1">Employment Letter</a>
+                      <a v-if="stf.previous_work_exprience" :href="stf.previous_work_exprience" target="_blank" class="btn btn-sm btn-outline-info m-1">Experience</a>
+                      <a v-if="stf.cac_certificate" :href="stf.cac_certificate" target="_blank" class="btn btn-sm btn-outline-success m-1">CAC</a>
+                      <a v-if="stf.level1_qaa_certificate" :href="stf.level1_qaa_certificate" target="_blank" class="btn btn-sm btn-outline-success m-1">QAA L1</a>
+                      <a v-if="stf.level3_qaa_certificate" :href="stf.level3_qaa_certificate" target="_blank" class="btn btn-sm btn-outline-success m-1">QAA L3</a>
+                      <a v-if="stf.iqam_certificate" :href="stf.iqam_certificate" target="_blank" class="btn btn-sm btn-outline-success m-1">IQAM</a>
                     </td>
                   </tr>
                 </tbody>
@@ -705,6 +778,11 @@ export default {
         "alert-info",
       ];
       return alertClasses[Math.floor(Math.random() * alertClasses.length)];
+    },
+    formatCategory(category) {
+        if (!category) return 'N/A';
+        const formatted = category.replace(/_/g, ' ').replace(/ceo/i, 'CEO').replace(/qaa/i, 'QAA').replace(/iqam/i, 'IQAM');
+        return formatted.replace(/\b\w/g, l => l.toUpperCase());
     },
     submitForm() {
       //   return console.log(this.form, 837373);
