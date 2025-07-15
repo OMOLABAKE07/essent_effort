@@ -139,6 +139,11 @@ class TrainingCenterController extends Controller
 						'adminPhone' => 'Phone already exists for another user.',
 					]);
 				}
+				
+				$qaaCertificatePath = null;
+			if ($request->hasFile('cacCertificate')) {
+				$cacCertiqaaCertificatePath = fileConvertToUrl($request->file('qaaCertificate'), 'ogsq/uploads/qaa_certificates');
+			}
 
 				$coordinator = $byEmail ?? $byPhone;
 
@@ -152,6 +157,8 @@ class TrainingCenterController extends Controller
 						'password' => Hash::make(strtolower($request->lastName)),
 						'email' => $request->adminEmail,
 						'phone' => $request->adminPhone,
+						'qaa_certificate' => $qaaCertificatePath,
+
 						'email_verified_at' => Carbon::now(),
 					]);
 				} else {

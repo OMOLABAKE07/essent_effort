@@ -317,6 +317,26 @@
 									</div>
 								</div>
 							</div>
+							<div class="col-md-12">
+								<div class="form-group">
+									<label for="qaaCertificate"
+										>Level 1 QAA Certificate(if
+										Available)</label
+									>
+									<input
+										type="file"
+										class="form-control"
+										id="qaaCertificate"
+										@change="onQaaCertificateChange"
+										accept=".pdf,.doc,.docx"
+									/>
+									<span
+										v-if="errors.qaaCertificate"
+										class="error"
+										>{{ errors.qaaCertificate }}</span
+									>
+								</div>
+							</div>
 						</div>
 					</div>
 
@@ -385,6 +405,7 @@ export default {
 				adminEmail: "",
 				gender: "",
 				adminPhone: "",
+				qaaCertificate: null,
 			},
 			errors: {},
 			lgas: {},
@@ -418,6 +439,56 @@ export default {
 	},
 
 	methods: {
+		onQaaCertificateChange(event) {
+			const file = event.target.files[0];
+			const fieldName = "qaaCertificate";
+
+			if (!file) {
+				this.formData[fieldName] = null;
+				this.clearError(fieldName);
+				return;
+			}
+
+			const allowedTypes = [
+				"application/pdf",
+				"application/msword",
+				"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+			];
+			if (!allowedTypes.includes(file.type)) {
+				this.errors = {
+					...this.errors,
+					[fieldName]: "Only PDF and DOC/DOCX files are allowed.",
+				};
+				event.target.value = ""; // Reset file input
+				this.formData[fieldName] = null;
+				return;
+			}
+
+			const maxSizeInMB = 2;
+			if (file.size > maxSizeInMB * 1024 * 1024) {
+				this.errors = {
+					...this.errors,
+					[fieldName]: `File size should not exceed ${maxSizeInMB}MB.`,
+				};
+				event.target.value = ""; // Reset file input
+				this.formData[fieldName] = null;
+				return;
+			}
+
+			this.clearError(fieldName);
+
+			const reader = new FileReader();
+			reader.onload = (e) => {
+				this.formData[fieldName] = e.target.result;
+			};
+			reader.onerror = (error) => {
+				this.errors = {
+					...this.errors,
+					[fieldName]: "Could not read the file.",
+				};
+			};
+			reader.readAsDataURL(file);
+		},
 		populateFields() {
 			this.formData.firstName = this.exist_info.fname;
 			this.formData.surName = this.exist_info.lname;
