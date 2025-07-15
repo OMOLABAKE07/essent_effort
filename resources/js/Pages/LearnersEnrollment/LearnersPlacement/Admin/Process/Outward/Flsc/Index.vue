@@ -39,11 +39,11 @@
 												.school_category ===
 											'public'
 										" :disabled="!selected.length" @click="
-												fetchApprovedStudentPaymentForBece(
-													adm.payment_schedule.id,
-													true
-												)
-												">
+											fetchApprovedStudentPaymentForBece(
+												adm.payment_schedule.id,
+												true
+											)
+											">
 											Make Application Fee Payment
 											(Public)
 										</button>
@@ -59,11 +59,11 @@
 													.school_category ===
 												'uprivate')
 										" :disabled="!selected.length" @click="
-												fetchApprovedStudentPaymentForBece(
-													adm.payment_schedule.id,
-													true
-												)
-												">
+											fetchApprovedStudentPaymentForBece(
+												adm.payment_schedule.id,
+												true
+											)
+											">
 											Make Application Fee Payment
 											(Private)
 										</button>
@@ -136,6 +136,12 @@
 						<div class="alert alert-danger" v-if="school_admission.status == 'inactive'">
 							Sorry! The selected placement batch is Currently
 							Close for Learners Placement
+						</div>
+						<div class="ml-auto">
+							<button class="btn-sm btn btn-info mr-2" @click="downloadCsv()">
+								<i class="fa fa-download"></i>
+								Download CSV
+							</button>
 						</div>
 						<div>
 							<inertia-link
@@ -213,7 +219,7 @@
 													<div class="widget-content-wrapper">
 														<div class="widget-content-left mr-3">
 															<img width="42" height="50" :src="plc.user
-																	.image
+																.image
 																" alt="" class="rounded" />
 														</div>
 														<div class="widget-content-left">
@@ -517,6 +523,50 @@ export default {
 					this.msg = true;
 					//   this.msg = err?.response.data.message;
 				})
+				.finally(() => {
+					this.loading = false;
+					this.loading_text = "";
+				});
+		},
+
+		downloadCsv() {
+			this.loading = true;
+			this.loading_text = "Downloading students please wait..";
+
+			const admission_id = this.filters.admission_id;
+			const fetch_type = this.filters.fetch_type;
+			const placed_status = this.filters.placed_status;
+
+			axios({
+				url: route(
+					"learners_enrollment.learner_placement.admin.process.downlodcsv_flsc"
+				),
+				method: "post",
+				responseType: "blob",
+				data: {
+					admission_id,
+					fetch_type,
+					placed_status
+				}
+			})
+				.then((response) => {
+					var fileURL = window.URL.createObjectURL(
+						new Blob([response.data])
+					);
+					var fileLink = document.createElement("a");
+
+					fileLink.href = fileURL;
+
+					fileLink.setAttribute(
+						"download",
+
+						"School Quota Information.csv"
+					);
+					document.body.appendChild(fileLink);
+
+					fileLink.click();
+				})
+				.catch((err) => { })
 				.finally(() => {
 					this.loading = false;
 					this.loading_text = "";
