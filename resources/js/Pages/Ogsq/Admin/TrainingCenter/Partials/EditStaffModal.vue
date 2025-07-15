@@ -36,7 +36,11 @@
           <div class="col-md-4 mb-3">
             <div class="form-group">
               <label>Position</label>
-              <input type="text" class="form-control" v-model="formData.position" />
+              <select class="form-control" v-model="formData.position">
+                <option value="">-- Select Position --</option>
+                <option value="manager">Manager</option>
+                <option value="facilitator">Facilitator</option>
+              </select>
             </div>
           </div>
           <div class="col-md-4 mb-3">

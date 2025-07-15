@@ -409,9 +409,9 @@ class TrainingCenterController extends Controller
 		try {
 			DB::beginTransaction();
 
-			// dd($request->id, $id);
-			// dd(OgsqTrainingCenterOrganization::where('id', $request->id)->first());
-			$organization = OgsqTrainingCenterOrganization::where('id', $request->id)->update([
+			$organization = OgsqTrainingCenterOrganization::findOrFail($id);
+
+			$organization->update([
 				'org_name' => $request->org_name,
 				'phone' => $request->phone,
 				'email' => $request->email,
@@ -422,12 +422,26 @@ class TrainingCenterController extends Controller
 				'available_classroom' => $request->available_classroom,
 				'available_office' => $request->available_office,
 				'organization_agreement' => $request->organization_agreement,
-
 			]);
+
+			if ($organization->coordinator_id && $request->has('coordinator')) {
+				$coordinatorData = $request->coordinator;
+				$coordinator = User::find($organization->coordinator_id);
+				if ($coordinator) {
+					$coordinator->update([
+						'fname' => $coordinatorData['fname'],
+						'lname' => $coordinatorData['lname'],
+						'mname' => $coordinatorData['mname'],
+						'email' => $coordinatorData['email'],
+						'phone' => $coordinatorData['phone'],
+						'sex' => $coordinatorData['sex'],
+					]);
+				}
+			}
 
 			foreach ($request->trade_selection as $key => $eqp) {
 				$qualificationIds = array_map(fn($q) => $q['id'], $eqp["qualification"]);
-				$insert_equipment = OgsqTrainingCenterTradeSelection::where(['organization_id' => $id, 'id' => $eqp["id"]])->update([
+				OgsqTrainingCenterTradeSelection::where(['organization_id' => $id, 'id' => $eqp["id"]])->update([
 					'sector_id' => $eqp["sector_id"],
 					'skill_area_qualifications' => $qualificationIds,
 					'equipment_list' => $eqp["equipment_list"],
