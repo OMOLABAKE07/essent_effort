@@ -98,6 +98,11 @@ class TrainingCenterController extends Controller
 				$cacCertificatePath = fileConvertToUrl($request->file('cacCertificate'), 'ogsq/uploads/cac_certificates');
 			}
 
+			$qaaCertificatePath = null;
+			if ($request->hasFile('qaaCertificate')) {
+				$qaaCertificatePath = fileConvertToUrl($request->file('qaaCertificate'), 'ogsq/uploads/qaa_certificates');
+			}
+
 			$organization = OgsqTrainingCenterOrganization::create([
 				'org_name' => $request->organizationName,
 				'phone' => $request->phoneNumber,
@@ -110,6 +115,7 @@ class TrainingCenterController extends Controller
 				'available_office' => $request->officesAvailable,
 				'organization_agreement' => $request->organization_agreement,
 				'cac_certificate' => $cacCertificatePath,
+				'qaa_certificate' => $qaaCertificatePath,
 			]);
 
 
@@ -140,11 +146,6 @@ class TrainingCenterController extends Controller
 					]);
 				}
 				
-				$qaaCertificatePath = null;
-			if ($request->hasFile('cacCertificate')) {
-				$cacCertiqaaCertificatePath = fileConvertToUrl($request->file('qaaCertificate'), 'ogsq/uploads/qaa_certificates');
-			}
-
 				$coordinator = $byEmail ?? $byPhone;
 
 				if ($coordinator) {
@@ -157,7 +158,6 @@ class TrainingCenterController extends Controller
 						'password' => Hash::make(strtolower($request->lastName)),
 						'email' => $request->adminEmail,
 						'phone' => $request->adminPhone,
-						'qaa_certificate' => $qaaCertificatePath,
 
 						'email_verified_at' => Carbon::now(),
 					]);

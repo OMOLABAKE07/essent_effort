@@ -406,6 +406,8 @@ export default {
 				gender: "",
 				adminPhone: "",
 				qaaCertificate: null,
+				qaaCertificateName: null,
+				qaaCertificateType: null,
 			},
 			errors: {},
 			lgas: {},
@@ -445,6 +447,8 @@ export default {
 
 			if (!file) {
 				this.formData[fieldName] = null;
+				this.formData.qaaCertificateName = null;
+				this.formData.qaaCertificateType = null;
 				this.clearError(fieldName);
 				return;
 			}
@@ -480,6 +484,8 @@ export default {
 			const reader = new FileReader();
 			reader.onload = (e) => {
 				this.formData[fieldName] = e.target.result;
+				this.formData.qaaCertificateName = file.name;
+				this.formData.qaaCertificateType = file.type;
 			};
 			reader.onerror = (error) => {
 				this.errors = {
