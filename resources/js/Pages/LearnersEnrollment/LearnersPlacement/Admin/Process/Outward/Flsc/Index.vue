@@ -7,84 +7,63 @@
 					<div class="col-12">
 						<div class="alert alert-info">
 							<p class="text-danger">
-								<strong
-									>Please, ensure that only the platform fee
-									is paid to Globus account</strong
-								>
+								<strong>Please, ensure that only the platform fee
+									is paid to Globus account</strong>
 							</p>
 							<div v-if="school_admission?.status == 'active'">
-								<div
-									class="row my-3"
-									v-for="(
+								<div class="row my-3" v-for="(
 										adm, i
-									) in school_admission?.admission_payments"
-									:key="i"
-								>
+									) in school_admission?.admission_payments" :key="i">
 									<div class="col-8">
 										<h6>{{ getPaymentName(adm) }}</h6>
 									</div>
 
 									<div class="col-4">
-										<button
-											class="btn btn-primary btn-sm"
-											@click="
-												fetchApprovedStudentPaymentForBece(
-													adm?.payment_schedule?.id
-												)
-											"
-											v-if="
+										<button class="btn btn-primary btn-sm" @click="
+											fetchApprovedStudentPaymentForBece(
+												adm?.payment_schedule?.id
+											)
+											" v-if="
 												adm?.payment_schedule
 													?.payment_name?.code ===
 												'flsc_app_fee'
-											"
-											:disabled="!selected.length"
-										>
+											" :disabled="!selected.length">
 											Make Platform Fee Payment
 										</button>
 
-										<button
-											class="btn btn-primary btn-sm"
-											v-if="
-												adm?.payment_schedule
-													?.payment_name?.code ===
-													'flsc_sub_reg_fee_public' &&
-												$page.props.auth.school
-													.school_category ===
-													'public'
-											"
-											:disabled="!selected.length"
-											@click="
-												fetchApprovedStudentPaymentForBece(
-													adm.payment_schedule.id,
-													true
-												)
-											"
-										>
+										<button class="btn btn-primary btn-sm" v-if="
+											adm?.payment_schedule
+												?.payment_name?.code ===
+											'flsc_sub_reg_fee_public' &&
+											$page.props.auth.school
+												.school_category ===
+											'public'
+										" :disabled="!selected.length" @click="
+											fetchApprovedStudentPaymentForBece(
+												adm.payment_schedule.id,
+												true
+											)
+											">
 											Make Application Fee Payment
 											(Public)
 										</button>
 
-										<button
-											class="btn btn-primary btn-sm"
-											v-if="
-												adm?.payment_schedule
-													?.payment_name?.code ===
-													'flsc_sub_reg_fee_private' &&
-												($page.props.auth.school
+										<button class="btn btn-primary btn-sm" v-if="
+											adm?.payment_schedule
+												?.payment_name?.code ===
+											'flsc_sub_reg_fee_private' &&
+											($page.props.auth.school
+												.school_category ===
+												'aprivate' ||
+												$page.props.auth.school
 													.school_category ===
-													'aprivate' ||
-													$page.props.auth.school
-														.school_category ===
-														'uprivate')
-											"
-											:disabled="!selected.length"
-											@click="
-												fetchApprovedStudentPaymentForBece(
-													adm.payment_schedule.id,
-													true
-												)
-											"
-										>
+												'uprivate')
+										" :disabled="!selected.length" @click="
+											fetchApprovedStudentPaymentForBece(
+												adm.payment_schedule.id,
+												true
+											)
+											">
 											Make Application Fee Payment
 											(Private)
 										</button>
@@ -98,28 +77,19 @@
 					<div class="col-md-3 mb-2">
 						<div class="input-group">
 							<div class="input-group-prepend">
-								<span class="input-group-text"
-									>Admissions filter</span
-								>
+								<span class="input-group-text">Admissions filter</span>
 							</div>
-							<select
-								class="form-control custom-select"
-								v-model="filters.admission_id"
-								@change="getRecords(filters)"
-							>
+							<select class="form-control custom-select" v-model="filters.admission_id"
+								@change="getRecords(filters)">
 								<option value="">--select Admission--</option>
-								<option
-									v-for="adm in admissions"
-									:value="adm.id"
-									:key="adm.id"
-								>
+								<option v-for="adm in admissions" :value="adm.id" :key="adm.id">
 									{{
 										adm.session &&
 										adm.session.session_name +
-											" " +
-											adm.apptype.apptype_name +
-											" " +
-											adm.admission_name
+										" " +
+										adm.apptype.apptype_name +
+										" " +
+										adm.admission_name
 									}}
 								</option>
 							</select>
@@ -128,15 +98,10 @@
 					<div class="col-md-3 mb-2">
 						<div class="input-group">
 							<div class="input-group-prepend">
-								<span class="input-group-text"
-									>Subject Registration</span
-								>
+								<span class="input-group-text">Subject Registration</span>
 							</div>
-							<select
-								class="form-control custom-select"
-								v-model="filters.placed_status"
-								@change="getRecords(filters)"
-							>
+							<select class="form-control custom-select" v-model="filters.placed_status"
+								@change="getRecords(filters)">
 								<option value="">--select--</option>
 								<option value="yes">Yes</option>
 								<option value="no">No</option>
@@ -148,19 +113,11 @@
 							<div class="input-group-prepend">
 								<span class="input-group-text">LIN</span>
 							</div>
-							<input
-								type="text"
-								class="form-control"
-								v-model="filters.search"
-							/>
+							<input type="text" class="form-control" v-model="filters.search" />
 							<div class="input-group-append">
-								<button
-									type="button"
-									@click="
-										getEligibleLearnerForPlacement(filters)
-									"
-									class="btn btn-primary btn-sm"
-								>
+								<button type="button" @click="
+									getEligibleLearnerForPlacement(filters)
+									" class="btn btn-primary btn-sm">
 									Search
 								</button>
 							</div>
@@ -168,38 +125,38 @@
 					</div>
 				</div>
 				<div class="row">
-					<VueElementLoading
-						:active="loading"
-						:text="loading_text"
-						spinner="line-scale"
-						color="var(--primary)"
-					/>
+					<VueElementLoading :active="loading" :text="loading_text" spinner="line-scale"
+						color="var(--primary)" />
 					<div class="col-md-12 mb-3">
-						<div
-							class="alert alert-success"
-							v-if="school_admission.status == 'active'"
-						>
+						<div class="alert alert-success" v-if="school_admission.status == 'active'">
 							The selected placement batch is open for Learners
 							placement. Use the action button at the front of
 							each learner to place the learner to school.
 						</div>
-						<div
-							class="alert alert-danger"
-							v-if="school_admission.status == 'inactive'"
-						>
+						<div class="alert alert-danger" v-if="school_admission.status == 'inactive'">
 							Sorry! The selected placement batch is Currently
 							Close for Learners Placement
 						</div>
-						<div>
+						<!-- <div class="ml-auto">
+							
+						</div> -->
+
+						<div style="display: flex; justify-content: end;">
+							<span v-if="filters.admission_id != '' && filters.placed_status != ''">
+								<button class="btn-sm btn btn-info mr-2" @click="downloadCsv()">
+									<i class="fa fa-download"></i>
+									Download CSV
+								</button>
+							</span>
 							<inertia-link
 								:href="'/learners_enrollment/learner_placement/admin/process/school-payment-history'"
-								class="float-right"
-							>
+								class="">
 								<button class="btn btn-warning">
 									View Payment History
 								</button>
 							</inertia-link>
 						</div>
+
 					</div>
 					<div class="col-md-12">
 						<div class="alert alert-info text-center" v-if="msg">
@@ -210,117 +167,68 @@
 							</h5>
 						</div>
 						<div>
-							<div
-								class="table-responsive-sm"
-								v-if="
-									placable_learners &&
-									placable_learners.length > 0
-								"
-							>
-								<table
-									class="table table-sm table-bordered table-hover"
-									v-if="
-										school_admission.admission_sch_eligible
-									"
-								>
+							<div class="table-responsive-sm" v-if="
+								placable_learners &&
+								placable_learners.length > 0
+							">
+								<table class="table table-sm table-bordered table-hover" v-if="
+									school_admission.admission_sch_eligible
+								">
 									<thead>
 										<tr>
 											<th width="5%">#</th>
 											<th width="5%">
-												<input
-													type="checkbox"
-													v-model="selectAll"
-													ref="rolesSelected"
-													@change="calcSelected"
-												/>
+												<input type="checkbox" v-model="selectAll" ref="rolesSelected"
+													@change="calcSelected" />
 											</th>
 											<th width="30%">Learner's Info.</th>
 											<th width="5%">Platform Fee</th>
 											<th width="5%">FSLC Fee</th>
-											<th
-												v-for="subject in subject_teachers"
-												:key="subject.id"
-												:title="subject.subject_name"
-												style="
+											<th v-for="subject in subject_teachers" :key="subject.id"
+												:title="subject.subject_name" style="
 													cursor: pointer;
 													text-align: center;
-												"
-											>
+												">
 												{{ subject.subject_code }}
 												<br />
-												<i
-													class="pe-7s-check pe-2x font-weight-bold text-success"
-													@click="
-														regPerticularSubject(
-															subject
-														)
-													"
-												></i>
-												<i
-													class="pe-7s-close-circle pe-2x font-weight-bold text-danger"
-													@click="
-														deRegPerticularSubject(
-															subject
-														)
-													"
-												></i>
+												<i class="pe-7s-check pe-2x font-weight-bold text-success" @click="
+													regPerticularSubject(
+														subject
+													)
+													"></i>
+												<i class="pe-7s-close-circle pe-2x font-weight-bold text-danger" @click="
+													deRegPerticularSubject(
+														subject
+													)
+													"></i>
 											</th>
 										</tr>
 									</thead>
 									<tbody>
-										<tr
-											v-for="(
+										<tr v-for="(
 												plc, index
-											) in placable_learners"
-											:key="index"
-										>
+											) in placable_learners" :key="index">
 											<td>{{ index + 1 }}</td>
 											<td>
 												<div>
-													<input
-														type="checkbox"
-														v-model="selected"
-														:value="plc.user_id"
-														v-if="
-															!plc.is_paid ||
-															(isApplicationFeePayment &&
-																!plc.is_paid)
-														"
-														:name="'check' + index"
-														@change="calcSelected"
-													/>
-													<span
-														class="badge badge-success"
-														v-else
-														>Paid</span
-													>
+													<input type="checkbox" v-model="selected" :value="plc.user_id" v-if="
+														!plc.is_paid ||
+														(isApplicationFeePayment &&
+															!plc.is_paid)
+													" :name="'check' + index" @change="calcSelected" />
+													<span class="badge badge-success" v-else>Paid</span>
 												</div>
 											</td>
 											<td>
 												<div class="widget-content p-0">
-													<div
-														class="widget-content-wrapper"
-													>
-														<div
-															class="widget-content-left mr-3"
-														>
-															<img
-																width="42"
-																height="50"
-																:src="
-																	plc.user
-																		.image
-																"
-																alt=""
-																class="rounded"
-															/>
+													<div class="widget-content-wrapper">
+														<div class="widget-content-left mr-3">
+															<img width="42" height="50" :src="plc.user
+																.image
+																" alt="" class="rounded" />
 														</div>
-														<div
-															class="widget-content-left"
-														>
-															<div
-																class="widget-heading"
-															>
+														<div class="widget-content-left">
+															<div class="widget-heading">
 																{{
 																	plc.user
 																		.lname +
@@ -332,9 +240,7 @@
 																		.mname
 																}}
 															</div>
-															<div
-																class="widget-subheading"
-															>
+															<div class="widget-subheading">
 																{{ plc.user.sex
 																}}<br />
 																{{
@@ -342,12 +248,8 @@
 																}}
 															</div>
 														</div>
-														<div
-															class="widget-content-right"
-														>
-															<div
-																class="badge badge-danger"
-															>
+														<div class="widget-content-right">
+															<div class="badge badge-danger">
 																{{
 																	plc.user
 																		.userid
@@ -358,107 +260,68 @@
 												</div>
 											</td>
 											<td>
-												<div
-													class="badge badge-success pt-1"
-													v-if="plc.platform_fee_paid"
-												>
+												<div class="badge badge-success pt-1" v-if="plc.platform_fee_paid">
 													Paid
 												</div>
-												<div
-													class="badge badge-danger pt-1"
-													v-else
-												>
+												<div class="badge badge-danger pt-1" v-else>
 													Not Paid
 												</div>
 											</td>
 											<td>
-												<div
-													class="badge badge-success pt-1"
-													v-if="plc.is_paid"
-												>
+												<div class="badge badge-success pt-1" v-if="plc.is_paid">
 													Paid
 												</div>
-												<div
-													class="badge badge-danger pt-1"
-													v-else
-												>
+												<div class="badge badge-danger pt-1" v-else>
 													Not Paid
 												</div>
 											</td>
-											<td
-												class="text-center font-weight-bold"
-												v-for="subject in subject_teachers"
-												:key="subject.id"
-												v-if="
+											<td class="text-center font-weight-bold" v-for="subject in subject_teachers"
+												:key="subject.id" v-if="
 													plc.is_paid &&
 													plc.platform_fee_paid
-												"
-											>
+												">
 												<div>
-													<div
-														:id="
-															'spin' +
-															subject.id +
-															index
-														"
-														class="mySpin"
-													>
-														<span
-															class="fa fa-spinner fa-spin fa-2x"
-														></span>
+													<div :id="'spin' +
+														subject.id +
+														index
+														" class="mySpin">
+														<span class="fa fa-spinner fa-spin fa-2x"></span>
 													</div>
-													<div
-														:id="
-															'mark' +
-															subject.id +
-															index
-														"
-													>
-														<i
-															style="
+													<div :id="'mark' +
+														subject.id +
+														index
+														">
+														<i style="
 																cursor: pointer;
-															"
-															class="pe-7s-check pe-2x font-weight-bold text-success"
-															v-if="
+															" class="pe-7s-check pe-2x font-weight-bold text-success" v-if="
 																plc?.religion_subject ==
 																subject.id
-															"
-															@click="
+															" @click="
 																addOrRemoveCourse(
 																	plc.user.id,
 																	subject.id,
 																	index,
 																	plc.school_id
 																)
-															"
-														></i>
-														<i
-															style="
+																"></i>
+														<i style="
 																cursor: pointer;
-															"
-															class="pe-7s-close-circle pe-2x font-weight-bold text-danger"
-															v-else
-															@click="
+															" class="pe-7s-close-circle pe-2x font-weight-bold text-danger" v-else @click="
 																addOrRemoveCourse(
 																	plc.user.id,
 																	subject.id,
 																	index,
 																	plc.school_id
 																)
-															"
-														></i>
+																"></i>
 													</div>
 												</div>
 											</td>
 											<td v-else>
-												<div
-													class="alert alert-success"
-												>
-													<b
-														>Complete FSLC Payment
+												<div class="alert alert-success">
+													<b>Complete FSLC Payment
 														fees, then register
-														subject</b
-													>
+														subject</b>
 												</div>
 											</td>
 										</tr>
@@ -481,16 +344,9 @@
         <pagination :links="placable_learners.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
       </div> -->
 		</div>
-		<b-modal
-			id="view-approved-student"
-			size="xl"
-			hide-footer
-			title="All Approved Student Payment Info"
-		>
-			<ApprovedStudentPayment
-				:my_modal="this.$bvModal"
-				:existing_paid_student_data="existing_paid_student_data"
-			/>
+		<b-modal id="view-approved-student" size="xl" hide-footer title="All Approved Student Payment Info">
+			<ApprovedStudentPayment :my_modal="this.$bvModal"
+				:existing_paid_student_data="existing_paid_student_data" />
 		</b-modal>
 	</div>
 </template>
@@ -533,6 +389,8 @@ export default {
 			loading_text: "",
 			filters: {
 				fetch_type: "non-paginated",
+				placed_status: '',
+				admission_id: '',
 			},
 			admissions: {},
 			placable_learners: {},
@@ -635,7 +493,7 @@ export default {
 
 					this.getRecords();
 				})
-				.catch((err) => {})
+				.catch((err) => { })
 				.finally(() => {
 					this.loading = false;
 					this.loading_text = "";
@@ -646,16 +504,17 @@ export default {
 			this.loading = true;
 			const admission_id = this.filters.admission_id;
 			const fetch_type = this.filters.fetch_type;
+			const placed_status = this.filters.placed_status
 
 			this.loading_text = "Fetching Eligible Learner for placement";
 			("Fetching all eligble Learners for your school please wait...");
 			let uri = url
 				? url
 				: this.route(
-						"learners_enrollment.learner_placement.admin.process.get_eligible_learners_flsc"
-				  );
+					"learners_enrollment.learner_placement.admin.process.get_eligible_learners_flsc"
+				);
 			axios
-				.post(uri, { admission_id, fetch_type })
+				.post(uri, { admission_id, fetch_type, placed_status })
 				.then((res) => {
 					this.placable_learners = res.data.data;
 					this.school_admission = res.data.admission;
@@ -671,6 +530,50 @@ export default {
 					this.msg = true;
 					//   this.msg = err?.response.data.message;
 				})
+				.finally(() => {
+					this.loading = false;
+					this.loading_text = "";
+				});
+		},
+
+		downloadCsv() {
+			this.loading = true;
+			this.loading_text = "Downloading students please wait..";
+
+			const admission_id = this.filters.admission_id;
+			const fetch_type = this.filters.fetch_type;
+			const placed_status = this.filters.placed_status;
+
+			axios({
+				url: route(
+					"learners_enrollment.learner_placement.admin.process.downlodcsv_flsc"
+				),
+				method: "post",
+				responseType: "blob",
+				data: {
+					admission_id,
+					fetch_type,
+					placed_status
+				}
+			})
+				.then((response) => {
+					var fileURL = window.URL.createObjectURL(
+						new Blob([response.data])
+					);
+					var fileLink = document.createElement("a");
+
+					fileLink.href = fileURL;
+
+					fileLink.setAttribute(
+						"download",
+
+						"School Quota Information.csv"
+					);
+					document.body.appendChild(fileLink);
+
+					fileLink.click();
+				})
+				.catch((err) => { })
 				.finally(() => {
 					this.loading = false;
 					this.loading_text = "";
@@ -888,7 +791,7 @@ export default {
 			if (
 				(this.$page.props.auth.school.school_category == "uprivate" ||
 					this.$page.props.auth.school.school_category ==
-						"aprivate") &&
+					"aprivate") &&
 				findStudent
 			) {
 				try {
@@ -910,7 +813,7 @@ export default {
 					//   this.fetchParentApplicants(this.admissions.id);
 					// }
 					// this.count++;
-				} catch (error) {}
+				} catch (error) { }
 			}
 		},
 
@@ -926,7 +829,7 @@ export default {
 				.then((res) => {
 					this.fetchParentApplicants(this.admissions.id);
 				})
-				.catch((err) => {})
+				.catch((err) => { })
 				.finally(() => {
 					this.loading = false;
 				});
@@ -950,7 +853,7 @@ export default {
 				.then((res) => {
 					this.approved_std_payment = res.data;
 				})
-				.catch((err) => {})
+				.catch((err) => { })
 				.finally(() => {
 					this.loading = false;
 				});
@@ -1136,8 +1039,8 @@ export default {
 
 				const eligibleStudents = this.isApplicationFeePayment
 					? this.placable_learners.filter(
-							(s) => s.platform_fee_paid && !s.is_paid
-					  )
+						(s) => s.platform_fee_paid && !s.is_paid
+					)
 					: this.placable_learners.filter((s) => !s.is_paid);
 
 				return this.selected.length === eligibleStudents.length;
