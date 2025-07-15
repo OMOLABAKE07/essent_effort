@@ -117,7 +117,7 @@
 						<div class="alert alert-info d-flex">
 							<i class="bi bi-info-circle-fill mr-2"></i>
 							<h6 class="mb-0">
-								This account will be use to login to your
+								This account will be used to login to your
 								organization and default password: is your
 								Surname
 							</h6>

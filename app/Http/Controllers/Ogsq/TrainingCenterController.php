@@ -95,7 +95,7 @@ class TrainingCenterController extends Controller
 
 			$cacCertificatePath = null;
 			if ($request->hasFile('cacCertificate')) {
-				$cacCertificatePath = fileConvertToUrl($request->file('cacCertificate'), 'storage/ogsq/uploads/cac_certificates');
+				$cacCertificatePath = fileConvertToUrl($request->file('cacCertificate'), 'ogsq/uploads/cac_certificates');
 			}
 
 			$organization = OgsqTrainingCenterOrganization::create([
