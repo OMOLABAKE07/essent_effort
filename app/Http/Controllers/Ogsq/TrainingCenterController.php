@@ -8,6 +8,7 @@ use Inertia\Inertia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Jobs\GenerateStudentNumber;
 use App\Models\NewTransaction;
 use App\Models\OgsqStudentCerticationRegistration;
 use App\Models\OgsqTrainingCenterOrganization;
@@ -432,6 +433,7 @@ class TrainingCenterController extends Controller
 	{
 		try {
 			$org = OgsqTrainingCenterOrganization::where('id', $request->id)->first();
+			$track_org = $org;
 			if (is_null($org)) {
 				return response()->json(['status' => false, 'message' => 'No record with the id found on the system'], 500);
 			}
@@ -445,6 +447,8 @@ class TrainingCenterController extends Controller
 				$org->withdrawn = 1;
 			}
 			$org->save();
+			$org->center_number = generate_ogsq_center_number($track_org->id);
+
 
 
 			return response()->json([
@@ -635,8 +639,14 @@ class TrainingCenterController extends Controller
 							'batch_no' => $batchNo
 						]);
 					}
-
 					array_push($student_ids, $check_user->id);
+
+					GenerateStudentNumber::dispatch(
+						$check_user->id,
+						$organization->id,
+						$student['skill_area'],
+						$student['skill_qualification']
+					);
 				}
 
 				DB::commit();
@@ -655,6 +665,16 @@ class TrainingCenterController extends Controller
 			], 500);
 		}
 	}
+
+
+	// public function generateOgsqStudentNumber($stds)
+	// {
+	// 	if (!empty($stds)) {
+	// 		dispatch(function () use ($stds) {
+	// 			$std = 
+	// 		});
+	// 	}
+	// }
 	public function fetch_student_cert_request_by_batch(Request $request)
 	{
 		try {

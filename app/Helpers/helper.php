@@ -18,7 +18,10 @@ use App\Models\ClassTeacher;
 use App\Models\ClassProgramme;
 use App\Models\SubjectTeacher;
 use App\Models\BeceResultGrade;
+use App\Models\OgsqCenterNumberManager;
 use App\Models\OgsqStudentCerticationRegistration;
+use App\Models\OgsqStudentNumberManager;
+use App\Models\OgsqTrainingCenterOrganization;
 use App\Models\ResultMarksConfiguration;
 use App\Models\SessionTermWeek;
 use App\Models\SchoolCodeManager;
@@ -31,6 +34,7 @@ use App\Models\ResumptionClosingDate;
 use App\Models\Teacher;
 use App\Models\TeachQualification;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Intervention\Image\Facades\Image;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
@@ -348,6 +352,124 @@ function generate_number($student)
         return $th->getMessage();
     }
 }
+
+// function to generate ogsq organization center number
+function generate_ogsq_center_number($center_id)
+{
+    try {
+
+        $rejectedCenter = OgsqTrainingCenterOrganization::where('id', $center_id)
+            ->where(function ($q) {
+                $q->where('status', 'rejected')
+                    ->orWhere('status', 'pending');
+            })
+            ->first();
+
+        if (!is_null($rejectedCenter)) {
+            $rejectedCenter->center_number = NULL;
+            $rejectedCenter->save();
+        }
+
+        $approvedCenter = OgsqTrainingCenterOrganization::where('id', $center_id)
+            ->where('status', 'approved')
+            ->first();
+
+        if (!is_null($approvedCenter)) {
+
+            $approval_year_last_2_digit = $approvedCenter->updated_at->format('y');
+
+            $center_number_format = 'OGSQ.' . $approval_year_last_2_digit . '/TC/' . sprintf('%04d', $approvedCenter->id);
+
+            if ($approvedCenter->center_number === null) {
+                $approvedCenter->center_number = $center_number_format;
+                $approvedCenter->save();
+            }
+
+
+
+            $year = $approvedCenter->updated_at->year;
+
+            $last_code = OgsqCenterNumberManager::where([
+                'center_id' => $center_id,
+                'treated_year' => $year
+            ])->first();
+
+            if (!$last_code) {
+                $last_code = OgsqCenterNumberManager::create([
+                    'center_id' => $center_id,
+                    'treated_year' => $year,
+                    'last_generated_code' => 0,
+                    'created_at' => Carbon::now(),
+                    'updated_at' => Carbon::now()
+                ]);
+            }
+
+            $new_code = intval($last_code->last_generated_code) + 1;
+            // $new_code_formatted = sprintf('%04d', $new_code);
+
+            $last_code->last_generated_code = $new_code;
+            $last_code->save();
+        }
+
+        return true;
+    } catch (\Throwable $th) {
+        throw $th;
+    }
+}
+function ogsqStdNumber($user_id, $organization_id, $skill_area, $skill_qualification)
+{
+    try {
+        $ogsq_student = OgsqStudentCerticationRegistration::with(['qualification', 'skill_area'])->where([
+            'organization_id' => $organization_id,
+            'ogsq_student_id' => $user_id,
+            'skill_area_id' => $skill_area,
+            'qualification_id' => $skill_qualification,
+        ])->first();
+
+        if (!$ogsq_student) {
+            Log::error("Student not found for number generation.");
+            return;
+        }
+
+        $approval_year_last_2_digit = $ogsq_student->updated_at->format('y');
+        $ogsq_student_id = $ogsq_student->id;
+        $trade =  $ogsq_student->qualification->qualification_name;
+
+        $student_number = 'OGSQ.' . $approval_year_last_2_digit . '/TN/' . sprintf('%04d', $ogsq_student_id) . $trade;
+
+
+        $ogsq_student->update([
+            'student_number' => $student_number
+        ]);
+
+        $year = $ogsq_student->updated_at->year;
+
+        $last_code = OgsqStudentNumberManager::where([
+            'center_id' => $organization_id,
+            'treated_year' => $year
+        ])->first();
+
+        if (!$last_code) {
+            $last_code = OgsqStudentNumberManager::create([
+                'center_id' => $organization_id,
+                'treated_year' => $year,
+                'last_generated_code' => 0,
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now()
+            ]);
+        }
+
+        $new_code = intval($last_code->last_generated_code) + 1;
+
+        $last_code->last_generated_code = $new_code;
+        $last_code->save();
+        return true;
+    } catch (\Throwable $th) {
+        return $th->getMessage();
+    }
+}
+
+
 
 //  get grade based on score and term
 function getGrade($score, $division_id, $ses_term_id, $type)
