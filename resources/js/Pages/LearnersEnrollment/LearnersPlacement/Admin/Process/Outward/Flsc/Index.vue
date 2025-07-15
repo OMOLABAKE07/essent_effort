@@ -137,21 +137,26 @@
 							Sorry! The selected placement batch is Currently
 							Close for Learners Placement
 						</div>
-						<div class="ml-auto">
-							<button class="btn-sm btn btn-info mr-2" @click="downloadCsv()">
-								<i class="fa fa-download"></i>
-								Download CSV
-							</button>
-						</div>
-						<div>
+						<!-- <div class="ml-auto">
+							
+						</div> -->
+
+						<div style="display: flex; justify-content: end;">
+							<span v-if="filters.admission_id != '' && filters.placed_status != ''">
+								<button class="btn-sm btn btn-info mr-2" @click="downloadCsv()">
+									<i class="fa fa-download"></i>
+									Download CSV
+								</button>
+							</span>
 							<inertia-link
 								:href="'/learners_enrollment/learner_placement/admin/process/school-payment-history'"
-								class="float-right">
+								class="">
 								<button class="btn btn-warning">
 									View Payment History
 								</button>
 							</inertia-link>
 						</div>
+
 					</div>
 					<div class="col-md-12">
 						<div class="alert alert-info text-center" v-if="msg">
@@ -384,6 +389,8 @@ export default {
 			loading_text: "",
 			filters: {
 				fetch_type: "non-paginated",
+				placed_status: '',
+				admission_id: '',
 			},
 			admissions: {},
 			placable_learners: {},
