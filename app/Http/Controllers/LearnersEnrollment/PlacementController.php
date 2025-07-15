@@ -1040,7 +1040,7 @@ class PlacementController extends Controller
 
         $schName = "School Quota Information";
 
-        $csvData = $this->downloadEligibleLearnerForPlacementCSV($student->get(), $schName);
+        $csvData = $this->downloadEligibleLearnerForPlacementFLSC_CSV($student->get(), $schName);
         // Set the file name and headers
         $filename = 'data.csv';
         $headers = array(
@@ -1758,6 +1758,36 @@ class PlacementController extends Controller
                 $item['school_name'],
                 $item['school_code'],
                 $item['apptype_name'],
+            ]);
+        }
+
+        rewind($output);
+        $csvData = stream_get_contents($output);
+        fclose($output);
+
+        return $csvData;
+    }
+    private function downloadEligibleLearnerForPlacementFLSC_CSV($student, $schName)
+    {
+        // return $student;
+        $output = fopen('php://temp', 'w');
+        // Write the header row
+        fputcsv($output, [
+            // $school->school_name . ' (' . $school->school_code . ') '
+            "$schName"
+        ]);
+        fputcsv($output, ['Fullname', 'Gender', 'DOB', 'Learner Id', 'Subject']); // Replace with your column names
+
+        // Write the data rows
+        foreach ($student as $item) {
+            // return $item;
+            fputcsv($output, [
+                // stu.lname + " " + stu.fname + " " + stu.mname
+                $item['user']['lname'] . ' ' . $item['user']['fname'] . ' ' . $item['user']['mname'],
+                $item['user']['sex'],
+                $item['user']['dob'],
+                $item['user']['userid'],
+                $item['subject_name'],
             ]);
         }
 
