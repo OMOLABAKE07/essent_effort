@@ -690,14 +690,22 @@
                     </td>
                     <td>{{ formatCategory(stf.staff_category) }}</td>
                     <td>
-                      <a v-if="stf.cv" :href="stf.cv" target="_blank" class="btn btn-sm btn-outline-info m-1">CV</a>
-                      <a v-if="stf.highest_degree" :href="stf.highest_degree" target="_blank" class="btn btn-sm btn-outline-info m-1">Degree</a>
-                      <a v-if="stf.employment_letter" :href="stf.employment_letter" target="_blank" class="btn btn-sm btn-outline-info m-1">Employment Letter</a>
-                      <a v-if="stf.previous_work_exprience" :href="stf.previous_work_exprience" target="_blank" class="btn btn-sm btn-outline-info m-1">Experience</a>
-                      <a v-if="stf.cac_certificate" :href="stf.cac_certificate" target="_blank" class="btn btn-sm btn-outline-success m-1">CAC</a>
-                      <a v-if="stf.level1_qaa_certificate" :href="stf.level1_qaa_certificate" target="_blank" class="btn btn-sm btn-outline-success m-1">QAA L1</a>
-                      <a v-if="stf.level3_qaa_certificate" :href="stf.level3_qaa_certificate" target="_blank" class="btn btn-sm btn-outline-success m-1">QAA L3</a>
-                      <a v-if="stf.iqam_certificate" :href="stf.iqam_certificate" target="_blank" class="btn btn-sm btn-outline-success m-1">IQAM</a>
+                      <b-dropdown
+                        toggle-class="btn-icon btn-icon-only"
+                        variant="link"
+                        right
+                      >
+                        <span slot="button-content">
+                          <font-awesome-icon icon="th" />
+                        </span>
+                        <b-dropdown-item @click="openViewCertificatesModal(stf)"
+                          >View Certificates</b-dropdown-item
+                        >
+                        <b-dropdown-divider></b-dropdown-divider>
+                        <b-dropdown-item @click="openEditStaffModal(stf)"
+                          >Edit Staff</b-dropdown-item
+                        >
+                      </b-dropdown>
                     </td>
                   </tr>
                 </tbody>
@@ -719,6 +727,31 @@
         </button>
       </div>
     </form>
+     <b-modal
+      id="edit-staff-modal"
+      size="xl"
+      hide-footer
+      title="Edit Staff Information"
+    >
+      <EditStaffModal
+        v-if="editingStaff"
+        :staff="editingStaff"
+        @close="$bvModal.hide('edit-staff-modal')"
+        @updated="handleStaffUpdated"
+      />
+    </b-modal>
+     <b-modal
+      id="view-certificates-modal"
+      size="lg"
+      hide-footer
+      title="View Staff Certificates"
+    >
+      <ViewCertificatesModal
+        v-if="viewingStaff"
+        :staff="viewingStaff"
+        @close="$bvModal.hide('view-certificates-modal')"
+      />
+    </b-modal>
   </div>
 </template>
       <script>
@@ -737,6 +770,8 @@ import {
   faQrcode,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+import EditStaffModal from "./EditStaffModal.vue";
+import ViewCertificatesModal from "./ViewCertificatesModal.vue";
 
 library.add(
   faTrashAlt,
@@ -754,6 +789,8 @@ export default {
     ImageUpload,
     VueElementLoading,
     "font-awesome-icon": FontAwesomeIcon,
+    EditStaffModal,
+    ViewCertificatesModal,
   },
   props: ["my_modal", "current"],
   data() {
@@ -766,6 +803,8 @@ export default {
       skill_area: {},
       qualifications: [],
       disabled: true,
+      editingStaff: null,
+      viewingStaff: null,
     };
   },
   methods: {
@@ -783,6 +822,18 @@ export default {
         if (!category) return 'N/A';
         const formatted = category.replace(/_/g, ' ').replace(/ceo/i, 'CEO').replace(/qaa/i, 'QAA').replace(/iqam/i, 'IQAM');
         return formatted.replace(/\b\w/g, l => l.toUpperCase());
+    },
+    openViewCertificatesModal(staff) {
+        this.viewingStaff = staff;
+        this.$bvModal.show('view-certificates-modal');
+    },
+    openEditStaffModal(staff) {
+        this.editingStaff = staff;
+        this.$bvModal.show('edit-staff-modal');
+    },
+    handleStaffUpdated() {
+        this.$emit('dcreate');
+        this.$bvModal.hide('edit-staff-modal');
     },
     submitForm() {
       //   return console.log(this.form, 837373);
