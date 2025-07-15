@@ -891,7 +891,7 @@ class PlacementController extends Controller
     }
     public function getEligibleLearnerForPlacementSchools(Request $request)
     {
-            $active_session = getActiveSessionTerm()->id;
+        $active_session = getActiveSessionTerm()->id;
 
 
         $school = Registration::with(['user' => function ($query) {
@@ -905,8 +905,8 @@ class PlacementController extends Controller
             // ->leftJoin('schools', 'schools.id', 'registrations.school_id')
             ->leftJoin('schools', function ($join) {
                 $join->on('registrations.school_id', '=', 'schools.id')
-                ->where('schools.school_type_id', '=', 1)
-            ;
+                    ->where('schools.school_type_id', '=', 1)
+                ;
             })
             ->join('state_lgas as lga', 'lga.id', 'schools.state_lga_id')
             // ->leftJoin('fslc_subject_registrations  as fslc_subject_reg', 'fslc_subject_reg.user_id', 
@@ -917,10 +917,10 @@ class PlacementController extends Controller
             ->select(
                 'schools.*',
                 'lga.lganame',
-            // DB::raw('COUNT(registrations.user_id) as registration_count'),
-            DB::raw('COUNT(CASE WHEN schools.school_type_id = 1 THEN registrations.user_id END) as registration_count'),
+                // DB::raw('COUNT(registrations.user_id) as registration_count'),
+                DB::raw('COUNT(CASE WHEN schools.school_type_id = 1 THEN registrations.user_id END) as registration_count'),
 
-            DB::raw('COUNT(DISTINCT CASE WHEN fslc_subject_reg.is_registered = "yes" THEN fslc_subject_reg.user_id END) as registered_user_count')
+                DB::raw('COUNT(DISTINCT CASE WHEN fslc_subject_reg.is_registered = "yes" THEN fslc_subject_reg.user_id END) as registered_user_count')
             )
             ->where('registrations.session_term_id', $active_session)
             ->where('schools.school_type_id', '=', 1)
@@ -1123,11 +1123,11 @@ class PlacementController extends Controller
         if ($request->has('fetch_type') && $request->input('fetch_type') == 'non-paginated')
             $data = $student->get();
 
-            // $student->chunk(500, function ($students) use (&$data) {
-            //     foreach ($students as $student) {
-            //         $data[] = $student;
-            //     }
-            // });
+        // $student->chunk(500, function ($students) use (&$data) {
+        //     foreach ($students as $student) {
+        //         $data[] = $student;
+        //     }
+        // });
         else
             $data = $student->paginate(20);
         return response()->json(['status' => true, 'data' => $data, 'admission' => $admission]);
