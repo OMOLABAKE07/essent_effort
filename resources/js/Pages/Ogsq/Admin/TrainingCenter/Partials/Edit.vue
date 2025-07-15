@@ -668,8 +668,7 @@
                     <th>position</th>
                     <th>qualification</th>
                     <th>Staff Category</th>
-                    <th>Documents</th>
-                    <!-- <th>Action</th> -->
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody class="tbody">
@@ -737,7 +736,7 @@
         v-if="editingStaff"
         :staff="editingStaff"
         @close="$bvModal.hide('edit-staff-modal')"
-        @updated="handleStaffUpdated"
+        @staff-updated="handleStaffUpdated"
       />
     </b-modal>
      <b-modal
@@ -808,6 +807,22 @@ export default {
     };
   },
   methods: {
+    refreshData() {
+      this.$inertia.get(
+        `/ogsq/training_center`,
+        {
+          id: this.training_center.id,
+          status: this.training_center.status,
+        },
+        {
+          preserveState: true,
+          preserveScroll: true,
+          onSuccess: (page) => {
+            this.staffs = page.props.training_center.staff;
+          },
+        }
+      );
+    },
     getRandomAlertClass() {
       const alertClasses = [
         "alert-primary",
@@ -831,8 +846,11 @@ export default {
         this.editingStaff = staff;
         this.$bvModal.show('edit-staff-modal');
     },
-    handleStaffUpdated() {
-        this.$emit('dcreate');
+    handleStaffUpdated(updatedStaff) {
+        const index = this.form.staff.findIndex(s => s.id === updatedStaff.id);
+        if (index !== -1) {
+            this.form.staff.splice(index, 1, updatedStaff);
+        }
         this.$bvModal.hide('edit-staff-modal');
     },
     submitForm() {
@@ -896,6 +914,13 @@ export default {
       } else {
         qualificationList.push(qlf);
       }
+    },
+  },
+  watch: {
+    current(newVal) {
+      this.form = { ...newVal };
+      let parsed = newVal.facilities;
+      this.form.selectedFacilities = [...parsed];
     },
   },
 

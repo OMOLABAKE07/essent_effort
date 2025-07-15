@@ -169,7 +169,7 @@ export default {
       })
       .then(response => {
         toastr.success(response.data.message);
-        this.$emit('updated');
+        this.$emit('staff-updated', response.data.staff);
       })
       .catch(error => {
         toastr.error('An error occurred while updating the staff information.');

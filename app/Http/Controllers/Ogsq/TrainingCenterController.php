@@ -24,6 +24,8 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 use Spatie\Permission\Models\Role as ModelsRole;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -1111,6 +1113,60 @@ class TrainingCenterController extends Controller
 			return $th->getMessage();
 		}
 	}
+
+	public function updateStaff(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            // Find the staff record
+            $staff = OgsqTrainingCenterOrganizationStaff::findOrFail($request->input('id'));
+            
+            // Update user details
+            $user = User::findOrFail($staff->user_id);
+            $user->fname = $request->input('fname');
+            $user->lname = $request->input('lname');
+            $user->mname = $request->input('mname');
+            $user->email = $request->input('email');
+            $user->phone = $request->input('phone');
+            $user->save();
+            
+            // Update staff details
+            $staff->position = $request->input('position');
+            $staff->qualification = $request->input('qualification');
+            $staff->staff_category = $request->input('staff_category');
+
+            // Handle file uploads
+            $fileFields = ['cv', 'highest_degree', 'employment_letter', 'previous_work_exprience', 'cac_certificate', 'level1_qaa_certificate', 'level3_qaa_certificate', 'iqam_certificate'];
+            foreach ($fileFields as $field) {
+                if ($request->hasFile($field)) {
+                    if ($staff->$field) {
+                        $path = str_replace(url('/'), '', $staff->$field);
+                        $path = ltrim($path, '/');
+                        if (File::exists(public_path($path))) {
+                            File::delete(public_path($path));
+                        }
+                    }
+                    $path = fileConvertToUrl($request->file($field), 'ogsq/uploads/' . $field);
+                    $staff->$field = $path;
+                }
+            }
+            
+            $staff->save();
+            
+            DB::commit();
+
+            $updatedStaff = OgsqTrainingCenterOrganizationStaff::with('user')->find($staff->id);
+            
+            return response()->json([
+                'message' => 'Staff information updated successfully.',
+                'staff' => $updatedStaff
+            ]);
+            
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['message' => 'An error occurred: ' . $e->getMessage()], 500);
+        }
+    }
 
 	public function admin_cert_analytic(Request $request)
 	{

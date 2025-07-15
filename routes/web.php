@@ -3297,6 +3297,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::post('/fetch_train_center_analytic', [TrainingCenterController::class, 'fetch_train_center_analytic'])->name('fetch_train_center_analytic');
 			Route::put('/update-train-center/{id}', [TrainingCenterController::class, 'update_train_center'])->name('update_train_center');
 			Route::put('/process-application/{id}', [TrainingCenterController::class, 'process_application'])->name('process_application');
+			Route::post('/staff/update', [TrainingCenterController::class, 'updateStaff'])->name('staff.update');
+
 
 			Route::prefix('client')->name('client.')->group(function () {
 				Route::get('/', [TrainingCenterController::class, 'clientIndex'])->name('clientIndex');
