@@ -2592,6 +2592,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::get('/getApprovedStd/{admission_id}/{school_id}', [LearnersEnrollmentPlacementController::class, 'get_approved_payment'])->name('get_approved_payment');
 					Route::post('/payment/{payment_schedule_id}', [LearnersEnrollmentPlacementController::class, 'make_payment_fslc'])->name('payment');
 					Route::post('/redirect', [LearnersEnrollmentPlacementController::class, 'redirect'])->name('redirect');
+					Route::post('/downlodcsv_flsc', [LearnersEnrollmentPlacementController::class, 'generateEligibleLearnerForPlacementFLSCcSV'])->name('downlodcsv_flsc'); //->middleware('permission:learners_enrollment.learner_placement.admin.setup.index');
 					Route::post('/downlodcsv', [LearnersEnrollmentPlacementController::class, 'generateEligibleLearnerForPlacementCSV'])->name('downlodcsv'); //->middleware('permission:learners_enrollment.learner_placement.admin.setup.index');
 					Route::match(['get', 'post'], '/get_analytics/{school_id}', [LearnersEnrollmentPlacementController::class, 'getAnalyticsForPlacementPrimary'])->name('get_analytics');
 					Route::post('/catchment_schools', [LearnersEnrollmentPlacementController::class, 'getCatchmentSchools'])->name('get_catchment_schools');
