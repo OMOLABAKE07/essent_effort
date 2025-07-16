@@ -471,6 +471,7 @@ export default {
 		},
 	},
 	mounted() {
+		this.$nextTick(() => window.scrollTo(0, 0));
 		const savedFormData = localStorage.getItem("t$pdvshs/#");
 
 		if (savedFormData) {
