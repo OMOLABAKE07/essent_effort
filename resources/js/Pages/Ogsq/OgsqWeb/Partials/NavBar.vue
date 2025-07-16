@@ -2,7 +2,7 @@
 	<nav class="navbar navbar-expand-lg bg-white">
 		<div class="container-fluid d-flex justify-content-between align-items-center">
 			<inertia-link class="navbar-brand" :href="route('home')">
-				<img src="/assets/images/ogsqimages/ogsq_logo.png" alt="GSQ Logo" height="50">
+				<img src="/assets/images/ogsqimages/ogsq_logo.png" alt="GSQ Logo" height="60" width="60" class="ml-5">
 			</inertia-link>
 			<button class="navbar-toggler" type="button" @click="toggleNavbar">
 				<span class="navbar-toggler-icon"></span>

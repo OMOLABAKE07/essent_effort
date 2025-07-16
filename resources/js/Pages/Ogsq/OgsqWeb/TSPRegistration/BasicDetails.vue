@@ -117,7 +117,7 @@
 						<div class="alert alert-info d-flex">
 							<i class="bi bi-info-circle-fill mr-2"></i>
 							<h6 class="mb-0">
-								This account will be use to login to your
+								This account will be used to login to your
 								organization and default password: is your
 								Surname
 							</h6>
@@ -317,6 +317,26 @@
 									</div>
 								</div>
 							</div>
+							<div class="col-md-12">
+								<div class="form-group">
+									<label for="qaaCertificate"
+										>Level 1 QAA Certificate(if
+										Available)</label
+									>
+									<input
+										type="file"
+										class="form-control"
+										id="qaaCertificate"
+										@change="onQaaCertificateChange"
+										accept=".pdf,.doc,.docx"
+									/>
+									<span
+										v-if="errors.qaaCertificate"
+										class="error"
+										>{{ errors.qaaCertificate }}</span
+									>
+								</div>
+							</div>
 						</div>
 					</div>
 
@@ -385,6 +405,9 @@ export default {
 				adminEmail: "",
 				gender: "",
 				adminPhone: "",
+				qaaCertificate: null,
+				qaaCertificateName: null,
+				qaaCertificateType: null,
 			},
 			errors: {},
 			lgas: {},
@@ -418,6 +441,60 @@ export default {
 	},
 
 	methods: {
+		onQaaCertificateChange(event) {
+			const file = event.target.files[0];
+			const fieldName = "qaaCertificate";
+
+			if (!file) {
+				this.formData[fieldName] = null;
+				this.formData.qaaCertificateName = null;
+				this.formData.qaaCertificateType = null;
+				this.clearError(fieldName);
+				return;
+			}
+
+			const allowedTypes = [
+				"application/pdf",
+				"application/msword",
+				"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+			];
+			if (!allowedTypes.includes(file.type)) {
+				this.errors = {
+					...this.errors,
+					[fieldName]: "Only PDF and DOC/DOCX files are allowed.",
+				};
+				event.target.value = ""; // Reset file input
+				this.formData[fieldName] = null;
+				return;
+			}
+
+			const maxSizeInMB = 2;
+			if (file.size > maxSizeInMB * 1024 * 1024) {
+				this.errors = {
+					...this.errors,
+					[fieldName]: `File size should not exceed ${maxSizeInMB}MB.`,
+				};
+				event.target.value = ""; // Reset file input
+				this.formData[fieldName] = null;
+				return;
+			}
+
+			this.clearError(fieldName);
+
+			const reader = new FileReader();
+			reader.onload = (e) => {
+				this.formData[fieldName] = e.target.result;
+				this.formData.qaaCertificateName = file.name;
+				this.formData.qaaCertificateType = file.type;
+			};
+			reader.onerror = (error) => {
+				this.errors = {
+					...this.errors,
+					[fieldName]: "Could not read the file.",
+				};
+			};
+			reader.readAsDataURL(file);
+		},
 		populateFields() {
 			this.formData.firstName = this.exist_info.fname;
 			this.formData.surName = this.exist_info.lname;

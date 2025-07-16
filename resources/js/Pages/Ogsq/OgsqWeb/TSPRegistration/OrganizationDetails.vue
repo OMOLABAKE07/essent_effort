@@ -133,6 +133,44 @@
 
                       <div class="col-md-6">
                         <div class="facility-item">
+                          <label for="nationalGrid">National Grid</label>
+                          <input
+                            type="checkbox"
+                            id="nationalGrid"
+                            v-model="formData.selectedFacilities"
+                            value="nationalGrid"
+                            class="custom-checkbox"
+                          />
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="facility-item">
+                          <label for="portfolioCabinet">Portfolio Cabinet</label>
+                          <input
+                            type="checkbox"
+                            id="portfolioCabinet"
+                            v-model="formData.selectedFacilities"
+                            value="portfolioCabinet"
+                            class="custom-checkbox"
+                          />
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="facility-item">
+                          <label for="safetyEquipment">Safety Equipment</label>
+                          <input
+                            type="checkbox"
+                            id="safetyEquipment"
+                            v-model="formData.selectedFacilities"
+                            value="safetyEquipment"
+                            class="custom-checkbox"
+                          />
+                        </div>
+                      </div>
+                      <hr class="divider" />
+
+                      <div class="col-md-6">
+                        <div class="facility-item">
                           <label for="classroom"
                             >Class room that can accommodate 25 students</label
                           >
@@ -259,6 +297,21 @@
                   </div>
                 </div>
               </div>
+              <div class="col-md-12 mb-2">
+                <div class="form-group">
+                  <label for="cacCertificate">Upload CAC Certificate (optional)</label>
+                  <input
+                    type="file"
+                    class="form-control inpt"
+                    id="cacCertificate"
+                    @change="handleFileUpload($event)"
+                    accept=".pdf,.jpg,.jpeg,.png"
+                  />
+                  <span v-if="cacCertificateName" class="text-success">
+                    Selected: {{ cacCertificateName }}
+                  </span>
+                </div>
+              </div>
             </div>
           </form>
           <div class="navigation-buttons">
@@ -310,12 +363,16 @@ export default {
         isLocationOwned: "",
         selectedFacilities: [],
       },
+      cacCertificateName: null, 
       errors: {},
       availableFacilities: [
         { id: "generator", label: "Generator / UPS" },
         { id: "reception", label: "Reception Area" },
         { id: "water", label: "Drinking Water Facility" },
         { id: "library", label: "Library With Book" },
+        { id: "nationalGrid", label: "National Grid" },
+        { id: "portfolioCabinet", label: "Portfolio Cabinet" },
+        { id: "safetyEquipment", label: "Safety Equipment" },
         {
           id: "classroom",
           label: "Class room that can accommodate 25 students",
@@ -345,14 +402,14 @@ export default {
   mounted() {
     window.scrollTo(0, 0);
     const savedFormData = localStorage.getItem("t$pdvshs/#");
-
     if (savedFormData) {
       const parsedData = JSON.parse(savedFormData);
-      this.formData = parsedData;
-
-      if (!Array.isArray(this.formData.selectedFacilities)) {
-        this.formData.selectedFacilities = [];
-      }
+      this.formData = {
+        ...this.formData,
+        ...parsedData,
+        selectedFacilities: Array.isArray(parsedData.selectedFacilities) ? parsedData.selectedFacilities : [],
+      };
+      this.cacCertificateName = parsedData.cacCertificateName || null;
     }
   },
   watch: {
@@ -461,6 +518,28 @@ export default {
 
         this.$inertia.visit(route("requirements"));
       }
+    },
+    handleFileUpload(event) {
+      const file = event.target.files[0];
+      const storageKey = "t$pdvshs/#";
+      const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+      if (!file) {
+        delete saved.cacCertificate;
+        delete saved.cacCertificateName;
+        delete saved.cacCertificateType;
+        this.cacCertificateName = null;
+        localStorage.setItem(storageKey, JSON.stringify(saved));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        saved.cacCertificate = e.target.result;
+        saved.cacCertificateName = file.name;
+        saved.cacCertificateType = file.type;
+        localStorage.setItem(storageKey, JSON.stringify(saved));
+        this.cacCertificateName = file.name;
+      };
+      reader.readAsDataURL(file);
     },
   },
 };

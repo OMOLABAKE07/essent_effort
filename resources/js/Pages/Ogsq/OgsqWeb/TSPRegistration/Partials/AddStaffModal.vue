@@ -297,9 +297,7 @@
 								</div>
 								<div class="col-md-12 mb-3">
 									<div class="input-box">
-										<label class="label"
-											>Employment Type</label
-										>
+										<label class="label">Employment Type</label>
 										<div class="input-wrapper">
 											<select
 												class="form-select"
@@ -323,6 +321,21 @@
 											class="error"
 											>{{ errors.employmentType }}</span
 										>
+									</div>
+								</div>
+								<div class="col-md-12 mb-3">
+									<div class="input-box">
+										<label class="label">Staff Category</label>
+										<div class="input-wrapper">
+											<select class="form-select" v-model="formData.staffCategory">
+												<option value="general_staff">General staff</option>
+												<option value="manager_ceo">Manager / CEO</option>
+												<option value="trainer">Trainer</option>
+												<option value="qa_assessor">Quality Assurance Assessor</option>
+												<option value="iqam">Internal Quality Assurance Manager</option>
+												<option value="secretary">Secretary</option>
+											</select>
+										</div>
 									</div>
 								</div>
 								<div class="col-md-6 mb-3">
@@ -372,6 +385,63 @@
 										>
 
 										<div class="row">
+											<!-- Conditional Upload for Manager/CEO -->
+											<div v-if="formData.staffCategory === 'manager_ceo'" class="col-md-6 mb-3">
+												<div class="input-box">
+													<label class="label fw-bold">Upload CAC Certificate (if available)</label>
+													<div class="input-wrapper">
+														<input
+															type="file"
+															class="form-control"
+															@change="handleFileUpload('cacCertificate', $event)"
+															accept=".pdf,.doc,.docx"
+														/>
+													</div>
+													<span v-if="errors.cacCertificate" class="error">{{ errors.cacCertificate }}</span>
+												</div>
+											</div>
+											<!-- Conditional Upload for Trainer -->
+											<div v-if="formData.staffCategory === 'trainer'" class="col-md-6 mb-3">
+												<div class="input-box">
+													<label class="label fw-bold">Level 1 QAA Certificate (if available)</label>
+													<div class="input-wrapper">
+														<input
+															type="file"
+															class="form-control"
+															@change="handleFileUpload('level1QaaCertificate', $event)"
+															accept=".pdf,.doc,.docx"
+														/>
+													</div>
+												</div>
+											</div>
+											<!-- Conditional Upload for QA Assessor -->
+											<div v-if="formData.staffCategory === 'qa_assessor'" class="col-md-6 mb-3">
+												<div class="input-box">
+													<label class="label fw-bold">Level 3 QAA Certificate (if available)</label>
+													<div class="input-wrapper">
+														<input
+															type="file"
+															class="form-control"
+															@change="handleFileUpload('level3QaaCertificate', $event)"
+															accept=".pdf,.doc,.docx"
+														/>
+													</div>
+												</div>
+											</div>
+											<!-- Conditional Upload for IQAM -->
+											<div v-if="formData.staffCategory === 'iqam'" class="col-md-6 mb-3">
+												<div class="input-box">
+													<label class="label fw-bold">IQAM Certificate (if available)</label>
+													<div class="input-wrapper">
+														<input
+															type="file"
+															class="form-control"
+															@change="handleFileUpload('iqamCertificate', $event)"
+															accept=".pdf,.doc,.docx"
+														/>
+													</div>
+												</div>
+											</div>
 											<div class="col-md-6 mb-3">
 												<div class="input-box">
 													<label class="label fw-bold"
@@ -546,10 +616,15 @@ export default {
 				employmentType: "",
 				qualification: "",
 				date: "",
+				staffCategory: "general_staff",
 				cv: null,
 				degree: null,
 				employment: null,
 				previousExperience: null,
+				cacCertificate: null,
+				level1QaaCertificate: null,
+				level3QaaCertificate: null,
+				iqamCertificate: null,
 			},
 			errors: {},
 			check_mail2: false,
@@ -712,11 +787,16 @@ export default {
 				employmentType: this.formData.employmentType,
 				qualification: this.formData.qualification,
 				date: this.formData.date,
+				staffCategory: this.formData.staffCategory,
 				files: {
 					cv: this.formData.cv,
 					degree: this.formData.degree,
 					employment: this.formData.employment,
 					previousExperience: this.formData.previousExperience,
+					cacCertificate: this.formData.cacCertificate,
+					level1QaaCertificate: this.formData.level1QaaCertificate,
+					level3QaaCertificate: this.formData.level3QaaCertificate,
+					iqamCertificate: this.formData.iqamCertificate,
 				},
 			};
 		},
@@ -737,6 +817,11 @@ export default {
 				degree: null,
 				employment: null,
 				previousExperience: null,
+				staffCategory: "general_staff",
+				cacCertificate: null,
+				level1QaaCertificate: null,
+				level3QaaCertificate: null,
+				iqamCertificate: null,
 			};
 			this.errors = {};
 			this.check_mail2 = false;
@@ -770,10 +855,15 @@ export default {
 						employmentType: newVal.employmentType || "",
 						qualification: newVal.qualification || "",
 						date: newVal.date || "",
+						staffCategory: newVal.staffCategory || "general_staff",
 						cv: null, // Files are not pre-filled; user must re-upload
 						degree: null,
 						employment: null,
 						previousExperience: null,
+						cacCertificate: null,
+						level1QaaCertificate: null,
+						level3QaaCertificate: null,
+						iqamCertificate: null,
 					};
 				}
 			},
