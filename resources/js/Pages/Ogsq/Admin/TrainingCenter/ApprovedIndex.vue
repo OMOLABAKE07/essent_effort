@@ -31,8 +31,8 @@
                       <tr>
                         <th width="5%">#</th>
                         <th width="32%">Organization</th>
-                        <th width="9%">Skills Area</th>
-                        <th width="12%">Qualifications</th>
+                        <th width="9%">Total Skills Area</th>
+                        <th width="12%">Total Qualifications</th>
                         <th width="10%">Local Gov</th>
                         <th width="10%">Status</th>
                         <th width="17%">Coordinator Details</th>
@@ -44,7 +44,7 @@
                         <td>{{ index + 1 }}</td>
                         <td>
                           {{ center?.org_name }}
-                          <span class="badge badge-success float-right" v-if="center.center_number != null">
+                          <span class="badge badge-danger float-right" v-if="center.center_number != null">
                             {{ center.center_number }}
                           </span>
                           <span v-else class="float-right badge badge-info">Not Generated
