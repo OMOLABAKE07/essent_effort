@@ -103,15 +103,17 @@
                                   }}
                                 </div>
                                 <div class="widget-subheading">
-                                  <span class="text-success">
+                                  <span class="text-success fw-bold" style="color: #014421 !important;">
                                     {{ center?.coordinator?.email }}
                                   </span>
                                   <br />
-                                  <span class="text-capitalize text-upperCase">
-                                    <span class="text-danger">
+                                  <span class="text-capitalize text-uppercase">
+                                    <span class="text-danger fw-bold" style="color: #660000 !important;">
                                       {{ center?.coordinator?.phone }}
                                     </span>
-                                    {{ center?.coordinator?.sex }}
+                                    <span class="fw-bold" style="color: #333 !important;">
+                                      | {{ center?.coordinator?.sex }}
+                                    </span>
                                   </span>
                                 </div>
                               </div>
