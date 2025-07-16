@@ -270,6 +270,7 @@ export default {
           .then((res) => {
             this.loading = false;
             toastr.success(res.data.message);
+            this.getPaginateTrainCenter()
 
           })
           .catch((err) => {
