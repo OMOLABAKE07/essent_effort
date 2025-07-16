@@ -32,25 +32,18 @@
           <div class="row">
             <div class="col-md-12">
               <div class="card">
-                <div
-                  class="card-header"
-                  style="
+                <div class="card-header" style="
                     background: #f3f2e5 !important;
                     text-transform: none !important;
-                  "
-                >
+                  ">
                   <div class="d-flex align-items-center px-md-5 px-2">
                     <div class="me-2">
-                      <i
-                        class="fa fa-question step-number"
-                        aria-hidden="true"
-                      ></i>
+                      <i class="fa fa-question step-number" aria-hidden="true"></i>
                     </div>
                     <div class="d-flex flex-column gap-1 ps-2 ml-md-2 ml-1">
                       <h4 class="m-0"><b> Application Instructions </b></h4>
-                      <small class="text-sm" style="color: #777777"
-                        >Read the Instructions Carefully before Applying</small
-                      >
+                      <small class="text-sm" style="color: #777777">Read the Instructions Carefully before
+                        Applying</small>
                     </div>
                   </div>
                 </div>
@@ -86,11 +79,7 @@
                   </div>
                 </div>
                 <div class="card-footer">
-                  <button
-                    @click="nextStep"
-                    class="btn btn-success"
-                    style="background: #118e34 !important"
-                  >
+                  <button @click="nextStep" class="btn btn-success" style="background: #118e34 !important">
                     Apply NOW <i class="fa fa-arrow-right ml-2"></i>
                   </button>
                 </div>
@@ -103,13 +92,10 @@
           <div class="row">
             <div class="col-md-12">
               <div class="card">
-                <div
-                  class="card-header"
-                  style="
+                <div class="card-header" style="
                     background-color: #fff5f5 !important;
                     text-transform: none !important;
-                  "
-                >
+                  ">
                   <div class="d-flex align-items-center px-md-5 px-md-2">
                     <!-- <div class="me-2">
                       <i
@@ -124,46 +110,24 @@
                 </div>
 
                 <div class="card-body">
-                  <vue-element-loading
-                    :active="loading"
-                    spinner="bar-fade-scale"
-                    color="var(--primary)"
-                  />
+                  <vue-element-loading :active="loading" spinner="bar-fade-scale" color="var(--primary)" />
                   <div class="px-md-5 px-3 py-4">
                     <div class="row">
                       <div class="col-md-12">
                         <div class="row">
-                          <div
-                            v-if="skill_areas.length === 0 && !loading"
-                            class="col-md-12 mb-2"
-                          >
+                          <div v-if="skill_areas.length === 0 && !loading" class="col-md-12 mb-2">
                             <div class="alert alert-info">
                               <h5>No qualifications available.</h5>
                             </div>
                           </div>
-                          <div
-                            v-for="(skill_area, index) in skill_areas"
-                            :key="skill_area.id"
-                            class="col-md-6 mb-2 py-3"
-                            :class="{ 'py-3': index % 2 === 0 }"
-                          >
+                          <div v-for="(skill_area, index) in skill_areas" :key="skill_area.id"
+                            class="col-md-6 mb-2 py-3" :class="{ 'py-3': index % 2 === 0 }">
                             <div class="form-check">
-                              <div
-                                class="custom-border d-flex align-items-center py-3 px-5"
-                              >
-                                <input
-                                  type="checkbox"
-                                  class="form-check-input custom-checkbox"
-                                  :id="`check_${index}`"
-                                  :name="`sector[${skill_area.sector_id}]`"
-                                  :value="skill_area.sector_id"
-                                  v-model="selectedSkillArea"
-                                  @change="filterSelectedSkillAreas"
-                                />
-                                <label
-                                  :for="`check_${index}`"
-                                  class="form-check-label ml-4"
-                                >
+                              <div class="custom-border d-flex align-items-center py-3 px-5">
+                                <input type="checkbox" class="form-check-input custom-checkbox" :id="`check_${index}`"
+                                  :name="`sector[${skill_area.sector_id}]`" :value="skill_area.sector_id"
+                                  v-model="selectedSkillArea" @change="filterSelectedSkillAreas" />
+                                <label :for="`check_${index}`" class="form-check-label ml-4">
                                   <h5 class="m-0">
                                     <strong>{{
                                       skill_area.skill_area_sector?.sector_name
@@ -179,24 +143,16 @@
                   </div>
                 </div>
                 <div class="card-footer">
-                  <div
-                    class="mt-3 d-flex justify-content-between w-100 align-items-center"
-                  >
+                  <div class="mt-3 d-flex justify-content-between w-100 align-items-center">
                     <div>
-                      <button
-                        @click="previousStep"
-                        class="btn btn-outline-success"
-                      >
+                      <button @click="previousStep" class="btn btn-outline-success">
                         <i class="fa fa-arrow-left mr-2"></i>
                         Back
                       </button>
                     </div>
                     <div>
-                      <button
-                        @click="nextStep"
-                        class="btn btn-success mr-auto float-right"
-                        style="background: #118e34 !important"
-                      >
+                      <button @click="nextStep" class="btn btn-success mr-auto float-right"
+                        style="background: #118e34 !important">
                         Continue <i class="fa fa-arrow-right ml-2"></i>
                       </button>
                     </div>
@@ -210,10 +166,7 @@
           <div class="row">
             <div class="col-md-12">
               <div class="card">
-                <div
-                  class="card-header"
-                  style="text-transform: none !important"
-                >
+                <div class="card-header" style="text-transform: none !important">
                   <div class="d-flex align-items-center px-md-5 px-md-2">
                     <!-- <div class="me-2">
                       <i
@@ -231,29 +184,17 @@
                   <div class="px-md-5 px-3">
                     <div class="row">
                       <div class="col-md-12 mb-2">
-                        <div
-                          class="btn-actions-pane-right text-capitalize actions-icon-btn float-right py-3"
-                        >
-                          <button
-                            class="btn btn-success"
-                            @click="$bvModal.show('create-skill_qua')"
-                            style="background-color: #118e34 !important"
-                          >
+                        <div class="btn-actions-pane-right text-capitalize actions-icon-btn float-right py-3">
+                          <button class="btn btn-success" @click="$bvModal.show('create-skill_qua')"
+                            style="background-color: #118e34 !important">
                             <i class="pe-7s-plus mr-2"></i>
                             Add Student
                           </button>
                         </div>
                       </div>
                       <div class="col-md-12 mb-2">
-                        <div
-                          style="background-color: #f7f7f7; border-radius: 4px"
-                          class="p-3 border"
-                        >
-                          <VueElementLoading
-                            :active="loading"
-                            spinner="line-scale"
-                            color="var(--primary)"
-                          />
+                        <div style="background-color: #f7f7f7; border-radius: 4px" class="p-3 border">
+                          <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
                           <div class="table-responsive">
                             <table class="table table-striped table-bordered">
                               <thead>
@@ -267,10 +208,7 @@
                                 </tr>
                               </thead>
                               <tbody>
-                                <tr
-                                  v-for="(student, index) in students"
-                                  :key="index"
-                                >
+                                <tr v-for="(student, index) in students" :key="index">
                                   <td>
                                     {{
                                       student.fname +
@@ -285,10 +223,7 @@
                                   <td>{{ student.email }}</td>
                                   <td>{{ student.dob }}</td>
                                   <td>
-                                    <button
-                                      class="btn btn-sm btn-danger"
-                                      @click="deleteStudent(index)"
-                                    >
+                                    <button class="btn btn-sm btn-danger" @click="deleteStudent(index)">
                                       Delete <i class="fa fa-trash ml-2"></i>
                                     </button>
                                   </td>
@@ -302,24 +237,16 @@
                   </div>
                 </div>
                 <div class="card-footer">
-                  <div
-                    class="mt-3 d-flex justify-content-between w-100 align-items-center"
-                  >
+                  <div class="mt-3 d-flex justify-content-between w-100 align-items-center">
                     <div>
-                      <button
-                        @click="previousStep"
-                        class="btn btn-outline-success"
-                      >
+                      <button @click="previousStep" class="btn btn-outline-success">
                         <i class="fa fa-arrow-left mr-2"></i>
                         Back
                       </button>
                     </div>
                     <div>
-                      <button
-                        @click="createApplication()"
-                        class="btn btn-success mr-auto float-right"
-                        style="background: #118e34 !important"
-                      >
+                      <button @click="createApplication()" class="btn btn-success mr-auto float-right"
+                        style="background: #118e34 !important">
                         Submit For Processing <i class="fa fa-arrow-right ml-2"></i>
                       </button>
                     </div>
@@ -328,16 +255,9 @@
               </div>
             </div>
           </div>
-          <b-modal
-            id="create-skill_qua"
-            title="Add New Student"
-            hide-footer
-            size="lg"
-          >
-            <add-student-modal
-              :selectedSkillAreaFiltered="selectedSkillAreaFiltered"
-              @student-added="handleStudentAdded"
-            />
+          <b-modal id="create-skill_qua" title="Add New Student" hide-footer size="lg">
+            <add-student-modal :selectedSkillAreaFiltered="selectedSkillAreaFiltered"
+              @student-added="handleStudentAdded" />
           </b-modal>
         </div>
 
@@ -501,12 +421,7 @@
         </div> -->
       </div>
     </div>
-    <b-modal
-      id="transaction-history"
-      size="xl"
-      hide-footer
-      title="Transaction History"
-    >
+    <b-modal id="transaction-history" size="xl" hide-footer title="Transaction History">
       <PayHistory :my_modal="this.$bvModal" />
     </b-modal>
   </div>
@@ -592,7 +507,7 @@ export default {
     nextStep() {
       if (this.currentStep < 5) {
         if (this.currentStep === 3) {
-        //   this.createApplication();
+          //   this.createApplication();
         }
 
         if (this.currentStep === 4) {
@@ -629,7 +544,7 @@ export default {
                   console.log(1222);
                   localStorage.removeItem("t32$pdvshs/#");
                 })
-                .catch((err) => {})
+                .catch((err) => { })
                 .finally(() => {
                   this.loading = false;
                 });
@@ -663,6 +578,16 @@ export default {
               ...student,
               user_id: this.student_user_ids[index] || null,
             }));
+
+            this.$inertia
+              .get("/ogsq/training_center/client")
+              .then((res) => {
+                localStorage.removeItem("t32$pdvshs/#");
+              })
+              .catch((err) => { })
+              .finally(() => {
+                this.loading = false;
+              });
 
             // this.paymentList = this.calculateTotalPayments(
             //   this.students,
@@ -725,7 +650,7 @@ export default {
           );
           toastr.error(
             "Failed to load qualifications: " +
-              (err.response?.data?.message || "Unknown error")
+            (err.response?.data?.message || "Unknown error")
           );
         })
         .finally(() => {

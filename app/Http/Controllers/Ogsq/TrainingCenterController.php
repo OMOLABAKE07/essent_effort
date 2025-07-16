@@ -8,6 +8,7 @@ use Inertia\Inertia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Jobs\GenerateStudentNumber;
 use App\Models\NewTransaction;
 use App\Models\OgsqStudentCerticationRegistration;
 use App\Models\OgsqTrainingCenterOrganization;
@@ -471,6 +472,7 @@ class TrainingCenterController extends Controller
 	{
 		try {
 			$org = OgsqTrainingCenterOrganization::where('id', $request->id)->first();
+			$track_org = $org;
 			if (is_null($org)) {
 				return response()->json(['status' => false, 'message' => 'No record with the id found on the system'], 500);
 			}
@@ -484,6 +486,8 @@ class TrainingCenterController extends Controller
 				$org->withdrawn = 1;
 			}
 			$org->save();
+			$org->center_number = generate_ogsq_center_number($track_org->id);
+
 
 
 			return response()->json([
@@ -607,6 +611,52 @@ class TrainingCenterController extends Controller
 			'data' => $user
 		], 200);
 	}
+	public function generate_number(Request $request)
+	{
+		try {
+			DB::beginTransaction();
+			$coordinator = Auth::user();
+			if (!$coordinator || !$coordinator->id) {
+				return response()->json(['status' => false, 'message' => 'User not authenticated'], 401);
+			}
+
+			$organization = OgsqTrainingCenterOrganization::where('coordinator_id', $coordinator->id)
+				->where('status', 'approved')
+				->first();
+			if (!$organization) {
+				return response()->json(['status' => false, 'message' => 'No organization found, wait for admin approval', 'coordinator_id' => $coordinator->id], 500);
+			}
+
+			if (count($request->batch_list) > 0) {
+				foreach ($request->batch_list as $key => $student) {
+
+					if (is_null($student['student_number'])) {
+						GenerateStudentNumber::dispatch(
+							$student['ogsq_student_id'],
+							$student['organization_id'],
+							$student['skill_area_id'],
+							$student['qualification_id']
+						);
+					}
+				}
+
+				DB::commit();
+
+				return response()->json([
+					'message' => 'Student Number generated successfully!!!',
+					'status' => true,
+				], 200);
+			}
+		} catch (\Throwable $th) {
+			DB::rollBack();
+
+			return response()->json([
+				'error' => $th->getMessage(),
+			], 500);
+		}
+	}
+
+
 
 	public function register_student_for_cert(Request $request)
 	{
@@ -674,8 +724,14 @@ class TrainingCenterController extends Controller
 							'batch_no' => $batchNo
 						]);
 					}
-
 					array_push($student_ids, $check_user->id);
+
+					GenerateStudentNumber::dispatch(
+						$check_user->id,
+						$organization->id,
+						$student['skill_area'],
+						$student['skill_qualification']
+					);
 				}
 
 				DB::commit();
@@ -694,6 +750,17 @@ class TrainingCenterController extends Controller
 			], 500);
 		}
 	}
+
+
+
+	// public function generateOgsqStudentNumber($stds)
+	// {
+	// 	if (!empty($stds)) {
+	// 		dispatch(function () use ($stds) {
+	// 			$std = 
+	// 		});
+	// 	}
+	// }
 	public function fetch_student_cert_request_by_batch(Request $request)
 	{
 		try {
