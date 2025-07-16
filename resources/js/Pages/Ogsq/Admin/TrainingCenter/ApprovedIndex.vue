@@ -30,12 +30,12 @@
                     <thead>
                       <tr>
                         <th width="5%">#</th>
-                        <th width="32%">Organization</th>
+                        <th width="25%">Organization</th>
                         <th width="9%">Skills Area</th>
                         <th width="12%">Qualifications</th>
                         <th width="10%">Local Gov</th>
                         <th width="10%">Status</th>
-                        <th width="17%">Coordinator Details</th>
+                        <th width="24%">Coordinator Details</th>
                         <th width="5%">Action</th>
                       </tr>
                     </thead>
