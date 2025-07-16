@@ -5,9 +5,7 @@
         <div class="col-sm-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div
-                class="card-header-title font-size-lg text-capitalize font-weight-normal"
-              >
+              <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"></i>
                 Training Centre Distribution
               </div>
@@ -26,35 +24,31 @@
             </div>
             <div class="card-body">
               <div class="">
-                <VueElementLoading
-                  :active="loading"
-                  spinner="line-scale"
-                  color="var(--primary)"
-                />
+                <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
                 <div class="table-responsive-sm" v-if="trainCenter.data.length">
-                  <table
-                    class="table table-sm table-striped table-bordered table-hover"
-                  >
+                  <table class="table table-sm table-striped table-bordered table-hover">
                     <thead>
                       <tr>
                         <th width="5%">#</th>
-                        <th width="32%">Organization</th>
-                        <th width="9%">Skills Area</th>
-                        <th width="12%">Qualifications</th>
+                        <th width="25%">Organization</th>
+                        <th width="9%">Total Skills Area</th>
+                        <th width="12%">Total Qualifications</th>
                         <th width="10%">Local Gov</th>
                         <th width="10%">Status</th>
-                        <th width="17%">Coordinator Details</th>
+                        <th width="24%">Coordinator Details</th>
                         <th width="5%">Action</th>
                       </tr>
                     </thead>
                     <tbody>
-                      <tr
-                        v-for="(center, index) in trainCenter.data"
-                        :key="index"
-                      >
+                      <tr v-for="(center, index) in trainCenter.data" :key="index">
                         <td>{{ index + 1 }}</td>
                         <td>
                           {{ center?.org_name }}
+                          <span class="badge badge-danger float-right" v-if="center.center_number != null">
+                            {{ center.center_number }}
+                          </span>
+                          <span v-else class="float-right badge badge-info">Not Generated
+                          </span>
                         </td>
                         <td>
                           {{ center?.trade_selection_count }}
@@ -66,13 +60,10 @@
                           {{ center?.lga?.lganame }}
                         </td>
                         <td>
-                          <span
-                            class="badge"
-                            :class="{
-                              'badge-danger': center.status == 'rejected',
-                              'badge-success': center.status == 'approved',
-                            }"
-                          >
+                          <span class="badge" :class="{
+                            'badge-danger': center.status == 'rejected',
+                            'badge-success': center.status == 'approved',
+                          }">
                             {{ center.status }}
                           </span>
                         </td>
@@ -103,15 +94,17 @@
                                   }}
                                 </div>
                                 <div class="widget-subheading">
-                                  <span class="text-success">
+                                  <span class="text-success fw-bold" style="color: #014421 !important;">
                                     {{ center?.coordinator?.email }}
                                   </span>
                                   <br />
-                                  <span class="text-capitalize text-upperCase">
-                                    <span class="text-danger">
+                                  <span class="text-capitalize text-uppercase">
+                                    <span class="text-danger fw-bold" style="color: #660000 !important;">
                                       {{ center?.coordinator?.phone }}
                                     </span>
-                                    {{ center?.coordinator?.sex }}
+                                    <span class="fw-bold" style="color: #333 !important;">
+                                      | {{ center?.coordinator?.sex }}
+                                    </span>
                                   </span>
                                 </div>
                               </div>
@@ -120,35 +113,21 @@
                         </td>
                         <td>
                           <div class="btn-actions-pane-right actions-icon-btn">
-                            <b-dropdown
-                              toggle-class="btn-icon btn-icon-only"
-                              variant="link"
-                              right
-                            >
+                            <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                               <span slot="button-content">
                                 <font-awesome-icon icon="th" />
                               </span>
                               <div>
-                                <button
-                                  type="button"
-                                  tabindex="0"
-                                  class="dropdown-item"
-                                  @click="
-                                    setCurrent(center);
-                                    $bvModal.show('edit-train-center');
-                                  "
-                                >
+                                <button type="button" tabindex="0" class="dropdown-item" @click="
+                                  setCurrent(center);
+                                $bvModal.show('edit-train-center');
+                                ">
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Edit/View.</span>
                                 </button>
                               </div>
                               <div>
-                                <button
-                                  type="button"
-                                  tabindex="0"
-                                  class="dropdown-item"
-                                  @click="withDraw(center)"
-                                >
+                                <button type="button" tabindex="0" class="dropdown-item" @click="withDraw(center)">
                                   <i class="dropdown-icon lnr-inbox"></i>
                                   <span>Witrhdraw Application.</span>
                                 </button>
@@ -166,42 +145,21 @@
               </div>
             </div>
             <div class="card-footer">
-              <pagination
-                :links="trainCenter.links"
-                v-on:fetchDataFrom="getNextPage($event)"
-              ></pagination>
+              <pagination :links="trainCenter.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
             </div>
           </div>
         </div>
       </div>
     </transition>
-    <b-modal
-      id="edit-train-center"
-      size="xl"
-      hide-footer
-      title="Edit/View Training Center Information"
-    >
-      <Edit
-        :my_modal="this.$bvModal"
-        :current="current"
-        @dcreate="getPaginateTrainCenter()"
-      />
+    <b-modal id="edit-train-center" size="xl" hide-footer title="Edit/View Training Center Information">
+      <Edit :my_modal="this.$bvModal" :current="current" @dcreate="getPaginateTrainCenter()" />
     </b-modal>
-    <b-modal
-      id="process-train-center"
-      size="md"
-      hide-footer
-      title="Process Training Center Information"
-    >
-      <ProcessApplication
-        :my_modal="this.$bvModal"
-        :current="current"
-        @dcreate="getPaginateTrainCenter()"
-      />
+    <b-modal id="process-train-center" size="md" hide-footer title="Process Training Center Information">
+      <ProcessApplication :my_modal="this.$bvModal" :current="current" @dcreate="getPaginateTrainCenter()" />
     </b-modal>
   </div>
 </template>
-  <script>
+<script>
 import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
 import { library } from "@fortawesome/fontawesome-svg-core";
@@ -288,7 +246,7 @@ export default {
               this.loading = false;
               this.errors = err.response?.data?.errors || {};
             })
-            .finally(() => {});
+            .finally(() => { });
         } else {
           this.$swal("Cancelled", "Operation Cancelled", "info");
         }
@@ -305,7 +263,7 @@ export default {
           this.trainCenter = res.data.data;
           this.getAnalytics();
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
@@ -321,7 +279,7 @@ export default {
         .then((res) => {
           this.trainCenterAnalytic = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
           this.analytics_loading = false;
@@ -339,6 +297,5 @@ export default {
   layout: (h, page) => h(Main, [page]),
 };
 </script>
-      
-      <style></style>
-      
+
+<style></style>

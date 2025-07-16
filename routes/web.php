@@ -2253,7 +2253,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 	Route::prefix('staff_transfer')->name('staff_transfer.')->group(function () {
 		Route::get('/', [StaffTransferController::class, 'index'])->name('index')->middleware('ensure_user_has_permission:staff_transfer.index');
-		Route::get('/searchedTeacher/{teacher_id?}', [StaffTransferController::class, 'searchedTeacher'])->name('searchedTeacher');
+		Route::get('/searchedTeacher/{teacher_id}', [StaffTransferController::class, 'searchedTeacher'])->name('searchedTeacher');
 		Route::post('/createTransfer', [StaffTransferController::class, 'createTransfer'])->name('createTransfer');
 		Route::post('/get_transfer_list_approved', [StaffTransferController::class, 'get_transfer_list_approved'])->name('get_transfer_list_approved');
 		Route::post('/get_transfer_list_pend', [StaffTransferController::class, 'get_transfer_list_pend'])->name('get_transfer_list_pend');
@@ -2592,6 +2592,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::get('/getApprovedStd/{admission_id}/{school_id}', [LearnersEnrollmentPlacementController::class, 'get_approved_payment'])->name('get_approved_payment');
 					Route::post('/payment/{payment_schedule_id}', [LearnersEnrollmentPlacementController::class, 'make_payment_fslc'])->name('payment');
 					Route::post('/redirect', [LearnersEnrollmentPlacementController::class, 'redirect'])->name('redirect');
+					Route::post('/downlodcsv_flsc', [LearnersEnrollmentPlacementController::class, 'generateEligibleLearnerForPlacementFLSCcSV'])->name('downlodcsv_flsc'); //->middleware('permission:learners_enrollment.learner_placement.admin.setup.index');
 					Route::post('/downlodcsv', [LearnersEnrollmentPlacementController::class, 'generateEligibleLearnerForPlacementCSV'])->name('downlodcsv'); //->middleware('permission:learners_enrollment.learner_placement.admin.setup.index');
 					Route::match(['get', 'post'], '/get_analytics/{school_id}', [LearnersEnrollmentPlacementController::class, 'getAnalyticsForPlacementPrimary'])->name('get_analytics');
 					Route::post('/catchment_schools', [LearnersEnrollmentPlacementController::class, 'getCatchmentSchools'])->name('get_catchment_schools');
@@ -3297,6 +3298,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::post('/fetch_train_center_analytic', [TrainingCenterController::class, 'fetch_train_center_analytic'])->name('fetch_train_center_analytic');
 			Route::put('/update-train-center/{id}', [TrainingCenterController::class, 'update_train_center'])->name('update_train_center');
 			Route::put('/process-application/{id}', [TrainingCenterController::class, 'process_application'])->name('process_application');
+			Route::post('/staff/update', [TrainingCenterController::class, 'updateStaff'])->name('staff.update');
+
 
 			Route::prefix('client')->name('client.')->group(function () {
 				Route::get('/', [TrainingCenterController::class, 'clientIndex'])->name('clientIndex');
@@ -3314,6 +3317,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::post('/create_transaction', [TrainingCenterController::class, 'create_transaction'])->name('create_transaction');
 				Route::post('/redirect', [TrainingCenterController::class, 'redirect'])->name('redirect');
 				Route::get('/pay_history', [TrainingCenterController::class, 'pay_history'])->name('pay_history');
+				Route::post('/generate_number', [TrainingCenterController::class, 'generate_number'])->name('generate_number');
 			});
 
 			Route::prefix('admin')->name('admin.')->group(function () {

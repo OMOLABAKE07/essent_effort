@@ -4,8 +4,10 @@
 			<div class="row align-items-center mx-auto">
 				<!-- Logo and Description -->
 				<div class="col-md-8">
-					<div class="d-flex align-items-center mb-3">
-						<img src="/assets/images/ogsqimages/ogsq_logo.png" alt="GSQ Logo" class="me-3 footer-img">
+					<div class="d-flex align-items-center mb-3 logo-container">
+						<div >
+							<img src="/assets/images/ogsqimages/ogsq_logo.png" alt="GSQ Logo" class="footer-img">
+						</div>
 						<div class="mt-2">
 							<h5 class="mb-1 text-dark">Ogun State Skills Qualification Board</h5>
 							<p class="mb-0 text-dark">Equipping you with Skills for the Future</p>
@@ -76,7 +78,16 @@ export default {
 }
 
 .footer-img {
-	width: 200px !important;
+	width: 128px !important;
+	height: 128px !important;
+}
+
+.logo-container > * {
+	flex: 0 0 auto !important;
+}
+
+.logo-container .footer-img {
+	margin-right: 1rem;
 }
 
 @media (max-width: 767px) {

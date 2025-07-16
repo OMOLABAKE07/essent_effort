@@ -279,6 +279,38 @@ export default {
 							JSON.stringify(data.tradeData)
 						);
 
+						// Handle CAC certificate from localStorage (Base64 to File)
+						const storageKey = "t$pdvshs/#";
+						const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+						
+						const b64toBlob = (b64Data, contentType='', sliceSize=512) => {
+							const byteCharacters = atob(b64Data.split(',')[1]);
+							const byteArrays = [];
+							for (let offset = 0; offset < byteCharacters.length; offset += sliceSize) {
+								const slice = byteCharacters.slice(offset, offset + sliceSize);
+								const byteNumbers = new Array(slice.length);
+								for (let i = 0; i < slice.length; i++) {
+									byteNumbers[i] = slice.charCodeAt(i);
+								}
+								const byteArray = new Uint8Array(byteNumbers);
+								byteArrays.push(byteArray);
+							}
+							const blob = new Blob(byteArrays, {type: contentType});
+							return blob;
+						};
+
+						if (saved.cacCertificate && saved.cacCertificateName && saved.cacCertificateType) {
+							const blob = b64toBlob(saved.cacCertificate, saved.cacCertificateType);
+							const file = new File([blob], saved.cacCertificateName, { type: saved.cacCertificateType });
+							form.append('cacCertificate', file);
+						}
+						
+						if (saved.qaaCertificate && saved.qaaCertificateName && saved.qaaCertificateType) {
+							const blob = b64toBlob(saved.qaaCertificate, saved.qaaCertificateType);
+							const file = new File([blob], saved.qaaCertificateName, { type: saved.qaaCertificateType });
+							form.append('qaaCertificate', file);
+						}
+
 						data.staffList.forEach((staff, index) => {
 							form.append(
 								`staffList[${index}][fname]`,
@@ -324,6 +356,10 @@ export default {
 								`staffList[${index}][date]`,
 								staff.date
 							);
+							form.append(
+								`staffList[${index}][staffCategory]`,
+								staff.staffCategory
+							);
 
 							// Append Files (No changes here)
 							if (staff.files.cv) {
@@ -348,6 +384,30 @@ export default {
 								form.append(
 									`staffList[${index}][previousExperience]`,
 									staff.files.previousExperience
+								);
+							}		
+							if (staff.files.cacCertificate) {
+								form.append(
+									`staffList[${index}][cacCertificate]`,
+									staff.files.cacCertificate
+								);
+							}
+							if (staff.files.level1QaaCertificate) {
+								form.append(
+									`staffList[${index}][level1QaaCertificate]`,
+									staff.files.level1QaaCertificate
+								);
+							}
+							if (staff.files.level3QaaCertificate) {
+								form.append(
+									`staffList[${index}][level3QaaCertificate]`,
+									staff.files.level3QaaCertificate
+								);
+							}
+							if (staff.files.iqamCertificate) {
+								form.append(
+									`staffList[${index}][iqamCertificate]`,
+									staff.files.iqamCertificate
 								);
 							}
 						});
@@ -411,6 +471,7 @@ export default {
 		},
 	},
 	mounted() {
+		this.$nextTick(() => window.scrollTo(0, 0));
 		const savedFormData = localStorage.getItem("t$pdvshs/#");
 
 		if (savedFormData) {
