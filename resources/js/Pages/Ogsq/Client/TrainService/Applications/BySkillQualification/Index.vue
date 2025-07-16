@@ -160,10 +160,10 @@
                 </div>
               </td> -->
               <td>
-                <span class="badge badge-success float-right" v-if="bl?.student_number != null">
+                <span class="badge badge-danger float-right" v-if="bl?.student_number != null">
                   {{ bl?.student_number }}
                 </span>
-                <span class="badge badge-info float-right" v-else>
+                <span class="badge badge-info" v-else>
                   No Number
                 </span>
               </td>

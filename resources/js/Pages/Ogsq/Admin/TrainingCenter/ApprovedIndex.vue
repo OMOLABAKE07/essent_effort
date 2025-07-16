@@ -44,7 +44,7 @@
                         <td>{{ index + 1 }}</td>
                         <td>
                           {{ center?.org_name }}
-                          <span class="badge badge-success float-right" v-if="center.center_number != null">
+                          <span class="badge badge-danger float-right" v-if="center.center_number != null">
                             {{ center.center_number }}
                           </span>
                           <span v-else class="float-right badge badge-info">Not Generated

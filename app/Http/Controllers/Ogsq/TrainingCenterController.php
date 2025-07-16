@@ -604,7 +604,7 @@ class TrainingCenterController extends Controller
 				DB::commit();
 
 				return response()->json([
-					'message' => 'Student Number generated successfully!!!',
+					'message' => 'Student Number generated successfully,manually reload for now!!!',
 					'status' => true,
 				], 200);
 			}
