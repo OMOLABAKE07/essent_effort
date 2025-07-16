@@ -144,12 +144,19 @@
                     v-model="form.property_status"
                     :disabled="disabled"
                   >
-                    <option value="">--Select Gender--</option>
+                    <option value="">--Select Property Status--</option>
                     <option value="owned">Owned</option>
                     <option value="leased">Leased</option>
                     <option value="rented">Rented</option>
                   </select>
                 </div>
+              </div>
+              <div class="col-md-12 mt-2 mb-1">
+                  <h6 class="text-success">Organization Documents</h6>
+                  <div class="p-2 alert alert-info">
+                <button v-if="form.cac_certificate" type="button" @click="openDocumentPreview(form.cac_certificate, 'CAC Certificate')" class="btn btn-sm btn-outline-success m-1 cert-btn">View CAC Certificate</button>
+              <span v-if="!form.cac_certificate">No organization documents uploaded.</span>
+                  </div>
               </div>
               <div class="col-md-12 mt-2 mb-1">
                 <h6 class="text-success">
@@ -221,7 +228,7 @@
                             checked
                             :disabled="disabled"
                           />
-                          <strong>Toliet Facilities</strong>
+                          <strong>Toilet Facilities</strong>
                         </label>
                       </div>
                     </div>
@@ -341,6 +348,54 @@
                         </label>
                       </div>
                     </div>
+                     <div class="col-md-6 mb-2">
+                        <div class="form-check">
+                           <label class="form-check-label" for="national_grid">
+                           <input
+                              type="checkbox"
+                              class="form-check-input"
+                              id="national_grid"
+                              name="national_grid"
+                              value="national_grid"
+                              v-model="form.selectedFacilities"
+                              :disabled="disabled"
+                              />
+                           <strong>National Grid</strong>
+                           </label>
+                        </div>
+                     </div>
+                     <div class="col-md-6 mb-2">
+                        <div class="form-check">
+                           <label class="form-check-label" for="portfolio_cabinet">
+                           <input
+                              type="checkbox"
+                              class="form-check-input"
+                              id="portfolio_cabinet"
+                              name="portfolio_cabinet"
+                              value="portfolio_cabinet"
+                              v-model="form.selectedFacilities"
+                              :disabled="disabled"
+                              />
+                           <strong>Portfolio Cabinet</strong>
+                           </label>
+                        </div>
+                     </div>
+                     <div class="col-md-6 mb-2">
+                        <div class="form-check">
+                           <label class="form-check-label" for="safety_equipment">
+                           <input
+                              type="checkbox"
+                              class="form-check-input"
+                              id="safety_equipment"
+                              name="safety_equipment"
+                              value="safety_equipment"
+                              v-model="form.selectedFacilities"
+                              :disabled="disabled"
+                              />
+                           <strong>Safety Equipment</strong>
+                           </label>
+                        </div>
+                     </div>
                   </div>
                 </div>
               </div>
@@ -441,6 +496,11 @@
                 </div>
               </div>
             </div>
+            <div class="p-2 alert alert-info mt-2">
+              <h6 class="text-success">Coordinator Documents</h6>
+              <button v-if="form.qaa_certificate" type="button" @click="openDocumentPreview(form.qaa_certificate, 'Level 1 QAA Certificate')" class="btn btn-sm btn-outline-success m-1 cert-btn">View Level 1 QAA Certificate</button>
+              <span v-if="!form.qaa_certificate">No documents uploaded for coordinator.</span>
+              </div>
           </div>
           <div class="col-md-12 mb-2">
             <h6 class="text-success">Selected Trade</h6>
@@ -607,14 +667,18 @@
                     <th>email</th>
                     <th>position</th>
                     <th>qualification</th>
-                    <!-- <th>Action</th> -->
+                    <th>Staff Category</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody class="tbody">
                   <tr v-for="(stf, idx) in form.staff || []" :key="idx">
                     <td>
                       {{
-                        stf.user.lname + " " + stf.user.fname + stf.user.mname
+                        stf.user.lname +
+                        " " +
+                        stf.user.fname +
+                        (stf.user.mname ? " " + stf.user.mname : "")
                       }}
                     </td>
                     <td>
@@ -625,6 +689,25 @@
                     </td>
                     <td>
                       {{ stf.qualification }}
+                    </td>
+                    <td>{{ formatCategory(stf.staff_category) }}</td>
+                    <td>
+                      <b-dropdown
+                        toggle-class="btn-icon btn-icon-only"
+                        variant="link"
+                        right
+                      >
+                        <span slot="button-content">
+                          <font-awesome-icon icon="th" />
+                        </span>
+                        <b-dropdown-item @click="openViewCertificatesModal(stf)"
+                          >View Certificates</b-dropdown-item
+                        >
+                        <b-dropdown-divider></b-dropdown-divider>
+                        <b-dropdown-item @click="openEditStaffModal(stf)"
+                          >Edit Staff</b-dropdown-item
+                        >
+                      </b-dropdown>
                     </td>
                   </tr>
                 </tbody>
@@ -646,6 +729,51 @@
         </button>
       </div>
     </form>
+     <b-modal
+      id="edit-staff-modal"
+      size="xl"
+      hide-footer
+      title="Edit Staff Information"
+    >
+      <EditStaffModal
+        v-if="editingStaff"
+        :staff="editingStaff"
+        @close="$bvModal.hide('edit-staff-modal')"
+        @staff-updated="handleStaffUpdated"
+      />
+    </b-modal>
+     <b-modal
+      id="view-certificates-modal"
+      size="lg"
+      hide-footer
+      title="View Staff Certificates"
+    >
+      <ViewCertificatesModal
+        v-if="viewingStaff"
+        :staff="viewingStaff"
+        @close="$bvModal.hide('view-certificates-modal')"
+      />
+    </b-modal>
+    <b-modal
+      id="view-document-modal"
+      size="lg"
+      hide-footer
+      :title="documentPreviewTitle"
+    >
+      <div v-if="documentToPreview" class="document-viewer my-3">
+        <div class="d-flex justify-content-end mb-2">
+            <a :href="documentToPreview" download class="btn btn-sm btn-success mr-2">Download</a>
+        </div>
+        <img v-if="isImage(documentToPreview)" :src="documentToPreview" class="img-fluid" alt="Document Preview">
+        <object v-else-if="isPdf(documentToPreview)" :data="documentToPreview" type="application/pdf" width="100%" height="500px">
+            <p>Your browser does not support PDFs. <a :href="documentToPreview">Download the PDF</a>.</p>
+        </object>
+        <div v-else class="alert alert-warning">
+            Preview is not available for this file type. <a :href="documentToPreview" target="_blank">Download the file</a> to view it.
+        </div>
+      </div>
+      <button class="mt-3 btn btn-secondary" @click="$bvModal.hide('view-document-modal')">Close</button>
+    </b-modal>
   </div>
 </template>
       <script>
@@ -664,6 +792,8 @@ import {
   faQrcode,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+import EditStaffModal from "./EditStaffModal.vue";
+import ViewCertificatesModal from "./ViewCertificatesModal.vue";
 
 library.add(
   faTrashAlt,
@@ -681,6 +811,8 @@ export default {
     ImageUpload,
     VueElementLoading,
     "font-awesome-icon": FontAwesomeIcon,
+    EditStaffModal,
+    ViewCertificatesModal,
   },
   props: ["my_modal", "current"],
   data() {
@@ -693,9 +825,29 @@ export default {
       skill_area: {},
       qualifications: [],
       disabled: true,
+      editingStaff: null,
+      viewingStaff: null,
+      documentToPreview: null,
+      documentPreviewTitle: '',
     };
   },
   methods: {
+    refreshData() {
+      this.$inertia.get(
+        `/ogsq/training_center`,
+        {
+          id: this.training_center.id,
+          status: this.training_center.status,
+        },
+        {
+          preserveState: true,
+          preserveScroll: true,
+          onSuccess: (page) => {
+            this.staffs = page.props.training_center.staff;
+          },
+        }
+      );
+    },
     getRandomAlertClass() {
       const alertClasses = [
         "alert-primary",
@@ -705,6 +857,40 @@ export default {
         "alert-info",
       ];
       return alertClasses[Math.floor(Math.random() * alertClasses.length)];
+    },
+    formatCategory(category) {
+        if (!category) return 'N/A';
+        const formatted = category.replace(/_/g, ' ').replace(/ceo/i, 'CEO').replace(/qaa/i, 'QAA').replace(/iqam/i, 'IQAM');
+        return formatted.replace(/\b\w/g, l => l.toUpperCase());
+    },
+    openViewCertificatesModal(staff) {
+        this.viewingStaff = staff;
+        this.$bvModal.show('view-certificates-modal');
+    },
+    openEditStaffModal(staff) {
+        this.editingStaff = staff;
+        this.$bvModal.show('edit-staff-modal');
+    },
+    handleStaffUpdated(updatedStaff) {
+        const index = this.form.staff.findIndex(s => s.id === updatedStaff.id);
+        if (index !== -1) {
+            this.form.staff.splice(index, 1, updatedStaff);
+        }
+        this.$bvModal.hide('edit-staff-modal');
+    },
+    openDocumentPreview(url, title) {
+      this.documentToPreview = url;
+      this.documentPreviewTitle = title;
+      this.$bvModal.show('view-document-modal');
+    },
+    isImage(url) {
+        if (!url) return false;
+        const extension = url.split('.').pop().toLowerCase();
+        return ['jpg', 'jpeg', 'png', 'gif', 'bmp'].includes(extension);
+    },
+    isPdf(url) {
+        if (!url) return false;
+        return url.toLowerCase().endsWith('.pdf');
     },
     submitForm() {
       //   return console.log(this.form, 837373);
@@ -769,6 +955,13 @@ export default {
       }
     },
   },
+  watch: {
+    current(newVal) {
+      this.form = { ...newVal };
+      let parsed = newVal.facilities;
+      this.form.selectedFacilities = [...parsed];
+    },
+  },
 
   mounted() {
     this.getAllLga();
@@ -787,6 +980,15 @@ export default {
   },
 };
 </script>
+<style scoped>
+  .cert-btn {
+    background-color: #17a2b8;
+    color: white !important;
+    margin: .125rem .5rem;
+    border-radius: .25rem;
+    text-align: center;
+  }
+  </style>
   
   
       

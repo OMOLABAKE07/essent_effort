@@ -424,11 +424,12 @@
 												: "Not Completed"
 										}}
 
-										<strong class="d-block mt-2">
 
-											{{ p.created_at | moment('dddd Do MMMM, YYYY') }}
-										</strong>
 									</div>
+									<strong class="d-block mt-2">
+
+										{{ p.created_at | moment('dddd Do MMMM, YYYY') }}
+									</strong>
 								</td>
 								<td>
 									<div class="badge mb-3" :class="{

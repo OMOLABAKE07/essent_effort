@@ -8,6 +8,7 @@ use Inertia\Inertia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Jobs\GenerateStudentNumber;
 use App\Models\NewTransaction;
 use App\Models\OgsqStudentCerticationRegistration;
 use App\Models\OgsqTrainingCenterOrganization;
@@ -24,6 +25,8 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 use Spatie\Permission\Models\Role as ModelsRole;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -93,6 +96,16 @@ class TrainingCenterController extends Controller
 				return response()->json(['error' => 'Facilities must be an array'], 400);
 			}
 
+			$cacCertificatePath = null;
+			if ($request->hasFile('cacCertificate')) {
+				$cacCertificatePath = fileConvertToUrl($request->file('cacCertificate'), 'ogsq/uploads/cac_certificates');
+			}
+
+			$qaaCertificatePath = null;
+			if ($request->hasFile('qaaCertificate')) {
+				$qaaCertificatePath = fileConvertToUrl($request->file('qaaCertificate'), 'ogsq/uploads/qaa_certificates');
+			}
+
 			$organization = OgsqTrainingCenterOrganization::create([
 				'org_name' => $request->organizationName,
 				'phone' => $request->phoneNumber,
@@ -104,6 +117,8 @@ class TrainingCenterController extends Controller
 				'available_classroom' => $request->classroomsAvailable,
 				'available_office' => $request->officesAvailable,
 				'organization_agreement' => $request->organization_agreement,
+				'cac_certificate' => $cacCertificatePath,
+				'qaa_certificate' => $qaaCertificatePath,
 			]);
 
 
@@ -133,7 +148,7 @@ class TrainingCenterController extends Controller
 						'adminPhone' => 'Phone already exists for another user.',
 					]);
 				}
-
+				
 				$coordinator = $byEmail ?? $byPhone;
 
 				if ($coordinator) {
@@ -146,6 +161,7 @@ class TrainingCenterController extends Controller
 						'password' => Hash::make(strtolower($request->lastName)),
 						'email' => $request->adminEmail,
 						'phone' => $request->adminPhone,
+
 						'email_verified_at' => Carbon::now(),
 					]);
 				} else {
@@ -199,6 +215,12 @@ class TrainingCenterController extends Controller
 					$degreePath = $request->hasFile("staffList.$index.degree") ? fileConvertToUrl($request->file("staffList.$index.degree"), 'ogsq/uploads/degree') : null;
 					$employmentLetterPath = $request->hasFile("staffList.$index.employment") ? $request->file("staffList.$index.employment", 'ogsq/uploads/employment') : null;
 					$previousExperiencePath = $request->hasFile("staffList.$index.previousExperience") ? $request->file("staffList.$index.previousExperience", 'ogsq/uploads/previousExperience') : null;
+					
+					// Handle category-specific certificate uploads
+                    $cacCertificatePath = $request->hasFile("staffList.$index.cacCertificate") ? fileConvertToUrl($request->file("staffList.$index.cacCertificate"), 'ogsq/uploads/staff_cac') : null;
+                    $level1QaaCertificatePath = $request->hasFile("staffList.$index.level1QaaCertificate") ? fileConvertToUrl($request->file("staffList.$index.level1QaaCertificate"), 'ogsq/uploads/staff_qaa_level1') : null;
+                    $level3QaaCertificatePath = $request->hasFile("staffList.$index.level3QaaCertificate") ? fileConvertToUrl($request->file("staffList.$index.level3QaaCertificate"), 'ogsq/uploads/staff_qaa_level3') : null;
+                    $iqamCertificatePath = $request->hasFile("staffList.$index.iqamCertificate") ? fileConvertToUrl($request->file("staffList.$index.iqamCertificate"), 'ogsq/uploads/staff_iqam') : null;
 
 					$staff_record = OgsqTrainingCenterOrganizationStaff::create([
 						'user_id' => $user->id,
@@ -207,10 +229,15 @@ class TrainingCenterController extends Controller
 						'employment_type' => $staff['employmentType'],
 						'qualification' => $staff['qualification'],
 						'qualification_date' => $staff['date'],
+						'staff_category' => $staff['staffCategory'] ?? 'general_staff',
 						'cv' => $cvPath,
 						'highest_degree' => $degreePath,
 						'employment_letter' => $employmentLetterPath,
 						'previous_work_exprience' => $previousExperiencePath,
+						'cac_certificate' => $cacCertificatePath,
+                        'level1_qaa_certificate' => $level1QaaCertificatePath,
+                        'level3_qaa_certificate' => $level3QaaCertificatePath,
+                        'iqam_certificate' => $iqamCertificatePath,
 					]);
 				}
 			}
@@ -383,9 +410,9 @@ class TrainingCenterController extends Controller
 		try {
 			DB::beginTransaction();
 
-			// dd($request->id, $id);
-			// dd(OgsqTrainingCenterOrganization::where('id', $request->id)->first());
-			$organization = OgsqTrainingCenterOrganization::where('id', $request->id)->update([
+			$organization = OgsqTrainingCenterOrganization::findOrFail($id);
+
+			$organization->update([
 				'org_name' => $request->org_name,
 				'phone' => $request->phone,
 				'email' => $request->email,
@@ -396,12 +423,26 @@ class TrainingCenterController extends Controller
 				'available_classroom' => $request->available_classroom,
 				'available_office' => $request->available_office,
 				'organization_agreement' => $request->organization_agreement,
-
 			]);
+
+			if ($organization->coordinator_id && $request->has('coordinator')) {
+				$coordinatorData = $request->coordinator;
+				$coordinator = User::find($organization->coordinator_id);
+				if ($coordinator) {
+					$coordinator->update([
+						'fname' => $coordinatorData['fname'],
+						'lname' => $coordinatorData['lname'],
+						'mname' => $coordinatorData['mname'],
+						'email' => $coordinatorData['email'],
+						'phone' => $coordinatorData['phone'],
+						'sex' => $coordinatorData['sex'],
+					]);
+				}
+			}
 
 			foreach ($request->trade_selection as $key => $eqp) {
 				$qualificationIds = array_map(fn($q) => $q['id'], $eqp["qualification"]);
-				$insert_equipment = OgsqTrainingCenterTradeSelection::where(['organization_id' => $id, 'id' => $eqp["id"]])->update([
+				OgsqTrainingCenterTradeSelection::where(['organization_id' => $id, 'id' => $eqp["id"]])->update([
 					'sector_id' => $eqp["sector_id"],
 					'skill_area_qualifications' => $qualificationIds,
 					'equipment_list' => $eqp["equipment_list"],
@@ -427,11 +468,11 @@ class TrainingCenterController extends Controller
 			], 500);
 		}
 	}
-
 	public function process_application(Request $request, $id)
 	{
 		try {
 			$org = OgsqTrainingCenterOrganization::where('id', $request->id)->first();
+			$track_org = $org;
 			if (is_null($org)) {
 				return response()->json(['status' => false, 'message' => 'No record with the id found on the system'], 500);
 			}
@@ -445,6 +486,8 @@ class TrainingCenterController extends Controller
 				$org->withdrawn = 1;
 			}
 			$org->save();
+			$org->center_number = generate_ogsq_center_number($track_org->id);
+
 
 
 			return response()->json([
@@ -568,6 +611,52 @@ class TrainingCenterController extends Controller
 			'data' => $user
 		], 200);
 	}
+	public function generate_number(Request $request)
+	{
+		try {
+			DB::beginTransaction();
+			$coordinator = Auth::user();
+			if (!$coordinator || !$coordinator->id) {
+				return response()->json(['status' => false, 'message' => 'User not authenticated'], 401);
+			}
+
+			$organization = OgsqTrainingCenterOrganization::where('coordinator_id', $coordinator->id)
+				->where('status', 'approved')
+				->first();
+			if (!$organization) {
+				return response()->json(['status' => false, 'message' => 'No organization found, wait for admin approval', 'coordinator_id' => $coordinator->id], 500);
+			}
+
+			if (count($request->batch_list) > 0) {
+				foreach ($request->batch_list as $key => $student) {
+
+					if (is_null($student['student_number'])) {
+						GenerateStudentNumber::dispatch(
+							$student['ogsq_student_id'],
+							$student['organization_id'],
+							$student['skill_area_id'],
+							$student['qualification_id']
+						);
+					}
+				}
+
+				DB::commit();
+
+				return response()->json([
+					'message' => 'Student Number generated successfully!!!',
+					'status' => true,
+				], 200);
+			}
+		} catch (\Throwable $th) {
+			DB::rollBack();
+
+			return response()->json([
+				'error' => $th->getMessage(),
+			], 500);
+		}
+	}
+
+
 
 	public function register_student_for_cert(Request $request)
 	{
@@ -635,8 +724,14 @@ class TrainingCenterController extends Controller
 							'batch_no' => $batchNo
 						]);
 					}
-
 					array_push($student_ids, $check_user->id);
+
+					GenerateStudentNumber::dispatch(
+						$check_user->id,
+						$organization->id,
+						$student['skill_area'],
+						$student['skill_qualification']
+					);
 				}
 
 				DB::commit();
@@ -655,6 +750,17 @@ class TrainingCenterController extends Controller
 			], 500);
 		}
 	}
+
+
+
+	// public function generateOgsqStudentNumber($stds)
+	// {
+	// 	if (!empty($stds)) {
+	// 		dispatch(function () use ($stds) {
+	// 			$std = 
+	// 		});
+	// 	}
+	// }
 	public function fetch_student_cert_request_by_batch(Request $request)
 	{
 		try {
@@ -1088,6 +1194,60 @@ class TrainingCenterController extends Controller
 			return $th->getMessage();
 		}
 	}
+
+	public function updateStaff(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            // Find the staff record
+            $staff = OgsqTrainingCenterOrganizationStaff::findOrFail($request->input('id'));
+            
+            // Update user details
+            $user = User::findOrFail($staff->user_id);
+            $user->fname = $request->input('fname');
+            $user->lname = $request->input('lname');
+            $user->mname = $request->input('mname');
+            $user->email = $request->input('email');
+            $user->phone = $request->input('phone');
+            $user->save();
+            
+            // Update staff details
+            $staff->position = $request->input('position');
+            $staff->qualification = $request->input('qualification');
+            $staff->staff_category = $request->input('staff_category');
+
+            // Handle file uploads
+            $fileFields = ['cv', 'highest_degree', 'employment_letter', 'previous_work_exprience', 'cac_certificate', 'level1_qaa_certificate', 'level3_qaa_certificate', 'iqam_certificate'];
+            foreach ($fileFields as $field) {
+                if ($request->hasFile($field)) {
+                    if ($staff->$field) {
+                        $path = str_replace(url('/'), '', $staff->$field);
+                        $path = ltrim($path, '/');
+                        if (File::exists(public_path($path))) {
+                            File::delete(public_path($path));
+                        }
+                    }
+                    $path = fileConvertToUrl($request->file($field), 'ogsq/uploads/' . $field);
+                    $staff->$field = $path;
+                }
+            }
+            
+            $staff->save();
+            
+            DB::commit();
+
+            $updatedStaff = OgsqTrainingCenterOrganizationStaff::with('user')->find($staff->id);
+            
+            return response()->json([
+                'message' => 'Staff information updated successfully.',
+                'staff' => $updatedStaff
+            ]);
+            
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['message' => 'An error occurred: ' . $e->getMessage()], 500);
+        }
+    }
 
 	public function admin_cert_analytic(Request $request)
 	{
