@@ -154,8 +154,8 @@
               <div class="col-md-12 mt-2 mb-1">
                   <h6 class="text-success">Organization Documents</h6>
                   <div class="p-2 alert alert-info">
-                      <a v-if="form.cac_certificate" :href="form.cac_certificate" target="_blank" class="btn btn-sm btn-outline-success m-1">View CAC Certificate</a>
-                      <span v-if="!form.cac_certificate">No organization documents uploaded.</span>
+                <button v-if="form.cac_certificate" type="button" @click="openDocumentPreview(form.cac_certificate, 'CAC Certificate')" class="btn btn-sm btn-outline-success m-1 cert-btn">View CAC Certificate</button>
+              <span v-if="!form.cac_certificate">No organization documents uploaded.</span>
                   </div>
               </div>
               <div class="col-md-12 mt-2 mb-1">
@@ -497,10 +497,10 @@
               </div>
             </div>
             <div class="p-2 alert alert-info mt-2">
-                <h6 class="text-success">Coordinator Documents</h6>
-                <a v-if="form.qaa_certificate" :href="form.qaa_certificate" target="_blank" class="btn btn-sm btn-outline-success m-1">View Level 1 QAA Certificate</a>
-                <span v-if="!form.qaa_certificate">No documents uploaded for coordinator.</span>
-            </div>
+              <h6 class="text-success">Coordinator Documents</h6>
+              <button v-if="form.qaa_certificate" type="button" @click="openDocumentPreview(form.qaa_certificate, 'Level 1 QAA Certificate')" class="btn btn-sm btn-outline-success m-1 cert-btn">View Level 1 QAA Certificate</button>
+              <span v-if="!form.qaa_certificate">No documents uploaded for coordinator.</span>
+              </div>
           </div>
           <div class="col-md-12 mb-2">
             <h6 class="text-success">Selected Trade</h6>
@@ -754,6 +754,26 @@
         @close="$bvModal.hide('view-certificates-modal')"
       />
     </b-modal>
+    <b-modal
+      id="view-document-modal"
+      size="lg"
+      hide-footer
+      :title="documentPreviewTitle"
+    >
+      <div v-if="documentToPreview" class="document-viewer my-3">
+        <div class="d-flex justify-content-end mb-2">
+            <a :href="documentToPreview" download class="btn btn-sm btn-success mr-2">Download</a>
+        </div>
+        <img v-if="isImage(documentToPreview)" :src="documentToPreview" class="img-fluid" alt="Document Preview">
+        <object v-else-if="isPdf(documentToPreview)" :data="documentToPreview" type="application/pdf" width="100%" height="500px">
+            <p>Your browser does not support PDFs. <a :href="documentToPreview">Download the PDF</a>.</p>
+        </object>
+        <div v-else class="alert alert-warning">
+            Preview is not available for this file type. <a :href="documentToPreview" target="_blank">Download the file</a> to view it.
+        </div>
+      </div>
+      <button class="mt-3 btn btn-secondary" @click="$bvModal.hide('view-document-modal')">Close</button>
+    </b-modal>
   </div>
 </template>
       <script>
@@ -807,6 +827,8 @@ export default {
       disabled: true,
       editingStaff: null,
       viewingStaff: null,
+      documentToPreview: null,
+      documentPreviewTitle: '',
     };
   },
   methods: {
@@ -855,6 +877,20 @@ export default {
             this.form.staff.splice(index, 1, updatedStaff);
         }
         this.$bvModal.hide('edit-staff-modal');
+    },
+    openDocumentPreview(url, title) {
+      this.documentToPreview = url;
+      this.documentPreviewTitle = title;
+      this.$bvModal.show('view-document-modal');
+    },
+    isImage(url) {
+        if (!url) return false;
+        const extension = url.split('.').pop().toLowerCase();
+        return ['jpg', 'jpeg', 'png', 'gif', 'bmp'].includes(extension);
+    },
+    isPdf(url) {
+        if (!url) return false;
+        return url.toLowerCase().endsWith('.pdf');
     },
     submitForm() {
       //   return console.log(this.form, 837373);
@@ -944,6 +980,15 @@ export default {
   },
 };
 </script>
+<style scoped>
+  .cert-btn {
+    background-color: #17a2b8;
+    color: white !important;
+    margin: .125rem .5rem;
+    border-radius: .25rem;
+    text-align: center;
+  }
+  </style>
   
   
       
