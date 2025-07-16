@@ -3314,6 +3314,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::post('/create_transaction', [TrainingCenterController::class, 'create_transaction'])->name('create_transaction');
 				Route::post('/redirect', [TrainingCenterController::class, 'redirect'])->name('redirect');
 				Route::get('/pay_history', [TrainingCenterController::class, 'pay_history'])->name('pay_history');
+				Route::post('/generate_number', [TrainingCenterController::class, 'generate_number'])->name('generate_number');
 			});
 
 			Route::prefix('admin')->name('admin.')->group(function () {

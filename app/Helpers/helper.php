@@ -435,7 +435,9 @@ function ogsqStdNumber($user_id, $organization_id, $skill_area, $skill_qualifica
         $ogsq_student_id = $ogsq_student->id;
         $trade =  $ogsq_student->qualification->qualification_name;
 
-        $student_number = 'OGSQ.' . $approval_year_last_2_digit . '/TN/' . sprintf('%04d', $ogsq_student_id) . $trade;
+        $student_number = 'OGSQ.' . $approval_year_last_2_digit . '/TN/' . sprintf('%04d', $ogsq_student_id) . '/' . $trade;
+        Log::info($student_number);
+
 
 
         $ogsq_student->update([

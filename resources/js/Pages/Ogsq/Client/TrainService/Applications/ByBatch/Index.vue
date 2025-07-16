@@ -5,25 +5,17 @@
         <div class="col-sm-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div
-                class="card-header-title font-size-lg text-capitalize font-weight-normal"
-              >
+              <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"></i>
                 Certification Application Breakdown
               </div>
             </div>
             <div class="card-body">
               <div class="">
-                <VueElementLoading
-                  :active="loading"
-                  spinner="line-scale"
-                  color="var(--primary)"
-                />
+                <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
                 <!-- v-if="trainCenter.data.length" -->
                 <div class="table-responsive-sm">
-                  <table
-                    class="table table-sm table-striped table-bordered table-hover"
-                  >
+                  <table class="table table-sm table-striped table-bordered table-hover">
                     <thead>
                       <tr>
                         <th width="5%">#</th>
@@ -36,46 +28,32 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr
-                        v-for="(center, index) in trainCenter.data"
-                        :key="index"
-                      >
+                      <tr v-for="(center, index) in trainCenter.data" :key="index">
                         <td>{{ index + 1 }}</td>
                         <td>
                           {{ center?.batch_no }}
                         </td>
                         <td>
-                          <span
-                            style="cursor: pointer"
-                            class="text-primary"
-                            @click="
-                              getBatchList(center?.batch_no, 'all');
-                              $bvModal.show('get_batch_list');
-                            "
-                          >
+                          <span style="cursor: pointer" class="text-primary" @click="
+                            getBatchList(center?.batch_no, 'all');
+                          $bvModal.show('get_batch_list');
+                          ">
                             {{ center?.applied }}
                           </span>
                         </td>
                         <td>
-                          <span
-                            @click="
-                              getBatchList(center?.batch_no, 'approved');
-                              $bvModal.show('get_batch_list');
-                            "
-                            style="cursor: pointer"
-                            class="text-primary"
-                          >
+                          <span @click="
+                            getBatchList(center?.batch_no, 'approved');
+                          $bvModal.show('get_batch_list');
+                          " style="cursor: pointer" class="text-primary">
                             {{ center?.approved }}
                           </span>
                         </td>
                         <td style="cursor: pointer" class="text-primary">
-                          <span
-                            @click="
-                              getBatchList(center?.batch_no, 'pending');
-                              $bvModal.show('get_batch_list');
-                            "
-                            style="cursor: pointer"
-                          >
+                          <span @click="
+                            getBatchList(center?.batch_no, 'pending');
+                          $bvModal.show('get_batch_list');
+                          " style="cursor: pointer">
                             {{ center?.outstanding }}
                           </span>
                         </td>
@@ -131,42 +109,38 @@
               </div>
             </div>
             <div class="card-footer">
-              <pagination
-                :links="trainCenter.links"
-                v-on:fetchDataFrom="getNextPage($event)"
-              ></pagination>
+              <pagination :links="trainCenter.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
             </div>
           </div>
         </div>
       </div>
     </transition>
-    <b-modal
-      id="get_batch_list"
-      :title="`Batch List for ${batch_list[0]?.batch_no}`"
-      hide-footer
-      size="lg"
-    >
-      <VueElementLoading
-        :active="loading"
-        spinner="line-scale"
-        color="var(--primary)"
-      />
+    <b-modal id="get_batch_list" :title="`Batch List for ${batch_list[0]?.batch_no}`" hide-footer size="lg">
+      <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+      <div>
+        <button class="btn btn-primary btn-sm float-right" type="button" @click="generateNumber(batch_list)">Generate
+          Student
+          Number</button>
+      </div>
       <div class="table-responsive">
         <table class="table table-striped table-bordered">
           <thead>
             <tr>
               <th>S/N</th>
               <th>Fullname</th>
-              <th>Ogsq Cert No</th>
+              <th>Student Number</th>
+              <!-- <th>Ogsq Cert No</th> -->
               <th>Email</th>
               <th>Gender</th>
               <th>D.O.B</th>
+              <!-- <th>Action</th> -->
             </tr>
           </thead>
           <tbody>
             <tr v-for="(bl, i) in batch_list" :key="i">
               <td>{{ i + 1 }}</td>
               <td>
+
                 {{
                   bl?.user?.fname +
                   " " +
@@ -174,11 +148,20 @@
                   " " +
                   bl?.user?.lname
                 }}
+
               </td>
-              <td>{{ bl?.cert_reg_no }}</td>
+              <td>
+                <span class="badge badge-success float-right" v-if="bl?.student_number != null">
+                  {{ bl?.student_number }}
+                </span>
+              </td>
+              <!-- <td>{{ bl?.cert_reg_no }}</td> -->
               <td>{{ bl?.user?.email }}</td>
               <td>{{ bl?.user?.sex }}</td>
               <td>{{ bl?.user?.dob }}</td>
+              <td v-if="bl?.student_number == null">
+                <button class="btn btn-primary btn-sm">Generate Student Number</button>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -210,7 +193,7 @@
     </b-modal> -->
   </div>
 </template>
-    <script>
+<script>
 import Main from "@/Layout/Wrappers/baseLayout";
 import PageTitle from "@/Layout/Components/PageTitle";
 import { library } from "@fortawesome/fontawesome-svg-core";
@@ -265,6 +248,39 @@ export default {
     };
   },
   methods: {
+    async generateNumber(batch_list) {
+
+      const result = await this.$swal({
+        icon: "info",
+        title: "Are you Sure you want to generate student number?",
+        showCancelButton: true,
+        confirmButtonText: "Yes Continue!",
+        cancelButtonText: "No, I Dont!",
+        cancelButtonColor: "#d92550",
+        showCloseButton: true,
+      });
+
+      if (result.value) {
+        this.loading = true;
+        axios
+          .post(
+            "/ogsq/training_center/client/generate_number",
+            { batch_list: batch_list }
+          )
+          .then((res) => {
+            this.loading = false;
+            toastr.success(res.data.message);
+
+          })
+          .catch((err) => {
+            this.loading = false;
+            this.errors = err.response?.data?.errors || {};
+          })
+          .finally(() => { });
+      } else {
+        this.$swal("Cancelled", "Operation Cancelled", "info");
+      }
+    },
     withDraw(d) {
       this.$swal({
         icon: "info",
@@ -295,7 +311,7 @@ export default {
               this.loading = false;
               this.errors = err.response?.data?.errors || {};
             })
-            .finally(() => {});
+            .finally(() => { });
         } else {
           this.$swal("Cancelled", "Operation Cancelled", "info");
         }
@@ -306,15 +322,15 @@ export default {
       let uri = url
         ? url
         : this.route(
-            "ogsq.training_center.client.fetch_student_cert_request_by_batch"
-          );
+          "ogsq.training_center.client.fetch_student_cert_request_by_batch"
+        );
       axios
         .post(uri, { filters: this.filters })
         .then((res) => {
           this.trainCenter = res.data.data;
           this.getAnalytics();
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
         });
@@ -329,13 +345,13 @@ export default {
         .then((res) => {
           this.loading = false;
           this.batch_list = res.data.data;
-          console.log(res.data, 34343);
+          // console.log(res.data, 34343);
         })
         .catch((err) => {
           this.loading = false;
           this.errors = err.response?.data?.errors || {};
         })
-        .finally(() => {});
+        .finally(() => { });
     },
     setCurrent(data) {
       this.current = data;
@@ -348,7 +364,7 @@ export default {
         .then((res) => {
           this.trainCenterAnalytic = res.data.data;
         })
-        .catch((err) => {})
+        .catch((err) => { })
         .finally(() => {
           this.loading = false;
           this.analytics_loading = false;
@@ -366,6 +382,5 @@ export default {
   layout: (h, page) => h(Main, [page]),
 };
 </script>
-        
-        <style></style>
-        
+
+<style></style>
