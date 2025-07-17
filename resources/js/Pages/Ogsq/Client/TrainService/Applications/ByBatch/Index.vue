@@ -123,7 +123,7 @@
           Number</button>
       </div>
       <div class="table-responsive">
-        <table class="table table-striped table-bordered">
+        <table class="table table-striped table-bordered mt-2">
           <thead>
             <tr>
               <th>S/N</th>
@@ -151,17 +151,20 @@
 
               </td>
               <td>
-                <span class="badge badge-success float-right" v-if="bl?.student_number != null">
+                <span class="badge badge-danger float-right" v-if="bl?.student_number != null">
                   {{ bl?.student_number }}
+                </span>
+                <span v-else class="badge badge-info">
+                  Not Generated
                 </span>
               </td>
               <!-- <td>{{ bl?.cert_reg_no }}</td> -->
               <td>{{ bl?.user?.email }}</td>
               <td>{{ bl?.user?.sex }}</td>
               <td>{{ bl?.user?.dob }}</td>
-              <td v-if="bl?.student_number == null">
+              <!-- <td v-if="bl?.student_number == null">
                 <button class="btn btn-primary btn-sm">Generate Student Number</button>
-              </td>
+              </td> -->
             </tr>
           </tbody>
         </table>
@@ -245,17 +248,17 @@ export default {
         status: "approve",
       },
       batch_list: [],
+      refreshKey: 0
     };
   },
   methods: {
     async generateNumber(batch_list) {
-
       const result = await this.$swal({
         icon: "info",
-        title: "Are you Sure you want to generate student number?",
+        title: "Are you sure you want to generate student numbers?",
         showCancelButton: true,
-        confirmButtonText: "Yes Continue!",
-        cancelButtonText: "No, I Dont!",
+        confirmButtonText: "Yes, Continue!",
+        cancelButtonText: "No, Cancel",
         cancelButtonColor: "#d92550",
         showCloseButton: true,
       });
@@ -263,25 +266,36 @@ export default {
       if (result.value) {
         this.loading = true;
         axios
-          .post(
-            "/ogsq/training_center/client/generate_number",
-            { batch_list: batch_list }
-          )
-          .then((res) => {
-            this.loading = false;
+          .post("/ogsq/training_center/client/generate_number", {
+            batch_list: batch_list,
+          })
+          .then(async (res) => {
             toastr.success(res.data.message);
-            this.getPaginateTrainCenter()
 
+            // Get the batch_no
+            const batchNo = batch_list[0]?.batch_no;
+            console.log(batchNo, 9988);
+
+            if (batchNo) {
+              // Await the fresh fetch to ensure Vue sees updated array
+              await this.getBatchList(batchNo, "all");
+            }
+
+            // Optionally update main list
+            this.getPaginateTrainCenter();
           })
           .catch((err) => {
-            this.loading = false;
             this.errors = err.response?.data?.errors || {};
           })
-          .finally(() => { });
+          .finally(() => {
+            this.loading = false;
+          });
       } else {
         this.$swal("Cancelled", "Operation Cancelled", "info");
       }
-    },
+    }
+
+    ,
     withDraw(d) {
       this.$swal({
         icon: "info",
@@ -328,7 +342,7 @@ export default {
       axios
         .post(uri, { filters: this.filters })
         .then((res) => {
-          this.trainCenter = res.data.data;
+          this.$set(this, 'trainCenter', res.data.data || { data: [] });
           this.getAnalytics();
         })
         .catch((err) => { })
@@ -345,7 +359,8 @@ export default {
         )
         .then((res) => {
           this.loading = false;
-          this.batch_list = res.data.data;
+          // this.batch_list = res.data.data;
+          this.$set(this, 'batch_list', res.data.data || []);
           // console.log(res.data, 34343);
         })
         .catch((err) => {
@@ -355,7 +370,7 @@ export default {
         .finally(() => { });
     },
     setCurrent(data) {
-      this.current = data;
+      this.$set(this, 'current', data);
     },
     getAnalytics(filters = null) {
       axios
@@ -363,7 +378,7 @@ export default {
           filters: filters,
         })
         .then((res) => {
-          this.trainCenterAnalytic = res.data.data;
+          this.$set(this, 'trainCenterAnalytic', res.data.data || {});
         })
         .catch((err) => { })
         .finally(() => {
