@@ -384,7 +384,7 @@ export default {
   },
 
   mounted() {
-    window.scrollTo(0, 0);
+    this.$nextTick(() => window.scrollTo(0, 0));
     this.fetchSkillArea();
 
     const savedFormData = localStorage.getItem("t$pdvshs/#");

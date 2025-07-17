@@ -30,12 +30,12 @@
                     <thead>
                       <tr>
                         <th width="5%">#</th>
-                        <th width="32%">Organization</th>
+                        <th width="25%">Organization</th>
                         <th width="9%">Total Skills Area</th>
                         <th width="12%">Total Qualifications</th>
                         <th width="10%">Local Gov</th>
                         <th width="10%">Status</th>
-                        <th width="17%">Coordinator Details</th>
+                        <th width="24%">Coordinator Details</th>
                         <th width="5%">Action</th>
                       </tr>
                     </thead>
@@ -94,15 +94,17 @@
                                   }}
                                 </div>
                                 <div class="widget-subheading">
-                                  <span class="text-success">
+                                  <span class="text-success fw-bold" style="color: #014421 !important;">
                                     {{ center?.coordinator?.email }}
                                   </span>
                                   <br />
-                                  <span class="text-capitalize text-upperCase">
-                                    <span class="text-danger">
+                                  <span class="text-capitalize text-uppercase">
+                                    <span class="text-danger fw-bold" style="color: #660000 !important;">
                                       {{ center?.coordinator?.phone }}
                                     </span>
-                                    {{ center?.coordinator?.sex }}
+                                    <span class="fw-bold" style="color: #333 !important;">
+                                      | {{ center?.coordinator?.sex }}
+                                    </span>
                                   </span>
                                 </div>
                               </div>
