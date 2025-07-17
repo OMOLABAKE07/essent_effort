@@ -270,14 +270,15 @@ export default {
       this.newQualification = "";
     },
     submitForm() {
+
       let data = {
-        sector: this.form.sector,
-        sector_id: this.form.sector_id,
-        qualification: this.form?.qualification?.map((qua) => {
+        sector: this.form?.sector,
+        sector_id: this.form?.sector_id,
+        qualification: this.form?.qualification.map((qua) => {
           return {
             qualification_name: qua.qualification_name,
             qualification_id: qua.id,
-            levels: qua.levels.map((level) => {
+            levels: qua?.levels?.map((level) => {
               return typeof level === "object"
                 ? Object.values(level)[0]
                 : level;
@@ -285,6 +286,7 @@ export default {
           };
         }),
       };
+
 
       this.$swal({
         icon: "warning",
