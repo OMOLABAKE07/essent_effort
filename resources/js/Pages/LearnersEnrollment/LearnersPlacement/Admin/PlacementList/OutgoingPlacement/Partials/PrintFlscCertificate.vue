@@ -67,7 +67,7 @@
 					</div>
 					<div class="subjects">{{ student?.subject_name }}</div>
 
-					<div class="certificate-footer mt-5">
+					<div class="certificate-footer mt-4">
 						THIS CERTIFICATE OF COMPLETION IS HEREBY ISSUED BY
 						THE<br />
 						MINISTRY OF EDUCATION, SCIENCE AND TECHNOLOGY, OGUN
