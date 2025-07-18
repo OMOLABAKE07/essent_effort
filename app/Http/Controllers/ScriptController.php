@@ -591,7 +591,8 @@ class ScriptController extends Controller
 
 	public function exportStudentsOnly(Request $request)
 	{
-		$limit = 500;
+		$limit = $request->limit ?? 500;
+		$offset = $request->offset ?? 0;
 		$session_name = $request->session_name;
 		$term_name = $request->term_name;
 
@@ -638,8 +639,8 @@ class ScriptController extends Controller
 					ON c.id = cp.classes_id
 				WHERE u.user_type_id = 4
 				AND reg.is_migrated = 'no'
-				LIMIT ?
-			", [$session_term_id, $limit]);
+				LIMIT ? OFFSET ?
+			", [$session_term_id, $limit, $offset]);
 
 
 		return response()->json([
