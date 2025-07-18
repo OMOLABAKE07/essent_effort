@@ -80,7 +80,7 @@
 						moment("MMMM YYYY") }} 
 					</div> -->
 
-					<div class="mt-2 mb-3 text-center certificate-line">
+					<div class="mt-3 mb-3 text-center certificate-line">
 						this
 						<span class="underline px-4">{{ certificateDate.certificate_date | moment("Do")
 
@@ -399,7 +399,7 @@ export default {
 .signature-line {
 	border-bottom: 1px solid black;
 	margin-bottom: 8px;
-	margin-top: 25px;
+	margin-top: 20px;
 }
 
 .qr-code {
