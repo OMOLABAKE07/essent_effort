@@ -78,8 +78,8 @@ export default {
 }
 
 .footer-img {
-	width: 128px !important;
-	height: 128px !important;
+	width: 100px !important;
+	height: 100px !important;
 }
 
 .logo-container > * {
