@@ -203,19 +203,23 @@ class SkillAquisitionController extends Controller
 			]);
 
 			foreach ($request->qualification as $value) {
-				$levels = $value['levels'];
+
+				$levels = null;
+				if (isset($value['levels']) && $value['levels'][0] !== null) {
+					$levels = $value['levels'];
+				}
 
 				if (isset($value['qualification_id'])) {
 					SkillAreaQualification::where('id', $value['qualification_id'])->update([
 						'qualification_name' => $value['qualification_name'],
 						'skill_area_sector_id' => $request->sector_id,
-						'levels' => ($levels && $levels[0] !== null) ? $levels : null,
+						'levels' => $levels,
 					]);
 				} else {
 					SkillAreaQualification::create([
 						'qualification_name' => $value['qualification_name'],
 						'skill_area_sector_id' => $request->sector_id,
-						'levels' => ($levels && $levels[0] !== null) ? $levels : null,
+						'levels' => $levels,
 					]);
 				}
 			}
