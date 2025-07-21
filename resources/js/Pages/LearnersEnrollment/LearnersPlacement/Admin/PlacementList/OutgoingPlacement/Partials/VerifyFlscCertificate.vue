@@ -39,7 +39,7 @@
 						student?.school?.school_name
 						}}</strong>
 
-					<h3 class="completion-text" style="margin-top: 35px;">
+					<h3 class="completion-text" style="margin-top: 50px;">
 						HAS SUCCESSFULLY COMPLETED THE SIX YEAR<br />
 						PRIMARY EDUCATION PROGRAMME IN OGUN STATE.
 					</h3>
@@ -67,7 +67,7 @@
 					</div>
 					<div class="subjects">{{ student?.subject_name }}</div>
 
-					<div class="certificate-footer mt-4">
+					<div class="certificate-footer mt-5">
 						THIS CERTIFICATE OF COMPLETION IS HEREBY ISSUED BY
 						THE<br />
 						MINISTRY OF EDUCATION, SCIENCE AND TECHNOLOGY, OGUN
@@ -80,7 +80,7 @@
 						moment("MMMM YYYY") }} 
 					</div> -->
 
-					<div class="mt-3 mb-3 text-center certificate-line">
+					<div class="mt-4 mb-3 text-center certificate-line">
 						this
 						<span class="underline px-4">{{ certificateDate.certificate_date | moment("Do")
 
@@ -90,13 +90,10 @@
 							}}</span>
 						<span class="underline px-4">{{ certificateDate.certificate_date | moment("YYYY") }}</span>
 					</div>
-
-
-					<div class="row" style="margin-top: 50px;">
-						<div class="col-4 mt-3">
+					<div class="row" style=" margin-top: 70px;">
+						<div class="col-4 mt-5">
 							<div class="signature">
-	
-								<div class="signature-line mx-auto" style="width: 80px;">
+								<div class="signature-line mx-auto">
 									<img :src="certificateDate?.headteacher_signature" width="80" />
 								</div>
 								<div class="elegant-script">
@@ -104,15 +101,17 @@
 								</div>
 							</div>
 						</div>
-						<div class="col-3 mx-auto">
+						<!-- <div class="col-1"></div> -->
+						<div class="col-4 mx-auto">
 							<div class="qr-code">
-								<img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/${admissionId}/${schoolId}/${student?.user?.id}?fetch_type=non-paginated&printStatus=notPrinted&size=100x100`"
+								<img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/${admissionId}/${schoolId}/${userId}?fetch_type=non-paginated&printStatus=notPrinted&size=100x100`"
 									alt="QR Code" height="80px" width="60px" />
 							</div>
 						</div>
-						<div class="col-5 mt-3">
-							<div class="signature-line mx-auto w-60">
-								<img :src="certificateDate?.director_signature" width="80" />
+						<!-- <div class="col-1"></div> -->
+						<div class="col-4 mt-5">
+							<div class="signature-line mx-auto">
+								<img :src="certificateDate.director_signature" width="80" />
 							</div>
 							<div class="elegant-script">
 								<b>DIRECTOR OF EDUCATION</b>
@@ -147,16 +146,16 @@ export default {
 			this.loading = true;
 			this.loading_text = "Fetching Registered Students please wait...";
 			let uri = this.route(
-				"learners_enrollment.learner_placement.admin.process.get_eligible_learners_flsc"
+				"verify_eligible_learners_flsc"
 			);
 
 			return axios
 				.post(uri, {
-						admission_id: this.admissionId,
-						school_id: this.schoolId,
-						user_id: this.userId,
-						fetch_type: "non-paginated",
-						printStatus: "notPrinted",
+					admission_id: this.admissionId,
+					school_id: this.schoolId,
+					user_id: this.userId,
+					fetch_type: "non-paginated",
+					printStatus: "notPrinted",
 				})
 				.then((res) => {
 					if (res.data.status) {
@@ -187,10 +186,10 @@ export default {
 		},
 		formatCertificateDate(date) {
 			// Format the date as "this 26th day of July 2024"
-			const d = new Date(date + "T00:00:00Z"); // Append UTC time to force UTC interpretation
-			const day = d.getUTCDate(); // Use UTC date instead of local
-			const month = d.toLocaleString("default", { month: "long", timeZone: "UTC" });
-			const year = d.getUTCFullYear();
+			const d = new Date(date);
+			const day = d.getDate();
+			const month = d.toLocaleString("default", { month: "long" });
+			const year = d.getFullYear();
 
 			// Add ordinal suffix (e.g., "st", "nd", "rd", "th")
 			const ordinal = (day) => {
@@ -207,9 +206,8 @@ export default {
 				}
 			};
 
-			return `this ${day}${ordinal(day)} day of ${month} ${year}`;
+			return `${day}${ordinal(day)} day of ${month} ${year}`;
 		},
-
 	},
 	mounted() {
 		this.getAllStudents();
@@ -221,6 +219,7 @@ export default {
 	size: A4;
 	margin: 0;
 } */
+
 .certificate-line .underline {
 	display: inline-block;
 	border-bottom: 1px solid #555;
@@ -371,6 +370,7 @@ export default {
 	font-weight: 500;
 	margin: 0 auto;
 }
+
 .subjects {
 	color: #3a5998;
 	font-size: 11px;
@@ -397,9 +397,10 @@ export default {
 }
 
 .signature-line {
+	width: 80px;
 	border-bottom: 1px solid black;
 	margin-bottom: 8px;
-	margin-top: 20px;
+	margin-top: 25px;
 }
 
 .qr-code {
@@ -431,37 +432,16 @@ export default {
 	text-align: center;
 }
 
-/* @media print {
-	body {
-		margin: 0 !important;
-		padding: 0 !important;
-	}
-
-	.certificate-container {
-		page-break-after: always;
-		page-break-inside: avoid;
-	}
-
-} */
 @media print {
 	body {
 		margin: 0 !important;
 		padding: 0 !important;
-		-webkit-print-color-adjust: exact !important;
-		print-color-adjust: exact !important;
 	}
 
 	.certificate-container {
-		width: 148mm;
-		height: 210mm;
 		page-break-after: always;
 		page-break-inside: avoid;
-		overflow: hidden;
-		position: relative;
-		box-sizing: border-box;
-		padding: 10mm;
 	}
-}
 
- 
+}
 </style>
