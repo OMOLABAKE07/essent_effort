@@ -41,7 +41,8 @@ class ScriptController extends Controller
 	public function exportSchool(Request $request)
 	{
 		try {
-			$limit = 500;
+			$limit = (int) ($request->limit ?? 500);
+			$offset = (int) ($request->offset ?? 0);
 			$sessionTermId = getActiveSessionTerm()->id;
 
 			$schools = DB::select("
@@ -304,7 +305,7 @@ class ScriptController extends Controller
 			->where('teachers.is_migrated', 'no')
 			// ->where('users.is_migrated', 'no')
 			->where('schools.is_migrated', 'yes')
-			->whereNotNull('users.sex')
+			// ->whereNotNull('users.sex')
 			->distinct()
 			->limit($limit)
 			->pluck('teachers.user_id');
