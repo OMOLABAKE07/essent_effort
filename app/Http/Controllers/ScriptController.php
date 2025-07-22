@@ -41,7 +41,8 @@ class ScriptController extends Controller
 	public function exportSchool(Request $request)
 	{
 		try {
-			$limit = 500;
+			$limit = (int) ($request->limit ?? 500);
+			$offset = (int) ($request->offset ?? 0);
 			$sessionTermId = getActiveSessionTerm()->id;
 
 			$schools = DB::select("
@@ -304,7 +305,7 @@ class ScriptController extends Controller
 			->where('teachers.is_migrated', 'no')
 			// ->where('users.is_migrated', 'no')
 			->where('schools.is_migrated', 'yes')
-			->whereNotNull('users.sex')
+			// ->whereNotNull('users.sex')
 			->distinct()
 			->limit($limit)
 			->pluck('teachers.user_id');
@@ -315,9 +316,10 @@ class ScriptController extends Controller
 			return response()->json(['data' => [], 'status' => true, 'message' => 'No more teachers to migrate.'], 200);
 		}
 
-		// Step 2: Get base teacher data (users + teachers table)
+		// Step 2: Get base teacher data (users + teachers table) with school info
 		$teachers = DB::table('users as u')
 			->join('teachers as teacher', 'u.id', '=', 'teacher.user_id')
+			->join('schools as sch', 'sch.id', '=', 'teacher.school_id')
 			->leftJoin('teachers_grades as grade', 'teacher.grade_id', '=', 'grade.id')
 			->leftJoin('teachers_specializations as specialization', 'teacher.specialization_id', '=', 'specialization.id')
 			->leftJoin('subjects as major_subject', 'teacher.major_subject_id', '=', 'major_subject.id')
@@ -346,6 +348,8 @@ class ScriptController extends Controller
 				DB::raw('NULL as genotype'),
 				DB::raw('NULL as blood_group'),
 				'teacher.*',
+				'sch.school_code as fallback_school_code',
+				'sch.school_type_id as fallback_school_type_id',
 				'grade.name as grade_name',
 				'specialization.name as specialization_name',
 				'major_subject.subject_code as major_subject_code',
@@ -505,33 +509,26 @@ class ScriptController extends Controller
 			// Log::info('Subject Teachers', $subjectTeachers->toArray());
 		}
 
-
-		// Step 4: Combine data
 		$result = $teachers->map(function ($teacher) use ($teacherSchools, $teacherQualifications, $classTeachers, $subjectTeachers) {
 			$userId = $teacher->uu_id;
 
 			// Get the most recent school for agency mapping
 			$currentSchool = $teacherSchools->get($userId, collect())->first();
 
-			// Nest the related data. Note: teacher_schools will now only contain the most recent school.
-			$teacher->teacher_schools = $teacherSchools->get($userId, collect());
-			$teacher->teacher_qualifications = $teacherQualifications->get($userId, collect());
-			$teacher->class_teachers = $classTeachers->get($userId, collect());
-			$teacher->subject_teachers = $subjectTeachers->get($userId, collect());
-
-			// Set teacher status
-			$teacher->teacher_status = match ($teacher->retirement_status) {
-				'retired' => 'retired',
-				'suspended' => 'suspended',
-				'deceased' => 'dead',
-				default => 'active'
-			};
-
 			// Set agency_id based on the current school
 			$teacher->agency_id = null;
 			if ($currentSchool) {
 				$teacher->school_code = $currentSchool->school_code;
 				$teacher->agency_id = match ($currentSchool->school_type_id) {
+					1 => 2,
+					2, 3, 4 => 1,
+					5 => 3,
+					default => null
+				};
+			} else {
+				// Use fallback data from teachers table join
+				$teacher->school_code = $teacher->fallback_school_code;
+				$teacher->agency_id = match ($teacher->fallback_school_type_id) {
 					1 => 2,
 					2, 3, 4 => 1,
 					5 => 3,
@@ -548,8 +545,6 @@ class ScriptController extends Controller
 
 			return $teacher;
 		});
-
-		// Log::info('Result', $result->toArray());
 
 		return response()->json([
 			'data' => $result->values(),
@@ -603,44 +598,44 @@ class ScriptController extends Controller
 		$session_term_id = $session_term->id;
 
 		$students = DB::select("
-						SELECT 
-							u.*,
-							u.id AS std_uuid,
-							user_type.user_type_name,
-							user_type.id AS user_type_id,
-							sch.school_code,
-							std.*,
-							std.created_at AS std_created_at,
-							std.status AS std_status,
-							reg.*,
-							reg.user_id AS reg_user_id,
-							reg.id AS reg_id,
-							c.v2_class_id AS v2_class_id,
-							p.v2_programme_id AS v2_programme_id,
-							cd.name AS cd_name
-						FROM users AS u
-						JOIN user_types AS user_type 
-							ON u.user_type_id = user_type.id
-						JOIN students AS std 
-							ON std.user_id = u.id 
-						JOIN schools AS sch 
-							ON sch.id = std.school_id
-						JOIN registrations AS reg 
-							ON reg.user_id = u.id AND reg.session_term_id = ?
-						JOIN class_schools AS cls 
-							ON cls.id = reg.class_school_id
-						JOIN class_descriptions AS cd 
-							ON cls.class_description_id = cd.id
-						JOIN class_programmes AS cp 
-							ON cp.id = cd.class_programme_id
-						JOIN programmes AS p 
-							ON p.id = cp.programme_id
-						JOIN classes AS c 
-							ON c.id = cp.classes_id
-						WHERE u.user_type_id = 4
-						AND reg.is_migrated = 'no'
-						LIMIT $limit OFFSET $offset
-					", [$session_term_id]);
+	SELECT 
+		u.*,
+		u.id AS std_uuid,
+		user_type.user_type_name,
+		user_type.id AS user_type_id,
+		sch.school_code,
+		std.*,
+		std.created_at AS std_created_at,
+		std.status AS std_status,
+		reg.*,
+		reg.user_id AS reg_user_id,
+		reg.id AS reg_id,
+		c.v2_class_id AS v2_class_id,
+		p.v2_programme_id AS v2_programme_id,
+		cd.name AS cd_name
+	FROM users AS u
+	JOIN user_types AS user_type 
+		ON u.user_type_id = user_type.id
+	JOIN students AS std 
+		ON std.user_id = u.id 
+	JOIN schools AS sch 
+		ON sch.id = std.school_id
+	JOIN registrations AS reg 
+		ON reg.user_id = u.id AND reg.session_term_id = ?
+	JOIN class_schools AS cls 
+		ON cls.id = reg.class_school_id
+	JOIN class_descriptions AS cd 
+		ON cls.class_description_id = cd.id
+	JOIN class_programmes AS cp 
+		ON cp.id = cd.class_programme_id
+	JOIN programmes AS p 
+		ON p.id = cp.programme_id
+	JOIN classes AS c 
+		ON c.id = cp.classes_id
+	WHERE u.user_type_id = 4
+	AND reg.is_migrated = 'no'
+	LIMIT ?
+", [$session_term_id, $limit]);
 
 		return response()->json([
 			'data' => $students,
