@@ -121,6 +121,8 @@ class ScriptController extends Controller
 						", [$sessionTermId, $limit]);
 
 
+
+
 			foreach ($schools as &$school) {
 				$school->school_classes_detail = $this->get_all_classes_with_description($school->sch_id);
 			}
@@ -296,7 +298,7 @@ class ScriptController extends Controller
 
 	public function exportTeachersOnly(Request $request)
 	{
-		$limit = 500;
+		$limit = (int) ($request->limit ?? 500);
 
 		// Step 1: Get user IDs of distinct teachers to migrate
 		$teacherUserIds = DB::table('teachers')
