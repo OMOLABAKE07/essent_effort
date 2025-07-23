@@ -204,6 +204,8 @@ Route::get('/wassce-list/{lga}/{school_category}/{school_type}/{school_id}/{sess
 Route::get('/wassce-list-certificate/{lga}/{school_category}/{school_type}/{school_id}/{session_term_id}', [RegistrationController::class, 'wassce_list_cert'])
 	->name('admin_student_registration_wassce_list_cert');
 
+Route::match(['get', 'post'], '/learners_enrollment/learner_placement/admin/process/get_eligible', [LearnersEnrollmentPlacementController::class, 'getEligibleLearnerForPlacementFLSCs'])->name('get-eligible-learners-flsc.no_auth.learners');
+
 Route::get('/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/{admission_id}/{school_id}/{user_id}', [LearnersEnrollmentPlacementController::class, 'verifyCertificate'])->name('verify_flsc_certificate');
 Route::match(['get', 'post'], '/learners_enrollment/learner_placement/admin/process/verify_eligible_learners_flsc', [LearnersEnrollmentPlacementController::class, 'verifyEligibleLearnerForPlacementFLSC'])->name('verify_eligible_learners_flsc');
 
