@@ -4,7 +4,7 @@
 		<div>
 			<div class="certificate-container" v-for="student in students_data" :key="student.id">
 
-				<template v-if="student.is_paid = 1">
+				<template v-if="student.is_paid === 1">
 					<div class="certificate-header">
 						<div class="certificate-title">
 							FIRST SCHOOL LEAVING CERTIFICATE
@@ -19,7 +19,7 @@
 							<strong>LIN:</strong>
 							<b class="text-dark">{{
 								student?.user?.userid
-								}}</b>
+							}}</b>
 						</div>
 					</div>
 
@@ -44,7 +44,7 @@
 						<div class="mt-2"><b>OF</b></div>
 						<strong class="school-name">{{
 							student?.school?.school_name
-							}}</strong>
+						}}</strong>
 
 						<h3 class="completion-text" style="margin-top: 35px;">
 							HAS SUCCESSFULLY COMPLETED THE SIX YEAR<br />
@@ -91,10 +91,10 @@
 							this
 							<span class="underline px-4">{{ certificateDate.certificate_date | moment("Do")
 
-								}}</span>
+							}}</span>
 							day of
 							<span class="underline px-4">{{ certificateDate.certificate_date | moment("MMMM")
-								}}</span>
+							}}</span>
 							<span class="underline px-4">{{ certificateDate.certificate_date | moment("YYYY") }}</span>
 						</div>
 
