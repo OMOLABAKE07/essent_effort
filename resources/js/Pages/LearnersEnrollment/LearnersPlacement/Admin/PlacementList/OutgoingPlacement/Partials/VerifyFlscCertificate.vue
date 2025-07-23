@@ -82,13 +82,13 @@
 
 					<div class="mt-3 mb-3 text-center certificate-line">
 						this
-						<span class="underline px-4">{{ certificateDate.certificate_date | moment("Do")
+						<span class="underline px-4">{{ certificateDate?.certificate_date | moment("Do")
 
 						}}</span>
 						day of
-						<span class="underline px-4">{{ certificateDate.certificate_date | moment("MMMM")
+						<span class="underline px-4">{{ certificateDate?.certificate_date | moment("MMMM")
 						}}</span>
-						<span class="underline px-4">{{ certificateDate.certificate_date | moment("YYYY") }}</span>
+						<span class="underline px-4">{{ certificateDate?.certificate_date | moment("YYYY") }}</span>
 					</div>
 
 
@@ -147,7 +147,7 @@ export default {
 			this.loading = true;
 			this.loading_text = "Fetching Registered Students please wait...";
 			let uri = this.route(
-				"learners_enrollment.learner_placement.admin.process.get_eligible_learners_flsc"
+				"get-eligible-learners-flsc.no_auth.learners"
 			);
 
 			return axios
