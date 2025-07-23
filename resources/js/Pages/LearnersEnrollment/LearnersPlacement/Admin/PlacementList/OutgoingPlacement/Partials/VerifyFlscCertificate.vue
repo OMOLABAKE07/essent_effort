@@ -26,7 +26,12 @@
 						<img :src="student?.user?.image" alt="" />
 					</div>
 					<div class="certificate-text">This is to certify that</div>
-					<div></div>
+					<div class="">
+						<div class="qr-code mt-2">
+							<img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/${admissionId}/${schoolId}/${student?.user?.id}?fetch_type=non-paginated&printStatus=notPrinted&size=100x100`"
+								alt="QR Code" height="100px" width="100px" />
+						</div>
+					</div>
 				</div>
 
 				<div class="certificate-body">
@@ -104,12 +109,12 @@
 								</div>
 							</div>
 						</div>
-						<div class="col-3 mx-auto">
+						<!-- <div class="col-3 mx-auto">
 							<div class="qr-code">
 								<img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/${admissionId}/${schoolId}/${student?.user?.id}?fetch_type=non-paginated&printStatus=notPrinted&size=100x100`"
 									alt="QR Code" height="100px" width="100px" />
 							</div>
-						</div>
+						</div> -->
 						<div class="col-5" style="margin-top: -20px">
 							<div class="signature-line mx-auto w-60">
 								<img :src="certificateDate?.director_signature" width="80" />
@@ -406,8 +411,8 @@ export default {
 }
 
 .qr-code {
-	width: 80px;
-	height: 80px;
+	width: 65px;
+	height: 65px;
 	margin: 0 auto;
 }
 
