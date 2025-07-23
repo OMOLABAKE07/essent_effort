@@ -92,7 +92,7 @@
 					</div>
 
 
-					<div class="row" style="margin-top: 50px;">
+					<div class="row" style="margin-top: 43px;">
 						<div class="col-4 mt-3">
 							<div class="signature">
 	
@@ -263,7 +263,7 @@ export default {
 .certificate-title {
 	font-family: "Oswald", sans-serif;
 	color: #3a5998;
-	font-size: 25px;
+	font-size: 22px;
 	font-weight: 900;
 	margin-bottom: 2px;
 }
