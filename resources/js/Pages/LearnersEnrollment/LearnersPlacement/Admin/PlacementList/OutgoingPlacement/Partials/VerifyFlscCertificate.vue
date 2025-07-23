@@ -1,132 +1,130 @@
 <template>
 	<div>
 		<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-		<div>
-			<div class="certificate-container" v-for="student in students_data" :key="student.id">
-				<template v-if="student.is_paid === 1">
-					<div class="certificate-header">
-						<div class="certificate-title">
-							FIRST SCHOOL LEAVING CERTIFICATE
-						</div>
-						<div class="certificate-subtitle">OGUN STATE, NIGERIA</div>
-						<div class="text-center mb-4">
-							<h1 class="certificate-subtitle" style="font-weight: 900; font-size: 25px;">
-								OGMOEST
-							</h1>
-						</div>
-						<div class="certificate-id">
-							<strong>LIN:</strong>
-							<b class="text-dark">{{
-								student?.user?.userid
-							}}</b>
+		<div v-for="student in students_data" :key="student.id">
+			<div class="certificate-container" v-if="student.is_paid === 1">
+				<div class="certificate-header">
+					<div class="certificate-title">
+						FIRST SCHOOL LEAVING CERTIFICATE
+					</div>
+					<div class="certificate-subtitle">OGUN STATE, NIGERIA</div>
+					<div class="text-center mb-4">
+						<h1 class="certificate-subtitle" style="font-weight: 900; font-size: 25px;">
+							OGMOEST
+						</h1>
+					</div>
+					<div class="certificate-id">
+						<strong>LIN:</strong>
+						<b class="text-dark">{{
+							student?.user?.userid
+						}}</b>
+					</div>
+				</div>
+
+				<div class="cert-header">
+					<div class="photo-container bg-danger">
+						<img :src="student?.user?.image" alt="" />
+					</div>
+					<div class="certificate-text">This is to certify that</div>
+					<div class="">
+						<div class="qr-code mt-2">
+							<img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/${admissionId}/${schoolId}/${student?.user?.id}?fetch_type=non-paginated&printStatus=notPrinted&size=100x100`"
+								alt="QR Code" height="100px" width="100px" />
 						</div>
 					</div>
+				</div>
 
-					<div class="cert-header">
-						<div class="photo-container bg-danger">
-							<img :src="student?.user?.image" alt="" />
-						</div>
-						<div class="certificate-text">This is to certify that</div>
-						<div class="">
-							<div class="qr-code mt-2">
-								<img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/${admissionId}/${schoolId}/${student?.user?.id}?fetch_type=non-paginated&printStatus=notPrinted&size=100x100`"
-									alt="QR Code" height="100px" width="100px" />
-							</div>
-						</div>
+				<div class="certificate-body">
+					<div class="student-name">
+						{{ student?.user?.lname }} {{ student?.user?.fname }}
+						{{ student?.user?.mname }}
+					</div>
+					<div class="mt-2"><b>OF</b></div>
+					<strong class="school-name">{{
+						student?.school?.school_name
+					}}</strong>
+
+					<h3 class="completion-text" style="margin-top: 35px;">
+						HAS SUCCESSFULLY COMPLETED THE SIX YEAR<br />
+						PRIMARY EDUCATION PROGRAMME IN OGUN STATE.
+					</h3>
+
+					<div class="mt-2" style="color: #3a5998; font-weight: 700">
+						IN THE YEAR <b>
+							{{ admission?.session?.session_name.split("/")[0] }}
+						</b>
 					</div>
 
-					<div class="certificate-body">
-						<div class="student-name">
-							{{ student?.user?.lname }} {{ student?.user?.fname }}
-							{{ student?.user?.mname }}
-						</div>
-						<div class="mt-2"><b>OF</b></div>
-						<strong class="school-name">{{
-							student?.school?.school_name
-						}}</strong>
+					<div class="subjects-title">
+						SUBJECTS OF CONTINUOUS ASSESSMENT
+					</div>
 
-						<h3 class="completion-text" style="margin-top: 35px;">
-							HAS SUCCESSFULLY COMPLETED THE SIX YEAR<br />
-							PRIMARY EDUCATION PROGRAMME IN OGUN STATE.
-						</h3>
+					<div class="subjects-grid">
+						<div class="subject">ENGLISH LANGUAGE</div>
+						<div class="subject">BASIC SCIENCE & TECHNOLOGY</div>
+						<div class="subject">MATHEMATICS</div>
+						<div class="subject">YORUBA</div>
+						<div class="subject">NATIONAL VALUES EDUCATION</div>
+						<div class="subject">PRE-VOCATIONAL STUDIES</div>
+						<div class="subject">HISTORY</div>
+						<div class="subject">CULTURAL AND CREATIVE ARTS</div>
+						<div class="subjects">{{ student?.subject_name }}</div>
 
-						<div class="mt-2" style="color: #3a5998; font-weight: 700">
-							IN THE YEAR <b>
-								{{ admission?.session?.session_name.split("/")[0] }}
-							</b>
-						</div>
+					</div>
 
-						<div class="subjects-title">
-							SUBJECTS OF CONTINUOUS ASSESSMENT
-						</div>
+					<div class="certificate-footer mt-4">
+						THIS CERTIFICATE OF COMPLETION IS HEREBY ISSUED BY
+						THE<br />
+						MINISTRY OF EDUCATION, SCIENCE AND TECHNOLOGY, OGUN
+						STATE
+					</div>
 
-						<div class="subjects-grid">
-							<div class="subject">ENGLISH LANGUAGE</div>
-							<div class="subject">BASIC SCIENCE & TECHNOLOGY</div>
-							<div class="subject">MATHEMATICS</div>
-							<div class="subject">YORUBA</div>
-							<div class="subject">NATIONAL VALUES EDUCATION</div>
-							<div class="subject">PRE-VOCATIONAL STUDIES</div>
-							<div class="subject">HISTORY</div>
-							<div class="subject">CULTURAL AND CREATIVE ARTS</div>
-							<div class="subjects">{{ student?.subject_name }}</div>
-
-						</div>
-
-						<div class="certificate-footer mt-4">
-							THIS CERTIFICATE OF COMPLETION IS HEREBY ISSUED BY
-							THE<br />
-							MINISTRY OF EDUCATION, SCIENCE AND TECHNOLOGY, OGUN
-							STATE
-						</div>
-
-						<!-- <div class="my-2">
+					<!-- <div class="my-2">
 						this {{ certificateDate.certificate_date | moment(" Do") }} <span>day of</span> {{
 						certificateDate.certificate_date |
 						moment("MMMM YYYY") }} 
 					</div> -->
 
-						<div class="mt-3 mb-3 text-center certificate-line">
-							this
-							<span class="underline px-4">{{ certificateDate?.certificate_date | moment("Do")
+					<div class="mt-3 mb-3 text-center certificate-line">
+						this
+						<span class="underline px-4">{{ certificateDate?.certificate_date | moment("Do")
 
-							}}</span>
-							day of
-							<span class="underline px-4">{{ certificateDate?.certificate_date | moment("MMMM")
-							}}</span>
-							<span class="underline px-4">{{ certificateDate?.certificate_date | moment("YYYY") }}</span>
-						</div>
+						}}</span>
+						day of
+						<span class="underline px-4">{{ certificateDate?.certificate_date | moment("MMMM")
+						}}</span>
+						<span class="underline px-4">{{ certificateDate?.certificate_date | moment("YYYY") }}</span>
+					</div>
 
 
-						<div class="row" style="margin-top: 50px;">
-							<div class="col-4">
-								<div class="signature">
+					<div class="row" style="margin-top: 50px;">
+						<div class="col-4">
+							<div class="signature">
 
-									<div class="signature-line mx-auto" style="width: 80px;">
-										<img :src="certificateDate?.headteacher_signature" width="80" />
-									</div>
-									<div class="elegant-script">
-										<b>HEADTEACHER</b>
-									</div>
+								<div class="signature-line mx-auto" style="width: 80px;">
+									<img :src="certificateDate?.headteacher_signature" width="80" />
+								</div>
+								<div class="elegant-script">
+									<b>HEADTEACHER</b>
 								</div>
 							</div>
-							<!-- <div class="col-3 mx-auto">
+						</div>
+						<!-- <div class="col-3 mx-auto">
 							<div class="qr-code">
 								<img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/${admissionId}/${schoolId}/${student?.user?.id}?fetch_type=non-paginated&printStatus=notPrinted&size=100x100`"
 									alt="QR Code" height="100px" width="100px" />
 							</div>
 						</div> -->
-							<div class="col-5" style="margin-top: -20px">
-								<div class="signature-line mx-auto w-60">
-									<img :src="certificateDate?.director_signature" width="80" />
-								</div>
-								<div class="elegant-script">
-									<b>DIRECTOR OF EDUCATION</b>
-								</div>
+						<div class="col-5" style="margin-top: -20px">
+							<div class="signature-line mx-auto w-60">
+								<img :src="certificateDate?.director_signature" width="80" />
+							</div>
+							<div class="elegant-script">
+								<b>DIRECTOR OF EDUCATION</b>
 							</div>
 						</div>
 					</div>
-				</template>
+				</div>
 			</div>
 		</div>
 	</div>
