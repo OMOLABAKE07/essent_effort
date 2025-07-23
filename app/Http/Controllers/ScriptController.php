@@ -121,6 +121,8 @@ class ScriptController extends Controller
 						", [$sessionTermId, $limit]);
 
 
+
+
 			foreach ($schools as &$school) {
 				$school->school_classes_detail = $this->get_all_classes_with_description($school->sch_id);
 			}
