@@ -130,11 +130,11 @@
 			</div>
 		</div>
 
-		<b-modal id="add-new-centre" hide-footer :title="`Add New ${centerTypeName} Centre`">
+		<b-modal id="add-new-centre" hide-footer :title="`Add New ${centerTypeName} Centre`" size="xl">
 			<AddCentre :my_modal="$bvModal" :center-type-id="centerTypeId" />
 		</b-modal>
 
-		<b-modal id="edit-centre" hide-footer :title="`Edit ${centerTypeName} Centre`">
+		<b-modal id="edit-centre" hide-footer :title="`Edit ${centerTypeName} Centre`" size="md">
 			<EditCentre v-if="currentCentre" :my_modal="$bvModal" :centre-data="currentCentre"
 				:center-type-id="centerTypeId" />
 		</b-modal>
