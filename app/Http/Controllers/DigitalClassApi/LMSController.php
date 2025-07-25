@@ -1513,4 +1513,29 @@ class LMSController extends Controller
 
         return $data;
     }
+
+    public function fetchLessonNoteContent(Request $request)
+    {
+        $termName = $request->termName;
+        $weekName = $request->weekName;
+        $subtopic = $request->subtopic;
+        $subjectName = $request->subjectName;
+        $topicReferenceId = $request->topicReferenceId;
+        $data = DB::table('scheme_of_works as scheme')
+            ->join('weeks as wk', 'scheme.week_id', '=', 'wk.id')
+            ->join('lesson_notes as ln', 'ln.scheme_of_work_id', '=', 'scheme.id')
+            ->join('terms', 'terms.id', '=', 'scheme.term_id')
+            ->join('subjects as sub', 'sub.id', '=', 'scheme.subject_id')
+            ->where('scheme.subtopic', $subtopic)
+            ->where('terms.term_name', $termName)
+            ->where('wk.week_name', $weekName)
+            ->where('sub.subject_name', $subjectName)
+            ->where('scheme.topic_reference_id', $topicReferenceId)
+            ->Select(
+            'ln.content as lesson_note_content',
+            )
+            ->get();
+
+        return response()->json(['data' => $data], 200);
+    }
 }
