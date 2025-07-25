@@ -201,6 +201,7 @@ Route::prefix('lms')->name('lms.')->group(function () {
 		Route::get('/completedRandom/{user_id}', [LMSController::class, 'completedRandom'])->name('completedRandom');
 		Route::get('/get-quiz-random/{week_id}', [LMSController::class, 'quizForQuizRandom'])->name('lesson_note.get_quiz_random');
 		Route::get('/weeks', [LMSController::class, 'fetchWeek'])->name('student_lesson_note.weeks');
+		Route::post('/lesson_note_content', [LMSController::class, 'fetchLessonNoteContent'])->name('lesson_note.contents');
 
 
 		Route::prefix('/forum')->name('forum.')->group(function () {

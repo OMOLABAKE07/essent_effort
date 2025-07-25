@@ -537,6 +537,9 @@ export default {
 		},
 
 		downloadCsv() {
+			const school_name = this.$page.props.auth.school.school_name
+			const sanitizedSchoolName = school_name.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+			
 			this.loading = true;
 			this.loading_text = "Downloading students please wait..";
 
@@ -566,8 +569,7 @@ export default {
 
 					fileLink.setAttribute(
 						"download",
-
-						"School Quota Information.csv"
+						`${sanitizedSchoolName}_Quota_Information.csv`
 					);
 					document.body.appendChild(fileLink);
 
@@ -835,8 +837,6 @@ export default {
 				});
 		},
 		approvedPayment(admission) {
-			console.log(admission);
-
 			this.loading = true;
 			axios
 				.get(
