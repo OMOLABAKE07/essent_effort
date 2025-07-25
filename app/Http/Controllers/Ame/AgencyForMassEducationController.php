@@ -666,21 +666,29 @@ class AgencyForMassEducationController extends Controller
 				}
 				$path = 'avatars/center/';
 
-				// Create the user (center head)
-				$user = User::create([
-					'fname' => $data['head_fname'],
-					'mname' => $data['head_mname'],
-					'lname' => $data['head_lname'],
-					'email' => $data['head_email'],
-					'phone' => $data['head_phone'],
-					'sex' => $data['sex'],
-					'user_type_id' => 15,
-					'password' => bcrypt('12345678'),
-					'email_verified_at' => now()
-				]);
-				$user->image = ($data['head_image'] == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($data['head_image'], $path, $user->id);
-				$user->assignRole('ame_center_admin');
-				$user->save();
+
+				$byEmail = User::where('email', $data['head_email'])->first();
+				$byPhone = User::where('phone',  $data['head_phone'])->first();
+				$user = $byEmail ?? $byPhone;
+
+				if (is_null($user)) {
+
+					$user = User::create([
+						'fname' => $data['head_fname'],
+						'mname' => $data['head_mname'],
+						'lname' => $data['head_lname'],
+						'email' => $data['head_email'],
+						'phone' => $data['head_phone'],
+						'sex' => $data['sex'],
+						'user_type_id' => 15,
+						'password' => bcrypt('12345678'),
+						'email_verified_at' => now(),
+
+					]);
+					$user->image = ($data['head_image'] == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($data['head_image'], $path, $user->id);
+					$user->assignRole('ame_center_admin');
+				}
+
 
 				// Create the center
 				$center = AmeCenter::create([
@@ -1417,8 +1425,9 @@ class AgencyForMassEducationController extends Controller
 	}
 
 
-public function curriculumAnalytics(Request $request){
-	$centerTypeId = $request->query('center_type_id');
+	public function curriculumAnalytics(Request $request)
+	{
+		$centerTypeId = $request->query('center_type_id');
 		if (!$centerTypeId) {
 			return response()->json(['message' => 'Center Type ID is required'], 400);
 		}
