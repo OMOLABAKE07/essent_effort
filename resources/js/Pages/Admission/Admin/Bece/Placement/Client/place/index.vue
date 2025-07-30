@@ -292,7 +292,6 @@ export default {
       analyticsLoading: false,
       loading: false,
       session_term: [],
-      currentLink: "",
       lgas: [],
       currentLink: "",
       analytics: "",
