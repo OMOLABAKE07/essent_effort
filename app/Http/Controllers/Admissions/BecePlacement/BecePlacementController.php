@@ -310,7 +310,7 @@ class BecePlacementController extends Controller
             ->leftJoin('programmes as p', 'p.id', 'cp.programme_id')
             ->join('classes as c', 'c.id', 'cp.classes_id')
             ->select('c.name', 'cd.name as armname', 'class_schools.id as id', 'p.name as dept_name')
-            ->where('c.id', '=', 14)
+            ->whereIn('c.id', [14, 17])
             ->where('class_schools.school_id', $school_id);
 
         return response()->json(['status' => true, 'data' => $data->get()]);
