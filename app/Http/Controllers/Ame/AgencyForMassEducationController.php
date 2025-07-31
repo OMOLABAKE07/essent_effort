@@ -722,23 +722,27 @@ class AgencyForMassEducationController extends Controller
 		$lga_id = $request->lga_id;
 		$centerName = $request->centreName;
 
-		$allCenters = AmeCenter::with(['user', 'lga'])->where('center_type_id', $request->center_type_id);
+		$allCenters = AmeCenter::with(['user', 'lga'])
+			->where('center_type_id', $request->center_type_id);
 
-		if ($lga_id && !is_null($lga_id)) {
+		if (!empty($lga_id)) {
 			$allCenters->where('lga_id', $lga_id);
 		}
-		if ($centerName && !is_null($centerName)) {
-			$allCenters->where('center_name', 'LIKE', "%$centerName%");
+
+		if (!empty($centerName)) {
+			$allCenters->where('center_name', 'LIKE', "%{$centerName}%");
 		}
 
-		$allCenters = $allCenters;
+		// Use paginate instead of pagination
+		$allCenters = $allCenters->paginate(30);
 
 		return response()->json([
 			'status' => true,
-			'data' => $allCenters->get(),
+			'data' => $allCenters,
 			'message' => 'All center types retrieved successfully'
 		]);
 	}
+
 
 	public function editCenter(Request $request, $center_id)
 	{
