@@ -2423,8 +2423,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::get('/scoresheet/view/{id?}/{school_id?}', [ReportSheetController::class, 'view_score_sheet'])->name('view-scores');
 				Route::get('teacher/scoresheet/view/{id?}/{school_id?}', [ReportSheetController::class, 'view_teachers_profile_score_sheet'])->name('teachers_view-scores');
 				Route::post('/scoresheet/registered', [ReportSheetController::class, 'view_registered_students'])->name('registered');
-				// Route::post('/scoresheet/students_for_comment', [ReportSheetController::class, 'view_registered_students_for_comments'])->name('students_for_comment');
-				// Route::post('/scoresheet/reportcard', [ReportSheetController::class, 'fetch_reportcard_data'])->name('scoresheet.reportcard');
+				
+				Route::post('/scoresheet/students_for_comment', [ReportSheetController::class, 'view_registered_students_for_comments'])->name('students_for_comment');
+				Route::post('/scoresheet/reportcard', [ReportSheetController::class, 'fetch_reportcard_data'])->name('scoresheet.reportcard');
+
 				Route::post('/scoresheet/hos/publish', [ReportSheetController::class, 'check_head_of_school_publish'])->name('scoresheet.hos.publish');
 				Route::post('/scoresheet/template/fetch', [ReportSheetController::class, 'fetch_template'])->name('scoresheet.template.fetch');
 				Route::get('/scoresheet/allocation/{id}', [ReportSheetController::class, 'fetch_user_allocation'])->name('scoresheet.allocation');
