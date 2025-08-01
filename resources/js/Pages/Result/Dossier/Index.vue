@@ -10,34 +10,30 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Registered Session-Term</span>
             </div>
-            <select
-              class="form-control custom-select"
-              v-model="filters.registration"
-              @change="loadResultTemplateContructor"
-            >
+            <select class="form-control custom-select" v-model="filters.registration"
+              @change="loadResultTemplateContructor">
               <option value="">-- Select --</option>
               <option v-for="reg in my_reg_terms" :key="reg.id" :value="reg">
                 {{
-                  reg.session_term.session.session_name +
-                  " - " +
-                  reg.session_term.term.term_name
+                reg.session_term.session.session_name +
+                " - " +
+                reg.session_term.term.term_name
                 }}
               </option>
             </select>
           </div>
         </div>
       </div>
+      <!-- :multiple_result_payment="multiple_result_payment" -->
       <div class="row mt-3" v-if="filters.registration">
         <div class="col-md-12" v-if="filters.registration.result_sample">
-          <TemplateConstructor
-            :registration_data="filters.registration"
+          <TemplateConstructor 
+            :registration_data="filters.registration" 
             :result_payment="result_payment"
-            :check_amount="check_amount"
-            :user_id="user_id"
+            :check_amount="check_amount" 
+            :user_id="user_id" 
             :session_term_id="filters.registration.session_term.id"
-            :multiple_result_payment="multiple_result_payment"
-            :key="refresh_key"
-          />
+            :key="refresh_key" />
         </div>
         <div class="col-md-12" v-else>
           <div class="alert alert-danger">
@@ -112,7 +108,7 @@ export default {
 
           this.result_payment = res.data.data;
           this.check_amount = res.data.get_amount;
-          this.multiple_result_payment = res.data.multiple_result_payment;
+          // this.multiple_result_payment = res.data.multiple_result_payment;
         } catch (err) {
           console.error(err);
         }
