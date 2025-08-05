@@ -41,19 +41,26 @@
                       <!-- A. Candidate`s Personal Details -->
                       <span class="d-block text-center mx-auto" style="font-weight: 900;">{{ form.userid }}</span>
                     </h3>
-                    <h3 class="info pt-2 pb-3 text-center" v-if="form.centre">
+                    <h3 class="info pt-2 pb-3 text-center" v-if="form.centre && form.batch != 3">
                       <!-- A. Candidate`s Personal Details -->
                       <span class="text-center mx-auto" style="font-weight: 900; font-size: 25px;">Centre:</span>
                       <span class="text-center mx-auto" style="font-weight: 900; font-size: 25px;">{{ form.centre &&
                         form.centre.centres.centre_name }}
                       </span>
                     </h3>
+                    <h3 class="info pt-2 pb-3 text-center" v-else>
+                      <!-- A. Candidate`s Personal Details -->
+                      <span class="text-center mx-auto" style="font-weight: 900; font-size: 25px;">Centre:</span>
+                      <span class="text-center mx-auto" style="font-weight: 900; font-size: 25px;"> BATCH 2
+                      </span>
+                    </h3>
 
                     <div class="table-responsive">
                       <div class="mb-1" style="float: right;display: flex;align-items: center;">
-                          <span  class="text-center" style="font-weight: 800; font-size: 35px;">Test Score:</span>
-                          <span class="text-center ml-1" style="font-weight: 500; font-size:7rem;">
-                            {{ form.teach_qualification && form.teach_qualification.test_score ? form.teach_qualification.test_score : 'NS/IS' }}
+                        <span class="text-center" style="font-weight: 800; font-size: 35px;">Test Score:</span>
+                        <span class="text-center ml-1" style="font-weight: 500; font-size:7rem;">
+                          {{ form.teach_qualification && form.teach_qualification.test_score ?
+                          form.teach_qualification.test_score : 'NS/IS' }}
                         </span>
                       </div>
                       <table class="table table-hover table-bordered table-sm">
@@ -106,7 +113,8 @@
                       </table>
                       <div>
                         <span class="text-center mx-auto" style="font-weight: 800; font-size: 20px;">Note: </span>
-                        <span class="text-center mx-auto" style="font-size: 17px;">NS/IS = No Score or Irregular Shading</span>
+                        <span class="text-center mx-auto" style="font-size: 17px;">NS/IS = No Score or Irregular
+                          Shading</span>
                       </div>
                     </div>
                   </div>
