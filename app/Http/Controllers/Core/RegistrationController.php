@@ -96,9 +96,11 @@ class RegistrationController extends Controller
 
 	public function ChangeClassArm(Request $request)
 	{
-		$session_term =  SessionTerm::where(['session_id' => $request->session_id, 'term_id' => $request->term_id])->first();
+		// $session_term =  SessionTerm::where(['session_id' => $request->session_id, 'term_id' => $request->term_id])->first();
 
-		$registration =  Registration::where(['session_term_id' => $session_term->id, 'user_id' => $request->user_id])->first();
+		// $registration =  Registration::where(['session_term_id' => $session_term->id, 'user_id' => $request->user_id])->first();
+		$registration =  Registration::where(['session_term_id' => $request->sessTermId, 'user_id' => $request->user_id])->first();
+
 		$registration->class_school_id = $request->class_school_id;
 		$registration->save();
 		return response('Action successfull', 200);
