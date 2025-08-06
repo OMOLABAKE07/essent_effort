@@ -128,11 +128,11 @@
 
                         </div>
                       </div>
-                      <div>
+                      <!-- <div>
                         <span class="text-center mx-auto" style="font-weight: 800; font-size: 20px;">Note: </span>
                         <span class="text-center mx-auto" style="font-size: 17px;">NS/IS = No Score or Irregular
                           Shading</span>
-                      </div>
+                      </div> -->
                     </div>
                   </div>
                 </div>
