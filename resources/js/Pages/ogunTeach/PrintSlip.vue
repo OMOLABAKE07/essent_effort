@@ -8,7 +8,7 @@
             <div class="card-header-tab card-header">
               <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"> </i>
-                Print Slip
+                Print Result
               </div>
               <div class="ml-auto pr-3">
                 <button class="btn btn-secondary" @click="printSection('printArea')">
@@ -120,8 +120,7 @@
                               Score</div>
                             <div class="text-center ml-1" style="font-weight: 500; font-size:5rem;">
                               {{ form?.teach_qualification && form?.teach_qualification?.test_score
-                                ? form?.teach_qualification?.test_score + '%'
-                                : 'NS/IS' }}
+                                ? form?.teach_qualification?.test_score : 'ABSENT' }}
                             </div>
 
                           </div>
