@@ -22,6 +22,7 @@ use App\Models\OgsqCenterNumberManager;
 use App\Models\OgsqStudentCerticationRegistration;
 use App\Models\OgsqStudentNumberManager;
 use App\Models\OgsqTrainingCenterOrganization;
+use App\Models\Registration;
 use App\Models\ResultMarksConfiguration;
 use App\Models\SessionTermWeek;
 use App\Models\SchoolCodeManager;
@@ -31,6 +32,7 @@ use App\Models\StudentNumberManager;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use App\Models\ResumptionClosingDate;
+use App\Models\Session;
 use App\Models\Teacher;
 use App\Models\TeachQualification;
 use Illuminate\Support\Facades\Http;
@@ -419,17 +421,73 @@ function generate_ogsq_center_number($center_id)
 
 function update_v2_student_table($instance)
 {
-    Log::info('update_v2_student_table called', ['student_id' => $instance ?? 'null']);
+    Log::info('update_v2_student_table called', ['student_id' => $instance->user_id]);
 
     try {
+        $school = School::where('id', $instance->school_id)->first();
+
+        $data = $instance->toArray();
+        $data['new_school_code'] =  $school->school_code;
+
+
         $response = Http::acceptJson()->post(config('services.V2_BASE_URL') . 'ogsera/update_v2_student', [
-            'data' => $instance
+            'data' => $data
         ]);
     } catch (\Throwable $th) {
         Log::error('Error in update_v2_student_table', [
             'error' => $th->getMessage(),
             'trace' => $th->getTraceAsString(),
-            'student_id' => $instance->id ?? 'null'
+            'student_id' => $instance->user_id ?? 'null'
+        ]);
+        return $th->getMessage();
+    }
+}
+
+function update_v2_registration_table($instance)
+{
+
+    try {
+        $school = School::where('id', $instance->school_id)->first();
+        $session_term = SessionTerm::where('session_terms.id', $instance->session_term_id)
+            ->join('sessions as ss', 'ss.id', 'session_terms.session_id')
+            ->join('terms as tm', 'tm.id', 'session_terms.term_id')
+            ->select('ss.session_name', 'tm.term_name')
+            ->first();
+
+
+        $class_school = DB::table('registrations')->join('schools as s', 's.id', 'registrations.school_id')
+            ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+            ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+            ->join('programmes as p', 'p.id', 'cp.programme_id')
+            ->join('classes as c', 'c.id', 'cp.classes_id')
+            ->where('registrations.id', $instance->id)
+            ->where('cs.id', $instance->class_school_id)
+            ->select(
+                's.school_code',
+                'c.v2_class_id',
+                'p.v2_programme_id',
+                'cd.name as cd_name',
+                'p.name as p_name',
+                'c.name as c_name',
+            )->first();
+
+        $data = $instance->toArray();
+        $data['school_code'] =  $school->school_code;
+        $data['session_term'] =  $session_term;
+        $data['class_school'] =  $class_school;
+        Log::info('registration called', ['student_id' => $data]);
+
+
+
+        $response = Http::acceptJson()->post(config('services.V2_BASE_URL') . 'ogsera/update_v2_registration', [
+            'data' => $data
+        ]);
+    } catch (\Throwable $th) {
+        Log::error('Error in update_v2_student_table', [
+            'error' => $th->getMessage(),
+            'trace' => $th->getTraceAsString(),
+            'student_id' => $instance->user_id ?? 'null'
         ]);
         return $th->getMessage();
     }

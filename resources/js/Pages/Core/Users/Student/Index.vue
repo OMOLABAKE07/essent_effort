@@ -13,7 +13,7 @@
                       <span class="text-primary">Primary</span>
                       <span class="widget-numbers text-dark">{{
                         student_analytics.total_primary
-                      }}</span>
+                        }}</span>
                     </div>
                     <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                       <span>Male -
@@ -35,7 +35,7 @@
                       <span class="text-primary">Junior</span>
                       <span class="widget-numbers text-dark">{{
                         student_analytics.total_junior
-                      }}</span>
+                        }}</span>
                     </div>
                     <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                       <span>Male
@@ -57,7 +57,7 @@
                       <span class="text-primary">Senior</span>
                       <span class="widget-numbers text-dark">{{
                         student_analytics.total_senior
-                      }}</span>
+                        }}</span>
                     </div>
                     <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                       <span>Male
@@ -79,7 +79,7 @@
                       <span class="text-primary">Combined</span>
                       <span class="widget-numbers text-dark">{{
                         student_analytics.total_combine
-                      }}</span>
+                        }}</span>
                     </div>
                     <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                       <span>Male
@@ -101,7 +101,7 @@
                       <span class="text-primary">Total</span>
                       <span class="widget-numbers text-dark">{{
                         student_analytics.total
-                      }}</span>
+                        }}</span>
                     </div>
                     <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                       <span>Male -
@@ -498,12 +498,12 @@
                                   </button>
                                 </div>
                                 <div></div>
-                                <!-- v-if="
+
+                                <div v-if="
                                   has_permission(
                                     'core.users.admin.change_school'
                                   )
-                                " -->
-                                <div>
+                                ">
                                   <button type="button" tabindex="0" class="dropdown-item" @click="
                                     pass_data(stu);
                                   $bvModal.show('change-school');
