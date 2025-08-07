@@ -416,6 +416,24 @@ function generate_ogsq_center_number($center_id)
         throw $th;
     }
 }
+
+function update_v2_student_table($instance)
+{
+    Log::info('update_v2_student_table called', ['student_id' => $instance ?? 'null']);
+
+    try {
+        $response = Http::acceptJson()->post(config('services.V2_BASE_URL') . 'ogsera/update_v2_student', [
+            'data' => $instance
+        ]);
+    } catch (\Throwable $th) {
+        Log::error('Error in update_v2_student_table', [
+            'error' => $th->getMessage(),
+            'trace' => $th->getTraceAsString(),
+            'student_id' => $instance->id ?? 'null'
+        ]);
+        return $th->getMessage();
+    }
+}
 function ogsqStdNumber($user_id, $organization_id, $skill_area, $skill_qualification)
 {
     try {

@@ -2515,36 +2515,59 @@ class SchoolController extends Controller
 
     public function change_school(Request $request)
     {
+        // $activeSessionTerm = getActiveSessionTerm();
+        // $getPrevSchoolname = Registration::join('schools', 'schools.id', 'registrations.school_id')
+        //     ->where(['user_id' => $request->user_id, 'session_term_id' => $activeSessionTerm->id])
+        //     ->select("school_name", "school_code")->first();
 
-        $activeSessionTerm = getActiveSessionTerm();
-        $getPrevSchoolname = Registration::join('schools', 'schools.id', 'registrations.school_id')
-            ->where(['user_id' => $request->user_id, 'session_term_id' => $activeSessionTerm->id])
-            ->select("school_name", "school_code")->first();
 
-        $ChangedPrevSchoolname = School::where("id", $request->filters['school_id']['id'])->select("school_name", "school_code")->first();
+        // dd($request->filters['school_id']['id']);
+        $school_id = $request->filters['school_id']['id'];
+        // Get the student instance first, then update it to trigger model events
+        $student = Student::where('user_id', $request->user_id)->first();
 
-        $userInfo = User::where('id', $request->user_id)->select("fname", "lname", "mname")->first();
+        if ($student) {
+            $student->school_id = $school_id;
+            $student->save(); // This will trigger the updated event
+        }
+
+
+        // $ChangedPrevSchoolname = School::where("id", $school_id)->select("school_name", "school_code")->first();
+        // $userInfo = User::where('id', $request->user_id)->select("fname", "lname", "mname")->first();
         try {
-            $reg = Registration::where(['user_id' => $request->user_id, 'session_term_id' => $activeSessionTerm->id])->first();
-            if ($reg) {
-                AttendanceAffectivePsychomotor::where('registration_id', $reg->id)->delete();
-                Attendance::where('registration_id', $reg->id)->delete();
-                Result::where([
-                    'session_term_id' => $activeSessionTerm->id,
-                    'user_id' => $request->user_id
-                ])->delete();
-                CourseRegistration::where('registration_id', $reg->id)->delete();
+            // // Get the student instance first, then update it to trigger model events
+            // $student = Student::where('user_id', $request->user_id)->first();
 
-                $reg->delete();
-            }
-            $std =  Student::where('user_id', $request->user_id)->update([
-                'school_id' =>  $request->filters['school_id']['id']
-            ]);
+            // if ($student) {
+            //     $student->school_id = $school_id;
+            //     $student->save(); // This will trigger the updated event
+            // }
+
+            // $std =  Student::where('user_id', $request->user_id)->update([
+            //     'school_id' =>  $school_id
+            // ]);
+            // $reg = Registration::where(['user_id' => $request->user_id, 'session_term_id' => $activeSessionTerm->id])->first();
+            // if ($reg) {
+            //     AttendanceAffectivePsychomotor::where('registration_id', $reg->id)->delete();
+            //     Attendance::where('registration_id', $reg->id)->delete();
+            //     Result::where([
+            //         'session_term_id' => $activeSessionTerm->id,
+            //         'user_id' => $request->user_id
+            //     ])->delete();
+            //     CourseRegistration::where('registration_id', $reg->id)->delete();
+
+            //     $reg->delete();
+            // }
+            // //  $request->filters['school_id']['id']
+
+            // $std =  Student::where('user_id', $request->user_id)->update([
+            //     'school_id' =>  $request->school_id
+            // ]);
 
 
-            $action = auth()->user()->fname . ' ' . auth()->user()->lname . ' ' . auth()->user()->mname . " changed " .
-                $userInfo->fname . ' ' . $userInfo->lname . ' ' . $userInfo->mname . ' school from ' . $getPrevSchoolname->school_name .
-                "(" . $getPrevSchoolname->school_code . ")" . " to "  . $ChangedPrevSchoolname->school_name . "(" . $ChangedPrevSchoolname->school_code . ")";
+            // $action = auth()->user()->fname . ' ' . auth()->user()->lname . ' ' . auth()->user()->mname . " changed " .
+            //     $userInfo->fname . ' ' . $userInfo->lname . ' ' . $userInfo->mname . ' school from ' . $getPrevSchoolname->school_name .
+            //     "(" . $getPrevSchoolname->school_code . ")" . " to "  . $ChangedPrevSchoolname->school_name . "(" . $ChangedPrevSchoolname->school_code . ")";
         } catch (\Exception $e) {
             return response()->json(['status' => false, 'message' => $e->getMessage()]);
         }

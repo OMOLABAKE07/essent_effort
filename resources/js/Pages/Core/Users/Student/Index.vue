@@ -370,8 +370,8 @@
                                     {{ stu.sex }} {{ stu.religion }}
                                   </div>
                                   <span class="badge" :class="stu.profile_completed == 'yes'
-                                      ? 'badge-success'
-                                      : 'badge-secondary'
+                                    ? 'badge-success'
+                                    : 'badge-secondary'
                                     ">
                                     {{
                                       stu.profile_completed == "yes"
@@ -433,8 +433,8 @@
                                     $bvModal.show('edit-student');
                                   getCurrent(stu);
                                   " v-if="
-                                      has_permission('core.users.students.edit')
-                                    ">
+                                    has_permission('core.users.students.edit')
+                                  ">
                                     <i class="dropdown-icon lnr-inbox"></i>
                                     <span>Edit Student</span>
                                   </button>
@@ -467,10 +467,10 @@
                                     $bvModal.show('change-pic');
                                   getCurrent(stu);
                                   " v-if="
-                                      has_permission(
-                                        'core.users.students.change_picture'
-                                      )
-                                    ">
+                                    has_permission(
+                                      'core.users.students.change_picture'
+                                    )
+                                  ">
                                     <i class="dropdown-icon lnr-inbox"></i>
                                     <span>Upload Passport</span>
                                   </button>
@@ -498,11 +498,12 @@
                                   </button>
                                 </div>
                                 <div></div>
-                                <div v-if="
+                                <!-- v-if="
                                   has_permission(
                                     'core.users.admin.change_school'
                                   )
-                                ">
+                                " -->
+                                <div>
                                   <button type="button" tabindex="0" class="dropdown-item" @click="
                                     pass_data(stu);
                                   $bvModal.show('change-school');
@@ -705,7 +706,7 @@ export default {
       user_type: "",
       school_category: "",
       school_typ: "",
-      schoolId: this.$page.props.auth.school.id,
+      schoolId: this.$page.props.auth.school?.id,
       return_to_backend: {},
       totalLin: "",
       componentKey: 0,
