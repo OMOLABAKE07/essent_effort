@@ -263,4 +263,5 @@ Route::prefix('/update_v2')->name('update_v2.')->group(function () {
 	Route::post('webhook/migrate-student-progress', [ScriptController::class, 'exportStudentsOnlyMigrationProgress'])->name('exportStudentsOnlyMigrationProgress');
 
 	Route::get('get-session-term', [ScriptController::class, 'getPaginatedSessionTerm'])->name('getPaginatedSessionTerm');
+	Route::get('migrate_spa', [ScriptController::class, 'migrate_spa'])->name('migrate_spa');
 });
