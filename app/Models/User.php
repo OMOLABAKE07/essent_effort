@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Facades\Http;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -44,8 +45,24 @@ class User extends Authenticatable implements MustVerifyEmail
      * @var array
      */
     protected $fillable = [
-        'id', 'userid', 'fname', 'lname', 'mname', 'email', 'phone', 'sex', 'dob', 'image', 'address', 'lga_id',
-        'password', 'google2fa_secret', 'google2fa_enable', 'google2fa_verified', 'user_type_id', 'email_verified_at',
+        'id',
+        'userid',
+        'fname',
+        'lname',
+        'mname',
+        'email',
+        'phone',
+        'sex',
+        'dob',
+        'image',
+        'address',
+        'lga_id',
+        'password',
+        'google2fa_secret',
+        'google2fa_enable',
+        'google2fa_verified',
+        'user_type_id',
+        'email_verified_at',
         'user_school_category'
     ];
 
@@ -263,7 +280,16 @@ class User extends Authenticatable implements MustVerifyEmail
 
 
 
-
+    public static function update_v2_user_table($user)
+    {
+        try {
+            Http::acceptJson()->post(config('services.V2_BASE_URL') . 'ogsera/update_v2_user', [
+                'data' => $user
+            ]);
+        } catch (\Throwable $th) {
+            return $th->getMessage();
+        }
+    }
 
     /**
      * Boot the Model.
@@ -286,6 +312,7 @@ class User extends Authenticatable implements MustVerifyEmail
                 $roles = Role::where('name', 'user')->first();
                 $user->roles()->attach($roles);
             }
+            self::update_v2_user_table($user);
         });
 
         static::updated(function ($user) {
@@ -315,6 +342,7 @@ class User extends Authenticatable implements MustVerifyEmail
                     $applicant->save();
                 }
             }
+            self::update_v2_user_table($user);
         });
     }
 }

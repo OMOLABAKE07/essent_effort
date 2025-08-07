@@ -307,7 +307,6 @@ class ScriptController extends Controller
 			->where('teachers.is_migrated', 'no')
 			// ->where('users.is_migrated', 'no')
 			->where('schools.is_migrated', 'yes')
-			// ->whereNotNull('users.sex')
 			->distinct()
 			->limit($limit)
 			->pluck('teachers.user_id');
