@@ -13,7 +13,7 @@
                       <span class="text-primary">Primary</span>
                       <span class="widget-numbers text-dark">{{
                         student_analytics.total_primary
-                      }}</span>
+                        }}</span>
                     </div>
                     <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                       <span>Male -
@@ -35,7 +35,7 @@
                       <span class="text-primary">Junior</span>
                       <span class="widget-numbers text-dark">{{
                         student_analytics.total_junior
-                      }}</span>
+                        }}</span>
                     </div>
                     <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                       <span>Male
@@ -57,7 +57,7 @@
                       <span class="text-primary">Senior</span>
                       <span class="widget-numbers text-dark">{{
                         student_analytics.total_senior
-                      }}</span>
+                        }}</span>
                     </div>
                     <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                       <span>Male
@@ -79,7 +79,7 @@
                       <span class="text-primary">Combined</span>
                       <span class="widget-numbers text-dark">{{
                         student_analytics.total_combine
-                      }}</span>
+                        }}</span>
                     </div>
                     <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                       <span>Male
@@ -101,7 +101,7 @@
                       <span class="text-primary">Total</span>
                       <span class="widget-numbers text-dark">{{
                         student_analytics.total
-                      }}</span>
+                        }}</span>
                     </div>
                     <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                       <span>Male -
@@ -370,8 +370,8 @@
                                     {{ stu.sex }} {{ stu.religion }}
                                   </div>
                                   <span class="badge" :class="stu.profile_completed == 'yes'
-                                      ? 'badge-success'
-                                      : 'badge-secondary'
+                                    ? 'badge-success'
+                                    : 'badge-secondary'
                                     ">
                                     {{
                                       stu.profile_completed == "yes"
@@ -433,8 +433,8 @@
                                     $bvModal.show('edit-student');
                                   getCurrent(stu);
                                   " v-if="
-                                      has_permission('core.users.students.edit')
-                                    ">
+                                    has_permission('core.users.students.edit')
+                                  ">
                                     <i class="dropdown-icon lnr-inbox"></i>
                                     <span>Edit Student</span>
                                   </button>
@@ -467,10 +467,10 @@
                                     $bvModal.show('change-pic');
                                   getCurrent(stu);
                                   " v-if="
-                                      has_permission(
-                                        'core.users.students.change_picture'
-                                      )
-                                    ">
+                                    has_permission(
+                                      'core.users.students.change_picture'
+                                    )
+                                  ">
                                     <i class="dropdown-icon lnr-inbox"></i>
                                     <span>Upload Passport</span>
                                   </button>
@@ -498,6 +498,7 @@
                                   </button>
                                 </div>
                                 <div></div>
+
                                 <div v-if="
                                   has_permission(
                                     'core.users.admin.change_school'
@@ -705,7 +706,7 @@ export default {
       user_type: "",
       school_category: "",
       school_typ: "",
-      schoolId: this.$page.props.auth.school.id,
+      schoolId: this.$page.props.auth.school?.id,
       return_to_backend: {},
       totalLin: "",
       componentKey: 0,
