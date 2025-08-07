@@ -39,75 +39,100 @@
                   <div class="col-sm-12">
                     <h3 class="info pt-2">
                       <!-- A. Candidate`s Personal Details -->
-                      <span class="d-block text-center mx-auto" style="font-weight: 900;">{{ form.userid }}</span>
+                      <span class="d-block text-center mx-auto" style="font-weight: 900;">{{ form?.userid }}</span>
                     </h3>
-                    <h3 class="info pt-2 pb-3 text-center" v-if="form.centre">
+                    <h3 class="info pt-2 pb-3 text-center" v-if="form?.centre && form.batch != 3">
                       <!-- A. Candidate`s Personal Details -->
                       <span class="text-center mx-auto" style="font-weight: 900; font-size: 25px;">Centre:</span>
-                      <span class="text-center mx-auto" style="font-weight: 900; font-size: 25px;">{{ form.centre &&
-                        form.centre.centres.centre_name }}
+                      <span class="text-center mx-auto" style="font-weight: 900; font-size: 25px;">{{ form?.centre &&
+                        form?.centre?.centres?.centre_name }}
                       </span>
                     </h3>
+                    <!-- <h3 class="info pt-2 pb-3 text-center" v-else>
+                      <span class="text-center mx-auto" style="font-weight: 900; font-size: 25px;">Centre:</span>
+                      <span class="text-center mx-auto" style="font-weight: 900; font-size: 25px;"> BATCH 2
+                      </span>
+                    </h3> -->
 
                     <div class="table-responsive">
-                      <div class="mb-1" style="float: right;display: flex;align-items: center;">
-                          <span  class="text-center" style="font-weight: 800; font-size: 35px;">Test Score:</span>
-                          <span class="text-center ml-1" style="font-weight: 500; font-size:7rem;">
-                            {{ form.teach_qualification && form.teach_qualification.test_score ? form.teach_qualification.test_score : 'NS/IS' }}
+                      <!-- <div class="mb-1" style="float: right;display: flex;align-items: center;">
+                        <span class="text-center" style="font-weight: 800; font-size: 35px;">Test Score:</span>
+                        <span class="text-center ml-1" style="font-weight: 500; font-size:7rem;">
+                          {{ form.teach_qualification && form.teach_qualification.test_score ?
+                            form.teach_qualification.test_score : 'NS/IS' }}
                         </span>
-                      </div>
-                      <table class="table table-hover table-bordered table-sm">
-                        <tbody>
-                          <tr>
-                            <td rowspan="7" width="20%">
-                              <img :src="form.image" alt="img logo" height="200px" width="200px" />
-                            </td>
-                            <td colspan="2">
-                              <b>Fullname :</b>
-                              {{ form.lname | capitalize }} &nbsp;
-                              {{ form.fname }} &nbsp;
-                              {{ form.mname }}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td width="50%">
-                              <b>Date of Birth :</b>
-                              {{ form.dob }}
-                            </td>
-                            <td width="50%" s rowspan="4">
+                      </div> -->
+                      <div class="row">
+                        <div class="col-md-8">
+                          <table class="table table-hover table-bordered table-sm">
+                            <tbody>
+                              <tr>
+                                <td rowspan="7" width="20%">
+                                  <img :src="form?.image" alt="img logo" height="200px" width="200px" />
+                                </td>
+                                <td colspan="2">
+                                  <b>Fullname :</b>
+                                  {{ form?.lname | capitalize }} &nbsp;
+                                  {{ form?.fname }} &nbsp;
+                                  {{ form?.mname }}
+                                </td>
+                              </tr>
+                              <tr>
+                                <td width="50%">
+                                  <b>Date of Birth :</b>
+                                  {{ form?.dob }}
+                                </td>
+                                <!-- <td width="50%" s rowspan="4">
                               <b style="font-size: 1.5rem;"> Seat Number :</b>
                               <h1 style="font-size:8rem; color:black;" v-if="form.centre">
                                 {{ form.centre.sit_no }}
                               </h1>
-                            </td>
-                          </tr>
-                          <tr>
-                            <td>
-                              <b>State Of Origin :</b>
-                              {{ form.lga && form.lga.state.stname }}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td>
-                              <b>phone :</b>
-                              {{ form.phone }}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td>
-                              <b>Agency:</b>
-                              {{
-                              form.teach_qualification &&
-                              form.teach_qualification.category_choice
-                              }}
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
-                      <div>
-                        <span class="text-center mx-auto" style="font-weight: 800; font-size: 20px;">Note: </span>
-                        <span class="text-center mx-auto" style="font-size: 17px;">NS/IS = No Score or Irregular Shading</span>
+                            </td> -->
+
+                              </tr>
+                              <tr>
+                                <td>
+                                  <b>State Of Origin :</b>
+                                  {{ form?.lga && form?.lga?.state?.stname }}
+                                </td>
+                              </tr>
+                              <tr>
+                                <td>
+                                  <b>phone :</b>
+                                  {{ form?.phone }}
+                                </td>
+                              </tr>
+                              <tr>
+                                <td>
+                                  <b>Agency:</b>
+                                  {{
+                                  form?.teach_qualification &&
+                                  form?.teach_qualification?.category_choice
+                                  }}
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                        <div class="col-md-4">
+                          <div class="text-center" style="margin-top: 40px;">
+                            <div class="text-center" style="font-weight: 800; font-size: 25px;">Test
+                              Score</div>
+                            <div class="text-center ml-1" style="font-weight: 500; font-size:5rem;">
+                              {{ form?.teach_qualification && form?.teach_qualification?.test_score
+                                ? form?.teach_qualification?.test_score + '%'
+                                : 'NS/IS' }}
+                            </div>
+
+                          </div>
+
+                        </div>
                       </div>
+                      <!-- <div>
+                        <span class="text-center mx-auto" style="font-weight: 800; font-size: 20px;">Note: </span>
+                        <span class="text-center mx-auto" style="font-size: 17px;">NS/IS = No Score or Irregular
+                          Shading</span>
+                      </div> -->
                     </div>
                   </div>
                 </div>
