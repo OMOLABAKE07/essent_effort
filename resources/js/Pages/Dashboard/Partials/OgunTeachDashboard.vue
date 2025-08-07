@@ -330,7 +330,7 @@
             <!-- v-if="teachqualifications.centre_id" -->
             <templte>
               <button class="btn btn-secondary mr-3" @click="redirect1()">
-                View Slip
+                View Result
               </button>
             </templte>
             <template v-if="batchSatus && batchSatus.status == 'active' && teachqualifications.centre_id ">
