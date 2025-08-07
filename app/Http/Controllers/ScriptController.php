@@ -590,6 +590,23 @@ class ScriptController extends Controller
 		}
 		return response()->json(['status' => true, 'data' => $session_term->get()]);
 	}
+	public function migrate_spa(Request $request)
+	{
+		$spa = DB::select("
+        SELECT tch.user_id, sch.school_code 
+        FROM teachers tch 
+        JOIN schools sch ON sch.id = tch.school_id
+        WHERE is_school_admin = 'yes';
+    ");
+
+		return response()->json([
+			'data' => $spa,
+			'status' => true,
+			'message' => 'Ogsera spa only API'
+		], 200);
+	}
+
+
 
 	public function exportStudentsOnly(Request $request)
 	{

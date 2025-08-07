@@ -85,16 +85,31 @@ class Registration extends Model
         parent::boot();
 
         static::created(function ($registration) {
-            Student::where('user_id', $registration->user_id)->update(
-                ['school_id' => $registration->school_id]
-            );
+            // Student::where('user_id', $registration->user_id)->update(
+            //     ['school_id' => $registration->school_id]
+            // );
+            $student = Student::where('user_id', $registration->user_id)->first();
+
+            if ($student) {
+                $student->school_id =  $registration->school_id;
+                $student->save(); // This will trigger the updated event
+            }
+            update_v2_registration_table($registration);
         });
 
 
         static::updated(function ($registration) {
-            Student::where('user_id', $registration->user_id)->update(
-                ['school_id' => $registration->school_id]
-            );
+            // Student::where('user_id', $registration->user_id)->update(
+            //     ['school_id' => $registration->school_id]
+            // );
+
+            $student = Student::where('user_id', $registration->user_id)->first();
+
+            if ($student) {
+                $student->school_id = $registration->school_id;
+                $student->save(); // This will trigger the updated event
+            }
+            update_v2_registration_table($registration);
         });
     }
 }

@@ -96,9 +96,11 @@ class RegistrationController extends Controller
 
 	public function ChangeClassArm(Request $request)
 	{
-		$session_term =  SessionTerm::where(['session_id' => $request->session_id, 'term_id' => $request->term_id])->first();
+		// $session_term =  SessionTerm::where(['session_id' => $request->session_id, 'term_id' => $request->term_id])->first();
 
-		$registration =  Registration::where(['session_term_id' => $session_term->id, 'user_id' => $request->user_id])->first();
+		// $registration =  Registration::where(['session_term_id' => $session_term->id, 'user_id' => $request->user_id])->first();
+		$registration =  Registration::where(['session_term_id' => $request->sessTermId, 'user_id' => $request->user_id])->first();
+
 		$registration->class_school_id = $request->class_school_id;
 		$registration->save();
 		return response('Action successfull', 200);
@@ -656,14 +658,25 @@ class RegistrationController extends Controller
 	{
 		DB::transaction(function () use ($request) {
 			foreach ($request->data as $key => $value) {
+				$registration = Registration::where([
+					'user_id' => $value['user_id'],
+					'session_term_id' => $request->session_term_id
+				])->first();
 
-				Registration::updateOrCreate(
-					['user_id' => $value['user_id'], 'session_term_id' => $request->session_term_id],
-					[
+				if ($registration) {
+					// Update existing registration
+					$registration->school_id = $request->school_id;
+					$registration->class_school_id = $request->classSchId;
+					$registration->save(); // This triggers updated event
+				} else {
+					// Create new registration
+					Registration::create([
+						'user_id' => $value['user_id'],
+						'session_term_id' => $request->session_term_id,
 						'school_id' => $request->school_id,
 						'class_school_id' => $request->classSchId,
-					]
-				);
+					]); // This triggers created event
+				}
 			}
 		});
 		return true;

@@ -2,7 +2,8 @@
   <div class="main-card card">
     <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
     <div v-if="(teachqualifications == null || teachqualifications.profile_complete == 'false')">
-      <form @submit.prevent="updateData" enctype="multipart/form-data" v-if="(batchSatus && batchSatus.status == 'active')">
+      <form @submit.prevent="updateData" enctype="multipart/form-data"
+        v-if="(batchSatus && batchSatus.status == 'active')">
         <div class="card-header">
           <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
             <badge type="button" class="badge badge-pills badge-alternate px-4">
@@ -326,12 +327,13 @@
               Print Form
             </button>
             <!-- v-if="$page.props.auth.user.centre && $page.props.auth.user.centre.sit_no != null" -->
-             <templte v-if="teachqualifications.centre_id" >
-               <button class="btn btn-secondary mr-3" @click="redirect1()">
-                 View Slip
-               </button>
-             </templte>
-            <template  v-if="batchSatus && batchSatus.status == 'active' && teachqualifications.centre_id ">
+            <!-- v-if="teachqualifications.centre_id" -->
+            <templte>
+              <button class="btn btn-secondary mr-3" @click="redirect1()">
+                View Result
+              </button>
+            </templte>
+            <template v-if="batchSatus && batchSatus.status == 'active' && teachqualifications.centre_id ">
               <inertia-link href="/ogun_teach/centre" class="btn btn-alternate" @click="redirect1()" type="button">
                 Screening Test Centres
               </inertia-link>
