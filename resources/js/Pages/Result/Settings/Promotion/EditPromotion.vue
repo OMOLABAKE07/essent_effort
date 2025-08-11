@@ -54,8 +54,14 @@
                   <td>
                     {{ selected.subject_name }}
                   </td>
-                  <td class="text-center">
+                  <!-- <td class="text-center">
                     <i class="text-danger fa fa-trash fa-1x" @click="removeSubject(index)" style="cursor:pointer;"></i>
+                  </td> -->
+                  <td class="text-center">
+                    <span v-if="$page.props.auth.user.user_type_id === 3" class="text-muted"
+                      title="You do not have permission to delete subjects.">N/A</span>
+                    <i v-else class="text-danger fa fa-trash fa-1x" @click="removeSubject(index)"
+                      style="cursor:pointer;"></i>
                   </td>
                 </tr>
               </tbody>
