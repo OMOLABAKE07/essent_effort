@@ -307,7 +307,6 @@ class ScriptController extends Controller
 			->where('teachers.is_migrated', 'no')
 			// ->where('users.is_migrated', 'no')
 			->where('schools.is_migrated', 'yes')
-			// ->whereNotNull('users.sex')
 			->distinct()
 			->limit($limit)
 			->pluck('teachers.user_id');
@@ -593,12 +592,15 @@ class ScriptController extends Controller
 	}
 	public function migrate_spa(Request $request)
 	{
-		$spa = DB::select("
-        SELECT tch.user_id, sch.school_code 
-        FROM teachers tch 
-        JOIN schools sch ON sch.id = tch.school_id
-        WHERE is_school_admin = 'yes';
-    ");
+		$limit = 20;
+
+		$spa = DB::table('teachers as tch')
+			->join('schools as sch', 'sch.id', '=', 'tch.school_id')
+			->where('is_school_admin', 'yes')
+			->where('tch.is_migrated', 'no')
+			->select('tch.user_id', 'sch.school_code')
+			->limit($limit)
+			->get();
 
 		return response()->json([
 			'data' => $spa,
@@ -606,6 +608,20 @@ class ScriptController extends Controller
 			'message' => 'Ogsera spa only API'
 		], 200);
 	}
+	public function migrate_spa_migrated(Request $request)
+	{
+		Log::info($request);
+		$spa = DB::table('teachers as tch')
+			->join('schools as sch', 'sch.id', '=', 'tch.school_id')
+			->where('is_school_admin', 'yes')
+			->whereIn('user_id', $request->user_ids)
+			->update([
+				'tch.is_migrated' => 'yes'
+			]);
+
+		return true;
+	}
+
 
 
 

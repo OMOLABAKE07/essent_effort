@@ -658,14 +658,25 @@ class RegistrationController extends Controller
 	{
 		DB::transaction(function () use ($request) {
 			foreach ($request->data as $key => $value) {
+				$registration = Registration::where([
+					'user_id' => $value['user_id'],
+					'session_term_id' => $request->session_term_id
+				])->first();
 
-				Registration::updateOrCreate(
-					['user_id' => $value['user_id'], 'session_term_id' => $request->session_term_id],
-					[
+				if ($registration) {
+					// Update existing registration
+					$registration->school_id = $request->school_id;
+					$registration->class_school_id = $request->classSchId;
+					$registration->save(); // This triggers updated event
+				} else {
+					// Create new registration
+					Registration::create([
+						'user_id' => $value['user_id'],
+						'session_term_id' => $request->session_term_id,
 						'school_id' => $request->school_id,
 						'class_school_id' => $request->classSchId,
-					]
-				);
+					]); // This triggers created event
+				}
 			}
 		});
 		return true;
