@@ -227,6 +227,7 @@ export default {
           if (res.data.data) {
             if (!res.data.cummulative_mark) {
               this.form = res.data.data;
+              this.original_pass_mark = res.data.data.pass_mark; 
               this.promotion_subj = this.form.subjects;
             }
           }
