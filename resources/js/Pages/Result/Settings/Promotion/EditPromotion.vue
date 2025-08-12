@@ -129,7 +129,6 @@ export default {
       this.my_modal.hide("edit-promotion");
     },
 
-    // Restrict pass_mark for user_type_id == 3
     restrictPassMark() {
       if (this.$page.props.auth.user.user_type_id == 3) {
         if (this.form.pass_mark < this.original_pass_mark) {
