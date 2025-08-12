@@ -115,7 +115,7 @@ export default {
       query: "",
       subjects: [],
       current: [],
-      original_pass_mark: null, // Store the original pass mark
+      original_pass_mark: null,
       form: {
         total_subj: '',
         pass_mark: '',
