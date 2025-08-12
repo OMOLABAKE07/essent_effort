@@ -1,12 +1,13 @@
 <template>
   <div>
     <div class="alert alert-info mb-3">
-        <p style="line-height: 2.5">
-            <b>Note:</b> You are to set this page only if you do not want to use the default
-            promotion settings from the Ministry of Education for your school promotion exercise.
-            <span v-if="form.prog_id != ''">Click <button class="btn btn-dark btn-sm" @click="$bvModal.show('default-promotion')">View Default Settings</button>
-            to view the default Government promotion settings for selected programme.</span>
-        </p>
+      <p style="line-height: 2.5">
+        <b>Note:</b> You are to set this page only if you do not want to use the default
+        promotion settings from the Ministry of Education for your school promotion exercise.
+        <span v-if="form.prog_id != ''">Click <button class="btn btn-dark btn-sm"
+            @click="$bvModal.show('default-promotion')">View Default Settings</button>
+          to view the default Government promotion settings for selected programme.</span>
+      </p>
     </div>
     <div class="mb-5">
       <div class="row">
@@ -15,11 +16,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Session</span>
             </div>
-            <select
-              class="form-control custom-select"
-              v-model="form.ses_id"
-              @change="getConfig()"
-            >
+            <select class="form-control custom-select" v-model="form.ses_id" @change="getConfig()">
               <option value="">select session</option>
               <option v-for="(ses, i) in sessions" :key="i" :value="ses.id">
                 {{ ses.session_name }}
@@ -33,16 +30,8 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Programme</span>
             </div>
-            <select
-              class="form-control custom-select"
-              v-model="form.prog_id"
-              @change="getConfig()"
-            >
-              <option
-                v-for="program in programmes"
-                :key="program.id"
-                :value="program.id"
-              >
+            <select class="form-control custom-select" v-model="form.prog_id" @change="getConfig()">
+              <option v-for="program in programmes" :key="program.id" :value="program.id">
                 {{ program.name }}
               </option>
             </select>
@@ -54,11 +43,7 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Use cummulative passmark</span>
             </div>
-            <select
-              class="form-control custom-select"
-              v-model="form.use_mark"
-              @change="getConfig()"
-            >
+            <select class="form-control custom-select" v-model="form.use_mark" @change="getConfig()">
               <option value="">-- Select --</option>
               <option value="yes">Yes</option>
               <option value="no">No</option>
@@ -67,15 +52,8 @@
         </div>
       </div>
     </div>
-    <VueElementLoading
-      :active="loading"
-      spinner="line-scale"
-      color="var(--primary)"
-    />
-    <div
-      class="card mt-5"
-      v-if="form.use_mark === 'yes' && form.ses_id != '' && form.prog_id != ''"
-    >
+    <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+    <div class="card mt-5" v-if="form.use_mark === 'yes' && form.ses_id != '' && form.prog_id != ''">
       <div class="card-body col-12">
         <form @submit.prevent="SubmitPassmark">
           <div class="container row">
@@ -84,12 +62,7 @@
                 <div class="input-group-prepend">
                   <span class="input-group-text">passmark (%)</span>
                 </div>
-                <input
-                  type="number"
-                  class="form-control"
-                  v-model="cummulative_mark"
-                  required
-                />
+                <input type="number" class="form-control" v-model="cummulative_mark" required />
               </div>
             </div>
             <div class="col-sm-4 mb-3">
@@ -100,21 +73,16 @@
       </div>
     </div>
 
-    <div
-      class="card mt-5"
-      v-if="form.use_mark === 'no' && form.ses_id != '' && form.prog_id != ''"
-    >
+    <div class="card mt-5" v-if="form.use_mark === 'no' && form.ses_id != '' && form.prog_id != ''">
       <div class="card-body">
-        <table
-          class="
+        <table class="
             table
             table-sm
             table-striped
             table-bordered
             table-hover
             table-responsive-sm
-          "
-        >
+          ">
           <thead>
             <tr>
               <th width="4%">#</th>
@@ -151,34 +119,24 @@
               </td>
 
               <td>
-                <div
-                  class="
+                <div class="
                     btn-actions-pane-right
                     text-capitalize
                     actions-icon-btn
-                  "
-                >
-                  <b-dropdown
-                    toggle-class="btn-icon btn-icon-only"
-                    variant="link"
-                    right
-                  >
+                  ">
+                  <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                     <span slot="button-content">
                       <font-awesome-icon icon="th" />
                     </span>
-                    <div>
-                      <button
-                        type="button"
-                        tabindex="0"
-                        class="dropdown-item"
-                        @click="showModal('compulsory')"
-                      >
-                        <i
-                          class="pe-7s-config icon-gradient bg-secondary mr-2"
-                        ></i>
+                    <div v-if="compulsory.subjects.length > 0">
+                      <button type="button" tabindex="0" class="dropdown-item" @click="showModal('compulsory')">
+                        <i class="pe-7s-config icon-gradient bg-secondary mr-2"></i>
                         <span>Edit </span>
                       </button>
                     </div>
+                    <span v-else class="alert alert-info">
+                      No subject set by Ministry yet.
+                    </span>
                   </b-dropdown>
                 </div>
               </td>
@@ -207,34 +165,24 @@
                 </small>
               </td>
               <td>
-                <div
-                  class="
+                <div class="
                     btn-actions-pane-right
                     text-capitalize
                     actions-icon-btn
-                  "
-                >
-                  <b-dropdown
-                    toggle-class="btn-icon btn-icon-only"
-                    variant="link"
-                    right
-                  >
+                  ">
+                  <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                     <span slot="button-content">
                       <font-awesome-icon icon="th" />
                     </span>
-                    <div>
-                      <button
-                        type="button"
-                        tabindex="0"
-                        class="dropdown-item"
-                        @click="showModal('elective')"
-                      >
-                        <i
-                          class="pe-7s-config icon-gradient bg-secondary mr-2"
-                        ></i>
+                    <div v-if="elective.subjects.length > 0">
+                      <button type="button" tabindex="0" class="dropdown-item" @click="showModal('elective')">
+                        <i class="pe-7s-config icon-gradient bg-secondary mr-2"></i>
                         <span>Edit </span>
                       </button>
                     </div>
+                    <span v-else class="alert alert-info">
+                      No subject set by Ministry yet.
+                    </span>
                   </b-dropdown>
                 </div>
               </td>
@@ -263,34 +211,24 @@
                 </small>
               </td>
               <td>
-                <div
-                  class="
+                <div class="
                     btn-actions-pane-right
                     text-capitalize
                     actions-icon-btn
-                  "
-                >
-                  <b-dropdown
-                    toggle-class="btn-icon btn-icon-only"
-                    variant="link"
-                    right
-                  >
+                  ">
+                  <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                     <span slot="button-content">
                       <font-awesome-icon icon="th" />
                     </span>
-                    <div>
-                      <button
-                        type="button"
-                        tabindex="0"
-                        class="dropdown-item"
-                        @click="showModal('trade')"
-                      >
-                        <i
-                          class="pe-7s-config icon-gradient bg-secondary mr-2"
-                        ></i>
+                    <div v-if="trade.subjects.length > 0">
+                      <button type="button" tabindex="0" class="dropdown-item" @click="showModal('trade')">
+                        <i class="pe-7s-config icon-gradient bg-secondary mr-2"></i>
                         <span>Edit</span>
                       </button>
                     </div>
+                    <span v-else class="alert alert-info">
+                      No subject set by Ministry yet.
+                    </span>
                   </b-dropdown>
                 </div>
               </td>
@@ -304,23 +242,13 @@
       <template v-slot:modal-title>
         Edit Promotion settings for {{ subj_type }} Subjects
       </template>
-      <editpromotion
-        :my_modal="this.$bvModal"
-        :prog_id="form.prog_id"
-        :ses_id="form.ses_id"
-        :subj_type="subj_type"
-        :school_id="form.school_id"
-        @promotionEdited="getConfig"
-      />
+      <editpromotion :my_modal="this.$bvModal" :prog_id="form.prog_id" :ses_id="form.ses_id" :subj_type="subj_type"
+        :school_id="form.school_id" @promotionEdited="getConfig" />
     </b-modal>
 
     <!-- view Default promotion settings  -->
     <b-modal :id="'default-promotion'" size="lg" hide-footer title="Government Promotion settings">
-      <defaultSettings
-        :my_modal="this.$bvModal"
-        :prog_id="form.prog_id"
-        :ses_id="form.ses_id"
-      />
+      <defaultSettings :my_modal="this.$bvModal" :prog_id="form.prog_id" :ses_id="form.ses_id" />
     </b-modal>
   </div>
 </template>
