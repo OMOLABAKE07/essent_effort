@@ -1,42 +1,23 @@
 <template>
   <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
+    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
     <transition name="fade" mode="out-in">
       <div class="row">
         <div class="col-sm-12">
           <div class="mb-3 card">
             <div class="card-header-tab card-header">
-              <div
-                class="card-header-title font-size-lg text-capitalize font-weight-normal"
-              >
+              <div class="card-header-title font-size-lg text-capitalize font-weight-normal">
                 <i class="header-icon lnr-dice mr-3 text-muted opacity-6"> </i>
                 Manage Result Payment Set Up
               </div>
-              <div
-                class="btn-actions-pane-right text-capitalize actions-icon-btn"
-              >
-                <b-dropdown
-                  toggle-class="btn-icon btn-icon-only"
-                  variant="link"
-                  right
-                >
+              <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
+                <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                   <span slot="button-content">
                     <font-awesome-icon icon="th" />
                   </span>
                   <div>
-                    <button
-                      type="button"
-                      tabindex="0"
-                      class="dropdown-item"
-                      @click="$bvModal.show('create-card')"
-                    >
-                      <i
-                        class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                      ></i>
+                    <button type="button" tabindex="0" class="dropdown-item" @click="$bvModal.show('create-card')">
+                      <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                       <span>Add New Result Payment</span>
                     </button>
                   </div>
@@ -48,16 +29,13 @@
                 <div class="col-md-3 mb-2">
                   <div class="input-group">
                     <div class="input-group-prepend">
-                      <span class="input-group-text">Filter By Session</span>
+                      <span class="input-group-text">Filter By Session Term</span>
                     </div>
-                    <select
-                      class="form-control custom-select"
-                      v-model="filters.session_id"
-                      @change="getAllPaginatedResultPayment(filters)"
-                    >
-                      <option value="">--select session--</option>
-                      <option v-for="s in sessions" :value="s.id" :key="s.id">
-                        {{ s.session_name }}
+                    <select class="form-control custom-select" v-model="filters.session_term_id"
+                      @change="getAllPaginatedResultPayment(filters)">
+                      <option value="">--select--</option>
+                      <option v-for="item in session_term" :key="item.id" :value="item.id">
+                        {{ item.session_name }} {{ item.term_name }}
                       </option>
                     </select>
                   </div>
@@ -65,33 +43,27 @@
               </div>
               <div class="row">
                 <div class="col-md-12">
-                  <VueElementLoading
-                    :active="loading"
-                    spinner="line-scale"
-                    color="var(--primary)"
-                  />
-                  <table
-                    class="table table-sm table-striped table-bordered table-hover"
-                  >
+                  <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+                  <table class="table table-sm table-striped table-bordered table-hover">
                     <thead>
                       <tr>
                         <th width="5%">#</th>
-                        <th>Admission Name</th>
-                        <th>Session</th>
+                        <th>Payment Name</th>
+                        <th>Session Term</th>
                         <th>Payments</th>
-                        <th>Status</th>
+                        <!-- <th>Status</th> -->
                         <th>Action</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr v-for="(adm, index) in admissions.data" :key="adm.id">
                         <td>{{ index + 1 }}</td>
-                        <td>{{ adm.payment_schedule.payment_name.name }}</td>
+                        <td>{{ adm.name }}</td>
                         <td>
                           {{
-                            adm.session_term.session.session_name +
-                            "_" +
-                            adm.session_term.term.term_name
+                          adm.session_name +
+                          "_" +
+                          adm.term_name
                           }}
                         </td>
                         <td>
@@ -100,56 +72,39 @@
                               <tr>
                                 <td>
                                   {{
-                                    adm.payment_schedule.payment_name.name +
-                                    "/" +
-                                    adm.payment_schedule.payment_revenue
-                                      .revenue_name +
-                                    "/" +
-                                    adm.payment_schedule.payment_gateway.name
+                                  adm.name +
+                                  "/" +
+                                  adm.revenue_name +
+                                  "/" +
+                                  adm.gateway_name
                                   }}
                                 </td>
-                                <td>{{ adm.payment_schedule.amount }}</td>
+                                <td>{{ adm.amount }}</td>
                               </tr>
                             </tbody>
                           </table>
                         </td>
-                        <td>
-                          <div
-                            class="mb-2 mr-2 badge badge-pill badge-success"
-                            :class="{
+                        <!-- <td>
+                          <div class="mb-2 mr-2 badge badge-pill badge-success" :class="{
                               'badge-success': adm.status == 'active',
                               'badge-danger': adm.status == 'inactive',
-                            }"
-                          >
+                            }">
                             {{ adm.status }}
                           </div>
-                        </td>
+                        </td> -->
 
                         <td>
-                          <div
-                            class="btn-actions-pane-right text-capitalize actions-icon-btn"
-                          >
-                            <b-dropdown
-                              toggle-class="btn-icon btn-icon-only"
-                              variant="link"
-                              right
-                            >
+                          <div class="btn-actions-pane-right text-capitalize actions-icon-btn">
+                            <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                               <span slot="button-content">
                                 <font-awesome-icon icon="th" />
                               </span>
                               <div>
-                                <button
-                                  type="button"
-                                  tabindex="0"
-                                  class="dropdown-item"
-                                  @click="
+                                <button type="button" tabindex="0" class="dropdown-item" @click="
                                     setCurrentSession(adm);
                                     $bvModal.show('update-card2');
-                                  "
-                                >
-                                  <i
-                                    class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"
-                                  ></i>
+                                  ">
+                                  <i class="pe-7s-note icon-gradient bg-happy-itmeo mr-2"></i>
                                   <span>Edit Admission</span>
                                 </button>
                               </div>
@@ -163,40 +118,21 @@
               </div>
             </div>
             <div class="card-footer">
-              <pagination
-                :links="admissions.links"
-                v-on:fetchDataFrom="getNextPage($event)"
-              ></pagination>
+              <pagination :links="admissions.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
             </div>
           </div>
         </div>
       </div>
     </transition>
     <!-- create Application modal -->
-    <b-modal
-      id="create-card"
-      size="xl"
-      hide-footer
-      title="Create Result Payment"
-    >
-      <create
-        :my_modal="this.$bvModal"
-        @payment-created="getAllPaginatedResultPayment(filters)"
-      />
+    <b-modal id="create-card" size="xl" hide-footer title="Create Result Payment">
+      <create :my_modal="this.$bvModal" @payment-created="getAllPaginatedResultPayment(filters)" />
     </b-modal>
     <!-- END create Application modal -->
     <!-- create Application modal -->
-    <b-modal
-      id="update-card2"
-      size="xl"
-      hide-footer
-      title="Edit Result Payment Set Up"
-    >
-      <edit
-        :my_modal="this.$bvModal"
-        @admission-updated="getAllPaginatedResultPayment(filters)"
-        :current_admission="current_admission"
-      />
+    <b-modal id="update-card2" size="xl" hide-footer title="Edit Result Payment Set Up">
+      <edit :my_modal="this.$bvModal" @admission-updated="getAllPaginatedResultPayment(filters)"
+        :current_admission="current_admission" />
     </b-modal>
     <!-- END create Application modal -->
 
@@ -209,17 +145,9 @@
       <ManageApplicableSchool :admission_id="current_admission.id" />
     </b-modal> -->
 
-    <b-modal
-      id="manage-payments"
-      size="md"
-      hide-footer
-      title="Manage Admission payments"
-    >
-      <Payment
-        :admission="current_admission"
-        @admission-updated="getAllPaginatedResultPayment(filters)"
-        :my_modal="this.$bvModal"
-      />
+    <b-modal id="manage-payments" size="md" hide-footer title="Manage Admission payments">
+      <Payment :admission="current_admission" @admission-updated="getAllPaginatedResultPayment(filters)"
+        :my_modal="this.$bvModal" />
     </b-modal>
   </div>
 </template>
@@ -273,28 +201,31 @@ export default {
       subheading: "Management Result Payment Set Up ",
       loading: false,
       icon: "pe-7s-plane icon-gradient bg-tempting-azure",
-      filters: {},
+      filters: {
+        session_term_id: "",
+      },
       current_admission: {},
       sessions: {},
       admissions: {},
+      session_term:{},
     };
   },
   methods: {
     // method to get all sessions
-    getAllSessions() {
-      this.loading = true;
-      this.loading_text = "fetching Sessions please wait..";
-      axios
-        .get(route("core.structure.calendar.session.index"))
-        .then((res) => {
-          this.sessions = res.data.data;
-        })
-        .catch((err) => {})
-        .finally(() => {
-          this.loading = false;
-          this.loading_text = "";
-        });
-    },
+    // getAllSessions() {
+    //   this.loading = true;
+    //   this.loading_text = "fetching Sessions please wait..";
+    //   axios
+    //     .get(route("core.structure.calendar.session.index"))
+    //     .then((res) => {
+    //       this.sessions = res.data.data;
+    //     })
+    //     .catch((err) => {})
+    //     .finally(() => {
+    //       this.loading = false;
+    //       this.loading_text = "";
+    //     });
+    // },
 
     getAllPaginatedResultPayment(filters = null, url = false) {
       this.loading = true;
@@ -311,6 +242,17 @@ export default {
         .finally(() => {
           this.loading = false;
         });
+    },
+
+    getSessionTerm() {
+      let url = this.route("api.get_session_term");
+      axios.get(url).then((res) => {
+        this.session_term = res.data.data;
+        let sessTerm = res.data.data.find((el) => el.status == "active");
+        this.filters.session_term_id = sessTerm.id;
+
+        this.getAllPaginatedResultPayment(this.filters);
+      });
     },
 
     activateResult(session, is_result_uploaded) {
@@ -359,14 +301,20 @@ export default {
       this.getAllPaginatedResultPayment(this.filters, k);
     },
     setCurrentSession(adm) {
-      console.log(adm, 54242424);
-
       this.current_admission = adm;
     },
   },
+  watch: {
+    'filters.session_term_id'(newVal) {
+      if (newVal) {
+        this.getAllPaginatedResultPayment(this.filters);
+      }
+    }
+  },
 
   mounted() {
-    this.getAllSessions();
+    // this.getAllSessions();
+    this.getSessionTerm()
     this.getAllPaginatedResultPayment();
   },
   layout: (h, page) => h(Main, [page]),
