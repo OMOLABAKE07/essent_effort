@@ -2203,15 +2203,14 @@ class ReportSheetController extends Controller
             ->first();
 
         $get_amount = PaymentSchedule::where('payment_schedules.session_term_id', $sess_term_id)
-            ->join('payment_names', 'payment_names.id', 'payment_schedules.payment_name_id')
-            ->select(
-                'payment_schedules.amount',
-                'payment_names.name',
-                'payment_revenues.revenue_name',
-                'sessions.session_name',
-                'terms.term_name',
-                'session_terms.id as session_term_id')
-            ->first();
+            ->join('payment_names', 'payment_names.id', 'payment_schedules.payment_name_id')->first();
+            // ->select(
+            //     'payment_schedules.amount',
+            //     'payment_names.name',
+            //     'payment_revenues.revenue_name',
+            //     'sessions.session_name',
+            //     'terms.term_name',
+            //     'session_terms.id as session_term_id')
 
 
         return response()->json(['data' => $result_payment, 'get_amount' => $get_amount]);
