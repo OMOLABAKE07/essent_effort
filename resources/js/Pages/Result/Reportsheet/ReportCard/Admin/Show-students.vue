@@ -596,6 +596,7 @@ export default {
 				school_type: "",
 				school_id: "",
 				school_category: "",
+				user_type_id: this.$page.props.auth.user.user_type_id,
 			},
 			schoolId: this.$page.props.auth.school.id,
 			school_type: {},
