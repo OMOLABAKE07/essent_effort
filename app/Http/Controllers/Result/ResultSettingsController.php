@@ -402,7 +402,7 @@ class ResultSettingsController extends Controller
                 'terms.term_name',
                 'session_terms.id as session_term_id',
                 'sessions.id as session_id',
-            );
+            )->whereIn('payment_names.code', ['res_pay_fee_student', 'res_pay_fee_spa']);
 
         // Apply session_id filter if provided
         if ($request->has('filters.session_term_id') && $request->filters['session_term_id'] > 0) {

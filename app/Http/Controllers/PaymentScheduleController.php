@@ -94,9 +94,19 @@ class PaymentScheduleController extends Controller
         return response()->json(['status' => true, 'data' => $payment_revenue]);
     }
 
-    public function get_schedule($session_id = null)
+    public function get_schedule(Request $request, $session_id = null)
     {
-        $payment_revenue = PaymentSchedule::join('payment_revenues as pr', 'pr.id', 'payment_schedules.revenue_id');
+        // $payment_revenue = PaymentSchedule::join('payment_revenues as pr', 'pr.id', 'payment_schedules.revenue_id');
+
+        // if (auth()->user()->user_type_id == 12) {
+        //     $payment_revenue->where('pr.platform_type', 'ogsq');
+        // } else {
+        //     $payment_revenue->where('pr.platform_type', 'ogsera')
+        //         ->where('session_id', $session_id);
+        // }
+
+        $payment_revenue = PaymentSchedule::join('payment_revenues as pr', 'pr.id', 'payment_schedules.revenue_id')
+            ->join('payment_names as pn', 'pn.id', 'payment_schedules.payment_name_id');
 
         if (auth()->user()->user_type_id == 12) {
             $payment_revenue->where('pr.platform_type', 'ogsq');
@@ -104,6 +114,13 @@ class PaymentScheduleController extends Controller
             $payment_revenue->where('pr.platform_type', 'ogsera')
                 ->where('session_id', $session_id);
         }
+
+
+        if ($request->has('res_pay_code') && !is_null($request->input('res_pay_code'))) {
+            $payment_revenue->whereIn('pn.code', $request->input('res_pay_code'));
+        }
+
+
 
         $payment_revenue = $payment_revenue->select('payment_schedules.*', 'payment_schedules.id as id')->get();
 

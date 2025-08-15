@@ -165,7 +165,7 @@ export default {
       this.loading_text = "fetching Schedules please wait..";
       axios
         .get(
-          route("learners_enrollment.get_schedule", { session_id: session_id })
+          route("learners_enrollment.get_schedule", { session_id: session_id, res_pay_code: ['res_pay_fee_student', 'res_pay_fee_spa'],})
         )
         .then((res) => {
           this.schedules = res.data.data;
