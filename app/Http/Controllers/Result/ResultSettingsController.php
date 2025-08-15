@@ -350,51 +350,70 @@ class ResultSettingsController extends Controller
 
         $this->validate($request, [
             'sesterm' => 'required ',
-            'status' => 'required',
             'admission_payments' => 'required:array'
         ]);
-        $count = 0;
-        foreach ($request->input('admission_payments') as $key => $value) {
-            $update_pay_schedule = PaymentSchedule::where('id', $value['id'])->update(['session_term_id' => $request->sesterm['id']]);
-            ResultPayment::updateOrcreate(
-                [
-                    'payment_schedule_id' => $value['id'],
-                    'session_term_id' => $request->sesterm['id'],
-                ],
-                [
-                    'payment_schedule_id' => $value['id'],
-                    'session_term_id' => $request->sesterm['id'],
-                    'status' => 'active'
-                ]
-            );
-            $count++;
-        }
 
-        if ($count > 0) {
-            return response()->json(['message' => 'Result Payment Created successfully']);
-        }
+        foreach ($request->input('admission_payments') as $value) {
+            $exists = PaymentSchedule::where([
+                'revenue_id'        => $value['revenue_id'],
+                'payment_gateway_id' => $value['payment_gateway_id'],
+                'session_id'        => $value['session_id'],
+                'payment_name_id'   => $value['payment_name_id'],
+                'session_term_id'   => $request->sesterm['id'],
+            ])->exists();
 
+            if (! $exists) {
+                PaymentSchedule::create([
+                    'revenue_id'        => $value['revenue_id'],
+                    'payment_gateway_id' => $value['payment_gateway_id'],
+                    'session_id'        => $value['session_id'],
+                    'payment_name_id'   => $value['payment_name_id'],
+                    'session_term_id'   => $request->sesterm['id'],
+                    'amount'            => $value['amount'],
+                    'status'            => $request->status ?? 'active',
+                ]);
+            }
+        }
         return response()->json(['error' => 'Error Creating Session']);
     }
     public function getAllPaginatedResultPayment(Request $request)
     {
         // Start building the query
-        $query = ResultPayment::with([
-            'payment_schedule',
-            'payment_schedule.payment_name',
-            'payment_schedule.payment_revenue',
-            'payment_schedule.payment_gateway',
-            'session_term'
-        ]);
+        // $query = ResultPayment::with([
+        //     'payment_schedule',
+        //     'payment_schedule.payment_name',
+        //     'payment_schedule.payment_revenue',
+        //     'payment_schedule.payment_gateway',
+        //     'session_term'
+        // ]);
+
+        $query = PaymentSchedule::join('payment_names', 'payment_names.id', '=', 'payment_schedules.payment_name_id')
+            ->join('payment_revenues', 'payment_revenues.id', '=', 'payment_schedules.revenue_id')
+            ->join('payment_gateways', 'payment_gateways.id', '=', 'payment_schedules.payment_gateway_id')
+            ->join('session_terms', 'session_terms.id', '=', 'payment_schedules.session_term_id')
+            ->join('sessions', 'sessions.id', '=', 'session_terms.session_id')
+            ->join('terms', 'terms.id', '=', 'session_terms.term_id')
+            ->select(
+                'payment_schedules.amount',
+                'payment_names.name',
+                'payment_revenues.revenue_name as revenue_name',
+                'payment_gateways.name as gateway_name',
+                'sessions.session_name',
+                'terms.term_name',
+                'session_terms.id as session_term_id',
+            'sessions.id as session_id',
+            )->get();
+
 
         // Apply session_id filter if provided
         if ($request->has('filters.session_id') && $request->filters['session_id'] > 0) {
-            $query->where('session_id', $request->filters['session_id']);
+            $query->where('session_term_id', $request->filters['session_term_id']);
         }
 
-        // Paginate the results
-        $result_payment = $query->paginate(20);
+        // dd($query);
+        // // Paginate the results
+        // $result_payment = $query->paginate(20);
 
-        return response()->json(['status' => true, 'data' => $result_payment]);
+        return response()->json(['status' => true, 'data' => $query]);
     }
 }

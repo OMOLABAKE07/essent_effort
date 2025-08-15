@@ -37,6 +37,7 @@ use App\Models\AttendanceAffectivePsychomotor;
 use App\Models\Classes;
 use App\Models\NewTransaction;
 use App\Models\PaymentGateway;
+use App\Models\PaymentSchedule;
 use App\Models\Programme;
 use App\Models\ResultPayment;
 use App\Models\SubjectGroupResult;
@@ -726,15 +727,16 @@ class ReportSheetController extends Controller
     //  function to get registered students
     public function view_registered_students(Request $request)
     {
-        // dd($request->filters['session_term_id']);
-        $payment_schedule = ResultPayment::with('payment_schedule')
-            ->whereHas('payment_schedule.payment_name', function ($q) {
-                $q->where('code', 'res_pay_fee_spa');
-            })
-            ->where('result_payments.session_term_id', $request->filters['session_term_id'])->first();
-        // dd($payment_schedule);
-
-        $payment_amount = $payment_schedule->payment_schedule->amount;
+        // // dd($request->filters['session_term_id']);
+        // $payment_schedule = ResultPayment::with('payment_schedule')
+        //     ->whereHas('payment_schedule.payment_name', function ($q) {
+        //         $q->where('code', 'res_pay_fee_spa');
+        //     })
+        //     ->where('result_payments.session_term_id', $request->filters['session_term_id'])->first();
+        // // dd($request->all());
+        $payment_schedule = PaymentSchedule::where('session_term_id', $request->filters['session_term_id'])
+            ->first('id');
+        // $payment_amount = $payment_schedule->payment_schedule->amount;
 
         $data = Registration::without(['subjects', 'session_term'])->join('schools as s', 's.id', 'registrations.school_id')
             ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
@@ -745,7 +747,7 @@ class ReportSheetController extends Controller
             ->leftJoin('new_transactions as nt', function ($query) use ($payment_schedule) {
                 $query->on('registrations.user_id', 'nt.paid_for');
                 $query->where('nt.status', 'approved')
-                    ->where('nt.payment_schedule_id', $payment_schedule->payment_schedule_id);
+                    ->where('nt.payment_schedule_id', $payment_schedule->id);
             })
             ->leftJoin('payment_schedules as ps', function ($query) {
                 $query->on('nt.payment_schedule_id', 'ps.id')
@@ -2189,20 +2191,18 @@ class ReportSheetController extends Controller
 
     public function check_result_payment_status($user_id, $sess_term_id)
     {
-        $result_payment = ResultPayment::join('payment_schedules', 'payment_schedules.id', 'result_payments.payment_schedule_id')
-            ->join('new_transactions as nt', 'nt.payment_schedule_id', 'payment_schedules.id')
+        $result_payment = PaymentSchedule::join('new_transactions as nt', 'nt.payment_schedule_id', 'payment_schedules.id')
             ->join('payment_names', 'payment_names.id', 'payment_schedules.payment_name_id')
             ->where(function ($query) {
                 $query->where('payment_names.code', 'res_pay_fee_spa')
                     ->orWhere('payment_names.code', 'res_pay_fee_student');
             })
-            ->where('result_payments.session_term_id', $sess_term_id)
+            ->where('payment_schedules.session_term_id', $sess_term_id)
             ->where('nt.paid_for', $user_id)
             ->where('nt.status', 'approved')
             ->first();
 
-        $get_amount = ResultPayment::where('result_payments.session_term_id', $sess_term_id)
-            ->join('payment_schedules', 'payment_schedules.id', 'result_payments.payment_schedule_id')
+        $get_amount = PaymentSchedule::where('payment_schedules.session_term_id', $sess_term_id)
             ->join('payment_names', 'payment_names.id', 'payment_schedules.payment_name_id')
             ->first();
 
