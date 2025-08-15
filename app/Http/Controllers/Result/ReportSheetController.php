@@ -734,9 +734,29 @@ class ReportSheetController extends Controller
         //     })
         //     ->where('result_payments.session_term_id', $request->filters['session_term_id'])->first();
         // // dd($request->all());
-        $payment_schedule = PaymentSchedule::where('session_term_id', $request->filters['session_term_id'])
-            ->first();
-        // $payment_amount = $payment_schedule->payment_schedule->amount;
+
+        $paymentCode = null;
+        if ($request->filters['user_type_id'] === 3) {
+            $paymentCode = 'res_pay_fee_spa';
+        } elseif ($request->filters['user_type_id'] === 4) {
+            $paymentCode = 'res_pay_fee_student';
+        }
+
+        $payment_schedule = null;
+        if ($paymentCode) {
+            $payment_schedule = PaymentSchedule::join('payment_names as pn', 'pn.id', 'payment_schedules.payment_name_id')
+                ->where('session_term_id', $request->filters['session_term_id'])
+                ->where('pn.code', $paymentCode)
+                ->select('payment_schedules.*')
+                ->first();
+        }
+
+        $payment_schedule_ids = PaymentSchedule::join('payment_names as pn', 'pn.id', 'payment_schedules.payment_name_id')
+            ->where('session_term_id', $request->filters['session_term_id'])
+            ->whereIn('pn.code', ['res_pay_fee_spa','res_pay_fee_student'])
+            ->pluck('payment_schedules.id');
+
+            // dd($payment_schedule_ids);
 
         $data = Registration::without(['subjects', 'session_term'])->join('schools as s', 's.id', 'registrations.school_id')
             ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
@@ -744,10 +764,10 @@ class ReportSheetController extends Controller
             ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
             ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
             ->join('classes as c', 'c.id', 'cp.classes_id')
-            ->leftJoin('new_transactions as nt', function ($query) use ($payment_schedule) {
+            ->leftJoin('new_transactions as nt', function ($query) use ($payment_schedule_ids) {
                 $query->on('registrations.user_id', 'nt.paid_for');
                 $query->where('nt.status', 'approved')
-                    ->where('nt.payment_schedule_id', $payment_schedule->id);
+                    ->whereIn('nt.payment_schedule_id', $payment_schedule_ids);
             })
             ->leftJoin('payment_schedules as ps', function ($query) {
                 $query->on('nt.payment_schedule_id', 'ps.id')
@@ -2179,7 +2199,11 @@ class ReportSheetController extends Controller
                 $q->on('reg.user_id', 'nt.paid_for')
                     ->where(['reg.class_school_id' => $class_school_id, 'reg.session_term_id' => $sess_term_id]);
             })
-            ->where('payment_names.code', 'res_pay_fee_spa')
+            ->where(function ($query) {
+                $query->where('payment_names.code', 'res_pay_fee_spa')
+                    ->orWhere('payment_names.code', 'res_pay_fee_student');
+            })
+            // ->whereIn('payment_names.code', ['res_pay_fee_spa', 'res_pay_fee_student'])
             ->where('nt.status', 'approved')
             ->where('reg.school_id', $school_id)
             ->distinct()
@@ -2203,15 +2227,9 @@ class ReportSheetController extends Controller
             ->first();
 
         $get_amount = PaymentSchedule::where('payment_schedules.session_term_id', $sess_term_id)
-            ->join('payment_names', 'payment_names.id', 'payment_schedules.payment_name_id')->first();
-            // ->select(
-            //     'payment_schedules.amount',
-            //     'payment_names.name',
-            //     'payment_revenues.revenue_name',
-            //     'sessions.session_name',
-            //     'terms.term_name',
-            //     'session_terms.id as session_term_id')
-
+            ->join('payment_names', 'payment_names.id', 'payment_schedules.payment_name_id')
+            ->select('payment_schedules.*')
+            ->first();
 
         return response()->json(['data' => $result_payment, 'get_amount' => $get_amount]);
     }

@@ -122,7 +122,9 @@ class PaymentScheduleController extends Controller
 
 
 
-        $payment_revenue = $payment_revenue->select('payment_schedules.*', 'payment_schedules.id as id')->get();
+        $payment_revenue = $payment_revenue->select('payment_schedules.*', 'payment_schedules.id as id')
+            ->groupBy('payment_schedules.payment_name_id')
+        ->get();
 
         return response()->json(['data' => $payment_revenue], 200);
     }
