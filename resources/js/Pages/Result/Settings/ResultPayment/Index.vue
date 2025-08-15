@@ -31,7 +31,8 @@
                     <div class="input-group-prepend">
                       <span class="input-group-text">Filter By Session Term</span>
                     </div>
-                    <select class="form-control custom-select" v-model="filters.session_term_id">
+                    <select class="form-control custom-select" v-model="filters.session_term_id"
+                      @change="getAllPaginatedResultPayment(filters)">
                       <option value="">--select--</option>
                       <option v-for="item in session_term" :key="item.id" :value="item.id">
                         {{ item.session_name }} {{ item.term_name }}
@@ -55,7 +56,7 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr v-for="(adm, index) in admissions" :key="adm.id">
+                      <tr v-for="(adm, index) in admissions.data" :key="adm.id">
                         <td>{{ index + 1 }}</td>
                         <td>{{ adm.name }}</td>
                         <td>
@@ -302,6 +303,13 @@ export default {
     setCurrentSession(adm) {
       this.current_admission = adm;
     },
+  },
+  watch: {
+    'filters.session_term_id'(newVal) {
+      if (newVal) {
+        this.getAllPaginatedResultPayment(this.filters);
+      }
+    }
   },
 
   mounted() {

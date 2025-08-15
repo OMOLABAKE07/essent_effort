@@ -401,19 +401,18 @@ class ResultSettingsController extends Controller
                 'sessions.session_name',
                 'terms.term_name',
                 'session_terms.id as session_term_id',
-            'sessions.id as session_id',
-            )->get();
-
+                'sessions.id as session_id',
+            );
 
         // Apply session_id filter if provided
-        if ($request->has('filters.session_id') && $request->filters['session_id'] > 0) {
+        if ($request->has('filters.session_term_id') && $request->filters['session_term_id'] > 0) {
             $query->where('session_term_id', $request->filters['session_term_id']);
         }
 
         // dd($query);
         // // Paginate the results
-        // $result_payment = $query->paginate(20);
+        $result_payment = $query->paginate(20);
 
-        return response()->json(['status' => true, 'data' => $query]);
+        return response()->json(['status' => true, 'data' => $result_payment]);
     }
 }

@@ -79,8 +79,7 @@
 											style="font-size: 14px !important"
 											>{{ TotalUnpaid }}</span
 										>. You are required to Pay the ({{
-											payment.payment_schedule
-												.payment_name.name
+	payment.payment_name.name
 										}})</span
 									>
 								</div>
@@ -90,8 +89,7 @@
 											>₦
 											{{
 												(
-													payment.payment_schedule
-														.amount *
+													payment.amount *
 													calculateSelected.length
 												).toLocaleString()
 											}}</strong
