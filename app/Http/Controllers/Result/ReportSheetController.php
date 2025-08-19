@@ -94,7 +94,7 @@ class ReportSheetController extends Controller
         return Inertia::render('Auth/Profile/ScoreSheet/Index', ['subject_teacher_id' => $subject_teacher_id]);
     }
 
-	 public function student_list_paidfor(Request $request, $school_id, $batch_id)
+    public function student_list_paidfor(Request $request, $school_id, $batch_id)
     {
         $history = NewTransaction::join('teachers as t', 't.user_id', 'new_transactions.user_id')
             ->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
@@ -181,9 +181,10 @@ class ReportSheetController extends Controller
             ->join('new_transactions as nt', function ($join) {
                 return $join->on('nt.paid_for', 'registrations.user_id')
                     ->where('nt.status', 'approved');
-            })->join('payment_schedules as ps', function ($join) {
+            })->join('payment_schedules as ps', function ($join) use ($request) {
                 return $join->on('ps.id', 'nt.payment_schedule_id')
-                    ->where('nt.status', 'approved');
+                    ->where('nt.status', 'approved')
+                    ->where('ps.session_term_id', $request->session_term_id);
             })->join('result_payments as rep', function ($join) {
                 return $join->on('rep.payment_schedule_id', 'ps.id');
             })
@@ -753,10 +754,10 @@ class ReportSheetController extends Controller
 
         $payment_schedule_ids = PaymentSchedule::join('payment_names as pn', 'pn.id', 'payment_schedules.payment_name_id')
             ->where('session_term_id', $request->filters['session_term_id'])
-            ->whereIn('pn.code', ['res_pay_fee_spa','res_pay_fee_student'])
+            ->whereIn('pn.code', ['res_pay_fee_spa', 'res_pay_fee_student'])
             ->pluck('payment_schedules.id');
 
-            // dd($payment_schedule_ids);
+        // dd($payment_schedule_ids);
 
         $data = Registration::without(['subjects', 'session_term'])->join('schools as s', 's.id', 'registrations.school_id')
             ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
@@ -854,38 +855,37 @@ class ReportSheetController extends Controller
             ->where([
                 'paid_for' => $user_id,
                 'rp.session_term_id' =>  $session_term_id,
-			])
-            ->whereIn('pn.code', ['res_pay_fee_student', 'res_pay_fee_spa'])
-            ;
-			// Filter by status
-			if ($request->has('filters') && isset($request->filters['status'])) {
+            ])
+            ->whereIn('pn.code', ['res_pay_fee_student', 'res_pay_fee_spa']);
+        // Filter by status
+        if ($request->has('filters') && isset($request->filters['status'])) {
             $my_transaction_count->where('new_transactions.status', $request->filters['status']);
-			}
+        }
 
-			// Filter by search
-			if ($request->has('filters') && isset($request->filters['search'])) {
-				$searchData = $request->filters['search'];
+        // Filter by search
+        if ($request->has('filters') && isset($request->filters['search'])) {
+            $searchData = $request->filters['search'];
             $my_transaction_count->where(function ($query) use ($searchData) {
-					$query->where('pn.name', 'LIKE', "%$searchData%")
-						->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
-				});
-			}
+                $query->where('pn.name', 'LIKE', "%$searchData%")
+                    ->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
+            });
+        }
 
-			// Filter by date range
-			if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
-				$to = $request->filters['to'] ?? null;
-				$from = $request->filters['from'] ?? null;
+        // Filter by date range
+        if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
+            $to = $request->filters['to'] ?? null;
+            $from = $request->filters['from'] ?? null;
 
             $my_transaction_count->where(function ($query) use ($to, $from) {
-					if ($from) {
-						$query->where('new_transactions.transaction_date', '>=', $from);
-					}
-					if ($to) {
-						$query->where('new_transactions.transaction_date', '<=', $to);
-					}
-				});
-			}
-            $my_transaction_count = $my_transaction_count->distinct()
+                if ($from) {
+                    $query->where('new_transactions.transaction_date', '>=', $from);
+                }
+                if ($to) {
+                    $query->where('new_transactions.transaction_date', '<=', $to);
+                }
+            });
+        }
+        $my_transaction_count = $my_transaction_count->distinct()
             ->select('new_transactions.*')
             ->get();
 
@@ -907,42 +907,42 @@ class ReportSheetController extends Controller
                     'rp.session_term_id' => $session_term_id,
                     'pn.code' => 'res_pay_fee_spa',
                     'std.school_id' => $school_id
-				]);
-				// Filter by status
-				if ($request->has('filters') && isset($request->filters['status'])) {
-					$history->where('new_transactions.status', $request->filters['status']);
-				}
+                ]);
+            // Filter by status
+            if ($request->has('filters') && isset($request->filters['status'])) {
+                $history->where('new_transactions.status', $request->filters['status']);
+            }
 
-				// Filter by search
-				if ($request->has('filters') && isset($request->filters['search'])) {
-					$searchData = $request->filters['search'];
-					$history->where(function ($query) use ($searchData) {
-						$query->where('pn.name', 'LIKE', "%$searchData%")
-							->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
-					});
-				}
+            // Filter by search
+            if ($request->has('filters') && isset($request->filters['search'])) {
+                $searchData = $request->filters['search'];
+                $history->where(function ($query) use ($searchData) {
+                    $query->where('pn.name', 'LIKE', "%$searchData%")
+                        ->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
+                });
+            }
 
-				// Filter by date range
-				if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
-					$to = $request->filters['to'] ?? null;
-					$from = $request->filters['from'] ?? null;
+            // Filter by date range
+            if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
+                $to = $request->filters['to'] ?? null;
+                $from = $request->filters['from'] ?? null;
 
-					$history->where(function ($query) use ($to, $from) {
-						if ($from) {
-							$query->where('new_transactions.transaction_date', '>=', $from);
-						}
-						if ($to) {
-							$query->where('new_transactions.transaction_date', '<=', $to);
-						}
-					});
-				}
-              $history = $history->select(
-                    'new_transactions.*',
-                    'new_transactions.amount_paid as amount',
-                    DB::raw('SUM(new_transactions.amount_paid) as calculated_amount'),
-                    'new_transactions.expected_amount',
-                    DB::raw('COUNT(new_transactions.paid_for) as no_of_student')
-                )
+                $history->where(function ($query) use ($to, $from) {
+                    if ($from) {
+                        $query->where('new_transactions.transaction_date', '>=', $from);
+                    }
+                    if ($to) {
+                        $query->where('new_transactions.transaction_date', '<=', $to);
+                    }
+                });
+            }
+            $history = $history->select(
+                'new_transactions.*',
+                'new_transactions.amount_paid as amount',
+                DB::raw('SUM(new_transactions.amount_paid) as calculated_amount'),
+                'new_transactions.expected_amount',
+                DB::raw('COUNT(new_transactions.paid_for) as no_of_student')
+            )
                 ->groupBy(
                     // 'new_transactions.id',
                     // 'new_transactions.amount_paid',
@@ -1076,290 +1076,295 @@ class ReportSheetController extends Controller
     //  fetch report card data
     public function fetch_reportcard_data(Request $request)
     {
-        $id = $request->userID;
-        $ses_term_id = $request->sessTermID;
-        $school_id = $request->schoolID;
+        try {
+            $id = $request->userID;
+            $ses_term_id = $request->sessTermID;
+            $school_id = $request->schoolID;
 
-        $school = School::where('id', $school_id)->first();
-        //get total population of students in the class
-        $student_class = Registration::without(['school', 'subjects'])->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
-            ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
-            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-            ->where([
-                'registrations.user_id' => $id,
-                'registrations.session_term_id' =>  $ses_term_id,
-                'cs.school_id' => $school_id
-            ])->first();
+            $school = School::where('id', $school_id)->first();
+            //get total population of students in the class
+            $student_class = Registration::without(['school', 'subjects'])->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+                ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+                ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+                ->where([
+                    'registrations.user_id' => $id,
+                    'registrations.session_term_id' =>  $ses_term_id,
+                    'cs.school_id' => $school_id
+                ])->first();
 
-        $result_array = [];
-        $temporary_array = [];
-        $category_array['Humanities'] = [];
-        $category_array['Science'] = [];
-        $category_array['General'] = [];
-        $category_array['Technology'] = [];
-        $category_array['Elective'] = [];
-        $category_array['Business'] = [];
+            $result_array = [];
+            $temporary_array = [];
+            $category_array['Humanities'] = [];
+            $category_array['Science'] = [];
+            $category_array['General'] = [];
+            $category_array['Technology'] = [];
+            $category_array['Elective'] = [];
+            $category_array['Business'] = [];
 
-        $set = set_school_date($ses_term_id);
-        $affectives = $this->get_affective_domain($id, $ses_term_id);
+            $set = set_school_date($ses_term_id);
+            $affectives = $this->get_affective_domain($id, $ses_term_id);
 
-        $affective_result = $affectives['affective'];
-        $psychomotor_result = $affectives['psychomotor'];
+            $affective_result = $affectives['affective'];
+            $psychomotor_result = $affectives['psychomotor'];
 
-        // **** Fetch all students in same class with current student *****//
-        $allStudent = Registration::without(['school', 'subjects'])->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
-            ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
-            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-            ->where([
-                'class_description_id' => $student_class->class_description_id,
-                'session_term_id' =>  $ses_term_id,
-                'programme_id' => $student_class->programme_id,
-                'cs.school_id' => $school_id
-            ])->get();
-
-        // **** Fetch all students in same division with current student *****//
-        $allStudentInDivision = Registration::without(['school', 'subjects'])->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
-            ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
-            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-            ->where([
-                'cp.classes_id' => $student_class->classes_id,
-                'session_term_id' =>  $ses_term_id,
-                'programme_id' => $student_class->programme_id,
-                'cs.school_id' => $school_id
-            ])->get();
-
-        //*** Fetch class description details for student class */
-        $class_desc = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
-            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-            ->join('classes as c', 'c.id', 'cp.classes_id')
-            ->where('class_schools.id', $student_class->class_school_id)
-            ->first();
-
-        $class_population = count($allStudent);
-        $class_populations = count($allStudentInDivision);
+            // **** Fetch all students in same class with current student *****//
+            $allStudent = Registration::without(['school', 'subjects'])->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+                ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+                ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+                ->where([
+                    'class_description_id' => $student_class->class_description_id,
+                    'session_term_id' =>  $ses_term_id,
+                    'programme_id' => $student_class->programme_id,
+                    'cs.school_id' => $school_id
+                ])->get();
 
 
-        $grades = ResultGrade::where(['division_id' => $class_desc->division_id, 'session_term_id' => $ses_term_id])->get();
+            // **** Fetch all students in same division with current student *****//
+            $allStudentInDivision = Registration::without(['school', 'subjects'])->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+                ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+                ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+                ->where([
+                    'cp.classes_id' => $student_class->classes_id,
+                    'session_term_id' =>  $ses_term_id,
+                    'programme_id' => $student_class->programme_id,
+                    'cs.school_id' => $school_id
+                ])->get();
 
-        $head_of_school = $this->get_head_of_school($ses_term_id, $school_id);
+            //*** Fetch class description details for student class */
+            $class_desc = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
+                ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+                ->join('classes as c', 'c.id', 'cp.classes_id')
+                ->where('class_schools.id', $student_class->class_school_id)
+                ->first();
 
-        $subject_group = DB::table('subject_groups')->select('*')->where('programme_id', $student_class->programme_id)->get();
-
-        $temp_data = $this->grouped_subjects($id, $ses_term_id, $subject_group, $school_id);
-
-        $subject_id_group_array = $temp_data['sub_id_grp_array'];
-
-        $class_teacher = $this->get_class_teacher($ses_term_id, $student_class->class_school_id);
-
-        $school_stamp = $school->stamp;
-
-
-        $sample_array = $temp_data['sample_array'];
-        /**** ****/
-
-        $check_term = SessionTerm::where(['id' => $ses_term_id])->first();
-
-        //get the value of the current marks configuration
-        $marks = ResultMarksConfiguration::where(['division_id' => $class_desc->division_id, 'session_term_id' => $ses_term_id])->first();
-
-        $overall_score = BroadsheetPublish::where(['user_id' => $id, 'session_term_id' => $ses_term_id, 'school_id' => $school_id])->first();
-
-        $studentScore = null;
-        $position = null;
-        $studentScores = null;
-        $positions = null;
-        $student_result = null;
-
-        //get student user details
-        $user = DB::table('users as u')
-            ->join('registrations as sr', 'sr.user_id', '=', 'u.id')
-            ->leftjoin('result_comments as rc', 'sr.id', '=', 'rc.registration_id')
-            ->join('class_schools as cs', 'cs.id', 'sr.class_school_id')
-            ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
-            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-            ->join('classes as cl', 'cl.id', 'cp.classes_id')
-            ->select(
-                'u.fname',
-                'u.mname',
-                'u.lname',
-                'u.dob',
-                'u.userid as user_id',
-                'u.image',
-                'u.sex',
-                'cd.name as arm_name',
-                'u.id',
-                'cd.id as class_desc_id',
-                'cl.name as class_name',
-                'cl.division_id',
-                'sr.id as st_reg_id',
-                'rc.teacher_comment',
-                'rc.admin_comment',
-                'sr.promotion_recommendation'
-            )
-            ->where(['u.id' => $id, 'sr.session_term_id' => $ses_term_id, 'cs.school_id' => $school_id])
-            ->get();
-
-        if ($check_term->term_id != 3) {
-            $report = $this->report_one($id, $ses_term_id, $subject_id_group_array, $class_desc, $student_class, $school_id);
+            $class_population = count($allStudent);
+            $class_populations = count($allStudentInDivision);
 
 
-            $studentScoreandPosition = $this->get_student_score_and_position($id, $allStudent, $ses_term_id, $subject_group, $subject_id_group_array);
+            $grades = ResultGrade::where(['division_id' => $class_desc->division_id, 'session_term_id' => $ses_term_id])->get();
 
-            $position = $studentScoreandPosition['position'];
-            $studentScore = $studentScoreandPosition['score'];
+            $head_of_school = $this->get_head_of_school($ses_term_id, $school_id);
 
-            $sesterm = SessionTerm::with('session', 'term')->where(['id' => $ses_term_id])->get();
+            $subject_group = DB::table('subject_groups')->select('*')->where('programme_id', $student_class->programme_id)->get();
 
-            // loop through each student, get all the subject offered and calculate the overall mark
-            $array_to_get_overall_scores = [];
+            $temp_data = $this->grouped_subjects($id, $ses_term_id, $subject_group, $school_id);
 
-            foreach ($allStudentInDivision as $key => $allStuds) {
-                $sumScores = 0;
-                $sumScores_two = 0;
-                $avgScores = 0;
-                $subjects_count = 0;
-                $grouped_subjects_count = 0;
+            $subject_id_group_array = $temp_data['sub_id_grp_array'];
 
-                $progSubjs = CourseRegistration::join('registrations as st', 'st.id', 'course_registrations.registration_id')
-                    ->join('class_schools as cs', 'cs.id', 'st.class_school_id')
-                    ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
-                    ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-                    ->where([
-                        'cp.programme_id' => $allStuds->programme_id,
-                        'st.user_id' => $allStuds->user_id,
-                        'st.session_term_id' => $ses_term_id
-                    ])->get();
-                foreach ($progSubjs as $key => $value) {
-                    if (count($subject_group) > 0) {
-                        $avg_scores = 0;
-                        $grouped_subjects_count = 100;
-                        foreach ($subject_group as $sub) {
-                            $subjects_id = json_decode($sub->subject_id, true);
-                            $n = count($subjects_id);
+            $class_teacher = $this->get_class_teacher($ses_term_id, $student_class->class_school_id);
 
-                            $regs = CourseRegistration::join('registrations as rs', 'rs.id', 'course_registrations.registration_id')
-                                ->select('course_registrations.*')
-                                ->where(['rs.user_id' => $allStuds->user_id, 'course_registrations.session_term_id' =>  $ses_term_id])
-                                ->whereIn('course_registrations.subject_id', $subjects_id)->get();
+            $school_stamp = $school->stamp;
 
-                            $sum_scores = 0;
 
-                            if (!is_null($regs)) {
-                                foreach ($regs as $rs) {
-                                    $result = Result::where(['course_reg_id' => $rs->id])->first();
-                                    if ($result) {
-                                        $sum_scores += array_sum(array_values($this->getNumberOfCa($result->ca, 1))) + $result->exam_score;
-                                    }
-                                }
-                                $avg_scores += round(($sum_scores / $n), 2);
-                                $avgScores = $avg_scores;
-                            }
-                        }
-                    }
+            $sample_array = $temp_data['sample_array'];
+            /**** ****/
 
-                    $regs = CourseRegistration::join('registrations as rs', 'rs.id', 'course_registrations.registration_id')
-                        ->select('course_registrations.*')
+            $check_term = SessionTerm::where(['id' => $ses_term_id])->first();
+            //get the value of the current marks configuration
+            $marks = ResultMarksConfiguration::where(['division_id' => $class_desc->division_id, 'session_term_id' => $ses_term_id])->first();
+
+
+            // $overall_score = BroadsheetPublish::where(['user_id' => $id, 'session_term_id' => $ses_term_id, 'school_id' => $school_id])->first();
+
+            $studentScore = null;
+            $position = null;
+            $studentScores = null;
+            $positions = null;
+            $student_result = null;
+
+            //get student user details
+            $user = DB::table('users as u')
+                ->join('registrations as sr', 'sr.user_id', '=', 'u.id')
+                ->leftjoin('result_comments as rc', 'sr.id', '=', 'rc.registration_id')
+                ->join('class_schools as cs', 'cs.id', 'sr.class_school_id')
+                ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+                ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+                ->join('classes as cl', 'cl.id', 'cp.classes_id')
+                ->select(
+                    'u.fname',
+                    'u.mname',
+                    'u.lname',
+                    'u.dob',
+                    'u.userid as user_id',
+                    'u.image',
+                    'u.sex',
+                    'cd.name as arm_name',
+                    'u.id',
+                    'cd.id as class_desc_id',
+                    'cl.name as class_name',
+                    'cl.division_id',
+                    'sr.id as st_reg_id',
+                    'rc.teacher_comment',
+                    'rc.admin_comment',
+                    'sr.promotion_recommendation'
+                )
+                ->where(['u.id' => $id, 'sr.session_term_id' => $ses_term_id, 'cs.school_id' => $school_id])
+                ->get();
+
+            if ($check_term->term_id != 3) {
+                $report = $this->report_one($id, $ses_term_id, $subject_id_group_array, $class_desc, $student_class, $school_id);
+
+
+                $studentScoreandPosition = $this->get_student_score_and_position($id, $allStudent, $ses_term_id, $subject_group, $subject_id_group_array);
+
+                $position = $studentScoreandPosition['position'];
+                $studentScore = $studentScoreandPosition['score'];
+
+                $sesterm = SessionTerm::with('session', 'term')->where(['id' => $ses_term_id])->get();
+
+                // loop through each student, get all the subject offered and calculate the overall mark
+                $array_to_get_overall_scores = [];
+
+                foreach ($allStudentInDivision as $key => $allStuds) {
+                    $sumScores = 0;
+                    $sumScores_two = 0;
+                    $avgScores = 0;
+                    $subjects_count = 0;
+                    $grouped_subjects_count = 0;
+
+                    $progSubjs = CourseRegistration::join('registrations as st', 'st.id', 'course_registrations.registration_id')
+                        ->join('class_schools as cs', 'cs.id', 'st.class_school_id')
+                        ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+                        ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
                         ->where([
-                            'rs.user_id' => $allStuds->user_id,
-                            'course_registrations.session_term_id' =>  $ses_term_id,
-                            'course_registrations.subject_id' =>  $value->subject_id
-                        ])->first();
-                    if (!in_array($regs->subject_id, $subject_id_group_array)) {
-                        $subjects_count++;
-                        if (!is_null($regs)) {
-                            $result = Result::where(['course_reg_id' => $regs->id])->first();
-                            if ($result) {
-                                $sumScores_two += array_sum(array_values($this->getNumberOfCa($result->ca, $ses_term_id))) + $result->exam_score;
+                            'cp.programme_id' => $allStuds->programme_id,
+                            'st.user_id' => $allStuds->user_id,
+                            'st.session_term_id' => $ses_term_id
+                        ])->get();
+                    foreach ($progSubjs as $key => $value) {
+                        if (count($subject_group) > 0) {
+                            $avg_scores = 0;
+                            $grouped_subjects_count = 100;
+                            foreach ($subject_group as $sub) {
+                                $subjects_id = json_decode($sub->subject_id, true);
+                                $n = count($subjects_id);
+
+                                $regs = CourseRegistration::join('registrations as rs', 'rs.id', 'course_registrations.registration_id')
+                                    ->select('course_registrations.*')
+                                    ->where(['rs.user_id' => $allStuds->user_id, 'course_registrations.session_term_id' =>  $ses_term_id])
+                                    ->whereIn('course_registrations.subject_id', $subjects_id)->get();
+
+                                $sum_scores = 0;
+
+                                if (!is_null($regs)) {
+                                    foreach ($regs as $rs) {
+                                        $result = Result::where(['course_reg_id' => $rs->id])->first();
+                                        if ($result) {
+                                            $sum_scores += array_sum(array_values($this->getNumberOfCa($result->ca, 1))) + $result->exam_score;
+                                        }
+                                    }
+                                    $avg_scores += round(($sum_scores / $n), 2);
+                                    $avgScores = $avg_scores;
+                                }
                             }
                         }
+
+                        $regs = CourseRegistration::join('registrations as rs', 'rs.id', 'course_registrations.registration_id')
+                            ->select('course_registrations.*')
+                            ->where([
+                                'rs.user_id' => $allStuds->user_id,
+                                'course_registrations.session_term_id' =>  $ses_term_id,
+                                'course_registrations.subject_id' =>  $value->subject_id
+                            ])->first();
+                        if (!in_array($regs->subject_id, $subject_id_group_array)) {
+                            $subjects_count++;
+                            if (!is_null($regs)) {
+                                $result = Result::where(['course_reg_id' => $regs->id])->first();
+                                if ($result) {
+                                    $sumScores_two += array_sum(array_values($this->getNumberOfCa($result->ca, $ses_term_id))) + $result->exam_score;
+                                }
+                            }
+                        }
+                        $sumScores = $avgScores + $sumScores_two;
                     }
-                    $sumScores = $avgScores + $sumScores_two;
+                    $total_subjects_count = $subjects_count * 100;
+                    $final_counts = $grouped_subjects_count + $total_subjects_count;
+
+                    if ($final_counts > 0) {
+                        $array_to_get_overall_scores[$allStuds->user_id] = round(($sumScores / $final_counts), 3);
+                    } else {
+                        $array_to_get_overall_scores[$allStuds->user_id] = 0.0;
+                    }
                 }
-                $total_subjects_count = $subjects_count * 100;
-                $final_counts = $grouped_subjects_count + $total_subjects_count;
+                $numberFormatter = new NumberFormatter('en_US', NumberFormatter::ORDINAL);
+                arsort($array_to_get_overall_scores);
 
-                if ($final_counts > 0) {
-                    $array_to_get_overall_scores[$allStuds->user_id] = round(($sumScores / $final_counts), 3);
-                } else {
-                    $array_to_get_overall_scores[$allStuds->user_id] = 0.0;
+                $studentScores = $array_to_get_overall_scores[$id];
+                $positions = $numberFormatter->format(array_search($id, array_keys($array_to_get_overall_scores)) + 1);
+
+                // $ps = 0;
+                foreach ($report as  $rep) {
+
+                    $rep->highestInDiv = $this->getScoreInDivision('highest', $rep->subject_id, $rep->user_id, $student_class->class_id, $student_class->programme_id, $ses_term_id, $school_id);
+                    $rep->lowestInDiv = $this->getScoreInDivision('lowest', $rep->subject_id, $rep->user_id, $student_class->class_id, $student_class->programme_id, $ses_term_id, $school_id);
+                    $rep->positionInDiv = $this->getScoreInDivision('position', $rep->subject_id, $rep->user_id, $student_class->class_id, $student_class->programme_id, $ses_term_id, $school_id);
+                }
+
+                $temporary_array = $this->merge_array($report, $sample_array);
+                foreach ($temporary_array as $temp) {
+                    $category_array[$temp->category][] = $temp;
                 }
             }
-            $numberFormatter = new NumberFormatter('en_US', NumberFormatter::ORDINAL);
-            arsort($array_to_get_overall_scores);
 
-            $studentScores = $array_to_get_overall_scores[$id];
-            $positions = $numberFormatter->format(array_search($id, array_keys($array_to_get_overall_scores)) + 1);
+            $cumm_position = null;
+            $cumm_div_position =  null;
 
-            // $ps = 0;
-            foreach ($report as  $rep) {
+            if ($check_term->term_id == 3) {
+                $student_result = ResultPublish::where(['user_id' => $id, 'programme_id' => $student_class->programme_id, 'class_description_id' => $class_desc->id, 'session_term_id' => $ses_term_id])->first();
 
-                $rep->highestInDiv = $this->getScoreInDivision('highest', $rep->subject_id, $rep->user_id, $student_class->class_id, $student_class->programme_id, $ses_term_id, $school_id);
-                $rep->lowestInDiv = $this->getScoreInDivision('lowest', $rep->subject_id, $rep->user_id, $student_class->class_id, $student_class->programme_id, $ses_term_id, $school_id);
-                $rep->positionInDiv = $this->getScoreInDivision('position', $rep->subject_id, $rep->user_id, $student_class->class_id, $student_class->programme_id, $ses_term_id, $school_id);
+                if (is_null($student_result)) {
+                    return Inertia::render('Result/Reportsheet/ReportCard/Index', ['result' => 'none']);
+                }
+
+                $sesterm = SessionTerm::with('session', 'term')->where('id', $ses_term_id)->get();
+                // $temporary_array = $this->report_one_third_term($id, $check_term->id, $subject_id_group_array, $check_term->session_id);
+                $result_array = $this->getAllTermResult($id, $check_term, $subject_id_group_array, $subject_group, $marks);
+                $temporary_array = $result_array['third_term'];
+                $total_term_score = $this->getAllTermSubjectTotal($result_array);
+                foreach ($temporary_array as $temp) {
+                    $category_array[$temp->category][] = $temp;
+                }
+
+                $cumm_position = $this->getAnnualScore($id, $class_desc->id, null, $student_class->programme_id, $check_term, $subject_id_group_array, $subject_group, $marks);
+
+                // if($marks->student_position_method == 'arm'){
+                //   $cumm_position = $this->getAnnualScore($id, $class_desc->id, null, $student_class->programme_id, $check_term, $subject_id_group_array, $subject_group, $marks);
+                // }
+                // if($marks->student_position_method == 'class'){
+                //   $cumm_div_position = $this->getAnnualScore($id, null, $student_class->class_id, $student_class->programme_id, $check_term, $subject_id_group_array, $subject_group, $marks);
+                // }
             }
 
-            $temporary_array = $this->merge_array($report, $sample_array);
-            foreach ($temporary_array as $temp) {
-                $category_array[$temp->category][] = $temp;
-            }
+
+            return  [
+                'reportsheet' => $category_array,
+                'configuration' => $marks,
+                'user' => $user,
+                'sesterm' => $sesterm,
+                'grade' => $grades,
+                'class_population' => $class_population,
+                'studentScore' => $studentScore,
+                'studentPosition' => $position,
+                'affectives' => $affective_result,
+                'psychomotors' => $psychomotor_result,
+                'set_resumption' => $set,
+                'div_id' => $class_desc->division_id,
+                'class_populationInDivision' => $class_populations,
+                'studentScoreInDivision' => $studentScores,
+                'studentPositionInDivision' => $positions,
+                'weighted_average' => $result_array,
+                'cummulativePosition' => $cumm_position,
+                'cummulativeDivPosition' => $cumm_div_position,
+                'student_result' => $student_result,
+                'schoolDetails' => $school,
+                'head_of_school' => $head_of_school,
+                'class_teacher' => $class_teacher,
+                'school_stamp' => $school_stamp,
+                'overall_score' => $overall_score
+            ];
+        } catch (\Exception $e) {
+            return $e->getMessage();
         }
-
-        $cumm_position = null;
-        $cumm_div_position =  null;
-
-        if ($check_term->term_id == 3) {
-            $student_result = ResultPublish::where(['user_id' => $id, 'programme_id' => $student_class->programme_id, 'class_description_id' => $class_desc->id, 'session_term_id' => $ses_term_id])->first();
-
-            if (is_null($student_result)) {
-                return Inertia::render('Result/Reportsheet/ReportCard/Index', ['result' => 'none']);
-            }
-
-            $sesterm = SessionTerm::with('session', 'term')->where('id', $ses_term_id)->get();
-            // $temporary_array = $this->report_one_third_term($id, $check_term->id, $subject_id_group_array, $check_term->session_id);
-            $result_array = $this->getAllTermResult($id, $check_term, $subject_id_group_array, $subject_group, $marks);
-            $temporary_array = $result_array['third_term'];
-            $total_term_score = $this->getAllTermSubjectTotal($result_array);
-            foreach ($temporary_array as $temp) {
-                $category_array[$temp->category][] = $temp;
-            }
-
-            $cumm_position = $this->getAnnualScore($id, $class_desc->id, null, $student_class->programme_id, $check_term, $subject_id_group_array, $subject_group, $marks);
-
-            // if($marks->student_position_method == 'arm'){
-            //   $cumm_position = $this->getAnnualScore($id, $class_desc->id, null, $student_class->programme_id, $check_term, $subject_id_group_array, $subject_group, $marks);
-            // }
-            // if($marks->student_position_method == 'class'){
-            //   $cumm_div_position = $this->getAnnualScore($id, null, $student_class->class_id, $student_class->programme_id, $check_term, $subject_id_group_array, $subject_group, $marks);
-            // }
-        }
-
-
-        return  [
-            'reportsheet' => $category_array,
-            'configuration' => $marks,
-            'user' => $user,
-            'sesterm' => $sesterm,
-            'grade' => $grades,
-            'class_population' => $class_population,
-            'studentScore' => $studentScore,
-            'studentPosition' => $position,
-            'affectives' => $affective_result,
-            'psychomotors' => $psychomotor_result,
-            'set_resumption' => $set,
-            'div_id' => $class_desc->division_id,
-            'class_populationInDivision' => $class_populations,
-            'studentScoreInDivision' => $studentScores,
-            'studentPositionInDivision' => $positions,
-            'weighted_average' => $result_array,
-            'cummulativePosition' => $cumm_position,
-            'cummulativeDivPosition' => $cumm_div_position,
-            'student_result' => $student_result,
-            'schoolDetails' => $school,
-            'head_of_school' => $head_of_school,
-            'class_teacher' => $class_teacher,
-            'school_stamp' => $school_stamp,
-            'overall_score' => $overall_score
-        ];
     }
 
 
@@ -1543,9 +1548,11 @@ class ReportSheetController extends Controller
                     })
                     ->join('subjects as s', 's.id', 'sps.subject_id')
                     ->select('r.*', 's.subject_name', 's.id as subject_id', 'cp.programme_id', 'sps.unit', 'sps.pass_mark')
-                    ->where(['sr.user_id' => $user_id, 'course_registrations.session_term_id' => $sess_term_id, 's.category'])
+                    // ->where(['sr.user_id' => $user_id, 'course_registrations.session_term_id' => $sess_term_id, 's.category'])
+                    ->where(['sr.user_id' => $user_id, 'course_registrations.session_term_id' => $sess_term_id])
                     ->whereIn('s.id', $subject_ids)
                     ->get();
+
 
                 if (count($report_two) > 0) {
                     $student_class = Registration::without(['user', 'school', 'subjects'])->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
@@ -1558,6 +1565,7 @@ class ReportSheetController extends Controller
                         ->join('classes as c', 'c.id', 'cp.classes_id')
                         ->where('class_schools.id', $student_class->class_school_id)
                         ->first();
+
 
                     //loop each record to serialize ca
                     foreach ($report_two as $repz) {
