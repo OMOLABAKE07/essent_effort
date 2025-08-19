@@ -386,9 +386,14 @@ class ScriptController extends Controller
 		$classTeachers = collect();
 		$subjectTeachers = collect();
 
-		// Simplified Class Teacher Query
+		// Get current session term
+		$currentSessionTerm = getActiveSessionTerm();
+		$currentSessionTermId = $currentSessionTerm->id;
+
+		// Simplified Class Teacher Query - filtered by current session term
 		$classTeachersData = DB::table('class_teachers as ct')
 			->whereIn('ct.user_id', $teacherUserIds)
+			->where('ct.session_term_id', $currentSessionTermId)
 			->get();
 
 		if ($classTeachersData->isNotEmpty()) {
@@ -439,10 +444,12 @@ class ScriptController extends Controller
 			})->groupBy('user_id');
 		}
 
-		// Simplified Subject Teacher Query
+		// Simplified Subject Teacher Query - filtered by current session term
 		$subjectTeachersData = DB::table('subject_teachers as st')
 			->whereIn('st.user_id', $teacherUserIds)
+			->where('st.session_term_id', $currentSessionTermId)
 			->get();
+
 
 		if ($subjectTeachersData->isNotEmpty()) {
 			$subjectIds = $subjectTeachersData->pluck('subject_id')->unique();
