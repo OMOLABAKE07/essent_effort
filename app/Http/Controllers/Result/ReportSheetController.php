@@ -185,9 +185,10 @@ class ReportSheetController extends Controller
                 return $join->on('ps.id', 'nt.payment_schedule_id')
                     ->where('nt.status', 'approved')
                     ->where('ps.session_term_id', $request->session_term_id);
-            })->join('result_payments as rep', function ($join) {
-                return $join->on('rep.payment_schedule_id', 'ps.id');
             })
+            // ->join('result_payments as rep', function ($join) {
+            //     return $join->on('rep.payment_schedule_id', 'ps.id');
+            // })
             ->select(
                 'registrations.*',
                 'rt.result_sample',
