@@ -77,10 +77,8 @@
 										<span
 											class="font-weight-bold"
 											style="font-size: 14px !important"
-											>{{ TotalUnpaid }}</span
-										>. You are required to Pay the ({{
-	payment.payment_name.name
-										}})</span
+											>{{ TotalUnpaid }}
+											</span>. You are required to Pay the ({{payment.payment_name.name}})</span
 									>
 								</div>
 								<div class="col-md-4">
@@ -832,11 +830,20 @@ export default {
 		},
 		"filters.school_id": function () {
 			this.getSchoolProgrammes();
+			this.selected = [];
+			this.calculateSelected = [];
 		},
 		"filters.programme_id": function () {
 			this.getClasses();
 			this.getRegisteredStudents(this.filters);
+			this.selected = [];
+			this.calculateSelected = [];
 		},
+		"filters.class_description_id": function () {
+			this.getRegisteredStudents(this.filters);
+			this.selected = [];
+			this.calculateSelected = [];
+		}
 	},
 };
 </script>
