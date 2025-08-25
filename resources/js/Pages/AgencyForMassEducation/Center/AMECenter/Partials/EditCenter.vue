@@ -335,7 +335,7 @@ export default {
 			this.form.center_logo = this.centreData.center_logo || '';
 			this.form.status = this.centreData.status || '';
 			this.form.lga_id = this.centreData?.lga_id || '';
-			this.form.managed_by = this.centreData?.managed_by || '';
+			this.form.managed_by = this.centreData?.managed_by.toLowerCase() || '';
 			this.form.center_type_id = this.centerTypeId;
 			this.form.head_fname = this.centreData.user?.fname || '';
 			this.form.head_mname = this.centreData.user?.mname || '';
