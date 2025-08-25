@@ -156,6 +156,7 @@ use App\Http\Controllers\LearnersEnrollment\TechnicalScreeningTestController;
 use App\Http\Controllers\Ogsq\SkillAquisitionController;
 use App\Http\Controllers\Ogsq\TrainingCenterController;
 use App\Http\Controllers\NecoController;
+use App\Http\Controllers\WhatsappMessageController;
 use Inertia\Inertia;
 
 // use App\Http\Controllers\GeneralReport\StudentReportController;
@@ -209,6 +210,7 @@ Route::match(['get', 'post'], '/learners_enrollment/learner_placement/admin/proc
 Route::get('/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/{admission_id}/{school_id}/{user_id}', [LearnersEnrollmentPlacementController::class, 'verifyCertificate'])->name('verify_flsc_certificate');
 Route::match(['get', 'post'], '/learners_enrollment/learner_placement/admin/process/verify_eligible_learners_flsc', [LearnersEnrollmentPlacementController::class, 'verifyEligibleLearnerForPlacementFLSC'])->name('verify_eligible_learners_flsc');
 
+Route::post('/attendance/bulk-send', [WhatsappMessageController::class, 'sendBulkWhatsappMessages']);
 
 
 //neco open route
@@ -3447,6 +3449,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::post('/submit', [ResolveIncorrectSchoolController::class, 'updateRegistration'])->name('submit');
 	});
 });
+
 
 
 Route::prefix('ogun_teach')->name('ogun_teach.')->group(function () {
