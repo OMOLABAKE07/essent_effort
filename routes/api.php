@@ -19,6 +19,7 @@ use App\Http\Controllers\PrivateTransferController;
 use App\Http\Controllers\QuickTransferController;
 use App\Http\Controllers\ScriptController;
 use App\Http\Controllers\ScriptDistribution\BeceDossierController;
+use App\Http\Controllers\WhatsappMessageController;
 use App\Models\Bece;
 use App\Models\School;
 
@@ -265,4 +266,7 @@ Route::prefix('/update_v2')->name('update_v2.')->group(function () {
 	Route::get('get-session-term', [ScriptController::class, 'getPaginatedSessionTerm'])->name('getPaginatedSessionTerm');
 	Route::get('migrate_spa', [ScriptController::class, 'migrate_spa'])->name('migrate_spa');
 	Route::post('webhook/migrate_spa_migrated', [ScriptController::class, 'migrate_spa_migrated'])->name('migrate_spa_migrated');
+
 });
+
+Route::post('/attendance/bulk-send', [WhatsappMessageController::class, 'sendBulkWhatsappMessages']);
