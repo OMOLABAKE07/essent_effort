@@ -14,6 +14,11 @@ return [
     |
     */
 
+    'wati' => [
+        'api_token' => env('WATI_API_TOKEN'),
+        'api_url' => env('WATI_API_URL'),
+    ],
+
     'mailgun' => [
         'domain' => env('MAILGUN_DOMAIN'),
         'secret' => env('MAILGUN_SECRET'),
