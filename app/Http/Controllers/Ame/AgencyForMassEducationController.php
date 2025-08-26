@@ -16,6 +16,7 @@ use App\Models\StateLga;
 use App\Models\User;
 // use App\Models\AmeFacilitator;
 use App\Models\AmeStudent;
+use App\Models\UserType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -729,6 +730,12 @@ class AgencyForMassEducationController extends Controller
 				$byPhone = User::where('phone', $data['head_phone'])->first();
 				$user = $byEmail ?? $byPhone;
 
+				$user_type = UserType::where('user_type_name', 'Ame Head')->first();
+
+				if (is_null($user_type)) {
+					return response()->json(['error' => 'User type not found'], 500);
+				}
+
 				if (is_null($user)) {
 					// Create new user if doesn't exist
 					$user = User::create([
@@ -738,7 +745,7 @@ class AgencyForMassEducationController extends Controller
 						'email' => $data['head_email'],
 						'phone' => $data['head_phone'],
 						'sex' => $data['sex'],
-						'user_type_id' => 15,
+						'user_type_id' => $user_type->id,
 						'password' => bcrypt('12345678'),
 						'email_verified_at' => now(),
 					]);
@@ -860,6 +867,10 @@ class AgencyForMassEducationController extends Controller
 			$byPhone = isset($data['head_phone'])
 				? User::where('phone', $data['head_phone'])->first()
 				: null;
+			$user_type = UserType::where('user_type_name', 'Ame Head')->first();
+			if (is_null($user_type)) {
+				return response()->json(['error' => 'User type not found'], 500);
+			}
 
 			// Conflict check: both exist but are not the same user
 			if ($byEmail && $byPhone && $byEmail->id !== $byPhone->id) {
@@ -881,7 +892,7 @@ class AgencyForMassEducationController extends Controller
 					'email' => $data['head_email'],
 					'phone' => $data['head_phone'],
 					'sex' => $data['sex'],
-					'user_type_id' => 15,
+					'user_type_id' => $user_type->id,
 					'password' => bcrypt('12345678'),
 					'email_verified_at' => now(),
 				]);
