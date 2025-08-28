@@ -855,7 +855,7 @@ class ReportSheetController extends Controller
             ->join('payment_names as pn', 'pn.id', 'payment_schedules.payment_name_id')
             ->where([
                 'paid_for' => $user_id,
-                'ps.session_term_id' =>  $session_term_id,
+                'payment_schedules.session_term_id' =>  $session_term_id,
             ])
             ->whereIn('pn.code', ['res_pay_fee_student', 'res_pay_fee_spa']);
         // Filter by status
@@ -2252,12 +2252,11 @@ class ReportSheetController extends Controller
             return response()->json(['message' => "Invalid User Number supplied"], 500);
         }
 
-        $result_payment = ResultPayment::where('result_payments.session_term_id', $request->session_term_id)
-            ->join('payment_schedules as ps', 'ps.id', 'result_payments.payment_schedule_id')
-            ->join('payment_revenues as pv', 'pv.id', 'ps.revenue_id')
-            ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
-            ->join('sessions as ses', 'ses.id', 'ps.session_id')
-            ->select('ps.amount as amount', 'pn.name', 'ps.session_term_id', 'ses.session_name', 'ps.id as payment_schedule_id', 'pn.revenue_code')
+        $result_payment = PaymentSchedule::where('payment_schedules.session_term_id', $request->session_term_id)
+            ->join('payment_revenues as pv', 'pv.id', 'payment_schedules.revenue_id')
+            ->join('payment_names as pn', 'pn.id', 'payment_schedules.payment_name_id')
+            ->join('sessions as ses', 'ses.id', 'payment_schedules.session_id')
+            ->select('payment_schedules.amount as amount', 'pn.name', 'payment_schedules.session_term_id', 'ses.session_name', 'payment_schedules.id as payment_schedule_id', 'pn.revenue_code')
             ->where('pn.code', 'res_pay_fee_student')
             ->first();
         // dd($result_payment);
