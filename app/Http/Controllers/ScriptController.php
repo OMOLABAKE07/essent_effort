@@ -638,6 +638,7 @@ class ScriptController extends Controller
 		$offset = (int) ($request->offset ?? 0);
 		$session_name = $request->session_name;
 		$term_name = $request->term_name;
+		$school_codes = $request->school_codes;
 
 		$session = Session::where('session_name', $session_name)->first();
 		$term = Term::where('term_name', $term_name)->first();
@@ -645,45 +646,42 @@ class ScriptController extends Controller
 
 		$session_term_id = $session_term->id;
 
-		$students = DB::select("
-	SELECT 
-		u.*,
-		u.id AS std_uuid,
-		user_type.user_type_name,
-		user_type.id AS user_type_id,
-		sch.school_code,
-		std.*,
-		std.created_at AS std_created_at,
-		std.status AS std_status,
-		reg.*,
-		reg.user_id AS reg_user_id,
-		reg.id AS reg_id,
-		c.v2_class_id AS v2_class_id,
-		p.v2_programme_id AS v2_programme_id,
-		cd.name AS cd_name
-	FROM users AS u
-	JOIN user_types AS user_type 
-		ON u.user_type_id = user_type.id
-	JOIN students AS std 
-		ON std.user_id = u.id 
-	JOIN schools AS sch 
-		ON sch.id = std.school_id
-	JOIN registrations AS reg 
-		ON reg.user_id = u.id AND reg.session_term_id = ?
-	JOIN class_schools AS cls 
-		ON cls.id = reg.class_school_id
-	JOIN class_descriptions AS cd 
-		ON cls.class_description_id = cd.id
-	JOIN class_programmes AS cp 
-		ON cp.id = cd.class_programme_id
-	JOIN programmes AS p 
-		ON p.id = cp.programme_id
-	JOIN classes AS c 
-		ON c.id = cp.classes_id
-	WHERE u.user_type_id = 4
-	AND reg.is_migrated = 'no'
-	LIMIT ?
-", [$session_term_id, $limit]);
+		$students = DB::table('users as u')
+			->selectRaw("
+        u.*, 
+        u.id AS std_uuid,
+        user_type.user_type_name,
+        user_type.id AS user_type_id,
+        sch.school_code,
+        std.*,
+        std.created_at AS std_created_at,
+        std.status AS std_status,
+        reg.*,
+        reg.user_id AS reg_user_id,
+        reg.id AS reg_id,
+        c.v2_class_id AS v2_class_id,
+        p.v2_programme_id AS v2_programme_id,
+        cd.name AS cd_name
+    ")
+			->join('user_types as user_type', 'u.user_type_id', '=', 'user_type.id')
+			->join('students as std', 'std.user_id', '=', 'u.id')
+			->join('schools as sch', 'sch.id', '=', 'std.school_id')
+			->join('registrations as reg', function ($join) use ($session_term_id) {
+				$join->on('reg.user_id', '=', 'u.id')
+					->where('reg.session_term_id', '=', $session_term_id);
+			})
+			->join('class_schools as cls', 'cls.id', '=', 'reg.class_school_id')
+			->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
+			->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
+			->join('programmes as p', 'p.id', '=', 'cp.programme_id')
+			->join('classes as c', 'c.id', '=', 'cp.classes_id')
+			->where('u.user_type_id', 4)
+			->where('reg.is_migrated', 'no')
+			->whereIn('sch.school_code', (array) $school_codes)
+			->limit($limit)
+			->offset($offset)
+			->get();
+
 
 		return response()->json([
 			'data' => $students,

@@ -796,12 +796,12 @@ class ReportSheetController extends Controller
         // return $data;
 
         $totalPaidCount = NewTransaction::join('payment_schedules as ps', 'new_transactions.payment_schedule_id', 'ps.id')
-            ->join('result_payments as rp', 'new_transactions.payment_schedule_id', 'rp.payment_schedule_id')
+            // ->join('result_payments as rp', 'new_transactions.payment_schedule_id', 'rp.payment_schedule_id')
             ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
             ->select('new_transactions.paid_for', 'pn.*')
             ->where('new_transactions.status', '=', 'approved')
             ->where('pn.code', '=', 'res_pay_fee_spa')
-            ->where('rp.session_term_id', $request->input('filters.session_term_id'))
+            ->where('ps.session_term_id', $request->input('filters.session_term_id'))
             ->count();
 
 
@@ -851,11 +851,11 @@ class ReportSheetController extends Controller
 
         $my_transaction_count = NewTransaction::join('payment_schedules', 'payment_schedules.id', 'new_transactions.payment_schedule_id')
             ->join('admissions', 'admissions.session_id', 'payment_schedules.session_id')
-            ->join('result_payments as rp', 'new_transactions.payment_schedule_id', 'rp.payment_schedule_id')
+            // ->join('result_payments as rp', 'new_transactions.payment_schedule_id', 'rp.payment_schedule_id')
             ->join('payment_names as pn', 'pn.id', 'payment_schedules.payment_name_id')
             ->where([
                 'paid_for' => $user_id,
-                'rp.session_term_id' =>  $session_term_id,
+                'ps.session_term_id' =>  $session_term_id,
             ])
             ->whereIn('pn.code', ['res_pay_fee_student', 'res_pay_fee_spa']);
         // Filter by status
@@ -901,11 +901,11 @@ class ReportSheetController extends Controller
             $school_id = request()->user()->teacher->school_id;
 
             $history = NewTransaction::join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
-                ->join('result_payments as rp', 'new_transactions.payment_schedule_id', 'rp.payment_schedule_id')
+                // ->join('result_payments as rp', 'new_transactions.payment_schedule_id', 'rp.payment_schedule_id')
                 ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
                 ->leftJoin('students as std', 'std.user_id', 'new_transactions.paid_for')
                 ->where([
-                    'rp.session_term_id' => $session_term_id,
+                    'ps.session_term_id' => $session_term_id,
                     'pn.code' => 'res_pay_fee_spa',
                     'std.school_id' => $school_id
                 ]);

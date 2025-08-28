@@ -210,7 +210,6 @@ Route::match(['get', 'post'], '/learners_enrollment/learner_placement/admin/proc
 Route::get('/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/{admission_id}/{school_id}/{user_id}', [LearnersEnrollmentPlacementController::class, 'verifyCertificate'])->name('verify_flsc_certificate');
 Route::match(['get', 'post'], '/learners_enrollment/learner_placement/admin/process/verify_eligible_learners_flsc', [LearnersEnrollmentPlacementController::class, 'verifyEligibleLearnerForPlacementFLSC'])->name('verify_eligible_learners_flsc');
 
-Route::post('/attendance/bulk-send', [WhatsappMessageController::class, 'sendBulkWhatsappMessages']);
 
 
 //neco open route
