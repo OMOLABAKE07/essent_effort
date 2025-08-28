@@ -16,6 +16,7 @@ use App\Models\StateLga;
 use App\Models\User;
 // use App\Models\AmeFacilitator;
 use App\Models\AmeStudent;
+use App\Models\UserType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -650,29 +651,93 @@ class AgencyForMassEducationController extends Controller
 		]);
 	}
 
+	// public function createCenters(MassEducationCenterRequest $request)
+	// {
+	// 	$data = $request->validated();
+	// 	try {
+	// 		// Start a database transaction
+	// 		DB::transaction(function () use ($request, $data) {
+
+	// 			$existingUser = User::where('email', $data['head_email'])->first();
+	// 			if ($existingUser) {
+	// 				$existingCenter = AmeCenter::where('ame_head_id', $existingUser->id)->first();
+	// 				if ($existingCenter) {
+	// 					return response()->json(['head_email' => ['A center already exists for this head email: ' . $data['head_email']]], 422);
+	// 				}
+	// 			}
+	// 			$path = 'avatars/center/';
+
+
+	// 			$byEmail = User::where('email', $data['head_email'])->first();
+	// 			$byPhone = User::where('phone',  $data['head_phone'])->first();
+	// 			$user = $byEmail ?? $byPhone;
+
+	// 			if (is_null($user)) {
+
+	// 				$user = User::create([
+	// 					'fname' => $data['head_fname'],
+	// 					'mname' => $data['head_mname'],
+	// 					'lname' => $data['head_lname'],
+	// 					'email' => $data['head_email'],
+	// 					'phone' => $data['head_phone'],
+	// 					'sex' => $data['sex'],
+	// 					'user_type_id' => 15,
+	// 					'password' => bcrypt('12345678'),
+	// 					'email_verified_at' => now(),
+
+	// 				]);
+	// 				$user->image = ($data['head_image'] == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($data['head_image'], $path, $user->id);
+	// 				$user->assignRole('ame_center_admin');
+	// 			}
+
+
+	// 			// Create the center
+	// 			$center = AmeCenter::create([
+	// 				'center_name' => $data['center_name'],
+	// 				'center_type' => $data['center_type'],
+	// 				'ame_head_id' => $user->id,
+	// 				'lga_id' => $data['lga_id'],
+	// 				'managed_by' => $data['managed_by'],
+	// 				'center_type_id' => $data['center_type_id'],
+	// 				'status' => 'active',
+	// 			]);
+
+
+	// 			$center->center_logo = ($request->center_logo == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($request->center_logo, $path, $center->center_id);
+	// 			$center->save();
+	// 			DB::commit();
+
+	// 			return response()->json([
+	// 				'status' => true,
+	// 				'message' => 'Center and head created successfully'
+	// 			], 201);
+	// 		});
+	// 	} catch (\Exception $e) {
+	// 		DB::rollBack();
+	// 		return response()->json(['error' => 'Failed to create center', 'message' => $e->getMessage()], 500);
+	// 	}
+	// }
+
 	public function createCenters(MassEducationCenterRequest $request)
 	{
 		$data = $request->validated();
 		try {
-			// Start a database transaction
-			DB::transaction(function () use ($request, $data) {
-
-				$existingUser = User::where('email', $data['head_email'])->first();
-				if ($existingUser) {
-					$existingCenter = AmeCenter::where('ame_head_id', $existingUser->id)->first();
-					if ($existingCenter) {
-						return response()->json(['head_email' => ['A center already exists for this head email: ' . $data['head_email']]], 422);
-					}
-				}
+			return DB::transaction(function () use ($request, $data) {
 				$path = 'avatars/center/';
 
-
+				// Check for existing user by email or phone
 				$byEmail = User::where('email', $data['head_email'])->first();
-				$byPhone = User::where('phone',  $data['head_phone'])->first();
+				$byPhone = User::where('phone', $data['head_phone'])->first();
 				$user = $byEmail ?? $byPhone;
 
-				if (is_null($user)) {
+				$user_type = UserType::where('user_type_name', 'Ame Head')->first();
 
+				if (is_null($user_type)) {
+					return response()->json(['error' => 'User type not found'], 500);
+				}
+
+				if (is_null($user)) {
+					// Create new user if doesn't exist
 					$user = User::create([
 						'fname' => $data['head_fname'],
 						'mname' => $data['head_mname'],
@@ -680,15 +745,26 @@ class AgencyForMassEducationController extends Controller
 						'email' => $data['head_email'],
 						'phone' => $data['head_phone'],
 						'sex' => $data['sex'],
-						'user_type_id' => 15,
+						'user_type_id' => $user_type->id,
 						'password' => bcrypt('12345678'),
 						'email_verified_at' => now(),
-
 					]);
-					$user->image = ($data['head_image'] == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($data['head_image'], $path, $user->id);
-					$user->assignRole('ame_center_admin');
-				}
 
+					// Set default image if no image is provided
+					$user->image = "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848";
+
+					// Only try to upload image if it's provided and valid
+					if (isset($data['head_image']) && $data['head_image'] !== "undefined" && $data['head_image'] !== null) {
+						try {
+							$user->image = uploadAvater($data['head_image'], $path, $user->id);
+						} catch (\Exception $e) {
+							// Keep default image if upload fails
+						}
+					}
+
+					$user->assignRole('ame_center_admin');
+					$user->save();
+				}
 
 				// Create the center
 				$center = AmeCenter::create([
@@ -701,10 +777,18 @@ class AgencyForMassEducationController extends Controller
 					'status' => 'active',
 				]);
 
+				// Set default center logo
+				$center->center_logo = "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848";
 
-				$center->center_logo = ($request->center_logo == "undefined") ? "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848" : uploadAvater($request->center_logo, $path, $center->center_id);
+				// Only try to upload logo if it's provided and valid
+				if (isset($request->center_logo) && $request->center_logo !== "undefined" && $request->center_logo !== null) {
+					try {
+						$center->center_logo = uploadAvater($request->center_logo, $path, $center->center_id);
+					} catch (\Exception $e) {
+					}
+				}
+
 				$center->save();
-				DB::commit();
 
 				return response()->json([
 					'status' => true,
@@ -713,10 +797,12 @@ class AgencyForMassEducationController extends Controller
 			});
 		} catch (\Exception $e) {
 			DB::rollBack();
-			return response()->json(['error' => 'Failed to create center', 'message' => $e->getMessage()], 500);
+			return response()->json([
+				'error' => 'Failed to create center',
+				'message' => $e->getMessage()
+			], 500);
 		}
 	}
-
 	public function getAllCenters(Request $request)
 	{
 		$lga_id = $request->lga_id;
@@ -757,14 +843,15 @@ class AgencyForMassEducationController extends Controller
 			'head_fname' => 'required|string|max:255',
 			'head_mname' => 'nullable|string|max:255',
 			'head_lname' => 'required|string|max:255',
+			'head_email' => 'required|email',
 			'head_phone' => 'nullable|string|max:20',
 			'head_image' => 'nullable|string',
 			'sex' => 'nullable|string',
 		]);
+
 		DB::beginTransaction();
 
 		try {
-
 			$center = AmeCenter::where('center_id', $center_id)->first();
 			if (!$center) {
 				return response()->json([
@@ -772,75 +859,115 @@ class AgencyForMassEducationController extends Controller
 				], 404);
 			}
 
-			// $center->center_id = $request->center_id;
-			$center->center_name = $request->center_name;
-			$center->center_type = $request->center_type;
-			$center->status = $request->status;
-			$center->managed_by = $request->managed_by;
-			$center->lga_id = $request->lga_id;
-			$center->center_type_id = $request->center_type_id;
+			$path = 'avatars/center/';
+			$data = $request->all();
 
-			if ($request->has('center_logo') && $request->center_logo !== "undefined") {
-				$path = 'avatars/center/';
-				if (!Str::startsWith($request->center_logo, 'http')) {
-					$center->center_logo = uploadAvater(
-						$request->center_logo,
-						$path,
-						$center->center_id . uniqid()
-					);
-				}
+			// Find user by email or phone
+			$byEmail = User::where('email', $data['head_email'])->first();
+			$byPhone = isset($data['head_phone'])
+				? User::where('phone', $data['head_phone'])->first()
+				: null;
+			$user_type = UserType::where('user_type_name', 'Ame Head')->first();
+			if (is_null($user_type)) {
+				return response()->json(['error' => 'User type not found'], 500);
 			}
-			if ($center->isDirty()) {
-				$center->save();
-				echo "Center saved";
-			} else {
-				echo "No changes detected for center";
+
+			// Conflict check: both exist but are not the same user
+			if ($byEmail && $byPhone && $byEmail->id !== $byPhone->id) {
+				return response()->json([
+					'error' => 'The provided email and phone number may belong to different users.',
+					'status' => false
+				], 422);
 			}
-			$center->save();
-			$userId = $request->input('user_id');
 
-			$center_head = User::where('id', $userId)->first();
+			// Use whichever user was found, or null if none
+			$user = $byEmail ?? $byPhone;
 
-			if ($center_head) {
-				// Update existing head user
-				$center_head->update([
-					'fname' => $request->head_fname,
-					'lname' => $request->head_lname,
-					'mname' => $request->head_mname,
-					'email' => $request->head_email,
-					'phone' => $request->head_phone,
-					'sex' => $request->sex,
+			// If no user found, create new one
+			if (!$user) {
+				$user = User::create([
+					'fname' => $data['head_fname'],
+					'mname' => $data['head_mname'],
+					'lname' => $data['head_lname'],
+					'email' => $data['head_email'],
+					'phone' => $data['head_phone'],
+					'sex' => $data['sex'],
+					'user_type_id' => $user_type->id,
+					'password' => bcrypt('12345678'),
+					'email_verified_at' => now(),
 				]);
-			}
 
-			if ($request->has('head_image') && $request->head_image !== "undefined") {
-				$path = 'avatars/center/';
-				if (!Str::startsWith($request->head_image, 'http')) {
-					$center_head->image = uploadAvater(
-						$request->head_image,
-						$path,
-						$center_head->id . uniqid()
-					);
+				// Set default image
+				$user->image = "https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848";
+
+				// Try uploading if provided
+				if (isset($data['head_image']) && $data['head_image'] !== "undefined" && $data['head_image'] !== null) {
+					try {
+						$user->image = uploadAvater($data['head_image'], $path, $user->id);
+					} catch (\Exception $e) {
+						// Ignore image upload error
+					}
+				}
+
+				$user->assignRole('ame_center_admin');
+				$user->save();
+			} else {
+				// Update existing user details
+				$user->update([
+					'fname' => $data['head_fname'],
+					'mname' => $data['head_mname'],
+					'lname' => $data['head_lname'],
+					'email' => $data['head_email'],
+					'phone' => $data['head_phone'],
+					'sex' => $data['sex'],
+				]);
+
+				// Update image if necessary
+				if (isset($data['head_image']) && $data['head_image'] !== "undefined" && !Str::startsWith($data['head_image'], 'http')) {
+					try {
+						$user->image = uploadAvater($data['head_image'], $path, $user->id . uniqid());
+						$user->save();
+					} catch (\Exception $e) {
+						// Ignore image upload error
+					}
 				}
 			}
-			if ($center_head->isDirty()) {
-				$center->save();
-				echo "Center saved";
-			} else {
-				echo "No changes detected for center head";
+
+			// Update center details
+			$center->center_name = $data['center_name'];
+			$center->center_type = $data['center_type'];
+			$center->managed_by = $data['managed_by'];
+			$center->lga_id = $data['lga_id'];
+			$center->center_type_id = $data['center_type_id'];
+			$center->status = $data['status'];
+			$center->ame_head_id = $user->id;
+
+			if (isset($data['center_logo']) && $data['center_logo'] !== "undefined" && !Str::startsWith($data['center_logo'], 'http')) {
+				try {
+					$center->center_logo = uploadAvater($data['center_logo'], $path, $center->center_id . uniqid());
+				} catch (\Exception $e) {
+					// Ignore upload error
+				}
 			}
-			$center_head->save();
+
+			$center->save();
 
 			DB::commit();
+
 			return response()->json([
-				'message' => 'Center edited successfully',
-				'status' => true,
+				'message' => 'Center updated successfully',
+				'status' => true
 			], 201);
 		} catch (\Exception $e) {
 			DB::rollBack();
-			return response()->json(['error' => 'Failed to update center', 'message' => $e->getMessage()], 500);
+			return response()->json([
+				'error' => 'Failed to update center',
+				'message' => $e->getMessage()
+			], 500);
 		}
 	}
+
+
 	public function getAnalytics(Request $request)
 	{
 		$analytics = [];
