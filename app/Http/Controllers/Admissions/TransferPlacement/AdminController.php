@@ -109,8 +109,9 @@ class AdminController extends Controller
 				. "&customer_first_name={$data['customer_email']}"
 				. "&public-key={$data['public_key']}";
 			$data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+			return ['data' => $data];
 			// return ['data' => $data];
-			return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
+			// return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
 
 
 			// return Inertia::render('Admission/Applicants/Pay', ['data' => $data]);
