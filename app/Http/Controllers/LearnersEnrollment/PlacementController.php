@@ -3073,7 +3073,8 @@ class PlacementController extends Controller
                     JOIN class_schools as cs ON cs.id = r.class_school_id
                     JOIN class_descriptions as cd ON cd.id = cs.class_description_id
                     JOIN class_programmes as cp ON cp.id = cd.class_programme_id
-                    WHERE school_category = 'public' AND cp.classes_id = 10 AND school_type_id = 1 AND r.session_term_id = ?
+                    WHERE school_category IN ('public', 'aprivate', 'uprivate')
+                    AND cp.classes_id = 10 AND school_type_id = 1 AND r.session_term_id = ?
                     GROUP BY r.school_id", [$adm->reg_session_term]);
         // GROUP BY r.school_id", [$adm->reg_session_term - 1]);
         foreach ($totPrimarySchool as  $value) {
