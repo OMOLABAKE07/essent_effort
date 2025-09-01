@@ -37,6 +37,36 @@ use Illuminate\Support\Facades\Log;
 
 class ScriptController extends Controller
 {
+
+
+	public function schoolDetailByCode(Request $request, $school_code)
+	{
+		$schools = DB::select(
+			"SELECT 
+            sch.school_name,
+            sch.school_email,
+            sch.school_phone,
+            sch.school_category,
+            sch.address,
+            stl.id AS lga_id,
+            stl.lganame AS lganame,
+            sch_type.type AS sch_type_name,
+            sch_type.id AS sch_type_id
+        FROM schools AS sch
+        LEFT JOIN state_lgas stl ON stl.id = sch.state_lga_id
+        LEFT JOIN school_types sch_type ON sch_type.id = sch.school_type_id
+        WHERE sch.school_code = ?",
+			[$school_code]
+		);
+
+		return response()->json([
+			'data' => $schools,
+			'status' => true,
+			'message' => 'ogsera school api'
+		], 200);
+	}
+
+
 	// migration methods
 	public function exportSchool(Request $request)
 	{
