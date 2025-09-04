@@ -34,7 +34,7 @@ class SendBulkWhatsAppMessages implements ShouldQueue
         $apiToken = config('services.wati.api_token');
 
         $payload = [
-            'template_name' => 'test',
+            'template_name' => 'test2',
             'broadcast_name' => 'Edutams' . time(),
             'receivers' => $this->receivers,
         ];

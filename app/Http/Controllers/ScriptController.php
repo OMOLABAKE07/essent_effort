@@ -59,12 +59,21 @@ class ScriptController extends Controller
 			[$school_code]
 		);
 
+		if (empty($schools)) {
+			return response()->json([
+				'data' => [],
+				'status' => false,
+				'message' => 'School code does not exist,check again'
+			], 404);
+		}
+
 		return response()->json([
 			'data' => $schools,
 			'status' => true,
 			'message' => 'ogsera school api'
 		], 200);
 	}
+
 
 
 	// migration methods

@@ -2200,8 +2200,7 @@ class ReportSheetController extends Controller
     public function check_result_payment_status_bulk($sess_term_id, $class_school_id)
     {
         $school_id = request()->user()->teacher->school_id;
-        $multiple_result_payment = ResultPayment::where('result_payments.session_term_id', $sess_term_id)
-            ->join('payment_schedules', 'payment_schedules.id', 'result_payments.payment_schedule_id')
+        $multiple_result_payment = PaymentSchedule::where('payment_schedules.session_term_id', $sess_term_id)
             ->join('new_transactions as nt', 'nt.payment_schedule_id', 'payment_schedules.id')
             ->join('payment_names', 'payment_names.id', 'payment_schedules.payment_name_id')
             ->join('registrations as reg', function ($q) use ($sess_term_id, $class_school_id) {
