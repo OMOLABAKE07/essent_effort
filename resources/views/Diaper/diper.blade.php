@@ -106,7 +106,7 @@
                                         </a> -->
                                         <a type="button"
                                             class="btn btn-outline-light d text-light mt-3 p-2 w-70 border-0"
-                                            href="/admission-cutt-off-info/20" target="_blank">
+                                            href="/admission-cutt-off-info/38" target="_blank">
                                             View Result
                                         </a>
                                     </div>
