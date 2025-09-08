@@ -607,7 +607,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::get('/getSubjectTeacherPerf/{school_id}/{class_id?}', [DataCollectionController::class, 'getSubjectTeacherPerf'])->name('getSubjectTeacherPerf');
 				Route::post('/getQualificationDetails', [DataCollectionController::class, 'getQualificationDetails'])->name('getQualificationDetails');
 				Route::get('/getRatio/{school_id}', [DataCollectionController::class, 'getRatio'])->name('getRatio');
-				Route::get('/getQuota/{school_id}/{sess_term_id?}', [DataCollectionController::class, 'getQuota'])->name('getQuota');
+				Route::get('/getQuota/{school_id}/{sess_term_id?}/{admission_id?}', [DataCollectionController::class, 'getQuota'])->name('getQuota');
 				Route::get('/quota_placed/{school_id}', [DataCollectionController::class, 'quotaPlaced'])->name('quota_placed');
 			});
 
@@ -2632,7 +2632,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::prefix('setup')->name('setup.')->group(function () {
 					Route::get('/', [ScreeningTestController::class, 'setup'])->name('index')->middleware('permission:learners_enrollment.screening_test.admin.setup.index');
 					Route::post('/admissions/create', [ScreeningTestController::class, 'createAdmission'])->name('create_admission')->middleware('permission:learners_enrollment.screening_test.admin.setup.create_admission');
-					Route::match(['get', 'post'], '/admissions/{fetch_type?}', [ScreeningTestController::class, 'getAllPaginatedAdmissions'])->name('get_all_paginated_admission');
+					Route::match(['get', 'post'], '/admissions/{fetch_type?}/{restrict_school?}', [ScreeningTestController::class, 'getAllPaginatedAdmissions'])->name('get_all_paginated_admission');
 					Route::get('/admissions/status/{status_type}', [ScreeningTestController::class, 'getActiveAdmission'])->name('get_active_admission');
 
 					Route::put('/admissions/update/{admission_id}', [ScreeningTestController::class, 'editAdmission'])->name('update_admission')->middleware('permission:learners_enrollment.screening_test.admin.setup.update_admission');
