@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdmissionSchoolCutOff;
 use App\Models\Appointment;
 use App\Models\Bece;
 use App\Models\BeceExamResult;
@@ -1621,11 +1622,10 @@ class DataCollectionController extends Controller
 
         return response()->json(['class_student_ratio' => $class_student_ratio, 'student_teacher_ratio' => $student_teacher_ratio]);
     }
-    public function getQuota($school_id, $sess_term_id)
+    public function getQuota($school_id, $sess_term_id = null, $admission_id = null)
     {
-        // dd($sess_term_id);
-        $cut_off_mark = Quota::where(['school_id' => $school_id, 'session_term_id' => getActiveSessionTerm()->id])
-            ->select('quotas.cut_off_mark as cut_off_mark')
+        $cut_off_mark = AdmissionSchoolCutOff::where(['school_id' => $school_id, 'admission_id' => $admission_id])
+            ->select('admission_school_cut_offs.cutoff as cut_off_mark')
             ->get();
 
         $schoolQuota = PlacementQuota::where(['school_id' => $school_id, 'session_id' => getActiveSessionTerm()->session_id])->first()->quota;

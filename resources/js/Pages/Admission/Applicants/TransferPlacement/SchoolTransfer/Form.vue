@@ -485,8 +485,8 @@
 																	<td>School State/LGA</td>
 																	<td>
 																		{{
-																			form.prev_school.lga.state.stname +
-																			" State"
+																		form.prev_school.lga.state.stname +
+																		" State"
 																		}}
 																		/{{ form.prev_school.lga.lganame }}
 																	</td>
@@ -558,7 +558,7 @@
 													Valid extension.
 													<span class="text-danger px-1">{{
 														validExtensions.map((el) => el.name).join(" * ")
-													}}</span>
+														}}</span>
 												</p>
 												<p class="text-danger" v-if="errorMessage">
 													{{ errorMessage }}
@@ -574,9 +574,9 @@
 											</div>
 											<div class="">
 												<embed style="width: 100%" :src="src != ''
-														? src
-														: form.transfer_placement &&
-														form.transfer_placement.result_uploaded
+													? src
+													: form.transfer_placement &&
+													form.transfer_placement.result_uploaded
 													" />
 
 												<!-- <embed  :src="src !='' ? src : form.school_transfer && form.school_transfer.result_uploaded" /> -->
@@ -678,7 +678,7 @@
 																		<span class="input-group-text">Class
 																			Sought:</span>
 																	</div>
-																	<select class="form-control custom-select"
+																	<!-- <select class="form-control custom-select"
 																		v-model="form.proposed_class" required
 																		@change="checkIfQuotaAvailable()">
 																		<option value="">-- choose --</option>
@@ -686,7 +686,19 @@
 																			:value="c.id">
 																			{{ c.name }} ({{ c.armname }})
 																		</option>
+																	</select> -->
+																	<select class="form-control custom-select"
+																		v-model="form.proposed_class" required
+																		@change="checkIfQuotaAvailable()">
+																		<option value="">-- choose --</option>
+																		<option
+																			v-for="(c, i) in schoolClasses.filter(sc => !sc.name.includes('JSS 1'))"
+																			:key="i" :value="c.id">
+																			{{ c.name }} ({{ c.armname }})
+																		</option>
 																	</select>
+
+
 																</div>
 															</div>
 
