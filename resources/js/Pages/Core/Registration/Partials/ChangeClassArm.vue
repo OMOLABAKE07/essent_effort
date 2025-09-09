@@ -44,10 +44,8 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 library.add(faTrashAlt, faCheck, faAngleDown, faAngleUp, faTh, faCalendarAlt);
 
 export default {
-	props: {
-		my_modal: Object,
-		current: Object,
-	},
+	props: ['sessTermId', 'my_modal','current'],
+	
 	components: {
 		VuePerfectScrollbar,
 		VueElementLoading,
@@ -108,7 +106,8 @@ export default {
 						session_id :this.$page.props.active_session.session.id,
 						term_id :this.$page.props.active_session.term_id,
 						class_school_id:this.class_school_id,
-						user_id:this.current.user_id
+						user_id: this.current.user_id,
+						sessTermId: this.sessTermId
 					}
 					this.loading = true;
 					let url = this.route('core.structure.registration.change_class_arm');

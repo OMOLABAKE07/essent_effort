@@ -19,6 +19,7 @@ use App\Http\Controllers\PrivateTransferController;
 use App\Http\Controllers\QuickTransferController;
 use App\Http\Controllers\ScriptController;
 use App\Http\Controllers\ScriptDistribution\BeceDossierController;
+use App\Http\Controllers\WhatsappMessageController;
 use App\Models\Bece;
 use App\Models\School;
 
@@ -201,6 +202,7 @@ Route::prefix('lms')->name('lms.')->group(function () {
 		Route::get('/completedRandom/{user_id}', [LMSController::class, 'completedRandom'])->name('completedRandom');
 		Route::get('/get-quiz-random/{week_id}', [LMSController::class, 'quizForQuizRandom'])->name('lesson_note.get_quiz_random');
 		Route::get('/weeks', [LMSController::class, 'fetchWeek'])->name('student_lesson_note.weeks');
+		Route::post('/lesson_note_content', [LMSController::class, 'fetchLessonNoteContent'])->name('lesson_note.contents');
 
 
 		Route::prefix('/forum')->name('forum.')->group(function () {
@@ -248,18 +250,23 @@ Route::prefix('lms')->name('lms.')->group(function () {
 	});
 });
 Route::prefix('/update_v2')->name('update_v2.')->group(function () {
-	Route::get('exportSchool', [ScriptController::class, 'exportSchool'])->name('exportSchool');
+	Route::post('exportSchool', [ScriptController::class, 'exportSchool'])->name('exportSchool');
 	Route::post('webhook/school-migration-progress', [ScriptController::class, 'schoolMigrationProgress'])->name('schoolMigrationProgress');
 	Route::get('exportSubject', [ScriptController::class, 'exportSubject'])->name('exportSubject');
 	Route::get('exportProgramSubject', [ScriptController::class, 'exportProgramSubject'])->name('exportProgramSubject');
 	Route::get('exportUsersOnly', [ScriptController::class, 'exportUsersOnly'])->name('exportUsersOnly');
 	Route::post('webhook/migrate-user-progress', [ScriptController::class, 'exportUsersOnlyMigrationProgress'])->name('exportUsersOnlyMigrationProgress');
 	Route::get('exportTerm', [ScriptController::class, 'exportTerm'])->name('exportTerm');
-	Route::get('exportTeachersOnly', [ScriptController::class, 'exportTeachersOnly'])->name('exportTeachersOnly');
+	Route::post('exportTeachersOnly', [ScriptController::class, 'exportTeachersOnly'])->name('exportTeachersOnly');
 	Route::post('webhook/migrate-teacher-progress', [ScriptController::class, 'exportTeachersOnlyMigrationProgress'])->name('exportTeachersOnlyMigrationProgress');
 
 	Route::post('exportStudentsOnly', [ScriptController::class, 'exportStudentsOnly'])->name('exportStudentsOnly');
 	Route::post('webhook/migrate-student-progress', [ScriptController::class, 'exportStudentsOnlyMigrationProgress'])->name('exportStudentsOnlyMigrationProgress');
 
 	Route::get('get-session-term', [ScriptController::class, 'getPaginatedSessionTerm'])->name('getPaginatedSessionTerm');
+	Route::get('migrate_spa', [ScriptController::class, 'migrate_spa'])->name('migrate_spa');
+	Route::post('webhook/migrate_spa_migrated', [ScriptController::class, 'migrate_spa_migrated'])->name('migrate_spa_migrated');
 });
+
+Route::post('/attendance/bulk-send', [WhatsappMessageController::class, 'sendBulkWhatsappMessages']);
+Route::get('/school-detail-by-code/{school_code}', [ScriptController::class, 'schoolDetailByCode']);

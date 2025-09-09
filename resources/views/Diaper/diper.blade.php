@@ -99,14 +99,14 @@
                                     <p class="screen px-2">Screening Test </p>
                                     <div class="inner mx-auto text-center mt-1 pt-2 py-1">
                                         <!-- <p class="inner-text">2023/2024 Screening Test Application into flagship schools -->
-                                        <p class="inner-text">2024/2025 Screening Test Results is Out
+                                        <p class="inner-text">2025/2026 Screening Test Results is Out
                                         </p>
                                         <!-- <a type="button" class="btn btn-outline-light d text-light mt-3 p-2 w-50 border-0" href="https://ogsera.ogunstate.gov.ng/apply" target="_blank">
                                             Apply Now
                                         </a> -->
                                         <a type="button"
                                             class="btn btn-outline-light d text-light mt-3 p-2 w-70 border-0"
-                                            href="/admission-cutt-off-info/20" target="_blank">
+                                            href="/admission-cutt-off-info/38" target="_blank">
                                             View Result
                                         </a>
                                     </div>

@@ -156,6 +156,7 @@ use App\Http\Controllers\LearnersEnrollment\TechnicalScreeningTestController;
 use App\Http\Controllers\Ogsq\SkillAquisitionController;
 use App\Http\Controllers\Ogsq\TrainingCenterController;
 use App\Http\Controllers\NecoController;
+use App\Http\Controllers\WhatsappMessageController;
 use Inertia\Inertia;
 
 // use App\Http\Controllers\GeneralReport\StudentReportController;
@@ -203,6 +204,8 @@ Route::get('/wassce-list/{lga}/{school_category}/{school_type}/{school_id}/{sess
 
 Route::get('/wassce-list-certificate/{lga}/{school_category}/{school_type}/{school_id}/{session_term_id}', [RegistrationController::class, 'wassce_list_cert'])
 	->name('admin_student_registration_wassce_list_cert');
+
+Route::match(['get', 'post'], '/learners_enrollment/learner_placement/admin/process/get_eligible', [LearnersEnrollmentPlacementController::class, 'getEligibleLearnerForPlacementFLSCs'])->name('get-eligible-learners-flsc.no_auth.learners');
 
 Route::get('/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/{admission_id}/{school_id}/{user_id}', [LearnersEnrollmentPlacementController::class, 'verifyCertificate'])->name('verify_flsc_certificate');
 Route::match(['get', 'post'], '/learners_enrollment/learner_placement/admin/process/verify_eligible_learners_flsc', [LearnersEnrollmentPlacementController::class, 'verifyEligibleLearnerForPlacementFLSC'])->name('verify_eligible_learners_flsc');
@@ -604,7 +607,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::get('/getSubjectTeacherPerf/{school_id}/{class_id?}', [DataCollectionController::class, 'getSubjectTeacherPerf'])->name('getSubjectTeacherPerf');
 				Route::post('/getQualificationDetails', [DataCollectionController::class, 'getQualificationDetails'])->name('getQualificationDetails');
 				Route::get('/getRatio/{school_id}', [DataCollectionController::class, 'getRatio'])->name('getRatio');
-				Route::get('/getQuota/{school_id}/{sess_term_id?}', [DataCollectionController::class, 'getQuota'])->name('getQuota');
+				Route::get('/getQuota/{school_id}/{sess_term_id?}/{admission_id?}', [DataCollectionController::class, 'getQuota'])->name('getQuota');
 				Route::get('/quota_placed/{school_id}', [DataCollectionController::class, 'quotaPlaced'])->name('quota_placed');
 			});
 
@@ -2421,8 +2424,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::get('/scoresheet/view/{id?}/{school_id?}', [ReportSheetController::class, 'view_score_sheet'])->name('view-scores');
 				Route::get('teacher/scoresheet/view/{id?}/{school_id?}', [ReportSheetController::class, 'view_teachers_profile_score_sheet'])->name('teachers_view-scores');
 				Route::post('/scoresheet/registered', [ReportSheetController::class, 'view_registered_students'])->name('registered');
-				// Route::post('/scoresheet/students_for_comment', [ReportSheetController::class, 'view_registered_students_for_comments'])->name('students_for_comment');
-				// Route::post('/scoresheet/reportcard', [ReportSheetController::class, 'fetch_reportcard_data'])->name('scoresheet.reportcard');
+				
+				Route::post('/scoresheet/students_for_comment', [ReportSheetController::class, 'view_registered_students_for_comments'])->name('students_for_comment');
+				Route::post('/scoresheet/reportcard', [ReportSheetController::class, 'fetch_reportcard_data'])->name('scoresheet.reportcard');
+
 				Route::post('/scoresheet/hos/publish', [ReportSheetController::class, 'check_head_of_school_publish'])->name('scoresheet.hos.publish');
 				Route::post('/scoresheet/template/fetch', [ReportSheetController::class, 'fetch_template'])->name('scoresheet.template.fetch');
 				Route::get('/scoresheet/allocation/{id}', [ReportSheetController::class, 'fetch_user_allocation'])->name('scoresheet.allocation');
@@ -2627,7 +2632,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::prefix('setup')->name('setup.')->group(function () {
 					Route::get('/', [ScreeningTestController::class, 'setup'])->name('index')->middleware('permission:learners_enrollment.screening_test.admin.setup.index');
 					Route::post('/admissions/create', [ScreeningTestController::class, 'createAdmission'])->name('create_admission')->middleware('permission:learners_enrollment.screening_test.admin.setup.create_admission');
-					Route::match(['get', 'post'], '/admissions/{fetch_type?}', [ScreeningTestController::class, 'getAllPaginatedAdmissions'])->name('get_all_paginated_admission');
+					Route::match(['get', 'post'], '/admissions/{fetch_type?}/{restrict_school?}', [ScreeningTestController::class, 'getAllPaginatedAdmissions'])->name('get_all_paginated_admission');
 					Route::get('/admissions/status/{status_type}', [ScreeningTestController::class, 'getActiveAdmission'])->name('get_active_admission');
 
 					Route::put('/admissions/update/{admission_id}', [ScreeningTestController::class, 'editAdmission'])->name('update_admission')->middleware('permission:learners_enrollment.screening_test.admin.setup.update_admission');
@@ -3443,6 +3448,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::post('/submit', [ResolveIncorrectSchoolController::class, 'updateRegistration'])->name('submit');
 	});
 });
+
 
 
 Route::prefix('ogun_teach')->name('ogun_teach.')->group(function () {

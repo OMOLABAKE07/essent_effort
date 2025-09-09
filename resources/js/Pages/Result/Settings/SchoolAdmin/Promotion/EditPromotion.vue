@@ -1,90 +1,80 @@
 <template>
   <div class="main-card card">
-      <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
-      <div class="card-body">
-          <form @submit.prevent="editPromotion" >
-                <div class="row">
-                    <div class="col-md-12 mb-3">
-                        <div class="input-group">
-                        <div class="input-group-prepend">
-                            <span class="input-group-text">Total Number Of Subjects</span>
-                        </div>
-                        <input type="number" class="form-control" v-model="form.total_subj"  required/>
-                        </div>
-                    </div>
+    <VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
+    <div class="card-body">
+      <form @submit.prevent="editPromotion">
+        <div class="row">
+          <div class="col-md-12 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Total Number Of Subjects</span>
+              </div>
+              <input type="number" class="form-control" v-model="form.total_subj" required />
+            </div>
+          </div>
 
-                    <div class="col-md-12 mb-3">
-                        <div class="input-group">
-                        <div class="input-group-prepend">
-                            <span class="input-group-text">Pass Mark</span>
-                        </div>
-                        <input type="number" class="form-control" v-model="form.pass_mark"  required/>
-                        </div>
-                    </div>
+          <div class="col-md-12 mb-3">
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text">Pass Mark</span>
+              </div>
+              <input type="number" class="form-control" v-model="form.pass_mark" required @input="restrictPassMark" />
+            </div>
+          </div>
 
-                    <div class="col-md-12 mb-3 p-4 table-info w-100">
-                        <input
-                        autocomplete="off"
-                        type="text"
-                        v-model="query"
-                        @keyup="searchSubject"
-                        @keyup.enter="searchedSubject"
-                        class="form-control input-circle-right"
-                        placeholder="Search For Subjects here!!!"
-                        />
-                        <div
-                        class="panel-footer bg-light "
-                        v-if="subjects.length"
-                        style="position:absolute; z-index:1000;"
-                        >
-                        <ul class="list-group">
-                            <li
-                            class="list-group-item"
-                            id="hover"
-                            v-for="subject in subjects"
-                            :key="subject.id"
-                            @click="getCurrent(subject)"
-                            >{{subject.subject_code}} - {{subject.subject_name}}</li>
-                        </ul>
-                        </div>
-                    </div>
+          <div class="col-md-12 mb-3 p-4 table-info w-100">
+            <input autocomplete="off" type="text" v-model="query" @keyup="searchSubject" @keyup.enter="searchedSubject"
+              class="form-control input-circle-right" placeholder="Search For Subjects here!!!" />
+            <div class="panel-footer bg-light " v-if="subjects.length" style="position:absolute; z-index:1000;">
+              <ul class="list-group">
+                <li class="list-group-item" id="hover" v-for="subject in subjects" :key="subject.id"
+                  @click="getCurrent(subject)">{{subject.subject_code}} - {{subject.subject_name}}</li>
+              </ul>
+            </div>
+          </div>
 
-                    <div v-if="promotion_subj.length" class="scroll-area-xs col-12">
-                        <table class="table table-sm table-striped table-bordered table-hover">
-                        <thead>
-                            <tr>
-                            <th width="5%">#</th>
-                            <th width="8%">Subject code</th>
-                            <th width="8%">Subject</th>
-                            <th width="5%">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="(selected, index) in promotion_subj" :key="selected.id">
-                            <td>
-                                {{index+1}}
-                            </td>
-                            <td>
-                                {{selected.subject_code}}
-                            </td>
-                            <td>
-                                {{selected.subject_name}}
-                            </td>
-                            <td class="text-center">
+          <div v-if="promotion_subj.length" class="scroll-area-xs col-12">
+            <table class="table table-sm table-striped table-bordered table-hover">
+              <thead>
+                <tr>
+                  <th width="5%">#</th>
+                  <th width="8%">Subject code</th>
+                  <th width="8%">Subject</th>
+                  <th width="5%">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(selected, index) in promotion_subj" :key="selected.id">
+                  <td>
+                    {{index+1}}
+                  </td>
+                  <td>
+                    {{selected.subject_code}}
+                  </td>
+                  <td>
+                    {{selected.subject_name}}
+                  </td>
+                  <!-- <td class="text-center">
                                 <i class="text-danger fa fa-trash fa-1x" @click="removeSubject(index)" style="cursor:pointer;"></i>
-                            </td>
-                            </tr>
-                        </tbody>
-                        </table>
-                    </div>
+                            </td> -->
+                  <td class="text-center">
+                    <span v-if="$page.props.auth.user.user_type_id === 3" class="text-muted"
+                      title="You do not have permission to delete subjects.">N/A</span>
+                    <i v-else class="text-danger fa fa-trash fa-1x" @click="removeSubject(index)"
+                      style="cursor:pointer;"></i>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-                    <div class="col-md-12 mb-3">
-                        <b-button variant="primary" type="submit" class="float-right">Save</b-button>
-                        <button type="button" class="mr-2 btn btn-link btn-sm float-right" @click="closeMe">Cancel</button>
-                    </div>
-                </div>
-            </form>
-      </div>
+          <div class="col-md-12 mb-3">
+            <b-button variant="primary" type="submit" class="float-right">Save</b-button>
+            <button type="button" class="mr-2 btn btn-link btn-sm float-right" @click="closeMe">Cancel</button>
+          </div>
+        </div>
+      </form>
+    </div>
   </div>
 </template>
 
@@ -127,7 +117,8 @@ export default {
     query: "",
     subjects:[],
     current:[],
-
+    original_pass_mark: null,
+    
     form:{
       total_subj:'',
       pass_mark:'',
@@ -144,6 +135,15 @@ export default {
     // function to remove subject from the list before sending to the server for storage
     removeSubject(id){
         this.promotion_subj.splice(id, 1);
+    },
+
+    restrictPassMark() {
+      if (this.$page.props.auth.user.user_type_id == 3) {
+        if (this.form.pass_mark < this.original_pass_mark) {
+          this.form.pass_mark = this.original_pass_mark;
+          toastr.error("You cannot reduce the pass mark below the original value.");
+        }
+      }
     },
 
     editPromotion() {
@@ -227,6 +227,7 @@ export default {
           if (res.data.data) {
             if (!res.data.cummulative_mark) {
               this.form = res.data.data;
+              this.original_pass_mark = res.data.data.pass_mark; 
               this.promotion_subj = this.form.subjects;
             }
           }

@@ -1,10 +1,6 @@
 <template>
   <div>
-    <page-title
-      :heading="heading"
-      :subheading="subheading"
-      :icon="icon"
-    ></page-title>
+    <page-title :heading="heading" :subheading="subheading" :icon="icon"></page-title>
     <transition name="fade" mode="out-in">
       <div class="row">
         <div class="col-sm-12">
@@ -43,37 +39,25 @@
             <div class="col-md-12">
               <div class="card">
                 <div class="card-body">
-                  <VueElementLoading
-                    :active="loading2"
-                    spinner="line-scale"
-                    color="var(--primary)"
-                  />
+                  <VueElementLoading :active="loading2" spinner="line-scale" color="var(--primary)" />
                   <div class="row pr-2 pl-2">
                     <div class="col-md-6 space_up">
                       <div class="input-group pb-4">
                         <div class="input-group-prepend">
                           <span class="input-group-text">Session Term</span>
                         </div>
-                        <select
-                          class="form-control custom-select"
-                          v-model="filters.session_term_id"
-                          @change="
+                        <select class="form-control custom-select" v-model="filters.session_term_id" @change="
                             getClassDistribution(filters.session_term_id);
                             getChatData(filters.session_term_id);
                             getClassPerformance(filters.classes_id);
                             getTeacherWithPerformance(filters.classes_id);
                             setClassId(SchoolDetails.school_type_id);
                             getFilteredSessionTerm(filters.session_term_id);
-                          "
-                        >
+                          ">
                           <option value="">-- choose type --</option>
-                          <option
-                            v-for="ses_term in session_term"
-                            :key="ses_term.id"
-                            :value="ses_term.id"
-                          >
+                          <option v-for="ses_term in session_term" :key="ses_term.id" :value="ses_term.id">
                             {{
-                              ses_term.session_name + " - " + ses_term.term_name
+                            ses_term.session_name + " - " + ses_term.term_name
                             }}
                           </option>
                         </select>
@@ -88,35 +72,29 @@
                     <div class="col-md-6 col-12 img-fluid">
                       <div class="row">
                         <div class="col-md-3 mobile_screen">
-                          <img
-                            width="70px"
-                            height="100px"
-                            class="pt-3"
-                            :src="SchoolDetails.school_logo"
-                            alt=""
-                          />
+                          <img width="70px" height="100px" class="pt-3" :src="SchoolDetails.school_logo" alt="" />
                         </div>
                         <div class="col-md-9 col-12">
                           <h5 class="font-weight-bold">
                             {{
-                              SchoolDetails.school_name
-                                ? SchoolDetails.school_name
-                                : "-"
+                            SchoolDetails.school_name
+                            ? SchoolDetails.school_name
+                            : "-"
                             }}<br />
                             <br />
                             {{
-                              SchoolDetails.lga && SchoolDetails.lga.lganame
-                                ? SchoolDetails.lga.lganame
-                                : "-"
+                            SchoolDetails.lga && SchoolDetails.lga.lganame
+                            ? SchoolDetails.lga.lganame
+                            : "-"
                             }}
                           </h5>
                           <br />
                           <p class="text-capitalize">
                             {{ SchoolDetails.school_category }} ({{
-                              SchoolDetails.school_type &&
-                              SchoolDetails.school_type.type
-                                ? SchoolDetails.school_type.type
-                                : "-"
+                            SchoolDetails.school_type &&
+                            SchoolDetails.school_type.type
+                            ? SchoolDetails.school_type.type
+                            : "-"
                             }})
                           </p>
                         </div>
@@ -127,68 +105,57 @@
                         <div class="col-md-7">
                           <h5 class="font-weight-bold">
                             {{
-                              SchoolDetails.school_type &&
-                              SchoolDetails.school_type.type &&
-                              SchoolDetails.school_type.id === 1
-                                ? "HEAD TEACHER"
-                                : "PRINCIPAL"
+                            SchoolDetails.school_type &&
+                            SchoolDetails.school_type.type &&
+                            SchoolDetails.school_type.id === 1
+                            ? "HEAD TEACHER"
+                            : "PRINCIPAL"
                             }}
                           </h5>
                         </div>
                         <div class="col-md-5"></div>
                       </div>
                       <div class="row">
-                        <div
-                          class="col-md-7 appointment-wrapper mb-3"
-                          v-if="appointment != null"
-                        >
+                        <div class="col-md-7 appointment-wrapper mb-3" v-if="appointment != null">
                           <p class="m-0">
-                            <span class="font-weight-bold">Name:</span
-                            ><a href="#"
-                              ><span
-                                class="font-weight-bold mb-4"
-                                @click="visitProfile(appointment.user)"
-                              >
+                            <span class="font-weight-bold">Name:</span><a href="#"><span class="font-weight-bold mb-4"
+                                @click="visitProfile(appointment.user)">
                                 {{
-                                  appointment.user && appointment.user.fname
-                                    ? appointment.user.fname
-                                    : "-"
+                                appointment.user && appointment.user.fname
+                                ? appointment.user.fname
+                                : "-"
                                 }}&nbsp;&nbsp;
                                 {{
-                                  appointment.user && appointment.user.lname
-                                    ? appointment.user.lname
-                                    : "-"
-                                }}</span
-                              ></a
-                            >
+                                appointment.user && appointment.user.lname
+                                ? appointment.user.lname
+                                : "-"
+                                }}</span></a>
                           </p>
                           <p class="m-0">
                             <span class="font-weight-bold">Phone No:</span>
                             {{
-                              appointment.user && appointment.user.phone
-                                ? appointment.user.phone
-                                : "-"
+                            appointment.user && appointment.user.phone
+                            ? appointment.user.phone
+                            : "-"
                             }}
                           </p>
                           <p class="m-0">
                             <span class="font-weight-bold">Email Address:</span>
                             {{
-                              appointment.user && appointment.user.email
-                                ? appointment.user.email
-                                : "-"
+                            appointment.user && appointment.user.email
+                            ? appointment.user.email
+                            : "-"
                             }}
                           </p>
                         </div>
                         <div class="col-md-7 text-center" v-else>
-                          <div
-                            class="col-md-12 col-12 badge badge-dark text-center p-3"
-                          >
+                          <div class="col-md-12 col-12 badge badge-dark text-center p-3">
                             {{
-                              SchoolDetails.school_type &&
-                              SchoolDetails.school_type.type &&
-                              SchoolDetails.school_type.id === 1
-                                ? "Head Teacher Not Appointed."
-                                : "Principal Not Appointed."
+                            SchoolDetails.school_type &&
+                            SchoolDetails.school_type.type &&
+                            SchoolDetails.school_type.id === 1
+                            ? "Head Teacher Not Appointed."
+                            : "Principal Not Appointed."
                             }}
                           </div>
                         </div>
@@ -197,75 +164,54 @@
                             {{ SchoolDetails.school_code }}
                           </p>
                           <br />
-                          <a
-                            :href="'/location/' + user_data"
-                            target="_blank"
-                            title="School's Geographical Location"
-                          >
+                          <a :href="'/location/' + user_data" target="_blank" title="School's Geographical Location">
                             <i class="vsm-icon fa fa-map-marker fa-2x ml-3"></i>
                           </a>
                         </div>
                       </div>
 
                       <!-- school head -->
-                      <div
-                        class="row"
-                        v-if="SchoolDetails.school_category == 'private'"
-                      >
+                      <div class="row" v-if="SchoolDetails.school_category == 'private'">
                         <div class="col-md-7">
                           <h5 class="font-weight-bold">SCHOOL OWNER</h5>
                         </div>
                         <div class="col-md-5"></div>
                       </div>
-                      <div
-                        class="row"
-                        v-if="SchoolDetails.school_category == 'private'"
-                      >
-                        <div
-                          class="col-md-7 appointment-wrapper mb-3"
-                          v-if="school_owner != null"
-                        >
+                      <div class="row" v-if="SchoolDetails.school_category == 'private'">
+                        <div class="col-md-7 appointment-wrapper mb-3" v-if="school_owner != null">
                           <p class="m-0">
-                            <span class="font-weight-bold">Name:</span
-                            ><a href="#"
-                              ><span
-                                class="font-weight-bold mb-4"
-                                @click="visitProfile(school_owner.user)"
-                              >
+                            <span class="font-weight-bold">Name:</span><a href="#"><span class="font-weight-bold mb-4"
+                                @click="visitProfile(school_owner.user)">
                                 {{
-                                  school_owner.user && school_owner.user.fname
-                                    ? school_owner.user.fname
-                                    : "-"
+                                school_owner.user && school_owner.user.fname
+                                ? school_owner.user.fname
+                                : "-"
                                 }}&nbsp;&nbsp;
                                 {{
-                                  school_owner.user && school_owner.user.lname
-                                    ? school_owner.user.lname
-                                    : "-"
-                                }}</span
-                              ></a
-                            >
+                                school_owner.user && school_owner.user.lname
+                                ? school_owner.user.lname
+                                : "-"
+                                }}</span></a>
                           </p>
                           <p class="m-0">
                             <span class="font-weight-bold">Phone No:</span>
                             {{
-                              school_owner.user && school_owner.user.phone
-                                ? school_owner.user.phone
-                                : "-"
+                            school_owner.user && school_owner.user.phone
+                            ? school_owner.user.phone
+                            : "-"
                             }}
                           </p>
                           <p class="m-0">
                             <span class="font-weight-bold">Email Address:</span>
                             {{
-                              school_owner.user && school_owner.user.email
-                                ? school_owner.user.email
-                                : "-"
+                            school_owner.user && school_owner.user.email
+                            ? school_owner.user.email
+                            : "-"
                             }}
                           </p>
                         </div>
                         <div class="col-md-7 text-center" v-else>
-                          <div
-                            class="col-md-12 col-12 badge badge-dark text-center p-3"
-                          >
+                          <div class="col-md-12 col-12 badge badge-dark text-center p-3">
                             School Owner Not Set
                           </div>
                         </div>
@@ -285,21 +231,10 @@
                   <div class="card-header mb-3">
                     <h5 class="card-title">Learners Distribution</h5>
                   </div>
-                  <div
-                    class="widget-chart-wrapper widget-chart-wrapper-lg opacity-10 m-0"
-                  >
-                    <VueElementLoading
-                      :active="loading1"
-                      spinner="line-scale"
-                      color="var(--primary)"
-                    />
+                  <div class="widget-chart-wrapper widget-chart-wrapper-lg opacity-10 m-0">
+                    <VueElementLoading :active="loading1" spinner="line-scale" color="var(--primary)" />
 
-                    <BarChat
-                      v-if="!loading1"
-                      :chartdata="chartdata"
-                      :options="chatoptions"
-                      :key="chatComponentKey"
-                    />
+                    <BarChat v-if="!loading1" :chartdata="chartdata" :options="chatoptions" :key="chatComponentKey" />
                   </div>
                 </div>
               </div>
@@ -309,11 +244,7 @@
                 <div class="col-md-12 mb-4">
                   <div class="card">
                     <div class="card-body">
-                      <VueElementLoading
-                        :active="loading2"
-                        spinner="line-scale"
-                        color="var(--primary)"
-                      />
+                      <VueElementLoading :active="loading2" spinner="line-scale" color="var(--primary)" />
                       <div class="table">
                         <div class="row">
                           <div class="col-md-6">
@@ -341,17 +272,23 @@
                 </div>
 
                 <div class="col-md-12" v-if="SchoolDetails.school_type_id != 3">
+                  <div class="input-group">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text">Filter By Admissions</span>
+                    </div>
+                    <select class="form-control custom-select" v-model="filters.admission_id"
+                      @change="getSchQuota()">
+                      <option value="">--select session--</option>
+                      <option v-for="adm in admissions" :value="adm.id" :key="adm.id">
+                        {{ adm.session.session_name + " " + adm.admission_name }}
+                      </option>
+                    </select>
+                  </div>
                   <div class="card">
                     <div class="card-body">
-                      <VueElementLoading
-                        :active="loading2"
-                        spinner="line-scale"
-                        color="var(--primary)"
-                      />
+                      <VueElementLoading :active="loading2" spinner="line-scale" color="var(--primary)" />
                       <div class="table table-responsive">
-                        <table
-                          class="table table-striped table-bordered table-hover"
-                        >
+                        <table class="table table-striped table-bordered table-hover">
                           <thead>
                             <tr class="text-center">
                               <th scope="col">Cut-Off</th>
@@ -359,18 +296,11 @@
                               <th scope="col">Placed</th>
                             </tr>
                           </thead>
-                          <tbody
-                            class="text-center"
-                            v-if="SchoolDetails.is_model == 'no'"
-                          >
+                          <tbody class="text-center" v-if="SchoolDetails.is_model == 'no'">
                             <tr>
                               <th scope="row">-</th>
                               <td class="text-primary">{{ schoolQuota }}</td>
-                              <td
-                                class="text-info"
-                                style="cursor: pointer"
-                                @click="$bvModal.show('show_placed_quota')"
-                              >
+                              <td class="text-info" style="cursor: pointer" @click="$bvModal.show('show_placed_quota')">
                                 {{ quota_used }}
                               </td>
                             </tr>
@@ -379,11 +309,7 @@
                             <tr>
                               <th scope="row">{{ cut_off }}</th>
                               <td class="text-primary">{{ schoolQuota }}</td>
-                              <td
-                                class="text-info"
-                                style="cursor: pointer"
-                                @click="$bvModal.show('show_placed_quota')"
-                              >
+                              <td class="text-info" style="cursor: pointer" @click="$bvModal.show('show_placed_quota')">
                                 {{ quota_used }}
                               </td>
                             </tr>
@@ -397,15 +323,9 @@
                 <div class="col-md-12">
                   <div class="card">
                     <div class="card-body">
-                      <VueElementLoading
-                        :active="loading2"
-                        spinner="line-scale"
-                        color="var(--primary)"
-                      />
+                      <VueElementLoading :active="loading2" spinner="line-scale" color="var(--primary)" />
                       <div class="table table-responsive">
-                        <table
-                          class="table table-striped table-bordered table-hover"
-                        >
+                        <table class="table table-striped table-bordered table-hover">
                           <thead>
                             <tr class="text-center">
                               <th scope="col">Class</th>
@@ -414,52 +334,33 @@
                             </tr>
                           </thead>
                           <tbody class="text-center">
-                            <tr
-                              v-for="(data, index) in distr_per_class"
-                              :key="index"
-                            >
+                            <tr v-for="(data, index) in distr_per_class" :key="index">
                               <td scope="row">{{ data.name }}</td>
                               <td class="text-primary">
-                                <div
-                                  class="action_div text-capitalize actions-icon-btn"
-                                >
-                                  <b-dropdown
-                                    toggle-class="btn-icon btn-icon-only"
-                                    variant="link"
-                                    right
-                                  >
+                                <div class="action_div text-capitalize actions-icon-btn">
+                                  <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                                     <span slot="button-content">
                                       <a href="#">
                                         {{
-                                          data.total
-                                            ? data.total.toLocaleString()
-                                            : "-"
+                                        data.total
+                                        ? data.total.toLocaleString()
+                                        : "-"
                                         }}
                                       </a>
                                       <!-- <a href="#" @click="$bvModal.show('show_total'); setCurrent(data);"> &nbsp;&nbsp;<i class="fa fa-download" aria-hidden="true"></i>
                                         </a> -->
                                     </span>
                                     <div>
-                                      <button
-                                        type="button"
-                                        tabindex="0"
-                                        class="dropdown-item"
-                                        @click="
+                                      <button type="button" tabindex="0" class="dropdown-item" @click="
                                           $bvModal.show('show_class_list');
                                           setClassCurrent(data);
-                                        "
-                                      >
+                                        ">
                                         <span> View Breakdown</span>
                                       </button>
-                                      <button
-                                        type="button"
-                                        tabindex="1"
-                                        class="dropdown-item"
-                                        @click="
+                                      <button type="button" tabindex="1" class="dropdown-item" @click="
                                           $bvModal.show('show_total');
                                           setCurrent(data);
-                                        "
-                                      >
+                                        ">
                                         <span> Download as excel </span>
                                       </button>
                                     </div>
@@ -468,9 +369,9 @@
                               </td>
                               <td class="text-info">
                                 {{
-                                  data.av_age
-                                    ? data.av_age.toLocaleString()
-                                    : "-"
+                                data.av_age
+                                ? data.av_age.toLocaleString()
+                                : "-"
                                 }}
                               </td>
                             </tr>
@@ -492,81 +393,60 @@
             <div class="col-md-12">
               <div class="card">
                 <div class="card-body">
-                  <VueElementLoading
-                    :active="loading2"
-                    spinner="line-scale"
-                    color="var(--primary)"
-                  />
+                  <VueElementLoading :active="loading2" spinner="line-scale" color="var(--primary)" />
                   <div class="row p-4">
                     <div class="col-md-6">
                       <div class="row">
                         <div class="col-md-6">
                           <h5>
-                            <span class="font-weight-bold">Teaching</span> :<a
-                              href="#"
-                              @click="$bvModal.show('show_teaching_total')"
-                              >{{ addedTeachersCount }}
+                            <span class="font-weight-bold">Teaching</span> :<a href="#"
+                              @click="$bvModal.show('show_teaching_total')">{{ addedTeachersCount }}
                             </a>
                           </h5>
                           <br />
                           <h5>
-                            <span class="font-weight-bold">Male</span> :<a
-                              href="#"
-                              @click="$bvModal.show('show_male_teaching_staff')"
-                              >{{
-                                TeachersTypeCount && TeachersTypeCount[0].MALE
+                            <span class="font-weight-bold">Male</span> :<a href="#"
+                              @click="$bvModal.show('show_male_teaching_staff')">{{
+                              TeachersTypeCount && TeachersTypeCount[0].MALE
                               }}
                             </a>
                           </h5>
                           <br />
                           <h5>
-                            <span class="font-weight-bold">Female</span> :<a
-                              href="#"
-                              @click="
+                            <span class="font-weight-bold">Female</span> :<a href="#" @click="
                                 $bvModal.show('show_female_teaching_staff')
-                              "
-                              >{{
-                                TeachersTypeCount && TeachersTypeCount[0].FEMALE
-                              }}</a
-                            >
+                              ">{{
+                              TeachersTypeCount && TeachersTypeCount[0].FEMALE
+                              }}</a>
                           </h5>
                         </div>
 
                         <div class="col-md-6">
                           <h5>
-                            <span class="font-weight-bold">Non-Teaching</span
-                            >:<a
-                              href="#"
-                              @click="$bvModal.show('show_non_teaching_total')"
-                            >
+                            <span class="font-weight-bold">Non-Teaching</span>:<a href="#"
+                              @click="$bvModal.show('show_non_teaching_total')">
                               {{ addedNonTeachersCount }}
                             </a>
                           </h5>
                           <br />
                           <h5>
-                            <span class="font-weight-bold">Male</span>:<a
-                              href="#"
-                              @click="
+                            <span class="font-weight-bold">Male</span>:<a href="#" @click="
                                 $bvModal.show('show_non_male_teaching_staff')
-                              "
-                            >
+                              ">
                               {{
-                                NonTeachersTypeCount &&
-                                NonTeachersTypeCount[0].MALE
+                              NonTeachersTypeCount &&
+                              NonTeachersTypeCount[0].MALE
                               }}
                             </a>
                           </h5>
                           <br />
                           <h5>
-                            <span class="font-weight-bold">Female</span>:<a
-                              href="#"
-                              @click="
+                            <span class="font-weight-bold">Female</span>:<a href="#" @click="
                                 $bvModal.show('show_non_female_teaching_staff')
-                              "
-                            >
+                              ">
                               {{
-                                NonTeachersTypeCount &&
-                                NonTeachersTypeCount[0].FEMALE
+                              NonTeachersTypeCount &&
+                              NonTeachersTypeCount[0].FEMALE
                               }}
                             </a>
                           </h5>
@@ -582,9 +462,7 @@
                       <div class="row">
                         <div class="col-md-12">
                           <div class="table table-responsive">
-                            <table
-                              class="table table-striped table-bordered table-hover"
-                            >
+                            <table class="table table-striped table-bordered table-hover">
                               <thead>
                                 <tr class="text-center">
                                   <th scope="col">Below SSCE</th>
@@ -632,20 +510,13 @@
                               </thead>
                               <tbody class="text-center">
                                 <tr>
-                                  <td
-                                    v-for="(data, index) in QualificationCount"
-                                    :key="index"
-                                  >
-                                    <a
-                                      href="#"
-                                      @click="
+                                  <td v-for="(data, index) in QualificationCount" :key="index">
+                                    <a href="#" @click="
                                         $bvModal.show(
                                           'show_teacher_qualification'
                                         );
                                         Qualification_id = data;
-                                      "
-                                      >{{ data.count }}</a
-                                    >
+                                      ">{{ data.count }}</a>
                                   </td>
                                 </tr>
                               </tbody>
@@ -664,13 +535,9 @@
             <div class="col-md-12">
               <div class="mb-3 card">
                 <div class="card-header-tab card-header">
-                  <div
-                    class="card-header-title font-size-lg text-capitalize font-weight-normal"
-                    style="position: relative !important"
-                  >
-                    <i
-                      class="header-icon lnr-dice mr-3 text-muted opacity-6"
-                    ></i>
+                  <div class="card-header-title font-size-lg text-capitalize font-weight-normal"
+                    style="position: relative !important">
+                    <i class="header-icon lnr-dice mr-3 text-muted opacity-6"></i>
                     Analytical Report
                   </div>
                 </div>
@@ -681,21 +548,13 @@
                         <div class="input-group-prepend">
                           <span class="input-group-text">Class</span>
                         </div>
-                        <select
-                          class="form-control custom-select"
-                          v-model="filters.classes_id"
-                          @change="
+                        <select class="form-control custom-select" v-model="filters.classes_id" @change="
                             getClassTeacher(filters.classes_id),
                               getClassPerformance(filters.classes_id);
                             getTeacherWithPerformance(filters.classes_id);
-                          "
-                        >
+                          ">
                           <option value="">--select--</option>
-                          <option
-                            v-for="item in classes"
-                            :key="item.classes_id"
-                            :value="item.classes_id"
-                          >
+                          <option v-for="item in classes" :key="item.classes_id" :value="item.classes_id">
                             <!-- {{ item.name }} {{ item.dept_name ? item.dept_name:''}} -->
                             {{ item.class_name }}
                           </option>
@@ -704,12 +563,8 @@
                     </div>
                     <div class="col-md-6">
                       <span style="font-size: 20px">Class Teacher :</span>
-                      <a
-                        href="#"
-                        @click="visitProfile(classTeacher)"
-                        style="font-size: 20px"
-                        >{{ classTeacher.fullname }}</a
-                      >
+                      <a href="#" @click="visitProfile(classTeacher)" style="font-size: 20px">{{ classTeacher.fullname
+                        }}</a>
                     </div>
                   </div>
                 </div>
@@ -723,21 +578,11 @@
                   <div class="card-header mb-3">
                     <h5 class="card-title">Class Performance Analysis</h5>
                   </div>
-                  <div
-                    class="widget-chart-wrapper widget-chart-wrapper-lg opacity-10 m-0"
-                  >
-                    <VueElementLoading
-                      :active="loading1"
-                      spinner="line-scale"
-                      color="var(--primary)"
-                    />
+                  <div class="widget-chart-wrapper widget-chart-wrapper-lg opacity-10 m-0">
+                    <VueElementLoading :active="loading1" spinner="line-scale" color="var(--primary)" />
 
-                    <BarChat
-                      v-if="!loading1"
-                      :chartdata="classChartData"
-                      :options="chatoptions"
-                      :key="chatComponentKey1"
-                    />
+                    <BarChat v-if="!loading1" :chartdata="classChartData" :options="chatoptions"
+                      :key="chatComponentKey1" />
                   </div>
                 </div>
               </div>
@@ -745,15 +590,9 @@
             <div class="col-md-6">
               <div class="card">
                 <div class="card-body">
-                  <VueElementLoading
-                    :active="loading2"
-                    spinner="line-scale"
-                    color="var(--primary)"
-                  />
+                  <VueElementLoading :active="loading2" spinner="line-scale" color="var(--primary)" />
                   <div class="table table-responsive">
-                    <table
-                      class="table table-striped table-bordered table-hover"
-                    >
+                    <table class="table table-striped table-bordered table-hover">
                       <thead>
                         <tr>
                           <th scope="col">Subject</th>
@@ -764,31 +603,23 @@
                         </tr>
                       </thead>
                       <tbody>
-                        <tr
-                          v-for="(data, index) in subjectTeacherWithPer"
-                          :key="index"
-                        >
+                        <tr v-for="(data, index) in subjectTeacherWithPer" :key="index">
                           <!-- <td>{{data}}</td> -->
                           <td scope="row">{{ data.subject_name }}</td>
                           <td>
                             {{
-                              data.lname + " " + data.fname + " " + data.mname
+                            data.lname + " " + data.fname + " " + data.mname
                             }}
                           </td>
                           <td>{{ data.perc_pass_count }}</td>
                           <td>{{ data.perc_fail_count }}</td>
                           <td>
                             <button type="button">
-                              <a
-                                :href="
+                              <a :href="
                                   '/result/admin/uploads/scoresheet/view/' +
                                   data.alloc_id
-                                "
-                                style="width: 100% !important"
-                              >
-                                <i
-                                  class="vsm-Íicon fa fa-file-text-o fa-2x ml-4 mt-2"
-                                ></i>
+                                " style="width: 100% !important">
+                                <i class="vsm-Íicon fa fa-file-text-o fa-2x ml-4 mt-2"></i>
                               </a>
                             </button>
                           </td>
@@ -815,123 +646,45 @@
     </b-modal>
 
     <b-modal id="show_class_list" hide-footer :title="'Class Student\'s List'">
-      <classList
-        :my_modal="this.$bvModal"
-        :currentClass="currentClass"
-        :user_data="user_data"
-      />
+      <classList :my_modal="this.$bvModal" :currentClass="currentClass" :user_data="user_data" />
     </b-modal>
 
     <b-modal id="show_total" hide-footer :title="'Class List Download'">
-      <classTotal
-        :my_modal="this.$bvModal"
-        :currentClass="currentClass"
-        :user_data="user_data"
-      />
+      <classTotal :my_modal="this.$bvModal" :currentClass="currentClass" :user_data="user_data" />
     </b-modal>
 
-    <b-modal
-      size="lg"
-      id="show_placed_quota"
-      hide-footer
-      :title="'List Of Placed Quota'"
-    >
-      <placedQuota
-        :my_modal="this.$bvModal"
-        :user_data="user_data"
-        :filteredSessionTerm="filteredSessionTerm"
-      />
+    <b-modal size="lg" id="show_placed_quota" hide-footer :title="'List Of Placed Quota'">
+      <placedQuota :my_modal="this.$bvModal" :user_data="user_data" :filteredSessionTerm="filteredSessionTerm" />
     </b-modal>
 
-    <b-modal
-      size="lg"
-      id="show_teaching_total"
-      hide-footer
-      :title="'Total Teaching Staff\'s List'"
-    >
-      <TeachingStaffTotal
-        :my_modal="this.$bvModal"
-        :TeachingStaffCount="viewTeaching"
-        :user_data="user_data"
-      />
+    <b-modal size="lg" id="show_teaching_total" hide-footer :title="'Total Teaching Staff\'s List'">
+      <TeachingStaffTotal :my_modal="this.$bvModal" :TeachingStaffCount="viewTeaching" :user_data="user_data" />
     </b-modal>
 
-    <b-modal
-      size="lg"
-      id="show_male_teaching_staff"
-      hide-footer
-      :title="'Male Teaching Staff\'s List'"
-    >
-      <TeachingStaffMale
-        :my_modal="this.$bvModal"
-        :TeachingStaffCount="viewTeaching"
-        :user_data="user_data"
-      />
+    <b-modal size="lg" id="show_male_teaching_staff" hide-footer :title="'Male Teaching Staff\'s List'">
+      <TeachingStaffMale :my_modal="this.$bvModal" :TeachingStaffCount="viewTeaching" :user_data="user_data" />
     </b-modal>
 
-    <b-modal
-      size="lg"
-      id="show_female_teaching_staff"
-      hide-footer
-      :title="'Female Teaching Staff\'s List'"
-    >
-      <TeachingStaffFemale
-        :my_modal="this.$bvModal"
-        :TeachingStaffCount="viewTeaching"
-        :user_data="user_data"
-      />
+    <b-modal size="lg" id="show_female_teaching_staff" hide-footer :title="'Female Teaching Staff\'s List'">
+      <TeachingStaffFemale :my_modal="this.$bvModal" :TeachingStaffCount="viewTeaching" :user_data="user_data" />
     </b-modal>
 
-    <b-modal
-      size="lg"
-      id="show_non_teaching_total"
-      hide-footer
-      :title="'Total Teaching Staff\'s List'"
-    >
-      <NonTeachingStaffTotal
-        :my_modal="this.$bvModal"
-        :NonTeachingStaffCount="viewNonTeaching"
-        :user_data="user_data"
-      />
+    <b-modal size="lg" id="show_non_teaching_total" hide-footer :title="'Total Teaching Staff\'s List'">
+      <NonTeachingStaffTotal :my_modal="this.$bvModal" :NonTeachingStaffCount="viewNonTeaching"
+        :user_data="user_data" />
     </b-modal>
 
-    <b-modal
-      size="lg"
-      id="show_non_male_teaching_staff"
-      hide-footer
-      :title="'Male Non Teaching Staff\'s List'"
-    >
-      <NonTeachingStaffMale
-        :my_modal="this.$bvModal"
-        :NonTeachingStaffCount="viewNonTeaching"
-        :user_data="user_data"
-      />
+    <b-modal size="lg" id="show_non_male_teaching_staff" hide-footer :title="'Male Non Teaching Staff\'s List'">
+      <NonTeachingStaffMale :my_modal="this.$bvModal" :NonTeachingStaffCount="viewNonTeaching" :user_data="user_data" />
     </b-modal>
 
-    <b-modal
-      size="lg"
-      id="show_non_female_teaching_staff"
-      hide-footer
-      :title="'Female Non Teaching Staff\'s List'"
-    >
-      <NonTeachingStaffFemale
-        :my_modal="this.$bvModal"
-        :NonTeachingStaffCount="viewNonTeaching"
-        :user_data="user_data"
-      />
+    <b-modal size="lg" id="show_non_female_teaching_staff" hide-footer :title="'Female Non Teaching Staff\'s List'">
+      <NonTeachingStaffFemale :my_modal="this.$bvModal" :NonTeachingStaffCount="viewNonTeaching"
+        :user_data="user_data" />
     </b-modal>
 
-    <b-modal
-      size="lg"
-      id="show_teacher_qualification"
-      hide-footer
-      :title="'Teacher\'s Qualification List'"
-    >
-      <teacherQualification
-        :my_modal="this.$bvModal"
-        :Qualification_id="Qualification_id"
-        :user_data="user_data"
-      />
+    <b-modal size="lg" id="show_teacher_qualification" hide-footer :title="'Teacher\'s Qualification List'">
+      <teacherQualification :my_modal="this.$bvModal" :Qualification_id="Qualification_id" :user_data="user_data" />
     </b-modal>
   </div>
 </template>
@@ -1020,6 +773,7 @@ export default {
       filters: {
         class_id: "",
         session_term_id: "",
+        admission_id:"",
       },
       loading1: false,
       loading2: false,
@@ -1209,6 +963,7 @@ export default {
       filteredSessionTerm: "",
       total_applicants: "",
       school_owner: {},
+      admissions:{},
     };
   },
   methods: {
@@ -1227,6 +982,26 @@ export default {
 
     setClassCurrent(data) {
       this.currentClass = data;
+    },
+
+    getAllCEAdmission() {
+      this.loading = true;
+      this.loading_text = "fetching Admissions please wait..";
+      axios
+        .get(
+          route(
+            "learners_enrollment.screening_test.admin.setup.get_all_paginated_admission",
+            { fetch_type: "non-paginated", restrict_school: "Akin Ogunpola Model College" }
+          )
+        )
+        .then((res) => {
+          this.admissions = res.data.data;
+        })
+        .catch((err) => { })
+        .finally(() => {
+          this.loading = false;
+          this.loading_text = "";
+        });
     },
 
     getSessionTerm() {
@@ -1556,25 +1331,49 @@ export default {
         .catch((err) => {})
         .finally(() => {});
     },
+    // getSchQuota() {
+    //   axios
+    //     .get(
+    //       route("datacollection.admin.school.getQuota", {
+    //         school_id: this.user_data,
+    //         sess_term_id: this.filters.session_term_id,
+    //         admission_id: this.filters.admission_id,
+
+    //       })
+    //     )
+    //     .then((res) => {
+    //       this.quota_used = res.data.quota_used;
+    //       this.schoolQuota = res.data.schoolQuota;
+    //       this.cut_off = res.data.cut_off;
+    //     })
+    //     .catch((err) => {})
+    //     .finally(() => {});
+    // },
     getSchQuota() {
+      const params = {
+        school_id: this.user_data,
+        sess_term_id: this.filters.session_term_id,
+      };
+
+      if (this.filters.admission_id) {
+        params.admission_id = this.filters.admission_id;
+      }
+
       axios
-        .get(
-          route("datacollection.admin.school.getQuota", {
-            school_id: this.user_data,
-            sess_term_id: this.filters.session_term_id,
-          })
-        )
+        .get(route("datacollection.admin.school.getQuota", params))
         .then((res) => {
           this.quota_used = res.data.quota_used;
           this.schoolQuota = res.data.schoolQuota;
-          this.cut_off = res.data.cut_off;
+          this.cut_off = res.data.cut_off[0].cut_off_mark;          
         })
-        .catch((err) => {})
-        .finally(() => {});
-    },
+        .catch((err) => { })
+        .finally(() => { });
+    }
+
   },
   computed: {},
   mounted() {
+    this.getAllCEAdmission();
     this.getSchoolType();
     this.getAppointment(this.user_data);
     this.getSchoolOwner(this.user_data);

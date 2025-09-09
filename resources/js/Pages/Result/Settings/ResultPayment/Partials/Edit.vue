@@ -37,21 +37,6 @@
                 </div>
               </div>
 
-              <div class="col-md-12 mb-3">
-                <div class="input-group">
-                  <div class="input-group-prepend">
-                    <span class="input-group-text">Status</span>
-                  </div>
-                  <select
-                    class="form-control custom-select"
-                    v-model="admission_details.status"
-                  >
-                    <option value="">-- choose --</option>
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                  </select>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -97,9 +82,8 @@ export default {
       session_data: null,
       sesterms: [],
       admission_details: {
-        status: this.current_admission.status,
-        sesterm: this.current_admission.session_term.id || {},
-        session_id: this.current_admission.session_term.session_id,
+        sesterm: this.current_admission.session_term_id || {},
+        session_id: this.current_admission.session_id,
       },
     };
   },

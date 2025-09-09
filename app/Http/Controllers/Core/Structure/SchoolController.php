@@ -2512,7 +2512,6 @@ class SchoolController extends Controller
         return response()->json(['status' => true, 'data' => $school->get()]);
     }
 
-
     public function change_school(Request $request)
     {
 
@@ -2520,8 +2519,9 @@ class SchoolController extends Controller
         $getPrevSchoolname = Registration::join('schools', 'schools.id', 'registrations.school_id')
             ->where(['user_id' => $request->user_id, 'session_term_id' => $activeSessionTerm->id])
             ->select("school_name", "school_code")->first();
+        $school_id = $request->filters['school_id']['id'];
 
-        $ChangedPrevSchoolname = School::where("id", $request->filters['school_id']['id'])->select("school_name", "school_code")->first();
+        $ChangedPrevSchoolname = School::where("id", $school_id)->select("school_name", "school_code")->first();
 
         $userInfo = User::where('id', $request->user_id)->select("fname", "lname", "mname")->first();
         try {
@@ -2537,9 +2537,13 @@ class SchoolController extends Controller
 
                 $reg->delete();
             }
-            $std =  Student::where('user_id', $request->user_id)->update([
-                'school_id' =>  $request->filters['school_id']['id']
-            ]);
+            $student = Student::where('user_id', $request->user_id)->first();
+
+            if ($student) {
+                $student->school_id = $school_id;
+                $student->save(); // This will trigger the updated event
+            }
+
 
 
             $action = auth()->user()->fname . ' ' . auth()->user()->lname . ' ' . auth()->user()->mname . " changed " .

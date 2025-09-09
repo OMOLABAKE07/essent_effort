@@ -496,8 +496,9 @@ class ScreeningTestController extends Controller
      * @param Request $request
      * @return void
      */
-    public function getAllPaginatedAdmissions(Request $request, $fetch_type = 'paginated')
+    public function getAllPaginatedAdmissions(Request $request, $fetch_type = 'paginated', $restrict_school= null)
     {
+        // dd($restrict_school);
         $admission = Admission::with([
             'payment_schedule',
             'admission_payments.payment_schedule.payment_name',
@@ -508,6 +509,11 @@ class ScreeningTestController extends Controller
 
         if ($request->has('filters.session_id') && $request->filters['session_id'] > 0) {
             $admission->where('session_id', $request->filters['session_id']);
+        }
+
+        // ✅ Apply restriction only if provided
+        if (!empty($restrict_school)) {
+            $admission->where('admission_name', 'NOT LIKE', "%{$restrict_school}%");
         }
 
         return response()->json(['status' => true, 'data' => ($fetch_type == 'paginated') ? $admission->paginate(20) : $admission->get()]);

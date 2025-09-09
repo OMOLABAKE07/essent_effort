@@ -53,8 +53,8 @@
 									<th width="5%">Action</th>
 								</tr>
 							</thead>
-							<tbody v-if="allCenters && allCenters.length > 0">
-								<tr v-for="(centre, index) in allCenters" :key="centre.id">
+							<tbody v-if="allCenters && allCenters?.data?.length > 0">
+								<tr v-for="(centre, index) in allCenters.data" :key="centre.id">
 									<td class="text-muted">{{ index + 1 }}</td>
 									<td>
 										<div class="widget-content p-0">
@@ -129,12 +129,15 @@
 				</div>
 			</div>
 		</div>
+		<div class="card-footer">
+			<pagination :links="allCenters.links" v-on:fetchDataFrom="getNextPage($event)"></pagination>
+		</div>
 
-		<b-modal id="add-new-centre" hide-footer :title="`Add New ${centerTypeName} Centre`">
+		<b-modal id="add-new-centre" hide-footer :title="`Add New ${centerTypeName} Centre`" size="xl">
 			<AddCentre :my_modal="$bvModal" :center-type-id="centerTypeId" />
 		</b-modal>
 
-		<b-modal id="edit-centre" hide-footer :title="`Edit ${centerTypeName} Centre`">
+		<b-modal id="edit-centre" hide-footer :title="`Edit ${centerTypeName} Centre`" size="md">
 			<EditCentre v-if="currentCentre" :my_modal="$bvModal" :centre-data="currentCentre"
 				:center-type-id="centerTypeId" />
 		</b-modal>
@@ -143,6 +146,8 @@
 
 <script>
 import toastr from 'toastr';
+import Pagination from "@/Layout/Components/Pagination";
+
 import VuePerfectScrollbar from 'vue-perfect-scrollbar';
 import VueElementLoading from 'vue-element-loading';
 import AddCentre from './Partials/AddNewCenter.vue';
@@ -183,6 +188,8 @@ export default {
 		'font-awesome-icon': FontAwesomeIcon,
 		AddCentre,
 		EditCentre,
+		Pagination,
+
 	},
 	props: {
 		center: {
@@ -205,6 +212,8 @@ export default {
 			lgas: [],
 			allCenters: [],
 			currentCentre: null,
+			currentLink: "",
+
 		};
 	},
 	computed: {
@@ -213,6 +222,11 @@ export default {
 		},
 	},
 	methods: {
+		// method to get the next page of items
+		getNextPage(k) {
+			this.currentLink = k;
+			this.getCenters(this.filters, k);
+		},
 		getLgas() {
 			axios
 				.get('/api/moest/lgas')
@@ -223,14 +237,17 @@ export default {
 					console.error('Error fetching LGAs:', err);
 				});
 		},
-		getCenters() {
+		getCenters(filters = null, url = false) {
 			this.loading = true;
 			const payload = {
 				...this.filters,
 				center_type_id: this.centerTypeId,
 			};
+			let uri = url
+				? url
+				: this.route('ame.center.get_all_centers');
 			axios
-				.post(route('ame.center.get_all_centers'), payload)
+				.post(uri, payload)
 				.then((res) => {
 					this.allCenters = res.data.data || [];
 				})

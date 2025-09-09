@@ -223,84 +223,285 @@ class PromotionController extends Controller
     }
 
     //get promotion settings for the school promotion setup homepage
+    // public function getSchoolPromotionConfig(Request $request)
+    // {
+
+    //     if ($request->form['use_mark'] == 'no') {
+    //         //get compulsory settings
+    //         $compulsory = SchoolResultPromotion::where([
+    //             'session_id' => $request->form['ses_id'],
+    //             'programme_id' => $request->form['prog_id'],
+    //             'school_id' => $request->form['school_id'],
+    //             'subject_type' => 'compulsory'
+    //         ])
+    //             ->first();
+    //         $subjects = [];
+
+    //         if ($compulsory) {
+    //             if ($compulsory->subjects != null) {
+    //                 $subject = json_decode($compulsory->subjects);
+    //                 foreach ($subject as $key => $subj) {
+    //                     $subj_id = Subject::where('id', $subj)->first();
+    //                     array_push($subjects, $subj_id);
+    //                 }
+    //                 $compulsory->subjects = $subjects;
+    //             }
+    //         }
+
+    //         //get elective settings
+    //         $elective = SchoolResultPromotion::where([
+    //             'session_id' => $request->form['ses_id'],
+    //             'programme_id' => $request->form['prog_id'],
+    //             'school_id' => $request->form['school_id'],
+    //             'subject_type' => 'elective'
+    //         ])
+    //             ->first();
+    //         $subjects = [];
+
+    //         if ($elective) {
+    //             if ($elective->subjects != null) {
+    //                 $subject = json_decode($elective->subjects);
+    //                 foreach ($subject as $key => $subj) {
+    //                     $subj_id = Subject::where('id', $subj)->first();
+    //                     array_push($subjects, $subj_id);
+    //                 }
+    //                 $elective->subjects = $subjects;
+    //             }
+    //         }
+
+    //         //get trade settings
+    //         $trade = SchoolResultPromotion::where([
+    //             'session_id' => $request->form['ses_id'],
+    //             'programme_id' => $request->form['prog_id'],
+    //             'school_id' => $request->form['school_id'],
+    //             'subject_type' => 'trade'
+    //         ])
+    //             ->first();
+    //         $subjects = [];
+
+    //         if ($trade) {
+    //             if ($trade->subjects != null) {
+    //                 $subject = json_decode($trade->subjects);
+    //                 foreach ($subject as $key => $subj) {
+    //                     $subj_id = Subject::where('id', $subj)->first();
+    //                     array_push($subjects, $subj_id);
+    //                 }
+    //                 $trade->subjects = $subjects;
+    //             }
+    //         }
+    //         return response()->json(['compulsory' => $compulsory, 'elective' => $elective, 'trade' => $trade]);
+    //     } elseif ($request->form['use_mark'] == 'yes') {
+    //         //get cummulative mark settings
+    //         $cummulative_mark = SchoolResultPromotion::where([
+    //             'session_id' => $request->form['ses_id'],
+    //             'programme_id' => $request->form['prog_id'],
+    //             'school_id' => $request->form['school_id'],
+    //             ['cummulative_mark', '!=', null]
+    //         ])->first();
+    //     }
+
+    //     return response()->json(['cummulative_mark' => $cummulative_mark]);
+    // }
+
+
     public function getSchoolPromotionConfig(Request $request)
     {
-
         if ($request->form['use_mark'] == 'no') {
-            //get compulsory settings
+            // Compulsory subjects handling
+            $result_promotion = ResultPromotion::where([
+                'session_id' => $request->form['ses_id'],
+                'programme_id' => $request->form['prog_id'],
+                'subject_type' => 'compulsory'
+            ])->first();
+
+            $result_subjects = [];
+            if ($result_promotion && $result_promotion->subjects != null) {
+                $result_subjects = json_decode($result_promotion->subjects, true) ?? [];
+                if (!is_array($result_subjects)) {
+                    $result_subjects = [];
+                }
+            }
+
             $compulsory = SchoolResultPromotion::where([
                 'session_id' => $request->form['ses_id'],
                 'programme_id' => $request->form['prog_id'],
                 'school_id' => $request->form['school_id'],
                 'subject_type' => 'compulsory'
-            ])
-                ->first();
-            $subjects = [];
+            ])->first();
 
-            if ($compulsory) {
-                if ($compulsory->subjects != null) {
-                    $subject = json_decode($compulsory->subjects);
-                    foreach ($subject as $key => $subj) {
-                        $subj_id = Subject::where('id', $subj)->first();
-                        array_push($subjects, $subj_id);
-                    }
-                    $compulsory->subjects = $subjects;
+            $subjects = [];
+            $subject_ids = $result_subjects;
+
+            if ($compulsory && $compulsory->subjects != null) {
+                $decoded_subjects = json_decode($compulsory->subjects, true);
+                $school_subjects = is_array($decoded_subjects) ? array_values($decoded_subjects) : [];
+
+                $additional_subjects = array_diff($school_subjects, $result_subjects);
+                $subject_ids = array_unique(array_merge($result_subjects, $additional_subjects));
+            }
+
+            foreach ($subject_ids as $subj_id) {
+                $subject = Subject::where('id', $subj_id)->first();
+                if ($subject) {
+                    array_push($subjects, $subject);
                 }
             }
 
-            //get elective settings
+            if ($compulsory) {
+                $compulsory->subjects = $subject_ids;
+                $compulsory->total_subj = count($subject_ids);
+                $compulsory->subjects = $subjects;
+            } else {
+                $compulsory = SchoolResultPromotion::create([
+                    'session_id' => $request->form['ses_id'],
+                    'programme_id' => $request->form['prog_id'],
+                    'school_id' => $request->form['school_id'],
+                    'subject_type' => 'compulsory',
+                    'subjects' => json_encode($subject_ids),
+                    'total_subj' => count($subject_ids),
+                    'pass_mark' => $result_promotion->pass_mark ?? NULL,
+                ]);
+                $compulsory->subjects = $subjects;
+            }
+
+            // Elective subjects handling
+            $result_promotion_elective = ResultPromotion::where([
+                'session_id' => $request->form['ses_id'],
+                'programme_id' => $request->form['prog_id'],
+                'subject_type' => 'elective'
+            ])->first();
+
+            $result_subjects_elective = [];
+            if ($result_promotion_elective && $result_promotion_elective->subjects != null) {
+                $result_subjects_elective = json_decode($result_promotion_elective->subjects, true) ?? [];
+                if (!is_array($result_subjects_elective)) {
+                    $result_subjects_elective = [];
+                }
+            }
+
             $elective = SchoolResultPromotion::where([
                 'session_id' => $request->form['ses_id'],
                 'programme_id' => $request->form['prog_id'],
                 'school_id' => $request->form['school_id'],
                 'subject_type' => 'elective'
-            ])
-                ->first();
-            $subjects = [];
+            ])->first();
 
-            if ($elective) {
-                if ($elective->subjects != null) {
-                    $subject = json_decode($elective->subjects);
-                    foreach ($subject as $key => $subj) {
-                        $subj_id = Subject::where('id', $subj)->first();
-                        array_push($subjects, $subj_id);
-                    }
-                    $elective->subjects = $subjects;
+            $subjects = [];
+            $subject_ids = $result_subjects_elective;
+
+            if ($elective && $elective->subjects != null) {
+                $decoded_subjects = json_decode($elective->subjects, true);
+                $school_subjects = is_array($decoded_subjects) ? array_values($decoded_subjects) : [];
+
+                $additional_subjects = array_diff($school_subjects, $result_subjects_elective);
+                $subject_ids = array_unique(array_merge($result_subjects_elective, $additional_subjects));
+            }
+
+            foreach ($subject_ids as $subj_id) {
+                $subject = Subject::where('id', $subj_id)->first();
+                if ($subject) {
+                    array_push($subjects, $subject);
                 }
             }
 
-            //get trade settings
+            if ($elective) {
+                $elective->subjects = $subject_ids;
+                $elective->total_subj = count($subject_ids);
+                $elective->subjects = $subjects;
+            } else {
+                $elective = SchoolResultPromotion::create([
+                    'session_id' => $request->form['ses_id'],
+                    'programme_id' => $request->form['prog_id'],
+                    'school_id' => $request->form['school_id'],
+                    'subject_type' => 'elective',
+                    'subjects' => json_encode($subject_ids),
+                    'total_subj' => count($subject_ids),
+                    'pass_mark' => $result_promotion_elective->pass_mark ?? NULL,
+                ]);
+                $elective->subjects = $subjects;
+            }
+
+            // Trade subjects handling
+            $result_promotion_trade = ResultPromotion::where([
+                'session_id' => $request->form['ses_id'],
+                'programme_id' => $request->form['prog_id'],
+                'subject_type' => 'trade'
+            ])->first();
+
+            $result_subjects_trade = [];
+            if ($result_promotion_trade && $result_promotion_trade->subjects != null) {
+                $result_subjects_trade = json_decode($result_promotion_trade->subjects, true) ?? [];
+                if (!is_array($result_subjects_trade)) {
+                    $result_subjects_trade = [];
+                }
+            }
+
             $trade = SchoolResultPromotion::where([
                 'session_id' => $request->form['ses_id'],
                 'programme_id' => $request->form['prog_id'],
                 'school_id' => $request->form['school_id'],
                 'subject_type' => 'trade'
-            ])
-                ->first();
-            $subjects = [];
+            ])->first();
 
-            if ($trade) {
-                if ($trade->subjects != null) {
-                    $subject = json_decode($trade->subjects);
-                    foreach ($subject as $key => $subj) {
-                        $subj_id = Subject::where('id', $subj)->first();
-                        array_push($subjects, $subj_id);
-                    }
-                    $trade->subjects = $subjects;
+            $subjects = [];
+            $subject_ids = $result_subjects_trade;
+
+            if ($trade && $trade->subjects != null) {
+                $decoded_subjects = json_decode($trade->subjects, true);
+                $school_subjects = is_array($decoded_subjects) ? array_values($decoded_subjects) : [];
+
+                $additional_subjects = array_diff($school_subjects, $result_subjects_trade);
+                $subject_ids = array_unique(array_merge($result_subjects_trade, $additional_subjects));
+            }
+
+            foreach ($subject_ids as $subj_id) {
+                $subject = Subject::where('id', $subj_id)->first();
+                if ($subject) {
+                    array_push($subjects, $subject);
                 }
             }
+
+            if ($trade) {
+                $trade->subjects = $subject_ids;
+                $trade->total_subj = count($subject_ids);
+                $trade->save();
+                $trade->subjects = $subjects;
+            } else {
+                $trade = SchoolResultPromotion::create([
+                    'session_id' => $request->form['ses_id'],
+                    'programme_id' => $request->form['prog_id'],
+                    'school_id' => $request->form['school_id'],
+                    'subject_type' => 'trade',
+                    'subjects' => json_encode($subject_ids),
+                    'total_subj' => count($subject_ids),
+                    'pass_mark' => $result_promotion_trade->pass_mark ?? NULL,
+                ]);
+                $trade->subjects = $subjects;
+            }
+
             return response()->json(['compulsory' => $compulsory, 'elective' => $elective, 'trade' => $trade]);
         } elseif ($request->form['use_mark'] == 'yes') {
-            //get cummulative mark settings
+            // Get cumulative mark settings
+            // $cummulative_mark = SchoolResultPromotion::join('result_promotions as rp', 'rp.programme_id', 'school_result_promotions.programme_id')->where([
+            //     'rp.session_id' => $request->form['ses_id'],
+            //     'rp.programme_id' => $request->form['prog_id'],
+            //     ['rp.cummulative_mark', '!=', null]
+            // ])->select('rp.cummulative_mark')->first();
             $cummulative_mark = SchoolResultPromotion::where([
                 'session_id' => $request->form['ses_id'],
                 'programme_id' => $request->form['prog_id'],
                 'school_id' => $request->form['school_id'],
-                ['cummulative_mark', '!=', null]
-            ])->first();
-        }
+            ])->whereNotNull('pass_mark')->select('pass_mark as cummulative_mark')->first();
 
-        return response()->json(['cummulative_mark' => $cummulative_mark]);
+            if (!$cummulative_mark) {
+                $cummulative_mark = ResultPromotion::where([
+                    'session_id' => $request->form['ses_id'],
+                    'programme_id' => $request->form['prog_id'],
+                ])->whereNotNull('pass_mark')->select('pass_mark as cummulative_mark')->first();
+            }
+
+            return response()->json(['cummulative_mark' => $cummulative_mark]);
+        }
     }
 
     //search subject based on school programme

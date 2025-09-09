@@ -77,11 +77,8 @@
 										<span
 											class="font-weight-bold"
 											style="font-size: 14px !important"
-											>{{ TotalUnpaid }}</span
-										>. You are required to Pay the ({{
-											payment.payment_schedule
-												.payment_name.name
-										}})</span
+											>{{ TotalUnpaid }}
+											</span>. You are required to Pay the ({{payment.payment_name.name}})</span
 									>
 								</div>
 								<div class="col-md-4">
@@ -90,8 +87,7 @@
 											>₦
 											{{
 												(
-													payment.payment_schedule
-														.amount *
+													payment.amount *
 													calculateSelected.length
 												).toLocaleString()
 											}}</strong
@@ -598,6 +594,7 @@ export default {
 				school_type: "",
 				school_id: "",
 				school_category: "",
+				user_type_id: this.$page.props.auth.user.user_type_id,
 			},
 			schoolId: this.$page.props.auth.school.id,
 			school_type: {},
@@ -833,11 +830,20 @@ export default {
 		},
 		"filters.school_id": function () {
 			this.getSchoolProgrammes();
+			this.selected = [];
+			this.calculateSelected = [];
 		},
 		"filters.programme_id": function () {
 			this.getClasses();
 			this.getRegisteredStudents(this.filters);
+			this.selected = [];
+			this.calculateSelected = [];
 		},
+		"filters.class_description_id": function () {
+			this.getRegisteredStudents(this.filters);
+			this.selected = [];
+			this.calculateSelected = [];
+		}
 	},
 };
 </script>

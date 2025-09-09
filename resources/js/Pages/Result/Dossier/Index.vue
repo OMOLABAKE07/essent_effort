@@ -10,11 +10,8 @@
             <div class="input-group-prepend">
               <span class="input-group-text">Registered Session-Term</span>
             </div>
-            <select
-              class="form-control custom-select"
-              v-model="filters.registration"
-              @change="loadResultTemplateContructor"
-            >
+            <select class="form-control custom-select" v-model="filters.registration"
+              @change="loadResultTemplateContructor">
               <option value="">-- Select --</option>
               <option v-for="reg in my_reg_terms" :key="reg.id" :value="reg">
                 {{
@@ -27,17 +24,12 @@
           </div>
         </div>
       </div>
+      <!-- :multiple_result_payment="multiple_result_payment" -->
       <div class="row mt-3" v-if="filters.registration">
         <div class="col-md-12" v-if="filters.registration.result_sample">
-          <TemplateConstructor
-            :registration_data="filters.registration"
-            :result_payment="result_payment"
-            :check_amount="check_amount"
-            :user_id="user_id"
-            :session_term_id="filters.registration.session_term.id"
-            :multiple_result_payment="multiple_result_payment"
-            :key="refresh_key"
-          />
+          <TemplateConstructor :registration_data="filters.registration" :result_payment="result_payment"
+            :check_amount="check_amount" :user_id="user_id" :session_term_id="filters.registration.session_term.id"
+            :key="refresh_key" />
         </div>
         <div class="col-md-12" v-else>
           <div class="alert alert-danger">
@@ -58,7 +50,6 @@ import Spinner from "vue-spinkit";
 import toastr from "toastr";
 import TemplateConstructor from "./Templates/Index.vue";
 import Main from "@/Layout/Wrappers/baseLayout";
-
 export default {
   components: {
     VueElementLoading,
@@ -78,7 +69,7 @@ export default {
       },
       result_payment: null,
       check_amount: {},
-      multiple_result_payment:{}
+      multiple_result_payment: {}
     };
   },
   methods: {
@@ -95,7 +86,7 @@ export default {
         .catch((err) => {
           // swal("Error", this.getMessage("failedMessage"), "error");
         })
-        .finally(() => {});
+        .finally(() => { });
     },
 
     async getResultPayment() {
@@ -112,7 +103,7 @@ export default {
 
           this.result_payment = res.data.data;
           this.check_amount = res.data.get_amount;
-          this.multiple_result_payment = res.data.multiple_result_payment;
+          // this.multiple_result_payment = res.data.multiple_result_payment;
         } catch (err) {
           console.error(err);
         }
@@ -136,5 +127,4 @@ export default {
 };
 </script>
 
-<style>
-</style>
+<style></style>
