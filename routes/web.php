@@ -2258,6 +2258,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::get('/', [StaffTransferController::class, 'index'])->name('index')->middleware('ensure_user_has_permission:staff_transfer.index');
 		Route::get('/searchedTeacher/{teacher_id}', [StaffTransferController::class, 'searchedTeacher'])->name('searchedTeacher');
 		Route::post('/createTransfer', [StaffTransferController::class, 'createTransfer'])->name('createTransfer');
+		Route::post('/downloadTeacherTransferExcel', [StaffTransferController::class, 'DownloadTeacherTransfer'])->name('downloadTeacherTransferExcel');
+		Route::post('/downloadSchools', [StaffTransferController::class, 'DownloadSchools'])->name('downloadSchools');
+		Route::post('/UploadTeacherTransfer', [StaffTransferController::class, 'UploadTeacherTransfer'])->name('UploadTeacherTransfer');
+		
 		Route::post('/get_transfer_list_approved', [StaffTransferController::class, 'get_transfer_list_approved'])->name('get_transfer_list_approved');
 		Route::post('/get_transfer_list_pend', [StaffTransferController::class, 'get_transfer_list_pend'])->name('get_transfer_list_pend');
 		Route::post('/get_transfer_list_declined', [StaffTransferController::class, 'get_transfer_list_declined'])->name('get_transfer_list_declined');
