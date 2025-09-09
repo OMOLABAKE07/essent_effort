@@ -1,11 +1,11 @@
- <?php
- 
+<?php
+
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-class RatingCategorySeeder extends Seeder
+class RatingCategoriesSeeder extends Seeder
 {
     /**
      * Run the database seeds.
