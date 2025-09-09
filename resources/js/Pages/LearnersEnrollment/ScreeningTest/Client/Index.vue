@@ -140,8 +140,8 @@
                               <div class="alert alert-warning" v-if="
                                   app.ce_score > 0 &&
                                   app.admission.is_result_uploaded == 'yes' &&
-                                  app.cutoff > app.ce_score &&
-                                  app.admitted_school_id < 1
+                                  app.ce_score < app.cutoff &&
+                                  (!app.admitted_school_id || app.admitted_school_id < 1)
                                 ">
                                 Sorry. You do not meet the cut-of mark on this
                                 school. Click the change school button below
@@ -150,7 +150,7 @@
                                 <button v-if="
                                     app.ce_score > 0 &&
                                     app.admission.is_result_uploaded == 'yes' &&
-                                    app.cutoff > app.ce_score
+                                    app.ce_score < app.cutoff
                                   " type="button" class="btn btn-sm btn-danger" @click="
                                     setSelectedData(app);
                                     $bvModal.show('change-school');

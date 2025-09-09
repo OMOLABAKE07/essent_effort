@@ -26,6 +26,7 @@ class Kernel extends ConsoleKernel
     {
         // $schedule->command('inspire')->hourly();
         $schedule->command('activitylog:clean')->daily();
+        // $schedule->command('send-bulk-attendance ')->dailyAt('08:00');
     }
 
     /**
