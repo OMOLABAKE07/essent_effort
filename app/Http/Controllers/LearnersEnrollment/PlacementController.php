@@ -154,7 +154,9 @@ class PlacementController extends Controller
             'apply_status' => $request->input('apply_status'),
             'resumption_date_and_time' => $request->input('resumption_date_and_time'),
         ]);
+        $messg = auth()->user()->fname . auth()->user()->lname . " Performed a create  placement admission action";
 
+        activity()->log($messg);
         return response()->json(['message' => 'Admission Created successfully']);
     }
 
@@ -191,6 +193,9 @@ class PlacementController extends Controller
             'apply_status' => $request->apply_status,
             'resumption_date_and_time' => $request->input('resumption_date_and_time'),
         ]);
+        $messg = auth()->user()->fname . auth()->user()->lname . " Performed an update  placement admission action";
+
+        activity()->log($messg);
         return response()->json(['message' => "Admission Successfully Updated!!!"], 200);
     }
 
@@ -3047,7 +3052,12 @@ class PlacementController extends Controller
 
     public function withdraw_student(Request $request)
     {
-        ScreeningTestApplicantPlacement::where('id', $request->input('id'))->delete();
+        $var =  ScreeningTestApplicantPlacement::where('id', $request->input('id'))->first();
+
+        $messg = auth()->user()->fname . auth()->user()->lname . " Performed a Withdraw applicant action on applicant with form number " . $var->form_number;
+        $var->delete();
+
+        activity()->log($messg);
 
         return response()->json(['status' => true, 'data' => "Updated successfully"]);
     }
@@ -3080,7 +3090,9 @@ class PlacementController extends Controller
         foreach ($totPrimarySchool as  $value) {
             PlacementQuota::updateOrCreate(['school_id' => $value->id,  'session_id' => $adm->session_id], ['quota' => $value->studentCount]);
         }
+        $messg = auth()->user()->fname . auth()->user()->lname . " Performed an update applicant action on school quota";
 
+        activity()->log($messg);
         return response()->json(['status' => true, 'message' => "Operation successful"]);
     }
 }

@@ -25,7 +25,7 @@
 											<span class="widget-numbers text-dark text-center acttxt"
 												style="font-weight: 800; font-size: 13px">
 												{{
-													teacher_analytics && teacher_analytics.totalInitiated
+												teacher_analytics && teacher_analytics.totalInitiated
 												}}
 											</span>
 										</div>
@@ -36,8 +36,8 @@
 												<span class="ml-3 text-right text-danger"
 													style="font-weight: 500; font-size: 12px">
 													{{
-														teacher_analytics &&
-														teacher_analytics.primaryInitiated
+													teacher_analytics &&
+													teacher_analytics.primaryInitiated
 													}}
 												</span>
 											</span>
@@ -47,8 +47,8 @@
 												<span class="ml-3 text-right text-danger"
 													style="font-weight: 500; font-size: 12px">
 													{{
-														teacher_analytics &&
-														teacher_analytics.JuniorInitiated
+													teacher_analytics &&
+													teacher_analytics.JuniorInitiated
 													}}
 												</span>
 											</span>
@@ -58,8 +58,8 @@
 												<span class="ml-3 text-right text-danger"
 													style="font-weight: 500; font-size: 12px">
 													{{
-														teacher_analytics &&
-														teacher_analytics.SeniorInitiated
+													teacher_analytics &&
+													teacher_analytics.SeniorInitiated
 													}}
 												</span>
 											</span>
@@ -69,8 +69,8 @@
 												<span class="text-right text-danger"
 													style="font-weight: 500; font-size: 12px">
 													{{
-														teacher_analytics &&
-														teacher_analytics.combinedInitiated
+													teacher_analytics &&
+													teacher_analytics.combinedInitiated
 													}}
 												</span>
 											</span>
@@ -90,7 +90,7 @@
 											<span class="widget-numbers text-dark text-center acttxt"
 												style="font-weight: 800; font-size: 13px">
 												{{
-													teacher_analytics && teacher_analytics.approvedTotal
+												teacher_analytics && teacher_analytics.approvedTotal
 												}}
 											</span>
 										</div>
@@ -101,8 +101,8 @@
 												<span class="ml-3 text-right text-danger"
 													style="font-weight: 500; font-size: 12px">
 													{{
-														teacher_analytics &&
-														teacher_analytics.approvedPrimary
+													teacher_analytics &&
+													teacher_analytics.approvedPrimary
 													}}
 												</span>
 											</span>
@@ -112,8 +112,8 @@
 												<span class="ml-3 text-right text-danger"
 													style="font-weight: 500; font-size: 12px">
 													{{
-														teacher_analytics &&
-														teacher_analytics.approvedJunior
+													teacher_analytics &&
+													teacher_analytics.approvedJunior
 													}}
 												</span>
 											</span>
@@ -123,8 +123,8 @@
 												<span class="ml-3 text-right text-danger"
 													style="font-weight: 500; font-size: 12px">
 													{{
-														teacher_analytics &&
-														teacher_analytics.approvedSenior
+													teacher_analytics &&
+													teacher_analytics.approvedSenior
 													}}
 												</span>
 											</span>
@@ -134,8 +134,8 @@
 												<span class="text-right text-danger"
 													style="font-weight: 500; font-size: 12px">
 													{{
-														teacher_analytics &&
-														teacher_analytics.approvedCombined
+													teacher_analytics &&
+													teacher_analytics.approvedCombined
 													}}
 												</span>
 											</span>
@@ -289,6 +289,34 @@
 							</div>
 						</div>
 					</div>
+					<!-- <div class="d-flex justify-content-end align-items-center gap-2"> -->
+					<!-- Dropdown -->
+					<div class="text-right mb-4"
+						v-if="filters.user_type != '' && filters.school_category != '' && filters.lga != '' && filters.session_id != ''">
+						<button type="button" class="btn btn-alternate" @click="DownloadSchools">
+							<i class="bi bi-download mr-2"></i>
+
+							<span>
+								Download Schools
+							</span>
+						</button>
+						<button type="button" class="btn btn-alternate" @click="DownloadTeacherForUpload">
+							<i class="bi bi-download mr-2"></i>
+
+							<span>
+								Download Teachers
+							</span>
+						</button>
+						<button type="button" class="btn btn-primary" data-toggle="modal"
+							@click="$bvModal.show('upload-teacher-transfer')">
+							<i class="pe-7s-note bg-grow-early mr-2"></i>
+							<span>Upload Teachers</span>
+						</button>
+
+					</div>
+
+					<!-- </div> -->
+
 					<div class="row justify-content-center">
 						<div class="col-md-12">
 							<VueElementLoading :active="loading" spinner="line-scale" color="var(--primary)" />
@@ -320,19 +348,19 @@
 														<div class="widget-content-left">
 															<div class="widget-heading">
 																{{
-																	user &&
-																	user.lname +
-																	" " +
-																	user.fname +
-																	" " +
-																	user.mname
+																user &&
+																user.lname +
+																" " +
+																user.fname +
+																" " +
+																user.mname
 																}}
 																<!-- <span class="badge badge-danger">{{ user && user.userid }}</span> -->
 															</div>
 															<div>
 																<span class="badge badge-danger">{{
 																	user && user.userid
-																}}</span>
+																	}}</span>
 																{{ " " + user && user.sex }}
 															</div>
 														</div>
@@ -353,7 +381,7 @@
 																{{ user && user.prev_sch_name }}
 																<span class="badge badge-danger">{{
 																	user && user.prev_sch_code
-																}}</span>
+																	}}</span>
 															</div>
 
 															<div class="widget-subheading">
@@ -363,8 +391,8 @@
 															<span>
 																<strong> Initiated on: </strong>
 																{{
-																	user &&
-																	user.created_at | moment("dddd, MMMM Do YYYY")
+																user &&
+																user.created_at | moment("dddd, MMMM Do YYYY")
 																}}
 															</span>
 														</div>
@@ -400,7 +428,7 @@
 																{{ user && user.new_sch_name }}
 																<span class="badge badge-danger">{{
 																	user && user.new_sch_code
-																}}</span>
+																	}}</span>
 															</div>
 
 															<div class="widget-subheading">
@@ -410,8 +438,8 @@
 															<div v-if="user.status == 'approved'">
 																<strong> Approved on:</strong>
 																{{
-																	user &&
-																	user.updated_at | moment("dddd, MMMM Do YYYY")
+																user &&
+																user.updated_at | moment("dddd, MMMM Do YYYY")
 																}}
 															</div>
 														</div>
@@ -431,37 +459,6 @@
 														<span slot="button-content">
 															<font-awesome-icon icon="th" />
 														</span>
-														<!-- <div
-                              v-if="
-                                user.status == 'pending' ||
-                                user.status == 'declined'
-                              "
-                            >
-                              <button
-                                type="button"
-                                tabindex="0"
-                                class="dropdown-item"
-                                @click="approveTransfer(user)"
-                              >
-                                <i
-                                  class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                                ></i>
-                                <span>Approve Transfer</span>
-                              </button>
-                            </div> -->
-														<!-- <div v-if="user.status == 'pending'">
-                              <button
-                                type="button"
-                                tabindex="0"
-                                class="dropdown-item"
-                                @click="declineTransfer(user)"
-                              >
-                                <i
-                                  class="pe-7s-note icon-gradient bg-grow-early mr-2"
-                                ></i>
-                                <span>Decline Transfer</span>
-                              </button>
-                            </div> -->
 
 														<div>
 															<button type="button" tabindex="0" class="dropdown-item"
@@ -500,6 +497,11 @@
 		<b-modal id="treat-transfer" size="xl" hide-footer title="Treat Transfer">
 			<TreatTransfer :my_modal="this.$bvModal" :staff_no="staff_no" @transfer-treated="getTransferList()" />
 		</b-modal>
+		<b-modal id="upload-teacher-transfer" size="md" hide-footer title="Treat Transfer">
+			<UploadTeacherTransfer :my_modal="this.$bvModal" :staff_no="staff_no"
+				@transfer-treated="getTransferList()" />
+		</b-modal>
+
 		<!-- END Transfer TEACHER  Modal -->
 	</div>
 </template>
@@ -507,6 +509,7 @@
 <script>
 import Transfer from "./Transfer";
 import TreatTransfer from "./TreatTransfer";
+import UploadTeacherTransfer from "./UploadTeacherTransfer";
 import toastr from "toastr";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
@@ -521,6 +524,7 @@ export default {
 		Pagination,
 		toastr,
 		TreatTransfer,
+		UploadTeacherTransfer,
 	},
 	props: ["my_modal", "data", "staff_no"],
 
@@ -533,7 +537,13 @@ export default {
 		transfer_list: {},
 		// my_modal: Object,
 		lgas: {},
-		filters: {},
+		filters: {
+			user_type: "",
+			school_category: "",
+			user_type: "",
+			session_id: "",
+			lga:"",
+		},
 		school_type: {},
 		sessions: {},
 		schools_data: {},
@@ -626,6 +636,103 @@ export default {
 					this.loading = false;
 				}
 			});
+		},
+
+		downloadExcel() {
+			this.loading = true;
+			this.loading_text = "Downloading students please wait..";
+			axios({
+				url: route(
+					"learners_enrollment.screening_test.admin.process.download_ce_score_upload"
+				),
+				method: "post",
+				data: {
+					admission_id: this.filters.admission_id,
+				},
+				responseType: "blob",
+			})
+				.then((response) => {
+					var fileURL = window.URL.createObjectURL(new Blob([response.data]));
+					var fileLink = document.createElement("a");
+
+					fileLink.href = fileURL;
+
+					fileLink.setAttribute("download", "ce_score.csv");
+					document.body.appendChild(fileLink);
+
+					fileLink.click();
+				})
+				.catch((err) => { })
+				.finally(() => {
+					this.loading = false;
+					this.loading_text = "";
+				});
+		},
+
+		DownloadTeacherForUpload() {
+			this.loading = true;
+			axios({
+				url: route("staff_transfer.downloadTeacherTransferExcel"),
+				method: "post",
+				data: {
+					filters: this.filters,
+				},
+				responseType: "blob",
+			})
+				.then((response) => {
+					const fileURL = window.URL.createObjectURL(new Blob([response.data]));
+					const fileLink = document.createElement("a");
+
+					fileLink.href = fileURL;
+					fileLink.setAttribute("download", "teacher_transfer.xlsx");
+					document.body.appendChild(fileLink);
+
+					fileLink.click();
+
+					document.body.removeChild(fileLink);
+					window.URL.revokeObjectURL(fileURL);
+				})
+				.catch((err) => {
+					console.error("Error downloading Excel file:", err);
+					toastr.error("Failed to download the Excel file. Please try again.");
+				})
+				.finally(() => {
+					this.loading = false;
+					this.loading_text = "";
+				});
+		},
+
+		DownloadSchools() {
+			this.loading = true;
+			axios({
+				url: route("staff_transfer.downloadSchools"),
+				method: "post",
+				data: {
+					filters: this.filters,
+				},
+				responseType: "blob",
+			})
+				.then((response) => {
+					const fileURL = window.URL.createObjectURL(new Blob([response.data]));
+					const fileLink = document.createElement("a");
+
+					fileLink.href = fileURL;
+					fileLink.setAttribute("download", "schools.xlsx");
+					document.body.appendChild(fileLink);
+
+					fileLink.click();
+
+					document.body.removeChild(fileLink);
+					window.URL.revokeObjectURL(fileURL);
+				})
+				.catch((err) => {
+					console.error("Error downloading Excel file:", err);
+					toastr.error("Failed to download the Excel file. Please try again.");
+				})
+				.finally(() => {
+					this.loading = false;
+					this.loading_text = "";
+				});
 		},
 
 		TreatTeacherAnalyticData(filters = null, url = false) {

@@ -16,6 +16,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Style\Protection;
+
 use Inertia\Inertia;
 use PDF;
 
@@ -118,6 +123,324 @@ class StaffTransferController extends Controller
             "tranfer_history" => $trasfer_details
         ], 200);
     }
+
+    public function DownloadSchools(Request $request)
+    {
+        $schools = DB::table('schools as sch')
+            ->join('state_lgas as lga', 'lga.id', 'sch.state_lga_id')
+            ->where('sch.state_lga_id', $request->filters['lga'])
+            ->where('sch.school_category', $request->filters['school_category'])
+            ->select(
+                'sch.school_name',
+                'sch.school_code'
+            )
+            ->get();
+
+        if ($schools->isEmpty()) {
+            return response()->json(['error' => 'No schools found'], 404);
+        }
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->mergeCells('A1:B1');
+        $sheet->setCellValue('A1', 'STATE MINISTRY OF EDUCATION, SCIENCE AND TECHNOLOGY, ABEOKUTA');
+
+        $sheet->mergeCells('A2:B2');
+        $sheet->setCellValue('A2', 'PUBLIC SCHOOLS');
+
+        $titleStyle = [
+            'font' => [
+                'bold' => true,
+                'size' => 14,
+                'name' => 'Arial'
+            ],
+            'alignment' => [
+                'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                'vertical'   => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                'wrapText'   => true,
+            ]
+        ];
+        $sheet->getStyle('A1:B2')->applyFromArray($titleStyle);
+
+        foreach ([1, 2, 3] as $row) {
+            $sheet->getRowDimension($row)->setRowHeight(25);
+        }
+
+        $headers = [
+            'School Name',
+            'School Code'
+        ];
+        $sheet->fromArray($headers, null, 'A4');
+
+        $sheet->getStyle('A4:B4')->applyFromArray([
+            'font' => ['bold' => true],
+        ]);
+
+        $row = 5;
+        foreach ($schools as $school) {
+            $sheet->fromArray([
+                $school->school_name,
+                $school->school_code
+            ], null, 'A' . $row);
+            $row++;
+        }
+
+        foreach (range('A', 'B') as $column) {
+            $sheet->getColumnDimension($column)->setAutoSize(true);
+        }
+
+        $writer = new Xlsx($spreadsheet);
+        $filename = 'schools_' . date('YmdHis') . '.xlsx';
+
+        ob_start();
+        $writer->save('php://output');
+        $content = ob_get_clean();
+
+        return response($content)
+            ->header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            ->header('Content-Disposition', 'attachment;filename="' . $filename . '"')
+            ->header('Cache-Control', 'max-age=0');
+    }
+
+
+    public function DownloadTeacherTransfer(Request $request)
+    {
+        // Fetch teacher data
+        $teachers = DB::table('teachers as t')
+            ->join('users as u', 'u.id', 't.user_id')
+            ->join('schools as sch', 'sch.id', 't.school_id')
+            ->join('state_lgas as lga', 'lga.id', 'sch.state_lga_id')
+            ->where('t.type', $request->filters['user_type'])
+            ->where('sch.state_lga_id', $request->filters['lga'])
+            ->where('sch.school_category', $request->filters['school_category'])
+            ->select(
+                'sch.school_name',
+                'sch.school_code',
+                'sch.school_category',
+                't.type',
+                'lga.lganame',
+                'u.fname',
+                'u.mname',
+                'u.lname',
+                'u.userid as OG_number',
+                'u.email',
+                'u.sex'
+            )
+            ->get();
+
+        if ($teachers->isEmpty()) {
+            return response()->json(['error' => 'No teachers found for the given filters'], 404);
+        }
+
+        // Title values
+        $lgaName = $teachers->first()->lganame ?? 'Unknown';
+        $schoolType = $teachers->first()->type ?? 'Unknown';
+        $schoolCategory = $teachers->first()->school_category ?? 'Unknown';
+
+        // Create spreadsheet
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->mergeCells('A1:F1');
+        $sheet->setCellValue('A1', 'STATE MINISTRY OF EDUCATION, SCIENCE AND TECHNOLOGY, ABEOKUTA');
+
+        $sheet->mergeCells('A2:F2');
+        $sheet->setCellValue('A2', 'PUBLIC SCHOOLS');
+
+        $sheet->mergeCells('A3:F3');
+        $sheet->setCellValue(
+            'A3',
+            'LGA: ' . strtoupper($lgaName) .
+                ' | TYPE: ' . strtoupper($schoolType) .
+                ' | CATEGORY: ' . strtoupper($schoolCategory)
+        );
+
+        $titleStyle = [
+            'font' => [
+                'bold' => true,
+                'size' => 14,
+                'name' => 'Arial'
+            ],
+            'alignment' => [
+                'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                'vertical'   => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                'wrapText'   => true,
+            ]
+        ];
+        $sheet->getStyle('A1:F3')->applyFromArray($titleStyle);
+
+        foreach ([1, 2, 3, 4] as $row) {
+            $sheet->getRowDimension($row)->setRowHeight(25);
+        }
+
+        $headers = [
+            "Teacher's Full Name",
+            'OG Number',
+            'Previous School Name',
+            'Email',
+            'Gender',
+            'New School Code',
+            'Old School Code (hidden)'
+        ];
+        $sheet->fromArray($headers, null, 'A5');
+
+        $sheet->getStyle('A5:G5')->applyFromArray([
+            'font' => ['bold' => true],
+        ]);
+
+        $row = 6;
+        foreach ($teachers as $teacher) {
+            $sheet->fromArray([
+                trim($teacher->fname . ' ' . ($teacher->mname ? $teacher->mname . ' ' : '') . $teacher->lname),
+                $teacher->OG_number,
+                $teacher->school_name, // visible
+                $teacher->email,
+                $teacher->sex,
+                '', // New School Code (editable)
+                $teacher->school_code // hidden but available for upload
+            ], null, 'A' . $row);
+            $row++;
+        }
+
+        // Auto size
+        foreach (range('A', 'F') as $column) {
+            $sheet->getColumnDimension($column)->setAutoSize(true);
+        }
+
+        // Hide column G (school_code)
+        $sheet->getColumnDimension('G')->setVisible(false);
+
+        $highestRow = $sheet->getHighestRow();
+        $sheet->protectCells("A1:F5", 'admin');
+
+        $sheet->getProtection()->setSheet(true);
+
+        $sheet->getStyle("F6:F{$highestRow}")
+            ->getProtection()->setLocked(Protection::PROTECTION_UNPROTECTED);
+
+        $writer = new Xlsx($spreadsheet);
+        $filename = 'teacher_transfer_' . date('YmdHis') . '.xlsx';
+
+        ob_start();
+        $writer->save('php://output');
+        $content = ob_get_clean();
+
+        return response($content)
+            ->header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            ->header('Content-Disposition', 'attachment;filename="' . $filename . '"')
+            ->header('Cache-Control', 'max-age=0');
+    }
+
+    public function UploadTeacherTransfer(Request $request)
+    {
+        $staff_transfer_batch = StaffTransferBatch::where('status', 'active')->first();
+        if (is_null($staff_transfer_batch)) {
+            return response()->json(['message' => 'No active transfer batch'], 400);
+        }
+
+        $file = $request->file('file');
+        $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($file->getRealPath());
+        $sheet = $spreadsheet->getActiveSheet();
+        $data = $sheet->toArray(null, true, true, true);
+
+        $row = 6;
+        $errors = [];
+        $successCount = 0;
+        $session = getActiveSessionTerm()->session_id;
+        $sess_term_id = getActiveSessionTerm()->id;
+
+        DB::beginTransaction();
+        try {
+            while (isset($data[$row])) {
+                $rowData = $data[$row];
+                $og_number = trim($rowData['B']); // OG Number (userid)
+                $old_school_code = trim($rowData['G']); // Old School Code (hidden column)
+                $new_school_code = trim($rowData['F']); // New School Code (editable)
+
+                // Skip if no new school code is provided
+                if (empty($new_school_code)) {
+                    $errors[] = "Row $row: New School Code is empty for OG Number $og_number";
+                    $row++;
+                    continue;
+                }
+
+                // Fetch user_id from users table using OG_number (userid)
+                $user = User::where('userid', $og_number)->first();
+                if (!$user) {
+                    $errors[] = "Row $row: User with OG Number $og_number not found";
+                    $row++;
+                    continue;
+                }
+
+                $old_school = School::where('school_code', $old_school_code)->first();
+                $new_school = School::where('school_code', $new_school_code)->first();
+
+                if (!$old_school) {
+                    $errors[] = "Row $row: Old School Code $old_school_code not found (possible tampering with hidden column)";
+                    $row++;
+                    continue;
+                }
+                if (!$new_school) {
+                    $errors[] = "Row $row: New School Code $new_school_code not found";
+                    $row++;
+                    continue;
+                }
+
+                // Update teacher's current school
+                $teacher_updated = Teacher::where('user_id', $user->id)
+                    ->update(['school_id' => $new_school->id]);
+
+                if (!$teacher_updated) {
+                    $errors[] = "Row $row: Failed to update Teacher table for OG Number $og_number";
+                    $row++;
+                    continue;
+                }
+
+                StaffTransfer::updateOrCreate(
+                    [
+                        'staff_transfer_batch_id' => $staff_transfer_batch->id,
+                        'user_id' => $user->id,
+                        'session_id' => $session
+                    ],
+                    [
+                        'old_school' => $old_school->id,
+                        'new_school' => $new_school->id,
+                        'status' => 'approved'
+                    ]
+                );
+
+                $teacher_school = TeacherSchool::firstOrNew([
+                    'user_id' => $user->id,
+                    'session_term_id' => $sess_term_id
+                ]);
+                $teacher_school->school_id = $new_school->id;
+                $teacher_school->save();
+
+                DB::table('model_has_roles')
+                    ->whereNotIn('role_id', [1, 8])
+                    ->where('model_id', $user->id)
+                    ->delete();
+
+                $successCount++;
+                $row++;
+            }
+
+            DB::commit();
+            return response()->json([
+                'status' => true,
+                'message' => "Processed $successCount teacher transfers successfully",
+                'errors' => $errors
+            ], 200);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'status' => false,
+                'message' => 'Error processing file: ' . $e->getMessage(),
+                'errors' => $errors
+            ], 500);
+        }
+    }
+
+
     public function createTransfer(Request $request)
     {
         $sch_posted_to = $request["school_select"]["school_id"]["id"];
@@ -156,6 +479,68 @@ class StaffTransferController extends Controller
         }
 
         return response()->json(['status' => "true", "message" => 'Transfer Successfull!!'], 200);
+    }
+
+    public function approveTransfer(Request $request)
+    {
+        $teacher_id = User::where('userid', $request->id)->first();
+        $teacher_new_sch = StaffTransfer::where([
+            'user_id' => $teacher_id->id,
+            'id' => $request->staff_transfers_id
+        ])
+            ->first()->new_school;
+        // dd($teacher_new_sch, $teacher_id);
+
+        $update_teacher_table = Teacher::where('user_id', $teacher_id->id)
+            ->update([
+                'school_id' => $teacher_new_sch
+            ]);
+
+        $update_transfer_status = StaffTransfer::where([
+            'user_id' => $teacher_id->id,
+            'id' => $request->staff_transfers_id
+        ])->update([
+            'status' => "approved"
+        ]);
+
+        //removing all roles assigned to teacher aside user and teacher's role
+        $remove_roles = DB::table('model_has_roles')
+            ->whereNotIn('role_id', [1, 8])
+            ->where('model_id', $teacher_id->id)->delete();
+
+        //replacing teacher's school in the teacher schools table
+        $update_teacher_in_teacher_school = TeacherSchool::firstOrNew(['user_id' => $teacher_id->id, 'session_term_id' => getActiveSessionTerm()->id]);
+        $update_teacher_in_teacher_school->school_id = $teacher_new_sch;
+        $update_teacher_in_teacher_school->save();
+
+
+        //Activity Log
+        if ($update_teacher_table && $update_transfer_status) {
+            $transfer_details = StaffTransfer::where([
+                'staff_transfers.user_id' => $teacher_id->id,
+                'staff_transfers.id' => $request->staff_transfers_id
+            ])
+
+                ->join('schools as old_school', 'old_school.id', 'staff_transfers.old_school')
+                ->join('schools as new_school', 'new_school.id', 'staff_transfers.new_school')
+                ->select('old_school.school_name as old_sch_name', 'new_school.school_name as new_sch_name')
+                ->first();
+            $messg = auth()->user()->fname . " " . auth()->user()->mname . " " . auth()->user()->lname .
+                " approved the transfer of " . $teacher_id->fname . ' ' . $teacher_id->mname . ' ' . $teacher_id->lname . ' ' .
+                "from " . $transfer_details->old_sch_name . ' to ' . $transfer_details->new_sch_name;
+            activity()->log($messg);
+
+            //Preparing mail for transferred teacher
+            $data = [
+                "teacher_name" => $teacher_id->fname . ' ' . $teacher_id->mname . ' ' . $teacher_id->lname,
+                "previous_school_name" => $transfer_details->old_sch_name,
+                "new_school_name" => $transfer_details->new_sch_name,
+            ];
+            $this->sendNotificationToTeacher($data, $teacher_id->email);
+        }
+
+        if ($update_teacher_table && $update_transfer_status)
+            return response()->json(['status' => "true", "message" => "Transfer Approved"], 200);
     }
     public function get_transfer_list_pend(Request $request)
     {
@@ -512,67 +897,7 @@ class StaffTransferController extends Controller
         $schools->where('school_category', 'public');
         return response()->json(['status' => true, 'data' => $schools->get()]);
     }
-    public function approveTransfer(Request $request)
-    {
-        $teacher_id = User::where('userid', $request->id)->first();
-        $teacher_new_sch = StaffTransfer::where([
-            'user_id' => $teacher_id->id,
-            'id' => $request->staff_transfers_id
-        ])
-            ->first()->new_school;
-        // dd($teacher_new_sch, $teacher_id);
-
-        $update_teacher_table = Teacher::where('user_id', $teacher_id->id)
-            ->update([
-                'school_id' => $teacher_new_sch
-            ]);
-
-        $update_transfer_status = StaffTransfer::where([
-            'user_id' => $teacher_id->id,
-            'id' => $request->staff_transfers_id
-        ])->update([
-            'status' => "approved"
-        ]);
-
-        //removing all roles assigned to teacher aside user and teacher's role
-        $remove_roles = DB::table('model_has_roles')
-            ->whereNotIn('role_id', [1, 8])
-            ->where('model_id', $teacher_id->id)->delete();
-
-        //replacing teacher's school in the teacher schools table
-        $update_teacher_in_teacher_school = TeacherSchool::firstOrNew(['user_id' => $teacher_id->id, 'session_term_id' => getActiveSessionTerm()->id]);
-        $update_teacher_in_teacher_school->school_id = $teacher_new_sch;
-        $update_teacher_in_teacher_school->save();
-
-
-        //Activity Log
-        if ($update_teacher_table && $update_transfer_status) {
-            $transfer_details = StaffTransfer::where([
-                'staff_transfers.user_id' => $teacher_id->id,
-                'staff_transfers.id' => $request->staff_transfers_id
-            ])
-
-                ->join('schools as old_school', 'old_school.id', 'staff_transfers.old_school')
-                ->join('schools as new_school', 'new_school.id', 'staff_transfers.new_school')
-                ->select('old_school.school_name as old_sch_name', 'new_school.school_name as new_sch_name')
-                ->first();
-            $messg = auth()->user()->fname . " " . auth()->user()->mname . " " . auth()->user()->lname .
-                " approved the transfer of " . $teacher_id->fname . ' ' . $teacher_id->mname . ' ' . $teacher_id->lname . ' ' .
-                "from " . $transfer_details->old_sch_name . ' to ' . $transfer_details->new_sch_name;
-            activity()->log($messg);
-
-            //Preparing mail for transferred teacher
-            $data = [
-                "teacher_name" => $teacher_id->fname . ' ' . $teacher_id->mname . ' ' . $teacher_id->lname,
-                "previous_school_name" => $transfer_details->old_sch_name,
-                "new_school_name" => $transfer_details->new_sch_name,
-            ];
-            $this->sendNotificationToTeacher($data, $teacher_id->email);
-        }
-
-        if ($update_teacher_table && $update_transfer_status)
-            return response()->json(['status' => "true", "message" => "Transfer Approved"], 200);
-    }
+   
     private function sendNotificationToTeacher($data, $reciever)
     {
         Mail::to($reciever)->send(new TransferMail($data));

@@ -132,102 +132,99 @@ class BeceController extends Controller
 
 
 
-		// this method is to remigrate all jss3 learners that doenst participate/or resit for the bece exam
-		public function remigrate(Request $request)
-		{
-			try {
-				$session_term = getActiveSessionTerm();
-				$active_session = $session_term['session']['session_name'];
+    // this method is to remigrate all jss3 learners that doenst participate/or resit for the bece exam
+    public function remigrate(Request $request)
+    {
+        try {
+            $session_term = getActiveSessionTerm();
+            $active_session = $session_term['session']['session_name'];
 
-				$previousSession = Session::where('session_name', '<', $active_session)
-					->orderBy('session_name', 'desc')
-					->select('id', 'session_name')
-					->first();
+            $previousSession = Session::where('session_name', '<', $active_session)
+                ->orderBy('session_name', 'desc')
+                ->select('id', 'session_name')
+                ->first();
 
-				if (!$previousSession) {
-					return response()->json(['message' => 'No previous session found'], 404);
-				}
+            if (!$previousSession) {
+                return response()->json(['message' => 'No previous session found'], 404);
+            }
 
-				// Get SS1 user_ids for the current session
-				// $ss1_user_ids = Registration::join('session_terms as st', 'st.id', 'registrations.session_term_id')
-				// 	->join('sessions as ss', 'ss.id', 'st.session_id')
-				// 	->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
-				// 	->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
-				// 	->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-				// 	->join('classes as c', 'c.id', 'cp.classes_id')
-				// 	->where('registrations.school_id', $request->school_id)
-				// 	->where('ss.id', $session_term['session']['id'])
-				// 	->where('c.name', $request->currentClass)
-				// 	->distinct()
-				// 	->pluck('registrations.user_id')
-				// 	->toArray();
+            // Get SS1 user_ids for the current session
+            // $ss1_user_ids = Registration::join('session_terms as st', 'st.id', 'registrations.session_term_id')
+            // 	->join('sessions as ss', 'ss.id', 'st.session_id')
+            // 	->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+            // 	->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+            // 	->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+            // 	->join('classes as c', 'c.id', 'cp.classes_id')
+            // 	->where('registrations.school_id', $request->school_id)
+            // 	->where('ss.id', $session_term['session']['id'])
+            // 	->where('c.name', $request->currentClass)
+            // 	->distinct()
+            // 	->pluck('registrations.user_id')
+            // 	->toArray();
 
-				// Create a lookup set for fast checking
-				// $ss1_user_set = array_flip($ss1_user_ids);
+            // Create a lookup set for fast checking
+            // $ss1_user_set = array_flip($ss1_user_ids);
 
-				$migrated_users = [];
+            $migrated_users = [];
 
-				// Chunk JSS3 users to avoid memory overload
-				DB::table('registrations')->join('session_terms as st', 'st.id', 'registrations.session_term_id')
-					->join('sessions as ss', 'ss.id', 'st.session_id')
-					->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
-					->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
-					->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-					->join('classes as c', 'c.id', 'cp.classes_id')
-					->where('registrations.school_id', $request->school_id)
-					->where('ss.id', $previousSession->id)
-					->where('c.name', $request->previousClass)
-					->where('registrations.is_calculated','no')
-					->distinct()
-					->select('registrations.user_id', 'cs.id as class_school_id')
-					->orderBy('registrations.user_id')
-					->chunk(20, function ($records) use ($request, $session_term, &$migrated_users,$previousSession) {
-						foreach ($records as $record) {
-							// if (!isset($ss1_user_set[$record->user_id])) {
-								$check = DB::table('registrations')->join('session_terms as st', 'st.id', 'registrations.session_term_id')
-								->join('sessions as ss', 'ss.id', 'st.session_id')
-								->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
-								->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
-								->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
-								->join('classes as c', 'c.id', 'cp.classes_id')
-								->where('ss.id', $session_term['session']['id'])
-								->where('registrations.user_id', $record->user_id)
-								->where('c.name', $request->currentClass)->
-								first();
+            // Chunk JSS3 users to avoid memory overload
+            DB::table('registrations')->join('session_terms as st', 'st.id', 'registrations.session_term_id')
+                ->join('sessions as ss', 'ss.id', 'st.session_id')
+                ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+                ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+                ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+                ->join('classes as c', 'c.id', 'cp.classes_id')
+                ->where('registrations.school_id', $request->school_id)
+                ->where('ss.id', $previousSession->id)
+                ->where('c.name', $request->previousClass)
+                ->where('registrations.is_calculated', 'no')
+                ->distinct()
+                ->select('registrations.user_id', 'cs.id as class_school_id')
+                ->orderBy('registrations.user_id')
+                ->chunk(20, function ($records) use ($request, $session_term, &$migrated_users, $previousSession) {
+                    foreach ($records as $record) {
+                        // if (!isset($ss1_user_set[$record->user_id])) {
+                        $check = DB::table('registrations')->join('session_terms as st', 'st.id', 'registrations.session_term_id')
+                            ->join('sessions as ss', 'ss.id', 'st.session_id')
+                            ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
+                            ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
+                            ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+                            ->join('classes as c', 'c.id', 'cp.classes_id')
+                            ->where('ss.id', $session_term['session']['id'])
+                            ->where('registrations.user_id', $record->user_id)
+                            ->where('c.name', $request->currentClass)->first();
 
 
-								if(is_null($check)){
-									Registration::updateOrCreate([
-										'user_id' => $record->user_id,
-										'school_id' => $request->school_id,
-										'session_term_id' => $session_term->id,
-									], [
-										'class_school_id' => $record->class_school_id,
-										'created_at' => now(),
-										'updated_at' => now(),
-									]);
+                        if (is_null($check)) {
+                            Registration::updateOrCreate([
+                                'user_id' => $record->user_id,
+                                'school_id' => $request->school_id,
+                                'session_term_id' => $session_term->id,
+                            ], [
+                                'class_school_id' => $record->class_school_id,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
 
-									$migrated_users[] = $record->user_id;
-								}
-								DB::table('registrations')->
-								join('session_terms as st', 'st.id', 'registrations.session_term_id')
-									->join('sessions as ss', 'ss.id', 'st.session_id')
-									->where('ss.id',$previousSession->id)
-									->update(['is_calculated' => 'yes']);
-							}
-						// }
-					});
+                            $migrated_users[] = $record->user_id;
+                        }
+                        DB::table('registrations')->join('session_terms as st', 'st.id', 'registrations.session_term_id')
+                            ->join('sessions as ss', 'ss.id', 'st.session_id')
+                            ->where('ss.id', $previousSession->id)
+                            ->update(['is_calculated' => 'yes']);
+                    }
+                    // }
+                });
 
-				return response()->json([
-					'message' => 'migration completed successfully.',
-					'migrated_users' => $migrated_users,
-					'count' => count($migrated_users),
-				], 200);
-
-			} catch (\Throwable $th) {
-				return response()->json(['error' => $th->getMessage()], 500);
-			}
-		}
+            return response()->json([
+                'message' => 'migration completed successfully.',
+                'migrated_users' => $migrated_users,
+                'count' => count($migrated_users),
+            ], 200);
+        } catch (\Throwable $th) {
+            return response()->json(['error' => $th->getMessage()], 500);
+        }
+    }
 
 
 
@@ -404,6 +401,9 @@ class BeceController extends Controller
         }
 
         DB::table('admission_school_cut_offs')->insertOrIgnore($values);
+        $messg = auth()->user()->fname . auth()->user()->lname . " Performed Enabled applicable school for placement action";
+
+        activity()->log($messg);
         return response()->json(['status' => true, 'message' => 'Operation successful']);
     }
 
@@ -414,6 +414,9 @@ class BeceController extends Controller
             ->where('admission_id', $admission_id)
             ->whereIn('school_id', $request->selectedSchool)
             ->delete();
+        $messg = auth()->user()->fname . auth()->user()->lname . "Perfomred disabled applicable school for placement action";
+
+        activity()->log($messg);
         return response()->json(['status' => true, 'message' => 'Operation successful']);
     }
 
@@ -589,7 +592,7 @@ class BeceController extends Controller
                     . "&public-key={$data['public_key']}";
                 $data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
 
-								return ['data' => $data];
+                return ['data' => $data];
 
                 return Inertia::render('LearnersEnrollment/Pay', ['data' => $data['data']]);
             }
@@ -787,46 +790,46 @@ class BeceController extends Controller
     }
 
 
-   public function fetch_bece_school_payment_history(Request $request, $school_id)
-{
-    $history = NewTransaction::join('teachers as t', 't.user_id', 'new_transactions.user_id')
-        ->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
-        ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
-        ->where('t.school_id', $school_id)
-        ->whereIn('pn.id', [1, 3]);
+    public function fetch_bece_school_payment_history(Request $request, $school_id)
+    {
+        $history = NewTransaction::join('teachers as t', 't.user_id', 'new_transactions.user_id')
+            ->join('payment_schedules as ps', 'ps.id', 'new_transactions.payment_schedule_id')
+            ->join('payment_names as pn', 'pn.id', 'ps.payment_name_id')
+            ->where('t.school_id', $school_id)
+            ->whereIn('pn.id', [1, 3]);
 
-    // Filter by status
-    if ($request->has('filters') && isset($request->filters['status'])) {
-        $history->where('new_transactions.status', $request->filters['status']);
-    }
+        // Filter by status
+        if ($request->has('filters') && isset($request->filters['status'])) {
+            $history->where('new_transactions.status', $request->filters['status']);
+        }
 
-    // Filter by search
-    if ($request->has('filters') && isset($request->filters['search'])) {
-        $searchData = $request->filters['search'];
-        $history->where(function ($query) use ($searchData) {
-            $query->where('pn.name', 'LIKE', "%$searchData%")
-                ->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
-        });
-    }
+        // Filter by search
+        if ($request->has('filters') && isset($request->filters['search'])) {
+            $searchData = $request->filters['search'];
+            $history->where(function ($query) use ($searchData) {
+                $query->where('pn.name', 'LIKE', "%$searchData%")
+                    ->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
+            });
+        }
 
-    // Filter by date range
-    if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
-        $to = $request->filters['to'] ?? null;
-        $from = $request->filters['from'] ?? null;
+        // Filter by date range
+        if ($request->has('filters') && (isset($request->filters['from']) || isset($request->filters['to']))) {
+            $to = $request->filters['to'] ?? null;
+            $from = $request->filters['from'] ?? null;
 
-        $history->where(function ($query) use ($to, $from) {
-            if ($from) {
-                $query->where('new_transactions.transaction_date', '>=', $from);
-            }
-            if ($to) {
-                $query->where('new_transactions.transaction_date', '<=', $to);
-            }
-        });
-    }
+            $history->where(function ($query) use ($to, $from) {
+                if ($from) {
+                    $query->where('new_transactions.transaction_date', '>=', $from);
+                }
+                if ($to) {
+                    $query->where('new_transactions.transaction_date', '<=', $to);
+                }
+            });
+        }
 
-    // Final select and group
-    $history = $history
-        ->select(
+        // Final select and group
+        $history = $history
+            ->select(
                 'new_transactions.*',
                 'new_transactions.amount_paid as amount',
                 DB::raw('SUM(amount_paid) as calculated_amount'),
@@ -834,10 +837,10 @@ class BeceController extends Controller
                 DB::raw('COUNT(paid_for) as no_of_student'),
                 'pn.name'
             )
-       ->groupBy('new_transactions.batch_id')->get();
+            ->groupBy('new_transactions.batch_id')->get();
 
-    return $history;
-}
+        return $history;
+    }
 
     public function fetch_bece_school_payment_history_students(Request $request, $school_id, $batch_id)
     {
@@ -993,7 +996,7 @@ class BeceController extends Controller
     {
 
         $paymentInfo =  NewTransaction::where('batch_id', $batch_id)
-		->first()->toArray();
+            ->first()->toArray();
 
 
         $post_data = [

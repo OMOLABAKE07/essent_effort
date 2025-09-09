@@ -86,7 +86,9 @@ class SchoolClassQuotaController extends Controller
                 );
             }
         }
+        $messg = auth()->user()->fname . auth()->user()->lname . " Performed a save quota action";
 
+        activity()->log($messg);
 
         return response()->json(['message' => 'Quota Created successfully']);
     }
