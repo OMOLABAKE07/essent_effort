@@ -657,14 +657,17 @@ class StudentsController extends Controller
                 $request->challenge_values = [];
             }
 
-            $student = Student::where('user_id', $request->id)->update([
-                'user_id' => $request->id,
-                // 'birth_cert_no' => $request->birth_cert_no,
-                'physically_challenged' => $request->physically_challenged,
-                'challenges_value' => count($request->challenge_values) > 0 ? json_encode($request->challenge_values) : NULL,
-                'lga_of_birth_id' => $request->lga_of_birth_id,
-                'profile_completed' => 'yes'
-            ]);
+            $student = Student::where('user_id', $request->id)->first();
+
+            if ($student) {
+                $student->user_id = $request->id;
+                $student->physically_challenged = $request->physically_challenged;
+                $student->challenges_value = count($request->challenge_values) > 0 ? json_encode($request->challenge_values) : null;
+                $student->lga_of_birth_id = $request->lga_of_birth_id;
+                $student->profile_completed = 'yes';
+
+                $student->save(); // <-- This triggers model events
+            }
         });
         return response()->json(['message' => "Student updated Successfully"], 200);
     }
