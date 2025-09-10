@@ -165,7 +165,7 @@ class BecePlacementController extends Controller
                     $where->where('users.lname', 'like', '%' . $request->input('filters.search') . '%')
                         ->orWhere('users.fname', 'like', '%' . $request->input('filters.search') . '%')
                         ->orWhere('users.mname', 'like', '%' . $request->input('filters.search') . '%')
-                        ->orWhere('bece.applicant_number', 'like', '%' . $request->input('filters.search') . '%')
+                        ->orWhere('new_beces.applicant_number', 'like', '%' . $request->input('filters.search') . '%')
                         ->orWhere('users.userid', 'like', '%' . $request->input('filters.search') . '%');
                 });
             }
