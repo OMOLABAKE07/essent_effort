@@ -756,7 +756,7 @@ export default {
 				? url
 				: this.route("staff_transfer.get_transfer_list_approved");
 			axios
-				.post(uri, { filters: filters })
+				.post(uri, { filters: this.filters })
 				.then((res) => {
 					if (res.data.status) {
 						this.transfer_list = res.data.data;
