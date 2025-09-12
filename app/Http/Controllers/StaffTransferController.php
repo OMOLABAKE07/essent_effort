@@ -228,7 +228,7 @@ class StaffTransferController extends Controller
                 'u.email',
                 'u.sex'
             )
-            ->get()->take(2);
+            ->get();
 
         if ($teachers->isEmpty()) {
             return response()->json(['error' => 'No teachers found for the given filters'], 404);
