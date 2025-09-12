@@ -23,6 +23,8 @@ use PhpOffice\PhpSpreadsheet\Style\Protection;
 
 use Inertia\Inertia;
 use PDF;
+use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class StaffTransferController extends Controller
 {
@@ -30,7 +32,7 @@ class StaffTransferController extends Controller
     {
         return Inertia::render('StaffTransfer/Index');
     }
-    public function searchedTeacher($teacher_id=null)
+    public function searchedTeacher($teacher_id = null)
     {
         $user = User::join('teachers as t', 't.user_id', 'users.id')
             ->join('schools as sch', 'sch.id', 't.school_id')
@@ -226,7 +228,7 @@ class StaffTransferController extends Controller
                 'u.email',
                 'u.sex'
             )
-            ->get();
+            ->get()->take(2);
 
         if ($teachers->isEmpty()) {
             return response()->json(['error' => 'No teachers found for the given filters'], 404);
@@ -272,6 +274,7 @@ class StaffTransferController extends Controller
             $sheet->getRowDimension($row)->setRowHeight(25);
         }
 
+
         $headers = [
             "Teacher's Full Name",
             'OG Number',
@@ -279,11 +282,12 @@ class StaffTransferController extends Controller
             'Email',
             'Gender',
             'New School Code',
+            'Appointment',   
             'Old School Code (hidden)'
         ];
         $sheet->fromArray($headers, null, 'A5');
 
-        $sheet->getStyle('A5:G5')->applyFromArray([
+        $sheet->getStyle('A5:H5')->applyFromArray([
             'font' => ['bold' => true],
         ]);
 
@@ -292,30 +296,54 @@ class StaffTransferController extends Controller
             $sheet->fromArray([
                 trim($teacher->fname . ' ' . ($teacher->mname ? $teacher->mname . ' ' : '') . $teacher->lname),
                 $teacher->OG_number,
-                $teacher->school_name, // visible
+                $teacher->school_name, 
                 $teacher->email,
                 $teacher->sex,
                 '', // New School Code (editable)
+                '', // Appointment (dropdown)
                 $teacher->school_code // hidden but available for upload
             ], null, 'A' . $row);
             $row++;
         }
 
-        // Auto size
-        foreach (range('A', 'F') as $column) {
+        // Auto size columns
+        foreach (range('A', 'G') as $column) {
             $sheet->getColumnDimension($column)->setAutoSize(true);
         }
 
-        // Hide column G (school_code)
-        $sheet->getColumnDimension('G')->setVisible(false);
+        // Hide column H (school_code)
+        $sheet->getColumnDimension('H')->setVisible(false);
 
         $highestRow = $sheet->getHighestRow();
-        $sheet->protectCells("A1:F5", 'admin');
 
+        // Protect header rows
+        $sheet->protectCells("A1:G5", 'admin');
         $sheet->getProtection()->setSheet(true);
 
+        // Unlock "New School Code" and "Appointment" columns for editing
         $sheet->getStyle("F6:F{$highestRow}")
             ->getProtection()->setLocked(Protection::PROTECTION_UNPROTECTED);
+
+        $sheet->getStyle("G6:G{$highestRow}")
+            ->getProtection()->setLocked(Protection::PROTECTION_UNPROTECTED);
+
+        // Add dropdown (Data Validation) for Appointment column (G)
+        for ($r = 6; $r <= $highestRow; $r++) {
+            $validation = $sheet->getCell("G{$r}")->getDataValidation();
+            $validation->setType(DataValidation::TYPE_LIST);
+            $validation->setErrorStyle(DataValidation::STYLE_INFORMATION);
+            $validation->setAllowBlank(true);
+            $validation->setShowDropDown(true);
+            if (strtolower($teacher->type) === 'non_teaching') {
+                $validation->setFormula1('"Bursar,Secretary"');
+            } else {
+                $validation->setFormula1('"Principal,Vice Principal,Head Teacher"');
+            }
+
+            $validation->setShowInputMessage(true);
+            $validation->setPromptTitle('Select Appointment');
+            $validation->setPrompt('Please select from the dropdown list.');
+        }
 
         $writer = new Xlsx($spreadsheet);
         $filename = 'teacher_transfer_' . date('YmdHis') . '.xlsx';
@@ -328,6 +356,7 @@ class StaffTransferController extends Controller
             ->header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
             ->header('Content-Disposition', 'attachment;filename="' . $filename . '"')
             ->header('Cache-Control', 'max-age=0');
+
     }
 
     public function UploadTeacherTransfer(Request $request)
@@ -338,7 +367,7 @@ class StaffTransferController extends Controller
         }
 
         $file = $request->file('file');
-        $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($file->getRealPath());
+        $spreadsheet = IOFactory::load($file->getRealPath());
         $sheet = $spreadsheet->getActiveSheet();
         $data = $sheet->toArray(null, true, true, true);
 
@@ -352,9 +381,11 @@ class StaffTransferController extends Controller
         try {
             while (isset($data[$row])) {
                 $rowData = $data[$row];
-                $og_number = trim($rowData['B']); // OG Number (userid)
-                $old_school_code = trim($rowData['G']); // Old School Code (hidden column)
-                $new_school_code = trim($rowData['F']); // New School Code (editable)
+
+                $og_number       = trim($rowData['B']);
+                $old_school_code = trim($rowData['H']); 
+                $new_school_code = trim($rowData['F']); 
+                $appointment     = trim($rowData['G']); 
 
                 // Skip if no new school code is provided
                 if (empty($new_school_code)) {
@@ -363,7 +394,6 @@ class StaffTransferController extends Controller
                     continue;
                 }
 
-                // Fetch user_id from users table using OG_number (userid)
                 $user = User::where('userid', $og_number)->first();
                 if (!$user) {
                     $errors[] = "Row $row: User with OG Number $og_number not found";
@@ -371,6 +401,7 @@ class StaffTransferController extends Controller
                     continue;
                 }
 
+                // Fetch schools
                 $old_school = School::where('school_code', $old_school_code)->first();
                 $new_school = School::where('school_code', $new_school_code)->first();
 
@@ -379,13 +410,13 @@ class StaffTransferController extends Controller
                     $row++;
                     continue;
                 }
+
                 if (!$new_school) {
                     $errors[] = "Row $row: New School Code $new_school_code not found";
                     $row++;
                     continue;
                 }
 
-                // Update teacher's current school
                 $teacher_updated = Teacher::where('user_id', $user->id)
                     ->update(['school_id' => $new_school->id]);
 
@@ -398,23 +429,25 @@ class StaffTransferController extends Controller
                 StaffTransfer::updateOrCreate(
                     [
                         'staff_transfer_batch_id' => $staff_transfer_batch->id,
-                        'user_id' => $user->id,
-                        'session_id' => $session
+                        'user_id'                 => $user->id,
+                        'session_id'              => $session,
                     ],
                     [
-                        'old_school' => $old_school->id,
-                        'new_school' => $new_school->id,
-                        'status' => 'approved'
+                        'old_school'      => $old_school->id,
+                        'new_school'      => $new_school->id,
+                        'appointment_name' => $appointment ?: null, 
+                        'status'          => 'approved',
                     ]
                 );
 
                 $teacher_school = TeacherSchool::firstOrNew([
-                    'user_id' => $user->id,
+                    'user_id'        => $user->id,
                     'session_term_id' => $sess_term_id
                 ]);
                 $teacher_school->school_id = $new_school->id;
                 $teacher_school->save();
 
+                // Reset roles (except 1 and 8)
                 DB::table('model_has_roles')
                     ->whereNotIn('role_id', [1, 8])
                     ->where('model_id', $user->id)
@@ -425,21 +458,39 @@ class StaffTransferController extends Controller
             }
 
             DB::commit();
+
             return response()->json([
-                'status' => true,
+                'status'  => true,
                 'message' => "Processed $successCount teacher transfers successfully",
-                'errors' => $errors
+                'errors'  => $errors
             ], 200);
         } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json([
-                'status' => false,
+                'status'  => false,
                 'message' => 'Error processing file: ' . $e->getMessage(),
-                'errors' => $errors
+                'errors'  => $errors
             ], 500);
         }
     }
 
+    public function printAppointmentLetter()
+    {
+        $user = Auth::user()->id;
+
+        $staff_transfer = StaffTransfer::whereHas('session', function ($q) {
+            $q->where('status', 'active');
+        })
+            ->with('old_school', 'new_school', 'transfer_batch', 'user', 'teacher')
+            ->where(['user_id' => $user, 'status' => 'approved'])
+            ->whereNotNull('staff_transfer_batch_id')->first()->toArray();
+
+
+        $pdf = PDF::chunkLoadView('<html-separator/>', 'appointment_letter', $staff_transfer);
+        return $pdf->stream('document.pdf');
+    }
+    
 
     public function createTransfer(Request $request)
     {
@@ -450,7 +501,7 @@ class StaffTransferController extends Controller
         $prev_sch = $request["teacher_data"]["schid"];
 
         $staff_transfer_batch = StaffTransferBatch::where('status', 'active')->first();
-        if(is_null($staff_transfer_batch)){
+        if (is_null($staff_transfer_batch)) {
             return response()->json(['message' => 'No active transfer transfer batch'], 400);
         }
 
@@ -736,7 +787,7 @@ class StaffTransferController extends Controller
         $trasfer_list = StaffTransfer::where('staff_transfers.status', 'approved')->join('users', 'users.id', 'staff_transfers.user_id')
             ->leftjoin('teacher_qualifications as teacher_qualification', 'teacher_qualification.user_id', 'staff_transfers.user_id')
             ->leftjoin('qualifications as qualification', 'qualification.id', 'teacher_qualification.qualification_id')
-            ->leftjoin('teachers as tch', 'tch.user_id', 'teacher_qualification.user_id')
+            ->leftjoin('teachers as tch', 'tch.user_id', 'staff_transfers.user_id')
             ->leftjoin('teachers_specializations as teachers_specialization', 'teachers_specialization.id', 'tch.specialization_id')
             ->join('schools as old_school', 'old_school.id', 'staff_transfers.old_school')
             ->join('schools as new_school', 'new_school.id', 'staff_transfers.new_school')
@@ -765,6 +816,7 @@ class StaffTransferController extends Controller
                 'users.address',
                 'users.id',
                 'users.id as uu_id',
+                'tch.type as teacher_type',
                 'old_school.id as prev_sch_id',
                 'old_school.school_name as prev_sch_name',
                 'old_school.school_code as prev_sch_code',
@@ -790,8 +842,10 @@ class StaffTransferController extends Controller
 
 
         if (!is_null($request->input('filters.lga'))) {
-            $trasfer_list->where('old_school.state_lga_id', $request->input('filters.lga'))
-                ->orWhere('new_school.state_lga_id', $request->input('filters.lga'));
+            $trasfer_list->where(function ($q) use ($request) {
+                $q->where('old_school.state_lga_id', $request->input('filters.lga'))
+                    ->orWhere('new_school.state_lga_id', $request->input('filters.lga'));
+            });
         }
 
         if (!is_null($request->input('filters.session_id'))) {
@@ -799,12 +853,15 @@ class StaffTransferController extends Controller
             $trasfer_list->where('sessions.id', '=', $request->input('filters.session_id'));
         }
         if (!is_null($request->input('filters.user_type'))) {
-            $trasfer_list->where('tch.type', $request->input('filters.user_type'));
+            $trasfer_list->where('tch.type', '=', $request->input('filters.user_type'));
         }
 
 
         if ($request->has('filters.school_category') && !empty($request->input('filters.school_category'))) {
-            $trasfer_list->where('new_school.school_category', '=', $request->input('filters.school_category'))->orWhere('new_school.school_category', '=', $request->input('filters.school_category'));
+            $trasfer_list->where(function ($q) use ($request) {
+                $q->where('new_school.school_category', $request->input('filters.school_category'))
+                    ->orWhere('old_school.school_category', $request->input('filters.school_category'));
+            });
         }
 
         if (!is_null($request->input('filters.search'))) {
@@ -897,7 +954,7 @@ class StaffTransferController extends Controller
         $schools->where('school_category', 'public');
         return response()->json(['status' => true, 'data' => $schools->get()]);
     }
-   
+
     private function sendNotificationToTeacher($data, $reciever)
     {
         Mail::to($reciever)->send(new TransferMail($data));
@@ -923,7 +980,7 @@ class StaffTransferController extends Controller
         $staff_transfer = StaffTransfer::whereHas('session', function ($q) {
             $q->where('status', 'active');
         })
-        ->with('old_school', 'new_school', 'transfer_batch', 'user')
+            ->with('old_school', 'new_school', 'transfer_batch', 'user')
             ->where(['user_id' => $user, 'status' => 'approved'])
             ->whereNotNull('staff_transfer_batch_id')->first()->toArray();
 
@@ -931,14 +988,14 @@ class StaffTransferController extends Controller
         return $pdf->stream('document.pdf');
     }
 
-	public function printNonTeachingPostingLetter()
+    public function printNonTeachingPostingLetter()
     {
         $user = Auth::user()->id;
 
         $staff_transfer = StaffTransfer::whereHas('session', function ($q) {
             $q->where('status', 'active');
         })
-        ->with('old_school', 'new_school', 'transfer_batch', 'user', 'teacher')
+            ->with('old_school', 'new_school', 'transfer_batch', 'user', 'teacher')
             ->where(['user_id' => $user, 'status' => 'approved'])
             ->whereNotNull('staff_transfer_batch_id')->first()->toArray();
 
