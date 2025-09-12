@@ -109,6 +109,12 @@ export default {
                 this.successMessage = response.data.message;
                 toastr.success(response.data.message);
 
+                if (response.data.errors && Array.isArray(response.data.errors)) {
+                    response.data.errors.forEach(err => {
+                        toastr.error(err);
+                    });
+                }
+
                 this.file = null;
                 this.$refs.fileInput.value = '';
             } catch (error) {

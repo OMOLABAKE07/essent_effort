@@ -16,25 +16,47 @@
 
 		<div class="row" v-if="$page.props.auth.user.user_type_id == 3">
 			<div class="col-md-7">
-				<div class="col-6" v-if="check_staff_transfer.data">
-					<div class="card">
-						<div class="card-body">
-							<a :href="route('staff_transfer.print_posting_letter')
-								" v-if="
+				<div class="d-flex">
+					<div class="col-6" v-if="check_staff_transfer.data">
+						<div class="card">
+							<div class="card-body">
+								<a :href="route('staff_transfer.print_posting_letter')
+									" v-if="
 									$page.props.auth.user.teacher.type ==
 									'teaching'
 								" target=" _blank" class="btn btn-danger btn-block text-uppercase">Print Posting Letter</a>
 
-							<a :href="route(
+								<a :href="route(
+									'staff_transfer.print_non_teaching_posting_letter'
+								)
+									" v-if="
+									$page.props.auth.user.teacher.type ==
+									'non_teaching'
+								" target="_blank" class="btn btn-danger btn-block text-uppercase">Print Posting Letter</a>
+							</div>
+						</div>
+					</div>
+					<div class="col-6" v-if="check_staff_transfer.data">
+						<div class="card">
+							<div class="card-body">
+								<a :href="route('staff_transfer.print_appointment_letter')
+									" target=" _blank" class="btn btn-danger btn-block text-uppercase">Print Appointment Letter</a>
+
+								<!-- <a :href="route(
 								'staff_transfer.print_non_teaching_posting_letter'
 							)
 								" v-if="
 									$page.props.auth.user.teacher.type ==
 									'non_teaching'
-								" target="_blank" class="btn btn-danger btn-block text-uppercase">Print Posting Letter</a>
+								" target="_blank" class="btn btn-danger btn-block text-uppercase">
+								Print Posting Letter
+							</a> -->
+							</div>
 						</div>
 					</div>
 				</div>
+
+
 				<div class="col-md-12 mb-4" v-if="
 					$page.props.class_teacher_allocation.length > 0 ||
 					$page.props.is_subject_teacher ||
