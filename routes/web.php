@@ -1239,7 +1239,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
 	Route::prefix('admission')->name('admission.')->group(function () {
-		Route::get('/', [AdmissionController::class, 'index'])->name('index')->middleware('permission:learners_enrollent.learner_placement.admin.setup.index');
+		Route::get('/', [AdmissionController::class, 'index'])->name('index'); //->middleware('permission:learners_enrollent.learner_placement.admin.setup.index');
 		Route::post('/get-admission-classes/{school_type_id}', [AdmissionController::class, 'getAdmissionClasses'])->name('getAdmissionClasses');
 		Route::post('/get-quota/{school_id}/{admission_id}', [SchoolClassQuotaController::class, 'getQuota'])->name('getQuotas');
 		Route::post('/set-quota/{school_id}/{admission_id}', [SchoolClassQuotaController::class, 'setQuota'])->name('setQuotas');
@@ -2261,7 +2261,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::post('/downloadTeacherTransferExcel', [StaffTransferController::class, 'DownloadTeacherTransfer'])->name('downloadTeacherTransferExcel');
 		Route::post('/downloadSchools', [StaffTransferController::class, 'DownloadSchools'])->name('downloadSchools');
 		Route::post('/UploadTeacherTransfer', [StaffTransferController::class, 'UploadTeacherTransfer'])->name('UploadTeacherTransfer');
-		
+
 		Route::post('/get_transfer_list_approved', [StaffTransferController::class, 'get_transfer_list_approved'])->name('get_transfer_list_approved');
 		Route::post('/get_transfer_list_pend', [StaffTransferController::class, 'get_transfer_list_pend'])->name('get_transfer_list_pend');
 		Route::post('/get_transfer_list_declined', [StaffTransferController::class, 'get_transfer_list_declined'])->name('get_transfer_list_declined');
