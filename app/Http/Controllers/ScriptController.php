@@ -684,6 +684,7 @@ class ScriptController extends Controller
 		$session_term = SessionTerm::where('session_id', $session->id)->where('term_id', $term->id)->first();
 
 		$session_term_id = $session_term->id;
+		$lga_name = $request->lga_name;
 
 		$students = DB::table('users as u')
 			->selectRaw("
@@ -705,6 +706,7 @@ class ScriptController extends Controller
 			->join('user_types as user_type', 'u.user_type_id', '=', 'user_type.id')
 			->join('students as std', 'std.user_id', '=', 'u.id')
 			->join('schools as sch', 'sch.id', '=', 'std.school_id')
+			->join('state_lgas as st_lga', 'st_lga.id', '=', 'sch.state_lga_id')
 			->join('registrations as reg', function ($join) use ($session_term_id) {
 				$join->on('reg.user_id', '=', 'u.id')
 					->where('reg.session_term_id', '=', $session_term_id);
@@ -716,7 +718,8 @@ class ScriptController extends Controller
 			->join('classes as c', 'c.id', '=', 'cp.classes_id')
 			->where('u.user_type_id', 4)
 			->where('reg.is_migrated', 'no')
-			->whereIn('sch.school_code', (array) $school_codes)
+			->where('st_lga.lganame', $lga_name)
+			// ->whereIn('sch.school_code', (array) $school_codes)
 			->limit($limit)
 			->offset($offset)
 			->get();
