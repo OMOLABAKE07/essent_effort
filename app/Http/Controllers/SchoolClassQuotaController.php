@@ -68,7 +68,7 @@ class SchoolClassQuotaController extends Controller
     {
 
         foreach ($request->classes as $key => $value) {
-            if ($value && is_numeric($value)) {
+            if ($value !== null && $value !== '' && is_numeric($value)) {
                 $quota = SchoolClassQuota::updateOrCreate(
                     [
                         'class_id' => $key,
