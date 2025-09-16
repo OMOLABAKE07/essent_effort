@@ -888,7 +888,7 @@ class StudentsController extends Controller
                         ->orWhere('mname', 'like', '%' . $request->input('filters.search') . '%')
                         ->orWhere('email', 'like', '%' . $request->input('filters.search') . '%')
                         ->orWhere('phone', 'like', '%' . $request->input('filters.search') . '%')
-                        ->orWhere('user_id', 'like', '%' . $request->input('filters.search') . '%');
+                        ->orWhere('userid', 'like', '%' . $request->input('filters.search') . '%');
                 });
             }
         }
