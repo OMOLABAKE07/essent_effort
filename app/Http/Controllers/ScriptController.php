@@ -1614,7 +1614,7 @@ class ScriptController extends Controller
 
 		$schools = $schools->get();
 
-		$schools->chunk(20)->each(function ($chunk) use ($sessterm) {
+		$schools->chunk(50)->each(function ($chunk) use ($sessterm) {
 			dispatch(function() use ($chunk, $sessterm) {
 				foreach($chunk as $school) {
 					$students = $this->getStudentsBySchool($school->id, $sessterm);
