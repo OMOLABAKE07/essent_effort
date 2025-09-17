@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -38,7 +39,17 @@ class ExportV2StudentJob implements ShouldQueue
         $students->chunk(20)->each(function($chunk) {
             foreach($chunk as $student) {
                 Log::info(['fetchedStudentData' => $student]);
-                $this->sendStudentDataToV2($student);
+                $user_count = User::where([
+                    'lname' => $student['lname'],
+                    'mname' => $student['mname'],
+                    'fname' => $student['fname'],
+                    'sex' => $student['sex'],
+                    'dob' => $student['dob']
+                ])->count();
+
+                if($user_count == 0) {
+                    $this->sendStudentDataToV2($student);
+                }
             }
         });
     }
