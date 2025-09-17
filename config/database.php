@@ -69,7 +69,7 @@ return [
             'url' => env('DATABASE_URL_V2'),
             'host' => env('DB_HOST_V2', '127.0.0.1'),
             'port' => env('DB_PORT_V2', '3306'),
-            'database' => env('DB_DATABASE_V2', 'essential_v2'),
+            'database' => env('DB_DATABASE_V2', 'essential_v30'),
             'username' => env('DB_USERNAME_V2', 'forge'),
             'password' => env('DB_PASSWORD_V2', ''),
             'unix_socket' => env('DB_SOCKET_V2', ''),
