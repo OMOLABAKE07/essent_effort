@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\ExportV2StudentJob;
 use App\Models\Applicant;
 use App\Models\Bece;
 use App\Models\Student;
@@ -1616,12 +1617,13 @@ class ScriptController extends Controller
 			$schools->where("id", $school_id);
 		}
 
+		$schools = $schools->get();
+
 		$schools->chunk(20)->each(function ($chunk) use ($sessterm) {
 			dispatch(function() use ($chunk, $sessterm) {
 				foreach($chunk as $school) {
-					$student = $this->getStudentsBySchool($school->id, $sessterm);
-					Log::info(['fetchedStudentData' => $student]);
-					$this->sendStudentDataToV2($student);
+					$students = $this->getStudentsBySchool($school->id, $sessterm);
+					dispatch(new ExportV2StudentJob($students));
 				}
 			});
 		});
@@ -1658,19 +1660,10 @@ class ScriptController extends Controller
 			->where('u.user_type_id', 4)
 			->where('reg.is_migrated', 'no')
 			->where('std.school_id', $school_id)
-			->first();
+			->get();
 
 
 		return $students;
-	}
-
-	public function sendStudentDataToV2($student)
-	{
-		$url = config('services.V2_BASE_URL') .'/api/ogsera/student/single';
-
-		$response = Http::post($url, $student);
-
-		Log::info($response->json());
 	}
 }
 
