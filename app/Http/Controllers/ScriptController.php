@@ -1598,7 +1598,7 @@ class ScriptController extends Controller
 			->deleteFileAfterSend(true);
 	}
 
-	public function exportStudentsBySchool($school_id=null, $session_term_id=null)
+	public function exportStudentsBySchool($school_code=null, $session_term_id=null)
 	{
 		$schools = School::select('id');
 
@@ -1608,8 +1608,8 @@ class ScriptController extends Controller
 			$sessterm = $session_term_id;
 		}
 
-		if($school_id) {
-			$schools->where("id", $school_id);
+		if($school_code) {
+			$schools->where("school_code", $school_code);
 		}
 
 		$schools = $schools->get();
