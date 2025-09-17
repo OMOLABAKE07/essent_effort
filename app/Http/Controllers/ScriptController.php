@@ -673,6 +673,9 @@ class ScriptController extends Controller
 
 	public function exportStudentsOnly(Request $request)
 	{
+	    ini_set('memory_limit', '1024M');
+		ini_set('max_execution_time', 300);
+		
 		$limit = (int) ($request->limit ?? 500);
 		$offset = (int) ($request->offset ?? 0);
 		$session_name = $request->session_name;
@@ -685,6 +688,8 @@ class ScriptController extends Controller
 
 		$session_term_id = $session_term->id;
 		$lga_name = $request->lga_name;
+		
+		Log::info(['LGA' => $lga_name]);
 
 		$students = DB::table('users as u')
 			->selectRaw("
@@ -718,10 +723,10 @@ class ScriptController extends Controller
 			->join('classes as c', 'c.id', '=', 'cp.classes_id')
 			->where('u.user_type_id', 4)
 			->where('reg.is_migrated', 'no')
-			->where('st_lga.lganame', $lga_name)
+// 			->where('st_lga.lganame', $lga_name)
 			// ->whereIn('sch.school_code', (array) $school_codes)
 			->limit($limit)
-			->offset($offset)
+// 			->offset($offset)
 			->get();
 
 
