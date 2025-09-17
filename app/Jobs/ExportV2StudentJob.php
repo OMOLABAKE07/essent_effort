@@ -45,9 +45,9 @@ class ExportV2StudentJob implements ShouldQueue
 
     public function sendStudentDataToV2($student)
 	{
-		$url = config('services.V2_BASE_URL') .'/api/ogsera/student/single';
+		$url = config('services.V2_BASE_URL') .'ogsera/student/single';
 
-		$response = Http::post($url, $student);
+		$response = Http::post($url, ['data' => $student]);
 
 		Log::info($response->json());
 	}
