@@ -321,7 +321,7 @@
             no later than two (2) weeks after assuming duty.
           </span>
         </p>
-        <p class="p-text">4. Thank you.</p>
+        <p class="p-text">Thank you.</p>
       </div>
       <div class="signature">
         <table style="width: 100%; border: none;">

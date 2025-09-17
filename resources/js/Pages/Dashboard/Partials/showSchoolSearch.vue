@@ -131,8 +131,7 @@ export default {
 
         getSchool(school) {
         this.loading = true;
-        axios
-          .this.$inertia.post(route("datacollection.admin.school.school_index",{id:school.id}))
+        this.$inertia.post(route("datacollection.admin.school.school_index",{id:school.id}))
           .then((res) => {
             this.distr_per_lga = res.data.data
           })

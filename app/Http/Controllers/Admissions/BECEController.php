@@ -3757,7 +3757,7 @@ class BECEController extends Controller
 
     public function export_broad_sheet_data(Request $request)
     {
-        if ($request->session[0] && $request->session[0]['id'] != getActiveSessionTerm()->session->id - 1) {
+        if ($request->session[0] && $request->session[0]['id'] != getActiveSessionTerm()->session->id) {
             return response()->json(["message" => 'You can only export for the current session'], 500);
         }
         $user_type = Auth::user()->user_type_id;
