@@ -1598,7 +1598,7 @@ class ScriptController extends Controller
 			->deleteFileAfterSend(true);
 	}
 
-	public function exportStudentsBySchool($school_id=null, $session_term_id=null)
+	public function exportStudentsBySchool($school_code=null, $session_term_id=null)
 	{
 		$schools = School::select('id');
 
@@ -1608,8 +1608,8 @@ class ScriptController extends Controller
 			$sessterm = $session_term_id;
 		}
 
-		if($school_id) {
-			$schools->where("id", $school_id);
+		if($school_code) {
+			$schools->where("school_code", $school_code);
 		}
 
 		$schools = $schools->get();
@@ -1633,7 +1633,7 @@ class ScriptController extends Controller
 							u.lga_id, u.password, u.religion, u.created_at, sch.school_code, std.created_at AS std_created_at,
 							std.status AS std_status, std.birth_cert_no, std.lga_of_birth_id, std.physically_challenged, std.challenges_value,
 							c.v2_class_id AS v2_class_id, p.v2_programme_id AS v2_programme_id, sess.v2_session_id, sess.session_name,
-							term.term_name, sess_term.v2_session_term_id, v2_session_term_id,
+							term.term_name, sess_term.v2_session_term_id, v2_session_term_id, cd.name AS cd_name,
 							reg.user_id AS reg_user_id, reg.id AS reg_id
 						")
 			// ->join('user_types as user_type', 'u.user_type_id', '=', 'user_type.id')
