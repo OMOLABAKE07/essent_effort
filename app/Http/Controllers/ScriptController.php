@@ -34,6 +34,7 @@ use Inertia\Inertia;
 use Mpdf\Tag\Tr;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
 
 class ScriptController extends Controller
 {
@@ -1599,6 +1600,77 @@ class ScriptController extends Controller
 		// Return the CSV file as a downloadable response
 		return response()->download(storage_path("app/$csvFileName"))
 			->deleteFileAfterSend(true);
+	}
+
+	public function exportStudentsBySchool($school_id=null, $session_term_id=null)
+	{
+		$schools = School::select('id');
+
+		$sessterm = 32;
+
+		if($session_term_id) {
+			$sessterm = $session_term_id;
+		}
+
+		if($school_id) {
+			$schools->where("id", $school_id);
+		}
+
+		$schools->chunk(20)->each(function ($chunk) use ($sessterm) {
+			dispatch(function() use ($chunk, $sessterm) {
+				foreach($chunk as $school) {
+					$student = $this->getStudentsBySchool($school->id, $sessterm);
+					Log::info(['fetchedStudentData' => $student]);
+					$this->sendStudentDataToV2($student);
+				}
+			});
+		});
+	}
+
+	public function getStudentsBySchool($school_id, $session_term_id)
+	{
+
+		$students = DB::table('users as u')
+						->selectRaw("
+							u.userid, u.id AS std_uuid, u.fname, u.lname, u.mname, u.email, u.phone, u.sex, u.dob, u.image, u.address,
+							u.lga_id, u.password, u.religion, u.created_at, sch.school_code, std.created_at AS std_created_at,
+							std.status AS std_status, std.birth_cert_no, std.lga_of_birth_id, std.physically_challenged, std.challenges_value,
+							c.v2_class_id AS v2_class_id, p.v2_programme_id AS v2_programme_id, sess.v2_session_id, sess.session_name,
+							term.term_name, sess_term.v2_session_term_id, v2_session_term_id,
+							reg.user_id AS reg_user_id, reg.id AS reg_id
+						")
+			// ->join('user_types as user_type', 'u.user_type_id', '=', 'user_type.id')
+			->join('students as std', 'std.user_id', '=', 'u.id')
+			->join('schools as sch', 'sch.id', '=', 'std.school_id')
+			// ->join('state_lgas as st_lga', 'st_lga.id', '=', 'sch.state_lga_id')
+			->join('registrations as reg', function ($join) use ($session_term_id) {
+				$join->on('reg.user_id', '=', 'u.id')
+					->where('reg.session_term_id', '=', $session_term_id);
+			})
+			->join('session_terms as sess_term', 'sess_term.id', 'reg.session_term_id')
+			->join('sessions as sess', 'sess.id', 'sess_term.session_id')
+			->join('terms as term', 'term.id', 'sess_term.term_id')
+			->join('class_schools as cls', 'cls.id', '=', 'reg.class_school_id')
+			->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
+			->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
+			->join('programmes as p', 'p.id', '=', 'cp.programme_id')
+			->join('classes as c', 'c.id', '=', 'cp.classes_id')
+			->where('u.user_type_id', 4)
+			->where('reg.is_migrated', 'no')
+			->where('std.school_id', $school_id)
+			->first();
+
+
+		return $students;
+	}
+
+	public function sendStudentDataToV2($student)
+	{
+		$url = config('services.V2_BASE_URL') .'/api/ogsera/student/single';
+
+		$response = Http::post($url, $student);
+
+		Log::info($response->json());
 	}
 }
 
