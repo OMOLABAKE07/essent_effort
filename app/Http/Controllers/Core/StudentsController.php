@@ -888,7 +888,7 @@ class StudentsController extends Controller
                         ->orWhere('mname', 'like', '%' . $request->input('filters.search') . '%')
                         ->orWhere('email', 'like', '%' . $request->input('filters.search') . '%')
                         ->orWhere('phone', 'like', '%' . $request->input('filters.search') . '%')
-                        ->orWhere('user_id', 'like', '%' . $request->input('filters.search') . '%');
+                        ->orWhere('userid', 'like', '%' . $request->input('filters.search') . '%');
                 });
             }
         }
@@ -1522,8 +1522,10 @@ class StudentsController extends Controller
         // return $incomplete;
 
 
-        if ($request->user()->teacher && isCurrentClassTeacher($request->user()->id) || $request->user()->teacher->is_school_admin == 'yes') {
-
+        if (
+            ($request->user()->teacher && isCurrentClassTeacher($request->user()->id))
+            || ($request->user()->teacher && $request->user()->teacher->is_school_admin == 'yes')
+        ) {
 
             $count = DB::table('students')
                 ->join('users', 'students.user_id', '=', 'users.id')
@@ -1540,7 +1542,7 @@ class StudentsController extends Controller
                 ->join('class_teachers as ct', 'ct.class_school_id', 'cs.id')
                 ->where('students.profile_completed', 'no')
                 ->where('registrations.session_term_id', getActiveSessionTerm()->id)
-                ->where('schools.id', $request->user()->teacher->school_id)
+                ->where('schools.id', optional($request->user()->teacher)->school_id)
                 ->where(function ($w) {
                     return $w->whereNotIn('sex', ['male', 'female'])
                         ->orWhere('dob', '0000-00-00')
@@ -1551,20 +1553,13 @@ class StudentsController extends Controller
                         ->orWhereNull('physically_challenged');
                 });
 
-            // restric teacher record for school Admin
-            // if ($request->user()->teacher && $request->user()->teacher->is_school_admin == 'yes') {
-            //     $student->where('schools.id', $request->user()->teacher->school_id);
-            // }
-
-
-            // restric teacher record for class Teacher
-            if ($request->user()->teacher && isCurrentClassTeacher($request->user()->id) && $request->user()->teacher->is_school_admin != 'yes') {
+            // Restrict teacher record for class Teacher
+            if ($request->user()->teacher && isCurrentClassTeacher($request->user()->id) && optional($request->user()->teacher)->is_school_admin != 'yes') {
 
                 $session_term  = getActiveSessionTerm();
                 $ct = ClassTeacher::where('user_id', $request->user()->id)
                     ->where('session_term_id', $session_term->id ?? -1);
-                // dd(array_column($ct->get()->toArray(), 'class_school_id'));
-                // dd($ct->get()->toArray());
+
                 if ($ct->count() > 0) {
                     $count->whereIn('registrations.class_school_id', array_column($ct->get()->toArray(), 'class_school_id'));
                 }
