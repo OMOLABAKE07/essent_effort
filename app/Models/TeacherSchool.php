@@ -82,7 +82,7 @@ class TeacherSchool extends Model
 
 
                     $response = Http::withoutVerifying()->post(
-                        'https://essential_v2.test/api/update_teacher_posting',
+                        config('services.V2_BASE_URL') . 'update_teacher_posting',
                         $data
                     );
 
