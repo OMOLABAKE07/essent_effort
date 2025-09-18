@@ -15,16 +15,16 @@ use Illuminate\Support\Facades\Log;
 class ExportV2StudentJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
-    public $students;
+    public $student;
 
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct($students)
+    public function __construct($student)
     {
-        $this->students = $students;
+        $this->student = $student;
     }
 
     /**
@@ -34,32 +34,32 @@ class ExportV2StudentJob implements ShouldQueue
      */
     public function handle()
     {
-        $students = collect($this->students);
+        $student = collect($this->student);
 
-        $students->chunk(50)->each(function($chunk) {
-            foreach($chunk as $student) {
-                Log::info(['fetchedStudentData' => $student]);
-                $user_count = User::where([
-                    'lname' => $student['lname'],
-                    'mname' => $student['mname'],
-                    'fname' => $student['fname'],
-                    'sex' => $student['sex'],
-                    'dob' => $student['dob']
-                ])->count();
+        // $students->chunk(50)->each(function($chunk) {
+        // foreach($chunk as $student) {
+        Log::info(['fetchedStudentData' => $student]);
+        $user_count = User::where([
+            'lname' => $student['lname'],
+            'mname' => $student['mname'],
+            'fname' => $student['fname'],
+            'sex' => $student['sex'],
+            'dob' => $student['dob']
+        ])->count();
 
-                if($user_count == 0) {
-                    $this->sendStudentDataToV2($student);
-                }
-            }
-        });
+        if ($user_count == 0) {
+            $this->sendStudentDataToV2($student);
+        }
+        // }
+        // });
     }
 
     public function sendStudentDataToV2($student)
-	{
-		$url = config('services.V2_BASE_URL') .'/api/ogsera/student/single';
+    {
+        $url = config('services.V2_BASE_URL') . '/api/ogsera/student/single';
 
-		$response = Http::post($url, $student);
+        $response = Http::post($url, $student);
 
-		Log::info($response->json());
-	}
+        Log::info($response->json());
+    }
 }
