@@ -1615,16 +1615,12 @@ class ScriptController extends Controller
 		$schools = $schools->get();
 
 		$schools->chunk(50)->each(function ($chunk) use ($sessterm) {
-			foreach ($chunk as $school) {
-				dispatch(function () use ($chunk, $sessterm, $school) {
+			dispatch(function () use ($chunk, $sessterm) {
+				foreach ($chunk as $school) {
 					$students = $this->getStudentsBySchool($school->id, $sessterm);
-					$students->chunk(50)->each(function ($chunk) {
-						foreach ($chunk as $student) {
-							dispatch(new ExportV2StudentJob($student));
-						}
-					});
-				});
-			}
+					dispatch(new ExportV2StudentJob($students));
+				}
+			});
 		});
 	}
 

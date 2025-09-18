@@ -15,16 +15,16 @@ use Illuminate\Support\Facades\Log;
 class ExportV2StudentJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
-    public $student;
+    public $students;
 
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct($student)
+    public function __construct($students)
     {
-        $this->student = $student;
+        $this->students = $students;
     }
 
     /**
@@ -34,22 +34,25 @@ class ExportV2StudentJob implements ShouldQueue
      */
     public function handle()
     {
-        $student = collect($this->student);
+        $students = collect($this->students);
 
+        $students->chunk(50)->each(function ($chunk) {
+            foreach ($chunk as $student) {
                 Log::info(['fetchedStudentData' => $student]);
                 $user_count = User::where([
-                    'lname' => $student->lname,
-                    'mname' => $student->mname,
-                    'fname' => $student->fname,
-                    'sex' => $student->sex,
-                    'dob' => $student->dob
+                    'lname' => $student['lname'],
+                    'mname' => $student['mname'],
+                    'fname' => $student['fname'],
+                    'sex' => $student['sex'],
+                    'dob' => $student['dob']
                 ])->count();
 
-                if($user_count <= 1) {
+                if ($user_count == 0) {
                     $this->sendStudentDataToV2($student);
                 }
+            }
+        });
     }
-
 
     public function sendStudentDataToV2($student)
     {
