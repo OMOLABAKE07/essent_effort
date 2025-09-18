@@ -1598,29 +1598,33 @@ class ScriptController extends Controller
 			->deleteFileAfterSend(true);
 	}
 
-	public function exportStudentsBySchool($school_code=null, $session_term_id=null)
+	public function exportStudentsBySchool($school_code = null, $session_term_id = null)
 	{
 		$schools = School::select('id');
 
 		$sessterm = 32;
 
-		if($session_term_id) {
+		if ($session_term_id) {
 			$sessterm = $session_term_id;
 		}
 
-		if($school_code) {
+		if ($school_code) {
 			$schools->where("school_code", $school_code);
 		}
 
 		$schools = $schools->get();
 
 		$schools->chunk(50)->each(function ($chunk) use ($sessterm) {
-			dispatch(function() use ($chunk, $sessterm) {
-				foreach($chunk as $school) {
+			foreach ($chunk as $school) {
+				dispatch(function () use ($chunk, $sessterm, $school) {
 					$students = $this->getStudentsBySchool($school->id, $sessterm);
-					dispatch(new ExportV2StudentJob($students));
-				}
-			});
+					$students->chunk(50)->each(function ($chunk) {
+						foreach ($chunk as $student) {
+							dispatch(new ExportV2StudentJob($student));
+						}
+					});
+				});
+			}
 		});
 	}
 
@@ -1628,7 +1632,7 @@ class ScriptController extends Controller
 	{
 
 		$students = DB::table('users as u')
-						->selectRaw("
+			->selectRaw("
 							u.userid, u.id AS std_uuid, u.fname, u.lname, u.mname, u.email, u.phone, u.sex, u.dob, u.image, u.address,
 							u.lga_id, u.password, u.religion, u.created_at, sch.school_code, std.created_at AS std_created_at,
 							std.status AS std_status, std.birth_cert_no, std.lga_of_birth_id, std.physically_challenged, std.challenges_value,
