@@ -36,23 +36,20 @@ class ExportV2StudentJob implements ShouldQueue
     {
         $student = collect($this->student);
 
-        // $students->chunk(50)->each(function($chunk) {
-        // foreach($chunk as $student) {
-        Log::info(['fetchedStudentData' => $student]);
-        $user_count = User::where([
-            'lname' => $student['lname'],
-            'mname' => $student['mname'],
-            'fname' => $student['fname'],
-            'sex' => $student['sex'],
-            'dob' => $student['dob']
-        ])->count();
+                Log::info(['fetchedStudentData' => $student]);
+                $user_count = User::where([
+                    'lname' => $student->lname,
+                    'mname' => $student->mname,
+                    'fname' => $student->fname,
+                    'sex' => $student->sex,
+                    'dob' => $student->dob
+                ])->count();
 
-        if ($user_count == 0) {
-            $this->sendStudentDataToV2($student);
-        }
-        // }
-        // });
+                if($user_count <= 1) {
+                    $this->sendStudentDataToV2($student);
+                }
     }
+
 
     public function sendStudentDataToV2($student)
     {
