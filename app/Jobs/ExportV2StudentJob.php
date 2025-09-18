@@ -40,14 +40,14 @@ class ExportV2StudentJob implements ShouldQueue
             foreach($chunk as $student) {
                 Log::info(['fetchedStudentData' => $student]);
                 $user_count = User::where([
-                    'lname' => $student['lname'],
-                    'mname' => $student['mname'],
-                    'fname' => $student['fname'],
-                    'sex' => $student['sex'],
-                    'dob' => $student['dob']
+                    'lname' => $student->lname,
+                    'mname' => $student->mname,
+                    'fname' => $student->fname,
+                    'sex' => $student->sex,
+                    'dob' => $student->dob
                 ])->count();
 
-                if($user_count == 0) {
+                if($user_count <= 1) {
                     $this->sendStudentDataToV2($student);
                 }
             }
