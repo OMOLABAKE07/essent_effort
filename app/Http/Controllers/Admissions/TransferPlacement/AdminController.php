@@ -414,12 +414,7 @@ class AdminController extends Controller
 			if (!is_null($request->input('filters.class_id'))) {
 				$data->where('classes_id', $request->input('filters.class_id'));
 			}
-
-			if (!is_null($request->input('filters.class_id'))) {
-				$data->where('classes_id', $request->input('filters.class_id'));
-			}
-
-
+			
 			$data->whereHas('school', function ($q) use ($request) {
 
 				if ($request->user()->ministry_staff) {
