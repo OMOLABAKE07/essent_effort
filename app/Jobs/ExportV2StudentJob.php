@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Models\User;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
+class ExportV2StudentJob implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    public $students;
+
+    /**
+     * Create a new job instance.
+     *
+     * @return void
+     */
+    public function __construct($students)
+    {
+        $this->students = $students;
+    }
+
+    /**
+     * Execute the job.
+     *
+     * @return void
+     */
+    public function handle()
+    {
+        $students = collect($this->students);
+
+        $students->chunk(50)->each(function ($chunk) {
+            foreach ($chunk as $student) {
+                Log::info(['fetchedStudentData' => $student]);
+                $user_count = User::where([
+                    'lname' => $student['lname'],
+                    'mname' => $student['mname'],
+                    'fname' => $student['fname'],
+                    'sex' => $student['sex'],
+                    'dob' => $student['dob']
+                ])->count();
+
+                if ($user_count == 0) {
+                    $this->sendStudentDataToV2($student);
+                }
+            }
+        });
+    }
+
+    public function sendStudentDataToV2($student)
+    {
+        $url = config('services.V2_BASE_URL') . '/api/ogsera/student/single';
+
+        $response = Http::post($url, $student);
+
+        Log::info($response->json());
+    }
+}
