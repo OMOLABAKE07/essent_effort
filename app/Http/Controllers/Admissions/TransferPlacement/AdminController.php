@@ -410,6 +410,16 @@ class AdminController extends Controller
 			if (!is_null($request->input('filters.status'))) {
 				$data->where('status', $request->input('filters.status'));
 			}
+
+			if (!is_null($request->input('filters.class_id'))) {
+				$data->where('classes_id', $request->input('filters.class_id'));
+			}
+
+			if (!is_null($request->input('filters.class_id'))) {
+				$data->where('classes_id', $request->input('filters.class_id'));
+			}
+
+
 			$data->whereHas('school', function ($q) use ($request) {
 
 				if ($request->user()->ministry_staff) {
@@ -447,15 +457,15 @@ class AdminController extends Controller
 
 
 
-			if (!is_null($request->input('filters.class_id'))) {
-				$class_id = $request->input('filters.class_id');
+			// if (!is_null($request->input('filters.class_id'))) {
+			// 	$class_id = $request->input('filters.class_id');
 
-				$data->join('class_schools', 'class_schools.id', 'transfer_placements.proposed_class_id')
-					->join('class_descriptions', 'class_schools.class_description_id', 'class_descriptions.id')
-					->join('class_programmes', 'class_programmes.id', 'class_descriptions.class_programme_id')
-					->join('classes', 'classes.id', 'class_programmes.classes_id')
-					->where('classes.id', $class_id);
-			}
+			// 	$data->join('class_schools', 'class_schools.id', 'transfer_placements.proposed_class_id')
+			// 		->join('class_descriptions', 'class_schools.class_description_id', 'class_descriptions.id')
+			// 		->join('class_programmes', 'class_programmes.id', 'class_descriptions.class_programme_id')
+			// 		->join('classes', 'classes.id', 'class_programmes.classes_id')
+			// 		->where('classes.id', $class_id);
+			// }
 		}
 
 

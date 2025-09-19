@@ -282,7 +282,7 @@ class StaffTransferController extends Controller
             'Email',
             'Gender',
             'New School Code',
-            'Appointment',   
+            'Appointment',
             'Old School Code (hidden)'
         ];
         $sheet->fromArray($headers, null, 'A5');
@@ -296,7 +296,7 @@ class StaffTransferController extends Controller
             $sheet->fromArray([
                 trim($teacher->fname . ' ' . ($teacher->mname ? $teacher->mname . ' ' : '') . $teacher->lname),
                 $teacher->OG_number,
-                $teacher->school_name, 
+                $teacher->school_name,
                 $teacher->email,
                 $teacher->sex,
                 '', // New School Code (editable)
@@ -356,7 +356,6 @@ class StaffTransferController extends Controller
             ->header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
             ->header('Content-Disposition', 'attachment;filename="' . $filename . '"')
             ->header('Cache-Control', 'max-age=0');
-
     }
 
     public function UploadTeacherTransfer(Request $request)
@@ -383,9 +382,9 @@ class StaffTransferController extends Controller
                 $rowData = $data[$row];
 
                 $og_number       = trim($rowData['B']);
-                $old_school_code = trim($rowData['H']); 
-                $new_school_code = trim($rowData['F']); 
-                $appointment     = trim($rowData['G']); 
+                $old_school_code = trim($rowData['H']);
+                $new_school_code = trim($rowData['F']);
+                $appointment     = trim($rowData['G']);
 
                 // Skip if no new school code is provided
                 if (empty($new_school_code)) {
@@ -435,7 +434,7 @@ class StaffTransferController extends Controller
                     [
                         'old_school'      => $old_school->id,
                         'new_school'      => $new_school->id,
-                        'appointment_name' => $appointment ?: null, 
+                        'appointment_name' => $appointment ?: null,
                         'status'          => 'approved',
                     ]
                 );
@@ -452,6 +451,24 @@ class StaffTransferController extends Controller
                     ->whereNotIn('role_id', [1, 8])
                     ->where('model_id', $user->id)
                     ->delete();
+
+                // Add activity log + notification
+                $teacher = Teacher::where('user_id', $user->id)->first();
+                if ($teacher) {
+                    $messg = auth()->user()->fname . " " . auth()->user()->mname . " " . auth()->user()->lname .
+                        " approved the transfer of " . $teacher->fname . ' ' . $teacher->mname . ' ' . $teacher->lname .
+                        " from " . $old_school->school_name . " to " . $new_school->school_name;
+
+                    activity()->log($messg);
+
+                    // Prepare mail for transferred teacher
+                    $dataMail = [
+                        "teacher_name"        => $teacher->fname . ' ' . $teacher->mname . ' ' . $teacher->lname,
+                        "previous_school_name" => $old_school->school_name,
+                        "new_school_name"     => $new_school->school_name,
+                    ];
+                    $this->sendNotificationToTeacher($dataMail, $user->email);
+                }
 
                 $successCount++;
                 $row++;
@@ -490,7 +507,7 @@ class StaffTransferController extends Controller
         $pdf = PDF::chunkLoadView('<html-separator/>', 'appointment_letter', $staff_transfer);
         return $pdf->stream('document.pdf');
     }
-    
+
 
     public function createTransfer(Request $request)
     {
