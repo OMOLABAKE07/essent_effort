@@ -236,8 +236,8 @@
                             app.applicants.transfer_placement.status ==
                             'pending'
                           " class="btn-shadow btn-wide btn-pisll btn-block btn btn-info mt-2" :href="'/admission/transfer_placement/special_placement/form/' +
-                              app.applicants.id
-                              ">
+                            app.applicants.id
+                            ">
                             Edit Form
                           </inertia-link>
                         </div>
@@ -334,7 +334,7 @@
                   <strong>₦{{
                     admissions.admission_payments[0] &&
                     admissions.admission_payments[0].payment_schedule.amount
-                  }}</strong>
+                    }}</strong>
                   per applicant.
                 </p>
                 <p>
@@ -413,6 +413,8 @@ export default {
   }),
   layout: (h, page) => h(Main, [page]),
   mounted() {
+    console.log(12222);
+
     this.getActiveSchoolTransferAdmission();
 
     eventBus.$on('PaymentSuccessful', () => {
@@ -547,13 +549,15 @@ export default {
     },
 
     makePayment2(d) {
+
       d.amount = d.admission.amount;
-      this.$inertia
+      axios
         .post(
           "/admission/transfer_placement/transactions/make_payment_transfer",
           d
         )
         .then((res) => {
+
           this.$inertia
             .post(
               route(
@@ -575,7 +579,6 @@ export default {
             .finally(() => {
               this.loading = false;
             });
-          //  this.payWithAutocredit(res.data)
         })
         .catch((err) => {
           // this.$swal("Error", err.response.data.message, "error");
