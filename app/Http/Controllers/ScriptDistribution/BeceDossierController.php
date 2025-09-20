@@ -758,6 +758,10 @@ class BeceDossierController extends Controller
 
         $applicant_no = $learner_id;
         $student_details = NewBece::join('users', 'users.id', 'new_beces.user_id')->where('userid', $applicant_no)->select('users.*', 'new_beces.*')->first();
+
+        if (!$student_details) {
+            return response()->json(['error' => 'Student not found'], 404);
+        }
         $student_id = $student_details->id;
 
         $school_category = '';

@@ -109,8 +109,9 @@ class AdminController extends Controller
 				. "&customer_first_name={$data['customer_email']}"
 				. "&public-key={$data['public_key']}";
 			$data['hash'] = hash_hmac($data['hash_type'], $data['hash_string'], $data['private_key']);
+			return ['data' => $data];
 			// return ['data' => $data];
-			return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
+			// return Inertia::render('LearnersEnrollment/Pay', ['data' => $data]);
 
 
 			// return Inertia::render('Admission/Applicants/Pay', ['data' => $data]);
@@ -409,6 +410,11 @@ class AdminController extends Controller
 			if (!is_null($request->input('filters.status'))) {
 				$data->where('status', $request->input('filters.status'));
 			}
+
+			if (!is_null($request->input('filters.class_id'))) {
+				$data->where('classes_id', $request->input('filters.class_id'));
+			}
+			
 			$data->whereHas('school', function ($q) use ($request) {
 
 				if ($request->user()->ministry_staff) {
@@ -446,15 +452,15 @@ class AdminController extends Controller
 
 
 
-			if (!is_null($request->input('filters.class_id'))) {
-				$class_id = $request->input('filters.class_id');
+			// if (!is_null($request->input('filters.class_id'))) {
+			// 	$class_id = $request->input('filters.class_id');
 
-				$data->join('class_schools', 'class_schools.id', 'transfer_placements.proposed_class_id')
-					->join('class_descriptions', 'class_schools.class_description_id', 'class_descriptions.id')
-					->join('class_programmes', 'class_programmes.id', 'class_descriptions.class_programme_id')
-					->join('classes', 'classes.id', 'class_programmes.classes_id')
-					->where('classes.id', $class_id);
-			}
+			// 	$data->join('class_schools', 'class_schools.id', 'transfer_placements.proposed_class_id')
+			// 		->join('class_descriptions', 'class_schools.class_description_id', 'class_descriptions.id')
+			// 		->join('class_programmes', 'class_programmes.id', 'class_descriptions.class_programme_id')
+			// 		->join('classes', 'classes.id', 'class_programmes.classes_id')
+			// 		->where('classes.id', $class_id);
+			// }
 		}
 
 

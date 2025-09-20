@@ -68,7 +68,7 @@ class SchoolClassQuotaController extends Controller
     {
 
         foreach ($request->classes as $key => $value) {
-            if ($value && is_numeric($value)) {
+            if ($value !== null && $value !== '' && is_numeric($value)) {
                 $quota = SchoolClassQuota::updateOrCreate(
                     [
                         'class_id' => $key,
@@ -86,7 +86,9 @@ class SchoolClassQuotaController extends Controller
                 );
             }
         }
+        $messg = auth()->user()->fname . auth()->user()->lname . " Performed a save quota action";
 
+        activity()->log($messg);
 
         return response()->json(['message' => 'Quota Created successfully']);
     }

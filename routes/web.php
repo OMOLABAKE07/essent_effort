@@ -210,7 +210,6 @@ Route::match(['get', 'post'], '/learners_enrollment/learner_placement/admin/proc
 Route::get('/learners_enrollment/learner_placement/admin/process/verify-flsc-certificate/{admission_id}/{school_id}/{user_id}', [LearnersEnrollmentPlacementController::class, 'verifyCertificate'])->name('verify_flsc_certificate');
 Route::match(['get', 'post'], '/learners_enrollment/learner_placement/admin/process/verify_eligible_learners_flsc', [LearnersEnrollmentPlacementController::class, 'verifyEligibleLearnerForPlacementFLSC'])->name('verify_eligible_learners_flsc');
 
-Route::post('/attendance/bulk-send', [WhatsappMessageController::class, 'sendBulkWhatsappMessages']);
 
 
 //neco open route
@@ -608,7 +607,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::get('/getSubjectTeacherPerf/{school_id}/{class_id?}', [DataCollectionController::class, 'getSubjectTeacherPerf'])->name('getSubjectTeacherPerf');
 				Route::post('/getQualificationDetails', [DataCollectionController::class, 'getQualificationDetails'])->name('getQualificationDetails');
 				Route::get('/getRatio/{school_id}', [DataCollectionController::class, 'getRatio'])->name('getRatio');
-				Route::get('/getQuota/{school_id}/{sess_term_id?}', [DataCollectionController::class, 'getQuota'])->name('getQuota');
+				Route::get('/getQuota/{school_id}/{sess_term_id?}/{admission_id?}', [DataCollectionController::class, 'getQuota'])->name('getQuota');
 				Route::get('/quota_placed/{school_id}', [DataCollectionController::class, 'quotaPlaced'])->name('quota_placed');
 			});
 
@@ -1240,7 +1239,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
 	Route::prefix('admission')->name('admission.')->group(function () {
-		Route::get('/', [AdmissionController::class, 'index'])->name('index');
+		Route::get('/', [AdmissionController::class, 'index'])->name('index'); //->middleware('permission:learners_enrollent.learner_placement.admin.setup.index');
 		Route::post('/get-admission-classes/{school_type_id}', [AdmissionController::class, 'getAdmissionClasses'])->name('getAdmissionClasses');
 		Route::post('/get-quota/{school_id}/{admission_id}', [SchoolClassQuotaController::class, 'getQuota'])->name('getQuotas');
 		Route::post('/set-quota/{school_id}/{admission_id}', [SchoolClassQuotaController::class, 'setQuota'])->name('setQuotas');
@@ -1488,7 +1487,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::post('/form/complete', [SpecialPlacementController::class, 'complete'])->name('form.complete');
 			});
 			Route::prefix('admin_report')->name('admin_report.')->group(function () {
-				Route::get('/', [TransferPlacementAdminController::class, 'show_admin_page'])->name('index');
+				Route::get('/', [TransferPlacementAdminController::class, 'show_admin_page'])->name('index')->middleware('permission:admision.transfer_placement.admin_report');
 				// this should get student from within the state
 				Route::post('/all', [TransferPlacementAdminController::class, 'fetch_report'])->name('all');
 				Route::post('/fetch_all_applicant_report', [TransferPlacementAdminController::class, 'fetch_all_applicant_report'])->name('fetch_all_applicant_report');
@@ -1544,7 +1543,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::get('/print_receipt/{transaction_reference_id}', [TransferPlacementAdminController::class, 'payment_receipt'])->name('print_receipt');
 		});
 
-		Route::get('/set-quota', [AdmissionController::class, 'setQuota'])->name('setQuota'); //->middleware('permission:admission.admin.setup.school.quota');
+		Route::get('/set-quota', [AdmissionController::class, 'setQuota'])->name('setQuota')->middleware('permission:admission.admin.setup.school.quota');
 		Route::get('/all-admission/{session_id?}', [AdmissionController::class, 'getAdmissions'])->name('all-admission');
 		Route::post('/all-schtransfer/{session_id?}', [AdmissionController::class, 'getParticularAdmission'])->name('particular-admission');
 		Route::post('/all-applicable-schools/{admission_id}', [AdmissionController::class, 'getApplicableSchools'])->name('applicable_schools');
@@ -2259,6 +2258,12 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		Route::get('/', [StaffTransferController::class, 'index'])->name('index')->middleware('ensure_user_has_permission:staff_transfer.index');
 		Route::get('/searchedTeacher/{teacher_id}', [StaffTransferController::class, 'searchedTeacher'])->name('searchedTeacher');
 		Route::post('/createTransfer', [StaffTransferController::class, 'createTransfer'])->name('createTransfer');
+		Route::post('/downloadTeacherTransferExcel', [StaffTransferController::class, 'DownloadTeacherTransfer'])->name('downloadTeacherTransferExcel');
+		Route::post('/downloadSchools', [StaffTransferController::class, 'DownloadSchools'])->name('downloadSchools');
+		Route::post('/UploadTeacherTransfer', [StaffTransferController::class, 'UploadTeacherTransfer'])->name('UploadTeacherTransfer');
+		Route::get('/print_appointment_letter', [StaffTransferController::class, 'printAppointmentLetter'])->name('print_appointment_letter');
+
+
 		Route::post('/get_transfer_list_approved', [StaffTransferController::class, 'get_transfer_list_approved'])->name('get_transfer_list_approved');
 		Route::post('/get_transfer_list_pend', [StaffTransferController::class, 'get_transfer_list_pend'])->name('get_transfer_list_pend');
 		Route::post('/get_transfer_list_declined', [StaffTransferController::class, 'get_transfer_list_declined'])->name('get_transfer_list_declined');
@@ -2425,7 +2430,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::get('/scoresheet/view/{id?}/{school_id?}', [ReportSheetController::class, 'view_score_sheet'])->name('view-scores');
 				Route::get('teacher/scoresheet/view/{id?}/{school_id?}', [ReportSheetController::class, 'view_teachers_profile_score_sheet'])->name('teachers_view-scores');
 				Route::post('/scoresheet/registered', [ReportSheetController::class, 'view_registered_students'])->name('registered');
-				
+
 				Route::post('/scoresheet/students_for_comment', [ReportSheetController::class, 'view_registered_students_for_comments'])->name('students_for_comment');
 				Route::post('/scoresheet/reportcard', [ReportSheetController::class, 'fetch_reportcard_data'])->name('scoresheet.reportcard');
 
@@ -2547,11 +2552,11 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::match(['GET', 'POST'], '/get_duplicate_applicants', [NewBeceController::class, 'getDuplicateApplicants'])->name('get_duplicate_applicants');
 
 
-					Route::get('/', [LearnersEnrollmentPlacementController::class, 'setup'])->name('index'); //->middleware('permission:learners_enrollment.learner_placement.admin.setup.index');
+					Route::get('/', [LearnersEnrollmentPlacementController::class, 'setup'])->name('index')->middleware('permission:learners_enrollment.learner_placement.admin.setup.index');
 					Route::post('/admissions/create', [LearnersEnrollmentPlacementController::class, 'createAdmission'])->name('create_admission')->middleware('permission:learners_enrollment.learner_placement.admin.setup.create_admission');
 					Route::match(['get', 'post'], '/admissions/{fetch_type?}', [LearnersEnrollmentPlacementController::class, 'getAllPaginatedAdmissions'])->name('get_all_paginated_admission');
 					Route::get('/admissions/status/{status_type}', [LearnersEnrollmentPlacementController::class, 'getActiveAdmission'])->name('get_active_admission');
-					Route::put('/admissions/update/{admission_id}', [LearnersEnrollmentPlacementController::class, 'editAdmission'])->name('update_admission'); //->middleware('permission:learners_enrollment.learner_placement.admin.setup.edit_admission');
+					Route::put('/admissions/update/{admission_id}', [LearnersEnrollmentPlacementController::class, 'editAdmission'])->name('update_admission')->middleware('permission:learners_enrollment.learner_placement.admin.setup.edit_admission');
 
 					Route::prefix('applicable_schools')->name('applicable_schools.')->group(function () {
 						Route::match(['GET', 'POST'], '/{admission_id}', [LearnersEnrollmentPlacementController::class, 'getAllApplicableSchools'])->name('all_schools');
@@ -2561,9 +2566,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				});
 
 				Route::prefix('catchment_area')->name('catchment_area.')->group(function () {
-					Route::get('/', [LearnersEnrollmentPlacementController::class, 'manageCatchmentArea'])->name('index'); //->middleware('permission:learners_enrollment.learner_placement.admin.catchment_area.index');
-					Route::post('/create', [LearnersEnrollmentPlacementController::class, 'setCatchmentAreaForSchool'])->name('create'); //->middleware('permission:learners_enrollment.learner_placement.admin.catchment_area.set_catchment_area');
-					Route::post('/set_quota', [LearnersEnrollmentPlacementController::class, 'setPlacementQuota'])->name('set_quota'); //->middleware('permission:learners_enrollment.learner_placement.admin.catchment_area.set_quota');
+					Route::get('/', [LearnersEnrollmentPlacementController::class, 'manageCatchmentArea'])->name('index')->middleware('permission:learners_enrollment.learner_placement.admin.catchment_area.index');
+					Route::post('/create', [LearnersEnrollmentPlacementController::class, 'setCatchmentAreaForSchool'])->name('create')->middleware('permission:learners_enrollment.learner_placement.admin.catchment_area.set_catchment_area');
+					Route::post('/set_quota', [LearnersEnrollmentPlacementController::class, 'setPlacementQuota'])->name('set_quota')->middleware('permission:learners_enrollment.learner_placement.admin.catchment_area.set_quota');
 					Route::match(['get', 'post'], '/get_all_school', [LearnersEnrollmentPlacementController::class, 'GetPrimarySchoolsWithCatchmentArea'])->name('get_all_paginated_schools');
 					Route::match(['get', 'post'], '/get_all_secondary_school', [LearnersEnrollmentPlacementController::class, 'GetSecondarySchoolsWithCatchmentArea'])->name('get_all_paginated_sec_schools');
 					Route::match(['get', 'post'], '/get_placement_primary_analytics', [LearnersEnrollmentPlacementController::class, 'GetPrimarySchoolsCatchmentAreaAnalytics'])->name('get_placement_primary_analytics');
@@ -2571,7 +2576,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				});
 
 				Route::prefix('placement_list')->name('placement_list.')->group(function () {
-					Route::get('/', [LearnersEnrollmentPlacementController::class, 'placementList'])->name('index'); //->middleware('permission:learners_enrollment.learner_placement.admin.placement_list.index');
+					Route::get('/', [LearnersEnrollmentPlacementController::class, 'placementList'])->name('index')->middleware('permission:learners_enrollment.learner_placement.admin.placement_list.index');
 
 					Route::match(['get', 'post'], '/all_outward_placed_schools', [LearnersEnrollmentPlacementController::class, 'outwardPlacementListBySchools'])->name('outward_placement_schools');
 					Route::match(['get', 'post'], '/all_outward_placed_learner', [LearnersEnrollmentPlacementController::class, 'getLearnersPlacementFromSchool'])->name('outward_placement_learners');
@@ -2633,7 +2638,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::prefix('setup')->name('setup.')->group(function () {
 					Route::get('/', [ScreeningTestController::class, 'setup'])->name('index')->middleware('permission:learners_enrollment.screening_test.admin.setup.index');
 					Route::post('/admissions/create', [ScreeningTestController::class, 'createAdmission'])->name('create_admission')->middleware('permission:learners_enrollment.screening_test.admin.setup.create_admission');
-					Route::match(['get', 'post'], '/admissions/{fetch_type?}', [ScreeningTestController::class, 'getAllPaginatedAdmissions'])->name('get_all_paginated_admission');
+					Route::match(['get', 'post'], '/admissions/{fetch_type?}/{restrict_school?}', [ScreeningTestController::class, 'getAllPaginatedAdmissions'])->name('get_all_paginated_admission');
 					Route::get('/admissions/status/{status_type}', [ScreeningTestController::class, 'getActiveAdmission'])->name('get_active_admission');
 
 					Route::put('/admissions/update/{admission_id}', [ScreeningTestController::class, 'editAdmission'])->name('update_admission')->middleware('permission:learners_enrollment.screening_test.admin.setup.update_admission');
@@ -2669,8 +2674,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				});
 
 				Route::prefix('manage')->name('manage.')->group(function () {
-					Route::get('/', [ScreeningTestController::class, 'manageApplicantPage'])->name('index')->withoutMiddleware('permission:learners_enrollment.screening_test.admin.manage.index');
-					Route::post('/reverse', [ScreeningTestController::class, 'reverseApplication'])->name('reverse')->withoutMiddleware('permission:learners_enrollment.screening_test.admin.manage.index');
+					Route::get('/', [ScreeningTestController::class, 'manageApplicantPage'])->name('index')->middleware('permission:learners_enrollment.screening_test.admin.manage.index');
+					Route::post('/reverse', [ScreeningTestController::class, 'reverseApplication'])->name('reverse')->middleware('permission:learners_enrollment.screening_test.admin.manage.index');
 					Route::match(['get', 'post'], '/get_all_applicants', [ScreeningTestController::class, 'getAllApplicants'])->name('all_applicant');
 					Route::get('/get_analytics/{admission_id}', [ScreeningTestController::class, 'getAnalytics'])->name('get_analytics');
 
