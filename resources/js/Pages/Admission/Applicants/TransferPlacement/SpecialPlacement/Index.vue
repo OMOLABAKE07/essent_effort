@@ -334,7 +334,7 @@
                   <strong>₦{{
                     admissions.admission_payments[0] &&
                     admissions.admission_payments[0].payment_schedule.amount
-                  }}</strong>
+                    }}</strong>
                   per applicant.
                 </p>
                 <p>
@@ -413,6 +413,8 @@ export default {
   }),
   layout: (h, page) => h(Main, [page]),
   mounted() {
+    console.log(12222);
+
     this.getActiveSchoolTransferAdmission();
 
     eventBus.$on('PaymentSuccessful', () => {
@@ -547,13 +549,15 @@ export default {
     },
 
     makePayment2(d) {
+
       d.amount = d.admission.amount;
-      this.$inertia
+      axios
         .post(
           "/admission/transfer_placement/transactions/make_payment_transfer",
           d
         )
         .then((res) => {
+
           this.$inertia
             .post(
               route(
