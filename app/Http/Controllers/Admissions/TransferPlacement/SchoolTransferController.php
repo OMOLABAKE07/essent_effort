@@ -326,11 +326,12 @@ class SchoolTransferController extends Controller
 	{
 		$applicant = Applicant::with(['transfer_placement', 'paymentSlot'])
 			->join('admissions as a', 'a.id', 'applicants.admission_id')
+			->join('sessions as ss', 'ss.id', 'a.session_id')
 			->join('apptypes as apt', 'apt.id', 'a.apptype_id')->where([
 				'apt.id' => 6,
 			])
 			->where(['applicants.id' => $request->id, 'is_paid' => 'yes'])
-			->select('applicants.*', 'a.admission_name', 'apt.apptype_name')
+			->select('applicants.*', 'a.admission_name', 'apt.apptype_name', 'ss.session_name')
 			->whereHas('paymentSlot', function ($q) {
 				$q->where('status', 'approved');
 			})->first();
@@ -353,11 +354,12 @@ class SchoolTransferController extends Controller
 	{
 		$applicant = Applicant::with(['transfer_placement', 'paymentSlot'])
 			->join('admissions as a', 'a.id', 'applicants.admission_id')
+			->join('sessions as ss', 'ss.id', 'a.session_id')
 			->join('apptypes as apt', 'apt.id', 'a.apptype_id')->where([
 				'apt.id' => 8,
 			])
 			->where(['applicants.id' => $request->id, 'is_paid' => 'yes'])
-			->select('applicants.*', 'a.admission_name', 'apt.apptype_name')
+			->select('applicants.*', 'a.admission_name', 'apt.apptype_name', 'ss.session_name')
 			->whereHas('paymentSlot', function ($q) {
 				$q->where('status', 'approved');
 			})->first();
