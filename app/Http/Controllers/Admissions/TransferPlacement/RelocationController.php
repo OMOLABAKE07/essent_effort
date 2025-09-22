@@ -180,11 +180,12 @@ class RelocationController extends Controller
     {
         $applicant = Applicant::with(['transfer_placement', 'paymentSlot'])
             ->join('admissions as a', 'a.id', 'applicants.admission_id')
+            ->join('sessions as ss', 'ss.id', 'a.session_id')
             ->join('apptypes as apt', 'apt.id', 'a.apptype_id')->where([
                 'apt.id' => 4,
             ])
             ->where(['applicants.id' => $request->id, 'is_paid' => 'yes'])
-            ->select('applicants.*', 'a.admission_name', 'apt.apptype_name')->whereHas('paymentSlot', function ($q) {
+            ->select('applicants.*', 'a.admission_name', 'apt.apptype_name', 'ss.session_name')->whereHas('paymentSlot', function ($q) {
                 $q->where('status', 'approved');
             })->first();
 

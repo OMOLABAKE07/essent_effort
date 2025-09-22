@@ -124,10 +124,10 @@
                     </td>
                     <td width="40%">
                         <div style="width:50px">
-                            <img src="{{asset('assets/web_assets/img/tvet_sig.png')}}" class="image-fluid" width="30%">
+                            <img src="{{asset('assets/web_assets/img/adenowo-signature.png')}}" class="image-fluid" width="30%">
                         </div>
                         <p class="font-weight-bold">
-                            Akinleye Olu.A.
+                            Adenowo M.A(Mrs).
                             <br />
                             Ag.Executive Secretary,<br />
                             Ogun State Technical and <br> Vocational Education Board (OGSTVEB) <br />
