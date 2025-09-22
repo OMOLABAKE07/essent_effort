@@ -113,7 +113,7 @@
                 conducted on {{ \Carbon\Carbon::parse($applicant->admission->exam_date_and_time)->format('l F jS, Y') }}, I am happy to inform you that you have been offered
                 admission into <b> Year One (Year 1) in {{$applicant->admitted_school->school_name}}({{$applicant->admitted_school->school_code}})</b>.</p>
 
-            <p style="">2. You are thus expected to report in the school on Monday, 23rd September, 2024 to formalise your admission accordingly.</p>
+            <p style="">2. You are thus expected to report in the school on Monday, 15th September, 2025 to formalise your admission accordingly.</p>
             <p>3. Accept my hearty congratulations.</p>
         </div>
         <div class="col-12">
