@@ -737,21 +737,23 @@ class ScriptController extends Controller
 	public function exportStudentsOnlyMigrationProgress(Request $request)
 	{
 		try {
-			$migratedUserIds = $request->migrated;
-			$session = Session::where('session_name', $request->session_name)->first();
-			$term = Term::where('term_name', $request->term_name)->first();
-			$session_term = SessionTerm::where('session_id', $session->id)->where('term_id', $term->id)->first();
+		    dispatch(function() {
+    			$migratedUserIds = $request->migrated;
+    			$session = Session::where('session_name', $request->session_name)->first();
+    			$term = Term::where('term_name', $request->term_name)->first();
+    			$session_term = SessionTerm::where('session_id', $session->id)->where('term_id', $term->id)->first();
+    
+    			$session_term_id = $session_term->id;
+    
+    			if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
+    				Log::error(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.']);
+    			}
+    
+    			DB::table('registrations')->whereIn('user_id', $migratedUserIds)
+    				->where('session_term_id', $session_term_id)->update(['is_migrated' => 'yes']);
+		    });
 
-			$session_term_id = $session_term->id;
-
-			if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
-				return response()->json(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.'], 400);
-			}
-
-			DB::table('registrations')->whereIn('user_id', $migratedUserIds)
-				->where('session_term_id', $session_term_id)->update(['is_migrated' => 'yes']);
-
-			return response()->json(['status' => true, 'message' => 'Students migrated successfully.'], 200);
+// 			return response()->json(['status' => true, 'message' => 'Students migrated successfully.'], 200);
 		} catch (\Throwable $th) {
 			return response()->json(['error' => $th->getMessage()], 500);
 		}
@@ -1608,19 +1610,22 @@ class ScriptController extends Controller
 			$sessterm = $session_term_id;
 		}
 
-		if ($school_code) {
+		if ($school_code != 'null') {
 			$schools->where("school_code", $school_code);
 		}
 
 		$schools = $schools->get();
 
 		$schools->chunk(50)->each(function ($chunk) use ($sessterm) {
-			dispatch(function () use ($chunk, $sessterm) {
+// 			dispatch(function () use ($chunk, $sessterm) {
 				foreach ($chunk as $school) {
 					$students = $this->getStudentsBySchool($school->id, $sessterm);
+					if(count($students) == 0) {
+					    Log::info("No more record for this school: {$school->id}");
+					}
 					dispatch(new ExportV2StudentJob($students));
 				}
-			});
+// 			});
 		});
 	}
 
