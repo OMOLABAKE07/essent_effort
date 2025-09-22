@@ -36,18 +36,18 @@ class ExportV2StudentJob implements ShouldQueue
     {
         $students = collect($this->students);
 
-        $students->chunk(50)->each(function ($chunk) {
+        $students->chunk(10)->each(function ($chunk) {
             foreach ($chunk as $student) {
-                Log::info(['fetchedStudentData' => $student]);
+                // Log::info(['fetchedStudentData' => $student]);
                 $user_count = User::where([
-                    'lname' => $student['lname'],
-                    'mname' => $student['mname'],
-                    'fname' => $student['fname'],
-                    'sex' => $student['sex'],
-                    'dob' => $student['dob']
+                    'lname' => $student->lname,
+                    'mname' => $student->mname,
+                    'fname' => $student->fname,
+                    'sex' => $student->sex,
+                    'dob' => $student->dob
                 ])->count();
 
-                if ($user_count == 0) {
+                if ($user_count <= 1) {
                     $this->sendStudentDataToV2($student);
                 }
             }
@@ -56,9 +56,10 @@ class ExportV2StudentJob implements ShouldQueue
 
     public function sendStudentDataToV2($student)
     {
-        $url = config('services.V2_BASE_URL') . '/api/ogsera/student/single';
+        $url = config('services.V2_BASE_URL') . 'ogsera/student/single';
+        // Log::info(['Send URL' => $url, 'data' => $student]);
 
-        $response = Http::post($url, $student);
+        $response = Http::post($url, ['data' => $student]);
 
         Log::info($response->json());
     }
