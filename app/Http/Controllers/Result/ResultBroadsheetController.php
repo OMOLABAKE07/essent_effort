@@ -287,13 +287,28 @@ class ResultBroadsheetController extends Controller
 			->join('class_schools as cs', 'cs.class_description_id', 'cd.id')
 			->select('class_programmes.*')->where('cs.school_id', $school_id);
 
+		// if ($request->has('class_desc_id') && $request->class_desc_id > 0) {
+		// 	$where = "AND cd.id = $request->class_desc_id ";
+		// 	$c_prog_query->where('cd.id', $request->class_desc_id);
+		// } else {
+		// 	$where = "AND cp.classes_id = $class_id AND cp.programme_id = $prog_id";
+		// 	$c_prog_query->where(['class_programmes.classes_id' => $class_id, 'class_programmes.programme_id' => $prog_id]);
+		// }
 		if ($request->has('class_desc_id') && $request->class_desc_id > 0) {
-			$where = "AND cd.id = $request->class_desc_id ";
+			$where = "AND cd.id = " . (int) $request->class_desc_id;
 			$c_prog_query->where('cd.id', $request->class_desc_id);
+		} elseif (!empty($class_id) && !empty($prog_id)) {
+			$where = "AND cp.classes_id = " . (int) $class_id . " AND cp.programme_id = " . (int) $prog_id;
+			$c_prog_query->where([
+				'class_programmes.classes_id' => $class_id,
+				'class_programmes.programme_id' => $prog_id
+			]);
 		} else {
-			$where = "AND cp.classes_id = $class_id AND cp.programme_id = $prog_id";
-			$c_prog_query->where(['class_programmes.classes_id' => $class_id, 'class_programmes.programme_id' => $prog_id]);
+			$where = "";
 		}
+
+		$class_prog = $c_prog_query->first();
+
 
 		$class_prog = $c_prog_query->first();
 
@@ -309,7 +324,8 @@ class ResultBroadsheetController extends Controller
                                         JOIN class_programmes cp ON cp.id = cd.class_programme_id
                                         JOIN subject_teachers st ON st.subject_id = cr.subject_id
                                         AND st.session_term_id = r.session_term_id
-                                        AND cr.session_term_id AND st.programme_id = cp.programme_id
+                                        AND cr.session_term_id = r.session_term_id
+										AND st.programme_id = cp.programme_id
                                         AND st.class_school_id = r.class_school_id
                                         JOIN subjects s ON s.id = cr.subject_id
                                         JOIN classes c ON c.id = cp.classes_id

@@ -149,8 +149,8 @@
                                 <br />
                                 <button v-if="
                                     app.ce_score > 0 &&
-                                    app.admission.is_result_uploaded == 'yes' &&
-                                    app.ce_score < app.cutoff
+                                    app.admission.is_result_uploaded == 'yes'
+                                    // && app.ce_score < app.cutoff
                                   " type="button" class="btn btn-sm btn-danger" @click="
                                     setSelectedData(app);
                                     $bvModal.show('change-school');
