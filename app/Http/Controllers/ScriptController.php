@@ -737,21 +737,23 @@ class ScriptController extends Controller
 	public function exportStudentsOnlyMigrationProgress(Request $request)
 	{
 		try {
-			$migratedUserIds = $request->migrated;
-			$session = Session::where('session_name', $request->session_name)->first();
-			$term = Term::where('term_name', $request->term_name)->first();
-			$session_term = SessionTerm::where('session_id', $session->id)->where('term_id', $term->id)->first();
+		    dispatch(function() {
+    			$migratedUserIds = $request->migrated;
+    			$session = Session::where('session_name', $request->session_name)->first();
+    			$term = Term::where('term_name', $request->term_name)->first();
+    			$session_term = SessionTerm::where('session_id', $session->id)->where('term_id', $term->id)->first();
+    
+    			$session_term_id = $session_term->id;
+    
+    			if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
+    				Log::error(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.']);
+    			}
+    
+    			DB::table('registrations')->whereIn('user_id', $migratedUserIds)
+    				->where('session_term_id', $session_term_id)->update(['is_migrated' => 'yes']);
+		    });
 
-			$session_term_id = $session_term->id;
-
-			if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
-				return response()->json(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.'], 400);
-			}
-
-			DB::table('registrations')->whereIn('user_id', $migratedUserIds)
-				->where('session_term_id', $session_term_id)->update(['is_migrated' => 'yes']);
-
-			return response()->json(['status' => true, 'message' => 'Students migrated successfully.'], 200);
+// 			return response()->json(['status' => true, 'message' => 'Students migrated successfully.'], 200);
 		} catch (\Throwable $th) {
 			return response()->json(['error' => $th->getMessage()], 500);
 		}
@@ -1598,6 +1600,72 @@ class ScriptController extends Controller
 			->deleteFileAfterSend(true);
 	}
 
+
+	public function exportStudentsBySchoolLearnerID(Request $request)
+	{
+		$school = School::select('id')->where("school_code", $request->school_code)->first();
+
+		if (!$school) {
+			return response()->json(['error' => 'School not found'], 404);
+		}
+
+		$session_term_id = DB::table('session_terms')
+			->join('sessions as ss', 'ss.id', '=', 'session_terms.session_id')
+			->join('terms as term', 'term.id', '=', 'session_terms.term_id')
+			->where('ss.session_name', $request->session_name)
+			->where('term.term_name', $request->term_name)
+			->value('session_terms.id');
+
+		$sessterm = $session_term_id ?: 32;
+
+		$data = $this->getStudentsBySchoolAndLearnerId(
+			$school->id,
+			$sessterm,
+			$request->learnerId
+		);
+
+		return response()->json(['data' => $data], 200);
+	}
+
+	public function getStudentsBySchoolAndLearnerId($school_id, $session_term_id, $learnerId)
+	{
+
+		$students = DB::table('users as u')
+			->selectRaw("
+							u.userid, u.id AS std_uuid, u.fname, u.lname, u.mname, u.email, u.phone, u.sex, u.dob, u.image, u.address,
+							u.lga_id, u.password, u.religion, u.created_at, sch.school_code, std.created_at AS std_created_at,
+							std.status AS std_status, std.birth_cert_no, std.lga_of_birth_id, std.physically_challenged, std.challenges_value,
+							c.v2_class_id AS v2_class_id, p.v2_programme_id AS v2_programme_id, sess.v2_session_id, sess.session_name,
+							term.term_name, sess_term.v2_session_term_id, v2_session_term_id, cd.name AS cd_name,
+							reg.user_id AS reg_user_id, reg.id AS reg_id
+						")
+			// ->join('user_types as user_type', 'u.user_type_id', '=', 'user_type.id')
+			->join('students as std', 'std.user_id', '=', 'u.id')
+			->join('schools as sch', 'sch.id', '=', 'std.school_id')
+			// ->join('state_lgas as st_lga', 'st_lga.id', '=', 'sch.state_lga_id')
+			->join('registrations as reg', function ($join) use ($session_term_id) {
+				$join->on('reg.user_id', '=', 'u.id')
+					->where('reg.session_term_id', '=', $session_term_id)
+
+				;
+			})
+			->join('session_terms as sess_term', 'sess_term.id', 'reg.session_term_id')
+			->join('sessions as sess', 'sess.id', 'sess_term.session_id')
+			->join('terms as term', 'term.id', 'sess_term.term_id')
+			->join('class_schools as cls', 'cls.id', '=', 'reg.class_school_id')
+			->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
+			->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
+			->join('programmes as p', 'p.id', '=', 'cp.programme_id')
+			->join('classes as c', 'c.id', '=', 'cp.classes_id')
+			->where('u.user_type_id', 4)
+			->where('u.userid', $learnerId)
+			->where('reg.is_migrated', 'no')
+			->where('std.school_id', $school_id)
+			->first();
+
+
+		return  $students;
+	}
 	public function exportStudentsBySchool($school_code = null, $session_term_id = null)
 	{
 		$schools = School::select('id');
@@ -1608,19 +1676,22 @@ class ScriptController extends Controller
 			$sessterm = $session_term_id;
 		}
 
-		if ($school_code) {
+		if ($school_code != 'null') {
 			$schools->where("school_code", $school_code);
 		}
 
 		$schools = $schools->get();
 
 		$schools->chunk(50)->each(function ($chunk) use ($sessterm) {
-			dispatch(function () use ($chunk, $sessterm) {
+// 			dispatch(function () use ($chunk, $sessterm) {
 				foreach ($chunk as $school) {
 					$students = $this->getStudentsBySchool($school->id, $sessterm);
+					if(count($students) == 0) {
+					    Log::info("No more record for this school: {$school->id}");
+					}
 					dispatch(new ExportV2StudentJob($students));
 				}
-			});
+// 			});
 		});
 	}
 
