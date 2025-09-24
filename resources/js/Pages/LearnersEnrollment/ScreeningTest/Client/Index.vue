@@ -139,8 +139,8 @@
 
                               <div class="alert alert-warning" v-if="
                                   app.ce_score > 0 &&
-                                  app.admission.is_result_uploaded == 'yes' &&
-                                  app.ce_score < app.cutoff &&
+                                  app.admission.is_result_uploaded == 'yes'
+                                  // && app.ce_score < app.cutoff &&
                                   (!app.admitted_school_id || app.admitted_school_id < 1)
                                 ">
                                 Sorry. You do not meet the cut-of mark on this
