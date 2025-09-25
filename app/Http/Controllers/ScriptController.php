@@ -196,6 +196,7 @@ class ScriptController extends Controller
             FROM schools AS sch
             JOIN school_types AS sch_type ON sch.school_type_id = sch_type.id
             WHERE sch.is_migrated = 'yes'
+			AND is_updated = 'no'
             AND sch.status = 'active'
         ";
 
@@ -224,6 +225,34 @@ class ScriptController extends Controller
 	}
 
 
+	public function markCurriculumAsUpdated(Request $request)
+	{
+		try {
+			$schoolCodes = $request->input('school_codes', []);
+
+			if (empty($schoolCodes) || !is_array($schoolCodes)) {
+				return response()->json([
+					'status' => false,
+					'message' => 'No valid school codes provided',
+				], 400);
+			}
+
+			DB::table('schools')
+				->whereIn('school_code', $schoolCodes)
+				->update(['is_updated' => 'yes']);
+
+			return response()->json([
+				'status' => true,
+				'message' => 'Schools marked as updated successfully',
+				'updated_count' => count($schoolCodes),
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'status' => false,
+				'error' => $th->getMessage(),
+			], 500);
+		}
+	}
 
 
 
