@@ -737,8 +737,9 @@ class ScriptController extends Controller
 	public function exportStudentsOnlyMigrationProgress(Request $request)
 	{
 		try {
-		    dispatch(function() {
+		  //  dispatch(function() use ($request) {
     			$migratedUserIds = $request->migrated;
+    			Log::info(['migratedIds' => $request->migrated, 'session' => $request->session_name, 'term' => $request->term_name]);
     			$session = Session::where('session_name', $request->session_name)->first();
     			$term = Term::where('term_name', $request->term_name)->first();
     			$session_term = SessionTerm::where('session_id', $session->id)->where('term_id', $term->id)->first();
@@ -751,7 +752,7 @@ class ScriptController extends Controller
     
     			DB::table('registrations')->whereIn('user_id', $migratedUserIds)
     				->where('session_term_id', $session_term_id)->update(['is_migrated' => 'yes']);
-		    });
+		  //  });
 
 // 			return response()->json(['status' => true, 'message' => 'Students migrated successfully.'], 200);
 		} catch (\Throwable $th) {
