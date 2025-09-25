@@ -251,6 +251,10 @@ Route::prefix('lms')->name('lms.')->group(function () {
 });
 Route::prefix('/update_v2')->name('update_v2.')->group(function () {
 	Route::post('exportSchool', [ScriptController::class, 'exportSchool'])->name('exportSchool');
+	Route::post('exportToUpdateSchoolCurriculum', [ScriptController::class, 'exportToUpdateSchoolCurriculum'])->name('exportToUpdateSchoolCurriculum');
+	Route::post('markCurriculumAsUpdated', [ScriptController::class, 'markCurriculumAsUpdated'])->name('markCurriculumAsUpdated');
+
+
 	Route::post('webhook/school-migration-progress', [ScriptController::class, 'schoolMigrationProgress'])->name('schoolMigrationProgress');
 	Route::get('exportSubject', [ScriptController::class, 'exportSubject'])->name('exportSubject');
 	Route::get('exportProgramSubject', [ScriptController::class, 'exportProgramSubject'])->name('exportProgramSubject');

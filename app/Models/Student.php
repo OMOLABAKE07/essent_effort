@@ -51,7 +51,7 @@ class Student extends Model
 
     public static function update_v2_student_table($instance)
     {
-        Log::info('update_v2_student_table called', ['student_id' => $instance->id ?? 'null']);
+        // Log::info('update_v2_student_table called', ['student_id' => $instance->id ?? 'null']);
 
         try {
             $school = School::where('id', $instance->school_id)->first();
@@ -59,27 +59,27 @@ class Student extends Model
             $data = $instance->toArray();
             $data['new_school'] = $school ? $school->toArray() : null;
 
-            Log::info('Student data prepared for V2 API', [
-                'student_id' => $instance->id,
-                'school_id' => $instance->school_id,
-                'school_found' => $school ? true : false,
-                'data_keys' => array_keys($data)
-            ]);
+            // Log::info('Student data prepared for V2 API', [
+            //     'student_id' => $instance->id,
+            //     'school_id' => $instance->school_id,
+            //     'school_found' => $school ? true : false,
+            //     'data_keys' => array_keys($data)
+            // ]);
 
             $response = Http::acceptJson()->post(config('services.V2_BASE_URL') . 'ogsera/update_v2_student', [
                 'data' => $data
             ]);
 
-            Log::info('V2 API response', [
-                'status' => $response->status(),
-                'response_body' => $response->body()
-            ]);
+            // Log::info('V2 API response', [
+            //     'status' => $response->status(),
+            //     'response_body' => $response->body()
+            // ]);
         } catch (\Throwable $th) {
-            Log::error('Error in update_v2_student_table', [
-                'error' => $th->getMessage(),
-                'trace' => $th->getTraceAsString(),
-                'student_id' => $instance->id ?? 'null'
-            ]);
+            // Log::error('Error in update_v2_student_table', [
+            //     'error' => $th->getMessage(),
+            //     'trace' => $th->getTraceAsString(),
+            //     'student_id' => $instance->id ?? 'null'
+            // ]);
             return $th->getMessage();
         }
     }
@@ -108,7 +108,7 @@ class Student extends Model
         });
 
         static::updated(function ($instance) {
-            Log::info('Student updated', ['student_id' => $instance->user_id ?? 'null']);
+            // Log::info('Student updated', ['student_id' => $instance->user_id ?? 'null']);
             update_v2_student_table($instance);
             generate_student_number($instance->school_id);
         });

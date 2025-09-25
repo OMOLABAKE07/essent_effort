@@ -81,15 +81,15 @@ class MigrateStudentsJob implements ShouldQueue
                         DB::commit();
                     } catch (\Exception $e) {
                         DB::rollBack();
-                        Log::error("Chunk migration failed: " . $e->getMessage() . " | Trace: " . $e->getTraceAsString());
-                        throw $e; 
+                        // Log::error("Chunk migration failed: " . $e->getMessage() . " | Trace: " . $e->getTraceAsString());
+                        throw $e;
                     }
                 });
 
-            Log::info("Migration completed: $migratedCount students migrated, $skippedCount duplicates skipped.");
+            // Log::info("Migration completed: $migratedCount students migrated, $skippedCount duplicates skipped.");
         } catch (\Exception $e) {
-            Log::error("Migration job failed: " . $e->getMessage() . " | Trace: " . $e->getTraceAsString());
-            throw $e; 
+            // Log::error("Migration job failed: " . $e->getMessage() . " | Trace: " . $e->getTraceAsString());
+            throw $e;
         }
     }
 }

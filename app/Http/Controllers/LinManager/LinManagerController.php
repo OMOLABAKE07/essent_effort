@@ -340,7 +340,7 @@ class LinManagerController extends Controller
 
 				if ($apistatus) {
 					try {
-						Log::channel('daily')->info('Webhook', $student->refresh()->toArray());
+						// Log::channel('daily')->info('Webhook', $student->refresh()->toArray());
 						$getSchoolInfo = Http::post($check_webhook->school_webhook, $student->refresh()->toArray());
 					} catch (\Exception $e) {
 						return response()->json(['status' => false, 'message' => $e->getMessage()]);
@@ -382,7 +382,7 @@ class LinManagerController extends Controller
 
 			if ($apistatus) {
 				try {
-					Log::channel('daily')->info('Webhook', $student->refresh()->toArray());
+					// Log::channel('daily')->info('Webhook', $student->refresh()->toArray());
 					$getSchoolInfo = Http::post($check_webhook->school_webhook, $student->refresh()->toArray());
 				} catch (\Exception $e) {
 					return response()->json(['status' => false, 'message' => $e->getMessage()]);
@@ -529,7 +529,7 @@ class LinManagerController extends Controller
 
 					if ($apistatus) {
 						try {
-							Log::channel('daily')->info('Webhook', $student->refresh()->toArray());
+							// Log::channel('daily')->info('Webhook', $student->refresh()->toArray());
 							$response = Http::post($check_webhook->school_webhook, $student->refresh()->toArray());
 						} catch (\Exception $e) {
 							return response()->json(['status' => false, 'message' => $e->getMessage()]);
@@ -749,7 +749,7 @@ class LinManagerController extends Controller
 			$lin_request->status = 'rejected';
 			$lin_request->save();
 			if (!empty($lin_request->api_uuid)) {
-				Log::channel('daily')->info('Webhook', $lin_request->refresh()->toArray());
+				// Log::channel('daily')->info('Webhook', $lin_request->refresh()->toArray());
 				Http::post($check_webhook->school_webhook, $lin_request->refresh()->toArray());
 			}
 			return response()->json(['message' => 'Action Sucessfull'], 200);
@@ -1269,14 +1269,14 @@ class LinManagerController extends Controller
 			}
 
 			// $user = User::where('userid', $userId)->get();
-			$registration = Registration::with('class_school','user', 'school')
-			->whereHas('user', function ($query) use ($userId) {
-				$query->where('userid', $userId);
-			})
-			->whereHas('session_term', function ($query) use ($ses) {
-				$query->where('session_id', $ses);
-			})
-			->get();
+			$registration = Registration::with('class_school', 'user', 'school')
+				->whereHas('user', function ($query) use ($userId) {
+					$query->where('userid', $userId);
+				})
+				->whereHas('session_term', function ($query) use ($ses) {
+					$query->where('session_id', $ses);
+				})
+				->get();
 
 
 			if (!$registration) {
@@ -1288,5 +1288,4 @@ class LinManagerController extends Controller
 			return response()->json(['message' => $th->getMessage(), "status" => false], 500);
 		}
 	}
-
 }
