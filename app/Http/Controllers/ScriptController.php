@@ -177,6 +177,53 @@ class ScriptController extends Controller
 			return response()->json(['error' => $th->getMessage()], 500);
 		}
 	}
+	public function exportToUpdateSchoolCurriculum(Request $request)
+	{
+		try {
+			$limit = $request->limit ? (int) $request->limit : null;
+
+			// Base query
+			$sql = "
+            SELECT 
+                sch.id AS sch_id,
+                sch.school_name,
+                sch.school_code AS school_code,
+                sch.address AS school_address,
+                sch.school_type_id,
+                sch.created_at AS sch_created_at,
+                sch.status AS sch_status,
+                sch_type.type AS school_type
+            FROM schools AS sch
+            JOIN school_types AS sch_type ON sch.school_type_id = sch_type.id
+            WHERE sch.is_migrated = 'yes'
+            AND sch.status = 'active'
+        ";
+
+			// Add limit only if passed
+			$bindings = [];
+			if ($limit !== null) {
+				$sql .= " LIMIT ?";
+				$bindings[] = $limit;
+			}
+
+			$schools = DB::select($sql, $bindings);
+
+			// Attach class descriptions for each school
+			foreach ($schools as &$school) {
+				$school->school_classes_detail = $this->get_all_classes_with_description($school->sch_id);
+			}
+
+			return response()->json([
+				'data' => $schools,
+				'status' => true,
+				'message' => 'ogsera school api'
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json(['error' => $th->getMessage()], 500);
+		}
+	}
+
+
 
 
 
@@ -737,31 +784,31 @@ class ScriptController extends Controller
 	public function exportStudentsOnlyMigrationProgress(Request $request)
 	{
 		try {
-		  //  dispatch(function() use ($request) {
-    			$migratedUserIds = $request->migrated;
-    			Log::info(['migratedIds' => $request->migrated, 'session' => $request->session_name, 'term' => $request->term_name]);
-    			$session = Session::where('session_name', $request->session_name)->first();
-    			$term = Term::where('term_name', $request->term_name)->first();
-    			$session_term = SessionTerm::where('session_id', $session->id)->where('term_id', $term->id)->first();
-    
-    			$session_term_id = $session_term->id;
-    
-    			if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
-    				Log::error(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.']);
-    			}
-    
-    			DB::table('registrations')->whereIn('user_id', $migratedUserIds)
-    				->where('session_term_id', $session_term_id)->update(['is_migrated' => 'yes']);
-		  //  });
+			//  dispatch(function() use ($request) {
+			$migratedUserIds = $request->migrated;
+			Log::info(['migratedIds' => $request->migrated, 'session' => $request->session_name, 'term' => $request->term_name]);
+			$session = Session::where('session_name', $request->session_name)->first();
+			$term = Term::where('term_name', $request->term_name)->first();
+			$session_term = SessionTerm::where('session_id', $session->id)->where('term_id', $term->id)->first();
 
-				$session_term_id = $session_term->id;
+			$session_term_id = $session_term->id;
 
-				if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
-					Log::error(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.']);
-				}
+			if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
+				Log::error(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.']);
+			}
 
-				DB::table('registrations')->whereIn('user_id', $migratedUserIds)
-					->where('session_term_id', $session_term_id)->update(['is_migrated' => 'yes']);
+			DB::table('registrations')->whereIn('user_id', $migratedUserIds)
+				->where('session_term_id', $session_term_id)->update(['is_migrated' => 'yes']);
+			//  });
+
+			$session_term_id = $session_term->id;
+
+			if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
+				Log::error(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.']);
+			}
+
+			DB::table('registrations')->whereIn('user_id', $migratedUserIds)
+				->where('session_term_id', $session_term_id)->update(['is_migrated' => 'yes']);
 			// });
 
 			// 			return response()->json(['status' => true, 'message' => 'Students migrated successfully.'], 200);
