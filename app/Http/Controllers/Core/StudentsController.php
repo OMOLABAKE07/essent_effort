@@ -2005,12 +2005,12 @@ class StudentsController extends Controller
         }
 
         if (!isset($oldSessionTerm->id)) {
-            \Log::error('Old session term missing id', (array)$oldSessionTerm);
+            // \Log::error('Old session term missing id', (array)$oldSessionTerm);
             return response()->json(['message' => 'Invalid session term data.'], 500);
         }
 
         $oldSessionTermId = $oldSessionTerm->id;
-        \Log::info("Old Session Term ID: $oldSessionTermId");
+        // \Log::info("Old Session Term ID: $oldSessionTermId");
 
         // Check if students exist
         $studentCount = DB::table('registrations')
@@ -2025,7 +2025,7 @@ class StudentsController extends Controller
 
             return response()->json(['message' => 'Migration queued successfully. You will be notified upon completion.']);
         } catch (\Exception $e) {
-            \Log::error("Failed to queue migration: " . $e->getMessage());
+            // \Log::error("Failed to queue migration: " . $e->getMessage());
             return response()->json(['message' => 'Failed to queue migration: ' . $e->getMessage()], 500);
         }
     }

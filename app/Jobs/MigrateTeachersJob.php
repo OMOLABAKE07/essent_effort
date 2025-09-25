@@ -16,7 +16,7 @@ class MigrateTeachersJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-   
+
     protected $oldSessionTermId;
     protected $newSessionTermId;
 
@@ -86,14 +86,14 @@ class MigrateTeachersJob implements ShouldQueue
                         DB::commit();
                     } catch (\Exception $e) {
                         DB::rollBack();
-                        Log::error("Chunk migration failed: " . $e->getMessage() . " | Trace: " . $e->getTraceAsString());
+                        // Log::error("Chunk migration failed: " . $e->getMessage() . " | Trace: " . $e->getTraceAsString());
                         throw $e;
                     }
                 });
 
-            Log::info("Migration completed: $migratedCount teachers migrated, $skippedCount duplicates skipped.");
+            // Log::info("Migration completed: $migratedCount teachers migrated, $skippedCount duplicates skipped.");
         } catch (\Exception $e) {
-            Log::error("Migration job failed: " . $e->getMessage() . " | Trace: " . $e->getTraceAsString());
+            // Log::error("Migration job failed: " . $e->getMessage() . " | Trace: " . $e->getTraceAsString());
             throw $e;
         }
     }

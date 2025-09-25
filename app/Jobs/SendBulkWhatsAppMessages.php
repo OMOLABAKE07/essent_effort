@@ -48,13 +48,13 @@ class SendBulkWhatsAppMessages implements ShouldQueue
                 'json' => $payload,
             ]);
 
-            \Log::info('Bulk WhatsApp messages sent: ' . $response->getBody());
+            // \Log::info('Bulk WhatsApp messages sent: ' . $response->getBody());
         } catch (\GuzzleHttp\Exception\ClientException $e) {
-            \Log::error('Failed to send bulk WhatsApp messages: ' . $e->getMessage());
+            // \Log::error('Failed to send bulk WhatsApp messages: ' . $e->getMessage());
             if ($e->getResponse()->getStatusCode() == 429) {
-                \Log::warning('Rate limit hit, retrying after delay');
+                // \Log::warning('Rate limit hit, retrying after delay');
                 sleep(5);
-                $this->handle(); 
+                $this->handle();
             }
         }
     }
