@@ -96,23 +96,23 @@
                         <div class="card-body">
                           <div class="row">
                             <div class="col-4 mb-2">
-                              <img :src="app.user.image" width="100px" height="120px" />
+                              <img :src="app?.user?.image" width="100px" height="120px" />
                             </div>
                             <div class="col-sm-8 mb-2">
                               <p>
-                                <b>LIN:</b> {{ app.user.userid }}<br />
+                                <b>LIN:</b> {{ app?.user?.userid }}<br />
                                 <b>Full Name:</b>
                                 {{
-                                app.user.lname +
+                                app?.user?.lname +
                                 " " +
-                                app.user.fname +
+                                app?.user?.fname +
                                 " " +
-                                app.user.mname
+                                app?.user?.mname
                                 }}<br />
                                 <b>Gender/DoB:</b>
-                                {{ app.user.sex + "/" + app.user.dob }} <br />
+                                {{ app?.user?.sex + "/" + app?.user?.dob }} <br />
                                 <b>Form Submit Status:</b>
-                                {{ app.form_submit_status }}<br />
+                                {{ app?.form_submit_status }}<br />
                                 <b>Screening Score:</b>
                                 {{ app.ce_score }}<br />
                               </p>
@@ -139,9 +139,9 @@
 
                               <div class="alert alert-warning" v-if="
                                   app.ce_score > 0 &&
-                                  app.admission.is_result_uploaded == 'yes' &&
-                                  // && app.ce_score < app.cutoff &&
-                                  (!app.admitted_school_id || app.admitted_school_id < 1)
+                                  app.admission.is_result_uploaded == 'yes'
+                                  // && app.ce_score < app.cutoff 
+                                  // && (!app.admitted_school_id || app.admitted_school_id < 1)
                                 ">
                                 Sorry. You do not meet the cut-of mark on this
                                 school. Click the change school button below
