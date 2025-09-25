@@ -1239,7 +1239,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 
 
 	Route::prefix('admission')->name('admission.')->group(function () {
-		Route::get('/', [AdmissionController::class, 'index'])->name('index'); //->middleware('permission:learners_enrollent.learner_placement.admin.setup.index');
+		Route::get('/', [AdmissionController::class, 'index'])->name('index')->middleware('permission:admission.admin.setup.index');
 		Route::post('/get-admission-classes/{school_type_id}', [AdmissionController::class, 'getAdmissionClasses'])->name('getAdmissionClasses');
 		Route::post('/get-quota/{school_id}/{admission_id}', [SchoolClassQuotaController::class, 'getQuota'])->name('getQuotas');
 		Route::post('/set-quota/{school_id}/{admission_id}', [SchoolClassQuotaController::class, 'setQuota'])->name('setQuotas');
@@ -3127,7 +3127,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 	Route::prefix('revenue_manager')->name('revenue_manager.')->group(function () {
 		Route::prefix('admin')->name('admin.')->group(function () {
 			Route::prefix('report')->name('report.')->group(function () {
-				Route::get('/', [RevenueManagerController::class, 'reportIndex'])->name('index');
+				Route::get('/', [RevenueManagerController::class, 'reportIndex'])->name('index')->middleware('permission:revenue_manager.admin.report.index');
 				Route::match(['get', 'post'], '/transactions', [RevenueManagerController::class, 'getAllTransactions'])->name('get_all_transaction');
 				Route::match(['GET', 'POST'], '/today', [RevenueManagerController::class, 'today_transactions'])->name('today');
 				Route::match(['GET', 'POST'], '/this_week', [RevenueManagerController::class, 'this_week_transactions'])->name('this_week');
@@ -3140,7 +3140,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 		});
 
 		Route::prefix('setup')->name('setup.')->group(function () {
-			Route::get('/', [RevenueManagerController::class, 'setup'])->name('setup');
+			Route::get('/', [RevenueManagerController::class, 'setup'])->name('setup')
+				->middleware('permission:revenue_manager.setup.index');
 			/*
                 |----------------------------------------------------
                 |   GATEWAY SETUP ROUTE
