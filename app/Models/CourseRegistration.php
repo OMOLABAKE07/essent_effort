@@ -49,13 +49,13 @@ class CourseRegistration extends Model
 
             $school = School::where('school_code', 'C14005')->first();
 
-            if($school) {
+            if ($school) {
                 $data = [
                     'School' => $school->school_name,
                     'Controller' => $controller
                 ];
 
-                Log::channel('coursereg')->info('Course Registration created with details: ', ['data' => $data]);
+                // Log::channel('coursereg')->info('Course Registration created with details: ', ['data' => $data]);
             }
         });
 
@@ -67,13 +67,13 @@ class CourseRegistration extends Model
 
             $school = School::where('school_code', 'C14005')->first();
 
-            if($school) {
+            if ($school) {
                 $data = [
                     'School' => $school->school_name,
                     'Controller' => $controller
                 ];
-                
-                Log::channel('coursereg')->info('Course Registration deleted with details: ', ['data' => $data]);
+
+                // Log::channel('coursereg')->info('Course Registration deleted with details: ', ['data' => $data]);
             }
         });
     }

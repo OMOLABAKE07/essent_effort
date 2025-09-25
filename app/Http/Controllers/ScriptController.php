@@ -734,7 +734,7 @@ class ScriptController extends Controller
 	}
 	public function migrate_spa_migrated(Request $request)
 	{
-		Log::info($request);
+		// Log::info($request);
 		$spa = DB::table('teachers as tch')
 			->join('schools as sch', 'sch.id', '=', 'tch.school_id')
 			->where('is_school_admin', 'yes')
@@ -823,7 +823,7 @@ class ScriptController extends Controller
 			$session_term_id = $session_term->id;
 
 			if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
-				Log::error(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.']);
+				// Log::error(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.']);
 			}
 
 			DB::table('registrations')->whereIn('user_id', $migratedUserIds)
@@ -833,7 +833,7 @@ class ScriptController extends Controller
 			$session_term_id = $session_term->id;
 
 			if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
-				Log::error(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.']);
+				// Log::error(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.']);
 			}
 
 			DB::table('registrations')->whereIn('user_id', $migratedUserIds)

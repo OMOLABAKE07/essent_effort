@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 
 class WhatsappMessageController extends Controller
 {
-    
+
     public function sendBulkWhatsappMessages()
     {
         // Fetch today's attendance records
@@ -65,7 +65,7 @@ class WhatsappMessageController extends Controller
             if (preg_match('/^0\d{10}$/', $phone)) {
                 return '+234' . substr($phone, 1);
             }
-            \Log::warning("Invalid phone number format: $phone");
+            // \Log::warning("Invalid phone number format: $phone");
             return null;
         }
         return $phone;
