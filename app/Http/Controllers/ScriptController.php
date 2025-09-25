@@ -754,7 +754,17 @@ class ScriptController extends Controller
     				->where('session_term_id', $session_term_id)->update(['is_migrated' => 'yes']);
 		  //  });
 
-// 			return response()->json(['status' => true, 'message' => 'Students migrated successfully.'], 200);
+				$session_term_id = $session_term->id;
+
+				if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
+					Log::error(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.']);
+				}
+
+				DB::table('registrations')->whereIn('user_id', $migratedUserIds)
+					->where('session_term_id', $session_term_id)->update(['is_migrated' => 'yes']);
+			// });
+
+			// 			return response()->json(['status' => true, 'message' => 'Students migrated successfully.'], 200);
 		} catch (\Throwable $th) {
 			return response()->json(['error' => $th->getMessage()], 500);
 		}
@@ -1684,15 +1694,15 @@ class ScriptController extends Controller
 		$schools = $schools->get();
 
 		$schools->chunk(50)->each(function ($chunk) use ($sessterm) {
-// 			dispatch(function () use ($chunk, $sessterm) {
-				foreach ($chunk as $school) {
-					$students = $this->getStudentsBySchool($school->id, $sessterm);
-					if(count($students) == 0) {
-					    Log::info("No more record for this school: {$school->id}");
-					}
-					dispatch(new ExportV2StudentJob($students));
+			// 			dispatch(function () use ($chunk, $sessterm) {
+			foreach ($chunk as $school) {
+				$students = $this->getStudentsBySchool($school->id, $sessterm);
+				if (count($students) == 0) {
+					Log::info("No more record for this school: {$school->id}");
 				}
-// 			});
+				dispatch(new ExportV2StudentJob($students));
+			}
+			// 			});
 		});
 	}
 
