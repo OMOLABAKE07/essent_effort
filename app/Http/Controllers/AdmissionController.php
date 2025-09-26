@@ -183,7 +183,6 @@ class AdmissionController extends Controller
 
     public function getOpenedAdmissions($id = null)
     {
-
         $sesid = getActiveSessionTerm()->session_id;
         $admission = Admission::with('admission_payments')
             ->join('sessions', 'sessions.id', 'admissions.session_id')

@@ -2640,7 +2640,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::post('/admissions/create', [ScreeningTestController::class, 'createAdmission'])->name('create_admission')->middleware('permission:learners_enrollment.screening_test.admin.setup.create_admission');
 					Route::match(['get', 'post'], '/admissions/{fetch_type?}/{restrict_school?}', [ScreeningTestController::class, 'getAllPaginatedAdmissions'])->name('get_all_paginated_admission');
 					Route::get('/admissions/status/{status_type}', [ScreeningTestController::class, 'getActiveAdmission'])->name('get_active_admission');
-
+					Route::get('/admissions_screening/{status_type}', [ScreeningTestController::class, 'getActiveAdmissionforScreening'])->name('get_active_admission_screening');
 					Route::put('/admissions/update/{admission_id}', [ScreeningTestController::class, 'editAdmission'])->name('update_admission')->middleware('permission:learners_enrollment.screening_test.admin.setup.update_admission');
 					Route::delete('/admissions/delete/{admission_id}', [ScreeningTestController::class, 'deleteAdmission'])->name('delete_admission')->middleware('permission:learners_enrollment.screening_test.admin.setup.delete_admission');
 					Route::post('/toggle_result_enablement', [ScreeningTestController::class, 'toggleResultResultEnablement'])->name('toggle_result_enablement')->middleware('permission:learners_enrollment.screening_test.admin.setup.update_admission');

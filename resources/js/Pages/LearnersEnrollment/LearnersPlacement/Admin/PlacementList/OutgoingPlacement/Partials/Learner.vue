@@ -145,7 +145,8 @@
                             learner.admission.admission_name +
                             ")"
                           : "-"
-                      }}
+                      }} {{ formatDate(learner.created_at) }}
+
                     </div>
                   </td>
                   <td></td>
@@ -194,6 +195,17 @@ export default {
   methods: {
     closeMe() {
       this.my_modal.hide("placed-learner");
+    },
+    formatDate(value) {
+      if (!value) return ''
+      return new Date(value).toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      })
     },
     getAllOutwardPlacedLearner(filters = null, url = false) {
       this.loading = true;
