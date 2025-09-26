@@ -2032,7 +2032,7 @@ class PlacementController extends Controller
             // $school->school_name . ' (' . $school->school_code . ') '
             "$schName"
         ]);
-        fputcsv($output, ['Fullname', 'Gender', 'DOB', 'Learner Id', 'School Placed	From', 'School Placed', 'Placement Type', 'Class Placed', 'application_date']); // Replace with your column names
+        fputcsv($output, ['Fullname', 'Gender', 'DOB', 'Learner Id', 'School Placed	From', 'School Placed', 'Placement Type', 'Class Placed', 'Placement Date']); // Replace with your column names
 
         // Write the data rows
         foreach ($data as $item) {
