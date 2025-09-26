@@ -1924,7 +1924,7 @@ class PlacementController extends Controller
                 $item['school_name'],
                 $item['school_code'],
                 $item['apptype_name'],
-                Carbon::parse($item['application_date'])->format('M d, Y, g:i A'),
+                Carbon::parse($item['placement_date'])->format('M d, Y, g:i A'),
             ]);
         }
 
