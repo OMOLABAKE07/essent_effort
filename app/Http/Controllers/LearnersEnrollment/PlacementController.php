@@ -1982,7 +1982,7 @@ class PlacementController extends Controller
                 $join->on('sta.user_id', '=', 'screening_test_applicant_placements.user_id')
                     ->on('sta.admission_id', '=', 'screening_test_applicant_placements.admission_id');
             })->join('admissions as a', 'a.id', 'screening_test_applicant_placements.admission_id')
-            ->select('sta.form_number', 'sta.ce_score', 'screening_test_applicant_placements.*', 'a.session_id');
+            ->select('sta.form_number', 'sta.ce_score', 'screening_test_applicant_placements.*', 'a.session_id', 'sta.created_at as application_date', 'sta.updated_at as application_updated_date');
 
         if ($request->has('filters.session_id') && $request->input('filters.session_id') > 0) {
             $pa->where('a.session_id', $request->input('filters.session_id'));
@@ -2031,7 +2031,7 @@ class PlacementController extends Controller
             // $school->school_name . ' (' . $school->school_code . ') '
             "$schName"
         ]);
-        fputcsv($output, ['Fullname', 'Gender', 'DOB', 'Learner Id', 'School Placed	From', 'School Placed', 'Placement Type', 'Class Placed']); // Replace with your column names
+        fputcsv($output, ['Fullname', 'Gender', 'DOB', 'Learner Id', 'School Placed	From', 'School Placed', 'Placement Type', 'Class Placed', 'application_date']); // Replace with your column names
 
         // Write the data rows
         foreach ($data as $item) {
@@ -2044,6 +2044,7 @@ class PlacementController extends Controller
                 $item['previous_school']['school_name'] . '' . ($item['previous_school']['school_code']),
                 $schName,
                 $item['admission']['apptype']['apptype_name'],
+                Carbon::parse($item['application_date'])->format('M d, Y, g:i A'),
                 // $item['class_school']['class_description'][0]['class_programme'][0]['classess'][0]['name'].' '. $item['class_school']['class_description'][0]['name']
             ]);
         }
