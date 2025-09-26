@@ -2576,7 +2576,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				});
 
 				Route::prefix('placement_list')->name('placement_list.')->group(function () {
-					Route::get('/', [LearnersEnrollmentPlacementController::class, 'placementList'])->name('index')->middleware('permission:learners_enrollment.learner_placement.admin.placement_list.index');
+					Route::get('/', [LearnersEnrollmentPlacementController::class, 'placementList'])->name('index'); //->middleware('permission:learners_enrollment.learner_placement.admin.placement_list.index');
 
 					Route::match(['get', 'post'], '/all_outward_placed_schools', [LearnersEnrollmentPlacementController::class, 'outwardPlacementListBySchools'])->name('outward_placement_schools');
 					Route::match(['get', 'post'], '/all_outward_placed_learner', [LearnersEnrollmentPlacementController::class, 'getLearnersPlacementFromSchool'])->name('outward_placement_learners');
