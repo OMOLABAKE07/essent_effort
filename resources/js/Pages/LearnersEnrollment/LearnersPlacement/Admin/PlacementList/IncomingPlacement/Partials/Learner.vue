@@ -163,7 +163,7 @@
                             learner.admission.admission_name +
                             ")"
                           : "-"
-                      }}
+                      }} {{  }}
                     </div>
                   </td>
                   <td>
