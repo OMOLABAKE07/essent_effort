@@ -421,7 +421,7 @@ function generate_ogsq_center_number($center_id)
 
 function update_v2_student_table($instance)
 {
-    Log::info('update_v2_student_table called', ['student_id' => $instance->user_id]);
+    // Log::info('update_v2_student_table called', ['student_id' => $instance->user_id]);
 
     try {
         $school = School::where('id', $instance->school_id)->first();
@@ -434,11 +434,11 @@ function update_v2_student_table($instance)
             'data' => $data
         ]);
     } catch (\Throwable $th) {
-        Log::error('Error in update_v2_student_table', [
-            'error' => $th->getMessage(),
-            'trace' => $th->getTraceAsString(),
-            'student_id' => $instance->user_id ?? 'null'
-        ]);
+        // Log::error('Error in update_v2_student_table', [
+        //     'error' => $th->getMessage(),
+        //     'trace' => $th->getTraceAsString(),
+        //     'student_id' => $instance->user_id ?? 'null'
+        // ]);
         return $th->getMessage();
     }
 }
@@ -476,7 +476,7 @@ function update_v2_registration_table($instance)
         $data['school_code'] =  $school->school_code;
         $data['session_term'] =  $session_term;
         $data['class_school'] =  $class_school;
-        Log::info('registration called', ['student_id' => $data]);
+        // Log::info('registration called', ['student_id' => $data]);
 
 
 
@@ -484,11 +484,11 @@ function update_v2_registration_table($instance)
             'data' => $data
         ]);
     } catch (\Throwable $th) {
-        Log::error('Error in update_v2_student_table', [
-            'error' => $th->getMessage(),
-            'trace' => $th->getTraceAsString(),
-            'student_id' => $instance->user_id ?? 'null'
-        ]);
+        // Log::error('Error in update_v2_student_table', [
+        //     'error' => $th->getMessage(),
+        //     'trace' => $th->getTraceAsString(),
+        //     'student_id' => $instance->user_id ?? 'null'
+        // ]);
         return $th->getMessage();
     }
 }
@@ -503,7 +503,7 @@ function ogsqStdNumber($user_id, $organization_id, $skill_area, $skill_qualifica
         ])->first();
 
         if (!$ogsq_student) {
-            Log::error("Student not found for number generation.");
+            // Log::error("Student not found for number generation.");
             return;
         }
 
@@ -512,7 +512,7 @@ function ogsqStdNumber($user_id, $organization_id, $skill_area, $skill_qualifica
         $trade =  $ogsq_student->skill_area->sector_name;
 
         $student_number = 'OGSQ.' . $approval_year_last_2_digit . '/TN/' . sprintf('%04d', $ogsq_student_id) . '/' . $trade;
-        Log::info($student_number);
+        // Log::info($student_number);
 
 
 

@@ -58,7 +58,7 @@ class MigrateSubjectTeachersJob implements ShouldQueue, ShouldBeUnique
                         foreach ($subject_teachers as $subject_teacher) {
                             if (in_array($subject_teacher->user_id, $existingUserIds)) {
                                 $skippedCount++;
-                                Log::debug("Skipped duplicate for user_id: {$subject_teacher->user_id}, session_term_id: {$this->newSessionTermId}");
+                                // Log::debug("Skipped duplicate for user_id: {$subject_teacher->user_id}, session_term_id: {$this->newSessionTermId}");
                                 continue;
                             }
 
@@ -80,14 +80,14 @@ class MigrateSubjectTeachersJob implements ShouldQueue, ShouldBeUnique
                         DB::commit();
                     } catch (\Exception $e) {
                         DB::rollBack();
-                        Log::error("Chunk migration failed: " . $e->getMessage() . " | Trace: " . $e->getTraceAsString());
+                        // Log::error("Chunk migration failed: " . $e->getMessage() . " | Trace: " . $e->getTraceAsString());
                         throw $e;
                     }
                 });
 
-            Log::info("Migration completed: $migratedCount subject teachers migrated, $skippedCount duplicates skipped.");
+            // Log::info("Migration completed: $migratedCount subject teachers migrated, $skippedCount duplicates skipped.");
         } catch (\Exception $e) {
-            Log::error("Migration job failed: " . $e->getMessage() . " | Trace: " . $e->getTraceAsString());
+            // Log::error("Migration job failed: " . $e->getMessage() . " | Trace: " . $e->getTraceAsString());
             throw $e;
         }
     }

@@ -10,43 +10,43 @@ use Illuminate\Support\Facades\Log;
 
 class TeacherSchool extends Model
 {
-	use HasFactory;
-	protected $guarded = [];
-	protected $with = ['user'];
+    use HasFactory;
+    protected $guarded = [];
+    protected $with = ['user'];
 
-	// For Teachers Analytics
-	public function subject_teachers()
-	{
-		return $this->hasMany(SubjectTeacher::class, 'user_id', 'user_id');
-	}
+    // For Teachers Analytics
+    public function subject_teachers()
+    {
+        return $this->hasMany(SubjectTeacher::class, 'user_id', 'user_id');
+    }
 
-	public function user()
-	{
-		return $this->belongsTo(User::class, 'user_id', 'id');
-	}
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id', 'id');
+    }
 
 
-	public static function boot()
-	{
-		parent::boot();
+    public static function boot()
+    {
+        parent::boot();
 
-		static::updating(function ($instance) {
+        static::updating(function ($instance) {
 
-			if ($instance->isDirty('school_id')) {
-				$userId = $instance->user_id;
-				$oldSchoolId = $instance->getOriginal('school_id');
-				$newSchoolId = $instance->school_id;
-				$sessionTermId = $instance->session_term_id;
+            if ($instance->isDirty('school_id')) {
+                $userId = $instance->user_id;
+                $oldSchoolId = $instance->getOriginal('school_id');
+                $newSchoolId = $instance->school_id;
+                $sessionTermId = $instance->session_term_id;
 
-				static::syncSchoolIdWithV2($userId, $oldSchoolId, $newSchoolId, $sessionTermId);
-			}
-		});
-	}
+                static::syncSchoolIdWithV2($userId, $oldSchoolId, $newSchoolId, $sessionTermId);
+            }
+        });
+    }
 
-	/**
-	 * Sync teacher school assignment with V2 database using HTTP requests to external URL
-	 */
-	protected static function syncSchoolIdWithV2($userId, $oldSchoolId, $newSchoolId, $sessionTermId)
+    /**
+     * Sync teacher school assignment with V2 database using HTTP requests to external URL
+     */
+    protected static function syncSchoolIdWithV2($userId, $oldSchoolId, $newSchoolId, $sessionTermId)
     {
         try {
             $oldSchool = DB::table('schools')
@@ -74,8 +74,8 @@ class TeacherSchool extends Model
 
                     $data = [
                         'user_id'        => $userId,
-                        'old_school_code'=> $oldSchool->school_code,
-                        'new_school_code'=> $newSchool->school_code,
+                        'old_school_code' => $oldSchool->school_code,
+                        'new_school_code' => $newSchool->school_code,
                         'session_name'   => $sessionTerm->session_name,
                         'term_name'      => $sessionTerm->term_name,
                     ];
@@ -88,12 +88,12 @@ class TeacherSchool extends Model
 
                     // Check success
                     if (!$response->successful()) {
-                        Log::error('Failed to sync teacher school_id with external API: ' . $response->body());
+                        // Log::error('Failed to sync teacher school_id with external API: ' . $response->body());
                     }
                 }
             }
         } catch (\Exception $e) {
-            Log::error('Exception during teacher school_id sync: ' . $e->getMessage());
+            // Log::error('Exception during teacher school_id sync: ' . $e->getMessage());
         }
     }
 }
