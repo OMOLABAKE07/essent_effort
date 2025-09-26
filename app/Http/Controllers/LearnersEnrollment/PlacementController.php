@@ -1866,7 +1866,7 @@ class PlacementController extends Controller
             ->leftJoin('schools', 'schools.id', 'stap.school_placed')
             ->leftJoin('admissions as ad', 'stap.admission_id', '=', 'ad.id')
             ->leftJoin('apptypes', 'apptypes.id', '=', 'ad.apptype_id')
-            ->select('registrations.*', 'classes.*', 'class_programmes.classes_id', 'stap.school_placed', 'schools.school_name', 'schools.school_code', 'apptypes.apptype_name')
+            ->select('registrations.*', 'classes.*', 'class_programmes.classes_id', 'stap.school_placed', 'schools.school_name', 'schools.school_code', 'apptypes.apptype_name','stap.created_at as placement_date', 'stap.updated_at as placement_updated_date')
             ->where('registrations.session_term_id', $active_session->id)
             ->where('classes.id', 10);
 
@@ -1910,7 +1910,7 @@ class PlacementController extends Controller
             // $school->school_name . ' (' . $school->school_code . ') '
             "$schName"
         ]);
-        fputcsv($output, ['Fullname', 'Gender', 'DOB', 'Learner Id', 'School Placed	', 'School Code', 'Placement Type']); // Replace with your column names
+        fputcsv($output, ['Fullname', 'Gender', 'DOB', 'Learner Id', 'School Placed	', 'School Code', 'Placement Type','Placement Date']); // Replace with your column names
 
         // Write the data rows
         foreach ($student as $item) {
@@ -1924,6 +1924,7 @@ class PlacementController extends Controller
                 $item['school_name'],
                 $item['school_code'],
                 $item['apptype_name'],
+                Carbon::parse($item['application_date'])->format('M d, Y, g:i A'),
             ]);
         }
 
