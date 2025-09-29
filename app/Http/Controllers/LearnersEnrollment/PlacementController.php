@@ -108,7 +108,6 @@ class PlacementController extends Controller
     public function getActiveAdmission(Request $request, $status_type)
     {
         $admission = Admission::without(['admissionSchoolCutoff'])->where('apptype_id', 5);
-
         if ($status_type == 'apply_status') {
             $admission->where('apply_status', 'active');
 
@@ -1789,7 +1788,7 @@ class PlacementController extends Controller
             ->leftJoin('schools', 'schools.id', 'stap.school_placed')
             ->leftJoin('admissions as ad', 'stap.admission_id', '=', 'ad.id')
             ->leftJoin('apptypes', 'apptypes.id', '=', 'ad.apptype_id')
-            ->select('registrations.*', 'classes.*', 'class_programmes.classes_id', 'stap.school_placed', 'schools.school_name', 'schools.school_code', 'apptypes.apptype_name')
+            ->select('registrations.*', 'classes.*', 'class_programmes.classes_id', 'stap.school_placed', 'schools.school_name', 'schools.school_code', 'apptypes.apptype_name', 'stap.created_at as placement_date', 'stap.updated_at as placement_updated_date')
             ->where('registrations.session_term_id', $session_term->id)
             ->where('classes.id', 10);
 
@@ -1867,7 +1866,7 @@ class PlacementController extends Controller
             ->leftJoin('schools', 'schools.id', 'stap.school_placed')
             ->leftJoin('admissions as ad', 'stap.admission_id', '=', 'ad.id')
             ->leftJoin('apptypes', 'apptypes.id', '=', 'ad.apptype_id')
-            ->select('registrations.*', 'classes.*', 'class_programmes.classes_id', 'stap.school_placed', 'schools.school_name', 'schools.school_code', 'apptypes.apptype_name')
+            ->select('registrations.*', 'classes.*', 'class_programmes.classes_id', 'stap.school_placed', 'schools.school_name', 'schools.school_code', 'apptypes.apptype_name','stap.created_at as placement_date', 'stap.updated_at as placement_updated_date')
             ->where('registrations.session_term_id', $active_session->id)
             ->where('classes.id', 10);
 
@@ -1911,7 +1910,7 @@ class PlacementController extends Controller
             // $school->school_name . ' (' . $school->school_code . ') '
             "$schName"
         ]);
-        fputcsv($output, ['Fullname', 'Gender', 'DOB', 'Learner Id', 'School Placed	', 'School Code', 'Placement Type']); // Replace with your column names
+        fputcsv($output, ['Fullname', 'Gender', 'DOB', 'Learner Id', 'School Placed	', 'School Code', 'Placement Type','Placement Date']); // Replace with your column names
 
         // Write the data rows
         foreach ($student as $item) {
@@ -1925,6 +1924,7 @@ class PlacementController extends Controller
                 $item['school_name'],
                 $item['school_code'],
                 $item['apptype_name'],
+                Carbon::parse($item['placement_date'])->format('M d, Y, g:i A'),
             ]);
         }
 
@@ -1983,7 +1983,7 @@ class PlacementController extends Controller
                 $join->on('sta.user_id', '=', 'screening_test_applicant_placements.user_id')
                     ->on('sta.admission_id', '=', 'screening_test_applicant_placements.admission_id');
             })->join('admissions as a', 'a.id', 'screening_test_applicant_placements.admission_id')
-            ->select('sta.form_number', 'sta.ce_score', 'screening_test_applicant_placements.*', 'a.session_id');
+            ->select('sta.form_number', 'sta.ce_score', 'screening_test_applicant_placements.*', 'a.session_id', 'sta.created_at as application_date', 'sta.updated_at as application_updated_date');
 
         if ($request->has('filters.session_id') && $request->input('filters.session_id') > 0) {
             $pa->where('a.session_id', $request->input('filters.session_id'));
@@ -2032,7 +2032,7 @@ class PlacementController extends Controller
             // $school->school_name . ' (' . $school->school_code . ') '
             "$schName"
         ]);
-        fputcsv($output, ['Fullname', 'Gender', 'DOB', 'Learner Id', 'School Placed	From', 'School Placed', 'Placement Type', 'Class Placed']); // Replace with your column names
+        fputcsv($output, ['Fullname', 'Gender', 'DOB', 'Learner Id', 'School Placed	From', 'School Placed', 'Placement Type', 'Class Placed', 'Placement Date']); // Replace with your column names
 
         // Write the data rows
         foreach ($data as $item) {
@@ -2045,6 +2045,7 @@ class PlacementController extends Controller
                 $item['previous_school']['school_name'] . '' . ($item['previous_school']['school_code']),
                 $schName,
                 $item['admission']['apptype']['apptype_name'],
+                Carbon::parse($item['application_date'])->format('M d, Y, g:i A'),
                 // $item['class_school']['class_description'][0]['class_programme'][0]['classess'][0]['name'].' '. $item['class_school']['class_description'][0]['name']
             ]);
         }
@@ -2427,7 +2428,7 @@ class PlacementController extends Controller
                 $join->on('sta.user_id', '=', 'screening_test_applicant_placements.user_id')
                     ->on('sta.admission_id', '=', 'screening_test_applicant_placements.admission_id');
             })->join('admissions as a', 'a.id', 'screening_test_applicant_placements.admission_id')
-            ->select('sta.form_number', 'sta.ce_score', 'screening_test_applicant_placements.*', 'a.session_id');
+            ->select('sta.form_number', 'sta.ce_score', 'screening_test_applicant_placements.*', 'a.session_id', 'screening_test_applicant_placements.created_at as application_date', 'screening_test_applicant_placements.updated_at as application_updated');
 
         if ($request->has('filters.session_id') && $request->input('filters.session_id') > 0) {
             $pa->where('a.session_id', $request->input('filters.session_id'));
@@ -2535,7 +2536,7 @@ class PlacementController extends Controller
                 $l_join->on('schools.id', '=', 'pq.school_id')
                     ->on('pq.session_id', '=', 'a.session_id');
             })
-            ->select(DB::raw("schools.*, pq.quota, stap.admission_id, a.session_id,
+            ->select(DB::raw("schools.*, pq.quota, stap.created_at as placement_date, stap.updated_at as placement_updated, stap.admission_id, a.session_id,
                             SUM(CASE WHEN stap.user_id IS NOT NULL THEN 1 ELSE 0 END) AS tot_placed"))
             ->where('schools.school_type_id', '=', 1);
 

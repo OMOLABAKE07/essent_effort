@@ -399,7 +399,7 @@ export default {
       axios
         .get(
           route(
-            "learners_enrollment.screening_test.admin.setup.get_active_admission",
+            "learners_enrollment.screening_test.admin.setup.get_active_admission_screening",
             { status_type: "apply_status" }
           )
         )

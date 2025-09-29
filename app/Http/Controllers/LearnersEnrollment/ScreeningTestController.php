@@ -498,7 +498,6 @@ class ScreeningTestController extends Controller
      */
     public function getAllPaginatedAdmissions(Request $request, $fetch_type = 'paginated', $restrict_school = null)
     {
-        // dd($restrict_school);
         $admission = Admission::with([
             'payment_schedule',
             'admission_payments.payment_schedule.payment_name',
@@ -530,7 +529,18 @@ class ScreeningTestController extends Controller
     public function getActiveAdmission(Request $request, $status_type)
     {
         $admission = Admission::without(['admissionSchoolCutoff'])->where('apptype_id', 1);
+        if ($status_type == 'apply_status') {
+            $admission->where('apply_status', 'active');
 
+            return response()->json(['status' => true, 'data' => $admission->first()]);
+        }
+
+        return response()->json(['status' => true, 'data' => $admission->where('status', 'active')->first()]);
+    }
+
+    public function getActiveAdmissionforScreening(Request $request, $status_type)
+    {
+        $admission = Admission::without(['admissionSchoolCutoff'])->where('apptype_id', 1);
         if ($status_type == 'apply_status') {
             $admission->where('apply_status', 'active');
 
