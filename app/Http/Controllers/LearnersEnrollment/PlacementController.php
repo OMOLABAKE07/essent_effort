@@ -2480,16 +2480,24 @@ class PlacementController extends Controller
             ]);
         }
 
-        Registration::updateOrCreate(
-            [
-                'user_id' => $request->input('user_id'),
-                'session_term_id' => $session_term->id
-            ],
-            [
-                'school_id' => $request->input('placed_school_id'),
-                'class_school_id' => $request->input('class_school_id')
-            ]
-        );
+
+        $registration = Registration::where('user_id', $request->input('user_id'))
+            ->where('session_term_id', $session_term->id)
+            ->first();
+
+        if ($registration) {
+            $registration->school_id = $request->input('placed_school_id');
+            $registration->class_school_id = $request->input('class_school_id');
+        } else {
+            $registration = new Registration();
+            $registration->user_id = $request->input('user_id');
+            $registration->session_term_id = $session_term->id;
+            $registration->school_id = $request->input('placed_school_id');
+            $registration->class_school_id = $request->input('class_school_id');
+        }
+
+        $registration->save();
+
 
         $stap = ScreeningTestApplicantPlacement::where('id', $request->input('placement_id'))->first();
         $stap->class_school_id = $request->input('class_school_id');
