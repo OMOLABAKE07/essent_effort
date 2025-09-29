@@ -414,7 +414,7 @@ class AdminController extends Controller
 			if (!is_null($request->input('filters.class_id'))) {
 				$data->where('classes_id', $request->input('filters.class_id'));
 			}
-			
+
 			$data->whereHas('school', function ($q) use ($request) {
 
 				if ($request->user()->ministry_staff) {
@@ -867,24 +867,24 @@ class AdminController extends Controller
 			// $userRecords->image = $request->result_uploaded;
 
 			// $session_term_id = SessionTerm::where(['session_id' => $request->admission_session_id, 'term_id' => 1])->first()->id;
-			$registration = Registration::updateOrCreate(
-				[
-					'user_id' => $userRecords->id,
-					'session_term_id' => $request->applicants["session_term_id"] ?? getActiveSessionTerm()->id
-				],
-				[
-					'school_id' => $request->user()->teacher->school_id,
-					'class_school_id' => $request->class_school_id,
-				]
-			);
-			// $registration = Registration::firstOrNew([
-			//     'user_id' => $userRecords->id,
-			//     'session_term_id' => getActiveSessionTerm()->id
-			// ]);
+			// $registration = Registration::updateOrCreate(
+			// 	[
+			// 		'user_id' => $userRecords->id,
+			// 		'session_term_id' => $request->applicants["session_term_id"] ?? getActiveSessionTerm()->id
+			// 	],
+			// 	[
+			// 		'school_id' => $request->user()->teacher->school_id,
+			// 		'class_school_id' => $request->class_school_id,
+			// 	]
+			// );
+			$registration = Registration::firstOrNew([
+				'user_id' => $userRecords->id,
+				'session_term_id' => $request->applicants["session_term_id"] ?? getActiveSessionTerm()->id
+			]);
 
-			// $registration->school_id = $request->user()->teacher->school_id;
-			// $registration->class_school_id = $request->class_school_id;
-			// $registration->save();
+			$registration->school_id = $request->user()->teacher->school_id;
+			$registration->class_school_id = $request->class_school_id;
+			$registration->save();
 
 			$student = Student::where('user_id', $userRecords->id)->update([
 				'school_id' => $request->user()->teacher->school_id

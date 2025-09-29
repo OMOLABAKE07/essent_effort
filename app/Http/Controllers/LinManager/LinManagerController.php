@@ -462,12 +462,22 @@ class LinManagerController extends Controller
 
 					// Create a new registration record if class_school_id is provided
 					if (!empty($student->class_school_id)) {
-						$registration = Registration::create([
+
+						$registration = Registration::firstOrNew([
 							'user_id' => $user->id,
-							'school_id' => $sch->id,
-							'class_school_id' => $student->class_school_id,
 							'session_term_id' => $activeSesTerm
 						]);
+
+						$registration->school_id = $sch->id;
+						$registration->class_school_id = $student->class_school_id;
+						$registration->save();
+
+						// $registration = Registration::create([
+						// 	'user_id' => $user->id,
+						// 	'school_id' => $sch->id,
+						// 	'class_school_id' => $student->class_school_id,
+						// 	'session_term_id' => $activeSesTerm
+						// ]);
 					}
 					if ($student->parent_surname) {
 						DB::transaction(function () use ($student, $user) {
@@ -656,12 +666,22 @@ class LinManagerController extends Controller
 				'profile_completed' => 'no'
 			]);
 			if ($student->class_school_id) {
-				$registration = Registration::create([
-					'user_id' => $user->id,
-					'school_id' => $sch->id,
-					'class_school_id' => $student->class_school_id,
+
+				$registration = Registration::firstOrNew([
+					'user_id' =>  $user->id,
 					'session_term_id' => $activeSesTerm
 				]);
+
+				$registration->school_id = $sch->id;
+				$registration->class_school_id = $student->class_school_id;
+				$registration->save();
+
+				// $registration = Registration::create([
+				// 	'user_id' => $user->id,
+				// 	'school_id' => $sch->id,
+				// 	'class_school_id' => $student->class_school_id,
+				// 	'session_term_id' => $activeSesTerm
+				// ]);
 			}
 			if ($student->parent_surname) {
 				$parent = User::where('phone', $student->parent_phone)->first();

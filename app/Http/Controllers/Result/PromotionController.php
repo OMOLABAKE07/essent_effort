@@ -147,7 +147,8 @@ class PromotionController extends Controller
 
             //delete cummulative mark if it exists
             $cum_mark = ResultPromotion::where([
-                'programme_id' => $request->prog_id, 'session_id' => $request->ses_id,
+                'programme_id' => $request->prog_id,
+                'session_id' => $request->ses_id,
                 ['cummulative_mark', '!=', null]
             ])->first();
 
@@ -191,7 +192,8 @@ class PromotionController extends Controller
 
         //delete settings if it exists
         $cum_mark = ResultPromotion::where([
-            'programme_id' => $request->form['prog_id'], 'session_id' => $request->form['ses_id'],
+            'programme_id' => $request->form['prog_id'],
+            'session_id' => $request->form['ses_id'],
             ['cummulative_mark', null]
         ])->get();
 
@@ -529,8 +531,10 @@ class PromotionController extends Controller
 
         //delete settings if it exists
         $cum_mark = SchoolResultPromotion::where([
-            'programme_id' => $request->form['prog_id'], 'session_id' => $request->form['ses_id'],
-            ['cummulative_mark', null], 'school_id' =>  $request->form['school_id']
+            'programme_id' => $request->form['prog_id'],
+            'session_id' => $request->form['ses_id'],
+            ['cummulative_mark', null],
+            'school_id' =>  $request->form['school_id']
         ])->get();
 
         if ($cum_mark) {
@@ -590,8 +594,10 @@ class PromotionController extends Controller
 
             //delete cummulative mark if it exists
             $cum_mark = SchoolResultPromotion::where([
-                'programme_id' => $request->prog_id, 'session_id' => $request->ses_id,
-                'school_id' => $request->school_id, ['cummulative_mark', '!=', null]
+                'programme_id' => $request->prog_id,
+                'session_id' => $request->ses_id,
+                'school_id' => $request->school_id,
+                ['cummulative_mark', '!=', null]
             ])->first();
 
             if ($cum_mark) {
@@ -792,7 +798,8 @@ class PromotionController extends Controller
             ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
             ->where([
                 'registrations.session_term_id' => $ses_term,
-                'cp.programme_id' => $prog_id, 'cp.classes_id' => $class_id,
+                'cp.programme_id' => $prog_id,
+                'cp.classes_id' => $class_id,
                 'registrations.school_id' => $request->school_id
             ])
             ->select('registrations.*')
@@ -901,9 +908,8 @@ class PromotionController extends Controller
     public function changeStudentPromotion(Request $request)
     {
         $reg = Registration::findOrFail($request->input('reg.id'));
-        $reg->update([
-            'promotion_recommendation' => $request->input('status'),
-        ]);
+        $reg->promotion_recommendation = $request->input('status');
+        $reg->save();
 
         return $request->input('status');
     }
@@ -924,7 +930,8 @@ class PromotionController extends Controller
                     ->join('classes as cls', 'cls.id', 'cp.classes_id')
                     ->select('class_schools.id', 'cd.name as arm_name', 'cls.name as class_name')
                     ->where([
-                        'cls.id' => $nextclassorder, 'class_schools.school_id' => $request->school_id
+                        'cls.id' => $nextclassorder,
+                        'class_schools.school_id' => $request->school_id
                     ]);
                 if ($currentclass->division_id == $next_cls->division_id) {
                     $classes->where('cp.programme_id', $request->programme_id);
@@ -958,7 +965,7 @@ class PromotionController extends Controller
                 'status' => 'inactive'
             ]);
         }
-		$class_id = $class_id = $request->filter['classId'];
+        $class_id = $class_id = $request->filter['classId'];
         $prev_reg = session("class-$class_id")['registrations'];
         //register promoted students for next session term
         foreach ($request->input('nextclass') as $key => $class) {
