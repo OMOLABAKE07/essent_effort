@@ -465,7 +465,7 @@ function update_v2_registration_table($instance)
             ->join('session_terms as sess_term', 'sess_term.id', 'registrations.session_term_id')
             ->join('sessions as sess', 'sess.id', 'sess_term.session_id')
             ->join('terms as term', 'term.id', 'sess_term.term_id')
-            ->where('u.user_id', $user_id)
+            ->where('u.id', $user_id)
             ->where('cs.id', $instance->class_school_id)
             ->where('sess_term.id', $instance->session_term_id)
             ->where(
