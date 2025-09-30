@@ -445,50 +445,56 @@ function update_v2_student_table($instance)
 
 function update_v2_registration_table($instance)
 {
+    Log::info('function called', ['student_id' => $instance]);
 
     try {
-        $school = School::where('id', $instance->school_id)->first();
-        $session_term = SessionTerm::where('session_terms.id', $instance->session_term_id)
-            ->join('sessions as ss', 'ss.id', 'session_terms.session_id')
-            ->join('terms as tm', 'tm.id', 'session_terms.term_id')
-            ->select('ss.session_name', 'tm.term_name')
-            ->first();
 
+        $instance->session_term_id = $instance->session_term_id ?? 32; // default to 2024/2025 term 1
 
-        $class_school = DB::table('registrations')->join('schools as s', 's.id', 'registrations.school_id')
+        $user_id =  $instance->user_id;
+
+        $data = DB::table('users as u')
+            ->join('registrations', 'registrations.user_id', 'u.id')
+            ->join('schools as sch', 'sch.id', 'registrations.school_id')
             ->join('class_schools as cs', 'cs.id', 'registrations.class_school_id')
             ->join('class_descriptions as cd', 'cd.id', 'cs.class_description_id')
             ->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
             ->join('programmes as p', 'p.id', 'cp.programme_id')
             ->join('classes as c', 'c.id', 'cp.classes_id')
-            ->where('registrations.id', $instance->id)
+            ->join('students as std', 'std.user_id', '=', 'u.id')
+            ->join('session_terms as sess_term', 'sess_term.id', 'registrations.session_term_id')
+            ->join('sessions as sess', 'sess.id', 'sess_term.session_id')
+            ->join('terms as term', 'term.id', 'sess_term.term_id')
+            ->where('u.id', $user_id)
             ->where('cs.id', $instance->class_school_id)
-            ->select(
-                's.school_code',
-                'c.v2_class_id',
-                'p.v2_programme_id',
-                'cd.name as cd_name',
-                'p.name as p_name',
-                'c.name as c_name',
-            )->first();
-
-        $data = $instance->toArray();
-        $data['school_code'] =  $school->school_code;
-        $data['session_term'] =  $session_term;
-        $data['class_school'] =  $class_school;
-        // Log::info('registration called', ['student_id' => $data]);
-
-
+            ->where('sess_term.id', $instance->session_term_id)
+            ->where(
+                'sch.id',
+                $instance->school_id
+            )
+            ->selectRaw("
+                        u.userid, u.id AS std_uuid, u.fname, u.lname, u.mname, u.email, u.phone, u.sex, u.dob, u.image, u.address,
+                        u.lga_id, u.password, u.religion, u.created_at, sch.school_code, std.created_at AS std_created_at,
+                        std.status AS std_status, std.birth_cert_no, std.lga_of_birth_id, std.physically_challenged, std.challenges_value,
+                        c.v2_class_id AS v2_class_id, p.v2_programme_id AS v2_programme_id, sess.v2_session_id, sess.session_name,
+                        term.term_name, sess_term.v2_session_term_id, v2_session_term_id, cd.name AS cd_name,
+                        registrations.user_id AS reg_user_id, registrations.id AS reg_id,
+                        sch.school_code,
+                        p.name as p_name,
+                        c.name as c_name
+					")
+            ->first();
+        Log::info('registration,student called', ['data' => $data]);
 
         $response = Http::acceptJson()->post(config('services.V2_BASE_URL') . 'ogsera/update_v2_registration', [
             'data' => $data
         ]);
     } catch (\Throwable $th) {
-        // Log::error('Error in update_v2_student_table', [
-        //     'error' => $th->getMessage(),
-        //     'trace' => $th->getTraceAsString(),
-        //     'student_id' => $instance->user_id ?? 'null'
-        // ]);
+        Log::error('Error in update_v2_student_table', [
+            'error' => $th->getMessage(),
+            'trace' => $th->getTraceAsString(),
+            'student_id' => $instance->user_id ?? 'null'
+        ]);
         return $th->getMessage();
     }
 }

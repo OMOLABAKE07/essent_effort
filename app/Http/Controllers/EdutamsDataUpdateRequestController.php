@@ -210,12 +210,10 @@ class EdutamsDataUpdateRequestController extends Controller
 					'st.session_id' => $post_data->session_id,
 					'user_id' => $updateUserRecord->id,
 					'school_id' => $updateUserRecord->student->school_id
-				])
-				// ->first();
-				// dd($updateStudentClass, 31332323);
-				->update([
-					'class_school_id' => $class_school->id
-				]);
+				])->first();
+			// dd($updateStudentClass, 31332323);
+			$updateStudentClass->class_school_id = $class_school->id;
+			$updateStudentClass->save();
 		} else {
 			$data->declination_message = $request->message;
 			$data->status = "declined";
