@@ -3200,7 +3200,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 	});
 	Route::prefix('lin_manager')->name('lin_manager.')->group(function () {
 		Route::prefix('admin')->name('admin.')->group(function () {
-			Route::match(['get', 'post'], '/', [LinManagerController::class, 'index'])->name('index'); //->middleware('permission:lin_manager.admin');
+			Route::match(['get', 'post'], '/', [LinManagerController::class, 'index'])->name('index')->middleware('permission:lin_manager.admin');
 			Route::post('/analytics', [LinManagerController::class, 'analytics'])->name('analytics');
 			Route::post('/getschools', [LinManagerController::class, 'getSchools'])->name('getschools');
 			Route::post('/getstudents', [LinManagerController::class, 'getStudents'])->name('getstudents');
@@ -3217,7 +3217,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::prefix('generate_lin')->name('generate_lin.')->group(function () {
 				Route::post('/getschools', [LinManagerController::class, 'getVerifedSchools'])->name('getschools');
 				Route::post('/analytics', [LinManagerController::class, 'adminanalytics'])->name('analytics');
-				Route::match(['get', 'post'], '/', [LinManagerController::class, 'generate']); //->middleware('permission:lin_manager.admin.generate')->name('index');
+				Route::match(['get', 'post'], '/', [LinManagerController::class, 'generate'])->middleware('permission:lin_manager.admin.generate')->name('index');
 				Route::post('/getstudents', [LinManagerController::class, 'getVerifiedStudents'])->name('getstudents');
 				Route::post('/generatelin/{school_code}', [LinManagerController::class, 'generatelin'])->name('generate_lin');
 			});
