@@ -349,7 +349,7 @@ class AdminController extends Controller
 
 	public function fetch_report(Request $request)
 	{
-		$data = TransferPlacement::with(['registration', 'applicants.main_user'])->select('*');
+		$data = TransferPlacement::with(['registration', 'applicants.main_user'])->select('transfer_placements.*');
 		$data->whereHas('applicants.main_user', function ($query) {
 			$query->whereNotNull('id');
 		});
@@ -411,10 +411,6 @@ class AdminController extends Controller
 				$data->where('status', $request->input('filters.status'));
 			}
 
-			if (!is_null($request->input('filters.class_id'))) {
-				$data->where('classes_id', $request->input('filters.class_id'));
-			}
-
 			$data->whereHas('school', function ($q) use ($request) {
 
 				if ($request->user()->ministry_staff) {
@@ -461,6 +457,18 @@ class AdminController extends Controller
 			// 		->join('classes', 'classes.id', 'class_programmes.classes_id')
 			// 		->where('classes.id', $class_id);
 			// }
+			if (!is_null($request->input('filters.class_id'))) {
+				$class_id = $request->input('filters.class_id');
+				$data->whereExists(function ($q) use ($class_id) {
+					$q->selectRaw(1)
+						->from('class_schools')
+						->join('class_descriptions', 'class_schools.class_description_id', '=', 'class_descriptions.id')
+						->join('class_programmes', 'class_programmes.id', '=', 'class_descriptions.class_programme_id')
+						->join('classes', 'classes.id', '=', 'class_programmes.classes_id')
+						->whereRaw('class_schools.id = transfer_placements.proposed_class_id')
+						->where('classes.id', $class_id);
+				});
+			}
 		}
 
 
