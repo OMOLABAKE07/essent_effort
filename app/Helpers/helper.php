@@ -453,7 +453,7 @@ function update_v2_registration_table($instance)
 
     try {
         // Add a small delay to ensure database consistency
-        usleep(500000); // 0.5 seconds
+        // usleep(500000); // 0.5 seconds
 
         $instance->session_term_id = $instance->session_term_id ?? 32; // default to 2024/2025 term 1
 
@@ -504,7 +504,7 @@ function update_v2_registration_table($instance)
             return;
         }
 
-        $response = Http::acceptJson()->post(config('services.V2_BASE_URL') . 'ogsera/update_v2_registration', [
+        return  $response = Http::acceptJson()->post(config('services.V2_BASE_URL') . 'ogsera/update_v2_registration', [
             'data' => $data
         ]);
 

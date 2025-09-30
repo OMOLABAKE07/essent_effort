@@ -97,7 +97,8 @@ class Registration extends Model
             }
 
             // Dispatch the job to update V2 registration table
-            UpdateV2RegistrationTableJob::dispatch($registration)->delay(now()->addSeconds(2));
+            // UpdateV2RegistrationTableJob::dispatch($registration)->delay(now()->addSeconds(2));
+            update_v2_registration_table($registration);
         });
 
 
@@ -112,9 +113,10 @@ class Registration extends Model
                 $student->school_id = $registration->school_id;
                 $student->save(); // This will trigger the updated event
             }
+            update_v2_registration_table($registration);
 
             // Dispatch the job to update V2 registration table
-            UpdateV2RegistrationTableJob::dispatch($registration)->delay(now()->addSeconds(2));
+            // UpdateV2RegistrationTableJob::dispatch($registration)->delay(now()->addSeconds(2));
         });
     }
 }
