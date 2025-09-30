@@ -445,9 +445,15 @@ function update_v2_student_table($instance)
 
 function update_v2_registration_table($instance)
 {
-    Log::info('function called', ['student_id' => $instance]);
+    Log::info('function called', [
+        'class_school_id' =>  $instance->class_school_id,
+        'user_id' => $instance->user_id,
+        'school_id' => $instance->school_id
+    ]);
 
     try {
+        // Add a small delay to ensure database consistency
+        usleep(500000); // 0.5 seconds
 
         $instance->session_term_id = $instance->session_term_id ?? 32; // default to 2024/2025 term 1
 
@@ -477,18 +483,32 @@ function update_v2_registration_table($instance)
                         u.lga_id, u.password, u.religion, u.created_at, sch.school_code, std.created_at AS std_created_at,
                         std.status AS std_status, std.birth_cert_no, std.lga_of_birth_id, std.physically_challenged, std.challenges_value,
                         c.v2_class_id AS v2_class_id, p.v2_programme_id AS v2_programme_id, sess.v2_session_id, sess.session_name,
-                        term.term_name, sess_term.v2_session_term_id, v2_session_term_id, cd.name AS cd_name,
+                        term.term_name, sess_term.v2_session_term_id, cd.name AS cd_name,
                         registrations.user_id AS reg_user_id, registrations.id AS reg_id,
                         sch.school_code,
                         p.name as p_name,
                         c.name as c_name
 					")
             ->first();
+
         Log::info('registration,student called', ['data' => $data]);
+
+        // Check if data exists before making the HTTP request
+        if (!$data) {
+            Log::warning('No data found for registration update', [
+                'user_id' => $user_id,
+                'class_school_id' => $instance->class_school_id,
+                'school_id' => $instance->school_id,
+                'session_term_id' => $instance->session_term_id
+            ]);
+            return;
+        }
 
         $response = Http::acceptJson()->post(config('services.V2_BASE_URL') . 'ogsera/update_v2_registration', [
             'data' => $data
         ]);
+
+        Log::info('V2 registration update response', ['status' => $response->status(), 'body' => $response->body()]);
     } catch (\Throwable $th) {
         Log::error('Error in update_v2_student_table', [
             'error' => $th->getMessage(),
