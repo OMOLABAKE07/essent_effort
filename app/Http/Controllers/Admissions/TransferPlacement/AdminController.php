@@ -885,14 +885,32 @@ class AdminController extends Controller
 			// 		'class_school_id' => $request->class_school_id,
 			// 	]
 			// );
-			$registration = Registration::firstOrNew([
-				'user_id' => $userRecords->id,
-				'session_term_id' => $request->applicants["session_term_id"] ?? getActiveSessionTerm()->id
-			]);
+			// $registration = Registration::firstOrNew([
+			// 	'user_id' => $userRecords->id,
+			// 	'session_term_id' => $request->applicants["session_term_id"] ?? getActiveSessionTerm()->id
+			// ]);
 
-			$registration->school_id = $request->user()->teacher->school_id;
-			$registration->class_school_id = $request->class_school_id;
+			// $registration->school_id = $request->user()->teacher->school_id;
+			// $registration->class_school_id = $request->class_school_id;
+			// $registration->save();
+
+			$registration = Registration::where('user_id', $userRecords->id)
+				->where('session_term_id', $request->applicants["session_term_id"] ?? getActiveSessionTerm()->id)
+				->first();
+
+			if ($registration) {
+				$registration->school_id = $request->user()->teacher->school_id;
+				$registration->class_school_id = $request->class_school_id;
+			} else {
+				$registration = new Registration();
+				$registration->user_id = $userRecords->id;
+				$registration->session_term_id = $request->applicants["session_term_id"] ?? getActiveSessionTerm()->id;
+				$registration->school_id = $request->user()->teacher->school_id;
+				$registration->class_school_id = $request->class_school_id;
+			}
+
 			$registration->save();
+
 
 			$student = Student::where('user_id', $userRecords->id)->update([
 				'school_id' => $request->user()->teacher->school_id

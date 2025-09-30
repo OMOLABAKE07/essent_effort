@@ -976,12 +976,29 @@ class PromotionController extends Controller
                     $promotedClass = $stud_details->class_school_id;
                 }
 
-                $next_reg = Registration::firstOrNew([
-                    'user_id' => $stud_details->user_id,
-                    'session_term_id' => $next_ses_term->id,
-                ]);
-                $next_reg->school_id = $request->input('filter.school_id');
-                $next_reg->class_school_id = $promotedClass;
+                // $next_reg = Registration::firstOrNew([
+                //     'user_id' => $stud_details->user_id,
+                //     'session_term_id' => $next_ses_term->id,
+                // ]);
+                // $next_reg->school_id = $request->input('filter.school_id');
+                // $next_reg->class_school_id = $promotedClass;
+                // $next_reg->save();
+
+                $next_reg = Registration::where('user_id', $stud_details->user_id)
+                    ->where('session_term_id',  $next_ses_term->id)
+                    ->first();
+
+                if ($next_reg) {
+                    $next_reg->school_id = $request->input('filter.school_id');
+                    $next_reg->class_school_id = $promotedClass;
+                } else {
+                    $next_reg = new Registration();
+                    $next_reg->user_id = $stud_details->user_id;
+                    $next_reg->session_term_id =  $next_ses_term->id;
+                    $next_reg->school_id = $request->input('filter.school_id');
+                    $next_reg->class_school_id = $promotedClass;
+                }
+
                 $next_reg->save();
 
                 $stud_details->next_class_school = $promotedClass;
