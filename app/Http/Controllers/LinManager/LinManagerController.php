@@ -667,14 +667,31 @@ class LinManagerController extends Controller
 			]);
 			if ($student->class_school_id) {
 
-				$registration = Registration::firstOrNew([
-					'user_id' =>  $user->id,
-					'session_term_id' => $activeSesTerm
-				]);
+				$registration = Registration::where('user_id', $user->id)
+					->where('session_term_id', $activeSesTerm)
+					->first();
 
-				$registration->school_id = $sch->id;
-				$registration->class_school_id = $student->class_school_id;
+				if ($registration) {
+					$registration->school_id = $sch->id;
+					$registration->class_school_id = $student->class_school_id;
+				} else {
+					$registration = new Registration();
+					$registration->user_id = $user->id;
+					$registration->session_term_id = $activeSesTerm;
+					$registration->school_id = $sch->id;
+					$registration->class_school_id = $student->class_school_id;
+				}
+
 				$registration->save();
+
+				// $registration = Registration::firstOrNew([
+				// 	'user_id' =>  $user->id,
+				// 	'session_term_id' => $activeSesTerm
+				// ]);
+
+				// $registration->school_id = $sch->id;
+				// $registration->class_school_id = $student->class_school_id;
+				// $registration->save();
 
 				// $registration = Registration::create([
 				// 	'user_id' => $user->id,
