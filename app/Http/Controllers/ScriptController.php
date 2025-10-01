@@ -1758,7 +1758,7 @@ class ScriptController extends Controller
 	{
 		$schools = School::select('id');
 
-		$sessterm = 33;
+		$sessterm = 32;
 
 		if ($session_term_id) {
 			$sessterm = $session_term_id;
@@ -1824,7 +1824,7 @@ class ScriptController extends Controller
 	{
 		$schools = School::select('id');
 
-		$sessterm = 32;
+		$sessterm = 33;
 
 		if ($session_term_id) {
 			$sessterm = $session_term_id;
