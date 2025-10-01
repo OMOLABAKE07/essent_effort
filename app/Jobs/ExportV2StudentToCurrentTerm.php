@@ -40,17 +40,17 @@ class ExportV2StudentToCurrentTerm implements ShouldQueue
         $students->chunk(10)->each(function ($chunk) {
             foreach ($chunk as $student) {
                 // Log::info(['fetchedStudentData' => $student]);
-                $user_count = User::where([
-                    'lname' => $student->lname,
-                    'mname' => $student->mname,
-                    'fname' => $student->fname,
-                    'sex' => $student->sex,
-                    'dob' => $student->dob
-                ])->count();
+                // $user_count = User::where([
+                //     'lname' => $student->lname,
+                //     'mname' => $student->mname,
+                //     'fname' => $student->fname,
+                //     'sex' => $student->sex,
+                //     'dob' => $student->dob
+                // ])->count();
 
-                if ($user_count <= 1) {
+                // if ($user_count <= 1) {
                     $this->sendStudentDataToV2($student);
-                }
+                // }
             }
         });
     }
