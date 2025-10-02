@@ -24,7 +24,7 @@
 									" v-if="
 									$page.props.auth.user.teacher.type ==
 									'teaching'
-								" target=" _blank" class="btn btn-danger btn-block text-uppercase">Print Posting Letter</a>
+								" target=" _blank" class="btn btn-danger btn-block text-uppercase">Print Posting/Redeployment Letter</a>
 
 								<a :href="route(
 									'staff_transfer.print_non_teaching_posting_letter'
@@ -36,7 +36,7 @@
 							</div>
 						</div>
 					</div>
-					<div class="col-6" v-if="check_staff_transfer.data">
+					<div class="col-6" v-if="check_staff_transfer.data.appointment_name">
 						<div class="card">
 							<div class="card-body">
 								<a :href="route('staff_transfer.print_appointment_letter')

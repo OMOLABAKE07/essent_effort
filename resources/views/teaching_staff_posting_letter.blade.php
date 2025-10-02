@@ -299,7 +299,7 @@
       <br />
 
       <div>
-        <h3 class="text-center">POSTING OF TEACHERS</h3>
+        <h3 class="text-center">POSTING/REDEPLOYMENT OF TEACHERS</h3>
 
         <p class="p-text" style="text-indent: 50px;">
           I am directed to inform you that the Teaching Service Commission
