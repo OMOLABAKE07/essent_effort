@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Attendance\AttendanceAffectivePsychomotor;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Jobs\UpdateV2RegistrationTableJob;
 
 class Registration extends Model
 {
@@ -94,6 +95,9 @@ class Registration extends Model
                 $student->school_id =  $registration->school_id;
                 $student->save(); // This will trigger the updated event
             }
+
+            // Dispatch the job to update V2 registration table
+            // UpdateV2RegistrationTableJob::dispatch($registration)->delay(now()->addSeconds(2));
             update_v2_registration_table($registration);
         });
 
@@ -110,6 +114,9 @@ class Registration extends Model
                 $student->save(); // This will trigger the updated event
             }
             update_v2_registration_table($registration);
+
+            // Dispatch the job to update V2 registration table
+            // UpdateV2RegistrationTableJob::dispatch($registration)->delay(now()->addSeconds(2));
         });
     }
 }
