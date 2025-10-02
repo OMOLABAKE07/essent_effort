@@ -89,6 +89,8 @@ use Spatie\Permission\Models\Role;
 use Intervention\Image\Facades\Image;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use Illuminate\Support\Facades\Log;
+
 
 
 
@@ -1220,12 +1222,17 @@ class SchoolController extends Controller
                 }
             });
 
-            if ($school && strtolower($school->status) === 'active') {
+            if ($school && strtolower($school->status) == 'active') {
                 getSchoolCode();
-                $url = config('services.V2_BASE_URL') . 'ogsera/migrate-school';
-                Http::withHeaders([
-                    'Accept' => 'application/json',
-                ])->get($url);
+                $data = School::query()
+                    ->where('schools.id', $school->id)
+                    ->join('school_types AS sch_type', 'schools.school_type_id', '=', 'sch_type.id')
+                    ->select('schools.*', 'sch_type.type as type')
+                    ->first();
+
+                $url = config('services.V2_BASE_URL') . 'ogsera/migrate-new-school';
+                $response = Http::post($url, ['data' => $data]);
+                Log::info(['school_testing_response' => $response]);
             }
 
             return response()->json(['status' => true, 'data' => $school]);
@@ -1761,6 +1768,17 @@ class SchoolController extends Controller
                 'school_location' => $request->school_location,
                 'school_defined_class_quota' => json_encode($request->definedQuota)
             ]);
+        if ($request->status == 'active') {
+            getSchoolCode();
+            $data = School::query()
+                ->where('schools.id', $school_id)
+                ->join('school_types AS sch_type', 'schools.school_type_id', '=', 'sch_type.id')
+                ->select('schools.*', 'sch_type.type as type')
+                ->first();
+
+            $url = config('services.V2_BASE_URL') . 'ogsera/migrate-new-school';
+        }
+        $response = Http::post($url, ['data' => $data]);
         return response()->json(['status' => true, 'data' => $res]);
     }
 
@@ -1802,6 +1820,15 @@ class SchoolController extends Controller
                 'wards' => $request->wards,
                 'school_location' => $request->school_location
             ]);
+
+        $data = School::query()
+            ->where('schools.id', $res->id)
+            ->join('school_types AS sch_type', 'schools.school_type_id', '=', 'sch_type.id')
+            ->select('schools.*', 'sch_type.type as type')
+            ->first();
+
+        $url = config('services.V2_BASE_URL') . 'ogsera/migrate-new-school';
+        $response = Http::post($url, ['data' => $data]);
         return response()->json(['status' => true, 'data' => $res]);
     }
 
@@ -1979,10 +2006,18 @@ class SchoolController extends Controller
             activity()->log($messg);
         });
         if ($school && strtolower($school->status) === 'active') {
-            $url = config('services.V2_BASE_URL') . 'ogsera/migrate-school';
-            Http::withHeaders([
-                'Accept' => 'application/json',
-            ])->get($url);
+            if (is_null($school->school_code)) {
+                getSchoolCode();
+            }
+
+            $data = School::query()
+                ->where('schools.id', $school->id)
+                ->join('school_types AS sch_type', 'schools.school_type_id', '=', 'sch_type.id')
+                ->select('schools.*', 'sch_type.type as type')
+                ->first();
+
+            $url = config('services.V2_BASE_URL') . 'ogsera/migrate-new-school';
+            $response = Http::post($url, ['data' => $data]);
         }
         return response()->json(['message' => 'School Activated Successfully']);
     }
