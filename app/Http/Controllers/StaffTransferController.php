@@ -985,7 +985,8 @@ class StaffTransferController extends Controller
             $q->where('status', 'active');
         })
             ->where(['user_id' => $user, 'status' => 'approved'])
-            ->whereNotNull('staff_transfer_batch_id')->first();
+            ->whereNotNull('staff_transfer_batch_id')
+            ->first();
 
         return response()->json(['data' => $staff_transfer]);
     }
