@@ -445,11 +445,11 @@ function update_v2_student_table($instance)
 
 function update_v2_registration_table($instance)
 {
-    Log::info('function called', [
-        'class_school_id' =>  $instance->class_school_id,
-        'user_id' => $instance->user_id,
-        'school_id' => $instance->school_id
-    ]);
+    // Log::info('function called', [
+    //     'class_school_id' =>  $instance->class_school_id,
+    //     'user_id' => $instance->user_id,
+    //     'school_id' => $instance->school_id
+    // ]);
 
     try {
         // Add a small delay to ensure database consistency
@@ -491,16 +491,16 @@ function update_v2_registration_table($instance)
 					")
             ->first();
 
-        Log::info('registration,student called', ['data' => $data]);
+        // Log::info('registration,student called', ['data' => $data]);
 
         // Check if data exists before making the HTTP request
         if (!$data) {
-            Log::warning('No data found for registration update', [
-                'user_id' => $user_id,
-                'class_school_id' => $instance->class_school_id,
-                'school_id' => $instance->school_id,
-                'session_term_id' => $instance->session_term_id
-            ]);
+            // Log::warning('No data found for registration update', [
+            //     'user_id' => $user_id,
+            //     'class_school_id' => $instance->class_school_id,
+            //     'school_id' => $instance->school_id,
+            //     'session_term_id' => $instance->session_term_id
+            // ]);
             return;
         }
 
@@ -508,13 +508,13 @@ function update_v2_registration_table($instance)
             'data' => $data
         ]);
 
-        Log::info('V2 registration update response', ['status' => $response->status(), 'body' => $response->body()]);
+        // Log::info('V2 registration update response', ['status' => $response->status(), 'body' => $response->body()]);
     } catch (\Throwable $th) {
-        Log::error('Error in update_v2_student_table', [
-            'error' => $th->getMessage(),
-            'trace' => $th->getTraceAsString(),
-            'student_id' => $instance->user_id ?? 'null'
-        ]);
+        // Log::error('Error in update_v2_student_table', [
+        //     'error' => $th->getMessage(),
+        //     'trace' => $th->getTraceAsString(),
+        //     'student_id' => $instance->user_id ?? 'null'
+        // ]);
         return $th->getMessage();
     }
 }
