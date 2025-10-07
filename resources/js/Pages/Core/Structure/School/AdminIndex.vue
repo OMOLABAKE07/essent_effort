@@ -527,7 +527,7 @@ export default {
   },
   layout: (h, page) => h(Main, [page]),
   data: () => ({
-    heading: "School Information ",
+    heading: "School Information www",
     subheading: "",
     icon: "pe-7s-study icon-gradient bg-ripe-malin",
 
