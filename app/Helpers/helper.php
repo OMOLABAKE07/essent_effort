@@ -504,11 +504,11 @@ function update_v2_registration_table($instance)
             return;
         }
 
-        dispatch(function() use ($data) {
+        // dispatch(function() use ($data) {
             $response = Http::acceptJson()->post(config('services.V2_BASE_URL') . 'ogsera/update_v2_registration', [
                 'data' => $data
             ]);
-        });
+        // });
 
         // Log::info('V2 registration update response', ['status' => $response->status(), 'body' => $response->body()]);
     } catch (\Throwable $th) {
