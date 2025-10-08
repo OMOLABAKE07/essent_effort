@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Jobs\ExportV2StudentJob;
 use App\Jobs\ExportV2StudentToCurrentTerm;
+use App\Jobs\PopulateV2StudentNullReg;
 use App\Models\Applicant;
 use App\Models\Bece;
 use App\Models\Student;
@@ -222,6 +223,25 @@ class ScriptController extends Controller
 			], 200);
 		} catch (\Throwable $th) {
 			return response()->json(['error' => $th->getMessage()], 500);
+		}
+	}
+
+
+	public function populateRegistration(Request $request)
+	{
+		try {
+			// Dispatch the job to handle this in the background
+			PopulateV2StudentNullReg::dispatch();
+
+			return response()->json([
+				'status' => true,
+				'message' => 'Job dispatched successfully to populate V2 student null registrations'
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'status' => false,
+				'error' => $th->getMessage()
+			], 500);
 		}
 	}
 
