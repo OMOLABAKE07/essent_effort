@@ -86,7 +86,7 @@
                   <div>
                     <button v-if="(has_permission(
                       'core.structure.school.manage.add_student_to_class'
-                    )) || previousUser?.id == 'b6ba326a-06c6-406c-b309-1445823a4f49'" type="button" tabindex="0"
+                      )) || previousUser?.id == 'b6ba326a-06c6-406c-b309-1445823a4f49' || previousUser?.id == 'a69cbebb-2ee0-410a-ba6f-12407bf3b684'" type="button" tabindex="0"
                       class="dropdown-item" @click="$bvModal.show('add-to-class')">
                       <i class="pe-7s-note icon-gradient bg-grow-early mr-2"></i>
                       <span>Add Student to Class</span>
