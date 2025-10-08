@@ -38,7 +38,6 @@ class ExportV2StudentJob implements ShouldQueue
 
         $students->chunk(10)->each(function ($chunk) {
             foreach ($chunk as $student) {
-                // Log::info(['fetchedStudentData' => $student]);
                 $user_count = User::where([
                     'lname' => $student->lname,
                     'mname' => $student->mname,
