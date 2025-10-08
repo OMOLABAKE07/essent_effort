@@ -1847,7 +1847,7 @@ class ScriptController extends Controller
 		$sessterm = 33;
 
 		if ($session_term_id) {
-			$sessterm = $session_term_id;
+			$sessterm = intVal($session_term_id);
 		}
 
 		if ($school_code != 'null') {
@@ -1870,15 +1870,9 @@ class ScriptController extends Controller
 	}
 	public function getStudentsBySchoolToActiveTerm($school_id, $session_term_id)
 	{
-
-		$students = DB::table('registrations as reg', function ($join) use ($session_term_id) {
-			$join->where('reg.session_term_id', '=', $session_term_id);
-		})
-			->selectRaw("
-						sch.school_code,c.v2_class_id AS v2_class_id, p.v2_programme_id AS v2_programme_id, sess.v2_session_id, sess.session_name,
-						term.term_name, sess_term.v2_session_term_id, v2_session_term_id, cd.name AS cd_name,
-						reg.user_id AS reg_user_id, reg.id AS reg_id
-						")
+		$students = DB::table('registrations as reg')
+			->join('students as std', 'std.user_id', '=', 'reg.user_id')
+			->join('users as u', 'u.id', 'reg.user_id')
 			->join('schools as sch', 'sch.id', '=', 'std.school_id')
 			->join('session_terms as sess_term', 'sess_term.id', 'reg.session_term_id')
 			->join('sessions as sess', 'sess.id', 'sess_term.session_id')
@@ -1888,6 +1882,12 @@ class ScriptController extends Controller
 			->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
 			->join('programmes as p', 'p.id', '=', 'cp.programme_id')
 			->join('classes as c', 'c.id', '=', 'cp.classes_id')
+			->selectRaw("
+						sch.school_code,c.v2_class_id AS v2_class_id, p.v2_programme_id AS v2_programme_id, sess.v2_session_id, sess.session_name,
+						term.term_name, sess_term.v2_session_term_id, v2_session_term_id, cd.name AS cd_name,
+						reg.user_id AS reg_user_id, reg.id AS reg_id
+						")
+			->where('reg.session_term_id', $session_term_id)
 			->where('u.user_type_id', 4)
 			->where('reg.is_migrated', 'no')
 			->where('std.school_id', $school_id)
