@@ -27,15 +27,16 @@
                                     </p>
 
                                 </div>
-                                <div class="serial-number">
-                                    {{ student?.user?.userid }}
-                                </div>
+                               
                             </div>
                         </div>
                         <div class="">
                             <div class="logo-container circle-logo right-logo">
                                 <img :src="vocationalLogo" alt="Vocational Logo">
                             </div>
+                             <div class="serial-number">
+                                    {{ student?.user?.userid }}
+                                </div>
                         </div>
                     </div>
                     <div class="institution-name">
@@ -79,7 +80,9 @@
                             <span>in</span>
                             <div class="underline-medium">
                                 <span class="pl-2">
-                                    {{ student?.school_name }}
+                                    <!-- {{ student?.school_name }} -->
+                                    Electrical Power Systems
+
                                 </span>
                             </div>
 
@@ -323,7 +326,7 @@ export default {
     font-size: 15px;
     font-weight: 700;
     color: #676060cd;
-    margin-left: 300px !important;
+    /* margin-left: 300px !important; */
 
 }
 
@@ -411,7 +414,7 @@ export default {
     border-bottom: 1.5px solid #000;
     height: 22px;
     /* margin: 0 10px; */
-    width: 75%;
+    width: 55%;
     font-family: 'Libre Baskerville', 'Times New Roman', serif !important;
     font-size: 14px;
     font-weight: 800 !important;
@@ -614,7 +617,7 @@ export default {
         font-weight: 900;
         color: #676060cd;
         /* color: #2e2b2b; */
-        margin-right: 5px;
+        /* margin-right: 5px; */
     }
 
     .institution-name h2 {
