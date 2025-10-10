@@ -60,7 +60,7 @@
                             <div class="underline-long">
                                 <span class="pl-5">
                                     {{ student?.user?.lname }} {{
-                                    student?.user?.fname }}
+                                        student?.user?.fname }}
                                     {{ student?.user?.mname }}
                                 </span>
                             </div>
@@ -71,7 +71,7 @@
                             <div class="underline-short">
                                 <span class="pl-3">
                                     {{ testimonialDate.testimonial_date | moment("Do") }} of {{
-                                    testimonialDate.testimonial_date | moment("MMMM YYYY") }}
+                                        testimonialDate.testimonial_date | moment("MMMM YYYY") }}
                                 </span>
                             </div>
                         </div>
@@ -117,7 +117,7 @@
                     <div class="footer-section ">
                         <div class="signature-section ">
                             <div class="signature-line">
-                                <img :src="testimonialDate?.executive_signature" width="100" alt="">
+                                <img :src="testimonialDate?.executive_signature" width="200" alt="">
                             </div>
                             <p class="signature-title">EXECUTIVE SECRETARY</p>
                             <p class="signature-subtitle">Ogun State Technical And Vocational Education Board</p>
@@ -153,7 +153,7 @@ export default {
             qrCode: "/images/qr-code-bc94057f452f4806af70fd34540f72ad.png",
 
             testimonialDate: null,
-            students:{}
+            students: {}
 
         };
     },
@@ -164,7 +164,7 @@ export default {
         this.fetchCertificateDate()
     },
     methods: {
-        
+
         getAllTechnicalStudents() {
             this.importLoading = true;
             this.error = null;
@@ -387,6 +387,7 @@ export default {
     margin-bottom: 10px;
     min-height: 30px;
 }
+
 .certificate-line-comment {
     display: flex;
     align-items: center;
@@ -445,11 +446,11 @@ export default {
 }
 
 .comment {
-            font-family: 'Lobster', cursive;
-            font-size: 19px !important;
-            font-weight: 700 !important;
-            color: #000;
-    
+    font-family: 'Lobster', cursive;
+    font-size: 19px !important;
+    font-weight: 700 !important;
+    color: #000;
+
 }
 
 .certificate-details p {
@@ -490,7 +491,8 @@ export default {
     font-weight: 600 !important;
     width: 80%;
 }
-.underline-null{
+
+.underline-null {
     border-bottom: 1.5px solid #000;
     padding-left: 2px;
     font-family: 'Libre Baskerville', 'Times New Roman', serif !important;

@@ -59,6 +59,10 @@
                                         </div>
                                         <div class="col-3">
                                             <div class="float-right">
+                                                <!-- <button class="btn btn-success"
+                                                    @click="$bvModal.show('trade-subject');">
+                                                    Add Trade
+                                                </button> -->
                                                 <a :href="`/technical-student-list/${$page?.props?.auth?.school?.id}/${filter.sessTermId}`"
                                                     target="_blank" class="btn btn-primary" rel="noopener noreferrer">
                                                     Print Students List
@@ -191,6 +195,9 @@
         <b-modal id="add-comment" size="lg" hide-footer title="Add Comment">
             <Comment :my_modal="this.$bvModal" :data="add_commet_data" @updated_comment="getTechnicalStudents" />
         </b-modal>
+        <b-modal id="trade-subject" size="lg" hide-footer title="Add Trade Subject">
+            <TradeSubject  :my_modal="this.$bvModal" />
+        </b-modal>
 
     </div>
 </template>
@@ -202,6 +209,7 @@ import PageTitle from "@/Layout/Components/PageTitle";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import VueElementLoading from "vue-element-loading";
 import Comment from "./Partials/Comment.vue";
+import TradeSubject from "./Partials/TradeSubject.vue";
 import {
     faCalendarAlt,
     faAngleDown,
@@ -233,7 +241,8 @@ export default {
         PageTitle,
         "font-awesome-icon": FontAwesomeIcon,
         VueElementLoading,
-        Comment
+        Comment,
+        TradeSubject
     },
     data: () => ({
         heading: "Technical Schools Registered Students",

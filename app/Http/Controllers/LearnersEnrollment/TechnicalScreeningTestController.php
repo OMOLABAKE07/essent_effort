@@ -23,6 +23,7 @@ use App\Models\PaymentSchedule;
 use Illuminate\Support\Facades\Route;
 use App\Models\ScreeningTestApplicant;
 use App\Models\ScreeningTestApplicantPlacement;
+use App\Models\SessionTerm;
 use App\Models\Subject;
 use App\Models\TechnicalSchoolSubjectMapping;
 use App\Models\TechnicalScreeningAdmissionScholarship;
@@ -542,6 +543,8 @@ class TechnicalScreeningTestController extends Controller
      */
     public function getAllPaginatedAdmissions(Request $request, $fetch_type = 'paginated')
     {
+        $sessionTerm = SessionTerm::find($request->sessionTermId);
+        $session_id = $sessionTerm ? $sessionTerm->session_id : null;
         $admission = Admission::with([
             'payment_schedule',
             'admission_payments.payment_schedule.payment_name',
@@ -553,6 +556,9 @@ class TechnicalScreeningTestController extends Controller
         if ($request->has('filters.session_id') && $request->filters['session_id'] > 0) {
             $admission->where('session_id', $request->filters['session_id']);
         }
+        // if (!is_null($session_id)) {
+        //     $admission->where('session_id', $session_id);
+        // }
 
         return response()->json(['status' => true, 'data' => ($fetch_type == 'paginated') ? $admission->paginate(20) : $admission->get()]);
     }

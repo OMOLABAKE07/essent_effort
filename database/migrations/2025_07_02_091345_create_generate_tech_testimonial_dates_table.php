@@ -17,8 +17,8 @@ class CreateGenerateTechTestimonialDatesTable extends Migration
             $table->id();
             $table->foreignId('session_term_id')->references('id')->on('session_terms')->onDelete('restrict');
             $table->date('testimonial_date');
-            $table->string('director_signature')->nullable();
-            $table->string('headteacher_signature')->nullable();
+            $table->string('principal_signature')->nullable();
+            $table->string('executive_signature')->nullable();
             $table->timestamps();
         });
     }
