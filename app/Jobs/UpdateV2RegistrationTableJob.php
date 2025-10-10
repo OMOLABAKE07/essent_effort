@@ -33,7 +33,6 @@ class UpdateV2RegistrationTableJob implements ShouldQueue
     public function handle()
     {
         // Add a small delay to ensure database consistency
-        sleep(1);
 
         update_v2_registration_table($this->registration);
     }

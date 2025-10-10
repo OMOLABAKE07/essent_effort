@@ -53,7 +53,6 @@ class SendBulkWhatsAppMessages implements ShouldQueue
             // \Log::error('Failed to send bulk WhatsApp messages: ' . $e->getMessage());
             if ($e->getResponse()->getStatusCode() == 429) {
                 // \Log::warning('Rate limit hit, retrying after delay');
-                sleep(5);
                 $this->handle();
             }
         }
