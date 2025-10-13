@@ -27,15 +27,16 @@
                                     </p>
 
                                 </div>
-                                <div class="serial-number">
-                                    {{ student?.user?.userid }}
-                                </div>
+                               
                             </div>
                         </div>
                         <div class="">
                             <div class="logo-container circle-logo right-logo">
                                 <img :src="vocationalLogo" alt="Vocational Logo">
                             </div>
+                             <div class="serial-number">
+                                    {{ student?.user?.userid }}
+                                </div>
                         </div>
                     </div>
                     <div class="institution-name">
@@ -79,7 +80,9 @@
                             <span>in</span>
                             <div class="underline-medium">
                                 <span class="pl-2">
-                                    {{ student?.school_name }}
+                                    <!-- {{ student?.school_name }} -->
+                                    Electrical Power Systems
+
                                 </span>
                             </div>
 
@@ -123,11 +126,9 @@
                             <p class="signature-subtitle">Ogun State Technical And Vocational Education Board</p>
                         </div>
                         <div class="qr-code-section">
-                            <div class="qr-code-section">
-                                <div class="qr-code mx-2">
-                                    <img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/technical/admin/verify-tech-testimonial/${session_term_id}/${schoolId}/${student?.user?.id}?fetch_type=non-paginated&printStatus=notPrinted&size=100x100`"
-                                        alt="img logo" height="100px" width="95px" />
-                                </div>
+                            <div class="qr-code mx-2">
+                                <img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/technical/admin/verify-tech-testimonial/${session_term_id}/${schoolId}/${student?.user?.id}?fetch_type=non-paginated&printStatus=notPrinted&size=100x100`"
+                                    alt="img logo" height="100px" width="95px" />
                             </div>
                         </div>
                         <div class="signature-section ">
@@ -155,7 +156,7 @@ export default {
             qrCode: "/images/qr-code-bc94057f452f4806af70fd34540f72ad.png",
 
             testimonialDate: null,
-            students: {}
+            students:{}
 
         };
     },
@@ -166,7 +167,7 @@ export default {
         this.fetchCertificateDate()
     },
     methods: {
-
+        
         getAllTechnicalStudents() {
             this.importLoading = true;
             this.error = null;
@@ -180,7 +181,7 @@ export default {
 
             axios
                 .post(
-                    route('learners_enrollment.technical.admin.verify_eligible_tech_testimonial', { filters: payload })
+                    route('learners_enrollment.technical.admin.get_eligible_learners_technical', { filters: payload })
                 )
                 .then((res) => {
                     if (res.data.status) {
@@ -325,7 +326,7 @@ export default {
     font-size: 15px;
     font-weight: 700;
     color: #676060cd;
-    margin-left: 300px !important;
+    /* margin-left: 300px !important; */
 
 }
 
@@ -389,7 +390,6 @@ export default {
     margin-bottom: 10px;
     min-height: 30px;
 }
-
 .certificate-line-comment {
     display: flex;
     align-items: center;
@@ -414,7 +414,7 @@ export default {
     border-bottom: 1.5px solid #000;
     height: 22px;
     /* margin: 0 10px; */
-    width: 75%;
+    width: 55%;
     font-family: 'Libre Baskerville', 'Times New Roman', serif !important;
     font-size: 14px;
     font-weight: 800 !important;
@@ -448,11 +448,11 @@ export default {
 }
 
 .comment {
-    font-family: 'Lobster', cursive;
-    font-size: 19px !important;
-    font-weight: 700 !important;
-    color: #000;
-
+            font-family: 'Lobster', cursive;
+            font-size: 19px !important;
+            font-weight: 700 !important;
+            color: #000;
+    
 }
 
 .certificate-details p {
@@ -493,8 +493,7 @@ export default {
     font-weight: 600 !important;
     width: 80%;
 }
-
-.underline-null {
+.underline-null{
     border-bottom: 1.5px solid #000;
     padding-left: 2px;
     font-family: 'Libre Baskerville', 'Times New Roman', serif !important;
@@ -618,7 +617,7 @@ export default {
         font-weight: 900;
         color: #676060cd;
         /* color: #2e2b2b; */
-        margin-right: 5px;
+        /* margin-right: 5px; */
     }
 
     .institution-name h2 {
