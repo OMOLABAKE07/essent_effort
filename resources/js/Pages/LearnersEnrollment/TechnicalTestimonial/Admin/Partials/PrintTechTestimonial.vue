@@ -40,7 +40,7 @@
                         </div>
                     </div>
                     <div class="institution-name">
-                        <h2><b>GOVERNMENT TECHNICAL AND VOCATIONAL COLLEGE</b></h2>
+                        <h2><b>{{ student?.school_name }}</b></h2>
                     </div>
                     <div class="horizontal-line"></div>
 
@@ -81,7 +81,7 @@
                             <div class="underline-medium">
                                 <span class="pl-2">
                                     <!-- {{ student?.school_name }} -->
-                                    Electrical Power Systems
+                                    {{ student?.subject_name }}
 
                                 </span>
                             </div>
@@ -132,9 +132,9 @@
                             </div>
                         </div>
                         <div class="signature-section ">
-                            <div class="signature-line">
+                            <!-- <div class="signature-line">
                                 <img :src="testimonialDate?.principal_signature" width="100" alt="">
-                            </div>
+                            </div> -->
                             <p class="signature-title">PRINCIPAL</p>
                             <p class="signature-subtitle">Government Science and Technical College</p>
                         </div>
