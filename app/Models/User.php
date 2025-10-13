@@ -312,7 +312,7 @@ class User extends Authenticatable implements MustVerifyEmail
                 $roles = Role::where('name', 'user')->first();
                 $user->roles()->attach($roles);
             }
-            self::update_v2_user_table($user);
+            // self::update_v2_user_table($user);
         });
 
         static::updated(function ($user) {
@@ -342,7 +342,7 @@ class User extends Authenticatable implements MustVerifyEmail
                     $applicant->save();
                 }
             }
-            self::update_v2_user_table($user);
+            // self::update_v2_user_table($user);
         });
     }
 }
