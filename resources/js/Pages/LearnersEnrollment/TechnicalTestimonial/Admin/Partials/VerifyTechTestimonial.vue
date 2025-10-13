@@ -132,9 +132,9 @@
                             </div>
                         </div>
                         <div class="signature-section ">
-                            <div class="signature-line">
+                            <!-- <div class="signature-line">
                                 <img :src="testimonialDate?.principal_signature" width="100" alt="">
-                            </div>
+                            </div> -->
                             <p class="signature-title">PRINCIPAL</p>
                             <p class="signature-subtitle">Government Science and Technical College</p>
                         </div>
