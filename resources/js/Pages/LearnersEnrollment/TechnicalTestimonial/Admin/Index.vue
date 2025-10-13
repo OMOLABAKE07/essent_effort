@@ -43,10 +43,29 @@
                                     <div class="input-group-prepend">
                                         <span class="input-group-text">Session Term</span>
                                     </div>
-                                    <select class="form-control custom-select" v-model="filters.sessTermId">
+                                    <select class="form-control custom-select" v-model="filters.sessTermId" @change="getAllCEAdmission(filters.sessTermId)">
                                         <option value="">--select--</option>
                                         <option v-for="item in session_term" :key="item.id" :value="item.id">
                                             {{ item.session_name }} {{ item.term_name }}
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">Filter By Admissions</span>
+                                    </div>
+                                    <select class="form-control custom-select" v-model="filters.admission_id" >
+                                        <option value="">--select session--</option>
+                                        <option v-for="adm in admissions" :value="adm.id" :key="adm.id">
+                                            {{
+                                                adm.session.session_name +
+                                                " " +
+                                                adm.admission_name +
+                                            " " +
+                                            adm.admission_name
+                                            }}
                                         </option>
                                     </select>
                                 </div>
@@ -178,7 +197,7 @@
                                                 <span
                                                     :class="`badge badge-pill ${student.is_registered && student.is_registered == 'yes' ? 'badge-success' : 'badge-danger'}`">
                                                     {{ student.is_registered && student.is_registered == 'yes' ? 'Yes' :
-                                                        'No' }}
+                                                    'No' }}
                                                 </span>
                                             </td>
                                             <td>
@@ -277,7 +296,9 @@ export default {
                 school_id: "",
                 search: "",
                 fetch_type: "paginated",
-                sessTermId:""
+                sessTermId: "",
+                admission_id: "",
+                session_id: ""
             },
             lgas: [],
             students_data: { data: [], links: [] },
@@ -286,10 +307,28 @@ export default {
             schools: {},
             school_type: {},
             testimonial: "",
-            session_term: []
+            session_term: [],
+            admissions:[],
         };
     },
     methods: {
+        getAllCEAdmission(sessionTermId) {
+            this.loading = true;
+            axios
+                .get(
+                    route(
+                        "learners_enrollment.technical_screening_test.admin.setup.get_all_paginated_admission",
+                        { fetch_type: "non-paginated", sessionTermId }
+                    )
+                )
+                .then((res) => {
+                    this.admissions = res.data.data;
+                })
+                .catch((err) => { })
+                .finally(() => {
+                    this.loading = false;
+                });
+        },
         fetchMoestLgas() {
             axios.get(this.route("api.get_moest_lga"))
                 .then((res) => {
@@ -357,6 +396,8 @@ export default {
                 let sessTerm = res.data.data.find((el) => el.status == "active");
                 this.activeTerm = sessTerm;
                 this.filters.sessTermId = sessTerm.id;
+                this.getAllCEAdmission(this.filters.sessTermId)
+
             });
         },
         getRecords(filters) {

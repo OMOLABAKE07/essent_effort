@@ -27,19 +27,20 @@
                                     </p>
 
                                 </div>
-                                <div class="serial-number">
-                                    {{ student?.user?.userid }}
-                                </div>
+                               
                             </div>
                         </div>
                         <div class="">
                             <div class="logo-container circle-logo right-logo">
                                 <img :src="vocationalLogo" alt="Vocational Logo">
                             </div>
+                             <div class="serial-number">
+                                    {{ student?.user?.userid }}
+                                </div>
                         </div>
                     </div>
                     <div class="institution-name">
-                        <h2><b>GOVERNMENT TECHNICAL AND VOCATIONAL COLLEGE</b></h2>
+                        <h2><b>{{ student?.school_name }}</b></h2>
                     </div>
                     <div class="horizontal-line"></div>
 
@@ -60,7 +61,7 @@
                             <div class="underline-long">
                                 <span class="pl-5">
                                     {{ student?.user?.lname }} {{
-                                    student?.user?.fname }}
+                                        student?.user?.fname }}
                                     {{ student?.user?.mname }}
                                 </span>
                             </div>
@@ -71,7 +72,7 @@
                             <div class="underline-short">
                                 <span class="pl-3">
                                     {{ testimonialDate.testimonial_date | moment("Do") }} of {{
-                                    testimonialDate.testimonial_date | moment("MMMM YYYY") }}
+                                        testimonialDate.testimonial_date | moment("MMMM YYYY") }}
                                 </span>
                             </div>
                         </div>
@@ -79,7 +80,9 @@
                             <span>in</span>
                             <div class="underline-medium">
                                 <span class="pl-2">
-                                    {{ student?.school_name }}
+                                    <!-- {{ student?.school_name }} -->
+                                    {{ student?.subject_name }}
+
                                 </span>
                             </div>
 
@@ -117,7 +120,7 @@
                     <div class="footer-section ">
                         <div class="signature-section ">
                             <div class="signature-line">
-                                <img :src="testimonialDate?.executive_signature" width="100" alt="">
+                                <img :src="testimonialDate?.executive_signature" width="200" alt="">
                             </div>
                             <p class="signature-title">EXECUTIVE SECRETARY</p>
                             <p class="signature-subtitle">Ogun State Technical And Vocational Education Board</p>
@@ -129,9 +132,9 @@
                             </div>
                         </div>
                         <div class="signature-section ">
-                            <div class="signature-line">
+                            <!-- <div class="signature-line">
                                 <img :src="testimonialDate?.principal_signature" width="100" alt="">
-                            </div>
+                            </div> -->
                             <p class="signature-title">PRINCIPAL</p>
                             <p class="signature-subtitle">Government Science and Technical College</p>
                         </div>
@@ -153,7 +156,7 @@ export default {
             qrCode: "/images/qr-code-bc94057f452f4806af70fd34540f72ad.png",
 
             testimonialDate: null,
-            students:{}
+            students: {}
 
         };
     },
@@ -164,7 +167,7 @@ export default {
         this.fetchCertificateDate()
     },
     methods: {
-        
+
         getAllTechnicalStudents() {
             this.importLoading = true;
             this.error = null;
@@ -323,7 +326,7 @@ export default {
     font-size: 15px;
     font-weight: 700;
     color: #676060cd;
-    margin-left: 300px !important;
+    /* margin-left: 300px !important; */
 
 }
 
@@ -387,6 +390,7 @@ export default {
     margin-bottom: 10px;
     min-height: 30px;
 }
+
 .certificate-line-comment {
     display: flex;
     align-items: center;
@@ -411,7 +415,7 @@ export default {
     border-bottom: 1.5px solid #000;
     height: 22px;
     /* margin: 0 10px; */
-    width: 75%;
+    width: 55%;
     font-family: 'Libre Baskerville', 'Times New Roman', serif !important;
     font-size: 14px;
     font-weight: 800 !important;
@@ -445,11 +449,11 @@ export default {
 }
 
 .comment {
-            font-family: 'Lobster', cursive;
-            font-size: 19px !important;
-            font-weight: 700 !important;
-            color: #000;
-    
+    font-family: 'Lobster', cursive;
+    font-size: 19px !important;
+    font-weight: 700 !important;
+    color: #000;
+
 }
 
 .certificate-details p {
@@ -490,7 +494,8 @@ export default {
     font-weight: 600 !important;
     width: 80%;
 }
-.underline-null{
+
+.underline-null {
     border-bottom: 1.5px solid #000;
     padding-left: 2px;
     font-family: 'Libre Baskerville', 'Times New Roman', serif !important;
@@ -614,7 +619,7 @@ export default {
         font-weight: 900;
         color: #676060cd;
         /* color: #2e2b2b; */
-        margin-right: 5px;
+        /* margin-right: 5px; */
     }
 
     .institution-name h2 {

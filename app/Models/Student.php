@@ -96,7 +96,7 @@ class Student extends Model
 
         static::creating(function ($instance) {
             Log::info('Student creating', ['student_id' => $instance->user_id ?? 'null']);
-            update_v2_student_table($instance);
+            // update_v2_student_table($instance);
         });
 
         static::created(function ($instance) {
@@ -109,7 +109,7 @@ class Student extends Model
 
         static::updated(function ($instance) {
             // Log::info('Student updated', ['student_id' => $instance->user_id ?? 'null']);
-            update_v2_student_table($instance);
+            // update_v2_student_table($instance);
             generate_student_number($instance->school_id);
         });
     }

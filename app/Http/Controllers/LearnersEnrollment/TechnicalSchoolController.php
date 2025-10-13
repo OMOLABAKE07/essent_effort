@@ -250,6 +250,8 @@ class TechnicalSchoolController extends Controller
                 }
             })
             ->join('users', 'users.id', '=', 'registrations.user_id')
+            ->join('screening_test_applicants as scr', 'scr.user_id', '=', 'registrations.user_id')
+            ->join('subjects as sub', 'sub.id', '=', 'scr.subject_id1')
             ->join('class_schools', 'class_schools.id', 'registrations.class_school_id')
             ->join('class_descriptions', 'class_schools.class_description_id', 'class_descriptions.id')
             ->join('class_programmes', 'class_programmes.id', 'class_descriptions.class_programme_id')
@@ -269,7 +271,8 @@ class TechnicalSchoolController extends Controller
                 'test.academic_ability',
                 'test.conduct',
                 'test.is_registered',
-                'test.is_printed'
+                'test.is_printed',
+                'sub.subject_name'
             )
             ->where('registrations.session_term_id', $request->input('filters.sessTermId'))
             ->where('classes.id', 19)
@@ -285,6 +288,10 @@ class TechnicalSchoolController extends Controller
 
         if ($request->has('filters.user_id') && !is_null($request->input('filters.user_id'))) {
             $student->where('registrations.user_id', $request->input('filters.user_id'));
+        }
+
+        if ($request->has('filters.admission_id') && !is_null($request->input('filters.admission_id'))) {
+            $student->where('scr.admission_id', $request->input('filters.admission_id'));
         }
 
         $data = [];
