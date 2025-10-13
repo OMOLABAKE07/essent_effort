@@ -27,19 +27,20 @@
                                     </p>
 
                                 </div>
-                                <div class="serial-number">
-                                    {{ student?.user?.userid }}
-                                </div>
+                               
                             </div>
                         </div>
                         <div class="">
                             <div class="logo-container circle-logo right-logo">
                                 <img :src="vocationalLogo" alt="Vocational Logo">
                             </div>
+                             <div class="serial-number">
+                                    {{ student?.user?.userid }}
+                                </div>
                         </div>
                     </div>
                     <div class="institution-name">
-                        <h2><b>GOVERNMENT TECHNICAL AND VOCATIONAL COLLEGE</b></h2>
+                        <h2><b>{{ student?.school_name }}</b></h2>
                     </div>
                     <div class="horizontal-line"></div>
 
@@ -60,7 +61,7 @@
                             <div class="underline-long">
                                 <span class="pl-5">
                                     {{ student?.user?.lname }} {{
-                                    student?.user?.fname }}
+                                        student?.user?.fname }}
                                     {{ student?.user?.mname }}
                                 </span>
                             </div>
@@ -71,7 +72,7 @@
                             <div class="underline-short">
                                 <span class="pl-3">
                                     {{ testimonialDate.testimonial_date | moment("Do") }} of {{
-                                    testimonialDate.testimonial_date | moment("MMMM YYYY") }}
+                                        testimonialDate.testimonial_date | moment("MMMM YYYY") }}
                                 </span>
                             </div>
                         </div>
@@ -79,7 +80,9 @@
                             <span>in</span>
                             <div class="underline-medium">
                                 <span class="pl-2">
-                                    {{ student?.school_name }}
+                                    <!-- {{ student?.school_name }} -->
+                                    {{ student?.subject_name }}
+
                                 </span>
                             </div>
 
@@ -117,17 +120,15 @@
                     <div class="footer-section ">
                         <div class="signature-section ">
                             <div class="signature-line">
-                                <img :src="testimonialDate?.executive_signature" width="100" alt="">
+                                <img :src="testimonialDate?.executive_signature" width="200" alt="">
                             </div>
                             <p class="signature-title">EXECUTIVE SECRETARY</p>
                             <p class="signature-subtitle">Ogun State Technical And Vocational Education Board</p>
                         </div>
                         <div class="qr-code-section">
-                            <div class="qr-code-section">
-                                <div class="qr-code mx-2">
-                                    <img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/technical/admin/verify-tech-testimonial/${session_term_id}/${schoolId}/${student?.user?.id}?fetch_type=non-paginated&printStatus=notPrinted&size=100x100`"
-                                        alt="img logo" height="100px" width="95px" />
-                                </div>
+                            <div class="qr-code mx-2">
+                                <img :src="`https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/learners_enrollment/technical/admin/verify-tech-testimonial/${session_term_id}/${schoolId}/${student?.user?.id}?fetch_type=non-paginated&printStatus=notPrinted&size=100x100`"
+                                    alt="img logo" height="100px" width="95px" />
                             </div>
                         </div>
                         <div class="signature-section ">
@@ -180,7 +181,7 @@ export default {
 
             axios
                 .post(
-                    route('learners_enrollment.technical.admin.verify_eligible_tech_testimonial', { filters: payload })
+                    route('learners_enrollment.technical.admin.get_eligible_learners_technical', { filters: payload })
                 )
                 .then((res) => {
                     if (res.data.status) {
@@ -325,7 +326,7 @@ export default {
     font-size: 15px;
     font-weight: 700;
     color: #676060cd;
-    margin-left: 300px !important;
+    /* margin-left: 300px !important; */
 
 }
 
@@ -414,7 +415,7 @@ export default {
     border-bottom: 1.5px solid #000;
     height: 22px;
     /* margin: 0 10px; */
-    width: 75%;
+    width: 55%;
     font-family: 'Libre Baskerville', 'Times New Roman', serif !important;
     font-size: 14px;
     font-weight: 800 !important;
@@ -618,7 +619,7 @@ export default {
         font-weight: 900;
         color: #676060cd;
         /* color: #2e2b2b; */
-        margin-right: 5px;
+        /* margin-right: 5px; */
     }
 
     .institution-name h2 {
