@@ -20,6 +20,7 @@ class CreateGenerateTechTestimonialDatesTable extends Migration
             $table->string('principal_signature')->nullable();
             $table->string('executive_signature')->nullable();
             $table->timestamps();
+            
         });
     }
 
