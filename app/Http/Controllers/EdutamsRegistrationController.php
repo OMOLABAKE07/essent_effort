@@ -42,7 +42,9 @@ class EdutamsRegistrationController extends Controller
 
         $private_schools = School::with(['teachers' => function ($with) {
             $with->where('is_school_admin', 'yes');
-        }])->where(['school_category' => 'private', 'school_type_id' => $school_type, 'state_lga_id' => $lga, 'approval_status' => 'eligible']);
+        }])
+        ->where(['school_type_id' => $school_type, 'state_lga_id' => $lga, 'approval_status' => 'eligible'])
+        ->whereIn('school_category', ['private', 'uprivate']);
 
         if ($search_data != '') {
             $private_schools->where('school_name', 'LIKE', "%${search_data}%")
