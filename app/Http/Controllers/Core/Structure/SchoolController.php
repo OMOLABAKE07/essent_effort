@@ -2457,8 +2457,9 @@ class SchoolController extends Controller
             "total_students" => $total_std,
             "teacher_count" => $school->schoolCertificate->no_of_teachers
         ];
-        $pdf = PDF::chunkLoadView('<html-separator/>', 'certificate.pdf', $data);
-        return $pdf->stream('document.pdf');
+        
+        return PDF::chunkLoadView('<html-separator/>', 'certificate.onboarding', $data)
+            ->stream('document.pdf');
     }
 
 
