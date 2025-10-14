@@ -6,8 +6,6 @@
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>School Onboarding Certificate</title>
-
-
 </head>
 <style>
 	body {
@@ -15,15 +13,16 @@
 		margin: 0;
 		padding: 0;
 		box-sizing: border-box;
-
 	}
 
 	.pry {
-		background-image: url("{{ asset('assets/web_assets/img/ogsera_certificate_primary.png') }}");
+		/* Use absolute URL for production compatibility */
+		background-image: url("{{ config('app.url') }}/assets/web_assets/img/ogsera_certificate_primary.png");
 	}
 
 	.sec {
-		background-image: url("{{ asset('assets/web_assets/img/ogsera_certificate_secondary.png') }}");
+		/* Use absolute URL for production compatibility */
+		background-image: url("{{ config('app.url') }}/assets/web_assets/img/ogsera_certificate_secondary.png");
 	}
 
 	.container-fluid {
@@ -31,8 +30,6 @@
 		background-repeat: no-repeat;
 		height: 100vh;
 		position: relative !important;
-
-
 	}
 
 	.content {
@@ -67,7 +64,6 @@
 	.qr-code img {
 		width: 120%;
 	}
-
 
 	ul {
 		list-style: none;
@@ -130,14 +126,11 @@
 			font-size: 20px !important;
 			text-align: justify !important;
 		}
-
 	}
 
 	.datess {
 		color: white !important;
-
 		padding-right: 80px !important;
-
 	}
 
 	.d-flex {
@@ -148,7 +141,6 @@
 		margin-left: 10px;
 	}
 </style>
-
 
 <body>
 	<div class="container-fluid {{ $schoolcategory == 'primary' ? 'pry' : 'sec' }}">
@@ -168,7 +160,6 @@
 			</div>
 			<h4 style="font-weight: bold">SCHOOL ONBOARDING CERTIFICATE</h4>
 			<div>
-
 				<ul class="school-details">
 					<li class="mb-0"><b>Name of School:</b> {{$school_name}}</li>
 					<li class="mb-0"><b>Location/Address:</b> {{$school_address}}</li>
@@ -215,18 +206,12 @@
 					</p>
 					@endif
 				</div>
-				<!-- <div class="all-p" style="margin-top: 10px">
-                    <p style="margin-bottom: 2px !important; font-size: 16px">Akindele, O. S.</p>
-                    <p style="margin-bottom: 2px !important; font-size: 16px">DE, Primary</p>
-                </div> -->
 			</div>
 
 			<div class="qr-code">
-				<img src="https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/api/verify_cert/{{$school_code}}&amp;size=100x100" alt="img logo" height="200px" width="200px">
+				<img src="https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/api/verify_cert/{{$school_code}}&amp;size=100x100" alt="QR Code" height="200px" width="200px">
 			</div>
-
 		</div>
-
 	</div>
 </body>
 
