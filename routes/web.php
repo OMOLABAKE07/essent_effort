@@ -1939,7 +1939,7 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::post('/', [SchoolController::class, 'create_school'])->name('create');
 				Route::post('/get_all_classes_for_school_type', [SchoolController::class, 'get_all_classes_for_school_type'])->name('get_all_classes_for_school_type');
 				Route::get('/get_excel', [SchoolController::class, 'export_to_excel'])->name('export_to_excel');
-				Route::get('/certificate/create_entry/{code?}', [SchoolController::class, 'create_certificate'])->name('create_certificate')->withoutMiddleware('restrict_private_school_admin');
+				Route::get('/certificate/create_entry/{code?}', [SchoolController::class, 'create_certificate'])->name('create_certificate'); //->withoutMiddleware('restrict_private_school_admin');
 				// Route::post('/create/abbreviation', [SchoolController::class, 'create_abbreviation'])->name('create-abbreviation');
 				Route::post('/update/{school_id}', [SchoolController::class, 'update_school_info'])->name('update_school_info');
 				Route::post('/uploadSchool', [SchoolController::class, 'uploadMultipleSchool'])->name('uploadMultipleSchool');
