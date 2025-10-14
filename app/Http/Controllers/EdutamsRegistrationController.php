@@ -652,7 +652,7 @@ class EdutamsRegistrationController extends Controller
         ];
         // dd($data);
 
-        $pdf = PDF::chunkLoadView('<html-separator/>', 'certificate.pdf', $data);
+        $pdf = PDF::chunkLoadView('<html-separator/>', 'certificate.onboarding', $data);
         return $pdf->stream('document.pdf');
     }
 
