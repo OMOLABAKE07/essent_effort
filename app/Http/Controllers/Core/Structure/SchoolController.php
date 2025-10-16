@@ -2384,10 +2384,7 @@ class SchoolController extends Controller
                 ->first();
 
             if (blank($school)) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'School not found'
-                ], 404);
+                return abort(404, 'School not found');
             }
 
             $classes = Classes::where('status', 'active');
@@ -2479,48 +2476,18 @@ class SchoolController extends Controller
                 "total_students" => $total_std,
                 "teacher_count" => $school->schoolCertificate->no_of_teachers,
             ];
-            
-            // Check if we're running in console (for testing) or web request
-            if (app()->runningInConsole()) {
-                return $data;
-            }
-            
-            return PDF::chunkLoadView('<html-separator/>', 'certificate.onboarding', $data)
+            return PDF::chunkLoadView('<html-separator/>', 'onboarding', $data)
                 ->stream('document.pdf');
         } catch (\Exception $e) {
-            \Log::error("Certificate generation failed: " . $e->getMessage(), [
+            Log::error("Certificate generation failed: " . $e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
-                'code' => $code,
-                'user_id' => auth()->id() ?? 'guest'
             ]);
 
-            // Return a more user-friendly error response
-            if (request()->expectsJson()) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'An error occurred while generating the certificate. Please try again later.',
-                    'error' => config('app.debug') ? $e->getMessage() : 'Internal Server Error'
-                ], 500);
-            }
-            
-            // For web requests, return a simple error message
-            return response('An error occurred while generating the certificate. Please try again later.', 500);
-        } catch (\Throwable $e) {
-            \Log::error("Certificate generation failed (Throwable): " . $e->getMessage(), [
-                'trace' => $e->getTraceAsString(),
-                'code' => $code,
-                'user_id' => auth()->id() ?? 'guest'
-            ]);
-
-            if (request()->expectsJson()) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'An unexpected error occurred while generating the certificate.',
-                    'error' => config('app.debug') ? $e->getMessage() : 'Internal Server Error'
-                ], 500);
-            }
-            
-            return response('An unexpected error occurred while generating the certificate.', 500);
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while generating the certificate.',
+                'error' => $e->getMessage(),
+            ], 500);
         }
     }
 

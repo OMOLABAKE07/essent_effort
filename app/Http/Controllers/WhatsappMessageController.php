@@ -65,7 +65,6 @@ class WhatsappMessageController extends Controller
             if (preg_match('/^0\d{10}$/', $phone)) {
                 return '+234' . substr($phone, 1);
             }
-            // \Log::warning("Invalid phone number format: $phone");
             return null;
         }
         return $phone;

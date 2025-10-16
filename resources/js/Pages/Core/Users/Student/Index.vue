@@ -432,6 +432,10 @@
                                   <button type="button" tabindex="0" class="dropdown-item" @click="
                                     $bvModal.show('edit-student');
                                   getCurrent(stu);
+                                  " v-if="
+                                    has_permission(
+                                      'core.users.students.edit'
+                                    )
                                   ">
                                     <i class="dropdown-icon lnr-inbox"></i>
                                     <span>Edit Student</span>
