@@ -186,14 +186,14 @@
 														<div class="widget-content-left">
 															<div class="widget-heading">
 																{{
-																	dt.school_name
+																dt.school_name
 																}}
 																{{ dt.lganame }}
 															</div>
 															<div class="widget-subheading">
 																{{ dt.type }}
 																({{
-																	dt.school_category
+																dt.school_category
 																}})
 																<br />
 
@@ -201,7 +201,7 @@
 																	dt.school_code
 																">
 																	{{
-																		dt.school_code
+																	dt.school_code
 																	}}
 																</div>
 																<br />
@@ -219,10 +219,10 @@
 																		'eligible',
 																}">
 																	{{
-																		dt.approval_status ==
-																			"eligible"
-																			? "Eligible for placement"
-																			: "Not eligible for placement"
+																	dt.approval_status ==
+																	"eligible"
+																	? "Eligible for placement"
+																	: "Not eligible for placement"
 																	}}
 																</div>
 															</div>
@@ -337,26 +337,26 @@
 														<div class="widget-content-left">
 															<div class="widget-heading">
 																{{
-																	dt?.sch_owner_info_lname +
-																	" " +
-																	dt?.sch_owner_info_fname +
-																	" " +
-																	dt?.sch_owner_info_mname
+																dt?.sch_owner_info_lname +
+																" " +
+																dt?.sch_owner_info_fname +
+																" " +
+																dt?.sch_owner_info_mname
 																}}
 															</div>
 															<div class="widget-subheading">
 																{{
-																	dt?.sch_owner_info_email
+																dt?.sch_owner_info_email
 																}}
 															</div>
 															<div class="widget-subheading">
 																{{
-																	dt?.sch_owner_info_phone
+																dt?.sch_owner_info_phone
 																}}
 																<div class="badge badge-danger">
 																	{{
-																		dt?.sch_owner_info_userid ||
-																		"Nill"
+																	dt?.sch_owner_info_userid ||
+																	"Nill"
 																	}}
 																</div>
 															</div>
@@ -382,27 +382,27 @@
 														<div class="widget-content-left">
 															<div class="widget-heading">
 																{{
-																	dt?.school_head_info_lname +
-																	" " +
-																	dt?.school_head_info_fname +
-																	" " +
-																	dt?.school_head_info_mname
+																dt?.school_head_info_lname +
+																" " +
+																dt?.school_head_info_fname +
+																" " +
+																dt?.school_head_info_mname
 																}}
 															</div>
 															<div class="widget-subheading">
 																{{
-																	dt?.school_head_info_email
+																dt?.school_head_info_email
 																}}
 															</div>
 															<div class="widget-subheading">
 																{{
-																	dt?.school_head_info_phone
+																dt?.school_head_info_phone
 																}}
 																<br />
 																<div class="badge badge-danger">
 																	{{
-																		dt?.school_head_info_userid ||
-																		"Nill"
+																	dt?.school_head_info_userid ||
+																	"Nill"
 																	}}
 																</div>
 															</div>
@@ -767,7 +767,7 @@
 																'core.structure.school.certificate'
 															)
 														">
-															<button type="button" tabindex="0" class="dropdown-item">
+															<!-- <button type="button" tabindex="0" class="dropdown-item">
 																<a target="_blank" :href="'/core/structure/school/certificate/create_entry/' +
 																	dt.school_code
 																	" class="text-decoration-none">
@@ -775,7 +775,16 @@
 																	<span>View
 																		certificate</span>
 																</a>
+															</button> -->
+															<button type="button" tabindex="0" class="dropdown-item">
+																<a target="_blank"
+																	:href="route('core.structure.school.create_certificate', dt.school_code)"
+																	class="dropdown-item text-decoration-none">
+																	<i class="dropdown-icon lnr-inbox"></i>
+																	<span>View Certificate</span>
+																</a>
 															</button>
+
 														</div>
 														<div v-if="
 															dt?.school_type_id ==
