@@ -2465,7 +2465,7 @@ class SchoolController extends Controller
                 'school_id' => $school->id,
             ])->count('user_id');
 
-            $data = [
+            $data = collect([
                 "school_name" => $school->school_name,
                 "school_address" => $school->address,
                 "school_lga" => $school->lga->lganame ?? '',
@@ -2475,7 +2475,8 @@ class SchoolController extends Controller
                 "studentcount" => $studentCount,
                 "total_students" => $total_std,
                 "teacher_count" => $school->schoolCertificate->no_of_teachers,
-            ];
+            ])->toArray();
+
             return PDF::chunkLoadView('<html-separator/>', 'onboarding', $data)
                 ->stream('document.pdf');
         } catch (\Exception $e) {

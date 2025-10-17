@@ -262,10 +262,12 @@
   <div class="container">
     <div class="row">
       <h3 class="text-center header-font h1" style="padding-top: 13px; margin: 0; color:#002f00;">
-        <b>
-          TEACHING SERVICE COMMISSION
+        @if($new_school['school_type_id'] == 2 || $new_school['school_type_id'] == 3 || $new_school['school_type_id'] == 4)
+        <b>TEACHING SERVICE COMMISSION</b>
+        @elseif($new_school['school_type_id'] == 1)
+        <b>STATE UNIVERSAL BASIC EDUCATION BOARD</b>
+        @endif
 
-        </b>
       </h3>
       <p class="text-center" style="padding-top: 1px;padding-bottom: 5px; margin: 0; color:#a4174d;">
         <b>P.M.B 2081, ABEOKUTA, OGUN STATE OF NIGERIA</b>

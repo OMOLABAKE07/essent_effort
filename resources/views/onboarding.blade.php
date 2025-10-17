@@ -3,151 +3,156 @@
 
 <head>
 	<meta charset="UTF-8">
-	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>School Onboarding Certificate</title>
+	<meta http-equiv="X-UA-Compatible" content="ie=edge">
+	<title>Document</title>
 
-
-</head>
-<style>
-	body {
-		background-color: #f9f9ef;
-		margin: 0;
-		padding: 0;
-		box-sizing: border-box;
-
-	}
-
-	.pry {
-		background-image: url("{{ asset('assets/web_assets/img/ogsera_certificate_primary.png') }}");
-	}
-
-	.sec {
-		background-image: url("{{ asset('assets/web_assets/img/ogsera_certificate_secondary.png') }}");
-	}
-
-	.container-fluid {
-		background-size: cover;
-		background-repeat: no-repeat;
-		height: 100vh;
-		position: relative !important;
-
-
-	}
-
-	.content {
-		font-weight: 700;
-		padding: 30 30px 0 30px;
-		font-size: 20px;
-		text-align: justify;
-	}
-
-	.content h4 {
-		text-align: center;
-		font-weight: 900 !important;
-	}
-
-	.all-P p {
-		line-height: 1.5 !important;
-		margin-bottom: 10px !important;
-		margin-top: 15px !important;
-		font-size: 18px;
-	}
-
-	.school-details li {
-		font-size: 18px;
-	}
-
-	.qr-code {
-		width: 100px;
-		margin: 0px auto;
-		text-align: center;
-	}
-
-	.qr-code img {
-		width: 120%;
-	}
-
-
-	ul {
-		list-style: none;
-		font-weight: 700;
-		line-height: 40px;
-		padding-left: 10px;
-	}
-
-	#my-date {
-		/*display: flex !important;*/
-		justify-content: space-between !important;
-		padding-top: 30px !important;
-		padding-left: 10px !important;
-		padding-right: 10px !important;
-	}
-
-	.datess {
-		text-align: center !important;
-		display: block !important;
-	}
-
-	table {
-		width: 100%;
-	}
-
-	#customers {
-		font-family: Arial, Helvetica, sans-serif;
-		border-collapse: collapse;
-		width: 100%;
-		margin-top: 11px;
-	}
-
-	#customers td,
-	#customers th {
-		border: 1px solid #ddd;
-		padding: 6px;
-		font-size: 13px
-	}
-
-	#customers tr:nth-child(even) {
-		background-color: #f2f2f2;
-	}
-
-	#customers tr:hover {
-		background-color: #ddd;
-	}
-
-	#customers th {
-		padding-top: 6px;
-		padding-bottom: 6px;
-		text-align: left;
-		background-color: #04AA6D;
-		color: white;
-	}
-
-	@media print {
-		.content {
-			font-weight: 700 !important;
-			padding-top: 200px !important;
-			font-size: 20px !important;
-			text-align: justify !important;
+	<style>
+		@page {
+			header: page-header;
+			footer: page-footer;
 		}
 
-	}
+		body {
+			background-color: #f9f9ef;
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
 
-	.datess {
-		color: white !important;
+		}
 
-		padding-right: 80px !important;
+		.pry {
+			background-image: url("{{ asset('assets/web_assets/img/ogsera_certificate_primary.png') }}");
+		}
 
-	}
+		.sec {
+			background-image: url("{{ asset('assets/web_assets/img/ogsera_certificate_secondary.png') }}");
+		}
 
-	.d-flex {
-		display: flex !important;
-	}
+		.container-fluid {
+			background-size: cover;
+			background-repeat: no-repeat;
+			height: 100vh;
+			position: relative !important;
 
-	.ml-2 {
-		margin-left: 10px;
-	}
-</style>
+
+		}
+
+		.content {
+			font-weight: 700;
+			padding: 30 30px 0 30px;
+			font-size: 20px;
+			text-align: justify;
+		}
+
+		.content h4 {
+			text-align: center;
+			font-weight: 900 !important;
+		}
+
+		.all-P p {
+			line-height: 1.5 !important;
+			margin-bottom: 10px !important;
+			margin-top: 15px !important;
+			font-size: 18px;
+		}
+
+		.school-details li {
+			font-size: 18px;
+		}
+
+		.qr-code {
+			width: 100px;
+			margin: 0px auto;
+			text-align: center;
+		}
+
+		.qr-code img {
+			width: 120%;
+		}
+
+
+		ul {
+			list-style: none;
+			font-weight: 700;
+			line-height: 40px;
+			padding-left: 10px;
+		}
+
+		#my-date {
+			/*display: flex !important;*/
+			justify-content: space-between !important;
+			padding-top: 30px !important;
+			padding-left: 10px !important;
+			padding-right: 10px !important;
+		}
+
+		.datess {
+			text-align: center !important;
+			display: block !important;
+		}
+
+		table {
+			width: 100%;
+		}
+
+		#customers {
+			font-family: Arial, Helvetica, sans-serif;
+			border-collapse: collapse;
+			width: 100%;
+			margin-top: 11px;
+		}
+
+		#customers td,
+		#customers th {
+			border: 1px solid #ddd;
+			padding: 6px;
+			font-size: 13px
+		}
+
+		#customers tr:nth-child(even) {
+			background-color: #f2f2f2;
+		}
+
+		#customers tr:hover {
+			background-color: #ddd;
+		}
+
+		#customers th {
+			padding-top: 6px;
+			padding-bottom: 6px;
+			text-align: left;
+			background-color: #04AA6D;
+			color: white;
+		}
+
+		@media print {
+			.content {
+				font-weight: 700 !important;
+				padding-top: 200px !important;
+				font-size: 20px !important;
+				text-align: justify !important;
+			}
+
+		}
+
+		.datess {
+			color: white !important;
+
+			padding-right: 80px !important;
+
+		}
+
+		.d-flex {
+			display: flex !important;
+		}
+
+		.ml-2 {
+			margin-left: 10px;
+		}
+	</style>
+</head>
+
 
 
 <body>
