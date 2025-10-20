@@ -21,12 +21,20 @@
 
 		}
 
-		.pry {
+		/* .pry {
 			background-image: url("{{ asset('assets/web_assets/img/ogsera_certificate_primary.png') }}");
 		}
 
 		.sec {
 			background-image: url("{{ asset('assets/web_assets/img/ogsera_certificate_secondary.png') }}");
+		} */
+
+		.pry {
+			background-image: url('https://ogsera.ogunstate.gov.ng/assets/web_assets/img/ogsera_certificate_primary.png');
+		}
+
+		.sec {
+			background-image: url('https://ogsera.ogunstate.gov.ng/assets/web_assets/img/ogsera_certificate_secondary.png');
 		}
 
 		.container-fluid {
@@ -220,10 +228,6 @@
 					</p>
 					@endif
 				</div>
-				<!-- <div class="all-p" style="margin-top: 10px">
-                    <p style="margin-bottom: 2px !important; font-size: 16px">Akindele, O. S.</p>
-                    <p style="margin-bottom: 2px !important; font-size: 16px">DE, Primary</p>
-                </div> -->
 			</div>
 
 			<div class="qr-code">
