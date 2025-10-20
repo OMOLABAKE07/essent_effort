@@ -2440,6 +2440,17 @@ class SchoolController extends Controller
             }
 
             // Create new certificate if none exists
+            // if ($school->schoolCertificate == null) {
+            //     $no_of_students = Student::where('school_id', $school->id)->distinct()->count();
+            //     $no_of_teachers = Teacher::where(['school_id' => $school->id, 'type' => 'teaching'])->distinct()->count();
+
+            //     SchoolCertificate::create([
+            //         'school_id' => $school->id,
+            //         'no_of_students' => $no_of_students,
+            //         'no_of_teachers' => $no_of_teachers,
+            //         'student_count_per_class' => json_encode($newArr),
+            //     ]);
+            // }
             if ($school->schoolCertificate == null) {
                 $no_of_students = Student::where('school_id', $school->id)->distinct()->count();
                 $no_of_teachers = Teacher::where(['school_id' => $school->id, 'type' => 'teaching'])->distinct()->count();
@@ -2450,13 +2461,19 @@ class SchoolController extends Controller
                     'no_of_teachers' => $no_of_teachers,
                     'student_count_per_class' => json_encode($newArr),
                 ]);
+
+                $school->load('schoolCertificate'); 
             }
 
             $createdAt = Carbon::parse($school->created_at);
 
-            $studentCount = $school->schoolCertificate->student_count_per_class
+            // $studentCount = $school->schoolCertificate->student_count_per_class
+            //     ? json_decode($school->schoolCertificate->student_count_per_class)
+            //     : null;
+            $studentCount = optional($school->schoolCertificate)->student_count_per_class
                 ? json_decode($school->schoolCertificate->student_count_per_class)
                 : null;
+
 
             $schoolcategory = $school->school_type_id == 1 ? "primary" : "secondary";
 
