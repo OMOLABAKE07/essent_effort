@@ -1,3 +1,15 @@
+@php
+$school_name = $data->school_name ?? '';
+$school_address = $data->school_address ?? '';
+$school_lga = $data->school_lga ?? '';
+$school_code = $data->school_code ?? '';
+$date = $data->date ?? '';
+$schoolcategory = $data->schoolcategory ?? '';
+$studentcount = $data->studentcount ?? [];
+$total_students = $data->total_students ?? 0;
+$teacher_count = $data->teacher_count ?? 0;
+@endphp
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -38,12 +50,11 @@
 		}
 
 		.container-fluid {
+			background-image: url("{{ asset('assets/web_assets/img/ogsera_certificate_primary1.jpeg') }}");
 			background-size: cover;
 			background-repeat: no-repeat;
 			height: 100vh;
 			position: relative !important;
-
-
 		}
 
 		.content {
@@ -164,6 +175,7 @@
 
 
 <body>
+	<!-- <pre>{{print_r($data)}}</pre> -->
 	<div class="container-fluid {{ $schoolcategory == 'primary' ? 'pry' : 'sec' }}">
 		<div id="my-date">
 			<table>
