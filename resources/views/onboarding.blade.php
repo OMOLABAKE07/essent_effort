@@ -1,3 +1,15 @@
+
+@php
+$school_name = $data->school_name ?? '';
+$school_address = $data->school_address ?? '';
+$school_lga = $data->school_lga ?? '';
+$school_code = $data->school_code ?? '';
+$date = $data->date ?? '';
+$schoolcategory = $data->schoolcategory ?? '';
+$studentcount = $data->studentcount ?? [];
+$total_students = $data->total_students ?? 0;
+$teacher_count = $data->teacher_count ?? 0;
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 
@@ -29,22 +41,22 @@
 			background-image: url("{{ asset('assets/web_assets/img/ogsera_certificate_secondary.png') }}");
 		} */
 
-		.pry {
-			background-image: url('https://ogsera.ogunstate.gov.ng/assets/web_assets/img/ogsera_certificate_primary.png');
-		}
+		/*.pry {*/
+		/*	background-image: url('https://ogsera.ogunstate.gov.ng/assets/web_assets/img/ogsera_certificate_primary.png');*/
+		/*}*/
 
-		.sec {
-			background-image: url('https://ogsera.ogunstate.gov.ng/assets/web_assets/img/ogsera_certificate_secondary.png');
-		}
+		/*.sec {*/
+		/*	background-image: url('https://ogsera.ogunstate.gov.ng/assets/web_assets/img/ogsera_certificate_secondary.png');*/
+		/*}*/
 
-		.container-fluid {
-			background-size: cover;
-			background-repeat: no-repeat;
-			height: 100vh;
-			position: relative !important;
+		/*.container-fluid {*/
+		/*	background-size: cover;*/
+		/*	background-repeat: no-repeat;*/
+		/*	height: 100vh;*/
+		/*	position: relative !important;*/
 
 
-		}
+		/*}*/
 
 		.content {
 			font-weight: 700;
@@ -158,13 +170,22 @@
 		.ml-2 {
 			margin-left: 10px;
 		}
+		
+		.container-fluid {
+            background-image: url("{{ asset('assets/web_assets/img/ogsera_certificate_primary.png') }}");
+            background-size: cover;
+            background-repeat: no-repeat;
+            height: 100vh;
+            position: relative !important;
+        }
 	</style>
 </head>
 
 
 
 <body>
-	<div class="container-fluid {{ $schoolcategory == 'primary' ? 'pry' : 'sec' }}">
+	<!-- <pre>{{print_r($data)}}</pre> -->
+	<div class="container-fluid">
 		<div id="my-date">
 			<table>
 				<tr>

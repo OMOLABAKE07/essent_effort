@@ -2467,7 +2467,7 @@ class SchoolController extends Controller
                     'student_count_per_class' => json_encode($newArr),
                 ]);
 
-                $school->load('schoolCertificate'); // ✅ refresh the relationship
+                $school->load('schoolCertificate'); 
             }
 
             $studentCount = optional($school->schoolCertificate)->student_count_per_class
@@ -2485,7 +2485,19 @@ class SchoolController extends Controller
                 'school_id' => $school->id,
             ])->count('user_id');
 
-            $data = collect([
+            // $data = collect([
+            //     "school_name" => $school->school_name,
+            //     "school_address" => $school->address,
+            //     "school_lga" => $school->lga->lganame ?? '',
+            //     "school_code" => $code,
+            //     "date" => $createdAt->format('M d, Y'),
+            //     "schoolcategory" => $schoolcategory,
+            //     "studentcount" => $studentCount,
+            //     "total_students" => $total_std,
+            //     "teacher_count" => $school->schoolCertificate->no_of_teachers,
+            // ])->toArray();
+
+            $schooldata = (object) [
                 "school_name" => $school->school_name,
                 "school_address" => $school->address,
                 "school_lga" => $school->lga->lganame ?? '',
@@ -2494,14 +2506,23 @@ class SchoolController extends Controller
                 "schoolcategory" => $schoolcategory,
                 "studentcount" => $studentCount,
                 "total_students" => $total_std,
-                "teacher_count" => $school->schoolCertificate->no_of_teachers,
-            ])->toArray();
+                "teacher_count" => optional($school->schoolCertificate)->no_of_teachers ?? 0,
+            ];
+
+
+            return PDF::loadView('onboarding', [
+                'data' => json_decode(json_encode($schooldata))
+            ])->stream('document.pdf');
+
+
 
             // dd($data);
 
             // return PDF::chunkLoadView('<html-separator/>', 'onboarding', $data)
             //     ->stream('document.pdf');
-            return PDF::loadView('onboarding', $data)->stream('document.pdf');
+            // return PDF::loadView('onboarding', $data)->stream('document.pdf');
+            // return PDF::loadView('onboarding', ['data' => $data])->stream('document.pdf');
+
         } catch (\Exception $e) {
             Log::error("Certificate generation failed: " . $e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
