@@ -2439,23 +2439,6 @@ class SchoolController extends Controller
                 SchoolCertificate::where('school_id', $school->id)->delete();
             }
 
-            // Create new certificate if none exists
-            // if ($school->schoolCertificate == null) {
-            //     $no_of_students = Student::where('school_id', $school->id)->distinct()->count();
-            //     $no_of_teachers = Teacher::where(['school_id' => $school->id, 'type' => 'teaching'])->distinct()->count();
-
-            //     SchoolCertificate::create([
-            //         'school_id' => $school->id,
-            //         'no_of_students' => $no_of_students,
-            //         'no_of_teachers' => $no_of_teachers,
-            //         'student_count_per_class' => json_encode($newArr),
-            //     ]);
-            // }
-
-            // $studentCount = $school->schoolCertificate->student_count_per_class
-            //     ? json_decode($school->schoolCertificate->student_count_per_class)
-            //     : null;
-
             if ($school->schoolCertificate == null) {
                 $no_of_students = Student::where('school_id', $school->id)->distinct()->count();
                 $no_of_teachers = Teacher::where(['school_id' => $school->id, 'type' => 'teaching'])->distinct()->count();
@@ -2485,18 +2468,6 @@ class SchoolController extends Controller
                 'school_id' => $school->id,
             ])->count('user_id');
 
-            // $data = collect([
-            //     "school_name" => $school->school_name,
-            //     "school_address" => $school->address,
-            //     "school_lga" => $school->lga->lganame ?? '',
-            //     "school_code" => $code,
-            //     "date" => $createdAt->format('M d, Y'),
-            //     "schoolcategory" => $schoolcategory,
-            //     "studentcount" => $studentCount,
-            //     "total_students" => $total_std,
-            //     "teacher_count" => $school->schoolCertificate->no_of_teachers,
-            // ])->toArray();
-
             $schooldata = (object) [
                 "school_name" => $school->school_name,
                 "school_address" => $school->address,
@@ -2514,15 +2485,6 @@ class SchoolController extends Controller
                 'data' => json_decode(json_encode($schooldata))
             ])->stream('document.pdf');
 
-
-
-            // dd($data);
-
-            // return PDF::chunkLoadView('<html-separator/>', 'onboarding', $data)
-            //     ->stream('document.pdf');
-            // return PDF::loadView('onboarding', $data)->stream('document.pdf');
-            // return PDF::loadView('onboarding', ['data' => $data])->stream('document.pdf');
-
         } catch (\Exception $e) {
             Log::error("Certificate generation failed: " . $e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
@@ -2535,164 +2497,6 @@ class SchoolController extends Controller
             ], 500);
         }
     }
-
-    // public function create_certificate($code = null)
-    // {
-    //     try {
-    //         ini_set('memory_limit', '256M');
-    //         set_time_limit(60);
-
-    //         if (empty($code)) {
-    //             $code = request()->user()->teacher->school->school_code;
-    //         }
-
-    //         $activeTerm = getActiveSessionTerm();
-
-    //         $school = School::with('schoolCertificate')
-    //             ->where('school_code', $code)
-    //             ->first();
-
-    //         if (blank($school)) {
-    //             Log::warning("School not found for code: {$code}");
-    //             return abort(404, 'School not found');
-    //         }
-
-    //         $classes = Classes::where('status', 'active');
-    //         $class_ids = [];
-
-    //         switch ($school->school_type_id) {
-    //             case 1:
-    //                 $class_ids = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-    //                 break;
-    //             case 2:
-    //                 $class_ids = [11, 12, 13];
-    //                 break;
-    //             case 3:
-    //                 $class_ids = [14, 15, 16];
-    //                 break;
-    //             default:
-    //                 $class_ids = [11, 12, 13, 14, 15, 16];
-    //         }
-
-    //         $classes->whereIn('id', $class_ids);
-    //         $classes = $classes->get();
-
-    //         $total_per_class = DB::select("
-    //         SELECT c.id as class_id, c.name,
-    //         count(r.user_id) as total_students
-    //         FROM `class_schools` cs 
-    //         LEFT JOIN registrations r ON cs.id = r.class_school_id
-    //         LEFT JOIN class_descriptions cd ON cd.id = cs.class_description_id
-    //         LEFT JOIN class_programmes cp ON cp.id = cd.class_programme_id
-    //         LEFT JOIN classes c ON c.id = cp.classes_id
-    //         WHERE c.status = 'active' 
-    //         AND cs.school_id = ? 
-    //         AND r.session_term_id = ?
-    //         GROUP BY c.id
-    //     ", [$school->id, $activeTerm->id]);
-
-    //         $newArr = empty($total_per_class)
-    //             ? collect($classes)->map(function ($value) {
-    //                 return [
-    //                     "name" => $value->name,
-    //                     "count" => 0,
-    //                 ];
-    //             })->toArray()
-    //             : collect($classes)->map(function ($value) use ($total_per_class) {
-    //                 $count_key = array_search($value->id, array_column($total_per_class, 'class_id'));
-    //                 return [
-    //                     "name" => $value->name,
-    //                     "count" => is_int($count_key) ? $total_per_class[$count_key]->total_students : 0,
-    //                 ];
-    //             })->toArray();
-
-    //         // Refresh certificate if invalid
-    //         if (
-    //             $school->schoolCertificate &&
-    //             (is_null($school->schoolCertificate->student_count_per_class) ||
-    //                 is_null($school->schoolCertificate->no_of_teachers))
-    //         ) {
-    //             SchoolCertificate::where('school_id', $school->id)->delete();
-    //             $school->refresh(); // Refresh to clear cached relationship
-    //         }
-
-    //         // Create new certificate if none exists
-    //         if ($school->schoolCertificate == null) {
-    //             $no_of_students = Student::where('school_id', $school->id)->distinct()->count();
-    //             $no_of_teachers = Teacher::where(['school_id' => $school->id, 'type' => 'teaching'])->distinct()->count();
-
-    //             $certificate = SchoolCertificate::create([
-    //                 'school_id' => $school->id,
-    //                 'no_of_students' => $no_of_students,
-    //                 'no_of_teachers' => $no_of_teachers,
-    //                 'student_count_per_class' => json_encode($newArr),
-    //             ]);
-
-    //             // Refresh school to load the new certificate
-    //             $school->refresh();
-
-    //             Log::info("Created new SchoolCertificate for school ID: {$school->id}", [
-    //                 'certificate_id' => $certificate->id,
-    //                 'no_of_students' => $no_of_students,
-    //                 'no_of_teachers' => $no_of_teachers,
-    //             ]);
-    //         }
-
-    //         // Log certificate state for debugging
-    //         Log::info("SchoolCertificate state", [
-    //             'school_id' => $school->id,
-    //             'school_certificate_exists' => $school->schoolCertificate ? true : false,
-    //             'student_count_per_class' => $school->schoolCertificate ? $school->schoolCertificate->student_count_per_class : null,
-    //         ]);
-
-    //         // Safely handle student_count_per_class
-    //         $studentCount = $school->schoolCertificate && $school->schoolCertificate->student_count_per_class
-    //             ? json_decode($school->schoolCertificate->student_count_per_class)
-    //             : [];
-
-    //         $schoolcategory = $school->school_type_id == 1 ? "primary" : "secondary";
-
-    //         $total_std = Registration::where([
-    //             'session_term_id' => $activeTerm->id,
-    //             'school_id' => $school->id,
-    //         ])->count('user_id');
-
-    //         $data = collect([
-    //             "school_name" => $school->school_name,
-    //             "school_address" => $school->address,
-    //             "school_lga" => $school->lga->lganame ?? '',
-    //             "school_code" => $code,
-    //             "date" => Carbon::parse($school->created_at)->format('M d, Y'),
-    //             "schoolcategory" => $schoolcategory,
-    //             "studentcount" => $studentCount,
-    //             "total_students" => $total_std,
-    //             "teacher_count" => $school->schoolCertificate ? $school->schoolCertificate->no_of_teachers : 0,
-    //         ])->toArray();
-
-    //         Log::info("Certificate data prepared", ['data' => $data]);
-
-    //         return PDF::setOptions(['isRemoteEnabled' => true, 'isHtml5ParserEnabled' => true])
-    //             ->chunkLoadView('<html-separator/>', 'onboarding', $data)
-    //             ->stream('document.pdf');
-    //     } catch (\Exception $e) {
-    //         Log::error("Certificate generation failed", [
-    //             'message' => $e->getMessage(),
-    //             'file' => $e->getFile(),
-    //             'line' => $e->getLine(),
-    //             'trace' => $e->getTraceAsString(),
-    //             'school_code' => $code,
-    //         ]);
-
-    //         return response()->json([
-    //             'status' => 'error',
-    //             'message' => 'An error occurred while generating the certificate.',
-    //             'error' => $e->getMessage(),
-    //             'file' => $e->getFile(),
-    //             'line' => $e->getLine(),
-    //         ], 500);
-    //     }
-    // }
-
 
     // Function to remove the spacial
     public function RemoveSpecialChar($str)
