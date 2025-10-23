@@ -493,9 +493,9 @@
 																				'core.admission.transfer_placement.admin.treat'
 																			)
 																		" @click="
-										$bvModal.show('view_result');
-									current = ap;
-									">
+																			$bvModal.show('view_result');
+																		current = ap;
+																		">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span>View applicant result</span>
 																	</button>
@@ -508,9 +508,9 @@
 																				'core.admission.transfer_placement.admin.treat'
 																			)
 																		" @click="
-										$bvModal.show('add-to-school');
-									current = ap;
-									">
+																			$bvModal.show('add-to-school');
+																		current = ap;
+																		">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span>Admit student</span>
 																	</button>
@@ -523,9 +523,9 @@
 																				'core.admission.transfer_placement.admin.treat'
 																			)
 																		" @click="
-										$bvModal.show('add-to-school');
-									current = ap;
-									">
+																			$bvModal.show('add-to-school');
+																		current = ap;
+																		">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span>Re Admit student</span>
 																	</button>
@@ -538,10 +538,10 @@
 																			'core.users.students.login_as'
 																		)
 																	" type="button" tabindex="0" class="dropdown-item" @click="
-										doLoginAs(
-											ap.applicants && ap.applicants.agent
-										)
-										">
+																		doLoginAs(
+																			ap.applicants && ap.applicants.agent
+																		)
+																		">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span>Login As</span>
 																	</button>
@@ -554,8 +554,8 @@
 																		) &&
 																		filters.school_category == 'public'
 																	" class="dropdown-item" :href="'/admission/transfer_placement/school_transfer/form/' +
-										ap.applicants.id
-										">
+																		ap.applicants.id
+																		">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span> Edit Form</span>
 																	</inertia-link>
@@ -568,8 +568,8 @@
 																		) &&
 																		filters.school_category == 'private'
 																	" class="dropdown-item" :href="'/admission/transfer_placement/school_transfer/form-private/' +
-										ap.applicants.id
-										">
+																		ap.applicants.id
+																		">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span> Edit Form</span>
 																	</inertia-link>
@@ -579,8 +579,7 @@
 																		has_permission(
 																			'core.admission.transfer_placement.admin.treat'
 																		)
-																	" type="button" tabindex="0" class="dropdown-item"
-																		@click="reverseApplicantAdmission(ap.id)">
+																	" type="button" tabindex="0" class="dropdown-item" @click="reverseApplicantAdmission(ap.id)">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span>Reverse Admission</span>
 																	</button>
@@ -604,9 +603,9 @@
 																		ap.status == 'approved' && has_permission(
 																			'core.admission.transfer_placement.admin.treat'
 																		)" tabindex="0" class="dropdown-item" @click="
-											current = ap;
-										$bvModal.show('add-to-class');
-										">
+																			current = ap;
+																		$bvModal.show('add-to-class');
+																		">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span>Add to class arm</span>
 																	</button>
@@ -619,9 +618,9 @@
 																	) && (has_permission(
 																		'core.admission.transfer_placement.admin.treat'
 																	))" tabindex="0" class="dropdown-item" @click="
-										current = ap;
-									$bvModal.show('add-to-class');
-									">
+																		current = ap;
+																	$bvModal.show('add-to-class');
+																	">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span>Re Add to class arm</span>
 																	</button>
@@ -637,9 +636,9 @@
 																			'core.admission.transfer_placement.admin.change_admission'
 																		)
 																	" tabindex="0" class="dropdown-item" @click="
-										setCurrentStudent(ap);
-									$bvModal.show('change-addmission');
-									">
+																		setCurrentStudent(ap);
+																	$bvModal.show('change-addmission');
+																	">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span>Change Addmission</span>
 																	</button>
