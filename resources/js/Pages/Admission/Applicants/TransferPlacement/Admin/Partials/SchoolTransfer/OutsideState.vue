@@ -443,9 +443,9 @@
 																		class="dropdown-item" v-if="
 																			admin_status && ap.status == 'pending'
 																		" @click="
-										$bvModal.show('add-to-school');
-									current = ap;
-									">
+																			$bvModal.show('add-to-school');
+																		current = ap;
+																		">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span>Admit student</span>
 																	</button>
@@ -453,9 +453,9 @@
 																		class="dropdown-item" v-if="
 																			admin_status && ap.status == 'pending'
 																		" @click="
-										$bvModal.show('approve-school');
-									current = ap;
-									">
+																			$bvModal.show('approve-school');
+																		current = ap;
+																		">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span>Approve student</span>
 																	</button>
@@ -464,9 +464,9 @@
 																		class="dropdown-item" v-if="
 																			admin_status && ap.status == 'approved'
 																		" @click="
-										$bvModal.show('add-to-school');
-									current = ap;
-									">
+																			$bvModal.show('add-to-school');
+																		current = ap;
+																		">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span>Re Admit student</span>
 																	</button>
@@ -477,10 +477,10 @@
 																				'core.users.students.login_as'
 																			)
 																		" @click="
-										doLoginAs(
-											ap.applicants && ap.applicants.agent
-										)
-										">
+																			doLoginAs(
+																				ap.applicants && ap.applicants.agent
+																			)
+																			">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span>Login As</span>
 																	</button>
@@ -489,8 +489,8 @@
 																		ap.applicants.form_submit_status ==
 																		'completed'
 																	" class="dropdown-item" :href="'/admission/transfer_placement/school_transfer/form/' +
-										ap.applicants.id
-										">
+																		ap.applicants.id
+																		">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span> Edit Form</span>
 																	</inertia-link>
@@ -515,11 +515,14 @@
 																	<button type="button" v-if="
 																		!admin_status &&
 																		ap.registration == null &&
-																		ap.status == 'approved'
+																		ap.status == 'approved' &&
+																		has_permission(
+																			'core.admission.transfer_placement.admin.add_to_class'
+																		)
 																	" tabindex="0" class="dropdown-item" @click="
-										current = ap;
-									$bvModal.show('add-to-class');
-									">
+																		current = ap;
+																	$bvModal.show('add-to-class');
+																	">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span>Add to class arm</span>
 																	</button>
@@ -533,9 +536,9 @@
 																			ap.status == 'approved'
 																		)
 																	" tabindex="0" class="dropdown-item" @click="
-										current = ap;
-									$bvModal.show('add-to-class');
-									">
+																		current = ap;
+																	$bvModal.show('add-to-class');
+																	">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span>Re Add to class arm</span>
 																	</button>
