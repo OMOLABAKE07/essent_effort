@@ -17,15 +17,17 @@ class ExportV2StudentToCurrentTerm implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
     public $students;
+    public $type;
 
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct($students)
+    public function __construct($students, $type = null)
     {
         $this->students = $students;
+        $this->type = $type;
     }
 
     /**
@@ -47,6 +49,11 @@ class ExportV2StudentToCurrentTerm implements ShouldQueue
                 //     'sex' => $student->sex,
                 //     'dob' => $student->dob
                 // ])->count();
+
+                $student->v2_session_id = $student->v2_session_id ?? 1;
+                $student->v2_session_term_id = $student->v2_session_term_id ?? 1;
+                $student->type = $this->type;
+
 
                 // if ($user_count <= 1) {
                     $this->sendStudentDataToV2($student);
