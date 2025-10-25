@@ -842,7 +842,7 @@ class ScriptController extends Controller
 
 				DB::table('new_beces')->whereIn('user_id', $migratedUserIds)
 					->where('admission_id', $admission_id)->update(['is_migrated' => 'yes']);
-					
+
 			} else {
 				$session = Session::where('session_name', $request->session_name)->first();
 				$term = Term::where('term_name', $request->term_name)->first();
@@ -1912,7 +1912,8 @@ class ScriptController extends Controller
 		if (count($students) == 0) {
 			Log::info("No more record for this admission: {$type}");
 		}
-		dispatch(new ExportV2StudentToCurrentTerm($students, $type));
+		dispatch(new ExportV2StudentJob($students, $type));
+		// dispatch(new ExportV2StudentToCurrentTerm($students, $type));
 	}
 
 	public function getStudentsByAdmission($type, $school_id = null)
@@ -1920,6 +1921,7 @@ class ScriptController extends Controller
 		if($type == 'bece') {
 			$students = DB::table('new_beces as bece')
 							->join('users as u', 'u.id', 'bece.user_id')
+							->join('students as std', 'std.user_id', '=', 'u.id')
 							->join('schools as sch', 'sch.id', '=', 'bece.admitted_school_id')
 							->join('class_schools as cls', 'cls.id', '=', 'bece.class_school_id')
 							->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
@@ -1927,6 +1929,9 @@ class ScriptController extends Controller
 							->join('programmes as p', 'p.id', '=', 'cp.programme_id')
 							->join('classes as c', 'c.id', '=', 'cp.classes_id')
 							->selectRaw("
+										u.userid, u.id AS std_uuid, u.fname, u.lname, u.mname, u.email, u.phone, u.sex, u.dob, u.image, u.address,
+										u.lga_id, u.password, u.religion, u.created_at, std.created_at AS std_created_at,
+										std.status AS std_status, std.birth_cert_no, std.lga_of_birth_id, std.physically_challenged, std.challenges_value,
 										sch.school_code,c.v2_class_id AS v2_class_id, p.v2_programme_id AS v2_programme_id, cd.name AS cd_name,
 										bece.user_id AS reg_user_id, bece.id AS reg_id
 										")
