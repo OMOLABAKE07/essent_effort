@@ -837,31 +837,27 @@ class ScriptController extends Controller
 			//  dispatch(function() use ($request) {
 			$migratedUserIds = $request->migrated;
 			Log::info(['migratedIds' => $request->migrated, 'session' => $request->session_name, 'term' => $request->term_name]);
-			$session = Session::where('session_name', $request->session_name)->first();
-			$term = Term::where('term_name', $request->term_name)->first();
-			$session_term = SessionTerm::where('session_id', $session->id)->where('term_id', $term->id)->first();
+			if ($request->type == 'bece') {
+				$admission_id = 35;
 
-			$session_term_id = $session_term->id;
+				DB::table('new_beces')->whereIn('user_id', $migratedUserIds)
+					->where('admission_id', $admission_id)->update(['is_migrated' => 'yes']);
 
-			if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
-				// Log::error(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.']);
+			} else {
+				$session = Session::where('session_name', $request->session_name)->first();
+				$term = Term::where('term_name', $request->term_name)->first();
+				$session_term = SessionTerm::where('session_id', $session->id)->where('term_id', $term->id)->first();
+	
+				$session_term_id = $session_term->id;
+	
+				if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
+					// Log::error(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.']);
+				}
+	
+				DB::table('registrations')->whereIn('user_id', $migratedUserIds)
+					->where('session_term_id', $session_term_id)->update(['is_migrated' => 'yes']);
 			}
-
-			DB::table('registrations')->whereIn('user_id', $migratedUserIds)
-				->where('session_term_id', $session_term_id)->update(['is_migrated' => 'yes']);
 			//  });
-
-			$session_term_id = $session_term->id;
-
-			if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
-				// Log::error(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.']);
-			}
-
-			DB::table('registrations')->whereIn('user_id', $migratedUserIds)
-				->where('session_term_id', $session_term_id)->update(['is_migrated' => 'yes']);
-			// });
-
-			// 			return response()->json(['status' => true, 'message' => 'Students migrated successfully.'], 200);
 		} catch (\Throwable $th) {
 			return response()->json(['error' => $th->getMessage()], 500);
 		}
@@ -1895,6 +1891,86 @@ class ScriptController extends Controller
 
 
 		return $students;
+	}
+
+
+	public function exportStudentsByAdmission($school_code = null, $type)
+	{
+		$sessterm = 33;
+		$school_id = null;
+
+		// if ($session_term_id) {
+		// 	$sessterm = intVal($session_term_id);
+		// }
+
+		if ($school_code != 'null') {
+			$school = School::where("school_code", $school_code)->select('id')->first();
+			$school_id = $school->id;
+		}
+
+		$students = $this->getStudentsByAdmission($type, $school_id);
+		if (count($students) == 0) {
+			Log::info("No more record for this admission: {$type}");
+		}
+		dispatch(new ExportV2StudentJob($students, $type));
+		// dispatch(new ExportV2StudentToCurrentTerm($students, $type));
+	}
+
+	public function getStudentsByAdmission($type, $school_id = null)
+	{
+		if($type == 'bece') {
+			$students = DB::table('new_beces as bece')
+							->join('users as u', 'u.id', 'bece.user_id')
+							->join('students as std', 'std.user_id', '=', 'u.id')
+							->join('schools as sch', 'sch.id', '=', 'bece.admitted_school_id')
+							->join('class_schools as cls', 'cls.id', '=', 'bece.class_school_id')
+							->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
+							->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
+							->join('programmes as p', 'p.id', '=', 'cp.programme_id')
+							->join('classes as c', 'c.id', '=', 'cp.classes_id')
+							->selectRaw("
+										u.userid, u.id AS std_uuid, u.fname, u.lname, u.mname, u.email, u.phone, u.sex, u.dob, u.image, u.address,
+										u.lga_id, u.password, u.religion, u.created_at, std.created_at AS std_created_at,
+										std.status AS std_status, std.birth_cert_no, std.lga_of_birth_id, std.physically_challenged, std.challenges_value,
+										sch.school_code,c.v2_class_id AS v2_class_id, p.v2_programme_id AS v2_programme_id, cd.name AS cd_name,
+										bece.user_id AS reg_user_id, bece.id AS reg_id
+										")
+							->where(['bece.admission_id' => 35, 'is_migrated' => 'no'])
+							->whereNotNull('bece.admitted_school_id')
+							->whereNotNull('bece.class_school_id');
+			if($school_id) {
+				$students->where('bece.admitted_school_id', $school_id);
+			};
+
+
+
+			// $students = DB::table('registrations as reg')
+			// 	->join('students as std', 'std.user_id', '=', 'reg.user_id')
+			// 	->join('users as u', 'u.id', 'reg.user_id')
+			// 	->join('schools as sch', 'sch.id', '=', 'std.school_id')
+
+			// 	->join('session_terms as sess_term', 'sess_term.id', 'reg.session_term_id')
+			// 	->join('sessions as sess', 'sess.id', 'sess_term.session_id')
+			// 	->join('terms as term', 'term.id', 'sess_term.term_id')
+			// 	->join('class_schools as cls', 'cls.id', '=', 'reg.class_school_id')
+			// 	->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
+			// 	->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
+			// 	->join('programmes as p', 'p.id', '=', 'cp.programme_id')
+			// 	->join('classes as c', 'c.id', '=', 'cp.classes_id')
+			// 	->selectRaw("
+			// 				sch.school_code,c.v2_class_id AS v2_class_id, p.v2_programme_id AS v2_programme_id, sess.v2_session_id, sess.session_name,
+			// 				term.term_name, sess_term.v2_session_term_id, v2_session_term_id, cd.name AS cd_name,
+			// 				reg.user_id AS reg_user_id, reg.id AS reg_id
+			// 				")
+			// 	->where('reg.session_term_id', $session_term_id)
+			// 	->where('u.user_type_id', 4)
+			// 	->where('reg.is_migrated', 'no')
+			// 	->where('std.school_id', $school_id)
+			// 	->get();
+	
+	
+		}
+		return $students->get();
 	}
 }
 

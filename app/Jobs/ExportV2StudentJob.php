@@ -16,16 +16,19 @@ class ExportV2StudentJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
     public $students;
+    public $type;
 
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct($students)
+    public function __construct($students, $type = null)
     {
         $this->students = $students;
+        $this->type = $type;
     }
+
 
     /**
      * Execute the job.
@@ -47,6 +50,10 @@ class ExportV2StudentJob implements ShouldQueue
                 ])->count();
 
                 if ($user_count <= 1) {
+                    $student->v2_session_id = $student->v2_session_id ?? 1;
+                    $student->v2_session_term_id = $student->v2_session_term_id ?? 1;
+                    $student->type = $this->type;
+                    
                     $this->sendStudentDataToV2($student);
                 }
             }
