@@ -843,7 +843,17 @@ class ScriptController extends Controller
 				DB::table('new_beces')->whereIn('user_id', $migratedUserIds)
 					->where('admission_id', $admission_id)->update(['is_migrated' => 'yes']);
 
-			} else {
+			} 
+			else if ($request->type == 'transfer_placement') {
+				$admission_session_id = 11;
+
+				DB::table('transfer_placements as placement')
+					->join('applicants as applicant', 'applicant.id', 'placement.applicant_id')
+					->whereIn('applicant.user_id', $migratedUserIds)
+					->where('placement.admission_session_id', $admission_session_id)->update(['placement.is_migrated' => 'yes']);
+
+			}
+			else {
 				$session = Session::where('session_name', $request->session_name)->first();
 				$term = Term::where('term_name', $request->term_name)->first();
 				$session_term = SessionTerm::where('session_id', $session->id)->where('term_id', $term->id)->first();
