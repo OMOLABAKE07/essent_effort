@@ -1935,7 +1935,7 @@ class ScriptController extends Controller
 										sch.school_code,c.v2_class_id AS v2_class_id, p.v2_programme_id AS v2_programme_id, cd.name AS cd_name,
 										bece.user_id AS reg_user_id, bece.id AS reg_id
 										")
-							->where(['bece.admission_id' => 35, 'is_migrated' => 'no'])
+							->where(['bece.admission_id' => 35, 'bece.is_migrated' => 'no'])
 							->whereNotNull('bece.admitted_school_id')
 							->whereNotNull('bece.class_school_id');
 			if($school_id) {
