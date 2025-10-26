@@ -1940,35 +1940,32 @@ class ScriptController extends Controller
 							->whereNotNull('bece.class_school_id');
 			if($school_id) {
 				$students->where('bece.admitted_school_id', $school_id);
-			};
-
-
-
-			// $students = DB::table('registrations as reg')
-			// 	->join('students as std', 'std.user_id', '=', 'reg.user_id')
-			// 	->join('users as u', 'u.id', 'reg.user_id')
-			// 	->join('schools as sch', 'sch.id', '=', 'std.school_id')
-
-			// 	->join('session_terms as sess_term', 'sess_term.id', 'reg.session_term_id')
-			// 	->join('sessions as sess', 'sess.id', 'sess_term.session_id')
-			// 	->join('terms as term', 'term.id', 'sess_term.term_id')
-			// 	->join('class_schools as cls', 'cls.id', '=', 'reg.class_school_id')
-			// 	->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
-			// 	->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
-			// 	->join('programmes as p', 'p.id', '=', 'cp.programme_id')
-			// 	->join('classes as c', 'c.id', '=', 'cp.classes_id')
-			// 	->selectRaw("
-			// 				sch.school_code,c.v2_class_id AS v2_class_id, p.v2_programme_id AS v2_programme_id, sess.v2_session_id, sess.session_name,
-			// 				term.term_name, sess_term.v2_session_term_id, v2_session_term_id, cd.name AS cd_name,
-			// 				reg.user_id AS reg_user_id, reg.id AS reg_id
-			// 				")
-			// 	->where('reg.session_term_id', $session_term_id)
-			// 	->where('u.user_type_id', 4)
-			// 	->where('reg.is_migrated', 'no')
-			// 	->where('std.school_id', $school_id)
-			// 	->get();
-	
-	
+			};	
+		}
+		if($type == 'transfer_placement') {
+			$students = DB::table('transfer_placements as placement')
+							->join('applicants as applicant', 'applicant.id', 'placement.applicant_id')
+							->join('users as u', 'u.id', 'applicant.user_id')
+							->join('students as std', 'std.user_id', '=', 'u.id')
+							->join('schools as sch', 'sch.id', '=', 'placement.school_id')
+							->join('class_schools as cls', 'cls.id', '=', 'placement.proposed_class_id')
+							->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
+							->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
+							->join('programmes as p', 'p.id', '=', 'cp.programme_id')
+							->join('classes as c', 'c.id', '=', 'cp.classes_id')
+							->selectRaw("
+										u.userid, u.id AS std_uuid, u.fname, u.lname, u.mname, u.email, u.phone, u.sex, u.dob, u.image, u.address,
+										u.lga_id, u.password, u.religion, u.created_at, std.created_at AS std_created_at,
+										std.status AS std_status, std.birth_cert_no, std.lga_of_birth_id, std.physically_challenged, std.challenges_value,
+										sch.school_code,c.v2_class_id AS v2_class_id, p.v2_programme_id AS v2_programme_id, cd.name AS cd_name,
+										applicant.user_id AS reg_user_id, placement.id AS reg_id
+										")
+							->where(['placement.admission_session_id' => 11, 'placement.is_migrated' => 'no', 'placement.status' => 'approved'])
+							->whereNotNull('placement.proposed_class_id');
+							// ->whereNotNull('bece.class_school_id');
+			if($school_id) {
+				$students->where('placement.school_id', $school_id);
+			};	
 		}
 		return $students->get();
 	}
