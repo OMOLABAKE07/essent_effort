@@ -13,7 +13,7 @@
                       <span class="text-primary">Primary</span>
                       <span class="widget-numbers text-dark">{{
                         student_analytics.total_primary
-                      }}</span>
+                        }}</span>
                     </div>
                     <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                       <span>Male -
@@ -35,7 +35,7 @@
                       <span class="text-primary">Junior</span>
                       <span class="widget-numbers text-dark">{{
                         student_analytics.total_junior
-                      }}</span>
+                        }}</span>
                     </div>
                     <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                       <span>Male
@@ -57,7 +57,7 @@
                       <span class="text-primary">Senior</span>
                       <span class="widget-numbers text-dark">{{
                         student_analytics.total_senior
-                      }}</span>
+                        }}</span>
                     </div>
                     <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                       <span>Male
@@ -79,7 +79,7 @@
                       <span class="text-primary">Combined</span>
                       <span class="widget-numbers text-dark">{{
                         student_analytics.total_combine
-                      }}</span>
+                        }}</span>
                     </div>
                     <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                       <span>Male
@@ -101,7 +101,7 @@
                       <span class="text-primary">Total</span>
                       <span class="widget-numbers text-dark">{{
                         student_analytics.total
-                      }}</span>
+                        }}</span>
                     </div>
                     <div class="widget-subtitle opacity-7 pl-3" style="border-left: 1px solid black">
                       <span>Male -
@@ -418,10 +418,20 @@
                           </td>
                           <td>
                             <div class="btn-actions-pane-right actions-icon-btn">
+
                               <b-dropdown toggle-class="btn-icon btn-icon-only" variant="link" right>
                                 <span slot="button-content">
                                   <font-awesome-icon icon="th" />
                                 </span>
+                                <div>
+                                  <button type="button" tabindex="0" class="dropdown-item" @click="
+                                    $bvModal.show('check-duplicate');
+                                  getCurrent(stu);
+                                  ">
+                                    <i class="dropdown-icon lnr-inbox"></i>
+                                    <span>Check Duplicate</span>
+                                  </button>
+                                </div>
                                 <div>
                                   <inertia-link :href="profileLink(stu.user_id)" tabindex="0" class="dropdown-item">
                                     <i class="dropdown-icon lnr-inbox"></i> View
@@ -563,6 +573,10 @@
         <h4>Service currently unavailable</h4>
       </div> -->
     </b-modal>
+    <b-modal id="check-duplicate" size="lg" hide-footer title="Check Duplicate">
+      <CheckDuplicate :my_modal="this.$bvModal" :edit_student="edit_student" />
+
+    </b-modal>
     <!-- END create Application modal -->
     <b-modal id="upload-student" size="lg" hide-footer title="Add Multiple Students">
       <UploadStudent v-if="1 == 0" :my_modal="this.$bvModal" :lgas="lgas" :school_type="school_type" @student-uploaded="
@@ -639,9 +653,12 @@ import Pagination from "@/Layout/Components/Pagination";
 import CreateStudent from "./Partials/CreateStudent";
 import AddStudentToClass from "./Partials/AddStudentToClass.vue";
 import EditStudent from "./Partials/EditStudent";
+import CheckDuplicate from "./Partials/CheckDuplicate";
+
 import UploadStudent from "./Partials/UploadMultiple";
 import VueElementLoading from "vue-element-loading";
 import ChangeImage from "../../../Auth/Profile/ChangeImage";
+
 import vSelect from "vue-select";
 import Change from "./Partials/Change";
 import {
@@ -678,6 +695,7 @@ export default {
     Change,
     AddStudentToClass,
     StudentMigration,
+    CheckDuplicate
   },
   data() {
     return {

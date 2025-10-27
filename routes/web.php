@@ -1772,6 +1772,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::post('/get_sch_class_to_add_student', [StudentsController::class, 'get_sch_class_to_add_student'])->name('get_sch_class_to_add_student');
 					Route::post('/add_class', [StudentsController::class, 'add_class'])->name('add_class');
 					Route::post('/migrate_students', [StudentsController::class, 'migrate_students'])->name('migrate_students');
+					Route::post('/get_duplicate', [StudentsController::class, 'get_duplicate'])->name('get_duplicate');
+					Route::post('/set-duplicate-status', [StudentsController::class, 'SaveStudentOriginalRecord'])->name('set_duplicate_status');
+					
 				});
 
 				Route::post('/update-student', [StudentsController::class, 'edit'])->withoutMiddleware('restrict_private_school_admin')->name('update_student')->middleware('ensure_user_has_permission:core.users.students.edit');

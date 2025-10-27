@@ -54,6 +54,35 @@ class StudentsController extends Controller
         return Inertia::render('Core/Users/Student/Index');
     }
 
+    public function get_duplicate(Request $request)
+    {
+        $student = $request->data;
+        $duplicateed = User::where([
+            'lname' => $student['lname'],
+            'mname' => $student['mname'],
+            'fname' => $student['fname'],
+            'sex' => $student['sex'],
+            'dob' => $student['dob']
+        ])->get();
+
+        return response()->json([
+            'data' => $duplicateed
+        ], 200);
+    }
+    public function SaveStudentOriginalRecord(Request $request)
+    {
+        $students = $request->data;
+        foreach ($students as $item) {
+            $user = User::where('userid', $item['userid'])->first();
+
+            if ($user) {
+                $user->duplicate_status = $item['status'] == 'yes' ? 'active' : 'inactive';
+                $user->save();
+            }
+        }
+        return response()->json(['message' => 'Updated duplicated student status'], 200);
+    }
+
 
     public function downloadCsv(Request $request)
     {
