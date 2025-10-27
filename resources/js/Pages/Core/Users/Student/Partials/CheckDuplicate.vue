@@ -66,6 +66,8 @@
 import VueMask from "v-mask";
 import vSelect from "vue-select";
 import VueElementLoading from "vue-element-loading";
+import toastr from "toastr";
+
 
 export default {
 	components: {
