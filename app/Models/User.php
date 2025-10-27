@@ -63,6 +63,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'google2fa_verified',
         'user_type_id',
         'email_verified_at',
+        'duplicate_status',
         'user_school_category'
     ];
 
