@@ -513,7 +513,7 @@
 																	ap.registration == null &&
 																	ap.status == 'approved'
 																) && (has_permission(
-																	'core.admission.transfer_placement.admin.treat'
+																	'core.admission.transfer_placement.admin.add_to_class'
 																))" tabindex="0" class="dropdown-item" @click="
 																	current = ap;
 																$bvModal.show('add-to-class');
