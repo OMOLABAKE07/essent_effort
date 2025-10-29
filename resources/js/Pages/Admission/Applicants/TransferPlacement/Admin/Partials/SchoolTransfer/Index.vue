@@ -601,7 +601,7 @@
 																		!admin_status &&
 																		ap.registration == null &&
 																		ap.status == 'approved' && has_permission(
-																			'core.admission.transfer_placement.admin.treat'
+																			'core.admission.transfer_placement.admin.add_to_class'
 																		)" tabindex="0" class="dropdown-item" @click="
 																			current = ap;
 																		$bvModal.show('add-to-class');
@@ -609,6 +609,9 @@
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span>Add to class arm</span>
 																	</button>
+																	<!-- has_permission(
+																			'core.admission.transfer_placement.admin.treat'
+																		)" -->
 																</div>
 																<div>
 																	<button type="button" v-if="!(
@@ -616,11 +619,11 @@
 																		ap.registration == null &&
 																		ap.status == 'approved'
 																	) && (has_permission(
-																		'core.admission.transfer_placement.admin.treat'
+																		'core.admission.transfer_placement.admin.add_to_class'
 																	))" tabindex="0" class="dropdown-item" @click="
-																		current = ap;
-																	$bvModal.show('add-to-class');
-																	">
+																			current = ap;
+																		$bvModal.show('add-to-class');
+																		">
 																		<i class="dropdown-icon lnr-inbox"></i>
 																		<span>Re Add to class arm</span>
 																	</button>
