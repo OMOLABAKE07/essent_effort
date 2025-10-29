@@ -654,7 +654,7 @@ class StudentsController extends Controller
                 });
             }
         }
-        return response()->json(['status' => true, 'data' => $student->orderBy('lname', 'asc')->limit(2)->orderBy('userid', 'asc')->paginate(2)], 200);
+        return response()->json(['status' => true, 'data' => $student->orderBy('lname', 'asc')->limit(2)->orderBy('userid', 'asc')->paginate(20)], 200);
     }
 
 
