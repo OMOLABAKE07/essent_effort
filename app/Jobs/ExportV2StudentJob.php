@@ -46,7 +46,8 @@ class ExportV2StudentJob implements ShouldQueue
                     'mname' => $student->mname,
                     'fname' => $student->fname,
                     'sex' => $student->sex,
-                    'dob' => $student->dob
+                    'dob' => $student->dob,
+                    'duplicate_status' => 'active'
                 ])->count();
 
                 if ($user_count <= 1) {
