@@ -33,10 +33,7 @@ class LessonNoteJob implements ShouldQueue
                     $this->sendLessonNoteDataToV2($lessonnote);
                 } catch (\Throwable $e) {
                     // Prevent job from stopping
-                    // Log::error("❌ Error processing lesson note", [
-                    //     'lesson_note' => $lessonnote,
-                    //     'message' => $e->getMessage(),
-                    // ]);
+
                 }
             }
         });
@@ -49,7 +46,6 @@ class LessonNoteJob implements ShouldQueue
         try {
             $response = Http::timeout(15)->post($url, ['data' => $lessonnote]);
         } catch (\Throwable $e) {
-            // Log::error("❌ API request failed (Network/Timeout)", ['error' => $e->getMessage()]);
             return;
         }
 
@@ -58,7 +54,6 @@ class LessonNoteJob implements ShouldQueue
             $data = $response->json();
 
             if (!is_array($data) || !isset($data['sub_topic_name']) || !isset($data['topic_ref'])) {
-                // Log::warning("⚠️ Response missing keys", ['response' => $data]);
                 return;
             }
 
@@ -71,12 +66,9 @@ class LessonNoteJob implements ShouldQueue
                 ->update(['ln.is_migrated' => 'yes']);
 
             if ($updated) {
-                // Log::info("✅ Lesson Note migration updated successfully", $data);
             } else {
-                // Log::warning("⚠️ No matching lesson note found to update", $data);
             }
         } else {
-            // Log::error("❌ API responded with error status", ['response' => $response->body()]);
         }
     }
 }
