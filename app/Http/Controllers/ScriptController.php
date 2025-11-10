@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Jobs\ExportV2StudentJob;
 use App\Jobs\ExportV2StudentToCurrentTerm;
+use App\Jobs\LessonNoteJob;
 use App\Jobs\PopulateV2StudentNullReg;
 use App\Models\Applicant;
 use App\Models\Bece;
@@ -842,28 +843,24 @@ class ScriptController extends Controller
 
 				DB::table('new_beces')->whereIn('user_id', $migratedUserIds)
 					->where('admission_id', $admission_id)->update(['is_migrated' => 'yes']);
-
-			} 
-			else if ($request->type == 'transfer_placement') {
+			} else if ($request->type == 'transfer_placement') {
 				$admission_session_id = 11;
 
 				DB::table('transfer_placements as placement')
 					->join('applicants as applicant', 'applicant.id', 'placement.applicant_id')
 					->whereIn('applicant.user_id', $migratedUserIds)
 					->where('placement.admission_session_id', $admission_session_id)->update(['placement.is_migrated' => 'yes']);
-
-			}
-			else {
+			} else {
 				$session = Session::where('session_name', $request->session_name)->first();
 				$term = Term::where('term_name', $request->term_name)->first();
 				$session_term = SessionTerm::where('session_id', $session->id)->where('term_id', $term->id)->first();
-	
+
 				$session_term_id = $session_term->id;
-	
+
 				if (!is_array($migratedUserIds) || empty($migratedUserIds)) {
 					// Log::error(['error' => 'Invalid or empty input, "migrated" should be an array of user IDs.']);
 				}
-	
+
 				DB::table('registrations')->whereIn('user_id', $migratedUserIds)
 					->where('session_term_id', $session_term_id)->update(['is_migrated' => 'yes']);
 			}
@@ -1903,6 +1900,21 @@ class ScriptController extends Controller
 		return $students;
 	}
 
+	public function exportLessonNote()
+	{
+		$datas = DB::table('lesson_notes as ln')
+			->join('scheme_of_works as schm', 'schm.id', 'ln.scheme_of_work_id')
+			->selectRaw("
+					schm.subtopic,
+					schm.topic_reference_id,
+					ln.content
+					")
+			->where('ln.is_migrated', 'no')
+			->whereNotNull('schm.subtopic')
+			->get();
+		dispatch(new LessonNoteJob($datas));
+	}
+
 
 	public function exportStudentsByAdmission($school_code = null, $type)
 	{
@@ -1928,54 +1940,54 @@ class ScriptController extends Controller
 
 	public function getStudentsByAdmission($type, $school_id = null)
 	{
-		if($type == 'bece') {
+		if ($type == 'bece') {
 			$students = DB::table('new_beces as bece')
-							->join('users as u', 'u.id', 'bece.user_id')
-							->join('students as std', 'std.user_id', '=', 'u.id')
-							->join('schools as sch', 'sch.id', '=', 'bece.admitted_school_id')
-							->join('class_schools as cls', 'cls.id', '=', 'bece.class_school_id')
-							->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
-							->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
-							->join('programmes as p', 'p.id', '=', 'cp.programme_id')
-							->join('classes as c', 'c.id', '=', 'cp.classes_id')
-							->selectRaw("
+				->join('users as u', 'u.id', 'bece.user_id')
+				->join('students as std', 'std.user_id', '=', 'u.id')
+				->join('schools as sch', 'sch.id', '=', 'bece.admitted_school_id')
+				->join('class_schools as cls', 'cls.id', '=', 'bece.class_school_id')
+				->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
+				->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
+				->join('programmes as p', 'p.id', '=', 'cp.programme_id')
+				->join('classes as c', 'c.id', '=', 'cp.classes_id')
+				->selectRaw("
 										u.userid, u.id AS std_uuid, u.fname, u.lname, u.mname, u.email, u.phone, u.sex, u.dob, u.image, u.address,
 										u.lga_id, u.password, u.religion, u.created_at, std.created_at AS std_created_at,
 										std.status AS std_status, std.birth_cert_no, std.lga_of_birth_id, std.physically_challenged, std.challenges_value,
 										sch.school_code,c.v2_class_id AS v2_class_id, p.v2_programme_id AS v2_programme_id, cd.name AS cd_name,
 										bece.user_id AS reg_user_id, bece.id AS reg_id
 										")
-							->where(['bece.admission_id' => 35, 'bece.is_migrated' => 'no'])
-							->whereNotNull('bece.admitted_school_id')
-							->whereNotNull('bece.class_school_id');
-			if($school_id) {
+				->where(['bece.admission_id' => 35, 'bece.is_migrated' => 'no'])
+				->whereNotNull('bece.admitted_school_id')
+				->whereNotNull('bece.class_school_id');
+			if ($school_id) {
 				$students->where('bece.admitted_school_id', $school_id);
-			};	
+			};
 		}
-		if($type == 'transfer_placement') {
+		if ($type == 'transfer_placement') {
 			$students = DB::table('transfer_placements as placement')
-							->join('applicants as applicant', 'applicant.id', 'placement.applicant_id')
-							->join('users as u', 'u.id', 'applicant.user_id')
-							->join('students as std', 'std.user_id', '=', 'u.id')
-							->join('schools as sch', 'sch.id', '=', 'placement.school_id')
-							->join('class_schools as cls', 'cls.id', '=', 'placement.proposed_class_id')
-							->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
-							->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
-							->join('programmes as p', 'p.id', '=', 'cp.programme_id')
-							->join('classes as c', 'c.id', '=', 'cp.classes_id')
-							->selectRaw("
+				->join('applicants as applicant', 'applicant.id', 'placement.applicant_id')
+				->join('users as u', 'u.id', 'applicant.user_id')
+				->join('students as std', 'std.user_id', '=', 'u.id')
+				->join('schools as sch', 'sch.id', '=', 'placement.school_id')
+				->join('class_schools as cls', 'cls.id', '=', 'placement.proposed_class_id')
+				->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
+				->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
+				->join('programmes as p', 'p.id', '=', 'cp.programme_id')
+				->join('classes as c', 'c.id', '=', 'cp.classes_id')
+				->selectRaw("
 										u.userid, u.id AS std_uuid, u.fname, u.lname, u.mname, u.email, u.phone, u.sex, u.dob, u.image, u.address,
 										u.lga_id, u.password, u.religion, u.created_at, std.created_at AS std_created_at,
 										std.status AS std_status, std.birth_cert_no, std.lga_of_birth_id, std.physically_challenged, std.challenges_value,
 										sch.school_code,c.v2_class_id AS v2_class_id, p.v2_programme_id AS v2_programme_id, cd.name AS cd_name,
 										applicant.user_id AS reg_user_id, placement.id AS reg_id
 										")
-							->where(['placement.admission_session_id' => 11, 'placement.is_migrated' => 'no', 'placement.status' => 'approved'])
-							->whereNotNull('placement.proposed_class_id');
-							// ->whereNotNull('bece.class_school_id');
-			if($school_id) {
+				->where(['placement.admission_session_id' => 11, 'placement.is_migrated' => 'no', 'placement.status' => 'approved'])
+				->whereNotNull('placement.proposed_class_id');
+			// ->whereNotNull('bece.class_school_id');
+			if ($school_id) {
 				$students->where('placement.school_id', $school_id);
-			};	
+			};
 		}
 		return $students->get();
 	}
