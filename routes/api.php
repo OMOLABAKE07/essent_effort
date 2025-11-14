@@ -269,6 +269,7 @@ Route::prefix('/update_v2')->name('update_v2.')->group(function () {
 	Route::get('students/export/active/{school_code?}/{session_term_id?}', [ScriptController::class, 'exportStudentsBySchoolToTerm'])->name('exportStudentsBySchoolToTerm');
 	Route::get('students/export/admission/{school_code?}/{type}', [ScriptController::class, 'exportStudentsByAdmission'])->name('exportStudentsByAdmission');
 	Route::get('students/populate-registration', [ScriptController::class, 'populateRegistration'])->name('populateRegistration');
+	Route::get('lessonnote/export', [ScriptController::class, 'exportLessonNote'])->name('exportLessonNote');
 
 	Route::post('webhook/migrate-student-progress', [ScriptController::class, 'exportStudentsOnlyMigrationProgress'])->name('exportStudentsOnlyMigrationProgress');
 

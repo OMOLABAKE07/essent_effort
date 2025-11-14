@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Jobs\ExportV2StudentJob;
 use App\Jobs\ExportV2StudentToCurrentTerm;
+use App\Jobs\LessonNoteJob;
 use App\Jobs\PopulateV2StudentNullReg;
 use App\Models\Applicant;
 use App\Models\Bece;
@@ -2039,6 +2040,21 @@ class ScriptController extends Controller
 
 
 		return $students;
+	}
+
+	public function exportLessonNote()
+	{
+		$datas = DB::table('lesson_notes as ln')
+			->join('scheme_of_works as schm', 'schm.id', 'ln.scheme_of_work_id')
+			->selectRaw("
+					schm.subtopic,
+					schm.topic_reference_id,
+					ln.content
+					")
+			->where('ln.is_migrated', 'no')
+			->whereNotNull('schm.subtopic')
+			->get();
+		dispatch(new LessonNoteJob($datas));
 	}
 
 

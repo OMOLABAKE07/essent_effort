@@ -421,9 +421,9 @@
 																			$page.props.auth.user.ministry_staff
 																				.staff_type != 'zonal')
 																	" @click="
-									$bvModal.show('add-to-school');
-								current = ap;
-								">
+																		$bvModal.show('add-to-school');
+																	current = ap;
+																	">
 																	<i class="dropdown-icon lnr-inbox"></i>
 																	<span>Admit student</span>
 																</button>
@@ -452,10 +452,10 @@
 																		'core.users.students.login_as'
 																	)
 																" type="button" tabindex="0" class="dropdown-item" @click="
-									doLoginAs(
-										ap.applicants && ap.applicants.agent
-									)
-									">
+																	doLoginAs(
+																		ap.applicants && ap.applicants.agent
+																	)
+																	">
 																	<i class="dropdown-icon lnr-inbox"></i>
 																	<span>Login As</span>
 																</button>
@@ -467,8 +467,8 @@
 																		'core.admission.transfer_placement.admin.edit_form'
 																	)
 																" class="dropdown-item" :href="'/admission/transfer_placement/relocation/form/' +
-									ap.applicants.id
-									">
+																	ap.applicants.id
+																	">
 																	<i class="dropdown-icon lnr-inbox"></i>
 																	<span> Edit Form</span>
 																</inertia-link>
@@ -489,29 +489,28 @@
 																	!admin_status &&
 																	ap.registration == null &&
 																	ap.status == 'approved' && (has_permission(
-																		'core.admission.transfer_placement.admin.treat'
+																		'core.admission.transfer_placement.admin.add_to_class'
 																	))
 																" tabindex="0" class="dropdown-item" @click="
-									current = ap;
-								$bvModal.show('add-to-class');
-								">
+																	current = ap;
+																$bvModal.show('add-to-class');
+																">
 																	<i class="dropdown-icon lnr-inbox"></i>
 																	<span>Add to class arm</span>
 																</button>
 															</div>
 															<div>
 																<!-- ap.status == 'apprved'  -->
-																<button type="button" v-if="
-																	!(
-																		!admin_status &&
-																		ap.registration == null &&
-																		ap.status == 'approved'
-																	) && (has_permission(
-																		'core.admission.transfer_placement.admin.treat'
-																	))" tabindex="0" class="dropdown-item" @click="
-										current = ap;
-									$bvModal.show('add-to-class');
-									">
+																<button type="button" v-if="!(
+																	!admin_status &&
+																	ap.registration == null &&
+																	ap.status == 'approved'
+																) && (has_permission(
+																	'core.admission.transfer_placement.admin.add_to_class'
+																))" tabindex="0" class="dropdown-item" @click="
+																		current = ap;
+																	$bvModal.show('add-to-class');
+																	">
 																	<i class="dropdown-icon lnr-inbox"></i>
 																	<span>Re Add to class arm</span>
 																</button>
@@ -524,9 +523,9 @@
 																		'core.admission.transfer_placement.admin.change_admission'
 																	)
 																" tabindex="0" class="dropdown-item" @click="
-									setCurrentStudent(ap);
-								$bvModal.show('change-addmission');
-								">
+																	setCurrentStudent(ap);
+																$bvModal.show('change-addmission');
+																">
 																	<i class="dropdown-icon lnr-inbox"></i>
 																	<span>Change Addmission</span>
 																</button>
