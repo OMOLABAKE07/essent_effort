@@ -754,6 +754,148 @@ class ScriptController extends Controller
 			'message' => 'Ogsera spa only API'
 		], 200);
 	}
+	public function exportSingleTeacher(Request $request)
+	{
+		$email = $request->email;
+		$schoolCode = $request->school_code;
+
+		// Get the active session/term (needed for class_teachers and subject_teachers)
+		$activeSessionTerm = getActiveSessionTerm();
+
+		// 1. Get teacher main record
+		$teacher = DB::selectOne("
+        SELECT 
+            u.id AS uu_id,
+            u.userid,
+            u.user_type_id,
+            u.lga_id AS u_lga_RGB_id,
+            u.fname,
+            u.mname,
+            u.lname,
+            u.email,
+            u.phone,
+            u.sex,
+            u.dob,
+            u.image,
+            u.password,
+            u.address,
+            u.email_verified_at,
+            CASE 
+                WHEN u.religion IS NULL OR u.religion = '' THEN 'Christianity'
+                WHEN LOWER(u.religion) = 'islam' THEN 'Islam'
+                WHEN LOWER(u.religion) = 'christianity' THEN 'Christianity'
+                WHEN LOWER(u.religion) = 'traditional' THEN 'Traditional'
+                ELSE 'others'
+            END as religion,
+            u.created_at,
+            NULL as physical_disability,
+            NULL as marital_status,
+            NULL as genotype,
+            NULL as blood_group,
+            t.*,
+            g.name as grade_name,
+            s.name as specialization_name,
+            major.subject_code as major_subject_code,
+            minor.subject_code as minor_subject_code
+        FROM teachers t
+        JOIN users u ON u.id = t.user_id
+        JOIN schools sch ON sch.id = t.school_id
+        LEFT JOIN teachers_grades g ON g.id = t.grade_id
+        LEFT JOIN teachers_specializations s ON s.id = t.specialization_id
+        LEFT JOIN subjects major ON major.id = t.major_subject_id
+        LEFT JOIN subjects minor ON minor.id = t.minor_subject_id
+        WHERE u.email = ? AND sch.school_code = ? 
+          AND t.is_migrated = 'no' AND sch.is_migrated = 'yes'
+        LIMIT 1
+    ", [$email, $schoolCode]);
+
+		if (!$teacher) {
+			return response()->json([
+				'status' => false,
+				'message' => 'No teacher found for this email and school code'
+			], 404);
+		}
+
+		$userId = $teacher->uu_id;
+
+		// 2. Teacher latest school record
+		$teacherSchools = DB::select("
+        SELECT ts.*, sch.school_code, sch.school_type_id, sess.session_name, trm.term_name
+        FROM teacher_schools ts
+        JOIN schools sch ON sch.id = ts.school_id
+        JOIN session_terms st ON st.id = ts.session_term_id
+        JOIN sessions sess ON sess.id = st.session_id
+        JOIN terms trm ON trm.id = st.term_id
+        WHERE ts.user_id = ?
+        ORDER BY ts.id DESC
+        LIMIT 1
+    ", [$userId]);
+
+		// 3. Teacher qualifications
+		$teacherQualifications = DB::select("
+        SELECT tq.*, q.name as qualification, q.name as abbreviation
+        FROM teacher_qualifications tq
+        JOIN qualifications q ON q.id = tq.qualification_id
+        WHERE tq.user_id = ?
+    ", [$userId]);
+
+		// 4. Class teacher records (active session_term only)
+		$classTeachers = DB::select("
+        SELECT * FROM class_teachers
+        WHERE user_id = ? AND session_term_id = ?
+    ", [$userId, $activeSessionTerm->id]);
+
+		// 5. Subject teacher records (active session_term only)
+		$subjectTeachers = DB::select("
+        SELECT st.*, subj.subject_code, subj.subject_name as subject_name
+        FROM subject_teachers st
+        JOIN subjects subj ON subj.id = st.subject_id
+        WHERE st.user_id = ? AND st.session_term_id = ?
+    ", [$userId, $activeSessionTerm->id]);
+
+		// ========== Assemble response ==========
+
+		// Attach related records
+		$teacher->teacher_schools = $teacherSchools;
+		$teacher->teacher_qualifications = $teacherQualifications;
+		$teacher->class_teachers = $classTeachers;
+		$teacher->subject_teachers = $subjectTeachers;
+
+		// Teacher status
+		$teacher->teacher_status = match ($teacher->retirement_status) {
+			'retired' => 'retired',
+			'suspended' => 'suspended',
+			'deceased' => 'dead',
+			default => 'active'
+		};
+
+		// Agency from latest school
+		$teacher->agency_id = null;
+		if ($teacherSchools) {
+			$currentSchool = $teacherSchools[0];
+			$teacher->school_code = $currentSchool->school_code;
+			$teacher->agency_id = match ($currentSchool->school_type_id) {
+				1 => 2,
+				2, 3, 4 => 1,
+				5 => 3,
+				default => null
+			};
+		}
+
+		// Defaults
+		$teacher->teacher_is_current_school_admin = $teacher->is_school_admin;
+		$teacher->teacher_physically_challenge = 'no';
+		$teacher->teacher_physical_challenge_id = null;
+		$teacher->teacher_retirement_year = null;
+		$teacher->state_of_origin_id = null;
+
+		return response()->json([
+			'status' => true,
+			'message' => 'Single teacher export (raw SQL)',
+			'data' => $teacher
+		]);
+	}
+
 	public function migrate_spa_migrated(Request $request)
 	{
 		// Log::info($request);
