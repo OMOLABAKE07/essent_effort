@@ -1,15 +1,11 @@
 <?php
 
 use App\Models\Bece;
-
 use App\Models\School;
 use App\Models\Admission;
-
 use App\Models\ClassSchool;
 use App\Models\Transaction;
-
 use App\Models\Registration;
-
 use App\Models\SchoolTransfer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -1774,7 +1770,6 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::post('/migrate_students', [StudentsController::class, 'migrate_students'])->name('migrate_students');
 					Route::post('/get_duplicate', [StudentsController::class, 'get_duplicate'])->name('get_duplicate');
 					Route::post('/set-duplicate-status', [StudentsController::class, 'SaveStudentOriginalRecord'])->name('set_duplicate_status');
-					
 				});
 
 				Route::post('/update-student', [StudentsController::class, 'edit'])->withoutMiddleware('restrict_private_school_admin')->name('update_student')->middleware('ensure_user_has_permission:core.users.students.edit');
@@ -3301,6 +3296,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::delete('/delete_qualification/{id}', [SkillAquisitionController::class, 'delete_qualification'])->name('delete_qualification');
 			Route::post('/delete_qualification_level/{id}', [SkillAquisitionController::class, 'delete_qualification_level'])->name('delete_qualification_level');
 			Route::post('/add_qualification_level', [SkillAquisitionController::class, 'add_qualification_level'])->name('add_qualification_level');
+
+			// Add this new route for unit deletion
+			Route::post('/delete_unit/{qualification_id}', [SkillAquisitionController::class, 'delete_unit'])->name('delete_unit');
 
 			Route::prefix('payment')->name('payment.')->group(function () {
 				Route::put('/set_payment/{skill_area_id}', [SkillAquisitionController::class, 'set_payment'])->name('set_payment');

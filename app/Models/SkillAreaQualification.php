@@ -12,6 +12,7 @@ class SkillAreaQualification extends Model
     protected $guarded = [];
     protected $casts = [
         'levels' => 'array',
+        'units' => 'array',
     ];
 
     public function skill_area_sector()

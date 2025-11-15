@@ -210,16 +210,70 @@ class SkillAquisitionController extends Controller
 				}
 
 				if (isset($value['qualification_id'])) {
+					// Get existing qualification to preserve existing units
+					$qualification = SkillAreaQualification::find($value['qualification_id']);
+
+					// Handle units data - merge with existing units
+					$units = $qualification->units ?? [];
+					if (isset($value['units']) && !empty($value['units'])) {
+						// Merge new units with existing ones
+						foreach ($value['units'] as $level => $levelUnits) {
+							// Ensure we're working with arrays, not indexed arrays
+							if (is_array($levelUnits)) {
+								// Convert indexed objects to proper arrays if needed
+								$cleanLevelUnits = [];
+								foreach ($levelUnits as $key => $unit) {
+									if (is_string($unit)) {
+										$cleanLevelUnits[] = $unit;
+									}
+								}
+								$levelUnits = $cleanLevelUnits;
+
+								if (isset($units[$level])) {
+									// Merge and remove duplicates
+									$units[$level] = array_unique(array_merge($units[$level], $levelUnits));
+									// Re-index to ensure proper array format
+									$units[$level] = array_values($units[$level]);
+								} else {
+									// Add new level with its units
+									$units[$level] = array_values($levelUnits);
+								}
+							}
+						}
+					}
+
 					SkillAreaQualification::where('id', $value['qualification_id'])->update([
 						'qualification_name' => $value['qualification_name'],
 						'skill_area_sector_id' => $request->sector_id,
 						'levels' => $levels,
+						'units' => $units,
 					]);
 				} else {
+					// Handle units data for new qualification
+					$units = null;
+					if (isset($value['units']) && !empty($value['units'])) {
+						// For new qualifications, just assign the units directly
+						$units = [];
+						foreach ($value['units'] as $level => $levelUnits) {
+							// Ensure we're working with arrays, not indexed arrays
+							if (is_array($levelUnits)) {
+								// Convert indexed objects to proper arrays if needed
+								$cleanLevelUnits = [];
+								foreach ($levelUnits as $key => $unit) {
+									if (is_string($unit)) {
+										$cleanLevelUnits[] = $unit;
+									}
+								}
+								$units[$level] = array_values($cleanLevelUnits);
+							}
+						}
+					}
+
 					SkillAreaQualification::create([
 						'qualification_name' => $value['qualification_name'],
 						'skill_area_sector_id' => $request->sector_id,
 						'levels' => $levels,
+						'units' => $units,
 					]);
 				}
 			}
@@ -345,8 +399,79 @@ class SkillAquisitionController extends Controller
 	}
 
 
+	// Add this new method to handle unit deletion
+	public function delete_unit(Request $request, $qualification_id)
+	{
+		try {
+			// Validate request
+			$request->validate([
+				'level' => 'required|string',
+				'unit' => 'required|string'
+			]);
 
+			// Find the qualification
+			$qualification = SkillAreaQualification::findOrFail($qualification_id);
 
+			// Get existing units
+			$units = $qualification->units ?? [];
+
+			// Check if the level exists in units
+			if (isset($units[$request->level])) {
+				// Find and remove the specific unit from this level
+				$levelUnits = $units[$request->level];
+
+				// Ensure levelUnits is a proper array
+				if (!is_array($levelUnits) && is_object($levelUnits)) {
+					// Convert indexed object to proper array if needed
+					$cleanLevelUnits = [];
+					foreach ($levelUnits as $key => $unit) {
+						if (is_string($unit)) {
+							$cleanLevelUnits[] = $unit;
+						}
+					}
+					$levelUnits = $cleanLevelUnits;
+				} else if (!is_array($levelUnits)) {
+					// If it's neither an array nor an object, initialize as empty array
+					$levelUnits = [];
+				}
+
+				$unitIndex = array_search($request->unit, $levelUnits);
+
+				if ($unitIndex !== false) {
+					// Remove the unit
+					unset($levelUnits[$unitIndex]);
+					// Re-index the array to avoid gaps
+					$levelUnits = array_values($levelUnits);
+					// Update the units array
+					$units[$request->level] = $levelUnits;
+
+					// If no units left for this level, remove the level
+					if (empty($levelUnits)) {
+						unset($units[$request->level]);
+					}
+
+					// Save the updated units
+					$qualification->units = $units;
+					$qualification->save();
+
+					return response()->json([
+						'status' => true,
+						'message' => 'Unit deleted successfully !!!'
+					], 200);
+				}
+			}
+
+			return response()->json([
+				'status' => false,
+				'message' => 'Unit not found !!!'
+			], 404);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'status' => false,
+				'message' => $th->getMessage()
+			], 500);
+		}
+	}
 
 
 	// payment setup
