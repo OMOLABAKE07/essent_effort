@@ -278,6 +278,11 @@ Route::prefix('ogsq')->group(function () {
 	//
 	Route::get('/fetch_skill_area_web', [SkillAquisitionController::class, 'fetch_skill_area_web'])->name('fetch_skill_area_web');
 	Route::get('/skill_area_qualification/{skill_area_id}', [SkillAquisitionController::class, 'skill_area_qualification'])->name('skill_area_qualification');
+
+	// New routes for fetching levels and units
+	Route::get('/fetch_qualification_levels/{qualification_id}', [SkillAquisitionController::class, 'fetch_qualification_levels'])->name('fetch_qualification_levels');
+	Route::get('/fetch_qualification_units/{qualification_id}', [SkillAquisitionController::class, 'fetch_qualification_units'])->name('fetch_qualification_units');
+
 	Route::post('/create_train_center', [TrainingCenterController::class, 'create_train_center'])->name('create_train_center');
 	Route::get('/get_train_center', [TrainingCenterController::class, 'get_train_center'])->name('get_train_center');
 	Route::post('/check_train_staff_exist', [TrainingCenterController::class, 'check_train_staff_exist'])->name('check_train_staff_exist');
@@ -3342,6 +3347,10 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::post('/treat_status', [TrainingCenterController::class, 'treat_status'])->name('treat_status');
 					Route::post('/treat_all', [TrainingCenterController::class, 'treat_all'])->name('treat_all');
 					Route::post('/admin_cert_analytic', [TrainingCenterController::class, 'admin_cert_analytic'])->name('admin_cert_analytic');
+					// New route for updating student registered unit status
+					Route::post('/update_student_registered_unit_status', [TrainingCenterController::class, 'update_student_registered_unit_status'])->name('update_student_registered_unit_status');
+					// New route for generating certificate
+					Route::post('/generate_ogsq_certificate', [TrainingCenterController::class, 'generate_ogsq_certificate'])->name('generate_ogsq_certificate');
 				});
 
 				Route::prefix('dashboard')->name('dashboard.')

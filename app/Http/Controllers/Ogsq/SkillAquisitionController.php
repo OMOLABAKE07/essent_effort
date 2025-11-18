@@ -399,6 +399,95 @@ class SkillAquisitionController extends Controller
 	}
 
 
+	// Add this new method to fetch levels for a qualification
+	public function fetch_qualification_levels(Request $request, $qualification_id)
+	{
+		try {
+			$qualification = SkillAreaQualification::find($qualification_id);
+
+			if (is_null($qualification)) {
+				return response()->json([
+					'status' => false,
+					'message' => 'This qualification does not exist on system !!!'
+				], 404);
+			}
+
+			// Get levels from the JSON column
+			$levels = $qualification->levels ?? [];
+
+			// Format levels as array of objects with id and name
+			$formattedLevels = [];
+			foreach ($levels as $index => $level) {
+				$formattedLevels[] = [
+					'id' => $level,  // Use the actual level value as id
+					'name' => $level  // Use the actual level value as name
+				];
+			}
+
+			return response()->json([
+				'status' => true,
+				'data' => $formattedLevels
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'status' => false,
+				'message' => $th->getMessage()
+			], 500);
+		}
+	}
+
+	// Add this new method to fetch units for a specific level of a qualification
+	public function fetch_qualification_units(Request $request, $qualification_id)
+	{
+		try {
+			$qualification = SkillAreaQualification::find($qualification_id);
+
+			if (is_null($qualification)) {
+				return response()->json([
+					'status' => false,
+					'message' => 'This qualification does not exist on system !!!'
+				], 404);
+			}
+
+			// Get the level from request
+			$level = $request->query('level');
+
+			if (!$level) {
+				return response()->json([
+					'status' => false,
+					'message' => 'Level parameter is required !!!'
+				], 400);
+			}
+
+			// Get units from the JSON column
+			$units = $qualification->units ?? [];
+
+			// Get units for the specific level
+			$levelUnits = isset($units[$level]) ? $units[$level] : [];
+
+			// Format units as array of objects with id and name (no code needed)
+			$formattedUnits = [];
+			foreach ($levelUnits as $index => $unit) {
+				$formattedUnits[] = [
+					'id' => $unit,  // Use the actual unit value as id
+					'name' => $unit,  // Use the actual unit value as name
+					'code' => ''  // No code needed
+				];
+			}
+
+			return response()->json([
+				'status' => true,
+				'data' => $formattedUnits
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'status' => false,
+				'message' => $th->getMessage()
+			], 500);
+		}
+	}
+
+
 	// Add this new method to handle unit deletion
 	public function delete_unit(Request $request, $qualification_id)
 	{

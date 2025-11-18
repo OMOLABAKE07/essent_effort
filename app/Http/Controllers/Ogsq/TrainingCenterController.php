@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Ogsq;
 
-
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 use Illuminate\Http\Request;
@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Jobs\GenerateStudentNumber;
 use App\Models\NewTransaction;
+use App\Models\OgsqCertGeneration;
 use App\Models\OgsqStudentCerticationRegistration;
 use App\Models\OgsqTrainingCenterOrganization;
 use App\Models\OgsqTrainingCenterOrganizationStaff;
@@ -30,6 +31,8 @@ use Illuminate\Support\Facades\File;
 use Spatie\Permission\Models\Role as ModelsRole;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use PDF;
+
 
 class TrainingCenterController extends Controller
 {
@@ -148,7 +151,7 @@ class TrainingCenterController extends Controller
 						'adminPhone' => 'Phone already exists for another user.',
 					]);
 				}
-				
+
 				$coordinator = $byEmail ?? $byPhone;
 
 				if ($coordinator) {
@@ -215,12 +218,12 @@ class TrainingCenterController extends Controller
 					$degreePath = $request->hasFile("staffList.$index.degree") ? fileConvertToUrl($request->file("staffList.$index.degree"), 'ogsq/uploads/degree') : null;
 					$employmentLetterPath = $request->hasFile("staffList.$index.employment") ? $request->file("staffList.$index.employment", 'ogsq/uploads/employment') : null;
 					$previousExperiencePath = $request->hasFile("staffList.$index.previousExperience") ? $request->file("staffList.$index.previousExperience", 'ogsq/uploads/previousExperience') : null;
-					
+
 					// Handle category-specific certificate uploads
-                    $cacCertificatePath = $request->hasFile("staffList.$index.cacCertificate") ? fileConvertToUrl($request->file("staffList.$index.cacCertificate"), 'ogsq/uploads/staff_cac') : null;
-                    $level1QaaCertificatePath = $request->hasFile("staffList.$index.level1QaaCertificate") ? fileConvertToUrl($request->file("staffList.$index.level1QaaCertificate"), 'ogsq/uploads/staff_qaa_level1') : null;
-                    $level3QaaCertificatePath = $request->hasFile("staffList.$index.level3QaaCertificate") ? fileConvertToUrl($request->file("staffList.$index.level3QaaCertificate"), 'ogsq/uploads/staff_qaa_level3') : null;
-                    $iqamCertificatePath = $request->hasFile("staffList.$index.iqamCertificate") ? fileConvertToUrl($request->file("staffList.$index.iqamCertificate"), 'ogsq/uploads/staff_iqam') : null;
+					$cacCertificatePath = $request->hasFile("staffList.$index.cacCertificate") ? fileConvertToUrl($request->file("staffList.$index.cacCertificate"), 'ogsq/uploads/staff_cac') : null;
+					$level1QaaCertificatePath = $request->hasFile("staffList.$index.level1QaaCertificate") ? fileConvertToUrl($request->file("staffList.$index.level1QaaCertificate"), 'ogsq/uploads/staff_qaa_level1') : null;
+					$level3QaaCertificatePath = $request->hasFile("staffList.$index.level3QaaCertificate") ? fileConvertToUrl($request->file("staffList.$index.level3QaaCertificate"), 'ogsq/uploads/staff_qaa_level3') : null;
+					$iqamCertificatePath = $request->hasFile("staffList.$index.iqamCertificate") ? fileConvertToUrl($request->file("staffList.$index.iqamCertificate"), 'ogsq/uploads/staff_iqam') : null;
 
 					$staff_record = OgsqTrainingCenterOrganizationStaff::create([
 						'user_id' => $user->id,
@@ -235,9 +238,9 @@ class TrainingCenterController extends Controller
 						'employment_letter' => $employmentLetterPath,
 						'previous_work_exprience' => $previousExperiencePath,
 						'cac_certificate' => $cacCertificatePath,
-                        'level1_qaa_certificate' => $level1QaaCertificatePath,
-                        'level3_qaa_certificate' => $level3QaaCertificatePath,
-                        'iqam_certificate' => $iqamCertificatePath,
+						'level1_qaa_certificate' => $level1QaaCertificatePath,
+						'level3_qaa_certificate' => $level3QaaCertificatePath,
+						'iqam_certificate' => $iqamCertificatePath,
 					]);
 				}
 			}
@@ -656,12 +659,11 @@ class TrainingCenterController extends Controller
 		}
 	}
 
-
-
 	public function register_student_for_cert(Request $request)
 	{
 		try {
 			DB::beginTransaction();
+
 			$coordinator = Auth::user();
 			if (!$coordinator || !$coordinator->id) {
 				return response()->json(['status' => false, 'message' => 'User not authenticated'], 401);
@@ -670,34 +672,61 @@ class TrainingCenterController extends Controller
 			$organization = OgsqTrainingCenterOrganization::where('coordinator_id', $coordinator->id)
 				->where('status', 'approved')
 				->first();
+
 			if (!$organization) {
-				return response()->json(['status' => false, 'message' => 'No organization found, wait for admin approval', 'coordinator_id' => $coordinator->id], 500);
+				return response()->json([
+					'status' => false,
+					'message' => 'No organization found, wait for admin approval'
+				], 500);
 			}
 
 			$batchNo = generateBatchId();
-
 			$student_ids = [];
-			if (count($request->students) > 0) {
-				foreach ($request->students as $key => $student) {
 
+			if (count($request->students) > 0) {
+				foreach ($request->students as $student) {
+
+					$registration = null;
+					$check_user = null;
+
+					/*
+                |--------------------------------------------------------------------------
+                | IF A CERT REG NUMBER WAS PROVIDED
+                | -> Never create a new registration
+                | -> Reuse the existing registration record
+                |--------------------------------------------------------------------------
+                */
 					if (!is_null($student['reg_no'])) {
-						$std = OgsqStudentCerticationRegistration::where('cert_reg_no', $student['reg_no'])->first();
-						if (!is_null($std)) {
-							OgsqStudentCerticationRegistration::create([
-								'organization_id' => $organization->id,
-								'ogsq_student_id' => $std['ogsq_student_id'],
-								'skill_area_id' => $student['skill_area'],
-								'qualification_id' => $student['skill_qualification'],
-								'status' => 'pending'
-							], [
-								'cert_reg_no' => $std['cert_reg_no'],
-								'batch_no' => $batchNo
-							]);
+
+						$existingReg = OgsqStudentCerticationRegistration::where('cert_reg_no', $student['reg_no'])->first();
+
+						if (!$existingReg) {
+							return response()->json([
+								'status' => false,
+								'message' => 'Invalid registration number provided: ' . $student['reg_no']
+							], 404);
 						}
-					} else {
+
+						// Get student user
+						$check_user = User::find($existingReg->ogsq_student_id);
+
+						// Reuse existing registration
+						$registration = $existingReg;
+					}
+
+					/*
+                |--------------------------------------------------------------------------
+                | IF NO REG_NO WAS PROVIDED
+                | -> Check if student account exists
+                | -> Create user if necessary
+                | -> REUSE registration if already exists
+                |--------------------------------------------------------------------------
+                */ else {
+						// Check existing user
 						$check_user = User::where('email', $student['email'])->first();
 
-						if (is_null($check_user)) {
+						if (!$check_user) {
+							// Create user
 							$check_user = User::create([
 								'fname' => $student['fname'],
 								'lname' => $student['lname'],
@@ -707,42 +736,90 @@ class TrainingCenterController extends Controller
 								'dob' => $student['dob'],
 								'sex' => $student['gender'],
 								'user_type_id' => 11,
-
 							]);
-							$roles = ModelsRole::where('name', 'ogsq_student')->first();
-							$check_user->roles()->attach($roles);
+
+							// Attach role
+							$role = ModelsRole::where('name', 'ogsq_student')->first();
+							$check_user->roles()->attach($role);
 						}
 
-						OgsqStudentCerticationRegistration::updateOrCreate([
+						// Check if registration already exists to avoid duplicates
+						$existingRegistration = OgsqStudentCerticationRegistration::where([
 							'organization_id' => $organization->id,
 							'ogsq_student_id' => $check_user->id,
 							'skill_area_id' => $student['skill_area'],
 							'qualification_id' => $student['skill_qualification'],
-							'status' => 'pending'
-						], [
-							'cert_reg_no' => generateOgsqNumber(),
-							'batch_no' => $batchNo
-						]);
+						])->first();
+
+						if ($existingRegistration) {
+							// Reuse existing registration
+							$registration = $existingRegistration;
+						} else {
+							// Create NEW registration
+							$registration = OgsqStudentCerticationRegistration::create([
+								'organization_id' => $organization->id,
+								'ogsq_student_id' => $check_user->id,
+								'skill_area_id' => $student['skill_area'],
+								'qualification_id' => $student['skill_qualification'],
+								'status' => 'pending',
+								'cert_reg_no' => generateOgsqNumber(),
+								'batch_no' => $batchNo,
+							]);
+						}
 					}
-					array_push($student_ids, $check_user->id);
 
-					GenerateStudentNumber::dispatch(
-						$check_user->id,
-						$organization->id,
-						$student['skill_area'],
-						$student['skill_qualification']
-					);
+					/*
+                |--------------------------------------------------------------------------
+                | PROCESS CERTIFICATION DETAILS (ONLY IF NOT ALREADY STORED)
+                |--------------------------------------------------------------------------
+                */
+					if ($registration && $check_user) {
+						array_push($student_ids, $check_user->id);
+
+						if (isset($student['level']) && isset($student['selected_units']) && !empty($student['selected_units'])) {
+
+							$formattedUnits = [];
+							foreach ($student['selected_units'] as $unit) {
+								$formattedUnits[] = [
+									'unit_name' => $unit,
+									'status' => 'pending'
+								];
+							}
+
+							// Prevent duplicate cert generation
+							$existingCertGen = OgsqCertGeneration::where('registration_id', $registration->id)->first();
+
+							if (!$existingCertGen) {
+								OgsqCertGeneration::create([
+									'registration_id' => $registration->id,
+									'skill_area_id' => $student['skill_area'],
+									'qualification_id' => $student['skill_qualification'],
+									'registered_level' => $student['level'],
+									'registered_units' => $formattedUnits
+								]);
+							}
+						}
+
+						// Queue student number generation
+						GenerateStudentNumber::dispatch(
+							$check_user->id,
+							$organization->id,
+							$student['skill_area'],
+							$student['skill_qualification']
+						);
+					}
 				}
-
-				DB::commit();
-
-				return response()->json([
-					'message' => 'Students registered successfully on waitlist,make payment to avoid clear of data',
-					'status' => true,
-					'student_user_ids' => $student_ids
-				]);
 			}
+
+			DB::commit();
+
+			return response()->json([
+				'message' => 'Students registered successfully. Existing registrations reused.',
+				'status' => true,
+				'student_user_ids' => $student_ids
+			]);
 		} catch (\Throwable $th) {
+
 			DB::rollBack();
 
 			return response()->json([
@@ -750,6 +827,342 @@ class TrainingCenterController extends Controller
 			], 500);
 		}
 	}
+	public function update_student_registered_unit_status(Request $request)
+	{
+		try {
+			// Find the certification record
+			$submitted = OgsqCertGeneration::where([
+				'id' => $request->certification_id,
+				'registration_id' => $request->registration_id,
+				'skill_area_id' => $request->skill_area,
+				'qualification_id' => $request->skill_qualification,
+				'registered_level' => $request->level,
+			])->first();
+
+			// Check if record exists
+			if (!$submitted) {
+				return response()->json([
+					'status' => false,
+					'message' => 'Certification record not found'
+				], 404);
+			}
+
+			// Get the registered units array
+			$registeredUnits = $submitted->registered_units;
+
+			// Find the unit by name and current status
+			$unitIndex = null;
+			foreach ($registeredUnits as $index => $unit) {
+				if ($unit['unit_name'] === $request->unit_name && $unit['status'] === $request->current_status) {
+					$unitIndex = $index;
+					break;
+				}
+			}
+
+			// Validate unit was found
+			if ($unitIndex === null) {
+				return response()->json([
+					'status' => false,
+					'message' => 'Unit not found with the specified name and current status'
+				], 404);
+			}
+
+			// Update the status of the specific unit
+			$registeredUnits[$unitIndex]['status'] = $request->new_status;
+
+			// Save the updated units back to the database
+			$submitted->registered_units = $registeredUnits;
+			$submitted->save();
+
+			return response()->json([
+				'status' => true,
+				'message' => 'Unit status updated successfully',
+				'data' => [
+					'unit_name' => $request->unit_name,
+					'new_status' => $request->new_status
+				]
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json([
+				'status' => false,
+				'message' => 'Error updating unit status',
+				'error' => $th->getMessage()
+			], 500);
+		}
+	}
+	public function generate_ogsq_certificate(Request $request)
+	{
+		try {
+			// Validate request data
+			$request->validate([
+				'certification_id' => 'required|integer',
+				'registration_id' => 'required|integer',
+				'skill_area_id' => 'required|integer',
+				'qualification_id' => 'required|integer',
+				'level' => 'required|string',
+			]);
+
+
+			// Get the certification data with explicit joins to ensure relationships are loaded
+			$certification = OgsqCertGeneration::where([
+				'id' => $request->certification_id,
+				'registration_id' => $request->registration_id,
+				'skill_area_id' => $request->skill_area_id,
+				'qualification_id' => $request->qualification_id,
+				'registered_level' => $request->level,
+			])->first();
+
+			// Check if certification exists
+			if (!$certification) {
+				return response()->json([
+					'status' => false,
+					'message' => 'Certification record not found'
+				], 404);
+			}
+
+			// Load the relationships explicitly
+			$certification->load([
+				'registration.user',
+				'qualification',
+				'skillArea',
+				'registration.organization'
+			]);
+
+			// Log the certification data for debugging
+
+			// Check if registration relationship is loaded
+			if (!$certification->registration) {
+				return response()->json([
+					'status' => false,
+					'message' => 'Registration data not found'
+				], 500);
+			}
+
+			// Check if user relationship is loaded
+			if (!$certification->registration->user) {
+				return response()->json([
+					'status' => false,
+					'message' => 'Student data not found'
+				], 500);
+			}
+
+			// Check if qualification relationship is loaded
+			if (!$certification->qualification) {
+				return response()->json([
+					'status' => false,
+					'message' => 'Qualification data not found'
+				], 500);
+			}
+
+			// Check if skillArea relationship is loaded
+			if (!$certification->skillArea) {
+				return response()->json([
+					'status' => false,
+					'message' => 'Skill area data not found'
+				], 500);
+			}
+
+			// Check if organization relationship is loaded
+			if (!$certification->registration->organization) {
+				return response()->json([
+					'status' => false,
+					'message' => 'Organization data not found'
+				], 500);
+			}
+
+			// Decode registered units if they're stored as JSON
+			$registeredUnits = $certification->registered_units;
+			if (is_string($registeredUnits)) {
+				$registeredUnits = json_decode($registeredUnits, true);
+			}
+
+
+			// Filter approved units
+			$approvedUnits = array_filter($registeredUnits, function ($unit) {
+				return isset($unit['status']) && $unit['status'] === 'approved';
+			});
+
+			// Count approved units
+			$approvedCount = count($approvedUnits);
+
+			// If no units are approved, return error
+			if ($approvedCount === 0) {
+				return response()->json([
+					'status' => false,
+					'message' => 'No approved units found for this certification'
+				], 400);
+			}
+
+			// Determine achievement text based on approved units
+			$totalUnits = count($registeredUnits);
+			if ($approvedCount === $totalUnits) {
+				$achievementText = "has achieved the full award";
+			} else {
+				$achievementText = "has achieved a total of {$approvedCount} units award";
+			}
+
+			// Prepare data for certificate with more defensive checks
+			$certificateData = [
+				'student_name' => trim(
+					($certification->registration->user->fname ?? '') . ' ' .
+						($certification->registration->user->lname ?? '') . ' ' .
+						($certification->registration->user->mname ?? '')
+				),
+				'level' => $certification->registered_level ?? 'N/A',
+				'qualification' => $certification->qualification->qualification_name ?? 'N/A',
+				'skill_area' => $certification->skillArea->sector_name ?? 'N/A',
+				'achievement_text' => $achievementText,
+				'approved_units' => array_values($approvedUnits),
+				'organization_name' => $certification->registration->organization->org_name ?? 'N/A',
+				'cert_reg_no' => $certification->registration->cert_reg_no ?? 'N/A',
+				'date_of_award' => now()->format('jS F, Y'),
+				'photo_url' => $certification->registration->user->image ?? null,
+			];
+
+
+			// Generate PDF certificate
+			$pdf = PDF::loadView('ogsqcertificate.certificate', $certificateData);
+
+			// Return the PDF as a download with proper headers
+			return response($pdf->output(), 200, [
+				'Content-Type' => 'application/pdf',
+				'Content-Disposition' => 'attachment; filename="ogsq_certificate_' . $certification->id . '.pdf"',
+				'Cache-Control' => 'no-cache, no-store, must-revalidate',
+				'Pragma' => 'no-cache',
+				'Expires' => '0',
+			]);
+		} catch (\Throwable $th) {
+			// Log::error('Error generating certificate: ' . $th->getMessage(), [
+			// 	'exception' => $th,
+			// 	'trace' => $th->getTraceAsString(),
+			// 	'request_data' => $request->all()
+			// ]);
+			return response()->json([
+				'status' => false,
+				'message' => 'Error generating certificate',
+				'error' => $th->getMessage()
+			], 500);
+		}
+	}
+	// public function register_student_for_cert(Request $request)
+	// {
+	// 	try {
+	// 		DB::beginTransaction();
+	// 		$coordinator = Auth::user();
+	// 		if (!$coordinator || !$coordinator->id) {
+	// 			return response()->json(['status' => false, 'message' => 'User not authenticated'], 401);
+	// 		}
+
+	// 		$organization = OgsqTrainingCenterOrganization::where('coordinator_id', $coordinator->id)
+	// 			->where('status', 'approved')
+	// 			->first();
+	// 		if (!$organization) {
+	// 			return response()->json(['status' => false, 'message' => 'No organization found, wait for admin approval', 'coordinator_id' => $coordinator->id], 500);
+	// 		}
+
+	// 		$batchNo = generateBatchId();
+
+	// 		$student_ids = [];
+	// 		if (count($request->students) > 0) {
+	// 			foreach ($request->students as $key => $student) {
+	// 				$registration = null;
+	// 				$check_user = null;
+
+	// 				if (!is_null($student['reg_no'])) {
+	// 					$std = OgsqStudentCerticationRegistration::where('cert_reg_no', $student['reg_no'])->first();
+	// 					if (!is_null($std)) {
+	// 						$registration = OgsqStudentCerticationRegistration::create([
+	// 							'organization_id' => $organization->id,
+	// 							'ogsq_student_id' => $std['ogsq_student_id'],
+	// 							'skill_area_id' => $student['skill_area'],
+	// 							'qualification_id' => $student['skill_qualification'],
+	// 							'status' => 'pending',
+	// 							'cert_reg_no' => $std['cert_reg_no'],
+	// 							'batch_no' => $batchNo
+	// 						]);
+	// 						// Get the user associated with this registration
+	// 						$check_user = User::find($std['ogsq_student_id']);
+	// 					}
+	// 				} else {
+	// 					$check_user = User::where('email', $student['email'])->first();
+
+	// 					if (is_null($check_user)) {
+	// 						$check_user = User::create([
+	// 							'fname' => $student['fname'],
+	// 							'lname' => $student['lname'],
+	// 							'mname' => $student['mname'],
+	// 							'email' => $student['email'],
+	// 							'password' => Hash::make(strtolower($student['lname'])),
+	// 							'dob' => $student['dob'],
+	// 							'sex' => $student['gender'],
+	// 							'user_type_id' => 11,
+
+	// 						]);
+	// 						$roles = ModelsRole::where('name', 'ogsq_student')->first();
+	// 						$check_user->roles()->attach($roles);
+	// 					}
+
+	// 					$registration = OgsqStudentCerticationRegistration::updateOrCreate([
+	// 						'organization_id' => $organization->id,
+	// 						'ogsq_student_id' => $check_user->id,
+	// 						'skill_area_id' => $student['skill_area'],
+	// 						'qualification_id' => $student['skill_qualification'],
+	// 						'status' => 'pending'
+	// 					], [
+	// 						'cert_reg_no' => generateOgsqNumber(),
+	// 						'batch_no' => $batchNo
+	// 					]);
+	// 				}
+
+	// 				if ($registration && $check_user) {
+	// 					array_push($student_ids, $check_user->id);
+
+	// 					// Store the certification details including level and units
+	// 					if (isset($student['level']) && isset($student['selected_units']) && !empty($student['selected_units'])) {
+	// 						// Format units as objects with unit_name and status
+	// 						$formattedUnits = [];
+	// 						foreach ($student['selected_units'] as $unit) {
+	// 							$formattedUnits[] = [
+	// 								'unit_name' => $unit,
+	// 								'status' => 'pending'
+	// 							];
+	// 						}
+
+	// 						// Create certification generation record
+	// 						OgsqCertGeneration::create([
+	// 							'registration_id' => $registration->id,
+	// 							'skill_area_id' => $student['skill_area'],
+	// 							'qualification_id' => $student['skill_qualification'],
+	// 							'registered_level' => $student['level'],
+	// 							'registered_units' => $formattedUnits
+	// 						]);
+	// 					}
+
+	// 					GenerateStudentNumber::dispatch(
+	// 						$check_user->id,
+	// 						$organization->id,
+	// 						$student['skill_area'],
+	// 						$student['skill_qualification']
+	// 					);
+	// 				}
+	// 			}
+
+	// 			DB::commit();
+
+	// 			return response()->json([
+	// 				'message' => 'Students registered successfully on waitlist,make payment to avoid clear of data',
+	// 				'status' => true,
+	// 				'student_user_ids' => $student_ids
+	// 			]);
+	// 		}
+	// 	} catch (\Throwable $th) {
+	// 		DB::rollBack();
+
+	// 		return response()->json([
+	// 			'error' => $th->getMessage(),
+	// 		], 500);
+	// 	}
+	// }
 
 
 
@@ -1022,6 +1435,7 @@ class TrainingCenterController extends Controller
 			$organizationId = $request->input('organization_id');
 			$status = $request->filters['status'] ?? null;
 
+			// First, get all registration records with basic student info
 			$query = DB::table('ogsq_student_certication_registrations as r')
 				->join('users as u', 'u.id', '=', 'r.ogsq_student_id')
 				->leftJoin('skill_area_qualifications as q', 'q.id', '=', 'r.qualification_id')
@@ -1042,7 +1456,6 @@ class TrainingCenterController extends Controller
 					'q.qualification_name as qualification_name',
 					's.sector_name as sector_name',
 					'o.id as organization_id'
-
 				)
 				->where('r.organization_id', $organizationId);
 
@@ -1051,6 +1464,25 @@ class TrainingCenterController extends Controller
 			}
 
 			$records = $query->get();
+
+			// Get all certification generations for these registrations
+			$registrationIds = $records->pluck('reg_id')->unique();
+			$certGenerations = DB::table('ogsq_cert_generations as cg')
+				->leftJoin('skill_area_qualifications as q', 'q.id', '=', 'cg.qualification_id')
+				->leftJoin('skill_area_sectors as s', 's.id', '=', 'cg.skill_area_id')
+				->select(
+					'cg.id',
+					'cg.registration_id',
+					'cg.registered_level',
+					'cg.registered_units',
+					'cg.qualification_id',
+					'q.qualification_name',
+					'cg.skill_area_id',
+					's.sector_name as skill_area_name'
+				)
+				->whereIn('cg.registration_id', $registrationIds)
+				->get()
+				->groupBy('registration_id');
 
 			$grouped = $records->groupBy('batch_no');
 
@@ -1061,7 +1493,23 @@ class TrainingCenterController extends Controller
 					'batch_no' => $batchNo,
 					'total_in_batch' => $students->count(),
 					'organization_id' => $organizationId,
-					'students' => $students->map(function ($student) {
+					'students' => $students->map(function ($student) use ($certGenerations) {
+						// Get all certification entries for this student
+						$studentCertifications = [];
+						if ($certGenerations->has($student->reg_id)) {
+							$studentCertifications = $certGenerations[$student->reg_id]->map(function ($cert) {
+								return [
+									'registered_level' => $cert->registered_level,
+									'registered_units' => $cert->registered_units ? json_decode($cert->registered_units, true) : [],
+									'qualification_id' => $cert->qualification_id,
+									'qualification_name' => $cert->qualification_name,
+									'skill_area_id' => $cert->skill_area_id,
+									'skill_area_name' => $cert->skill_area_name,
+									'id' => $cert->id,
+								];
+							})->values()->toArray();
+						}
+
 						return [
 							'full_name' => $student->fname . ' ' . $student->lname . ' ' . $student->mname,
 							'ogsq_number' => $student->cert_reg_no,
@@ -1074,7 +1522,8 @@ class TrainingCenterController extends Controller
 							'dob' => $student->dob,
 							'qualification' => $student->qualification_name ?? 'N/A',
 							'sector_name' => $student->sector_name ?? 'N/A',
-							'organization_id' => $student->organization_id
+							'organization_id' => $student->organization_id,
+							'certifications' => $studentCertifications
 						];
 					})->values()->toArray(),
 				];
@@ -1196,58 +1645,57 @@ class TrainingCenterController extends Controller
 	}
 
 	public function updateStaff(Request $request)
-    {
-        DB::beginTransaction();
-        try {
-            // Find the staff record
-            $staff = OgsqTrainingCenterOrganizationStaff::findOrFail($request->input('id'));
-            
-            // Update user details
-            $user = User::findOrFail($staff->user_id);
-            $user->fname = $request->input('fname');
-            $user->lname = $request->input('lname');
-            $user->mname = $request->input('mname');
-            $user->email = $request->input('email');
-            $user->phone = $request->input('phone');
-            $user->save();
-            
-            // Update staff details
-            $staff->position = $request->input('position');
-            $staff->qualification = $request->input('qualification');
-            $staff->staff_category = $request->input('staff_category');
+	{
+		DB::beginTransaction();
+		try {
+			// Find the staff record
+			$staff = OgsqTrainingCenterOrganizationStaff::findOrFail($request->input('id'));
 
-            // Handle file uploads
-            $fileFields = ['cv', 'highest_degree', 'employment_letter', 'previous_work_exprience', 'cac_certificate', 'level1_qaa_certificate', 'level3_qaa_certificate', 'iqam_certificate'];
-            foreach ($fileFields as $field) {
-                if ($request->hasFile($field)) {
-                    if ($staff->$field) {
-                        $path = str_replace(url('/'), '', $staff->$field);
-                        $path = ltrim($path, '/');
-                        if (File::exists(public_path($path))) {
-                            File::delete(public_path($path));
-                        }
-                    }
-                    $path = fileConvertToUrl($request->file($field), 'ogsq/uploads/' . $field);
-                    $staff->$field = $path;
-                }
-            }
-            
-            $staff->save();
-            
-            DB::commit();
+			// Update user details
+			$user = User::findOrFail($staff->user_id);
+			$user->fname = $request->input('fname');
+			$user->lname = $request->input('lname');
+			$user->mname = $request->input('mname');
+			$user->email = $request->input('email');
+			$user->phone = $request->input('phone');
+			$user->save();
 
-            $updatedStaff = OgsqTrainingCenterOrganizationStaff::with('user')->find($staff->id);
-            
-            return response()->json([
-                'message' => 'Staff information updated successfully.',
-                'staff' => $updatedStaff
-            ]);
-            
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return response()->json(['message' => 'An error occurred: ' . $e->getMessage()], 500);
-        }
-    }
+			// Update staff details
+			$staff->position = $request->input('position');
+			$staff->qualification = $request->input('qualification');
+			$staff->staff_category = $request->input('staff_category');
+
+			// Handle file uploads
+			$fileFields = ['cv', 'highest_degree', 'employment_letter', 'previous_work_exprience', 'cac_certificate', 'level1_qaa_certificate', 'level3_qaa_certificate', 'iqam_certificate'];
+			foreach ($fileFields as $field) {
+				if ($request->hasFile($field)) {
+					if ($staff->$field) {
+						$path = str_replace(url('/'), '', $staff->$field);
+						$path = ltrim($path, '/');
+						if (File::exists(public_path($path))) {
+							File::delete(public_path($path));
+						}
+					}
+					$path = fileConvertToUrl($request->file($field), 'ogsq/uploads/' . $field);
+					$staff->$field = $path;
+				}
+			}
+
+			$staff->save();
+
+			DB::commit();
+
+			$updatedStaff = OgsqTrainingCenterOrganizationStaff::with('user')->find($staff->id);
+
+			return response()->json([
+				'message' => 'Staff information updated successfully.',
+				'staff' => $updatedStaff
+			]);
+		} catch (\Exception $e) {
+			DB::rollBack();
+			return response()->json(['message' => 'An error occurred: ' . $e->getMessage()], 500);
+		}
+	}
 
 	public function admin_cert_analytic(Request $request)
 	{
@@ -1730,13 +2178,13 @@ class TrainingCenterController extends Controller
 
 			// Filter by status
 			if ($request->has('filters') && isset($request->filters['status'])) {
-				$history->where('new_transactions.status', $request->filters['status']);
+				$data->where('new_transactions.status', $request->filters['status']);
 			}
 
 			// Filter by search
 			if ($request->has('filters') && isset($request->filters['search'])) {
 				$searchData = $request->filters['search'];
-				$history->where(function ($query) use ($searchData) {
+				$data->where(function ($query) use ($searchData) {
 					$query->where('new_transactions.transaction_description', 'LIKE', "%$searchData%")
 						->orWhere('new_transactions.batch_id', 'LIKE', "%$searchData%");
 				});
@@ -1747,7 +2195,7 @@ class TrainingCenterController extends Controller
 				$to = $request->filters['to'] ?? null;
 				$from = $request->filters['from'] ?? null;
 
-				$history->where(function ($query) use ($to, $from) {
+				$data->where(function ($query) use ($to, $from) {
 					if ($from) {
 						$query->where('new_transactions.transaction_date', '>=', $from);
 					}
