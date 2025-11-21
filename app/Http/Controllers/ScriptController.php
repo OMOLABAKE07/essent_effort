@@ -723,6 +723,45 @@ class ScriptController extends Controller
 		}
 	}
 
+	public function populateProsedClass(Request $request)
+	{
+		DB::table('transfer_placements as tsp')
+			->where([
+				'admission_session_id' => 11,
+				'classes_id' => 11,
+				'status' => 'approved',
+			])
+			->whereNull('proposed_class_id')
+			->orderBy('tsp.id')
+			->chunk(500, function ($records) {
+
+				foreach ($records as $record) {
+
+					$class_school = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
+						->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+						->where([
+							'cp.classes_id' => $record->classes_id,
+							'cp.programme_id' => 4,
+							'class_schools.school_id' => $record->school_id,
+						])
+						->first();
+
+					if (!$class_school) {
+						continue;
+					}
+
+					DB::table('transfer_placements')
+						->where('id', $record->id)
+						->update([
+							'proposed_class_id' => $class_school->id,
+						]);
+				}
+			});
+
+		return 'update completed';
+	}
+
+
 	public function getPaginatedSessionTerm(Request $request)
 	{
 		$session_term = SessionTerm::with(['session', 'term'])
