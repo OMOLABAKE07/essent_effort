@@ -804,9 +804,9 @@ class ScriptController extends Controller
         LEFT JOIN teachers_specializations s ON s.id = t.specialization_id
         LEFT JOIN subjects major ON major.id = t.major_subject_id
         LEFT JOIN subjects minor ON minor.id = t.minor_subject_id
-        WHERE u.email = ? AND t.is_migrated = 'no' AND sch.is_migrated = 'yes'
+        WHERE u.email = ? AND sch.school_code = ? AND t.is_migrated = 'no' AND sch.is_migrated = 'yes'
         LIMIT 1
-    ", [$email]);
+    ", [$email, $schoolCode]);
 		// , $schoolCode AND sch.school_code = ? 
 
 		if (!$teacher) {
