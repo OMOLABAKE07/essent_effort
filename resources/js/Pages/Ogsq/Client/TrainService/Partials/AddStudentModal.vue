@@ -12,9 +12,7 @@
 						<div class="form-group mb-3">
 							<div class="input-group">
 								<div class="input-group-prepend">
-									<span class="input-group-text"
-										>Skill Area</span
-									>
+									<span class="input-group-text">Sector</span>
 								</div>
 								<select
 									class="form-control"
@@ -127,25 +125,27 @@
 								>Select Units:</label
 							>
 							<div class="units-container p-3 border rounded">
-								<div
-									v-for="unit in units"
-									:key="unit.id"
-									class="unit-item mb-2"
-								>
-									<div class="form-check">
-										<input
-											class="form-check-input"
-											type="checkbox"
-											:id="'unit-' + unit.id"
-											:value="unit.id"
-											v-model="form.selected_units"
-										/>
-										<label
-											class="form-check-label"
-											:for="'unit-' + unit.id"
-										>
-											{{ unit.name }}
-										</label>
+								<div class="row">
+									<div
+										v-for="unit in units"
+										:key="unit.id"
+										class="col-md-6 mb-2"
+									>
+										<div class="form-check">
+											<input
+												class="form-check-input"
+												type="checkbox"
+												:id="'unit-' + unit.id"
+												:value="unit.id"
+												v-model="form.selected_units"
+											/>
+											<label
+												class="form-check-label"
+												:for="'unit-' + unit.id"
+											>
+												{{ unit.name }}
+											</label>
+										</div>
 									</div>
 								</div>
 							</div>
@@ -155,6 +155,14 @@
 							>
 								{{ errors.selected_units }}
 							</small>
+						</div>
+					</div>
+					<div
+						class="col-md-12 mb-2"
+						v-if="form.level && units.length === 0"
+					>
+						<div class="alert alert-info">
+							No Unit attached yet to this level!!!
 						</div>
 					</div>
 					<div class="col-md-12 mb-2">
@@ -690,10 +698,10 @@ export default {
 			this.form.dob = "";
 			this.form.gender = "";
 			this.form.reg_no = "";
-			this.form.level = "";
-			this.form.selected_units = [];
-			this.levels = [];
-			this.units = [];
+			// this.form.level = "";
+			// this.form.selected_units = [];
+			// this.levels = [];
+			// this.units = [];
 			this.is_submitted = true;
 			if (this.form.student_type === "yes") {
 				this.is_submitted = false;

@@ -204,7 +204,7 @@
 												</th>
 												<th width="15%">Application</th>
 												<th width="15%">Lga</th>
-												<th width="10%">Status</th>
+												<!-- <th width="10%">Status</th> -->
 												<th width="5%">Action</th>
 											</tr>
 										</thead>
@@ -238,7 +238,7 @@
 													</span>
 												</td>
 												<td>{{ center.lganame }}</td>
-												<td>
+												<!-- <td>
 													<span
 														class="badge badge-warning badge-pill"
 													>
@@ -246,7 +246,7 @@
 															center.batch_status
 														}}
 													</span>
-												</td>
+												</td> -->
 												<td>
 													<button
 														class="btn btn-alternate btn-sm"

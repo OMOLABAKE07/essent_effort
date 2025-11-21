@@ -870,6 +870,14 @@ class TrainingCenterController extends Controller
 			// Update the status of the specific unit
 			$registeredUnits[$unitIndex]['status'] = $request->new_status;
 
+			// Add credit value if provided and status is approved
+			if ($request->new_status === 'approved' && $request->has('credit')) {
+				$registeredUnits[$unitIndex]['credit'] = $request->credit;
+			} elseif ($request->new_status !== 'approved') {
+				// Remove credit if status is not approved
+				unset($registeredUnits[$unitIndex]['credit']);
+			}
+
 			// Save the updated units back to the database
 			$submitted->registered_units = $registeredUnits;
 			$submitted->save();
@@ -879,7 +887,8 @@ class TrainingCenterController extends Controller
 				'message' => 'Unit status updated successfully',
 				'data' => [
 					'unit_name' => $request->unit_name,
-					'new_status' => $request->new_status
+					'new_status' => $request->new_status,
+					'credit' => $request->new_status === 'approved' ? $request->credit : null
 				]
 			], 200);
 		} catch (\Throwable $th) {
@@ -889,6 +898,19 @@ class TrainingCenterController extends Controller
 				'error' => $th->getMessage()
 			], 500);
 		}
+	}
+
+	public function registered_unit(Request $request, $cert_id, $reg_id)
+	{
+		$data = OgsqCertGeneration::where('id', $cert_id)->with([
+			'registration.user',
+			'qualification',
+			'skillArea',
+			'registration.organization'
+		])
+			->first();
+
+		return Inertia::render('Ogsq/Admin/UnitList', ['data' => $data]);
 	}
 	public function generate_ogsq_certificate(Request $request)
 	{
@@ -1017,6 +1039,8 @@ class TrainingCenterController extends Controller
 				'cert_reg_no' => $certification->registration->cert_reg_no ?? 'N/A',
 				'date_of_award' => now()->format('jS F, Y'),
 				'photo_url' => $certification->registration->user->image ?? null,
+				'id' => $certification->id,
+				'reg_id' => $certification->registration->id,
 			];
 
 

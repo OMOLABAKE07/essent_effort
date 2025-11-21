@@ -36,7 +36,6 @@
     </form> -->
 		<div class="card-body">
 			<h5 class="card-title">Student Certifications</h5>
-			<!-- Debug: Show form data structure -->
 			<pre v-if="false">{{ form }}</pre>
 			<div v-if="form.certifications && form.certifications.length > 0">
 				<div
@@ -65,6 +64,7 @@
 								<tr>
 									<th>Unit Name</th>
 									<th>Status</th>
+									<th>Credit</th>
 									<th>Actions</th>
 								</tr>
 							</thead>
@@ -91,6 +91,7 @@
 											{{ unit.status }}
 										</span>
 									</td>
+									<td>{{ unit.credit }}</td>
 									<td>
 										<button
 											class="btn btn-primary btn-sm"
@@ -153,6 +154,18 @@
 								<option value="declined">Rejected</option>
 							</select>
 						</div>
+						<div class="form-group" v-if="newStatus === 'approved'">
+							<label for="creditInput">Credit Value</label>
+							<input
+								type="number"
+								class="form-control"
+								id="creditInput"
+								v-model="unitCredit"
+								placeholder="Enter credit value"
+								min="0"
+								step="0.1"
+							/>
+						</div>
 					</div>
 					<div class="modal-footer">
 						<button
@@ -209,9 +222,6 @@ export default {
 	},
 	props: ["my_modal", "current"],
 	data() {
-		// Debug: Log the current prop to see its structure
-		console.log("Current prop:", this.current);
-
 		// Ensure we have a proper form structure
 		const formData = {
 			...this.current,
@@ -235,6 +245,7 @@ export default {
 			currentUnit: null,
 			currentCertification: null,
 			newStatus: "pending",
+			unitCredit: 0,
 		};
 	},
 	watch: {
@@ -354,8 +365,7 @@ export default {
 
 			const cert = this.form.certifications[certIndex];
 
-			// Debug: Log the cert object to see its structure
-			console.log("Certificate object:", cert);
+			// console.log("Certificate object:", cert);
 
 			// Check if cert object exists
 			if (!cert) {
@@ -497,6 +507,8 @@ export default {
 			this.currentUnit = unit;
 			this.currentCertification = this.form.certifications[certIndex];
 			this.newStatus = unit.status;
+			// Set credit value if it exists in the unit data
+			this.unitCredit = unit.credit || 0;
 			this.showStatusModal = true;
 		},
 
@@ -508,6 +520,7 @@ export default {
 			this.currentUnit = null;
 			this.currentCertification = null;
 			this.newStatus = "pending";
+			this.unitCredit = 0;
 		},
 
 		// Update unit status via API
@@ -533,6 +546,7 @@ export default {
 				current_status: unit.status,
 				new_status: this.newStatus,
 				certification_id: cert.id,
+				credit: this.newStatus === "approved" ? this.unitCredit : null,
 			};
 
 			this.loading = true;
@@ -546,10 +560,17 @@ export default {
 				.then((res) => {
 					// Update the status in the local data
 					unit.status = this.newStatus;
+					if (this.newStatus === "approved") {
+						unit.credit = parseFloat(this.unitCredit) || 0;
+					}
 
 					toastr.success(
 						`Status for unit "${unit.unit_name}" updated to ${this.newStatus}.`
 					);
+					// Update credit value from response if provided
+					if (res.data.data && res.data.data.credit !== undefined) {
+						unit.credit = res.data.data.credit;
+					}
 					this.closeStatusModal();
 					eventBus.$emit("reload");
 				})

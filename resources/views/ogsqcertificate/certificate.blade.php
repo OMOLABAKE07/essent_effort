@@ -6,95 +6,153 @@
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
     <title>NSQ Certificate</title>
     <style>
+        @page {
+            header: page-header;
+            footer: page-footer;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right !important;
+        }
+
+        .paragraph {
+            text-indent: 50px;
+        }
+
+        .row {
+            display: -ms-flexbox;
+            display: flex;
+            -ms-flex-wrap: wrap;
+            flex-wrap: wrap;
+            /* margin-right: -14px;
+            margin-left: -14px; */
+        }
+
+        .col-12 {
+            -ms-flex: 0 0 100%;
+            flex: 0 0 100%;
+            width: 100%;
+        }
+
+        .col-6 {
+            -ms-flex: 0 0 50%;
+            flex: 0 0 50%;
+            width: 50%;
+        }
+
+        .mb-4 {
+            margin-bottom: 2rem;
+        }
+
+        .img-fluid {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            border-style: ridge;
+            border: 1px;
+        }
+
         body {
-            font-family: "Times New Roman", serif !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            background: #f8f8f8 !important;
-        }
-
-        .page {
-            width: 210mm !important;
-            height: 297mm !important;
-            background: #fff !important;
-            margin: 10mm auto !important;
-            padding: 15mm 20mm !important;
-            box-sizing: border-box !important;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
-            position: relative !important;
-            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><defs><pattern id="watermark" patternUnits="userSpaceOnUse" width="200" height="200" patternTransform="rotate(-45)"><text x="0" y="50" font-family="Arial" font-size="30" fill="%23f0f0f0" opacity="0.15">NSQ</text></pattern></defs><rect width="100%" height="100%" fill="url(%23watermark)"/></svg>');
-        }
-
-
-        /* Header section with logos */
-        .header-logos {
-            display: flex !important;
-            justify-content: center !important;
-            align-items: center !important;
-            gap: 10px !important;
-            /* Adjust spacing between logo and photo */
-            margin-bottom: 10px !important;
-            /* Optional: reduce vertical spacing */
-        }
-
-        .photo-id {
-            margin-left: 5px !important;
-            /* Pull photo closer to logo */
-        }
-
-
-
-        .logo-placeholder img {
-            width: 100% !important;
-            height: 100% !important;
-            object-fit: contain !important;
-            display: block !important;
-
-        }
-
-
-
-        .logos-text {
-            font-size: 7px !important;
-            margin-top: 2px !important;
-            text-align: left !important;
-            line-height: 1 !important;
-            font-weight: 600 !important;
-            font-style: italic !important;
-        }
-
-        .photo-id {
-            display: flex !important;
-            flex-direction: column !important;
-            align-items: center !important;
-        }
-
-        .cert-number {
-            font-size: 18px;
-            font-weight: bold;
-            background: #cebdc3;
-            padding: 2px 15px;
-            display: inline-block;
+            background-color: #f9f9ef;
             margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
-        .logo-placeholder {
-            width: 60px !important;
-            height: 60px !important;
-            overflow: hidden !important;
-            display: flex !important;
-            align-items: center !important;
-            justify-content: center !important;
+        .container-fluid {
+            background-size: cover;
+            background-repeat: no-repeat;
+            height: fit-content !important;
+            padding: 15mm 20mm !important;
+            /* background-image: url('{{ asset('assets/web_assets/img/ogsq/87723-OHX8U2-69.jpg') }}'); */
+
+
         }
 
-        .logo-placeholder img {
-            width: 100% !important;
-            height: auto !important;
-            max-width: 60px !important;
-            max-height: 60px !important;
-            object-fit: contain !important;
+        /* Certificate Watermark - Floral Diagonal Pattern */
+        .certificate-watermark {
+            position: relative;
+            background-image:
+                linear-gradient(45deg,
+                    rgba(0, 0, 0, 0.03) 25%,
+                    transparent 25%,
+                    transparent 75%,
+                    rgba(0, 0, 0, 0.03) 75%),
+                linear-gradient(-45deg,
+                    rgba(0, 0, 0, 0.03) 25%,
+                    transparent 25%,
+                    transparent 75%,
+                    rgba(0, 0, 0, 0.03) 75%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
         }
 
+        /* Alternative floral pattern using pure CSS */
+        .floral-watermark {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .floral-watermark::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                radial-gradient(circle at 30% 30%, rgba(0, 0, 0, 0.05) 2px, transparent 3px),
+                radial-gradient(circle at 70% 70%, rgba(0, 0, 0, 0.05) 2px, transparent 3px),
+                radial-gradient(circle at 20% 80%, rgba(0, 0, 0, 0.05) 1px, transparent 2px),
+                radial-gradient(circle at 80% 20%, rgba(0, 0, 0, 0.05) 1px, transparent 2px),
+                radial-gradient(circle at 50% 10%, rgba(0, 0, 0, 0.05) 1.5px, transparent 2px),
+                radial-gradient(circle at 10% 50%, rgba(0, 0, 0, 0.05) 1.5px, transparent 2px);
+            background-size: 100px 100px;
+            opacity: 0.5;
+            pointer-events: none;
+            transform: rotate(30deg);
+        }
+
+        /* More complex floral pattern */
+        .complex-floral-watermark {
+            position: relative;
+        }
+
+        .complex-floral-watermark::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(ellipse at center, rgba(0, 0, 0, 0.04) 0%, transparent 70%),
+                radial-gradient(ellipse at center, rgba(0, 0, 0, 0.04) 0%, transparent 70%),
+                radial-gradient(ellipse at center, rgba(0, 0, 0, 0.04) 0%, transparent 70%),
+                radial-gradient(ellipse at center, rgba(0, 0, 0, 0.04) 0%, transparent 70%);
+            background-size:
+                150px 150px,
+                200px 200px,
+                100px 100px,
+                180px 180px;
+            background-position:
+                20px 20px,
+                100px 100px,
+                50px 150px,
+                150px 50px;
+            opacity: 0.4;
+            transform: rotate(45deg);
+            pointer-events: none;
+        }
+
+        td {
+            padding: 5px;
+            border: none;
+        }
 
         /* Certificate title */
         .title {
@@ -116,18 +174,31 @@
             font-size: 86px !important;
             font-family: "Brush Script MT", cursive, serif !important;
             font-weight: light !important;
-            margin: 5px 0 10px 0 !important;
+            margin: 8px 0 15px 0 !important;
             color: #060f4a !important;
             display: inline-block !important;
             width: auto !important;
             letter-spacing: 2px !important;
             line-height: 1 !important;
+            font-style: 'italic' !important;
         }
 
         .title .certify-text {
             font-size: 13px !important;
             font-weight: 700 !important;
             margin: 0 !important;
+        }
+
+        .italic {
+            font-family: "Times-Italic", serif;
+        }
+
+        .bold {
+            font-family: "Times-Bold", serif;
+        }
+
+        .bold-italic {
+            font-family: "Times-BoldItalic", serif;
         }
 
         /* Recipient name */
@@ -143,6 +214,7 @@
             border-bottom: 2px solid #000 !important;
             display: inline-block !important;
             padding: 0 15px 3px !important;
+            text-transform: uppercase !important;
         }
 
         .recipient .has-achieved {
@@ -154,7 +226,7 @@
         /* Award text */
         .award {
             text-align: center !important;
-            font-size: 24px !important;
+            font-size: 35px !important;
             margin: 15px 0 !important;
             font-weight: bold !important;
             color: #060f4a !important;
@@ -169,149 +241,73 @@
             align-items: flex-end !important;
             margin-top: 45px !important;
         }
-
-        .signature-section {
-            flex: 1 !important;
-        }
-
-        .signature-line {
-            width: 150px !important;
-            border-top: 1px solid #000 !important;
-            padding-top: 4px !important;
-            font-size: 11px !important;
-        }
-
-        .sig-title {
-            font-weight: bold !important;
-            font-style: italic !important;
-        }
-
-        .sig-subtitle {
-            font-size: 13px !important;
-            margin-top: 2px !important;
-            font-weight: bold !important;
-        }
-
-        .qr-section {
-            text-align: center !important;
-        }
-
-        .qr-placeholder {
-            width: 65px !important;
-            height: 65px !important;
-            display: flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            margin: 0 auto !important;
-            overflow: hidden !important;
-        }
-
-        .qr-placeholder img {
-            width: 100% !important;
-            height: 100% !important;
-            object-fit: contain !important;
-            display: block !important;
-        }
-
-        .date-section {
-            text-align: right !important;
-            flex: 1 !important;
-        }
-
-        .date-box {
-            padding: 6px 12px !important;
-            display: inline-block !important;
-        }
-
-        .date-label {
-            font-size: 10px !important;
-            font-style: italic !important;
-        }
-
-        .date-value {
-            font-size: 13px !important;
-            font-weight: bold !important;
-            margin-top: 2px !important;
-        }
     </style>
 
 </head>
 
 <body>
-    <!-- PAGE 1 -->
-    <div class="page">
-
-        <!-- Header logos + student photo -->
-        <table style="width: 100%; margin-bottom: 10px; border-collapse: collapse;text-align: center;">
-            <tr>
-                <!-- Left Logo -->
-                <td style="width: 60px; padding: 0; vertical-align: top;text-align: center;">
-                    <div
-                        style="
-                    width: 45px !important;
-                    height: 45px !important;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    overflow: hidden;
-                ">
+    <div class="container-fluid complex-floral-watermark">
+        <div class="header-content">
+            <table width="100%" style="width:100%; border-collapse: collapse;">
+                <tr>
+                    <!-- Left Column -->
+                    <td style="width:50%; vertical-align:top;">
                         <img src="{{ asset('assets/web_assets/img/ogsq/ogsq.jpeg') }}"
-                            style="max-width: 120px; max-height: 120px; display: block; object-fit: contain;text-align: center;">
-                    </div>
-                </td>
-
-                <!-- Small Gap -->
-                <td style="width: 5px; padding: 10;"></td>
-
-                <!-- Cert Number + Photo -->
-                <td style="padding: 0; vertical-align: top;">
-                    <div style="text-align: center;">
-
-                        <!-- Cert Number -->
+                            style="height:100px; width:100px;text-align: center;" />
                         <div
                             style="
-                        font-size: 16px;
-                        font-weight: bold;
-                        background: #cebdc3;
-                        padding: 2px 15px;
-                        display: inline-block;
-                        margin-bottom: 3px;
-                    ">
-                            {{ $cert_reg_no ?? 'N/A' }}
+                                text-align:left; 
+                                font-size:12px; 
+                                font-weight: normal; 
+                                font-style: italic; 
+                                margin-top:10px;
+                                font-family: 'Times New Roman', Times, serif;
+                            ">
+                            Recognizing competence,<br> rewarding excellence
                         </div>
 
-                        <!-- Photo -->
-                        <div
-                            style="
-                        width: 60px;
-                        height: 60px;
-                        border: 1px solid #ccc;
-                        overflow: hidden;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                    ">
-                            @if (!empty($photo_url))
-                                <img src="{{ asset($photo_url) }}"
-                                    style="max-width: 140px; max-height: 140px; object-fit: cover; display: block;">
-                            @else
-                                <span>Photo</span>
-                            @endif
-                        </div>
 
-                    </div>
-                </td>
-            </tr>
-        </table>
+                    </td>
+
+                    <!-- Right Column -->
+                    <td style="width:50%; vertical-align:top; text-align:right;">
+                        @if (!empty($photo_url))
+                            <table style="border-collapse: collapse; margin:0; padding:0; display:inline-table;">
+                                <tr>
+                                    <td style="padding:0; margin:0; text-align:right;">
+                                        <div
+                                            style="
+                                            font-size:16px;
+                                            font-weight:bold;
+                                            background:#cebdc3;
+                                            padding:20px 40px;
+                                            margin:0;
+                                            display:block;
+                                        ">
+                                            {{ $cert_reg_no ?? 'N/A' }}
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0; margin:0; text-align:right;">
+                                        <img src="{{ asset($photo_url) }}"
+                                            style="max-width:140px; max-height:140px; object-fit:cover; display:block; margin:0;">
+                                    </td>
+                                </tr>
+                            </table>
+                        @else
+                            <span>Photo</span>
+                        @endif
+                    </td>
 
 
-
-
-        <!-- Certificate title -->
+                </tr>
+            </table>
+        </div>
         <div class="title">
-            <p class="nsq-line"><i>National Skills</i></p>
-            <p class="nsq-line"><i>Qualification (NSQ)</i></p>
-            <p class="cert-word">Certificate</p>
+            <p class="nsq-line italic">National Skills</p>
+            <p class="nsq-line italic">Qualification (NSQ)</p>
+            <p class="cert-word bold italic">Certificate</p>
             <p class="certify-text">This is to certify that</p>
         </div>
 
@@ -323,36 +319,71 @@
 
         <!-- Award -->
         <div class="award">
-            <i>{{ $level ?? 'N/A' }} IN {{ strtoupper($qualification ?? 'N/A') }}</i>
+            <i>{{ $level ?? 'N/A' }} IN <br> {{ strtoupper($qualification ?? 'N/A') }}</i>
         </div>
+        <!-- BOTTOM SECTION NEW LAYOUT -->
+        <table width="100%" style="position:absolute; bottom:20mm; left:20mm; right:20mm; border-collapse: collapse;">
+
+            <tr>
+                <!-- LEFT SIGNATORY -->
+                <td style="width:33%; text-align:center; vertical-align:bottom;">
+                    <img src="{{ asset('assets/web_assets/img/ogsq/ps.jpeg') }}" style="height:30px;">
+                    <p style="font-size:12px; margin:0;">
+                        Permanent Secretary,<br>
+                        Ogun State Ministry of Education,<br>
+                        Science & Technology
+                    </p>
+                </td>
+
+                <!-- CENTER QR CODE -->
+                <td style="width:34%; text-align:center; vertical-align:bottom;">
+                    <div style="margin-bottom:5px;">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/unit-list-certificate/{{ $id }}/{{ $reg_id }}&size=100x100"
+                            style="height:80px; width:80px;">
+                        <p style="margin:0; font-size:10px;">Scan to get Unit List</p>
+                    </div>
+                </td>
+
+                <!-- RIGHT SIGNATORY -->
+                <td style="width:33%; text-align:center; vertical-align:bottom;">
+                    <img src="{{ asset('assets/web_assets/img/ogsq/spcial.jpeg') }}" style="height:30px;">
+                    <p style="font-size:12px; margin:0;">
+                        HEAD, ASSESSMENT & CERTIFICATION,<br>
+                        OGUN STATE SKILL QUALIFICATION BOARD (OGSQ)
+                    </p>
+                </td>
+            </tr>
+
+            <!-- THIRD SIGNATORY BELOW QR CODE -->
+            <tr>
+                <td style="width:33%;"></td>
+                <td style="width:34%; text-align:center; vertical-align:bottom; padding-top:10px;">
+                    <img src="{{ asset('assets/web_assets/img/ogsq/spcial.jpeg') }}" style="height:30px;">
+                    <p style="font-size:12px; margin:0;">
+                        SKILL DEVELOPMENT SPECIALIST,<br>
+                        OGUN STATE ECONOMIC TRANSFORMATION PROJECT (OGSTEP)
+                    </p>
+                </td>
+                <td style="width:33%;"></td>
+            </tr>
+
+            <!-- DATE ISSUED (BOTTOM RIGHT) -->
+            <tr>
+                <td></td>
+                <td></td>
+                <td style="text-align:right; font-size:12px;">
+                    Date Issued: {{ $date_of_issue ?? now()->format('d M Y') }}
+                </td>
+            </tr>
+
+
+        </table>
 
 
 
-        <!-- Bottom section -->
-        <div class="bottom-section">
-            <div class="signature-section">
-                <div class="signature-line">
-                    <div class="sig-title">Director</div>
-                    <div class="sig-subtitle">NBTE Centre of Excellence for TVET</div>
-                </div>
-            </div>
-
-            <div class="qr-section">
-                <div class="qr-placeholder">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?data=https://ogsera.ogunstate.gov.ng/wassce-list-certificate/&size=100x100"
-                        alt="QR Code" />
-                </div>
-            </div>
-
-            <div class="date-section">
-                <div class="date-box">
-                    <div class="date-label">DATE OF AWARD</div>
-                    <div class="date-value">{{ $date_of_award ?? now()->format('jS F, Y') }}</div>
-                </div>
-            </div>
-        </div>
 
     </div>
+
 
 
 </body>

@@ -3351,6 +3351,8 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::post('/update_student_registered_unit_status', [TrainingCenterController::class, 'update_student_registered_unit_status'])->name('update_student_registered_unit_status');
 					// New route for generating certificate
 					Route::post('/generate_ogsq_certificate', [TrainingCenterController::class, 'generate_ogsq_certificate'])->name('generate_ogsq_certificate');
+					Route::get('/unit-list-certificate/{unit_id}/{reg_id}', [TrainingCenterController::class, 'registered_unit'])
+						->name('registered_unit');
 				});
 
 				Route::prefix('dashboard')->name('dashboard.')
