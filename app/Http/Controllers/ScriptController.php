@@ -1894,7 +1894,7 @@ class ScriptController extends Controller
 			->where('u.user_type_id', 4)
 			->where('reg.is_migrated', 'no')
 			->where('std.school_id', $school_id)
-			->get();
+			->tosql();
 
 
 		return $students;

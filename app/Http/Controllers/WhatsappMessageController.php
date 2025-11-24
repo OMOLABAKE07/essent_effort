@@ -5,8 +5,6 @@ namespace App\Http\Controllers;
 use App\Jobs\SendBulkWhatsAppMessages;
 use Carbon\Carbon;
 use GuzzleHttp\Client;
-// use GuzzleHttp\Client;
-
 use Illuminate\Http\Request;
 
 class WhatsappMessageController extends Controller
