@@ -15,7 +15,7 @@ class SsoReceiverController extends Controller
             $token = $request->token;
 
             if (!$token) {
-                Log::error("⚠️ No token received from the SSO app.");
+                Log::error("No token received from the SSO app.");
                 return response()->json(['error' => 'Token missing'], 400);
             }
 
@@ -24,14 +24,14 @@ class SsoReceiverController extends Controller
 
             $decoded = JWT::decode($token, new Key($publicKey, 'RS256'));
 
-            Log::info("🟢 Successfully decoded SSO token", (array)$decoded);
+            Log::info("Successfully decoded SSO token", (array)$decoded);
 
             return response()->json([
                 'status'  => 'success',
                 'decoded' => $decoded
             ]);
         } catch (\Exception $e) {
-            Log::error("❌ SSO decode error: " . $e->getMessage());
+            Log::error("SSO decode error: " . $e->getMessage());
 
             return response()->json([
                 'error'   => 'Invalid token',
