@@ -48,10 +48,11 @@ class SsoReceiverController extends Controller
 
             $decoded = JWT::decode($token, new Key($publicKey, 'RS256'));
 
-            Log::info("SSO token validated successfully", [
-                'user_unique_id' => $decoded->user_unique_id ?? null,
-                'email'          => $decoded->email ?? null,
-            ]);
+            Log::info('SSO FULL DECODED JWT PAYLOAD', ['payload' => (array) $decoded]);
+            // Log::info("SSO token validated successfully", [
+            //     'user_unique_id' => $decoded->user_unique_id ?? null,
+            //     'email'          => $decoded->email ?? null,
+            // ]);
 
             return response()->json([
                 'status'  => 'success',
