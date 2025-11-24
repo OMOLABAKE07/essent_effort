@@ -15,33 +15,26 @@ class SsoReceiverController extends Controller
             $token = $request->token;
 
             if (!$token) {
-                Log::error("SSO Error: No token received.");
+                Log::error("⚠️ No token received from the SSO app.");
                 return response()->json(['error' => 'Token missing'], 400);
             }
 
-            $publicKeyPath = storage_path('oauth/public.pem');
-
-            if (!file_exists($publicKeyPath)) {
-                Log::error("SSO Error: Public key not found at {$publicKeyPath}");
-                return response()->json(['error' => 'Public key missing'], 500);
-            }
-
-            $publicKey = file_get_contents($publicKeyPath);
+            $publicKeyPath = env('SSO_PUBLIC_KEY_PATH');
+            $publicKey = file_get_contents(base_path($publicKeyPath));
 
             $decoded = JWT::decode($token, new Key($publicKey, 'RS256'));
 
-            Log::info("SSO Token Successfully Decoded", (array)$decoded);
+            Log::info("🟢 Successfully decoded SSO token", (array)$decoded);
 
             return response()->json([
-                'status' => 'success',
-                'decoded_payload' => $decoded
+                'status'  => 'success',
+                'decoded' => $decoded
             ]);
         } catch (\Exception $e) {
-
-            Log::error("SSO JWT Decode Error: " . $e->getMessage());
+            Log::error("❌ SSO decode error: " . $e->getMessage());
 
             return response()->json([
-                'error' => 'Invalid or expired token',
+                'error'   => 'Invalid token',
                 'details' => $e->getMessage()
             ], 400);
         }
