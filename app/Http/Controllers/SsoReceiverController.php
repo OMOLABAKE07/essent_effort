@@ -12,7 +12,6 @@ class SsoReceiverController extends Controller
     public function receive(Request $request)
     {
         try {
-            // Accept token from both form-data and JSON body
             $token = $request->input('token') ?? $request->json('token');
 
             if (!$token || empty(trim($token))) {
@@ -23,7 +22,6 @@ class SsoReceiverController extends Controller
                 return response()->json(['error' => 'Token missing'], 400);
             }
 
-            // === PUBLIC KEY LOADING – SAFE & INSIDE TRY ===
             $publicKeyPath = env('SSO_PUBLIC_KEY_PATH');
 
             if (!$publicKeyPath) {
@@ -48,7 +46,6 @@ class SsoReceiverController extends Controller
                 return response()->json(['error' => 'Failed to read public key'], 500);
             }
 
-            // === DECODE JWT ===
             $decoded = JWT::decode($token, new Key($publicKey, 'RS256'));
 
             Log::info("SSO token validated successfully", [
@@ -61,15 +58,6 @@ class SsoReceiverController extends Controller
                 'message' => 'Token validated successfully',
                 'user'    => (array) $decoded
             ], 200);
-        } catch (\Firebase\JWT\SignatureInvalidException $e) {
-            Log::warning("SSO JWT signature invalid", ['message' => $e->getMessage()]);
-            return response()->json(['error' => 'Invalid signature'], 401);
-        } catch (\Firebase\JWT\ExpiredException $e) {
-            Log::warning("SSO JWT expired", ['message' => $e->getMessage()]);
-            return response()->json(['error' => 'Token expired'], 401);
-        } catch (\Firebase\JWT\BeforeValidException $e) {
-            Log::warning("SSO JWT used before valid time", ['message' => $e->getMessage()]);
-            return response()->json(['error' => 'Token not yet valid'], 401);
         } catch (\Throwable $e) {
             // This catches TypeError, InvalidArgumentException, everything
             Log::error("SSO token validation failed: " . $e->getMessage(), [
