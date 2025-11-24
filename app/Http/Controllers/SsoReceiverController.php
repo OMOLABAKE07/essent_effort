@@ -59,7 +59,6 @@ class SsoReceiverController extends Controller
                 'user'    => (array) $decoded
             ], 200);
         } catch (\Throwable $e) {
-            // This catches TypeError, InvalidArgumentException, everything
             Log::error("SSO token validation failed: " . $e->getMessage(), [
                 'trace' => $e->getTraceAsString()
             ]);
