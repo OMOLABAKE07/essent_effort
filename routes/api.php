@@ -278,7 +278,10 @@ Route::prefix('/update_v2')->name('update_v2.')->group(function () {
 	Route::get('migrate_spa', [ScriptController::class, 'migrate_spa'])->name('migrate_spa');
 	Route::post('webhook/migrate_spa_migrated', [ScriptController::class, 'migrate_spa_migrated'])->name('migrate_spa_migrated');
 	Route::post('exportLearnerById', [ScriptController::class, 'exportStudentsBySchoolLearnerID'])->name('exportLearnerById');
+	Route::post('exportSingleTeacher', [ScriptController::class, 'exportSingleTeacher'])->name('exportSingleTeacher');
+	Route::post('searchLearner', [ScriptController::class, 'searchLearner'])->name('searchLearner');
 });
 
 Route::post('/attendance/bulk-send', [WhatsappMessageController::class, 'sendBulkWhatsappMessages']);
 Route::get('/school-detail-by-code/{school_code}', [ScriptController::class, 'schoolDetailByCode']);
+Route::get('/transfer-placement/populate-proposed-class', [ScriptController::class, 'populateProsedClass']);

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Models\OgsqCertGeneration;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -34,5 +35,10 @@ class OgsqStudentCerticationRegistration extends Model
     public function organization()
     {
         return $this->belongsTo(OgsqTrainingCenterOrganization::class, 'organization_id', 'id');
+    }
+
+    public function certificate()
+    {
+        return $this->hasMany(OgsqCertGeneration::class, 'registration_id', 'id');
     }
 }

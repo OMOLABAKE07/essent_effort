@@ -1,15 +1,11 @@
 <?php
 
 use App\Models\Bece;
-
 use App\Models\School;
 use App\Models\Admission;
-
 use App\Models\ClassSchool;
 use App\Models\Transaction;
-
 use App\Models\Registration;
-
 use App\Models\SchoolTransfer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -282,6 +278,11 @@ Route::prefix('ogsq')->group(function () {
 	//
 	Route::get('/fetch_skill_area_web', [SkillAquisitionController::class, 'fetch_skill_area_web'])->name('fetch_skill_area_web');
 	Route::get('/skill_area_qualification/{skill_area_id}', [SkillAquisitionController::class, 'skill_area_qualification'])->name('skill_area_qualification');
+
+	// New routes for fetching levels and units
+	Route::get('/fetch_qualification_levels/{qualification_id}', [SkillAquisitionController::class, 'fetch_qualification_levels'])->name('fetch_qualification_levels');
+	Route::get('/fetch_qualification_units/{qualification_id}', [SkillAquisitionController::class, 'fetch_qualification_units'])->name('fetch_qualification_units');
+
 	Route::post('/create_train_center', [TrainingCenterController::class, 'create_train_center'])->name('create_train_center');
 	Route::get('/get_train_center', [TrainingCenterController::class, 'get_train_center'])->name('get_train_center');
 	Route::post('/check_train_staff_exist', [TrainingCenterController::class, 'check_train_staff_exist'])->name('check_train_staff_exist');
@@ -1774,7 +1775,6 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::post('/migrate_students', [StudentsController::class, 'migrate_students'])->name('migrate_students');
 					Route::post('/get_duplicate', [StudentsController::class, 'get_duplicate'])->name('get_duplicate');
 					Route::post('/set-duplicate-status', [StudentsController::class, 'SaveStudentOriginalRecord'])->name('set_duplicate_status');
-					
 				});
 
 				Route::post('/update-student', [StudentsController::class, 'edit'])->withoutMiddleware('restrict_private_school_admin')->name('update_student')->middleware('ensure_user_has_permission:core.users.students.edit');
@@ -3302,6 +3302,9 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 			Route::post('/delete_qualification_level/{id}', [SkillAquisitionController::class, 'delete_qualification_level'])->name('delete_qualification_level');
 			Route::post('/add_qualification_level', [SkillAquisitionController::class, 'add_qualification_level'])->name('add_qualification_level');
 
+			// Add this new route for unit deletion
+			Route::post('/delete_unit/{qualification_id}', [SkillAquisitionController::class, 'delete_unit'])->name('delete_unit');
+
 			Route::prefix('payment')->name('payment.')->group(function () {
 				Route::put('/set_payment/{skill_area_id}', [SkillAquisitionController::class, 'set_payment'])->name('set_payment');
 			});
@@ -3344,6 +3347,12 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 					Route::post('/treat_status', [TrainingCenterController::class, 'treat_status'])->name('treat_status');
 					Route::post('/treat_all', [TrainingCenterController::class, 'treat_all'])->name('treat_all');
 					Route::post('/admin_cert_analytic', [TrainingCenterController::class, 'admin_cert_analytic'])->name('admin_cert_analytic');
+					// New route for updating student registered unit status
+					Route::post('/update_student_registered_unit_status', [TrainingCenterController::class, 'update_student_registered_unit_status'])->name('update_student_registered_unit_status');
+					// New route for generating certificate
+					Route::post('/generate_ogsq_certificate', [TrainingCenterController::class, 'generate_ogsq_certificate'])->name('generate_ogsq_certificate');
+					Route::get('/unit-list-certificate/{unit_id}/{reg_id}', [TrainingCenterController::class, 'registered_unit'])
+						->name('registered_unit');
 				});
 
 				Route::prefix('dashboard')->name('dashboard.')
