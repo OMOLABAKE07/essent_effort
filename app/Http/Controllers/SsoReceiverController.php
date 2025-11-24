@@ -20,7 +20,19 @@ class SsoReceiverController extends Controller
             }
 
             $publicKeyPath = env('SSO_PUBLIC_KEY_PATH');
-            $publicKey = file_get_contents(base_path($publicKeyPath));
+
+            if (!$publicKeyPath) {
+                return response()->json(['error' => 'SSO_PUBLIC_KEY_PATH not set in .env'], 500);
+            }
+
+            $fullPath = base_path($publicKeyPath);
+
+            if (!file_exists($fullPath)) {
+                Log::error("Public key file not found: {$fullPath}");
+                return response()->json(['error' => 'Public key file not found on server'], 500);
+            }
+
+            $publicKey = file_get_contents($fullPath);
 
             $decoded = JWT::decode($token, new Key($publicKey, 'RS256'));
 
@@ -30,8 +42,9 @@ class SsoReceiverController extends Controller
                 'status'  => 'success',
                 'decoded' => $decoded
             ]);
-        } catch (\Exception $e) {
-            Log::error("SSO decode error: " . $e->getMessage());
+        } catch (\Throwable $e) {                 
+            // This catches TypeError, JWT exceptions, everything
+            Log::error("SSO decode error: " . $e->getMessage() . "\n" . $e->getTraceAsString());
 
             return response()->json([
                 'error'   => 'Invalid token',
