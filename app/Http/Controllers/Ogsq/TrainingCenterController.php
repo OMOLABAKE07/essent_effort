@@ -726,7 +726,7 @@ class TrainingCenterController extends Controller
 						$check_user = User::where('email', $student['email'])->first();
 
 						if (!$check_user) {
-							// Create user
+							// Create user with default image
 							$check_user = User::create([
 								'fname' => $student['fname'],
 								'lname' => $student['lname'],
@@ -736,7 +736,21 @@ class TrainingCenterController extends Controller
 								'dob' => $student['dob'],
 								'sex' => $student['gender'],
 								'user_type_id' => 11,
+								'image' => 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848', // Default image
 							]);
+
+							// Handle passport upload for new students
+							if (isset($student['passport']) && !empty($student['passport']) && $student['student_type'] === 'no') {
+								try {
+									$path = 'avatars/ogsq_students/';
+									$imageName = 'ogsq_student_' . $check_user->id . '_' . time();
+									$check_user->image = uploadAvater($student['passport'], $path, $imageName);
+									$check_user->save();
+								} catch (\Exception $e) {
+									// Log the error but don't stop the process
+									// \Log::error('Error uploading passport for OGQS student: ' . $e->getMessage());
+								}
+							}
 
 							// Attach role
 							$role = ModelsRole::where('name', 'ogsq_student')->first();

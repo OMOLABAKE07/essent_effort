@@ -211,6 +211,25 @@
 						v-if="form.student_type == 'no'"
 					>
 						<div class="row">
+							<!-- Passport Upload for New Students -->
+							<div class="col-md-12 mb-3">
+								<div class="form-group">
+									<label class="font-weight-bold"
+										>Passport Photo:</label
+									>
+									<ImageUpload
+										@imgData="getPassportData($event)"
+										formTitle="Upload Passport Photo"
+										imgType="image/*"
+									/>
+									<small
+										class="text-danger"
+										v-if="errors?.passport"
+									>
+										{{ errors.passport }}
+									</small>
+								</div>
+							</div>
 							<div class="col-md-4 mb-2">
 								<div class="form-group mb-3">
 									<input
@@ -359,7 +378,6 @@
 											placeholder="Enter Registration Number"
 											v-model="form.reg_no"
 										/>
-
 										<div class="input-group-append">
 											<button
 												class="btn btn-primary"
@@ -459,11 +477,13 @@
 
 <script>
 import VueElementLoading from "vue-element-loading";
+import ImageUpload from "@/Layout/Components/ImageUpload";
 
 export default {
 	name: "AddStudentModal",
 	components: {
 		VueElementLoading,
+		ImageUpload,
 	},
 	props: {
 		selectedSkillAreaFiltered: {
@@ -478,6 +498,7 @@ export default {
 			form: {
 				student_type: "yes",
 				selected_units: [],
+				passport: null, // Add passport field
 			},
 			errors: {},
 			detail: {},
@@ -492,6 +513,10 @@ export default {
 		};
 	},
 	methods: {
+		// Add method to handle passport data
+		getPassportData(data) {
+			this.form.passport = data;
+		},
 		handleSearch() {
 			axios
 				.post("/ogsq/training_center/client/check_existing_student", {
@@ -603,6 +628,7 @@ export default {
 				selected_units: this.form.selected_units,
 				dob: this.form.dob ?? this.detail?.user?.dob,
 				reg_no: this.form.reg_no,
+				passport: this.form.passport, // Include passport for new students
 			};
 
 			if (data.student_type === "yes") {
@@ -610,6 +636,7 @@ export default {
 					this.errors.reg_no = "Reg number cannot be empty";
 				}
 			} else {
+				// Validation for new students
 				if (!data.fname) {
 					this.errors.fname = "First Name cannot be empty";
 				}
@@ -627,6 +654,9 @@ export default {
 				}
 				if (!data.dob) {
 					this.errors.dob = "Date of Birth is required";
+				}
+				if (!data.passport) {
+					this.errors.passport = "Passport photo is required";
 				}
 			}
 
@@ -698,6 +728,7 @@ export default {
 			this.form.dob = "";
 			this.form.gender = "";
 			this.form.reg_no = "";
+			this.form.passport = null; // Clear passport
 			// this.form.level = "";
 			// this.form.selected_units = [];
 			// this.levels = [];
