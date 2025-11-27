@@ -739,6 +739,7 @@ class ScriptController extends Controller
 
 					$class_school = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
 						->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+						->select('class_schools.id')
 						->where([
 							'cp.classes_id' => $record->classes_id,
 							'cp.programme_id' => 4,
