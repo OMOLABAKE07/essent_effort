@@ -1893,6 +1893,55 @@ class ScriptController extends Controller
 			->deleteFileAfterSend(true);
 	}
 
+
+	public function getCurrentLeanerClass(Request $request)
+	{
+		$school = School::where('school_code', $request->school_code)->first();
+
+		if (!$school) {
+			return response()->json(['error' => 'School not found'], 404);
+		}
+
+		$learnerId = $request->learnerId;
+
+
+		$data = DB::table('users as u')
+			->select(
+				'u.id as std_uuid',
+				'c.v2_class_id',
+				'p.v2_programme_id',
+				'cd.name as cd_name',
+				'std.created_at AS std_created_at'
+			)
+			->join('students as std', function ($join) use ($school) {
+				$join->on('std.user_id', '=', 'u.id')
+					->where('std.school_id', $school->id);
+			})
+			->join('registrations as reg', function ($join) use ($request) {
+				$join->on('reg.user_id', '=', 'u.id');
+			})
+			->join('session_terms as sess_term', 'sess_term.id', '=', 'reg.session_term_id')
+			->join('sessions as sess', 'sess.id', '=', 'sess_term.session_id')
+			->join('terms as term', 'term.id', '=', 'sess_term.term_id')
+			->join('class_schools as cls', 'cls.id', '=', 'reg.class_school_id')
+			->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
+			->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
+			->join('programmes as p', 'p.id', '=', 'cp.programme_id')
+			->join('classes as c', 'c.id', '=', 'cp.classes_id')
+			->where('u.user_type_id', 4)
+			->where('sess_term.v2_session_term_id', $request->session_term_id)
+			->where('u.userid', $learnerId)
+
+			->first();
+
+		if (!$data) {
+			return response()->json(['error' => 'Learner registration not found'], 404);
+		}
+
+		return response()->json($data);
+	}
+
+
 	public function searchLearner(Request $request)
 	{
 		$school = School::select('id')->where("school_code", $request->school_code)->first();

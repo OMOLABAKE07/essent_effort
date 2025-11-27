@@ -280,6 +280,8 @@ Route::prefix('/update_v2')->name('update_v2.')->group(function () {
 	Route::post('exportLearnerById', [ScriptController::class, 'exportStudentsBySchoolLearnerID'])->name('exportLearnerById');
 	Route::post('exportSingleTeacher', [ScriptController::class, 'exportSingleTeacher'])->name('exportSingleTeacher');
 	Route::post('searchLearner', [ScriptController::class, 'searchLearner'])->name('searchLearner');
+
+	Route::post('update-learner-class', [ScriptController::class, 'getCurrentLeanerClass'])->name('getCurrentLeanerClass');
 });
 
 Route::post('/attendance/bulk-send', [WhatsappMessageController::class, 'sendBulkWhatsappMessages']);
