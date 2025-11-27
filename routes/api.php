@@ -19,6 +19,7 @@ use App\Http\Controllers\PrivateTransferController;
 use App\Http\Controllers\QuickTransferController;
 use App\Http\Controllers\ScriptController;
 use App\Http\Controllers\ScriptDistribution\BeceDossierController;
+use App\Http\Controllers\SsoReceiverController;
 use App\Http\Controllers\WhatsappMessageController;
 use App\Models\Bece;
 use App\Models\School;
@@ -43,7 +44,7 @@ Route::middleware('auth:api')->get('/user', function (Request $request) {
 	return $request->user();
 });
 
-
+Route::post('/sso-login', [SsoReceiverController::class, 'receive']);
 
 
 Route::get('/update-pending-payments', [CronjobController::class, 'updatePendingPayments'])->name('updatePendingPayments');
