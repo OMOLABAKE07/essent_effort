@@ -282,6 +282,7 @@ Route::prefix('/update_v2')->name('update_v2.')->group(function () {
 	Route::post('searchLearner', [ScriptController::class, 'searchLearner'])->name('searchLearner');
 
 	Route::post('update-learner-class', [ScriptController::class, 'getCurrentLeanerClass'])->name('getCurrentLeanerClass');
+	Route::get('export-js1-transfer-placement/{admission_id}/{admission_session_id}', [ScriptController::class, 'getTransferPlacementForJs1'])->name('getTransferPlacementForJs1');
 });
 
 Route::post('/attendance/bulk-send', [WhatsappMessageController::class, 'sendBulkWhatsappMessages']);

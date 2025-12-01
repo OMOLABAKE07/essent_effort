@@ -1893,6 +1893,97 @@ class ScriptController extends Controller
 			->deleteFileAfterSend(true);
 	}
 
+	public function getTransferPlacementForJs1(Request $request, $admission_id = 42, $admission_session_id = 11)
+	{
+		$data = DB::select("
+				SELECT 
+					ap.*,
+					tp.is_migrated,
+					c.v2_class_id,
+					p.v2_programme_id,
+					sch.school_code,
+					cd.name as cd_name,
+					tp.proposed_class_id
+				FROM applicants ap
+				INNER JOIN transfer_placements tp 
+					ON tp.applicant_id = ap.id
+				INNER JOIN schools sch 
+					ON sch.id = ap.admitted_school_id
+				INNER JOIN class_schools cls 
+					ON cls.school_id = sch.id
+				INNER JOIN class_descriptions cd 
+					ON cd.id = cls.class_description_id
+				INNER JOIN class_programmes cp 
+					ON cp.id = cd.class_programme_id
+				INNER JOIN classes c 
+					ON c.id = cp.classes_id
+				INNER JOIN programmes p 
+					ON p.id = cp.programme_id
+				INNER JOIN users u 
+					ON u.id = ap.user_id
+				WHERE ap.admission_id = ?
+				AND tp.admission_session_id = ?
+				AND tp.status = 'approved'
+				AND c.id = 11
+				AND p.id = 4
+				AND tp.is_migrated = 'no'
+				GROUP BY 
+					ap.id,
+					ap.user_id,
+					ap.admission_id,
+					ap.admitted_school_id,
+					tp.is_migrated,
+					tp.proposed_class_id
+		", [$admission_id, $admission_session_id]);
+
+		if (!$data) {
+			return response()->json(['error' => 'No data found'], 404);
+		}
+		$datas = collect($data);
+
+		$datas->chunk(10)->each(function ($chunk) {
+			foreach ($chunk as $student) {
+				$this->sendDataToV2($student);
+			}
+		});
+	}
+
+	public function sendDataToV2($student)
+	{
+		$url = config('services.V2_BASE_URL') . 'ogsera/import/js1-transfer-placement';
+
+		// Keep the original HTTP response object
+		$httpResponse = Http::post($url, ['data' => $student]);
+
+		Log::info($httpResponse->json());
+
+		// Convert to array AFTER logging the http object
+		$response = $httpResponse->json();
+
+		if ($response && isset($response['data'])) {
+
+			Log::info(['entered' => $response['data']]);
+
+			DB::update("
+            UPDATE transfer_placements tp
+            JOIN applicants ap ON ap.id = tp.applicant_id
+            SET tp.is_migrated = 'yes'
+            WHERE ap.id = ?
+              AND ap.admitted_school_id = ?
+              AND ap.user_id = ?
+              AND ap.admission_id = ?
+        ", [
+				$response['data']['id'],
+				$response['data']['admitted_school_id'],
+				$response['data']['user_id'],
+				$response['data']['admission_id']
+			]);
+		}
+
+		// Log the array directly
+		Log::info($response);
+	}
+
 
 	public function getCurrentLeanerClass(Request $request)
 	{
