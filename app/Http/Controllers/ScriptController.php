@@ -2125,7 +2125,7 @@ class ScriptController extends Controller
 		// dispatch(new ExportV2StudentToCurrentTerm($students, $type));
 	}
 
-	public function getStudentsByAdmission($type, $school_id = null)
+	public function getStudentsByAdmission($type, $school_id = null, $admId = null)
 	{
 		if ($type == 'bece') {
 			$students = DB::table('new_beces as bece')
@@ -2156,7 +2156,7 @@ class ScriptController extends Controller
 				->join('applicants as applicant', 'applicant.id', 'placement.applicant_id')
 				->join('users as u', 'u.id', 'applicant.user_id')
 				->join('students as std', 'std.user_id', '=', 'u.id')
-				->join('schools as sch', 'sch.id', '=', 'placement.school_id')
+				->join('schools as sch', 'sch.id', '=', 'app.admitted_school_id')
 				->join('class_schools as cls', 'cls.id', '=', 'placement.proposed_class_id')
 				->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
 				->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
@@ -2173,8 +2173,12 @@ class ScriptController extends Controller
 				->whereNotNull('placement.proposed_class_id');
 			// ->whereNotNull('bece.class_school_id');
 			if ($school_id) {
-				$students->where('placement.school_id', $school_id);
+				$students->where('applicant.admitted_school_id', $school_id);
 			};
+
+			if ($admId) {
+				$students->where('applicant.admission_id', $school_id);
+			}
 		}
 		return $students->get();
 	}
