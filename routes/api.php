@@ -19,6 +19,7 @@ use App\Http\Controllers\PrivateTransferController;
 use App\Http\Controllers\QuickTransferController;
 use App\Http\Controllers\ScriptController;
 use App\Http\Controllers\ScriptDistribution\BeceDossierController;
+use App\Http\Controllers\SsoReceiverController;
 use App\Http\Controllers\WhatsappMessageController;
 use App\Models\Bece;
 use App\Models\School;
@@ -43,7 +44,7 @@ Route::middleware('auth:api')->get('/user', function (Request $request) {
 	return $request->user();
 });
 
-
+Route::post('/sso-login', [SsoReceiverController::class, 'receive']);
 
 
 Route::get('/update-pending-payments', [CronjobController::class, 'updatePendingPayments'])->name('updatePendingPayments');
@@ -279,7 +280,11 @@ Route::prefix('/update_v2')->name('update_v2.')->group(function () {
 	Route::post('exportLearnerById', [ScriptController::class, 'exportStudentsBySchoolLearnerID'])->name('exportLearnerById');
 	Route::post('exportSingleTeacher', [ScriptController::class, 'exportSingleTeacher'])->name('exportSingleTeacher');
 	Route::post('searchLearner', [ScriptController::class, 'searchLearner'])->name('searchLearner');
+
+	Route::post('update-learner-class', [ScriptController::class, 'getCurrentLeanerClass'])->name('getCurrentLeanerClass');
+	Route::get('export-js1-transfer-placement/{admission_id}/{admission_session_id}', [ScriptController::class, 'getTransferPlacementForJs1'])->name('getTransferPlacementForJs1');
 });
 
 Route::post('/attendance/bulk-send', [WhatsappMessageController::class, 'sendBulkWhatsappMessages']);
 Route::get('/school-detail-by-code/{school_code}', [ScriptController::class, 'schoolDetailByCode']);
+Route::get('/transfer-placement/populate-proposed-class', [ScriptController::class, 'populateProsedClass']);

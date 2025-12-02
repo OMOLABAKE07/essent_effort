@@ -723,6 +723,46 @@ class ScriptController extends Controller
 		}
 	}
 
+	public function populateProsedClass(Request $request)
+	{
+		DB::table('transfer_placements as tsp')
+			->where([
+				'admission_session_id' => 11,
+				'classes_id' => 11,
+				'status' => 'approved',
+			])
+			->whereNull('proposed_class_id')
+			->orderBy('tsp.id')
+			->chunk(500, function ($records) {
+
+				foreach ($records as $record) {
+
+					$class_school = ClassSchool::join('class_descriptions as cd', 'cd.id', 'class_schools.class_description_id')
+						->join('class_programmes as cp', 'cp.id', 'cd.class_programme_id')
+						->select('class_schools.id')
+						->where([
+							'cp.classes_id' => $record->classes_id,
+							'cp.programme_id' => 4,
+							'class_schools.school_id' => $record->school_id,
+						])
+						->first();
+
+					if (!$class_school) {
+						continue;
+					}
+
+					DB::table('transfer_placements')
+						->where('id', $record->id)
+						->update([
+							'proposed_class_id' => $class_school->id,
+						]);
+				}
+			});
+
+		return 'update completed';
+	}
+
+
 	public function getPaginatedSessionTerm(Request $request)
 	{
 		$session_term = SessionTerm::with(['session', 'term'])
@@ -1853,6 +1893,142 @@ class ScriptController extends Controller
 			->deleteFileAfterSend(true);
 	}
 
+	public function getTransferPlacementForJs1(Request $request, $admission_id = 42, $admission_session_id = 11)
+	{
+		$data = DB::select("
+				SELECT 
+					ap.*,
+					tp.is_migrated,
+					c.v2_class_id,
+					p.v2_programme_id,
+					sch.school_code,
+					cd.name as cd_name
+				FROM applicants ap
+				INNER JOIN transfer_placements tp 
+					ON tp.applicant_id = ap.id
+				INNER JOIN schools sch 
+					ON sch.id = ap.admitted_school_id
+				INNER JOIN class_schools cls 
+					ON cls.school_id = sch.id
+				INNER JOIN class_descriptions cd 
+					ON cd.id = cls.class_description_id
+				INNER JOIN class_programmes cp 
+					ON cp.id = cd.class_programme_id
+				INNER JOIN classes c 
+					ON c.id = cp.classes_id
+				INNER JOIN programmes p 
+					ON p.id = cp.programme_id
+				INNER JOIN users u 
+					ON u.id = ap.user_id
+				WHERE ap.admission_id = ?
+				AND tp.admission_session_id = ?
+				AND tp.status = 'approved'
+				AND c.id = 11
+				AND p.id = 4
+				AND tp.is_migrated = 'no'
+				GROUP BY 
+					ap.id,
+					ap.user_id,
+					ap.admission_id,
+					ap.admitted_school_id,
+					tp.is_migrated
+		", [$admission_id, $admission_session_id]);
+
+		if (!$data) {
+			return response()->json(['error' => 'No data found'], 404);
+		}
+		$datas = collect($data);
+
+		$datas->chunk(10)->each(function ($chunk) {
+			foreach ($chunk as $student) {
+				$this->sendDataToV2($student);
+			}
+		});
+	}
+
+	public function sendDataToV2($student)
+	{
+		$url = config('services.V2_BASE_URL') . 'ogsera/import/js1-transfer-placement';
+
+		$httpResponse = Http::post($url, ['data' => $student]);
+
+		Log::info($httpResponse->json());
+
+		$response = $httpResponse->json();
+
+		if ($response && isset($response['data'])) {
+
+			Log::info(['entered' => $response['data']]);
+
+			DB::update("
+            UPDATE transfer_placements tp
+            JOIN applicants ap ON ap.id = tp.applicant_id
+            SET tp.is_migrated = 'yes'
+            WHERE ap.id = ?
+              AND ap.admitted_school_id = ?
+              AND ap.user_id = ?
+              AND ap.admission_id = ?
+        ", [
+				$response['data']['id'],
+				$response['data']['admitted_school_id'],
+				$response['data']['user_id'],
+				$response['data']['admission_id']
+			]);
+		}
+
+		// Log the array directly
+		Log::info($response);
+	}
+
+
+	public function getCurrentLeanerClass(Request $request)
+	{
+		$school = School::where('school_code', $request->school_code)->first();
+
+		if (!$school) {
+			return response()->json(['error' => 'School not found'], 404);
+		}
+
+		$learnerId = $request->learnerId;
+
+
+		$data = DB::table('users as u')
+			->select(
+				'u.id as std_uuid',
+				'c.v2_class_id',
+				'p.v2_programme_id',
+				'cd.name as cd_name',
+				'std.created_at AS std_created_at'
+			)
+			->join('students as std', function ($join) use ($school) {
+				$join->on('std.user_id', '=', 'u.id')
+					->where('std.school_id', $school->id);
+			})
+			->join('registrations as reg', function ($join) use ($request) {
+				$join->on('reg.user_id', '=', 'u.id');
+			})
+			->join('session_terms as sess_term', 'sess_term.id', '=', 'reg.session_term_id')
+			->join('sessions as sess', 'sess.id', '=', 'sess_term.session_id')
+			->join('terms as term', 'term.id', '=', 'sess_term.term_id')
+			->join('class_schools as cls', 'cls.id', '=', 'reg.class_school_id')
+			->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
+			->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
+			->join('programmes as p', 'p.id', '=', 'cp.programme_id')
+			->join('classes as c', 'c.id', '=', 'cp.classes_id')
+			->where('u.user_type_id', 4)
+			->where('sess_term.v2_session_term_id', $request->session_term_id)
+			->where('u.userid', $learnerId)
+
+			->first();
+
+		if (!$data) {
+			return response()->json(['error' => 'Learner registration not found'], 404);
+		}
+
+		return response()->json($data);
+	}
+
+
 	public function searchLearner(Request $request)
 	{
 		$school = School::select('id')->where("school_code", $request->school_code)->first();
@@ -2081,7 +2257,7 @@ class ScriptController extends Controller
 			->where('u.user_type_id', 4)
 			->where('reg.is_migrated', 'no')
 			->where('std.school_id', $school_id)
-			->get();
+			->tosql();
 
 
 		return $students;

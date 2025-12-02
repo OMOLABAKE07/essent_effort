@@ -12,6 +12,7 @@ use App\Jobs\GenerateStudentNumber;
 use App\Models\NewTransaction;
 use App\Models\OgsqCertGeneration;
 use App\Models\OgsqStudentCerticationRegistration;
+use App\Models\OgsqTrainee;
 use App\Models\OgsqTrainingCenterOrganization;
 use App\Models\OgsqTrainingCenterOrganizationStaff;
 use App\Models\OgsqTrainingCenterTradeSelection;
@@ -23,6 +24,7 @@ use App\Models\TrainingCenterOrganization;
 use App\Models\TrainingCenterOrganizationEquipment;
 use App\Models\TrainingCenterOrganizationStaff;
 use App\Models\User;
+use App\Models\UserType;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -39,6 +41,162 @@ class TrainingCenterController extends Controller
 	public function index()
 	{
 		return Inertia::render('Ogsq/Admin/TrainingCenter/Index');
+	}
+
+	public function traineeIndex()
+	{
+		return Inertia::render('Ogsq/Client/TrainService/Trainee/Index');
+	}
+	public function addTrainee(Request $request)
+	{
+		$userType = UserType::where('user_type_name', 'Training Center Student')->firstOrFail();
+
+		$user = User::firstOrNew(['email' => $request->email]);
+
+		$user->fill([
+			'fname'         => $request->fname,
+			'lname'         => $request->lname,
+			'mname'         => $request->mname,
+			'sex'           => $request->sex,
+			'dob'           => $request->dob,
+			'lga_id'        => $request->lga_id,
+			'religion'      => $request->religion,
+			'image'         => $user->image ?? 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848',
+			'user_type_id'  => $userType->id,
+			'password'      => $user->exists ? $user->password : Hash::make(strtolower($request->lname))
+		]);
+
+		$user->save();
+
+		if ($request->filled('image')) {
+			try {
+				$path = 'avatars/ogsq_trainee/';
+				$imageName = 'ogsq_trainee_' . $user->id . '_' . time();
+				$user->image = uploadAvater($request->image, $path, $imageName);
+				$user->save();
+			} catch (\Exception $e) {
+			}
+		}
+
+		// Create or update trainee record
+		OgsqTrainee::updateOrCreate(
+			['user_id' => $user->id],
+			[
+				'organization_id' => $request->organization_id,
+				'professional'    => $request->professional,
+				'place_of_work'   => $request->place_of_work,
+				'work_address'    => $request->work_address,
+				'work_phone'      => $request->work_phone,
+				'work_email'      => $request->work_email,
+			]
+		);
+
+		return response()->json([
+			'status'  => true,
+			'message' => 'Trainee created successfully!',
+			'data'    => $user
+		]);
+	}
+
+	public function check_exist(Request $request)
+	{
+		$check = User::without(['teacher', 'ogun_teaches', 'teach_qualification', 'centre'])->where('email', $request->email)->leftJoin('ogsq_trainees', 'ogsq_trainees.user_id', 'users.id')
+			->select('users.*', 'ogsq_trainees.*', 'ogsq_trainees.id as ogsq_trainees_id', 'users.id as id')->first();
+		if ($check) {
+			return response()->json(['status' => true, 'message' => 'User exist.', 'data' => $check], 200);
+		} else {
+			return response()->json(['status' => false, 'message' => 'User not exist.'], 200);
+		}
+	}
+
+	public function get_trainee_data(Request $request)
+	{
+		if ($request->input('filters.organization_id')) {
+			$analytics = OgsqTrainee::selectRaw("
+						COUNT(*) AS tot_lin_request,
+						SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS tot_approved_lin,
+						SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS tot_pending_lin,
+						SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS tot_rejected_lin,
+						CASE WHEN COUNT(*) > 0 THEN ROUND((SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) / COUNT(*)) * 100) ELSE 0 END AS tot_pending_lin_percentage,
+						CASE WHEN COUNT(*) > 0 THEN ROUND((SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) / COUNT(*)) * 100) ELSE 0 END AS tot_approved_lin_percentage,
+						CASE WHEN COUNT(*) > 0 THEN ROUND((SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) / COUNT(*)) * 100) ELSE 0 END AS tot_rejected_lin_percentage
+					")
+				->where('organization_id', $request->input('filters.organization_id'))
+				->first();
+			$students = OgsqTrainee::with('user');
+
+			if ($request->has('filters')) {
+
+				if (!is_null($request->input('filters.status'))) {
+					$students->where('ogsq_trainees.status', $request->input('filters.status'));
+				}
+
+				if (!is_null($request->input('filters.search'))) {
+					$search = $request->input('filters.search');
+
+					$students->whereHas('user', function ($query) use ($search) {
+						$query->where('lname', 'LIKE', "%{$search}%")
+							->orWhere('fname', 'LIKE', "%{$search}%")
+							->orWhere('mname', 'LIKE', "%{$search}%")
+							->orWhere('email', 'LIKE', "%{$search}%");
+					});
+				}
+			}
+
+			$students = $students->paginate(40);
+
+			return response()->json([
+				'status' => true,
+				'data' => $students,
+				'analytics' => $analytics
+			]);
+		}
+		// this is for admin purpose
+		if (!$request->input('filters.organization_id')) {
+			$analytics = OgsqTrainee::selectRaw("
+						COUNT(*) AS tot_lin_request,
+						SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS tot_approved_lin,
+						SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS tot_pending_lin,
+						SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS tot_rejected_lin,
+						CASE WHEN COUNT(*) > 0 THEN ROUND((SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) / COUNT(*)) * 100) ELSE 0 END AS tot_pending_lin_percentage,
+						CASE WHEN COUNT(*) > 0 THEN ROUND((SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) / COUNT(*)) * 100) ELSE 0 END AS tot_approved_lin_percentage,
+						CASE WHEN COUNT(*) > 0 THEN ROUND((SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) / COUNT(*)) * 100) ELSE 0 END AS tot_rejected_lin_percentage
+					")
+				->first();
+			$students = OgsqTrainee::query()
+				->select('organization_id', DB::raw('COUNT(*) as total'))
+				->with('user')
+				->groupBy('organization_id');
+
+
+			if ($request->has('filters')) {
+
+				// Filter by status
+				if (!is_null($request->input('filters.status'))) {
+					$students->where('ogsq_trainees.status', $request->input('filters.status'));
+				}
+
+				// Search inside related user table
+				if (!is_null($request->input('filters.search'))) {
+					$search = $request->input('filters.search');
+
+					$students->whereHas('user', function ($query) use ($search) {
+						$query->where('lname', 'LIKE', "%{$search}%")
+							->orWhere('fname', 'LIKE', "%{$search}%")
+							->orWhere('mname', 'LIKE', "%{$search}%")
+							->orWhere('email', 'LIKE', "%{$search}%");
+					});
+				}
+			}
+
+
+			$students = $students->paginate(40);
+
+			return response()->json([
+				'status' => true,
+				'data' => $students
+			]);
+		}
 	}
 
 
@@ -726,7 +884,7 @@ class TrainingCenterController extends Controller
 						$check_user = User::where('email', $student['email'])->first();
 
 						if (!$check_user) {
-							// Create user
+							// Create user with default image
 							$check_user = User::create([
 								'fname' => $student['fname'],
 								'lname' => $student['lname'],
@@ -736,7 +894,21 @@ class TrainingCenterController extends Controller
 								'dob' => $student['dob'],
 								'sex' => $student['gender'],
 								'user_type_id' => 11,
+								'image' => 'https://ik.imagekit.io/edx82gwzy/istockphoto-1332100919-612x612.jpg?updatedAt=1710424155848', // Default image
 							]);
+
+							// Handle passport upload for new students
+							if (isset($student['passport']) && !empty($student['passport']) && $student['student_type'] === 'no') {
+								try {
+									$path = 'avatars/ogsq_students/';
+									$imageName = 'ogsq_student_' . $check_user->id . '_' . time();
+									$check_user->image = uploadAvater($student['passport'], $path, $imageName);
+									$check_user->save();
+								} catch (\Exception $e) {
+									// Log the error but don't stop the process
+									// \Log::error('Error uploading passport for OGQS student: ' . $e->getMessage());
+								}
+							}
 
 							// Attach role
 							$role = ModelsRole::where('name', 'ogsq_student')->first();

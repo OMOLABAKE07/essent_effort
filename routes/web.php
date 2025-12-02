@@ -3337,6 +3337,12 @@ Route::middleware(['auth', 'verified', 'restrict_private_school_admin', 'ensure_
 				Route::get('/pay_history', [TrainingCenterController::class, 'pay_history'])->name('pay_history');
 				Route::post('/generate_number', [TrainingCenterController::class, 'generate_number'])->name('generate_number');
 			});
+			Route::prefix('trainee')->name('trainee.')->group(function () {
+				Route::get('/', [TrainingCenterController::class, 'traineeIndex'])->name('traineeIndex');
+				Route::post('/', [TrainingCenterController::class, 'get_trainee_data'])->name('all');
+				Route::post('/add-trainee', [TrainingCenterController::class, 'addTrainee'])->name('addTrainee');
+				Route::post('/check_exist', [TrainingCenterController::class, 'check_exist'])->name('check_exist');
+			});
 
 			Route::prefix('admin')->name('admin.')->group(function () {
 				Route::prefix('certificate')->name('certificate.')->group(function () {
