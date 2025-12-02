@@ -2351,10 +2351,6 @@ class ScriptController extends Controller
 			if ($school_id) {
 				$students->where('applicant.admitted_school_id', $school_id);
 			};
-
-			if ($admId) {
-				$students->where('applicant.admission_id', $school_id);
-			}
 		}
 		return $students->get();
 	}
