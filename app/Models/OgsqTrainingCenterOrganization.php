@@ -11,6 +11,7 @@ class OgsqTrainingCenterOrganization extends Model
 {
     use HasFactory;
     protected $table = 'ogsq_training_center_organizations';
+    protected $with = ['lga'];
 
 
     protected $casts = [

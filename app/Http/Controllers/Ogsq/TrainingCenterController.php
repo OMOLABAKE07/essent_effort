@@ -165,6 +165,7 @@ class TrainingCenterController extends Controller
 				->first();
 			$students = OgsqTrainee::query()
 				->select('organization_id', DB::raw('COUNT(*) as total'))
+				->with(['organization:id,org_name,email,lga_id,center_number'])
 				->with('user')
 				->groupBy('organization_id');
 
@@ -180,12 +181,10 @@ class TrainingCenterController extends Controller
 				if (!is_null($request->input('filters.search'))) {
 					$search = $request->input('filters.search');
 
-					$students->whereHas('user', function ($query) use ($search) {
-						$query->where('lname', 'LIKE', "%{$search}%")
-							->orWhere('fname', 'LIKE', "%{$search}%")
-							->orWhere('mname', 'LIKE', "%{$search}%")
-							->orWhere('email', 'LIKE', "%{$search}%");
-					});
+					// $students->where('lname', 'LIKE', "%{$search}%")
+					// 	->orWhere('fname', 'LIKE', "%{$search}%")
+					// 	->orWhere('mname', 'LIKE', "%{$search}%")
+					// 	->orWhere('email', 'LIKE', "%{$search}%");
 				}
 			}
 
