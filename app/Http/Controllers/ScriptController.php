@@ -2301,7 +2301,7 @@ class ScriptController extends Controller
 		// dispatch(new ExportV2StudentToCurrentTerm($students, $type));
 	}
 
-	public function getStudentsByAdmission($type, $school_id = null, $admId = null)
+	public function getStudentsByAdmission($type, $school_id = null)
 	{
 		if ($type == 'bece') {
 			$students = DB::table('new_beces as bece')
