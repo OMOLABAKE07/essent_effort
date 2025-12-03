@@ -2028,7 +2028,6 @@ class ScriptController extends Controller
 		return response()->json($data);
 	}
 
-
 	public function searchLearner(Request $request)
 	{
 		// return $request->all();
@@ -2156,30 +2155,35 @@ class ScriptController extends Controller
 		// return [$request->learnerId];
 		$school = School::select('id')->where("school_code", $request->school_code)->first();
 		// return $school;
-
+		$learnerId = $request->learnerId;
 		if (!$school) {
 			return response()->json(['error' => 'School not found'], 404);
 		}
 
-		$session_term_id = DB::table('session_terms')
-			->join('sessions as ss', 'ss.id', '=', 'session_terms.session_id')
-			->join('terms as term', 'term.id', '=', 'session_terms.term_id')
-			->where('ss.session_name', $request->session_name)
-			->where('term.term_name', $request->term_name)
-			->value('session_terms.id');
 
-		$sessterm = $session_term_id ?: 32;
+		$latestRegistration = DB::table('registrations as reg')
+			->join('session_terms as st', 'st.id', '=', 'reg.session_term_id')
+			->join('sessions as s', 's.id', '=', 'st.session_id')
+			->where('reg.user_id', function ($q) use ($learnerId) {
+				$q->select('id')->from('users')->where('userid', $learnerId);
+			})
+			->where('reg.is_migrated', 'no')
+			->where('s.session_name', $request->session_name)
+			->orderBy('reg.id', 'DESC')
+			->select('reg.id')
+			->first();
+
 		$data = $this->getStudentsBySchoolAndLearnerId(
 			$school->id,
-			$sessterm,
-			$request->learnerId
+			$request->learnerId,
+			$latestRegistration->id
 		);
 
 		return response()->json(['data' => $data], 200);
 	}
 
 
-	public function getStudentsBySchoolAndLearnerId($school_id, $session_term_id, $learnerId)
+	public function getStudentsBySchoolAndLearnerId($school_id, $learnerId, $reg_id)
 	{
 		$students = DB::table('users as u')
 			->selectRaw("
@@ -2194,9 +2198,9 @@ class ScriptController extends Controller
 				$join->on('std.user_id', '=', 'u.id')
 					->where('std.school_id', '=', $school_id);
 			})
-			->join('registrations as reg', function ($join) use ($session_term_id) {
+			->join('registrations as reg', function ($join) use ($reg_id) {
 				$join->on('reg.user_id', '=', 'u.id')
-					->where('reg.session_term_id', '=', $session_term_id);
+					->where('reg.id', '=', $reg_id);
 			})
 			->join('session_terms as sess_term', 'sess_term.id', 'reg.session_term_id')
 			->join('sessions as sess', 'sess.id', 'sess_term.session_id')

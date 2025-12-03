@@ -15,4 +15,8 @@ class OgsqTrainee extends Model
     {
         return $this->belongsTo(User::class, 'user_id', 'id');
     }
+    public function organization()
+    {
+        return $this->belongsTo(OgsqTrainingCenterOrganization::class, 'organization_id', 'id');
+    }
 }

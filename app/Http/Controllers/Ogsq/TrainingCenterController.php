@@ -165,6 +165,7 @@ class TrainingCenterController extends Controller
 				->first();
 			$students = OgsqTrainee::query()
 				->select('organization_id', DB::raw('COUNT(*) as total'))
+				->with(['organization:id,org_name,email,lga_id,center_number'])
 				->with('user')
 				->groupBy('organization_id');
 
@@ -180,12 +181,10 @@ class TrainingCenterController extends Controller
 				if (!is_null($request->input('filters.search'))) {
 					$search = $request->input('filters.search');
 
-					$students->whereHas('user', function ($query) use ($search) {
-						$query->where('lname', 'LIKE', "%{$search}%")
-							->orWhere('fname', 'LIKE', "%{$search}%")
-							->orWhere('mname', 'LIKE', "%{$search}%")
-							->orWhere('email', 'LIKE', "%{$search}%");
-					});
+					// $students->where('lname', 'LIKE', "%{$search}%")
+					// 	->orWhere('fname', 'LIKE', "%{$search}%")
+					// 	->orWhere('mname', 'LIKE', "%{$search}%")
+					// 	->orWhere('email', 'LIKE', "%{$search}%");
 				}
 			}
 
@@ -251,6 +250,7 @@ class TrainingCenterController extends Controller
 		try {
 
 
+
 			$facilities = is_string($request->facilities) ? json_decode($request->facilities, true) : $request->facilities;
 
 			if (!is_array($facilities)) {
@@ -266,7 +266,8 @@ class TrainingCenterController extends Controller
 			if ($request->hasFile('qaaCertificate')) {
 				$qaaCertificatePath = fileConvertToUrl($request->file('qaaCertificate'), 'ogsq/uploads/qaa_certificates');
 			}
-
+			$frontViews = [];
+			$facilityImages = [];
 			$organization = OgsqTrainingCenterOrganization::create([
 				'org_name' => $request->organizationName,
 				'phone' => $request->phoneNumber,
@@ -282,7 +283,38 @@ class TrainingCenterController extends Controller
 				'qaa_certificate' => $qaaCertificatePath,
 			]);
 
+			if ($request->hasFile('facilities_images') && !is_string($request->input('facilities_images'))) {
+				$arrIndex = $request->facilities_images_idx;
+				$files = $request->file('facilities_images');
 
+				$convert_json = !is_null($organization) ? json_decode($organization->facilities_images, true) : [];
+
+				foreach ($files as $key => $file) {
+					$idx = $arrIndex[$key];
+					$convert_json[$idx] = $this->uploadAvatar($file, "ogsq/organization/{$request->school_code}/", "facility_" . ($idx + 1));
+				}
+
+				$facilityImages = $convert_json;
+			}
+
+			if ($request->hasFile('front_view_images') && !is_string($request->input('front_view_images'))) {
+				$arrIndex = $request->front_view_images_idx;
+				$files = $request->file('front_view_images');
+
+				$convert_json = !is_null($organization) ? json_decode($organization->front_view_images, true) : [];
+
+				foreach ($files as $key => $file) {
+					$idx = $arrIndex[$key];
+					$convert_json[$idx] = $this->uploadAvatar($file, "flagship/{$request->school_code}/", "front_view_" . ($idx + 1));
+				}
+
+				$frontViews = $convert_json;
+			}
+			$data['facilities_images'] = !empty($facilityImages) ? json_encode($facilityImages) : ($flagship->facilities_images ?? null);
+			$data['front_view_images'] = !empty($frontViews) ? json_encode($frontViews) : ($flagship->front_view_images ?? null);
+			$organization->front_view_images = $data['front_view_images'];
+			$organization->facilities_images = $data['facilities_images'];
+			$organization->save();
 
 			if ($organization) {
 
