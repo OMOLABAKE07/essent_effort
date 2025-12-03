@@ -47,7 +47,7 @@ class ScriptController extends Controller
 	public function schoolDetailByCode(Request $request, $school_code)
 	{
 		$schools = DB::select(
-			"SELECT 
+			"SELECT
             sch.school_name,
             sch.school_email,
             sch.school_phone,
@@ -90,15 +90,15 @@ class ScriptController extends Controller
 			$sessionTermId = getActiveSessionTerm()->id;
 
 			$schools = DB::select("
-							SELECT 
-								sch.*, 
-								sch.created_at AS sch_created_at, 
-								sch_type.*, 
-								sch_owner.*, 
+							SELECT
+								sch.*,
+								sch.created_at AS sch_created_at,
+								sch_type.*,
+								sch_owner.*,
 								u.*,
 								u.created_at As u_created_at,
-								u.id AS uuid, 
-								sch.id AS sch_id, 
+								u.id AS uuid,
+								sch.id AS sch_id,
 								sch_owner.id AS sch_owner_id,
 								u.lga_id AS sch_owner_lga_id,
 								fs.school_views_images AS school_view,
@@ -153,11 +153,11 @@ class ScriptController extends Controller
 								WHERE t.is_migrated = 'no' AND t.is_school_admin = 'yes'
 							) AS school_admin ON school_admin.school_id = sch.id
 							LEFT JOIN users AS school_admin_user_info ON school_admin.user_id = school_admin_user_info.id
-							LEFT JOIN appointments AS appointment 
-								ON appointment.school_id = sch.id 
+							LEFT JOIN appointments AS appointment
+								ON appointment.school_id = sch.id
 								AND appointment.status = 'active'
 								AND appointment.session_term_id = ?
-							LEFT JOIN users AS school_head_user_info 
+							LEFT JOIN users AS school_head_user_info
 							ON appointment.user_id = school_head_user_info.id
 							WHERE sch.is_migrated = 'no'
 							AND sch.status = 'active'
@@ -187,7 +187,7 @@ class ScriptController extends Controller
 
 			// Base query
 			$sql = "
-            SELECT 
+            SELECT
                 sch.id AS sch_id,
                 sch.school_name,
                 sch.school_code AS school_code,
@@ -337,7 +337,7 @@ class ScriptController extends Controller
 	{
 
 		$prog_subject = DB::select("
-            SELECT 
+            SELECT
 				ps.* ,
 				sub.*,
 				ps.id AS ps_id,
@@ -345,7 +345,7 @@ class ScriptController extends Controller
 				sub.status AS sub_status,
 				ps.status AS ps_status
             FROM programme_subjects AS ps
-            JOIN subjects AS sub ON sub.id = ps.subject_id  
+            JOIN subjects AS sub ON sub.id = ps.subject_id
         ");
 		return response()->json([
 			'data' => $prog_subject,
@@ -764,7 +764,7 @@ class ScriptController extends Controller
 
 		// 1. Get teacher main record
 		$teacher = DB::selectOne("
-        SELECT 
+        SELECT
             u.id AS uu_id,
             u.userid,
             u.user_type_id,
@@ -780,7 +780,7 @@ class ScriptController extends Controller
             u.password,
             u.address,
             u.email_verified_at,
-            CASE 
+            CASE
                 WHEN u.religion IS NULL OR u.religion = '' THEN 'Christianity'
                 WHEN LOWER(u.religion) = 'islam' THEN 'Islam'
                 WHEN LOWER(u.religion) = 'christianity' THEN 'Christianity'
@@ -804,7 +804,7 @@ class ScriptController extends Controller
         LEFT JOIN teachers_specializations s ON s.id = t.specialization_id
         LEFT JOIN subjects major ON major.id = t.major_subject_id
         LEFT JOIN subjects minor ON minor.id = t.minor_subject_id
-        WHERE u.email = ? AND sch.school_code = ? 
+        WHERE u.email = ? AND sch.school_code = ?
           AND t.is_migrated = 'no' AND sch.is_migrated = 'yes'
         LIMIT 1
     ", [$email, $schoolCode]);
@@ -930,7 +930,7 @@ class ScriptController extends Controller
 
 		$students = DB::table('users as u')
 			->selectRaw("
-        u.*, 
+        u.*,
         u.id AS std_uuid,
         user_type.user_type_name,
         user_type.id AS user_type_id,
@@ -1022,11 +1022,11 @@ class ScriptController extends Controller
 		$sessions = DB::select("SELECT * FROM sessions");
 
 		$session_term_week = DB::select("
-								SELECT DISTINCT 
+								SELECT DISTINCT
 									session_terms.id AS session_termId,
 									session_terms.session_id,
 									session_terms.term_id,
-									session_terms.status AS session_terms_status, 
+									session_terms.status AS session_terms_status,
 									session_term_weeks.week_id,
 									session_term_weeks.start_date,
 									session_term_weeks.end_date,
@@ -1054,7 +1054,7 @@ class ScriptController extends Controller
 
 
 
-	// 
+	//
 	public function updateDataUpdateEmptyName(Request $request)
 	{
 		try {
@@ -2133,6 +2133,78 @@ class ScriptController extends Controller
 		}
 		return $students->get();
 	}
+
+public function exportTeacherSchoolAdminData(Request $request)
+{
+    try {
+        // Get all teachers where is_school_admin = 'yes' AND NOT migrated
+        $teachers = DB::table('teachers as t')
+            ->join('schools as s', 't.school_id', '=', 's.id')
+            ->select(
+                't.user_id as teacher_id',
+                't.user_id',
+                't.school_id',
+                's.school_code'
+            )
+            ->where('t.is_school_admin', 'yes')
+            ->where(function($query) {
+                $query->whereNull('t.is_migrated')
+                      ->orWhere('t.is_migrated', 'no');
+            })
+            ->get();
+
+        if ($teachers->isEmpty()) {
+            return response()->json([
+                'data' => [],
+                'status' => false,
+                'message' => 'No school admin teachers found.'
+            ], 200);
+        }
+
+        return response()->json([
+            'data' => $teachers,
+            'status' => true,
+            'message' => 'Teacher school admin data exported successfully'
+        ], 200);
+    } catch (\Throwable $th) {
+        return response()->json([
+            'status' => false,
+            'error' => $th->getMessage()
+        ], 500);
+    }
+}
+
+public function markTeacherAdminAsMigrated(Request $request)
+{
+    try {
+        $teacherIds = $request->input('teacher_ids', []);
+
+        if (empty($teacherIds)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'No teacher IDs provided'
+            ], 400);
+        }
+
+        $updated = DB::table('teachers')
+            ->whereIn('id', $teacherIds)
+            ->update([
+                'is_migrated' => 'yes',
+                'updated_at' => now()
+            ]);
+
+        return response()->json([
+            'status' => true,
+            'message' => "Marked {$updated} teachers as migrated",
+            'updated_count' => $updated
+        ], 200);
+    } catch (\Throwable $th) {
+        return response()->json([
+            'status' => false,
+            'error' => $th->getMessage()
+        ], 500);
+    }
+}
 }
 
 function getSubjectCode($bece_subjects, $ubject_id)
