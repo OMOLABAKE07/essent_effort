@@ -2071,6 +2071,9 @@ class ScriptController extends Controller
             term.term_name,
             sess_term.v2_session_term_id,
             cd.name AS cd_name,
+            sch.school_name AS school_name,
+            sch.school_code AS school_code,
+            sch.school_logo AS school_logo,
             reg.user_id AS reg_user_id, reg.id AS reg_id
         ")
 			->where('u.userid', $learnerId)
@@ -2086,6 +2089,7 @@ class ScriptController extends Controller
 			->join('sessions as sess', 'sess.id', '=', 'sess_term.session_id')
 			->join('terms as term', 'term.id', '=', 'sess_term.term_id')
 			->join('class_schools as cls', 'cls.id', '=', 'reg.class_school_id')
+			->join('schools as sch', 'sch.id', '=', 'cls.school_id')
 			->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
 			->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
 			->join('programmes as p', 'p.id', '=', 'cp.programme_id')
