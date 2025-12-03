@@ -2031,53 +2031,120 @@ class ScriptController extends Controller
 
 	public function searchLearner(Request $request)
 	{
+		// return $request->all();
 		$school = School::select('id')->where("school_code", $request->school_code)->first();
 
 		if (!$school) {
 			return response()->json(['error' => 'School not found'], 404);
 		}
 
-		$session_term_id = DB::table('session_terms')
-			->join('sessions as ss', 'ss.id', '=', 'session_terms.session_id')
-			->join('terms as term', 'term.id', '=', 'session_terms.term_id')
-			->where('ss.session_name', $request->session_name)
-			->where('term.term_name', $request->term_name)
-			->value('session_terms.id');
-
-		$session_term_id = $session_term_id ?: 32;
 		$learnerId = $request->learnerId;
 		$school_id = $school->id;
+
+
+		$latestRegistration = DB::table('registrations as reg')
+			->join('session_terms as st', 'st.id', '=', 'reg.session_term_id')
+			->join('sessions as s', 's.id', '=', 'st.session_id')
+			->where('reg.user_id', function ($q) use ($learnerId) {
+				$q->select('id')->from('users')->where('userid', $learnerId);
+			})
+			->where('reg.is_migrated', 'no')
+			->where('s.session_name', $request->session_name)
+			->orderBy('reg.id', 'DESC')
+			->select('reg.id')
+			->first();
+
+		if (!$latestRegistration) {
+			return response()->json(['error' => 'No registration found for this session'], 404);
+		}
+
+
 		$data = DB::table('users as u')
 			->selectRaw("
-							u.userid, u.id AS std_uuid, u.fname, u.lname, u.mname, u.email, u.phone, u.sex, u.dob, u.image, u.address,
-							u.lga_id, u.password, u.religion, u.created_at,std.created_at AS std_created_at,
-							std.status AS std_status, std.birth_cert_no, std.lga_of_birth_id, std.physically_challenged, std.challenges_value,
-							c.v2_class_id AS v2_class_id, p.v2_programme_id AS v2_programme_id, sess.v2_session_id, sess.session_name,
-							term.term_name, sess_term.v2_session_term_id, v2_session_term_id, cd.name AS cd_name,
-							reg.user_id AS reg_user_id, reg.id AS reg_id
-						")->where('u.userid', $learnerId)
+            u.userid, u.id AS std_uuid, u.fname, u.lname, u.mname, u.email, u.phone, u.sex, u.dob, u.image, u.address,
+            u.lga_id, u.password, u.religion, u.created_at,
+            std.created_at AS std_created_at,
+            std.status AS std_status, std.birth_cert_no, std.lga_of_birth_id, std.physically_challenged,
+            std.challenges_value,
+            c.v2_class_id, p.v2_programme_id,
+            sess.v2_session_id, sess.session_name,
+            term.term_name,
+            sess_term.v2_session_term_id,
+            cd.name AS cd_name,
+            reg.user_id AS reg_user_id, reg.id AS reg_id
+        ")
+			->where('u.userid', $learnerId)
 			->join('students as std', function ($join) use ($school_id) {
 				$join->on('std.user_id', '=', 'u.id')
 					->where('std.school_id', '=', $school_id);
 			})
-			->join('registrations as reg', function ($join) use ($session_term_id) {
+			->join('registrations as reg', function ($join) use ($latestRegistration) {
 				$join->on('reg.user_id', '=', 'u.id')
-					->where('reg.session_term_id', '=', $session_term_id);
+					->where('reg.id', '=', $latestRegistration->id);
 			})
-			->join('session_terms as sess_term', 'sess_term.id', 'reg.session_term_id')
-			->join('sessions as sess', 'sess.id', 'sess_term.session_id')
-			->join('terms as term', 'term.id', 'sess_term.term_id')
+			->join('session_terms as sess_term', 'sess_term.id', '=', 'reg.session_term_id')
+			->join('sessions as sess', 'sess.id', '=', 'sess_term.session_id')
+			->join('terms as term', 'term.id', '=', 'sess_term.term_id')
 			->join('class_schools as cls', 'cls.id', '=', 'reg.class_school_id')
 			->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
 			->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
 			->join('programmes as p', 'p.id', '=', 'cp.programme_id')
 			->join('classes as c', 'c.id', '=', 'cp.classes_id')
-			->where('reg.is_migrated', 'no')
 			->where('u.user_type_id', 4)
 			->first();
 
 		return response()->json(['data' => $data], 200);
 	}
+
+	// public function searchLearner(Request $request)
+	// {
+	// 	$school = School::select('id')->where("school_code", $request->school_code)->first();
+
+	// 	if (!$school) {
+	// 		return response()->json(['error' => 'School not found'], 404);
+	// 	}
+
+	// 	$session_term_id = DB::table('session_terms')
+	// 		->join('sessions as ss', 'ss.id', '=', 'session_terms.session_id')
+	// 		->join('terms as term', 'term.id', '=', 'session_terms.term_id')
+	// 		->where('ss.session_name', $request->session_name)
+	// 		->where('term.term_name', $request->term_name)
+	// 		->value('session_terms.id');
+
+	// 	$session_term_id = $session_term_id ?: 32;
+	// 	$learnerId = $request->learnerId;
+	// 	$school_id = $school->id;
+	// 	$data = DB::table('users as u')
+	// 		->selectRaw("
+	// 						u.userid, u.id AS std_uuid, u.fname, u.lname, u.mname, u.email, u.phone, u.sex, u.dob, u.image, u.address,
+	// 						u.lga_id, u.password, u.religion, u.created_at,std.created_at AS std_created_at,
+	// 						std.status AS std_status, std.birth_cert_no, std.lga_of_birth_id, std.physically_challenged, std.challenges_value,
+	// 						c.v2_class_id AS v2_class_id, p.v2_programme_id AS v2_programme_id, sess.v2_session_id, sess.session_name,
+	// 						term.term_name, sess_term.v2_session_term_id, v2_session_term_id, cd.name AS cd_name,
+	// 						reg.user_id AS reg_user_id, reg.id AS reg_id
+	// 					")->where('u.userid', $learnerId)
+	// 		->join('students as std', function ($join) use ($school_id) {
+	// 			$join->on('std.user_id', '=', 'u.id')
+	// 				->where('std.school_id', '=', $school_id);
+	// 		})
+	// 		->join('registrations as reg', function ($join) use ($session_term_id) {
+	// 			$join->on('reg.user_id', '=', 'u.id')
+	// 				->where('reg.session_term_id', '=', $session_term_id);
+	// 		})
+	// 		->join('session_terms as sess_term', 'sess_term.id', 'reg.session_term_id')
+	// 		->join('sessions as sess', 'sess.id', 'sess_term.session_id')
+	// 		->join('terms as term', 'term.id', 'sess_term.term_id')
+	// 		->join('class_schools as cls', 'cls.id', '=', 'reg.class_school_id')
+	// 		->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
+	// 		->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
+	// 		->join('programmes as p', 'p.id', '=', 'cp.programme_id')
+	// 		->join('classes as c', 'c.id', '=', 'cp.classes_id')
+	// 		->where('reg.is_migrated', 'no')
+	// 		->where('u.user_type_id', 4)
+	// 		->first();
+
+	// 	return response()->json(['data' => $data], 200);
+	// }
 
 
 	public function exportStudentsBySchoolLearnerID(Request $request)
