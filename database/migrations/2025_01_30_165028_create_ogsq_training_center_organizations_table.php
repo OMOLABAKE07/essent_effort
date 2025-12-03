@@ -29,8 +29,6 @@ class CreateOgsqTrainingCenterOrganizationsTable extends Migration
             $table->foreign('coordinator_id')->references('id')->on('users');
             $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
             $table->string('withdrawn')->nullable();
-            $table->json('facilities_images')->nullable();
-            $table->json('front_view_images')->nullable();
             $table->timestamps();
         });
     }
