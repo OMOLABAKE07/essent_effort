@@ -15,6 +15,7 @@
         "doctrine/dbal": "^3.7",
         "felixkiss/uniquewith-validator": "^3.4",
         "fideloper/proxy": "^4.4",
+        "firebase/php-jwt": "^6.11",
         "fruitcake/laravel-cors": "^2.0",
         "guzzlehttp/guzzle": "^7.3",
         "inertiajs/inertia-laravel": "^0.3.5",
