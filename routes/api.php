@@ -253,6 +253,7 @@ Route::prefix('lms')->name('lms.')->group(function () {
 Route::prefix('/update_v2')->name('update_v2.')->group(function () {
 	Route::post('exportSchool', [ScriptController::class, 'exportSchool'])->name('exportSchool');
 	Route::post('exportToUpdateSchoolCurriculum', [ScriptController::class, 'exportToUpdateSchoolCurriculum'])->name('exportToUpdateSchoolCurriculum');
+	Route::post('exportToUpdateSchoolClassArm', [ScriptController::class, 'exportToUpdateSchoolClassArm'])->name('exportToUpdateSchoolClassArm');
 	Route::post('markCurriculumAsUpdated', [ScriptController::class, 'markCurriculumAsUpdated'])->name('markCurriculumAsUpdated');
 
 

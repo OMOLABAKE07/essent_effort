@@ -180,6 +180,78 @@ class ScriptController extends Controller
 			return response()->json(['error' => $th->getMessage()], 500);
 		}
 	}
+
+	public function exportToUpdateSchoolClassArm(Request $request)
+	{
+		try {
+			$school_code = $request->school_code;
+			$sql = "
+				SELECT sch.id AS sch_id,
+				 sch.school_type_id,
+				  sch.school_code
+				FROM schools AS sch
+				WHERE sch.school_code = ?
+			";
+
+			$schools = DB::select($sql, [$school_code]);
+
+			foreach ($schools as $school) {
+				$school->school_classes_detail = $this->get_all_classes_with_description($school->sch_id);
+			}
+
+			return response()->json([
+				'data' => $schools,
+				'status' => true,
+				'message' => 'ogsera school class arm api'
+			], 200);
+		} catch (\Throwable $th) {
+			return response()->json(['error' => $th->getMessage()], 500);
+		}
+	}
+
+
+	public function get_all_classes_with_description($school_id)
+	{
+		$school = DB::table('schools')->where('id', $school_id)->first();
+		if (!$school) {
+			return [];
+		}
+
+		$code = match ($school->school_type_id) {
+			1 => ['PRY'],
+			2 => ['J_SEC'],
+			3 => ['S_SEC'],
+			4 => ['J_SEC', 'S_SEC'],
+			5 => ['J_SEC', 'S_SEC', 'TECH'],
+			default => []
+		};
+
+		$data = DB::table('class_programmes')
+			->join('classes as cl', 'cl.id', '=', 'class_programmes.classes_id')
+			->join('programmes as p', 'p.id', '=', 'class_programmes.programme_id')
+			->select('*', 'p.name as prog_name', 'cl.name as class_name', 'class_programmes.id as class_programme_id')
+			->whereIn('school_type_code', $code)
+			->orderBy('cl.id', 'asc')
+			->get();
+
+		foreach ($data as $key => $value) {
+			$querySchoolClass = DB::table('class_schools')
+				->join('class_descriptions as cd', 'cd.id', '=', 'class_schools.class_description_id')
+				->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
+				->join('programmes as p', 'p.id', '=', 'cp.programme_id')
+				->select('p.name as progname', 'p.prog_code as p_code', 'cd.*', 'class_schools.id as class_school_id', 'cd.name as class_desc_name', 'cd.id as class_desc_id')
+				->where([
+					'school_id' => $school_id,
+					'cp.classes_id' => $value->classes_id,
+					'programme_id' => $value->programme_id,
+				])
+				->get();
+
+			$data[$key]->class_desc = $querySchoolClass;
+		}
+
+		return $data;
+	}
 	public function exportToUpdateSchoolCurriculum(Request $request)
 	{
 		try {
@@ -291,48 +363,7 @@ class ScriptController extends Controller
 	}
 
 
-	public function get_all_classes_with_description($school_id)
-	{
-		$school = DB::table('schools')->where('id', $school_id)->first();
-		if (!$school) {
-			return [];
-		}
 
-		$code = match ($school->school_type_id) {
-			1 => ['PRY'],
-			2 => ['J_SEC'],
-			3 => ['S_SEC'],
-			4 => ['J_SEC', 'S_SEC'],
-			5 => ['J_SEC', 'S_SEC', 'TECH'],
-			default => []
-		};
-
-		$data = DB::table('class_programmes')
-			->join('classes as cl', 'cl.id', '=', 'class_programmes.classes_id')
-			->join('programmes as p', 'p.id', '=', 'class_programmes.programme_id')
-			->select('*', 'p.name as prog_name', 'cl.name as class_name', 'class_programmes.id as class_programme_id')
-			->whereIn('school_type_code', $code)
-			->orderBy('cl.id', 'asc')
-			->get();
-
-		foreach ($data as $key => $value) {
-			$querySchoolClass = DB::table('class_schools')
-				->join('class_descriptions as cd', 'cd.id', '=', 'class_schools.class_description_id')
-				->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
-				->join('programmes as p', 'p.id', '=', 'cp.programme_id')
-				->select('p.name as progname', 'p.prog_code as p_code', 'cd.*', 'class_schools.id as class_school_id', 'cd.name as class_desc_name', 'cd.id as class_desc_id')
-				->where([
-					'school_id' => $school_id,
-					'cp.classes_id' => $value->classes_id,
-					'programme_id' => $value->programme_id,
-				])
-				->get();
-
-			$data[$key]->class_desc = $querySchoolClass;
-		}
-
-		return $data;
-	}
 	public function exportProgramSubject(Request $request)
 	{
 

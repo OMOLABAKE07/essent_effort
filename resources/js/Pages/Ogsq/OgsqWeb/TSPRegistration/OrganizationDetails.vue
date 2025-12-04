@@ -319,8 +319,8 @@
 							<div class="col-md-12 mb-3">
 								<div class="alert alert-info">
 									<p>
-										You are require to upload the school
-										frontView
+										You are require to upload the Center
+										View
 									</p>
 									<b>
 										Choose Your Files
@@ -358,18 +358,24 @@
 										<div
 											class="d-flex justify-content-between align-items-center"
 										>
-											<button
-												type="button"
-												class="btn btn-sm btn-danger mr-2"
+											<font-awesome-icon
+												:icon="['fas', 'trash-alt']"
+												class="text-danger mr-2"
+												style="
+													cursor: pointer;
+													font-size: 1.2rem;
+												"
 												@click="removeImage6(index)"
-											>
-												Remove
-											</button>
+											/>
 
-											<label
-												class="btn btn-sm btn-primary mt-2"
+											<font-awesome-icon
+												:icon="['fas', 'pen']"
+												class="text-primary mt-2"
+												style="
+													cursor: pointer;
+													font-size: 1.2rem;
+												"
 											>
-												Change File
 												<input
 													type="file"
 													accept="image/*"
@@ -381,7 +387,7 @@
 													"
 													class="d-none"
 												/>
-											</label>
+											</font-awesome-icon>
 										</div>
 									</div>
 								</div>
@@ -427,18 +433,24 @@
 										<div
 											class="d-flex justify-content-between align-items-center"
 										>
-											<button
-												type="button"
-												class="btn btn-sm btn-danger mr-2"
+											<font-awesome-icon
+												:icon="['fas', 'trash-alt']"
+												class="text-danger mr-2"
+												style="
+													cursor: pointer;
+													font-size: 1.2rem;
+												"
 												@click="removeImage5(index)"
-											>
-												Remove
-											</button>
+											/>
 
-											<label
-												class="btn btn-sm btn-primary mt-2"
+											<font-awesome-icon
+												:icon="['fas', 'pen']"
+												class="text-primary mt-2"
+												style="
+													cursor: pointer;
+													font-size: 1.2rem;
+												"
 											>
-												Change File
 												<input
 													type="file"
 													accept="image/*"
@@ -451,7 +463,7 @@
 													"
 													class="d-none"
 												/>
-											</label>
+											</font-awesome-icon>
 										</div>
 									</div>
 								</div>
@@ -575,6 +587,11 @@ import ProgressBar from "../TSPRegistration/Partials/ProgressBar.vue";
 import Nav from "../Partials/NavBar.vue";
 import Footer from "../Partials/Footer.vue";
 import toastr from "toastr";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { faTrashAlt, faPen } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+
+library.add(faTrashAlt, faPen);
 
 export default {
 	name: "RegistrationStepTwo",
@@ -582,6 +599,7 @@ export default {
 		ProgressBar,
 		Nav,
 		Footer,
+		"font-awesome-icon": FontAwesomeIcon,
 	},
 	data() {
 		return {
@@ -678,11 +696,81 @@ export default {
 		goBack() {
 			this.$inertia.visit(route("tsp"));
 		},
+		replaceImage6(event, index) {
+			const file = event.target.files[0];
+			if (file) {
+				const reader = new FileReader();
+
+				reader.onload = (e) => {
+					this.imagesArray6.splice(index, 1, e.target.result);
+				};
+
+				reader.readAsDataURL(file);
+
+				const formData = new FormData();
+
+				formData.append("front_view_image", file);
+				formData.append("arrIndex", index);
+				formData.append("school_id", this.form.school_id);
+				formData.append("school_code", this.form.school_code);
+
+				axios
+					.post(route("flagship.admin.change_file"), formData)
+					.then((res) => {
+						if (res.data.status) {
+							toastr.success(res.data.message);
+							this.$emit("manage");
+							// this.closeMe();
+						}
+					})
+					.catch((err) => {
+						console.log(err);
+					})
+					.finally(() => {});
+			}
+		},
+		replaceImage(event, index) {
+			const file = event.target.files[0];
+			if (file) {
+				const reader = new FileReader();
+
+				reader.onload = (e) => {
+					this.imagesArray.splice(index, 1, e.target.result);
+				};
+
+				reader.readAsDataURL(file);
+
+				const formData = new FormData();
+
+				formData.append("hostel_facilities_image", file);
+				formData.append("arrIndex", index);
+				formData.append("school_id", this.form.school_id);
+				formData.append("school_code", this.form.school_code);
+
+				axios
+					.post(route("flagship.admin.change_file"), formData)
+					.then((res) => {
+						if (res.data.status) {
+							toastr.success(res.data.message);
+							this.$emit("manage");
+							// this.closeMe();
+						}
+
+						//   this.reloadPage();
+					})
+					.catch((err) => {
+						console.log(err);
+					})
+					.finally(() => {
+						//   this.$inertia.reload();
+					});
+			}
+		},
 		onChange6(event) {
 			const file = event.target.files[0];
 
-			if (this.imagesArray6.length >= 1) {
-				toastr.error("You can only upload 1 images.");
+			if (this.imagesArray6.length >= 4) {
+				toastr.error("You can only upload 4 images.");
 				return;
 			}
 
@@ -831,62 +919,84 @@ export default {
 			};
 			reader.readAsDataURL(file);
 		},
-	},
-
-	removeImage5(index) {
-		this.imagesArray5.splice(index, 1);
-		const formData = new FormData();
-
-		formData.append("req_coulmn", "facilities_images");
-		formData.append("arrIndex", index);
-		formData.append("school_id", this.form.school_id);
-		formData.append("school_code", this.form.school_code);
-
-		axios
-			.post(route("flagship.admin.removeFile"), formData)
-			.then((res) => {
-				if (res.data.status) {
-					toastr.success(res.data.message);
-					this.$emit("manage");
-				}
-			})
-			.catch((err) => {
-				console.log(err);
-			})
-			.finally(() => {});
-	},
-	replaceImage5(event, index) {
-		const file = event.target.files[0];
-		if (file) {
-			const reader = new FileReader();
-
-			reader.onload = (e) => {
-				this.imagesArray5.splice(index, 1, e.target.result);
-			};
-
-			reader.readAsDataURL(file);
-
+		removeImage5(index) {
+			this.imagesArray5.splice(index, 1);
 			const formData = new FormData();
 
-			formData.append("learners_image", file);
+			formData.append("req_coulmn", "facilities_images");
 			formData.append("arrIndex", index);
 			formData.append("school_id", this.form.school_id);
 			formData.append("school_code", this.form.school_code);
 
 			axios
-				.post(route("flagship.admin.change_file"), formData)
+				.post(route("flagship.admin.removeFile"), formData)
 				.then((res) => {
 					if (res.data.status) {
 						toastr.success(res.data.message);
 						this.$emit("manage");
-						// this.closeMe();
 					}
 				})
 				.catch((err) => {
 					console.log(err);
 				})
 				.finally(() => {});
-		}
+		},
+		removeImage6(index) {
+			this.imagesArray6.splice(index, 1);
+			const formData = new FormData();
+
+			formData.append("req_coulmn", "front_view_images");
+			formData.append("arrIndex", index);
+			formData.append("school_id", this.form.school_id);
+			formData.append("school_code", this.form.school_code);
+
+			axios
+				.post(route("flagship.admin.removeFile"), formData)
+				.then((res) => {
+					if (res.data.status) {
+						toastr.success(res.data.message);
+						this.$emit("manage");
+					}
+				})
+				.catch((err) => {
+					console.log(err);
+				})
+				.finally(() => {});
+		},
+
+		replaceImage5(event, index) {
+			const file = event.target.files[0];
+			if (file) {
+				const reader = new FileReader();
+
+				reader.onload = (e) => {
+					this.imagesArray5.splice(index, 1, e.target.result);
+				};
+
+				reader.readAsDataURL(file);
+
+				const formData = new FormData();
+
+				formData.append("learners_image", file);
+				formData.append("arrIndex", index);
+				formData.append("school_id", this.form.school_id);
+				formData.append("school_code", this.form.school_code);
+
+				axios
+					.post(route("flagship.admin.change_file"), formData)
+					.then((res) => {
+						if (res.data.status) {
+							toastr.success(res.data.message);
+							this.$emit("manage");
+							// this.closeMe();
+						}
+					})
+					.catch((err) => {
+						console.log(err);
+					})
+					.finally(() => {});
+			}
+		},
 	},
 };
 </script>
@@ -1189,5 +1299,10 @@ input[type="checkbox"].custom-checkbox {
 		width: 100%;
 		justify-content: center;
 	}
+}
+.fixed-img {
+	/* width: 100px !important; */
+	height: 200px !important;
+	object-fit: contain !important;
 }
 </style>
