@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Jobs\ExportV2StudentJob;
 use App\Jobs\ExportV2StudentToCurrentTerm;
+use App\Jobs\ExportTeacherSchoolAdminDataJob;
 use App\Jobs\LessonNoteJob;
 use App\Jobs\PopulateV2StudentNullReg;
 use App\Models\Applicant;
@@ -39,6 +40,7 @@ use Mpdf\Tag\Tr;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
 
 class ScriptController extends Controller
 {
@@ -2332,7 +2334,7 @@ class ScriptController extends Controller
 			->where('u.user_type_id', 4)
 			->where('reg.is_migrated', 'no')
 			->where('std.school_id', $school_id)
-			->tosql();
+			->get();
 
 
 		return $students;
@@ -2407,7 +2409,7 @@ class ScriptController extends Controller
 				->join('applicants as applicant', 'applicant.id', 'placement.applicant_id')
 				->join('users as u', 'u.id', 'applicant.user_id')
 				->join('students as std', 'std.user_id', '=', 'u.id')
-				->join('schools as sch', 'sch.id', '=', 'app.admitted_school_id')
+				->join('schools as sch', 'sch.id', '=', 'applicant.admitted_school_id')
 				->join('class_schools as cls', 'cls.id', '=', 'placement.proposed_class_id')
 				->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
 				->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
@@ -2433,35 +2435,18 @@ class ScriptController extends Controller
 public function exportTeacherSchoolAdminData(Request $request)
 {
     try {
-        // Get all teachers where is_school_admin = 'yes' AND NOT migrated
-        $teachers = DB::table('teachers as t')
-            ->join('schools as s', 't.school_id', '=', 's.id')
-            ->select(
-                't.user_id as teacher_id',
-                't.user_id',
-                't.school_id',
-                's.school_code'
-            )
-            ->where('t.is_school_admin', 'yes')
-            ->where(function($query) {
-                $query->whereNull('t.is_migrated')
-                      ->orWhere('t.is_migrated', 'no');
-            })
-            ->get();
+        // Generate unique job ID
+        $jobId = uniqid('export_', true);
 
-        if ($teachers->isEmpty()) {
-            return response()->json([
-                'data' => [],
-                'status' => false,
-                'message' => 'No school admin teachers found.'
-            ], 200);
-        }
+        // Dispatch the job
+        \App\Jobs\ExportTeacherSchoolAdminDataJob::dispatch($jobId);
 
         return response()->json([
-            'data' => $teachers,
             'status' => true,
-            'message' => 'Teacher school admin data exported successfully'
-        ], 200);
+            'message' => 'Export job initiated successfully',
+            'job_id' => $jobId,
+            'check_status_url' => url("/api/update_v2/exportTeacherSchoolAdminData/status/{$jobId}")
+        ], 202);
     } catch (\Throwable $th) {
         return response()->json([
             'status' => false,
@@ -2470,30 +2455,50 @@ public function exportTeacherSchoolAdminData(Request $request)
     }
 }
 
-public function markTeacherAdminAsMigrated(Request $request)
+public function getExportStatus(Request $request, $jobId)
 {
     try {
-        $teacherIds = $request->input('teacher_ids', []);
+        $status = Cache::get("export_job_{$jobId}_status", 'not_found');
 
-        if (empty($teacherIds)) {
+        if ($status === 'not_found') {
             return response()->json([
                 'status' => false,
-                'message' => 'No teacher IDs provided'
-            ], 400);
+                'message' => 'Job not found or expired'
+            ], 404);
         }
 
-        $updated = DB::table('teachers')
-            ->whereIn('id', $teacherIds)
-            ->update([
-                'is_migrated' => 'yes',
-                'updated_at' => now()
-            ]);
+        if ($status === 'processing') {
+            return response()->json([
+                'status' => 'processing',
+                'message' => 'Export job is still processing',
+                'job_id' => $jobId
+            ], 202);
+        }
+
+        if ($status === 'failed') {
+            $data = Cache::get("export_job_{$jobId}_data", []);
+            return response()->json([
+                'status' => false,
+                'message' => 'Export job failed',
+                'error' => $data['error'] ?? 'Unknown error'
+            ], 500);
+        }
+
+        if ($status === 'completed') {
+            $data = Cache::get("export_job_{$jobId}_data", []);
+
+            // Clear the cache after successful retrieval
+            Cache::forget("export_job_{$jobId}_status");
+            Cache::forget("export_job_{$jobId}_data");
+
+            return response()->json($data, 200);
+        }
 
         return response()->json([
-            'status' => true,
-            'message' => "Marked {$updated} teachers as migrated",
-            'updated_count' => $updated
-        ], 200);
+            'status' => false,
+            'message' => 'Unknown job status'
+        ], 500);
+
     } catch (\Throwable $th) {
         return response()->json([
             'status' => false,
@@ -2501,6 +2506,8 @@ public function markTeacherAdminAsMigrated(Request $request)
         ], 500);
     }
 }
+
+
 }
 
 function getSubjectCode($bece_subjects, $ubject_id)
