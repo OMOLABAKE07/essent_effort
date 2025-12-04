@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Jobs\ExportV2StudentJob;
 use App\Jobs\ExportV2StudentToCurrentTerm;
+use App\Jobs\ExportTeacherSchoolAdminDataJob;
 use App\Jobs\LessonNoteJob;
 use App\Jobs\PopulateV2StudentNullReg;
 use App\Models\Applicant;
@@ -39,6 +40,7 @@ use Mpdf\Tag\Tr;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
 
 class ScriptController extends Controller
 {
@@ -47,7 +49,7 @@ class ScriptController extends Controller
 	public function schoolDetailByCode(Request $request, $school_code)
 	{
 		$schools = DB::select(
-			"SELECT 
+			"SELECT
             sch.school_name,
             sch.school_email,
             sch.school_phone,
@@ -90,15 +92,15 @@ class ScriptController extends Controller
 			$sessionTermId = getActiveSessionTerm()->id;
 
 			$schools = DB::select("
-							SELECT 
-								sch.*, 
-								sch.created_at AS sch_created_at, 
-								sch_type.*, 
-								sch_owner.*, 
+							SELECT
+								sch.*,
+								sch.created_at AS sch_created_at,
+								sch_type.*,
+								sch_owner.*,
 								u.*,
 								u.created_at As u_created_at,
-								u.id AS uuid, 
-								sch.id AS sch_id, 
+								u.id AS uuid,
+								sch.id AS sch_id,
 								sch_owner.id AS sch_owner_id,
 								u.lga_id AS sch_owner_lga_id,
 								fs.school_views_images AS school_view,
@@ -153,11 +155,11 @@ class ScriptController extends Controller
 								WHERE t.is_migrated = 'no' AND t.is_school_admin = 'yes'
 							) AS school_admin ON school_admin.school_id = sch.id
 							LEFT JOIN users AS school_admin_user_info ON school_admin.user_id = school_admin_user_info.id
-							LEFT JOIN appointments AS appointment 
-								ON appointment.school_id = sch.id 
+							LEFT JOIN appointments AS appointment
+								ON appointment.school_id = sch.id
 								AND appointment.status = 'active'
 								AND appointment.session_term_id = ?
-							LEFT JOIN users AS school_head_user_info 
+							LEFT JOIN users AS school_head_user_info
 							ON appointment.user_id = school_head_user_info.id
 							WHERE sch.is_migrated = 'no'
 							AND sch.status = 'active'
@@ -187,7 +189,7 @@ class ScriptController extends Controller
 
 			// Base query
 			$sql = "
-            SELECT 
+            SELECT
                 sch.id AS sch_id,
                 sch.school_name,
                 sch.school_code AS school_code,
@@ -337,7 +339,7 @@ class ScriptController extends Controller
 	{
 
 		$prog_subject = DB::select("
-            SELECT 
+            SELECT
 				ps.* ,
 				sub.*,
 				ps.id AS ps_id,
@@ -345,7 +347,7 @@ class ScriptController extends Controller
 				sub.status AS sub_status,
 				ps.status AS ps_status
             FROM programme_subjects AS ps
-            JOIN subjects AS sub ON sub.id = ps.subject_id  
+            JOIN subjects AS sub ON sub.id = ps.subject_id
         ");
 		return response()->json([
 			'data' => $prog_subject,
@@ -804,7 +806,7 @@ class ScriptController extends Controller
 
 		// 1. Get teacher main record
 		$teacher = DB::selectOne("
-        SELECT 
+        SELECT
             u.id AS uu_id,
             u.userid,
             u.user_type_id,
@@ -820,7 +822,7 @@ class ScriptController extends Controller
             u.password,
             u.address,
             u.email_verified_at,
-            CASE 
+            CASE
                 WHEN u.religion IS NULL OR u.religion = '' THEN 'Christianity'
                 WHEN LOWER(u.religion) = 'islam' THEN 'Islam'
                 WHEN LOWER(u.religion) = 'christianity' THEN 'Christianity'
@@ -847,7 +849,7 @@ class ScriptController extends Controller
         WHERE u.email = ? AND sch.school_code = ? AND t.is_migrated = 'no' AND sch.is_migrated = 'yes'
         LIMIT 1
     ", [$email, $schoolCode]);
-		// , $schoolCode AND sch.school_code = ? 
+		// , $schoolCode AND sch.school_code = ?
 
 		if (!$teacher) {
 			return response()->json([
@@ -970,7 +972,7 @@ class ScriptController extends Controller
 
 		$students = DB::table('users as u')
 			->selectRaw("
-        u.*, 
+        u.*,
         u.id AS std_uuid,
         user_type.user_type_name,
         user_type.id AS user_type_id,
@@ -1062,11 +1064,11 @@ class ScriptController extends Controller
 		$sessions = DB::select("SELECT * FROM sessions");
 
 		$session_term_week = DB::select("
-								SELECT DISTINCT 
+								SELECT DISTINCT
 									session_terms.id AS session_termId,
 									session_terms.session_id,
 									session_terms.term_id,
-									session_terms.status AS session_terms_status, 
+									session_terms.status AS session_terms_status,
 									session_term_weeks.week_id,
 									session_term_weeks.start_date,
 									session_term_weeks.end_date,
@@ -1094,7 +1096,7 @@ class ScriptController extends Controller
 
 
 
-	// 
+	//
 	public function updateDataUpdateEmptyName(Request $request)
 	{
 		try {
@@ -1896,7 +1898,7 @@ class ScriptController extends Controller
 	public function getTransferPlacementForJs1(Request $request, $admission_id = 42, $admission_session_id = 11)
 	{
 		$data = DB::select("
-				SELECT 
+				SELECT
 					ap.*,
 					tp.is_migrated,
 					c.v2_class_id,
@@ -1904,21 +1906,21 @@ class ScriptController extends Controller
 					sch.school_code,
 					cd.name as cd_name
 				FROM applicants ap
-				INNER JOIN transfer_placements tp 
+				INNER JOIN transfer_placements tp
 					ON tp.applicant_id = ap.id
-				INNER JOIN schools sch 
+				INNER JOIN schools sch
 					ON sch.id = ap.admitted_school_id
-				INNER JOIN class_schools cls 
+				INNER JOIN class_schools cls
 					ON cls.school_id = sch.id
-				INNER JOIN class_descriptions cd 
+				INNER JOIN class_descriptions cd
 					ON cd.id = cls.class_description_id
-				INNER JOIN class_programmes cp 
+				INNER JOIN class_programmes cp
 					ON cp.id = cd.class_programme_id
-				INNER JOIN classes c 
+				INNER JOIN classes c
 					ON c.id = cp.classes_id
-				INNER JOIN programmes p 
+				INNER JOIN programmes p
 					ON p.id = cp.programme_id
-				INNER JOIN users u 
+				INNER JOIN users u
 					ON u.id = ap.user_id
 				WHERE ap.admission_id = ?
 				AND tp.admission_session_id = ?
@@ -1926,7 +1928,7 @@ class ScriptController extends Controller
 				AND c.id = 11
 				AND p.id = 4
 				AND tp.is_migrated = 'no'
-				GROUP BY 
+				GROUP BY
 					ap.id,
 					ap.user_id,
 					ap.admission_id,
@@ -2332,7 +2334,7 @@ class ScriptController extends Controller
 			->where('u.user_type_id', 4)
 			->where('reg.is_migrated', 'no')
 			->where('std.school_id', $school_id)
-			->tosql();
+			->get();
 
 
 		return $students;
@@ -2407,7 +2409,7 @@ class ScriptController extends Controller
 				->join('applicants as applicant', 'applicant.id', 'placement.applicant_id')
 				->join('users as u', 'u.id', 'applicant.user_id')
 				->join('students as std', 'std.user_id', '=', 'u.id')
-				->join('schools as sch', 'sch.id', '=', 'app.admitted_school_id')
+				->join('schools as sch', 'sch.id', '=', 'applicant.admitted_school_id')
 				->join('class_schools as cls', 'cls.id', '=', 'placement.proposed_class_id')
 				->join('class_descriptions as cd', 'cd.id', '=', 'cls.class_description_id')
 				->join('class_programmes as cp', 'cp.id', '=', 'cd.class_programme_id')
@@ -2429,6 +2431,83 @@ class ScriptController extends Controller
 		}
 		return $students->get();
 	}
+
+public function exportTeacherSchoolAdminData(Request $request)
+{
+    try {
+        // Generate unique job ID
+        $jobId = uniqid('export_', true);
+
+        // Dispatch the job
+        \App\Jobs\ExportTeacherSchoolAdminDataJob::dispatch($jobId);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Export job initiated successfully',
+            'job_id' => $jobId,
+            'check_status_url' => url("/api/update_v2/exportTeacherSchoolAdminData/status/{$jobId}")
+        ], 202);
+    } catch (\Throwable $th) {
+        return response()->json([
+            'status' => false,
+            'error' => $th->getMessage()
+        ], 500);
+    }
+}
+
+public function getExportStatus(Request $request, $jobId)
+{
+    try {
+        $status = Cache::get("export_job_{$jobId}_status", 'not_found');
+
+        if ($status === 'not_found') {
+            return response()->json([
+                'status' => false,
+                'message' => 'Job not found or expired'
+            ], 404);
+        }
+
+        if ($status === 'processing') {
+            return response()->json([
+                'status' => 'processing',
+                'message' => 'Export job is still processing',
+                'job_id' => $jobId
+            ], 202);
+        }
+
+        if ($status === 'failed') {
+            $data = Cache::get("export_job_{$jobId}_data", []);
+            return response()->json([
+                'status' => false,
+                'message' => 'Export job failed',
+                'error' => $data['error'] ?? 'Unknown error'
+            ], 500);
+        }
+
+        if ($status === 'completed') {
+            $data = Cache::get("export_job_{$jobId}_data", []);
+
+            // Clear the cache after successful retrieval
+            Cache::forget("export_job_{$jobId}_status");
+            Cache::forget("export_job_{$jobId}_data");
+
+            return response()->json($data, 200);
+        }
+
+        return response()->json([
+            'status' => false,
+            'message' => 'Unknown job status'
+        ], 500);
+
+    } catch (\Throwable $th) {
+        return response()->json([
+            'status' => false,
+            'error' => $th->getMessage()
+        ], 500);
+    }
+}
+
+
 }
 
 function getSubjectCode($bece_subjects, $ubject_id)
